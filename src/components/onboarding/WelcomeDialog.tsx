@@ -35,13 +35,13 @@ export default function WelcomeDialog({ open, onOpenChange }: Props) {
 
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o) skip(); else onOpenChange(true) }}>
-      <DialogContent className="max-w-[33.6rem]">
-        <div className="space-y-7 py-4">
+      <DialogContent className="max-w-[37rem]">
+        <div className="space-y-8 py-5">
           <div className="space-y-3 text-center">
-            <DialogTitle className="flex flex-col gap-1">
+            <DialogTitle className="flex flex-col gap-3">
               <span className="text-[11px] font-medium">{t('startScreen.title')}</span>
               {/* Same title as the start screen; its subtitle has a line break that the dialog turns into a space. */}
-              <span data-skin-display className="text-2xl font-bold leading-tight text-secondary dark:text-muted-foreground">{t('startScreen.subtitle').split('\n').join(' ')}</span>
+              <span data-skin-display className="text-[1.65rem] font-bold leading-tight text-secondary dark:text-muted-foreground">{t('startScreen.subtitle').split('\n').join(' ')}</span>
             </DialogTitle>
             <DialogDescription>{t('onboarding.welcomeBody')}</DialogDescription>
           </div>
@@ -50,20 +50,20 @@ export default function WelcomeDialog({ open, onOpenChange }: Props) {
               <button
                 type="button"
                 onClick={() => begin('create')}
-                className="flex flex-col items-center gap-3 rounded-lg border border-border bg-background px-5 py-8 text-center transition-colors hover:bg-accent/50"
+                className="flex flex-col items-center gap-3 rounded-lg border border-border bg-background px-6 py-9 text-center transition-colors hover:bg-accent/50"
               >
-                <FilePlus className="h-12 w-12 text-muted-foreground" />
-                <span className="text-base font-semibold">{t('onboarding.createTitle')}</span>
+                <FilePlus className="h-[3.25rem] w-[3.25rem] text-muted-foreground" />
+                <span className="text-lg font-semibold">{t('onboarding.createTitle')}</span>
                 <span className="text-xs text-muted-foreground">{t('onboarding.createHint')}</span>
               </button>
             )}
             <button
               type="button"
               onClick={() => begin('generate')}
-              className="flex flex-col items-center gap-3 rounded-lg border border-border bg-background px-5 py-8 text-center transition-colors hover:bg-accent/50"
+              className="flex flex-col items-center gap-3 rounded-lg border border-border bg-background px-6 py-9 text-center transition-colors hover:bg-accent/50"
             >
-              <Dices className="h-12 w-12 text-muted-foreground" />
-              <span className="text-base font-semibold">{t('onboarding.generateTitle')}</span>
+              <Dices className="h-[3.25rem] w-[3.25rem] text-muted-foreground" />
+              <span className="text-lg font-semibold">{t('onboarding.generateTitle')}</span>
               <span className="text-xs text-muted-foreground">{t('onboarding.generateHint')}</span>
             </button>
           </div>
