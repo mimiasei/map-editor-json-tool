@@ -163,7 +163,7 @@ import {
     Users,
     Gem,
     LandPlot,
-    Map as MapIcon,
+    MapsSearch,
     Box,
   Castle,
   Crown,
@@ -5045,7 +5045,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                 onClick={fitToViewport} />
               <ToolButton
                 active={settings.showMinimap}
-                icon={<MapIcon />}
+                icon={<MapsSearch />}
                 label={t('mapGrid.minimap.title')}
                 onClick={() => updateSettings({ ...settings, showMinimap: !settings.showMinimap })}
               />
