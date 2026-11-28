@@ -2698,7 +2698,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     return out
   }, [primaryByNode])
   const minimapStarts = useMemo(
-    () => placedObjects.filter((o) => o.type === 0 && PLAYER_START_SIDS.has(o.sid)).map((o) => ({ x: o.x, z: o.z })),
+    () => placedObjects.filter((o) => o.type === 0 && PLAYER_START_SIDS.has(o.sid)).map((o) => ({ x: o.x, z: o.z, owner: o.spawnerInfo?.owner ?? -1 })),
     [placedObjects],
   )
 

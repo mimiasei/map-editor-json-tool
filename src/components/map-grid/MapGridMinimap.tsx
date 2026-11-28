@@ -27,8 +27,8 @@ interface Props {
   terrainOpacity: number
   /** Swatch colour of each occupied tile (node -> colour). */
   swatches: Map<number, string>
-  /** Player starts, drawn as dots so a player's town is one click away. */
-  starts: { x: number; z: number }[]
+  /** Player starts, drawn as the player's number so a player's town is one click away. owner is the player slot (1..N), -1 when unknown. */
+  starts: { x: number; z: number; owner: number }[]
   transform: { x: number; y: number; scale: number }
   containerSize: { width: number; height: number }
   /** World pixels of one tile at scale 1 (BASE_CELL_PX of the grid). */
@@ -136,9 +136,16 @@ export default function MapGridMinimap({ sizeX, sizeZ, tilesMap, waterMap, terra
       >
         <canvas ref={canvasRef} className="block" style={{ width, height, imageRendering: 'pixelated' }} />
         <svg className="pointer-events-none absolute inset-0" width={width} height={height}>
-          {starts.map((s, i) => (
-            <circle key={i} cx={((s.x + 0.5) / sizeX) * width} cy={((sizeZ - 1 - s.z + 0.5) / sizeZ) * height} r={3} fill="#fff" stroke="#000" strokeWidth={1} />
-          ))}
+          {starts.map((s, i) => {
+            const cx = ((s.x + 0.5) / sizeX) * width
+            const cy = ((sizeZ - 1 - s.z + 0.5) / sizeZ) * height
+            return (
+              <g key={i}>
+                <circle cx={cx} cy={cy} r={s.owner > 0 ? 7 : 3} fill="#fff" stroke="#000" strokeWidth={1} />
+                {s.owner > 0 && <text x={cx} y={cy} textAnchor="middle" dominantBaseline="central" fontSize={10} fontWeight={700} fill="#000">{s.owner}</text>}
+              </g>
+            )
+          })}
           <rect x={view.left} y={view.top} width={view.width} height={view.height} fill="rgba(251, 191, 36, 0.15)" stroke="#fbbf24" strokeWidth={1.5} />
         </svg>
       </div>
