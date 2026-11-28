@@ -414,7 +414,9 @@
       "intro": "Kartet ble lagret, men følgende objekt(er) har problemer:",
       "autoFixResult": "Automatisk retting løste {{fixed}} problem(er) — {{remaining}} kunne fortsatt ikke rettes automatisk. Rett dem opp manuelt.",
       "scaleGuard": "Skaler vakt",
-      "scaleGuardTitle": "Setter vaktens tilfeldige tropp til en typisk verdi for dette objektet"
+      "scaleGuardTitle": "Setter vaktens tilfeldige tropp til en typisk verdi for dette objektet",
+      "scaleAllGuards": "Skaler alle vakter",
+      "scaleAllGuardsTitle": "Setter hver vakt i listen til en typisk verdi for objektet (ett angre-steg)"
     },
     "newMapDialog": {
       "createNewMap": "Opprett nytt kart",

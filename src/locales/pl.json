@@ -440,7 +440,9 @@
       "intro": "Mapa została zapisana, ale poniższe obiekty mają problemy:",
       "autoFixResult": "Automatyczna naprawa rozwiązała problemy: {{fixed}} — pozostałe ({{remaining}}) nie dały się naprawić automatycznie. Napraw je ręcznie.",
       "scaleGuard": "Dopasuj straż",
-      "scaleGuardTitle": "Ustawia wartość losowego oddziału straży na typową dla tego obiektu"
+      "scaleGuardTitle": "Ustawia wartość losowego oddziału straży na typową dla tego obiektu",
+      "scaleAllGuards": "Dopasuj wszystkie straże",
+      "scaleAllGuardsTitle": "Ustawia każdą straż z listy na typową wartość dla jej obiektu (jeden krok cofania)"
     },
     "newMapDialog": {
       "createNewMap": "Utwórz nową mapę",

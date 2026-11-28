@@ -414,7 +414,9 @@
       "intro": "Die Karte wurde gespeichert, aber die folgenden Objekte haben Probleme:",
       "autoFixResult": "Die automatische Korrektur hat {{fixed}} Problem(e) gelöst — {{remaining}} konnten nicht automatisch behoben werden. Beheben Sie sie manuell.",
       "scaleGuard": "Wache anpassen",
-      "scaleGuardTitle": "Setzt den Zufallstrupp-Wert der Wache auf einen für dieses Objekt typischen Wert"
+      "scaleGuardTitle": "Setzt den Zufallstrupp-Wert der Wache auf einen für dieses Objekt typischen Wert",
+      "scaleAllGuards": "Alle Wachen anpassen",
+      "scaleAllGuardsTitle": "Setzt jede Wache der Liste auf einen für ihr Objekt typischen Wert (ein Rückgängig-Schritt)"
     },
     "newMapDialog": {
       "createNewMap": "Neue Karte erstellen",

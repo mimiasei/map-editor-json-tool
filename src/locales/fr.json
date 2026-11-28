@@ -427,7 +427,9 @@
       "intro": "La carte a été enregistrée, mais les objets suivants présentent des problèmes :",
       "autoFixResult": "La correction automatique a résolu {{fixed}} problème(s) ; {{remaining}} n'ont pas pu être corrigés automatiquement. Corrigez-les à la main.",
       "scaleGuard": "Ajuster la garde",
-      "scaleGuardTitle": "Règle la valeur de l'escouade aléatoire de la garde sur une valeur typique pour cet objet"
+      "scaleGuardTitle": "Règle la valeur de l'escouade aléatoire de la garde sur une valeur typique pour cet objet",
+      "scaleAllGuards": "Ajuster toutes les gardes",
+      "scaleAllGuardsTitle": "Règle chaque garde de la liste sur une valeur typique pour son objet (une seule étape d'annulation)"
     },
     "newMapDialog": {
       "createNewMap": "Créer une nouvelle carte",

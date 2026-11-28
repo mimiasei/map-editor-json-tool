@@ -422,7 +422,9 @@
       "intro": "The map was saved, but the following object(s) have problems:",
       "autoFixResult": "Auto-fix resolved {{fixed}} issue(s) — {{remaining}} still couldn't be fixed automatically. Fix them manually.",
       "scaleGuard": "Scale guard",
-      "scaleGuardTitle": "Set the guard's random-squad value to a typical value for this object"
+      "scaleGuardTitle": "Set the guard's random-squad value to a typical value for this object",
+      "scaleAllGuards": "Scale all guards",
+      "scaleAllGuardsTitle": "Set every guard on the list to a typical value for its object (one undo step)"
     },
     "newMapDialog": {
       "createNewMap": "Create New Map",

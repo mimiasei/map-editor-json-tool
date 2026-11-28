@@ -820,6 +820,19 @@ export default function Toolbar({
     useMapDocumentStore.getState().applyEdit({ kind: 'setRandomSquadValue', ...edit })
     recheckPlacement()
   }
+  /** "Scale guard" for every row that has one, as one undo step. A guard shared by two rows is scaled once, for the first. */
+  const scaleAllGuards = () => {
+    const edits = new Map<number, NonNullable<ReturnType<typeof scaleGuardEdit>>>()
+    for (const m of guardRewards) {
+      const edit = scaleGuardEdit(m, catalog)
+      if (edit && !edits.has(edit.entityId)) edits.set(edit.entityId, edit)
+    }
+    if (edits.size === 0) return
+    useMapDocumentStore.getState().applyEditsAsOne((apply) => {
+      for (const edit of edits.values()) apply({ kind: 'setRandomSquadValue', ...edit })
+    })
+    recheckPlacement()
+  }
   /** What blocks each flagged entrance (type-0 objects), worked out once per list: it walks every object's footprint. */
   const entranceBlockerMap = useMemo(() => {
     const map = new Map<number, { entityType: 0; id: number }[]>()
@@ -1432,7 +1445,14 @@ export default function Toolbar({
             )}
             {guardRewards.length > 0 && (
               <>
-                <div className="border-t border-border pt-2 text-xs font-medium text-muted-foreground">{t('layout.toolbar.guardRewardSection')}</div>
+                <div className="flex items-center justify-between gap-2 border-t border-border pt-2 text-xs font-medium text-muted-foreground">
+                  <span>{t('layout.toolbar.guardRewardSection')}</span>
+                  {guardRewards.some((m) => scaleGuardEdit(m, catalog) !== null) && (
+                    <Button size="sm" variant="outline" className="h-6 px-2 text-xs" title={t('common.mapValidationErrorDialog.scaleAllGuardsTitle')} onClick={scaleAllGuards}>
+                      {t('common.mapValidationErrorDialog.scaleAllGuards')}
+                    </Button>
+                  )}
+                </div>
                 {guardRewards.map((m, i) => (
                   <Alert key={`guard-reward-${i}`}
                          className="border-yellow-600/50 bg-yellow-50 dark:bg-yellow-950/30 cursor-pointer hover:bg-yellow-100 dark:hover:bg-yellow-900/40"
