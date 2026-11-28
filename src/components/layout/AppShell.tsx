@@ -185,22 +185,9 @@ export default function AppShell() {
   const [renderDialogOpen, setRenderDialogOpen] = useState(false)
   const [renderDialogStartup, setRenderDialogStartup] = useState(false)
   const setupOpenRef = useRef(false)
-  // First-run welcome: waits for the setup wizard and the render offer (both can open a moment after start-up) and stays away from a
-  // restored update session. The Tutorials button on the start screen opens it again through oe:welcome.
-  const [welcomeOpen, setWelcomeOpen] = useState(false)
-  const welcomeAutoShownRef = useRef(false)
-  // Re-runs when the setup wizard or the render offer opens or closes: a blocking dialog cancels the pending timer, and the welcome gets
-  // a fresh one once both are gone. (A single timer set at start-up never showed it when either was open at that moment.)
-  useEffect(() => {
-    if (welcomeAutoShownRef.current || setupOpen || renderDialogOpen) return
-    const timer = window.setTimeout(() => {
-      const s = useOnboardingStore.getState()
-      if (s.welcomeDismissed || s.activeTour !== null) return
-      welcomeAutoShownRef.current = true
-      setWelcomeOpen(true)
-    }, 2500)
-    return () => window.clearTimeout(timer)
-  }, [setupOpen, renderDialogOpen])
+  // Welcome: open from the first render on every launch until "Don't show this again" is ticked. The Tutorials button on the start screen
+  // and the More menu open it again through oe:welcome.
+  const [welcomeOpen, setWelcomeOpen] = useState(() => !useOnboardingStore.getState().welcomeDismissed)
   useEffect(() => {
     const open = () => setWelcomeOpen(true)
     window.addEventListener('oe:welcome', open)
@@ -826,7 +813,7 @@ export default function AppShell() {
         open={setupOpen}
         onOpenChange={setSetupOpen}
       />
-      <WelcomeDialog open={welcomeOpen && !restoreInfo?.restored} onOpenChange={setWelcomeOpen} />
+      <WelcomeDialog open={welcomeOpen} onOpenChange={setWelcomeOpen} />
       <TutorialOverlay />
       <ObjectRenderDialog
         open={renderDialogOpen}

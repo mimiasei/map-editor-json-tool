@@ -18,9 +18,12 @@ export const TOURS: Record<TourId, TourStep[]> = {
     { key: 'newMap', targets: ['[data-tour="new-map"]'], advance: 'click' },
     { key: 'createMap', targets: ['[data-tour="new-map-create"]'], advance: 'click' },
     { key: 'paintMode', targets: ['[data-tour="paint-mode"]'], advance: 'click' },
-    { key: 'terrain', targets: ['[data-hotkey-tool="toolTerrain"]'], advance: 'click' },
-    { key: 'paintOnMap', targets: ['#map-grid-viewport'], advance: 'next' },
-    { key: 'spawner', targets: ['[data-hotkey-tool="toolSpawner"]'], advance: 'click' },
+    // The tool steps point at the tool's button but wait for Next: the user clicks the tool, works on the map, then moves on.
+    { key: 'terrain', targets: ['[data-hotkey-tool="toolTerrain"]'], advance: 'next' },
+    { key: 'water', targets: ['[data-hotkey-tool="toolWater"]'], advance: 'next' },
+    { key: 'spawner', targets: ['[data-hotkey-tool="toolSpawner"]'], advance: 'next' },
+    { key: 'objects', targets: ['[data-hotkey-tool="toolObjects"]'], advance: 'next' },
+    { key: 'encounter', targets: ['[data-hotkey-tool="toolEncounter"]'], advance: 'next' },
     { key: 'validate', targets: ['[data-tour="validate"]'], advance: 'click' },
   ],
   generate: [

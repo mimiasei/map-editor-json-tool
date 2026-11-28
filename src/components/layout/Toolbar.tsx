@@ -107,7 +107,7 @@ import { computePlayerBalance, type PlayerBalance } from '@/lib/map-grid/player-
 import { hasPlayerAreas, planPlayerAreas, playerCities } from '@/lib/map-grid/auto-player-areas'
 import { planRebalance, type RebalanceSuggestion } from '@/lib/map-grid/player-rebalance'
 import RebalanceDialog from '@/components/common/RebalanceDialog'
-import { Eraser, ImageIcon, Import } from '@/components/ui/icons'
+import { Eraser, GraduationCap, ImageIcon, Import } from '@/components/ui/icons'
 
 import { useMapGridStore } from '@/store/useMapGridStore'
 import { useTranslation } from 'react-i18next'
@@ -1125,6 +1125,13 @@ export default function Toolbar({
             </DropdownMenuTrigger>
 
             <DropdownMenuContent align="start" className="w-52">
+              <DropdownMenuItem onClick={() => setTimeout(() => window.dispatchEvent(new Event('oe:welcome')), 0)}>
+                <GraduationCap className="h-4 w-4 mr-2" />
+                {t('layout.toolbar.menu.tutorials')}
+              </DropdownMenuItem>
+
+              <DropdownMenuSeparator />
+
               <DropdownMenuItem onClick={() => setTimeout(() => setLocalizationDialogOpen(true), 0)}>
                 <Languages className="h-4 w-4 mr-2" />
                 {t('layout.toolbar.menu.localization')}

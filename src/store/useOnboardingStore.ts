@@ -32,7 +32,9 @@ export const useOnboardingStore = create<OnboardingState>()(
     }),
     {
       name: 'oe-onboarding',
-      version: 1,
+      // v2: starting a tutorial used to set welcomeDismissed, which hid the welcome for good without the checkbox. Reset what that stored.
+      version: 2,
+      migrate: (stored) => ({ ...(stored as object), welcomeDismissed: false }),
       partialize: (s) => ({ welcomeDismissed: s.welcomeDismissed, completed: s.completed }),
     },
   ),
