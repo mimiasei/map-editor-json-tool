@@ -5,7 +5,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
-import { Clock, Dices, FilePlus, FolderOpen, Import, Keyboard, Upload, X } from '@/components/ui/icons'
+import { Clock, Dices, FilePlus, FolderOpen, GraduationCap, Import, Keyboard, Upload, X } from '@/components/ui/icons'
 import { isTauri } from '@/lib/native-fs'
 import { getRecentFiles, removeRecentFile, type RecentFile } from '@/lib/recent-files'
 import { cn } from '@/lib/utils'
@@ -18,11 +18,12 @@ function fire(name: string, detail?: string) {
 }
 
 // One big square cell: the icon does most of the talking, the label sits under it.
-function Cell({ icon, label, active, onClick }: { icon: ReactNode; label: string; active?: boolean; onClick: () => void }) {
+function Cell({ icon, label, active, tour, onClick }: { icon: ReactNode; label: string; active?: boolean; tour?: string; onClick: () => void }) {
   return (
     <button
       type="button"
       data-start-cell
+      data-tour={tour}
       onClick={onClick}
       aria-pressed={active}
       className={cn(
@@ -72,14 +73,14 @@ export default function StartScreen() {
               {t('startScreen.whatsNew')}
             </Button>
           </div>
-          {desktop && <Cell icon={<FilePlus />} label={t('layout.toolbar.newMap')} onClick={() => fire('oe:new-map')} />}
+          {desktop && <Cell icon={<FilePlus />} label={t('layout.toolbar.newMap')} tour="new-map" onClick={() => fire('oe:new-map')} />}
           <Cell
             icon={desktop ? <FolderOpen /> : <Upload />}
             label={desktop ? t('startScreen.openMap') : t('layout.toolbar.importMap')}
            
             onClick={() => fire('oe:open-map')}
           />
-          <Cell icon={<Dices />} label={t('common.generateRandomMapDialog.generateRandomMap')} onClick={() => fire('oe:random-map')} />
+          <Cell icon={<Dices />} label={t('common.generateRandomMapDialog.generateRandomMap')} tour="random-map" onClick={() => fire('oe:random-map')} />
           {desktop && <Cell icon={<Import />} label={t('startScreen.importH3')} onClick={() => fire('oe:import-h3m')} />}
           {desktop && <Cell icon={<Clock />} label={t('startScreen.recent')} active={recentOpen} onClick={() => { setRecent(getRecentFiles()); setRecentOpen((v) => !v) }} />}
         </div>
@@ -116,6 +117,10 @@ export default function StartScreen() {
         )}
 
         <div className="flex flex-wrap items-center gap-2">
+          <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => fire('oe:welcome')}>
+            <GraduationCap className="h-3.5 w-3.5" />
+            {t('onboarding.tutorials')}
+          </Button>
           <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => fire('oe:hotkeys')}>
             <Keyboard className="h-3.5 w-3.5" />
             {t('hotkeys.title')}

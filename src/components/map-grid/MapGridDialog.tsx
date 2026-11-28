@@ -115,6 +115,7 @@ import { isTauri, openImageFile } from '@/lib/native-fs'
 import { useMapDocumentStore } from '@/store/useMapDocumentStore'
 import { useHotkeys } from '@/hooks/useHotkeys'
 import { useViewBridgeStore } from '@/store/useViewBridgeStore'
+import { useOnboardingStore } from '@/store/useOnboardingStore'
 import type { SubjectKey } from '@/lib/trigger-subjects'
 import type { MapSaveEdit } from '@/lib/map-save'
 import { stepRotation } from '@/lib/map-write'
@@ -1699,6 +1700,20 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     })
     setContainerSize({ width, height })
   }, [viewportEl, sizeX, sizeZ])
+
+  // The "Create a map" tutorial asks for the new map at 80%. Applied after a short wait so it lands on top of the auto-fit above
+  // (a fresh dialog fits on its first measurement), centred on the map, and only once.
+  const pendingZoom = useOnboardingStore((s) => s.pendingZoom)
+  useEffect(() => {
+    if (pendingZoom === null || !viewportEl || sizeX <= 0 || sizeZ <= 0) return
+    const timer = window.setTimeout(() => {
+      const { width, height } = viewportEl.getBoundingClientRect()
+      if (width <= 0 || height <= 0) return
+      setTransform({ scale: pendingZoom, x: (width - sizeX * BASE_CELL_PX * pendingZoom) / 2, y: (height - sizeZ * BASE_CELL_PX * pendingZoom) / 2 })
+      useOnboardingStore.getState().setPendingZoom(null)
+    }, 300)
+    return () => window.clearTimeout(timer)
+  }, [pendingZoom, viewportEl, sizeX, sizeZ])
 
   // Auto-fit on the FIRST real (non-zero) layout measurement after opening.
   const hasAutoFitRef = useRef(false)
@@ -4180,6 +4195,15 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
 
   const stopCopyMode = () => { setCopyMode('off'); setSelectedKeys(new Set()); setPasteAnchor(null); setCopyNote(null) }
 
+  // A dialog opened elsewhere (the Toolbar's Validate, Publish, New Map...) ends the tool in use, so no tool toaster stays open behind it.
+  const closeToolsRef = useRef<() => void>(() => {})
+  closeToolsRef.current = () => { stopAllTools(); stopCopyMode() }
+  useEffect(() => {
+    const onCloseTools = () => closeToolsRef.current()
+    window.addEventListener('oe:close-tools', onCloseTools)
+    return () => window.removeEventListener('oe:close-tools', onCloseTools)
+  }, [])
+
   // Searching selects what it finds (the same selection the Select tool makes), so the hits can be moved or deleted as a batch.
   // Only when the query changes: later edits to the selection (Ctrl+click) are not overridden. Player spawners, portals and zone markers
   // are never part of a selection (isCopyable), so a search for them only highlights.
@@ -4942,6 +4966,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                   label={t('mapGrid.mapGridDialog.paint')}
                   active={gridMode === 'paint'}
                   activeClass="bg-amber-500 text-white shadow-sm"
+                  data-tour="paint-mode"
                   onClick={() => setGridMode('paint')}
                 />
               </div>

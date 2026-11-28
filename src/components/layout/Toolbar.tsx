@@ -10,6 +10,7 @@ import { exportProjectJson, isScenarioEmpty } from '@/lib/export'
 import { exportMapZip } from '@/lib/zip-export'
 import { validateScenario } from '@/lib/validate'
 import { findMapValidationIssues, describeMapValidationIssue, type MapValidationIssue } from '@/lib/map-grid/map-validation'
+import { findPlayerSetupProblems, describePlayerSetupProblem, type PlayerSetupProblem } from '@/lib/map-grid/player-setup-validation'
 import {
   findUnreachablePlacements, PLAYER_START_SIDS, describeUnreachablePlacement, type UnreachablePlacement,
   findIsolatedPlayerStarts, describeIsolatedPlayerStart, type IsolatedPlayerStart,
@@ -25,6 +26,7 @@ import { DraggableDialogContent, DraggableDialogDragHandle } from '@/components/
 import NewMapDialog from '@/components/common/NewMapDialog'
 import GenerateOnMapDialog from '@/components/common/GenerateOnMapDialog'
 import { useViewBridgeStore } from '@/store/useViewBridgeStore'
+import { useOnboardingStore } from '@/store/useOnboardingStore'
 import { saveMapFile } from '@/lib/map-save'
 import { logInfo, logWarn, logError } from '@/lib/logger'
 import { Button } from '@/components/ui/button'
@@ -106,7 +108,7 @@ import { computePlayerBalance, type PlayerBalance } from '@/lib/map-grid/player-
 import { hasPlayerAreas, planPlayerAreas, playerCities } from '@/lib/map-grid/auto-player-areas'
 import { planRebalance, type RebalanceSuggestion } from '@/lib/map-grid/player-rebalance'
 import RebalanceDialog from '@/components/common/RebalanceDialog'
-import { Eraser, ImageIcon, Import } from '@/components/ui/icons'
+import { Eraser, GraduationCap, ImageIcon, Import } from '@/components/ui/icons'
 
 import { useMapGridStore } from '@/store/useMapGridStore'
 import { useTranslation } from 'react-i18next'
@@ -242,7 +244,7 @@ export default function Toolbar({
   // — (re)computed just before the Validate dialog opens, never on every
   // render like the scenario `validation` below. null means either "not
   // checked yet this session" or "no map currently loaded".
-  const [mapPlacementCheck, setMapPlacementCheck] = useState<{ issues: MapValidationIssue[]; unreachable: UnreachablePlacement[]; isolated: IsolatedPlayerStart[] } | null>(null)
+  const [mapPlacementCheck, setMapPlacementCheck] = useState<{ issues: MapValidationIssue[]; unreachable: UnreachablePlacement[]; isolated: IsolatedPlayerStart[]; setup: PlayerSetupProblem[] } | null>(null)
   const [placementAutoFixing, setPlacementAutoFixing] = useState(false)
   /** Advisory list next to the placement check: guards that do not fit their object. Needs the catalog, so empty without one. */
   const [guardRewards, setGuardRewards] = useState<GuardRewardMismatch[]>([])
@@ -797,11 +799,18 @@ export default function Toolbar({
             issues: findMapValidationIssues(context, catalog),
             unreachable: findUnreachablePlacements(context, catalog),
             isolated: findIsolatedPlayerStarts(context, catalog),
+            setup: findPlayerSetupProblems(context),
           }
         : null,
     )
     setGuardRewards(context && catalog ? findGuardRewardMismatches(context, catalog) : [])
   }
+
+  // Any of these dialogs opening ends the Map Grid's active tool (and so its toaster); see the listener in MapGridDialog.
+  const anyDialogOpen = validateOpen || fairnessOpen || generateOnMapOpen || rebalanceOpen || publishOpen || aboutOpen || whatsNewOpen || newMapOpen || importH3mOpen || hotkeysOpen || themeEditorOpen || catalogDialogOpen || importFeedbackOpen || thumbnailDialogOpen || zipErrorOpen
+  useEffect(() => {
+    if (anyDialogOpen) window.dispatchEvent(new Event('oe:close-tools'))
+  }, [anyDialogOpen])
 
   const handleOpenValidate = () => {
     setBulkDelete(null)
@@ -875,6 +884,7 @@ export default function Toolbar({
         issues: result.remainingIssues,
         unreachable: result.remainingUnreachable,
         isolated: context ? findIsolatedPlayerStarts(context, catalog) : [],
+        setup: context ? findPlayerSetupProblems(context) : [],
       })
       const remaining = result.remainingIssues.length + result.remainingUnreachable.length
       logInfo(`Auto-fixed ${result.fixedCount} map placement issue(s)${remaining > 0 ? ` — ${remaining} still unresolved` : ''}.`)
@@ -904,6 +914,7 @@ export default function Toolbar({
       }
       label={t('layout.toolbar.validate')}
       title={t('layout.toolbar.validateScenario')}
+      data-tour="validate"
       onClick={handleOpenValidate}
     />
   )
@@ -948,6 +959,7 @@ export default function Toolbar({
               icon={<FilePlus className="h-3.5 w-3.5" />}
               label={t('layout.toolbar.newMap')}
               title={t('layout.toolbar.createANewBlankMap')}
+              data-tour="new-map"
               onClick={handleNewMapClick}
             />
           )}
@@ -962,6 +974,7 @@ export default function Toolbar({
           <ToolButton
             icon={<Dices className="h-3.5 w-3.5" />}
             label={t('common.generateRandomMapDialog.generateRandomMap')}
+            data-tour="random-map"
             onClick={handleGenerateMapClick}
           />
           {isTauri() && (
@@ -1113,6 +1126,13 @@ export default function Toolbar({
             </DropdownMenuTrigger>
 
             <DropdownMenuContent align="start" className="w-52">
+              <DropdownMenuItem onClick={() => setTimeout(() => window.dispatchEvent(new Event('oe:welcome')), 0)}>
+                <GraduationCap className="h-4 w-4 mr-2" />
+                {t('layout.toolbar.menu.tutorials')}
+              </DropdownMenuItem>
+
+              <DropdownMenuSeparator />
+
               <DropdownMenuItem onClick={() => setTimeout(() => setLocalizationDialogOpen(true), 0)}>
                 <Languages className="h-4 w-4 mr-2" />
                 {t('layout.toolbar.menu.localization')}
@@ -1387,12 +1407,24 @@ export default function Toolbar({
             {mapPlacementCheck
               && mapPlacementCheck.issues.length === 0
               && mapPlacementCheck.unreachable.length === 0
-              && mapPlacementCheck.isolated.length === 0 && (
+              && mapPlacementCheck.isolated.length === 0
+              && mapPlacementCheck.setup.length === 0 && (
               <div className="flex items-center gap-2 text-sm text-green-600">
                 <CheckCircle className="h-4 w-4" />
                 {t('layout.toolbar.noMapPlacementIssuesFound')}
               </div>
             )}
+            {mapPlacementCheck?.setup.map((problem, i) => (
+              <Alert
+                key={`setup-${i}`}
+                variant="destructive"
+                className={problem.kind === 'startWithoutSlot' ? 'cursor-pointer hover:opacity-80' : undefined}
+                onClick={problem.kind === 'startWithoutSlot' ? () => focusOnTile(problem.x, problem.z, problem.node) : undefined}
+              >
+                <AlertTriangle className="h-4 w-4" />
+                <AlertDescription className="ml-2">{describePlayerSetupProblem(problem)}</AlertDescription>
+              </Alert>
+            ))}
             {mapPlacementCheck?.issues.map((issue, i) => (
               <Alert key={`bounds-entrance-${i}`} variant="destructive" className="cursor-pointer hover:bg-destructive/10" title={t('common.mapValidationErrorDialog.showOnMap')} onClick={() => focusOnTile(issue.x, issue.z, issue.node)}>
                 <AlertTriangle className="h-4 w-4" />
@@ -1654,6 +1686,8 @@ export default function Toolbar({
           open={newMapOpen}
           onOpenChange={setNewMapOpen}
           onCreated={({ warnings }) => {
+            // The tutorial shows the new map at 80%, so the user can see the tiles they are about to paint.
+            if (useOnboardingStore.getState().activeTour === 'create') useOnboardingStore.getState().setPendingZoom(0.8)
             if (warnings.length > 0) {
               setImportWarnings(warnings)
               setImportFeedbackOpen(true)

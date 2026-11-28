@@ -11,9 +11,11 @@ interface Props {
   activeClass: string
   active: boolean
   onClick: () => void
+  /** Marks the button for the tutorial overlay. */
+  'data-tour'?: string
 }
 
-export default function ModeToggleButton({ icon, label, activeClass, active, onClick }: Props) {
+export default function ModeToggleButton({ icon, label, activeClass, active, onClick, 'data-tour': tour }: Props) {
   return (
     <TooltipPrimitive.Root delayDuration={80}>
       <TooltipPrimitive.Trigger asChild>
@@ -21,6 +23,7 @@ export default function ModeToggleButton({ icon, label, activeClass, active, onC
           type="button"
           aria-label={label}
           aria-pressed={active}
+          data-tour={tour}
           className={`flex h-7 w-9 items-center justify-center rounded-sm transition-colors [&_svg]:h-5 [&_svg]:w-5 ${active ? activeClass : 'text-muted-foreground hover:text-foreground'}`}
           onClick={onClick}
         >

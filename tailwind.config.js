@@ -42,6 +42,16 @@ export default {
           foreground: 'hsl(var(--card-foreground))',
         },
       },
+      keyframes: {
+        // The ring the tutorial draws around whatever the user should click.
+        'tutorial-pulse': {
+          '0%, 100%': { boxShadow: '0 0 0 0 rgba(251, 191, 36, 0.7)' },
+          '50%': { boxShadow: '0 0 0 10px rgba(251, 191, 36, 0)' },
+        },
+      },
+      animation: {
+        'tutorial-pulse': 'tutorial-pulse 1.2s ease-in-out infinite',
+      },
       borderRadius: {
         lg: 'var(--radius)',
         md: 'calc(var(--radius) - 2px)',

@@ -58,6 +58,9 @@ import H3MappingView from '@/components/h3-mapping/H3MappingView'
 import GenerateRandomMapDialog from '@/components/common/GenerateRandomMapDialog'
 import ThumbnailExtractDialog from '@/components/common/ThumbnailExtractDialog'
 import SetupDialog from '@/components/common/SetupDialog'
+import WelcomeDialog from '@/components/onboarding/WelcomeDialog'
+import TutorialOverlay from '@/components/onboarding/TutorialOverlay'
+import { useOnboardingStore } from '@/store/useOnboardingStore'
 import ObjectRenderDialog, { RENDER_PROMPT_OFF_KEY } from '@/components/common/ObjectRenderDialog'
 import ObjectRenderProgressBar from '@/components/layout/ObjectRenderProgressBar'
 import { loadRenderIndex } from '@/lib/object-render/render-index'
@@ -182,6 +185,14 @@ export default function AppShell() {
   const [renderDialogOpen, setRenderDialogOpen] = useState(false)
   const [renderDialogStartup, setRenderDialogStartup] = useState(false)
   const setupOpenRef = useRef(false)
+  // Welcome: open from the first render on every launch until "Don't show this again" is ticked. The Tutorials button on the start screen
+  // and the More menu open it again through oe:welcome.
+  const [welcomeOpen, setWelcomeOpen] = useState(() => !useOnboardingStore.getState().welcomeDismissed)
+  useEffect(() => {
+    const open = () => setWelcomeOpen(true)
+    window.addEventListener('oe:welcome', open)
+    return () => window.removeEventListener('oe:welcome', open)
+  }, [])
   useEffect(() => {
     setupOpenRef.current = setupOpen
     // The wizard extracts the icons on a fresh install; the render offer was held back until it closes.
@@ -802,6 +813,8 @@ export default function AppShell() {
         open={setupOpen}
         onOpenChange={setSetupOpen}
       />
+      <WelcomeDialog open={welcomeOpen} onOpenChange={setWelcomeOpen} />
+      <TutorialOverlay />
       <ObjectRenderDialog
         open={renderDialogOpen}
         onOpenChange={setRenderDialogOpen}

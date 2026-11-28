@@ -136,7 +136,7 @@ export default function NewMapDialog({ open, onOpenChange, onCreated }: Props) {
           <Button variant="ghost" size="sm" data-skin-large onClick={() => onOpenChange(false)} disabled={creating}>
             {t('shared.cancel')}
           </Button>
-          <Button size="sm" data-skin-large onClick={handleCreate} disabled={creating || !mapName.trim()}>
+          <Button size="sm" data-skin-large data-tour="new-map-create" onClick={handleCreate} disabled={creating || !mapName.trim()}>
             {creating ? t('common.newMapDialog.creating') : t('shared.create')}
           </Button>
         </div>
