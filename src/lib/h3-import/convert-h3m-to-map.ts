@@ -231,6 +231,9 @@ export interface H3ImportResult {
   dialogFlows: Record<string, DialogFlow>
   /** objects[] ids of the cave rocks that close thin H3 walls; later passes must not delete them. */
   sealIds: number[]
+  /** The part of `sealIds` that is landmark pieces (mountain ranges, lakes, vents), not wall seals: the last auto-fix pass may move or delete these when they
+   *  block an entrance, which a wall seal never may. */
+  landmarkIds: number[]
   /** Atlas nodes of H3 rock and the border: the auto-fix must not move anything onto them. */
   forbiddenNodes: Set<number>
 }
@@ -426,6 +429,7 @@ export async function convertH3mToMap(
 
   // Solid 1x1 cave rock on every thin-wall skirt tile. Never decorative-removable: deleting one would open a hole the H3 map does not have.
   const sealIds = new Set<number>()
+  const landmarkIds = new Set<number>()
   const sealModelAt = new Map<number, string>()
   for (const node of sealNodes) {
     // Dirt mountains (the rock is Dirt), a different model from the ones beside it.
@@ -655,7 +659,7 @@ export async function convertH3mToMap(
           if (placed > 0) for (const cell of solidCells(landmark.sid, centre, 0)) landmarkCells.add(cell)
         }
         // Landmarks are not decoration the accessibility pass may delete to open a path: the volcano, the vent or the lake is where H3 put it.
-        for (let id = firstId; id < nextId; id++) sealIds.add(id)
+        for (let id = firstId; id < nextId; id++) { sealIds.add(id); landmarkIds.add(id) }
         if (placed > 0 && landmark.effectSid && catalogById.has(landmark.effectSid)) placeObject(landmark.effectSid, centre, 0)
         const landmarkLabel = landmark.sid ?? landmark.pieces?.map((piece) => piece.sids[0]).join('/') ?? 'pieces'
         sceneryVariantCounts[landmarkLabel] = (sceneryVariantCounts[landmarkLabel] ?? 0) + placed
@@ -1527,6 +1531,7 @@ export async function convertH3mToMap(
     customMapObjects,
     dialogFlows,
     sealIds: [...sealIds],
+    landmarkIds: [...landmarkIds],
     forbiddenNodes,
   }
 }
