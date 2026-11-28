@@ -234,6 +234,8 @@ export interface H3ImportResult {
   /** The part of `sealIds` that is landmark pieces (mountain ranges, lakes, vents), not wall seals: the last auto-fix pass may move or delete these when they
    *  block an entrance, which a wall seal never may. */
   landmarkIds: number[]
+  /** The part of `sealIds` that walls a player start into its pocket: never deleted, not even to free an entrance. */
+  pocketSealIds: number[]
   /** Atlas nodes of H3 rock and the border: the auto-fix must not move anything onto them. */
   forbiddenNodes: Set<number>
 }
@@ -430,6 +432,7 @@ export async function convertH3mToMap(
   // Solid 1x1 cave rock on every thin-wall skirt tile. Never decorative-removable: deleting one would open a hole the H3 map does not have.
   const sealIds = new Set<number>()
   const landmarkIds = new Set<number>()
+  const pocketSealIds = new Set<number>()
   const sealModelAt = new Map<number, string>()
   for (const node of sealNodes) {
     // Dirt mountains (the rock is Dirt), a different model from the ones beside it.
@@ -1277,7 +1280,7 @@ export async function convertH3mToMap(
     for (const [sid, group] of objectGroups) {
       for (let i = 0; i < group.ids.length; i++) {
         if (!decorativeIds.has(group.ids[i])) continue
-        if (solidCells(sid, group.nodes[i], group.rotations[i] ?? 0).some((cell) => ringNodes.has(cell))) sealIds.add(group.ids[i])
+        if (solidCells(sid, group.nodes[i], group.rotations[i] ?? 0).some((cell) => ringNodes.has(cell))) { sealIds.add(group.ids[i]); pocketSealIds.add(group.ids[i]) }
       }
     }
     for (const pocket of startPockets) {
@@ -1285,7 +1288,9 @@ export async function convertH3mToMap(
         if (blockedNow.has(node) || entrancesNow.has(node)) continue
         const oe = oeBiomeOfNode(node)
         const biome = oe ? decorationPicker.biomeIdOf(BIOME_ROLE_REPLACEMENTS.ground[oe]) : null
-        sealIds.add(placeObject(decorationPicker.pickMountain(biome ?? 7, 1, rng), node, randomDecorRotation(rng)))
+        const sealId = placeObject(decorationPicker.pickMountain(biome ?? 7, 1, rng), node, randomDecorRotation(rng))
+        sealIds.add(sealId)
+        pocketSealIds.add(sealId)
         blockedNow.add(node)
         pocketSealsPlaced += 1
       }
@@ -1532,6 +1537,7 @@ export async function convertH3mToMap(
     dialogFlows,
     sealIds: [...sealIds],
     landmarkIds: [...landmarkIds],
+    pocketSealIds: [...pocketSealIds],
     forbiddenNodes,
   }
 }

@@ -49,7 +49,7 @@ export interface H3ImportJobResult {
 export async function runH3ImportJob(input: H3ImportJobInput, onProgress?: H3ImportProgress): Promise<H3ImportJobResult> {
   if (i18n.language !== input.language) await i18n.changeLanguage(input.language)
   applyMappingEdits(input.mappingEdits)
-  const { container, report, localizationTokens, customMapObjects, dialogFlows, sealIds, landmarkIds, forbiddenNodes } =
+  const { container, report, localizationTokens, customMapObjects, dialogFlows, sealIds, landmarkIds, pocketSealIds, forbiddenNodes } =
     await convertH3mToMap(input.data, input.catalog, input.template, undefined, onProgress, input.mapName)
   // The converter's custom map objects (the subterranean gates) are clones of real ones under a new sid the game's catalog does not list, so the
   // passes below get the catalog with those clones added: same footprint as the source, the clone's own name.
@@ -98,7 +98,13 @@ export async function runH3ImportJob(input: H3ImportJobInput, onProgress?: H3Imp
   // The steps above change the map after the auto-fix ran, so it runs once more as the last pass, the same as pressing Auto-fix in the validator.
   // (An RMG map never needs this: its generator ends with the auto-fix. An import moves objects afterwards.)
   const landmarks = new Set(landmarkIds)
-  const last = runPlacementAutoFix(unburied, importCatalog, { ...fixOptions, mayChange: (entityType, id) => !(entityType === 0 && sealed.has(id) && !landmarks.has(id)) })
+  const pockets = new Set(pocketSealIds)
+  const last = runPlacementAutoFix(unburied, importCatalog, {
+    ...fixOptions,
+    mayChange: (entityType, id) => !(entityType === 0 && sealed.has(id) && !landmarks.has(id)),
+    // A cave rock on an object's entrance goes; the rocks that wall a player into a pocket never do.
+    mayDeleteForEntrance: (entityType, id) => !(entityType === 0 && pockets.has(id)),
+  })
   autoFixWarnings.push(...last.warnings)
   const fixed = separateEncountersFromInteractables(last.fixed, importCatalog).container
 

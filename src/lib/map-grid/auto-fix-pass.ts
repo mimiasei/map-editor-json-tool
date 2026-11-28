@@ -70,6 +70,9 @@ export interface PlacementAutoFixOptions {
   guaranteeReachability?: boolean
   /** Only these objects/squads may be moved or deleted (Generate on this map: what the user placed is never touched). Omitted: any. */
   mayChange?: (entityType: number, id: number) => boolean
+  /** Objects that may be DELETED to free an entrance, when `mayChange` would not allow it (the H3 import's cave rocks: kept everywhere else, but a rock that
+   *  stands on an object's entrance goes, because moving the object instead had no place to go). Omitted: `mayChange` decides. */
+  mayDeleteForEntrance?: (entityType: number, id: number) => boolean
   /** Whether the elevation spike fix may repaint levels. Default true. */
   fixElevation?: boolean
   /** Tiles nothing may be moved onto (the H3 import: rock and the border, where a footprint can lie on one level yet be sealed inside a mountain). */
@@ -100,7 +103,7 @@ export function runPlacementAutoFix(container: MapContainer, catalog: GameCatalo
   for (let pass = 0; pass < MAX_ENTRANCE_AUTOFIX_PASSES; pass++) {
     const entranceCtx = readContext(fixed)
     const entranceAll = computeEntranceAutoFix(entranceCtx, catalog)
-    const entrance = { deletions: entranceAll.deletions.filter((d) => may(0, d.id)), relocations: entranceAll.relocations.filter((r) => may(0, r.id)) }
+    const entrance = { deletions: entranceAll.deletions.filter((d) => (options.mayDeleteForEntrance ?? may)(0, d.id)), relocations: entranceAll.relocations.filter((r) => may(0, r.id)) }
     if (entrance.deletions.length === 0 && entrance.relocations.length === 0) break
     const entranceTotal = entrance.deletions.length + entrance.relocations.length
     let entranceDone = 0
