@@ -3613,6 +3613,47 @@
     "resetAll": "Tout réinitialiser",
     "conflict": "Déjà utilisé par : {{action}}"
   },
+  "onboarding": {
+    "welcomeTitle": "Bienvenue dans TSE",
+    "welcomeBody": "Créez des cartes et des quêtes pour Heroes of Might and Magic: Olden Era.",
+    "createTitle": "Créer une carte",
+    "createHint": "La construire à la main",
+    "generateTitle": "Générer une carte",
+    "generateHint": "Laisser le générateur la créer",
+    "dontShow": "Ne plus afficher",
+    "skipDialog": "Passer",
+    "tutorials": "Tutoriels",
+    "skip": "Passer",
+    "back": "Retour",
+    "next": "Suivant",
+    "done": "Terminé",
+    "create": {
+      "newMapTitle": "Nouvelle carte",
+      "newMapBody": "Cliquez sur Nouvelle carte.",
+      "createMapTitle": "Créer",
+      "createMapBody": "Choisissez une taille et cliquez sur Créer.",
+      "paintModeTitle": "Passer en mode Peinture",
+      "paintModeBody": "Cliquez sur Peindre pour modifier la carte.",
+      "terrainTitle": "Choisir le terrain",
+      "terrainBody": "Cliquez sur Terrain pour choisir un type de sol.",
+      "paintOnMapTitle": "Peindre le sol",
+      "paintOnMapBody": "Faites glisser sur la carte, puis cliquez sur Suivant.",
+      "spawnerTitle": "Ajouter un joueur",
+      "spawnerBody": "Cliquez sur Point d'apparition, puis placez une ville.",
+      "validateTitle": "Vérifier la carte",
+      "validateBody": "Cliquez sur Valider pour trouver les problèmes. Enregistrez avec Ctrl+S."
+    },
+    "generate": {
+      "randomMapTitle": "Ouvrir le générateur",
+      "randomMapBody": "Cliquez sur Générer une carte aléatoire.",
+      "sizePlayersTitle": "Choisir la configuration",
+      "sizePlayersBody": "Choisissez la taille et le nombre de joueurs, puis cliquez sur Suivant.",
+      "generateTitle": "Générer",
+      "generateBody": "Cliquez sur Générer pour créer la carte.",
+      "openMapTitle": "Ouvrir",
+      "openMapBody": "Cliquez sur Ouvrir la carte pour modifier le résultat."
+    }
+  },
   "startScreen": {
     "title": "Heroes of Might and Magic: Olden Era",
     "subtitle": "Éditeur de scénarios et de cartes",

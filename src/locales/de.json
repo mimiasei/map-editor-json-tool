@@ -3564,6 +3564,47 @@
     "resetAll": "Alle zurücksetzen",
     "conflict": "Bereits belegt von: {{action}}"
   },
+  "onboarding": {
+    "welcomeTitle": "Willkommen bei TSE",
+    "welcomeBody": "Erstelle Karten und Quests für Heroes of Might and Magic: Olden Era.",
+    "createTitle": "Karte erstellen",
+    "createHint": "Von Hand bauen",
+    "generateTitle": "Karte generieren",
+    "generateHint": "Vom Generator bauen lassen",
+    "dontShow": "Nicht mehr anzeigen",
+    "skipDialog": "Überspringen",
+    "tutorials": "Tutorials",
+    "skip": "Überspringen",
+    "back": "Zurück",
+    "next": "Weiter",
+    "done": "Fertig",
+    "create": {
+      "newMapTitle": "Neue Karte starten",
+      "newMapBody": "Klicke auf Neue Karte.",
+      "createMapTitle": "Erstellen",
+      "createMapBody": "Wähle eine Größe und klicke auf Erstellen.",
+      "paintModeTitle": "Zu Malen wechseln",
+      "paintModeBody": "Klicke auf Malen, um die Karte zu bearbeiten.",
+      "terrainTitle": "Gelände wählen",
+      "terrainBody": "Klicke auf Gelände und wähle einen Bodentyp.",
+      "paintOnMapTitle": "Boden malen",
+      "paintOnMapBody": "Ziehe über die Karte, dann klicke auf Weiter.",
+      "spawnerTitle": "Spieler hinzufügen",
+      "spawnerBody": "Klicke auf Startpunkt und platziere eine Stadt.",
+      "validateTitle": "Karte prüfen",
+      "validateBody": "Klicke auf Validieren, um Probleme zu finden. Speichern mit Strg+S."
+    },
+    "generate": {
+      "randomMapTitle": "Generator öffnen",
+      "randomMapBody": "Klicke auf Zufällige Karte generieren.",
+      "sizePlayersTitle": "Einstellungen wählen",
+      "sizePlayersBody": "Wähle Größe und Spielerzahl, dann klicke auf Weiter.",
+      "generateTitle": "Generieren",
+      "generateBody": "Klicke auf Generieren, um die Karte zu bauen.",
+      "openMapTitle": "Öffnen",
+      "openMapBody": "Klicke auf Karte öffnen, um das Ergebnis zu bearbeiten."
+    }
+  },
   "startScreen": {
     "title": "Heroes of Might and Magic: Olden Era",
     "subtitle": "Szenario- und Karteneditor",

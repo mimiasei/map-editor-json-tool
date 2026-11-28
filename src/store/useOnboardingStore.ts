@@ -1,0 +1,39 @@
+import { create } from 'zustand'
+import { persist } from 'zustand/middleware'
+
+export type TourId = 'create' | 'generate'
+
+// Only `welcomeDismissed` and `completed` survive a restart; a tour in progress starts over.
+interface OnboardingState {
+  welcomeDismissed: boolean
+  completed: Record<TourId, boolean>
+  activeTour: TourId | null
+  step: number
+  setWelcomeDismissed: (dismissed: boolean) => void
+  startTour: (id: TourId) => void
+  goToStep: (step: number) => void
+  endTour: (finished: boolean) => void
+}
+
+export const useOnboardingStore = create<OnboardingState>()(
+  persist(
+    (set, get) => ({
+      welcomeDismissed: false,
+      completed: { create: false, generate: false },
+      activeTour: null,
+      step: 0,
+      setWelcomeDismissed: (dismissed) => set({ welcomeDismissed: dismissed }),
+      startTour: (id) => set({ activeTour: id, step: 0, welcomeDismissed: true }),
+      goToStep: (step) => set({ step }),
+      endTour: (finished) => {
+        const { activeTour, completed } = get()
+        set({ activeTour: null, step: 0, completed: finished && activeTour ? { ...completed, [activeTour]: true } : completed })
+      },
+    }),
+    {
+      name: 'oe-onboarding',
+      version: 1,
+      partialize: (s) => ({ welcomeDismissed: s.welcomeDismissed, completed: s.completed }),
+    },
+  ),
+)

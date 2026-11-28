@@ -3572,6 +3572,47 @@
     "resetAll": "Reset all",
     "conflict": "Already used by: {{action}}"
   },
+  "onboarding": {
+    "welcomeTitle": "Welcome to TSE",
+    "welcomeBody": "Make maps and quests for Heroes of Might and Magic: Olden Era.",
+    "createTitle": "Create a map",
+    "createHint": "Build one by hand",
+    "generateTitle": "Generate a map",
+    "generateHint": "Let the generator build one",
+    "dontShow": "Don't show this again",
+    "skipDialog": "Skip",
+    "tutorials": "Tutorials",
+    "skip": "Skip",
+    "back": "Back",
+    "next": "Next",
+    "done": "Done",
+    "create": {
+      "newMapTitle": "Start a new map",
+      "newMapBody": "Click New Map.",
+      "createMapTitle": "Create it",
+      "createMapBody": "Pick a size and click Create.",
+      "paintModeTitle": "Switch to Paint",
+      "paintModeBody": "Click Paint to edit the map.",
+      "terrainTitle": "Pick Terrain",
+      "terrainBody": "Click Terrain to choose a ground type.",
+      "paintOnMapTitle": "Paint the ground",
+      "paintOnMapBody": "Drag on the map to paint, then click Next.",
+      "spawnerTitle": "Add a player",
+      "spawnerBody": "Click Spawner, then place a town on the map.",
+      "validateTitle": "Check your map",
+      "validateBody": "Click Validate to find problems. Save with Ctrl+S."
+    },
+    "generate": {
+      "randomMapTitle": "Open the generator",
+      "randomMapBody": "Click Random Map.",
+      "sizePlayersTitle": "Choose the setup",
+      "sizePlayersBody": "Pick the size and number of players, then click Next.",
+      "generateTitle": "Generate",
+      "generateBody": "Click Generate to build the map.",
+      "openMapTitle": "Open it",
+      "openMapBody": "Click Open map to edit the result."
+    }
+  },
   "startScreen": {
     "title": "Heroes of Might and Magic: Olden Era",
     "subtitle": "Scenario &\nMap Editor",

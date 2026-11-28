@@ -3663,6 +3663,47 @@
     "resetAll": "Скинути все",
     "conflict": "Уже використовується: {{action}}"
   },
+  "onboarding": {
+    "welcomeTitle": "Ласкаво просимо до TSE",
+    "welcomeBody": "Створюйте мапи й завдання для Heroes of Might and Magic: Olden Era.",
+    "createTitle": "Створити мапу",
+    "createHint": "Побудувати вручну",
+    "generateTitle": "Згенерувати мапу",
+    "generateHint": "Хай збудує генератор",
+    "dontShow": "Більше не показувати",
+    "skipDialog": "Пропустити",
+    "tutorials": "Навчання",
+    "skip": "Пропустити",
+    "back": "Назад",
+    "next": "Далі",
+    "done": "Готово",
+    "create": {
+      "newMapTitle": "Почніть нову мапу",
+      "newMapBody": "Натисніть «Нова мапа».",
+      "createMapTitle": "Створіть її",
+      "createMapBody": "Виберіть розмір і натисніть «Створити».",
+      "paintModeTitle": "Перейдіть до малювання",
+      "paintModeBody": "Натисніть «Малювати», щоб редагувати мапу.",
+      "terrainTitle": "Виберіть місцевість",
+      "terrainBody": "Натисніть «Ландшафт», щоб вибрати тип землі.",
+      "paintOnMapTitle": "Намалюйте землю",
+      "paintOnMapBody": "Проведіть по карті, потім натисніть «Далі».",
+      "spawnerTitle": "Додайте гравця",
+      "spawnerBody": "Натисніть «Точка появи» і поставте місто на карті.",
+      "validateTitle": "Перевірте мапу",
+      "validateBody": "Натисніть «Перевірити», щоб знайти проблеми. Збережіть через Ctrl+S."
+    },
+    "generate": {
+      "randomMapTitle": "Відкрийте генератор",
+      "randomMapBody": "Натисніть «Згенерувати випадкову мапу».",
+      "sizePlayersTitle": "Виберіть налаштування",
+      "sizePlayersBody": "Виберіть розмір і кількість гравців, потім натисніть «Далі».",
+      "generateTitle": "Згенеруйте",
+      "generateBody": "Натисніть «Згенерувати», щоб створити мапу.",
+      "openMapTitle": "Відкрийте її",
+      "openMapBody": "Натисніть «Відкрити мапу», щоб редагувати результат."
+    }
+  },
   "startScreen": {
     "title": "Heroes of Might and Magic: Olden Era",
     "subtitle": "Редактор сценаріїв і мап",

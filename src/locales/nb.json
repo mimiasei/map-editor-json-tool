@@ -3564,6 +3564,47 @@
     "resetAll": "Tilbakestill alle",
     "conflict": "Brukes allerede av: {{action}}"
   },
+  "onboarding": {
+    "welcomeTitle": "Velkommen til TSE",
+    "welcomeBody": "Lag kart og oppdrag for Heroes of Might and Magic: Olden Era.",
+    "createTitle": "Lag et kart",
+    "createHint": "Bygg et for hånd",
+    "generateTitle": "Generer et kart",
+    "generateHint": "La generatoren bygge et",
+    "dontShow": "Ikke vis dette igjen",
+    "skipDialog": "Hopp over",
+    "tutorials": "Opplæring",
+    "skip": "Hopp over",
+    "back": "Tilbake",
+    "next": "Neste",
+    "done": "Ferdig",
+    "create": {
+      "newMapTitle": "Start et nytt kart",
+      "newMapBody": "Klikk på Nytt kart.",
+      "createMapTitle": "Opprett det",
+      "createMapBody": "Velg en størrelse og klikk på Opprett.",
+      "paintModeTitle": "Bytt til Mal",
+      "paintModeBody": "Klikk på Mal for å redigere kartet.",
+      "terrainTitle": "Velg terreng",
+      "terrainBody": "Klikk på Terreng for å velge en grunntype.",
+      "paintOnMapTitle": "Mal bakken",
+      "paintOnMapBody": "Dra over kartet for å male, og klikk på Neste.",
+      "spawnerTitle": "Legg til en spiller",
+      "spawnerBody": "Klikk på Spawner og plasser en by på kartet.",
+      "validateTitle": "Sjekk kartet",
+      "validateBody": "Klikk på Valider for å finne problemer. Lagre med Ctrl+S."
+    },
+    "generate": {
+      "randomMapTitle": "Åpne generatoren",
+      "randomMapBody": "Klikk på Generer tilfeldig kart.",
+      "sizePlayersTitle": "Velg oppsett",
+      "sizePlayersBody": "Velg størrelse og antall spillere, og klikk på Neste.",
+      "generateTitle": "Generer",
+      "generateBody": "Klikk på Generer for å bygge kartet.",
+      "openMapTitle": "Åpne det",
+      "openMapBody": "Klikk på Åpne kart for å redigere resultatet."
+    }
+  },
   "startScreen": {
     "title": "Heroes of Might and Magic: Olden Era",
     "subtitle": "Scenario- og kartredigerer",

@@ -3663,6 +3663,47 @@
     "resetAll": "Resetuj wszystko",
     "conflict": "Już używane przez: {{action}}"
   },
+  "onboarding": {
+    "welcomeTitle": "Witaj w TSE",
+    "welcomeBody": "Twórz mapy i zadania do Heroes of Might and Magic: Olden Era.",
+    "createTitle": "Utwórz mapę",
+    "createHint": "Zbuduj ją ręcznie",
+    "generateTitle": "Wygeneruj mapę",
+    "generateHint": "Niech zrobi to generator",
+    "dontShow": "Nie pokazuj ponownie",
+    "skipDialog": "Pomiń",
+    "tutorials": "Samouczki",
+    "skip": "Pomiń",
+    "back": "Wstecz",
+    "next": "Dalej",
+    "done": "Gotowe",
+    "create": {
+      "newMapTitle": "Zacznij nową mapę",
+      "newMapBody": "Kliknij Nowa mapa.",
+      "createMapTitle": "Utwórz",
+      "createMapBody": "Wybierz rozmiar i kliknij Utwórz.",
+      "paintModeTitle": "Przejdź do malowania",
+      "paintModeBody": "Kliknij Maluj, aby edytować mapę.",
+      "terrainTitle": "Wybierz teren",
+      "terrainBody": "Kliknij Teren, aby wybrać rodzaj podłoża.",
+      "paintOnMapTitle": "Pomaluj podłoże",
+      "paintOnMapBody": "Przeciągnij po mapie, potem kliknij Dalej.",
+      "spawnerTitle": "Dodaj gracza",
+      "spawnerBody": "Kliknij Punkt startowy i postaw miasto na mapie.",
+      "validateTitle": "Sprawdź mapę",
+      "validateBody": "Kliknij Sprawdź, aby znaleźć problemy. Zapisz skrótem Ctrl+S."
+    },
+    "generate": {
+      "randomMapTitle": "Otwórz generator",
+      "randomMapBody": "Kliknij Generuj losową mapę.",
+      "sizePlayersTitle": "Wybierz ustawienia",
+      "sizePlayersBody": "Wybierz rozmiar i liczbę graczy, potem kliknij Dalej.",
+      "generateTitle": "Generuj",
+      "generateBody": "Kliknij Generuj, aby zbudować mapę.",
+      "openMapTitle": "Otwórz",
+      "openMapBody": "Kliknij Otwórz mapę, aby edytować wynik."
+    }
+  },
   "startScreen": {
     "title": "Heroes of Might and Magic: Olden Era",
     "subtitle": "Edytor scenariuszy\ni map",

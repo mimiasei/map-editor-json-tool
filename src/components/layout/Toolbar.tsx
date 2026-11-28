@@ -904,6 +904,7 @@ export default function Toolbar({
       }
       label={t('layout.toolbar.validate')}
       title={t('layout.toolbar.validateScenario')}
+      data-tour="validate"
       onClick={handleOpenValidate}
     />
   )
@@ -948,6 +949,7 @@ export default function Toolbar({
               icon={<FilePlus className="h-3.5 w-3.5" />}
               label={t('layout.toolbar.newMap')}
               title={t('layout.toolbar.createANewBlankMap')}
+              data-tour="new-map"
               onClick={handleNewMapClick}
             />
           )}
@@ -962,6 +964,7 @@ export default function Toolbar({
           <ToolButton
             icon={<Dices className="h-3.5 w-3.5" />}
             label={t('common.generateRandomMapDialog.generateRandomMap')}
+            data-tour="random-map"
             onClick={handleGenerateMapClick}
           />
           {isTauri() && (

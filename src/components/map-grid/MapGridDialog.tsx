@@ -4942,6 +4942,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                   label={t('mapGrid.mapGridDialog.paint')}
                   active={gridMode === 'paint'}
                   activeClass="bg-amber-500 text-white shadow-sm"
+                  data-tour="paint-mode"
                   onClick={() => setGridMode('paint')}
                 />
               </div>

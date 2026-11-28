@@ -771,7 +771,7 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
                   </div>
 
                   <div className="space-y-1.5">
-                    <div className="grid grid-cols-3 gap-3">
+                    <div className="grid grid-cols-3 gap-3" data-tour="rmg-size-players">
                       <div className="space-y-1.5">
                         <Label className="text-xs">{t('shared.size')}</Label>
                         <Select value={sizeKey} onValueChange={setSizeKey} disabled={terrainLocked}>
@@ -1348,6 +1348,7 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
               </Button>
               <Button
                 size="sm"
+                data-tour="rmg-open"
                 disabled={generating}
                 onClick={() => {
                   onGenerated({ name: generated.name, warnings: generated.warnings })
@@ -1375,7 +1376,7 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
               <Button variant="ghost" data-skin-large size="sm" onClick={() => onOpenChange(false)} disabled={generating}>
                 {t('shared.cancel')}
               </Button>
-              <Button data-skin-large size="sm" onClick={footerAction} disabled={generating || previewBusy || !mapName.trim()}>
+              <Button data-skin-large size="sm" data-tour="rmg-generate" onClick={footerAction} disabled={generating || previewBusy || !mapName.trim()}>
                 {footerLabel}
               </Button>
             </>
