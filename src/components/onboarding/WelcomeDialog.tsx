@@ -41,7 +41,7 @@ export default function WelcomeDialog({ open, onOpenChange }: Props) {
             <DialogTitle className="flex flex-col gap-1">
               <span className="text-[11px] font-medium">{t('startScreen.title')}</span>
               {/* Same title as the start screen; its subtitle has a line break that the dialog turns into a space. */}
-              <span data-skin-display className="text-2xl font-bold leading-tight">{t('startScreen.subtitle').split('\n').join(' ')}</span>
+              <span data-skin-display className="text-2xl font-bold leading-tight text-secondary dark:text-muted-foreground">{t('startScreen.subtitle').split('\n').join(' ')}</span>
             </DialogTitle>
             <DialogDescription>{t('onboarding.welcomeBody')}</DialogDescription>
           </div>
