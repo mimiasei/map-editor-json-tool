@@ -1388,6 +1388,26 @@
       "highlightPortal": "Hervorheben"
     },
     "mapGridSettingsDialog": {
+      "tip": {
+        "terrainTexture": "Zeichnet die Bodentexturen des Spiels unter der Karte.",
+        "terrainOpacity": "Wie stark die Biomfarben zu sehen sind.",
+        "fadeBetweenBiomes": "Blendet Bodentexturen weich ein, wo Biome aufeinandertreffen.",
+        "iconImages": "Zeigt echte Objektbilder statt Buchstabenmarken.",
+        "rotationNumbers": "Zeigt den Winkel gedrehter Objekte als kleine Zahl.",
+        "drawingQuality": "Niedriger, wenn die Karte langsam ist. Höher ist schärfer, braucht aber mehr Speicher.",
+        "objectCount": "Zeigt, wie viele Objekte auf einem Feld liegen.",
+        "gridLines": "Zeichnet eine Linie zwischen den Feldern.",
+        "gridNumbers": "Zeigt Zeilen- und Spaltennummern am Kartenrand.",
+        "gridHover": "Umrandet das Feld unter dem Zeiger.",
+        "elevationShading": "Färbt erhöhte Felder heller und abgesenkte dunkler.",
+        "cliffEdges": "Zeichnet die Klippenteile des Spiels an erhöhtem Land.",
+        "texturedLines": "Füllt Straßen und Flüsse mit den Texturen des Spiels.",
+        "waterSurface": "Zeichnet Wasser als bewegte Oberfläche.",
+        "lineShading": "Dunkelt die langen Ränder von Straßen und Flüssen ab.",
+        "confirmDelete": "Fragt vor dem Löschen eines einzelnen Objekts.",
+        "backgroundImage": "Ein Bild unter der Karte zum Nachzeichnen.",
+        "bucketBoundary": "Der Gelände-Eimer stoppt an Objekten und Wänden, statt darunter zu malen."
+      },
       "mapGridSettings": "Kartenraster-Einstellungen",
       "terrainTexture": "Geländetextur",
       "extractTheGameImagesDesktop": "Extrahieren Sie die Spielbilder (Desktop-App), um Bodentexturen zu aktivieren.",

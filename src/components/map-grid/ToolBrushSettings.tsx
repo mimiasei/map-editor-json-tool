@@ -7,11 +7,9 @@
 // component rather than each getting its own, since only one of them is
 // ever active at a time.
 
-import type { ReactNode } from 'react'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import LabelWithTooltip from '@/components/map-grid/LabelWithTooltip'
 import { Switch } from '@/components/ui/switch'
 import { Slider } from '@/components/ui/slider'
-import { Label } from '@/components/ui/label'
 import { DEFAULT_SQUAD_DIFFICULTY_RANGES, squadDifficultyName, type DifficultyRange } from '@/lib/map-grid/squad-pool'
 import { useTranslation } from 'react-i18next'
 
@@ -65,28 +63,6 @@ function pctLabel(value: number, zeroLabel: string, oneLabel: string): string {
   if (value <= 0) return zeroLabel
   if (value >= 1) return oneLabel
   return `${Math.round(value * 100)}%`
-}
-
-/** Every setting's description moved from an always-visible line of text to
- *  a hover tooltip on its label (user-requested) — the dotted underline is
- *  the hover affordance since there's no other visual cue a label is
- *  interactive here. */
-function LabelWithTooltip({ htmlFor, tooltip, children }: { htmlFor?: string; tooltip: string; children: ReactNode }) {
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <Label
-          htmlFor={htmlFor}
-          className="text-xs cursor-help underline decoration-dotted decoration-muted-foreground/50 underline-offset-2"
-        >
-          {children}
-        </Label>
-      </TooltipTrigger>
-      <TooltipContent side="top" className="max-w-56 text-xs">
-        {tooltip}
-      </TooltipContent>
-    </Tooltip>
-  )
 }
 
 export default function ToolBrushSettings({
