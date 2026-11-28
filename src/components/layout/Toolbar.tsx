@@ -26,6 +26,7 @@ import { DraggableDialogContent, DraggableDialogDragHandle } from '@/components/
 import NewMapDialog from '@/components/common/NewMapDialog'
 import GenerateOnMapDialog from '@/components/common/GenerateOnMapDialog'
 import { useViewBridgeStore } from '@/store/useViewBridgeStore'
+import { useOnboardingStore } from '@/store/useOnboardingStore'
 import { saveMapFile } from '@/lib/map-save'
 import { logInfo, logWarn, logError } from '@/lib/logger'
 import { Button } from '@/components/ui/button'
@@ -1685,6 +1686,8 @@ export default function Toolbar({
           open={newMapOpen}
           onOpenChange={setNewMapOpen}
           onCreated={({ warnings }) => {
+            // The tutorial shows the new map at 80%, so the user can see the tiles they are about to paint.
+            if (useOnboardingStore.getState().activeTour === 'create') useOnboardingStore.getState().setPendingZoom(0.8)
             if (warnings.length > 0) {
               setImportWarnings(warnings)
               setImportFeedbackOpen(true)

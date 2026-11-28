@@ -115,6 +115,7 @@ import { isTauri, openImageFile } from '@/lib/native-fs'
 import { useMapDocumentStore } from '@/store/useMapDocumentStore'
 import { useHotkeys } from '@/hooks/useHotkeys'
 import { useViewBridgeStore } from '@/store/useViewBridgeStore'
+import { useOnboardingStore } from '@/store/useOnboardingStore'
 import type { SubjectKey } from '@/lib/trigger-subjects'
 import type { MapSaveEdit } from '@/lib/map-save'
 import { stepRotation } from '@/lib/map-write'
@@ -1699,6 +1700,20 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     })
     setContainerSize({ width, height })
   }, [viewportEl, sizeX, sizeZ])
+
+  // The "Create a map" tutorial asks for the new map at 80%. Applied after a short wait so it lands on top of the auto-fit above
+  // (a fresh dialog fits on its first measurement), centred on the map, and only once.
+  const pendingZoom = useOnboardingStore((s) => s.pendingZoom)
+  useEffect(() => {
+    if (pendingZoom === null || !viewportEl || sizeX <= 0 || sizeZ <= 0) return
+    const timer = window.setTimeout(() => {
+      const { width, height } = viewportEl.getBoundingClientRect()
+      if (width <= 0 || height <= 0) return
+      setTransform({ scale: pendingZoom, x: (width - sizeX * BASE_CELL_PX * pendingZoom) / 2, y: (height - sizeZ * BASE_CELL_PX * pendingZoom) / 2 })
+      useOnboardingStore.getState().setPendingZoom(null)
+    }, 300)
+    return () => window.clearTimeout(timer)
+  }, [pendingZoom, viewportEl, sizeX, sizeZ])
 
   // Auto-fit on the FIRST real (non-zero) layout measurement after opening.
   const hasAutoFitRef = useRef(false)

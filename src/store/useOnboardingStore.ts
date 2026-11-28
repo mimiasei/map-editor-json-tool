@@ -9,6 +9,9 @@ interface OnboardingState {
   completed: Record<TourId, boolean>
   activeTour: TourId | null
   step: number
+  /** Zoom (1 = 100%) the Map Grid applies to the next map it shows, then clears; set by the "Create a map" tutorial. */
+  pendingZoom: number | null
+  setPendingZoom: (zoom: number | null) => void
   setWelcomeDismissed: (dismissed: boolean) => void
   startTour: (id: TourId) => void
   goToStep: (step: number) => void
@@ -22,12 +25,14 @@ export const useOnboardingStore = create<OnboardingState>()(
       completed: { create: false, generate: false },
       activeTour: null,
       step: 0,
+      pendingZoom: null,
+      setPendingZoom: (zoom) => set({ pendingZoom: zoom }),
       setWelcomeDismissed: (dismissed) => set({ welcomeDismissed: dismissed }),
       startTour: (id) => set({ activeTour: id, step: 0 }),
       goToStep: (step) => set({ step }),
       endTour: (finished) => {
         const { activeTour, completed } = get()
-        set({ activeTour: null, step: 0, completed: finished && activeTour ? { ...completed, [activeTour]: true } : completed })
+        set({ activeTour: null, step: 0, pendingZoom: null, completed: finished && activeTour ? { ...completed, [activeTour]: true } : completed })
       },
     }),
     {
