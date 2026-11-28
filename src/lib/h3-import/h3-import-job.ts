@@ -49,7 +49,7 @@ export interface H3ImportJobResult {
 export async function runH3ImportJob(input: H3ImportJobInput, onProgress?: H3ImportProgress): Promise<H3ImportJobResult> {
   if (i18n.language !== input.language) await i18n.changeLanguage(input.language)
   applyMappingEdits(input.mappingEdits)
-  const { container, report, localizationTokens, customMapObjects, dialogFlows, sealIds, forbiddenNodes } =
+  const { container, report, localizationTokens, customMapObjects, dialogFlows, sealIds, landmarkIds, pocketSealIds, forbiddenNodes } =
     await convertH3mToMap(input.data, input.catalog, input.template, undefined, onProgress, input.mapName)
   // The converter's custom map objects (the subterranean gates) are clones of real ones under a new sid the game's catalog does not list, so the
   // passes below get the catalog with those clones added: same footprint as the source, the clone's own name.
@@ -64,10 +64,13 @@ export async function runH3ImportJob(input: H3ImportJobInput, onProgress?: H3Imp
   // converter's levels are H3's rock and floor, and a lone rock tile is real H3 data (the spike fix would raise the floor tile it encloses).
   await reportH3Stage(onProgress, 'fixing', 78)
   const sealed = new Set(sealIds)
-  const { fixed: autoFixed, warnings: autoFixWarnings } = runPlacementAutoFix(container, importCatalog, {
-    mayChange: (entityType, id) => !(entityType === 0 && sealed.has(id)),
+  const fixOptions = {
+    mayChange: (entityType: number, id: number) => !(entityType === 0 && sealed.has(id)),
     fixElevation: false,
     forbiddenNodes,
+  }
+  const { fixed: autoFixed, warnings: autoFixWarnings } = runPlacementAutoFix(container, importCatalog, {
+    ...fixOptions,
     // The auto-fix is the longest stretch (about a minute on a large map): its own progress fills the 78-90 range of the bar.
     onProgress: (fraction) => onProgress?.(stageLabel('fixing'), 78 + 12 * fraction, 'fixing'),
   })
@@ -91,7 +94,19 @@ export async function runH3ImportJob(input: H3ImportJobInput, onProgress?: H3Imp
   // H3 lets a monster stand on an object's own tile; in OE that leaves an interactable with an encounter on top of it (encounter-separation.ts).
   const separated = separateEncountersFromInteractables(autoFixed, importCatalog).container
   // The steps above move things after the auto-fix, so a pickup can have ended up under something again.
-  const { container: fixed } = unburyPickups(separated, importCatalog, (entityType, id) => !(entityType === 0 && sealed.has(id)))
+  const unburied = unburyPickups(separated, importCatalog, fixOptions.mayChange).container
+  // The steps above change the map after the auto-fix ran, so it runs once more as the last pass, the same as pressing Auto-fix in the validator.
+  // (An RMG map never needs this: its generator ends with the auto-fix. An import moves objects afterwards.)
+  const landmarks = new Set(landmarkIds)
+  const pockets = new Set(pocketSealIds)
+  const last = runPlacementAutoFix(unburied, importCatalog, {
+    ...fixOptions,
+    mayChange: (entityType, id) => !(entityType === 0 && sealed.has(id) && !landmarks.has(id)),
+    // A cave rock on an object's entrance goes; the rocks that wall a player into a pocket never do.
+    mayDeleteForEntrance: (entityType, id) => !(entityType === 0 && pockets.has(id)),
+  })
+  autoFixWarnings.push(...last.warnings)
+  const fixed = separateEncountersFromInteractables(last.fixed, importCatalog).container
 
   await reportH3Stage(onProgress, 'validating', 90)
   const finalContext = extractMapContext(containerToRawBlocks(fixed))

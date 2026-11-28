@@ -96,7 +96,10 @@ export function buildGlobalEventQuest(event: H3mGlobalTimedEvent, existingSids: 
 
   const dialogFlow: DialogFlow = {
     id: dialogId,
-    slides: message ? [{ id: '1', text: dialogTextSid, end: true }] : [],
+    // The text is a localization token, like the story builder's dialogs.
+    localization: true,
+    // The first slide must be called 'start': the game logs "dont have slide start" and shows a blank dialog otherwise (verified in-game, CLAUDE.md).
+    slides: message ? [{ id: 'start', text: dialogTextSid, end: true }] : [],
   }
 
   const quest: GlobalEventQuest = {

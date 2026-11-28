@@ -440,7 +440,9 @@
       "intro": "Mapa została zapisana, ale poniższe obiekty mają problemy:",
       "autoFixResult": "Automatyczna naprawa rozwiązała problemy: {{fixed}} — pozostałe ({{remaining}}) nie dały się naprawić automatycznie. Napraw je ręcznie.",
       "scaleGuard": "Dopasuj straż",
-      "scaleGuardTitle": "Ustawia wartość losowego oddziału straży na typową dla tego obiektu"
+      "scaleGuardTitle": "Ustawia wartość losowego oddziału straży na typową dla tego obiektu",
+      "scaleAllGuards": "Dopasuj wszystkie straże",
+      "scaleAllGuardsTitle": "Ustawia każdą straż z listy na typową wartość dla jej obiektu (jeden krok cofania)"
     },
     "newMapDialog": {
       "createNewMap": "Utwórz nową mapę",
@@ -2412,6 +2414,8 @@
       "publishMapYouHaveChanges": "Opublikuj mapę — masz zmiany, które nie trafiły jeszcze do gry (własni bohaterowie/obiekty/artefakty, dialogi, lokalizacja)",
       "publishNudge": "Zapisano. Gra dostaje dialogi, teksty i własną zawartość tylko przez Publikuj: opublikuj ZIP mapy, żeby działały w grze.",
       "publishNudgeAction": "Publikuj…",
+      "publishNudgeTitle": "Opublikuj mapę przed grą",
+      "publishNudgeLater": "Nie teraz",
       "jsonNoMapWarning": "Otwarto tylko jako skrypt: obok pliku nie znaleziono pasującego .map, więc zadań nie można zapisać w mapie gry. Otwórz .map, aby pracować nad obiema częściami.",
       "paintPlayerAreas": "Maluj obszary graczy",
       "paintPlayerAreasHint": "Ta mapa nie ma obszarów graczy, więc nie można porównać graczy. Namaluj po jednym wokół każdego miasta gracza, rozmieszczone tak, jak generator map losowych rozmieszcza strefy graczy.",

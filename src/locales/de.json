@@ -414,7 +414,9 @@
       "intro": "Die Karte wurde gespeichert, aber die folgenden Objekte haben Probleme:",
       "autoFixResult": "Die automatische Korrektur hat {{fixed}} Problem(e) gelöst — {{remaining}} konnten nicht automatisch behoben werden. Beheben Sie sie manuell.",
       "scaleGuard": "Wache anpassen",
-      "scaleGuardTitle": "Setzt den Zufallstrupp-Wert der Wache auf einen für dieses Objekt typischen Wert"
+      "scaleGuardTitle": "Setzt den Zufallstrupp-Wert der Wache auf einen für dieses Objekt typischen Wert",
+      "scaleAllGuards": "Alle Wachen anpassen",
+      "scaleAllGuardsTitle": "Setzt jede Wache der Liste auf einen für ihr Objekt typischen Wert (ein Rückgängig-Schritt)"
     },
     "newMapDialog": {
       "createNewMap": "Neue Karte erstellen",
@@ -2336,6 +2338,8 @@
       "publishMapYouHaveChanges": "Karte veröffentlichen — Sie haben Änderungen, die noch nicht ins Spiel geschrieben wurden (benutzerdefinierte Helden/Objekte/Artefakte, Dialoge, Lokalisierung)",
       "publishNudge": "Gespeichert. Dialoge, Texte und eigene Inhalte erreichen das Spiel nur über Veröffentlichen: Veröffentliche die Karten-ZIP, damit sie im Spiel funktionieren.",
       "publishNudgeAction": "Veröffentlichen…",
+      "publishNudgeTitle": "Karte vor dem Spielen veröffentlichen",
+      "publishNudgeLater": "Jetzt nicht",
       "jsonNoMapWarning": "Nur als Skript geöffnet: neben dieser Datei wurde keine passende .map gefunden, daher können Quests nicht in eine Spielkarte gespeichert werden. Öffne die .map, um beides zu bearbeiten.",
       "paintPlayerAreas": "Spielerbereiche malen",
       "paintPlayerAreasHint": "Diese Karte hat keine Spielerbereiche, daher lassen sich die Spieler nicht vergleichen. Male um jede Spielerstadt einen, so angelegt wie der Zufallskartengenerator seine Spielerzonen anlegt.",

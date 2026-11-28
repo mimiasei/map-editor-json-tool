@@ -18,6 +18,7 @@ import { computeConnectivityGuarantee } from './connectivity-guarantee'
 import { computeWaterSpeckGuarantee } from './water-specks'
 import { computeOverlapAutoFix } from './overlap-autofix'
 import { unburyPickups } from './pickup-unbury'
+import { computeIsolationFix } from './isolation-autofix'
 import { duplicateEncounterIds } from './encounter-dedupe'
 import { computeElevationSpikeAutoFix } from './elevation-spike-autofix'
 import { findMapValidationIssues, describeMapValidationIssue } from './map-validation'
@@ -57,6 +58,9 @@ const MAX_REACHABILITY_AUTOFIX_PASSES = 5
 // on a different decoration's footprint).
 const MAX_OVERLAP_AUTOFIX_PASSES = 5
 
+// One isolated start is fixed per round, so this is about the number of players on a map.
+const MAX_ISOLATION_AUTOFIX_PASSES = 8
+
 export interface PlacementAutoFixOptions {
   /** Generated maps only (issue #248): after the normal passes, additionally
    *  guarantee every elevated area has a working ramp and every placement is
@@ -66,6 +70,9 @@ export interface PlacementAutoFixOptions {
   guaranteeReachability?: boolean
   /** Only these objects/squads may be moved or deleted (Generate on this map: what the user placed is never touched). Omitted: any. */
   mayChange?: (entityType: number, id: number) => boolean
+  /** Objects that may be DELETED to free an entrance, when `mayChange` would not allow it (the H3 import's cave rocks: kept everywhere else, but a rock that
+   *  stands on an object's entrance goes, because moving the object instead had no place to go). Omitted: `mayChange` decides. */
+  mayDeleteForEntrance?: (entityType: number, id: number) => boolean
   /** Whether the elevation spike fix may repaint levels. Default true. */
   fixElevation?: boolean
   /** Tiles nothing may be moved onto (the H3 import: rock and the border, where a footprint can lie on one level yet be sealed inside a mountain). */
@@ -96,7 +103,7 @@ export function runPlacementAutoFix(container: MapContainer, catalog: GameCatalo
   for (let pass = 0; pass < MAX_ENTRANCE_AUTOFIX_PASSES; pass++) {
     const entranceCtx = readContext(fixed)
     const entranceAll = computeEntranceAutoFix(entranceCtx, catalog)
-    const entrance = { deletions: entranceAll.deletions.filter((d) => may(0, d.id)), relocations: entranceAll.relocations.filter((r) => may(0, r.id)) }
+    const entrance = { deletions: entranceAll.deletions.filter((d) => (options.mayDeleteForEntrance ?? may)(0, d.id)), relocations: entranceAll.relocations.filter((r) => may(0, r.id)) }
     if (entrance.deletions.length === 0 && entrance.relocations.length === 0) break
     const entranceTotal = entrance.deletions.length + entrance.relocations.length
     let entranceDone = 0
@@ -131,6 +138,14 @@ export function runPlacementAutoFix(container: MapContainer, catalog: GameCatalo
       reachabilityStep()
     }
     reachabilityFixCount += reachability.deletions.length + reachability.relocations.length
+  }
+
+  // A player start walled off from every other player by a few objects: clear that chain (isolation-autofix.ts), one start per round.
+  for (let pass = 0; pass < MAX_ISOLATION_AUTOFIX_PASSES; pass++) {
+    const isolation = computeIsolationFix(readContext(fixed), catalog, may)
+    if (isolation.deletions.length === 0 && isolation.relocations.length === 0) break
+    for (const del of isolation.deletions) fixed = applyMapEdit(fixed, { kind: 'deleteObject', entityType: 0, entityId: del.id }).container
+    for (const rel of isolation.relocations) fixed = applyMapEdit(fixed, { kind: 'moveObject', entityType: 0, entityId: rel.id, newNode: rel.toNode }).container
   }
 
   progress(0.545)

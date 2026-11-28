@@ -23,6 +23,7 @@ import { findMapValidationIssues, type MapValidationIssue } from '@/lib/map-grid
 import { computeBoundsAutoFix } from '@/lib/map-grid/bounds-autofix'
 import { computeEntranceAutoFix } from '@/lib/map-grid/entrance-autofix'
 import { duplicateEncounterIds } from '@/lib/map-grid/encounter-dedupe'
+import { computeIsolationFix } from '@/lib/map-grid/isolation-autofix'
 import { computeReachabilityAutoFix, findUnreachablePlacements, type UnreachablePlacement } from '@/lib/map-grid/reachability-validation'
 
 // Same re-run-to-convergence rationale as auto-fix-pass.ts's own identical
@@ -210,6 +211,16 @@ export const useMapDocumentStore = create<MapDocumentStore>()(
           reachabilityFixCount += reachability.deletions.length + reachability.relocations.length
         }
 
+        // A player start walled off from every other player: clear the chain of objects between them (one start per round).
+        let isolationFixCount = 0
+        for (let pass = 0; pass < 8; pass++) {
+          const isolation = computeIsolationFix(extractMapContext(containerToRawBlocks(get().container ?? current)), catalog, () => true)
+          if (isolation.deletions.length === 0 && isolation.relocations.length === 0) break
+          for (const del of isolation.deletions) get().applyEdit({ kind: 'deleteObject', entityType: 0, entityId: del.id })
+          for (const rel of isolation.relocations) get().applyEdit({ kind: 'moveObject', entityType: 0, entityId: rel.id, newNode: rel.toNode })
+          isolationFixCount += isolation.deletions.length + isolation.relocations.length
+        }
+
         // The relocations above can stack two encounters on one tile, which the game cannot load; also repairs a map that already has some.
         const duplicateEncounters = duplicateEncounterIds(extractMapContext(containerToRawBlocks(get().container ?? current)).placedObjects)
         for (const id of duplicateEncounters) get().applyEdit({ kind: 'deleteObject', entityType: 0, entityId: id })
@@ -217,7 +228,7 @@ export const useMapDocumentStore = create<MapDocumentStore>()(
         const finalCtx = extractMapContext(containerToRawBlocks(get().container ?? current))
         const remainingIssues = findMapValidationIssues(finalCtx, catalog)
         const remainingUnreachable = findUnreachablePlacements(finalCtx, catalog)
-        const fixedCount = bounds.fixes.length + entranceFixCount + reachabilityFixCount + duplicateEncounters.length
+        const fixedCount = bounds.fixes.length + entranceFixCount + reachabilityFixCount + isolationFixCount + duplicateEncounters.length
         return { fixedCount, remainingIssues, remainingUnreachable }
       },
 

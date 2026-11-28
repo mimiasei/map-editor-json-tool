@@ -414,7 +414,9 @@
       "intro": "Kartet ble lagret, men følgende objekt(er) har problemer:",
       "autoFixResult": "Automatisk retting løste {{fixed}} problem(er) — {{remaining}} kunne fortsatt ikke rettes automatisk. Rett dem opp manuelt.",
       "scaleGuard": "Skaler vakt",
-      "scaleGuardTitle": "Setter vaktens tilfeldige tropp til en typisk verdi for dette objektet"
+      "scaleGuardTitle": "Setter vaktens tilfeldige tropp til en typisk verdi for dette objektet",
+      "scaleAllGuards": "Skaler alle vakter",
+      "scaleAllGuardsTitle": "Setter hver vakt i listen til en typisk verdi for objektet (ett angre-steg)"
     },
     "newMapDialog": {
       "createNewMap": "Opprett nytt kart",
@@ -2336,6 +2338,8 @@
       "publishMapYouHaveChanges": "Publiser kart — du har endringer som ennå ikke er skrevet til spillet (egendefinerte helter/objekter/artefakter, dialoger, lokalisering)",
       "publishNudge": "Lagret. Spillet får dialogene, tekstene og det egendefinerte innholdet ditt bare gjennom Publiser: publiser kart-ZIP-en så de virker i spillet.",
       "publishNudgeAction": "Publiser…",
+      "publishNudgeTitle": "Publiser kartet før du spiller",
+      "publishNudgeLater": "Ikke nå",
       "jsonNoMapWarning": "Åpnet som bare skript: fant ingen tilhørende .map ved siden av denne filen, så oppdrag kan ikke lagres i et spillkart. Åpne .map for å jobbe med begge.",
       "paintPlayerAreas": "Mal spillerområder",
       "paintPlayerAreasHint": "Dette kartet har ingen spillerområder, så spillerne kan ikke sammenlignes. Mal ett rundt hver spillerby, lagt ut slik tilfeldig-kart-generatoren legger ut spillersonene sine.",

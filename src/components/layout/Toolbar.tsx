@@ -106,7 +106,7 @@ import { computePlayerBalance, type PlayerBalance } from '@/lib/map-grid/player-
 import { hasPlayerAreas, planPlayerAreas, playerCities } from '@/lib/map-grid/auto-player-areas'
 import { planRebalance, type RebalanceSuggestion } from '@/lib/map-grid/player-rebalance'
 import RebalanceDialog from '@/components/common/RebalanceDialog'
-import { Eraser, ImageIcon, Import, X } from '@/components/ui/icons'
+import { Eraser, ImageIcon, Import } from '@/components/ui/icons'
 
 import { useMapGridStore } from '@/store/useMapGridStore'
 import { useTranslation } from 'react-i18next'
@@ -820,6 +820,19 @@ export default function Toolbar({
     useMapDocumentStore.getState().applyEdit({ kind: 'setRandomSquadValue', ...edit })
     recheckPlacement()
   }
+  /** "Scale guard" for every row that has one, as one undo step. A guard shared by two rows is scaled once, for the first. */
+  const scaleAllGuards = () => {
+    const edits = new Map<number, NonNullable<ReturnType<typeof scaleGuardEdit>>>()
+    for (const m of guardRewards) {
+      const edit = scaleGuardEdit(m, catalog)
+      if (edit && !edits.has(edit.entityId)) edits.set(edit.entityId, edit)
+    }
+    if (edits.size === 0) return
+    useMapDocumentStore.getState().applyEditsAsOne((apply) => {
+      for (const edit of edits.values()) apply({ kind: 'setRandomSquadValue', ...edit })
+    })
+    recheckPlacement()
+  }
   /** What blocks each flagged entrance (type-0 objects), worked out once per list: it walks every object's footprint. */
   const entranceBlockerMap = useMemo(() => {
     const map = new Map<number, { entityType: 0; id: number }[]>()
@@ -1432,7 +1445,14 @@ export default function Toolbar({
             )}
             {guardRewards.length > 0 && (
               <>
-                <div className="border-t border-border pt-2 text-xs font-medium text-muted-foreground">{t('layout.toolbar.guardRewardSection')}</div>
+                <div className="flex items-center justify-between gap-2 border-t border-border pt-2 text-xs font-medium text-muted-foreground">
+                  <span>{t('layout.toolbar.guardRewardSection')}</span>
+                  {guardRewards.some((m) => scaleGuardEdit(m, catalog) !== null) && (
+                    <Button size="sm" variant="outline" className="h-6 px-2 text-xs" title={t('common.mapValidationErrorDialog.scaleAllGuardsTitle')} onClick={scaleAllGuards}>
+                      {t('common.mapValidationErrorDialog.scaleAllGuards')}
+                    </Button>
+                  )}
+                </div>
                 {guardRewards.map((m, i) => (
                   <Alert key={`guard-reward-${i}`}
                          className="border-yellow-600/50 bg-yellow-50 dark:bg-yellow-950/30 cursor-pointer hover:bg-yellow-100 dark:hover:bg-yellow-900/40"
@@ -1598,20 +1618,24 @@ export default function Toolbar({
       )}
 
       {/* After Save: the dialogs, text and custom content only reach the game through Publish. */}
-      {publishNudge && !publishOpen && (
-        <div role="status" className="fixed bottom-4 right-4 z-50 flex max-w-sm items-start gap-3 rounded-lg border border-amber-500/60 bg-card p-3 text-xs shadow-lg">
-          <UploadCloud className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
-          <div className="space-y-2">
-            <p>{t('layout.toolbar.publishNudge')}</p>
-            <Button size="sm" className="h-7 text-xs" onClick={() => { setPublishNudge(false); setPublishOpen(true) }}>
-              {t('layout.toolbar.publishNudgeAction')}
-            </Button>
+      {/* A modal in the middle of the page, not a corner toast: a small notice in the corner was easy to miss and the map then never worked in the game. */}
+      <Dialog open={publishNudge && !publishOpen} onOpenChange={(open) => { if (!open) setPublishNudge(false) }}>
+        <DialogContent className="max-w-[29.4rem] border-amber-500/60">
+          <div className="flex flex-col items-center gap-4 py-2 text-center">
+            <UploadCloud className="h-12 w-12 text-amber-500" />
+            <DialogTitle className="whitespace-nowrap text-xl">{t('layout.toolbar.publishNudgeTitle')}</DialogTitle>
+            <p className="text-sm text-muted-foreground">{t('layout.toolbar.publishNudge')}</p>
+            <div className="flex gap-2">
+              <Button size="lg" onClick={() => { setPublishNudge(false); setPublishOpen(true) }}>
+                {t('layout.toolbar.publishNudgeAction')}
+              </Button>
+              <Button size="lg" variant="outline" onClick={() => setPublishNudge(false)}>
+                {t('layout.toolbar.publishNudgeLater')}
+              </Button>
+            </div>
           </div>
-          <button type="button" className="shrink-0 text-muted-foreground hover:text-foreground" onClick={() => setPublishNudge(false)} aria-label={t('ui.close')}>
-            <X className="h-3.5 w-3.5" />
-          </button>
-        </div>
-      )}
+        </DialogContent>
+      </Dialog>
 
       {/* About works in both builds — the version row just reads "web build" on the web. */}
       <AboutDialog open={aboutOpen} onOpenChange={setAboutOpen} />
