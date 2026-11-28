@@ -11,7 +11,7 @@ import { TOURS, type TourStep } from '@/lib/onboarding/tours'
 import { useOnboardingStore } from '@/store/useOnboardingStore'
 
 const RING_PAD = 4
-const CARD_WIDTH = 288
+const CARD_WIDTH = 340
 const CARD_GAP = 14
 
 function findTarget(step: TourStep): HTMLElement | null {
@@ -78,7 +78,7 @@ export default function TutorialOverlay() {
   let cardStyle: React.CSSProperties = { left: '50%', bottom: 24, transform: 'translateX(-50%)' }
   if (rect) {
     const left = Math.min(Math.max(8, rect.left + rect.width / 2 - CARD_WIDTH / 2), window.innerWidth - CARD_WIDTH - 8)
-    const below = rect.bottom + RING_PAD + CARD_GAP + 160 < window.innerHeight
+    const below = rect.bottom + RING_PAD + CARD_GAP + 200 < window.innerHeight
     cardStyle = below ? { left, top: rect.bottom + RING_PAD + CARD_GAP } : { left, bottom: window.innerHeight - rect.top + RING_PAD + CARD_GAP }
     // A target that fills the window (the map viewport) gets the card at the bottom instead.
     if (rect.height > window.innerHeight * 0.6) cardStyle = { left: '50%', bottom: 24, transform: 'translateX(-50%)' }
@@ -100,7 +100,7 @@ export default function TutorialOverlay() {
       <div
         role="dialog"
         aria-label={tx(`${base}Title`)}
-        className="fixed z-[201] space-y-2 rounded-lg border border-amber-500/60 bg-card p-3 text-card-foreground shadow-xl"
+        className="fixed z-[201] space-y-3 rounded-lg border border-amber-500/60 bg-card px-6 py-5 text-card-foreground shadow-xl"
         style={{ ...cardStyle, width: CARD_WIDTH, pointerEvents: 'auto' }}
       >
         <div className="flex items-baseline justify-between gap-2">
