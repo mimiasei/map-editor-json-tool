@@ -3406,6 +3406,8 @@
       "unreachableBlockedBy": "{{where}} — utilgjengelig fra enhver spillerstart, blokkert av: {{blockers}}",
       "blocker": "{{sid}} (id {{id}})",
       "isolatedPlayerStart": "Spiller {{owner}} sin {{sid}} (id {{id}}) ved ({{x}}, {{z}}) kan ikke nå noen annen spillers start — ingen sammenhengende vei eller brobyggende portal. Den siden som har minst av kartets ekte innhold er i praksis uspillbar for den spilleren, selv om findUnreachablePlacements ikke vil flagge noe av det (det er fortsatt «tilgjengelig», bare kun for den andre spilleren).",
+      "tooFewPlayers": "Kartet har {{count}} spillerstart(er). Det trengs minst {{min}} spillere for å spille det: gi hver en by- eller helt-spawner.",
+      "startWithoutSlot": "{{where}} — har ingen spillerplass og er derfor ikke en gyldig spillerstart. Plasser den på nytt med Spawner-verktøyet.",
       "autoFixed": "Rettet automatisk {{count}} plasseringsproblem(er).",
       "unresolved": "Uløst: {{issue}}",
       "guardUnder": "{{where}} — vakt verdt {{guard}} for et objekt priset til {{reward}} ({{pct}} %): mye svakere enn i noe medfølgende kart",
