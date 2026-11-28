@@ -220,7 +220,7 @@ export default function MapGridSettingsDialog({
       </PopoverTrigger>
       <PopoverContent
         align="end"
-        className={`${advancedOpen ? 'w-80' : 'w-64'} space-y-4 transition-[width] max-h-[min(80vh,var(--radix-popover-content-available-height))] overflow-y-auto`}
+        className={`z-[1100] ${advancedOpen ? 'w-80' : 'w-64'} space-y-4 transition-[width] max-h-[min(80vh,var(--radix-popover-content-available-height))] overflow-y-auto`}
         data-nodrag
       >
         <div className="space-y-1.5">
@@ -312,7 +312,7 @@ export default function MapGridSettingsDialog({
               )}
               <Select value={settings.drawQuality} onValueChange={(v) => setQualityChoice(v as DrawQualityChoice)}>
                 <SelectTrigger className="h-6 w-auto gap-2 px-2 py-0 text-xs"><SelectValue /></SelectTrigger>
-                <SelectContent>
+                <SelectContent className="z-[1200]">
                   <SelectItem value="low">{t('mapGrid.mapGridSettingsDialog.low')}</SelectItem>
                   <SelectItem value="medium">{t('mapGrid.mapGridSettingsDialog.medium')}</SelectItem>
                   <SelectItem value="high">{t('mapGrid.mapGridSettingsDialog.high')}</SelectItem>
