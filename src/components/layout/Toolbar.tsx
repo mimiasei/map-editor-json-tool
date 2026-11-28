@@ -106,7 +106,7 @@ import { computePlayerBalance, type PlayerBalance } from '@/lib/map-grid/player-
 import { hasPlayerAreas, planPlayerAreas, playerCities } from '@/lib/map-grid/auto-player-areas'
 import { planRebalance, type RebalanceSuggestion } from '@/lib/map-grid/player-rebalance'
 import RebalanceDialog from '@/components/common/RebalanceDialog'
-import { Eraser, ImageIcon, Import, X } from '@/components/ui/icons'
+import { Eraser, ImageIcon, Import } from '@/components/ui/icons'
 
 import { useMapGridStore } from '@/store/useMapGridStore'
 import { useTranslation } from 'react-i18next'
@@ -1618,20 +1618,24 @@ export default function Toolbar({
       )}
 
       {/* After Save: the dialogs, text and custom content only reach the game through Publish. */}
-      {publishNudge && !publishOpen && (
-        <div role="status" className="fixed bottom-4 right-4 z-50 flex max-w-sm items-start gap-3 rounded-lg border border-amber-500/60 bg-card p-3 text-xs shadow-lg">
-          <UploadCloud className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
-          <div className="space-y-2">
-            <p>{t('layout.toolbar.publishNudge')}</p>
-            <Button size="sm" className="h-7 text-xs" onClick={() => { setPublishNudge(false); setPublishOpen(true) }}>
-              {t('layout.toolbar.publishNudgeAction')}
-            </Button>
+      {/* A modal in the middle of the page, not a corner toast: a small notice in the corner was easy to miss and the map then never worked in the game. */}
+      <Dialog open={publishNudge && !publishOpen} onOpenChange={(open) => { if (!open) setPublishNudge(false) }}>
+        <DialogContent className="max-w-md border-amber-500/60">
+          <div className="flex flex-col items-center gap-4 py-2 text-center">
+            <UploadCloud className="h-12 w-12 text-amber-500" />
+            <DialogTitle className="text-xl">{t('layout.toolbar.publishNudgeTitle')}</DialogTitle>
+            <p className="text-sm text-muted-foreground">{t('layout.toolbar.publishNudge')}</p>
+            <div className="flex gap-2">
+              <Button size="lg" onClick={() => { setPublishNudge(false); setPublishOpen(true) }}>
+                {t('layout.toolbar.publishNudgeAction')}
+              </Button>
+              <Button size="lg" variant="outline" onClick={() => setPublishNudge(false)}>
+                {t('layout.toolbar.publishNudgeLater')}
+              </Button>
+            </div>
           </div>
-          <button type="button" className="shrink-0 text-muted-foreground hover:text-foreground" onClick={() => setPublishNudge(false)} aria-label={t('ui.close')}>
-            <X className="h-3.5 w-3.5" />
-          </button>
-        </div>
-      )}
+        </DialogContent>
+      </Dialog>
 
       {/* About works in both builds — the version row just reads "web build" on the web. */}
       <AboutDialog open={aboutOpen} onOpenChange={setAboutOpen} />

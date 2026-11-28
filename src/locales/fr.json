@@ -2376,6 +2376,8 @@
       "publishMapYouHaveChanges": "Publier la carte — vous avez des modifications pas encore écrites dans le jeu (héros/objets/artefacts personnalisés, dialogues, localisation)",
       "publishNudge": "Enregistré. Le jeu ne reçoit vos dialogues, textes et contenus personnalisés que via Publier : publiez le ZIP de la carte pour qu’ils fonctionnent dans le jeu.",
       "publishNudgeAction": "Publier…",
+      "publishNudgeTitle": "Publiez la carte avant de jouer",
+      "publishNudgeLater": "Pas maintenant",
       "jsonNoMapWarning": "Ouvert comme script seul : aucun .map correspondant à côté de ce fichier, les quêtes ne peuvent donc pas être enregistrées dans une carte du jeu. Ouvrez le .map pour travailler sur les deux.",
       "paintPlayerAreas": "Peindre les zones des joueurs",
       "paintPlayerAreasHint": "Cette carte n’a pas de zones de joueur, les joueurs ne peuvent donc pas être comparés. Peignez-en une autour de chaque ville de joueur, disposée comme le générateur de cartes aléatoires dispose ses zones de joueur.",

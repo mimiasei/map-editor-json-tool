@@ -2414,6 +2414,8 @@
       "publishMapYouHaveChanges": "Opublikuj mapę — masz zmiany, które nie trafiły jeszcze do gry (własni bohaterowie/obiekty/artefakty, dialogi, lokalizacja)",
       "publishNudge": "Zapisano. Gra dostaje dialogi, teksty i własną zawartość tylko przez Publikuj: opublikuj ZIP mapy, żeby działały w grze.",
       "publishNudgeAction": "Publikuj…",
+      "publishNudgeTitle": "Opublikuj mapę przed grą",
+      "publishNudgeLater": "Nie teraz",
       "jsonNoMapWarning": "Otwarto tylko jako skrypt: obok pliku nie znaleziono pasującego .map, więc zadań nie można zapisać w mapie gry. Otwórz .map, aby pracować nad obiema częściami.",
       "paintPlayerAreas": "Maluj obszary graczy",
       "paintPlayerAreasHint": "Ta mapa nie ma obszarów graczy, więc nie można porównać graczy. Namaluj po jednym wokół każdego miasta gracza, rozmieszczone tak, jak generator map losowych rozmieszcza strefy graczy.",

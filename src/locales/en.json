@@ -2346,6 +2346,8 @@
       "publishMapYouHaveChanges": "Publish map — you have changes not yet written to the game (custom heroes/objects/artifacts, dialogs, localization)",
       "publishNudge": "Saved. The game only gets your dialogs, texts and custom content through Publish: publish the map ZIP so they work in the game.",
       "publishNudgeAction": "Publish…",
+      "publishNudgeTitle": "Publish the map before you play it",
+      "publishNudgeLater": "Not now",
       "jsonNoMapWarning": "Opened as a script only: no matching .map was found next to this file, so quests cannot be saved into a game map. Open the .map to work on both.",
       "paintPlayerAreas": "Paint player areas",
       "paintPlayerAreasHint": "This map has no player areas, so the players cannot be compared. Paint one around each player city, laid out the way the random map generator lays out its player zones.",

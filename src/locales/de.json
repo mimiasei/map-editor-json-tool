@@ -2338,6 +2338,8 @@
       "publishMapYouHaveChanges": "Karte veröffentlichen — Sie haben Änderungen, die noch nicht ins Spiel geschrieben wurden (benutzerdefinierte Helden/Objekte/Artefakte, Dialoge, Lokalisierung)",
       "publishNudge": "Gespeichert. Dialoge, Texte und eigene Inhalte erreichen das Spiel nur über Veröffentlichen: Veröffentliche die Karten-ZIP, damit sie im Spiel funktionieren.",
       "publishNudgeAction": "Veröffentlichen…",
+      "publishNudgeTitle": "Karte vor dem Spielen veröffentlichen",
+      "publishNudgeLater": "Jetzt nicht",
       "jsonNoMapWarning": "Nur als Skript geöffnet: neben dieser Datei wurde keine passende .map gefunden, daher können Quests nicht in eine Spielkarte gespeichert werden. Öffne die .map, um beides zu bearbeiten.",
       "paintPlayerAreas": "Spielerbereiche malen",
       "paintPlayerAreasHint": "Diese Karte hat keine Spielerbereiche, daher lassen sich die Spieler nicht vergleichen. Male um jede Spielerstadt einen, so angelegt wie der Zufallskartengenerator seine Spielerzonen anlegt.",
