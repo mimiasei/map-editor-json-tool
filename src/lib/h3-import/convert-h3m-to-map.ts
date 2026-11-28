@@ -932,9 +932,20 @@ export async function convertH3mToMap(
   const globalEventQuests: GlobalEventQuest[] = []
   const dialogFlows: Record<string, DialogFlow> = {}
   for (const event of parsed.globalTimedEvents) {
-    const conversion = buildGlobalEventQuest(event, generatedNameSids, idPrefix)
+    // An event is for the players its mask names. When it names only some of the human players (the common "one message per player" setup),
+    // each gets a quest pinned to them; when it names all of them (or the file has no mask to go by), one cloned quest serves everyone.
+    const humanFinals = [...ownership.spawnTypeByFinalOwner].filter(([, type]) => type === 0).map(([owner]) => owner)
+    const affected = new Set<number>()
+    for (let h3Player = 0; h3Player < 8; h3Player++) {
+      if ((event.playersMask & (1 << h3Player)) === 0) continue
+      const final = ownership.finalOwnerByH3Player.get(h3Player)
+      if (final !== undefined && humanFinals.includes(final)) affected.add(final)
+    }
+    if (affected.size === 0) continue
+    const humanSides = affected.size === humanFinals.length ? null : [...affected].sort((a, b) => a - b).map((owner) => owner - 1)
+    const conversion = buildGlobalEventQuest(event, generatedNameSids, idPrefix, humanSides)
     if (!conversion) continue
-    globalEventQuests.push(conversion.quest)
+    globalEventQuests.push(...conversion.quests)
     dialogFlows[conversion.dialogFlow.id] = conversion.dialogFlow
     Object.assign(localizationTokens, conversion.localizationTokens)
     generatedNameSids.push(...Object.keys(conversion.localizationTokens))

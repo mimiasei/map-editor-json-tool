@@ -54,6 +54,8 @@ export interface OwnershipResult {
   humanFinalOwner: number
   /** 0 = human-capable (matches OE's `spawnType` convention), 1 = AI-only. */
   spawnTypeByFinalOwner: Map<number, number>
+  /** Final compact owner (1..N) per H3 player index (0-7, the colour); a player without a start is absent. For per-player events (global-events.ts). */
+  finalOwnerByH3Player: Map<number, number>
   /** Playable H3 players that own no city, no hero, and no neutral city was
    *  left to bind them to — a real, reportable gap (that player simply has
    *  no start this round), not a crash. */
@@ -169,12 +171,16 @@ export function assignOwnership(header: H3mScenarioHeader, cities: CityCandidate
     spawnTypeByFinalOwner.set(final, player?.canHuman ? 0 : 1)
   }
 
+  const finalOwnerByH3Player = new Map<number, number>()
+  for (const [provisional, final] of finalByProvisional) finalOwnerByH3Player.set(provisional - 1, final)
+
   return {
     finalOwnerByCityIndex,
     finalOwnerByHeroIndex,
     finalOwners: finalOwners.map((_, i) => i + 1),
     humanFinalOwner: 1,
     spawnTypeByFinalOwner,
+    finalOwnerByH3Player,
     unboundOrphanOwners: unboundOrphanOwners.filter((o) => o !== humanProvisionalOwner || finalByProvisional.has(o) === false),
   }
 }
