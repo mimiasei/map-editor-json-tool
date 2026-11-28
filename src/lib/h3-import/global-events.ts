@@ -58,7 +58,8 @@ function startTurnCondition(triggerDay: number): QuestCondition {
 }
 
 export interface GlobalEventConversion {
-  quest: GlobalEventQuest
+  /** One quest for every human player, or one per affected human player (see `humanSides`). */
+  quests: GlobalEventQuest[]
   dialogFlow: DialogFlow
   localizationTokens: Record<string, string>
 }
@@ -67,7 +68,7 @@ export interface GlobalEventConversion {
  *  or when SoD+ data positively confirms the human player isn't affected. */
 /** `idPrefix` is the map name in snake case plus `_`: quest, dialog and text ids are shared by every map and zip in the game, so a repeated id
  *  overwrites another map's (CLAUDE.md, "Zip files in StreamingAssets"). */
-export function buildGlobalEventQuest(event: H3mGlobalTimedEvent, existingSids: string[], idPrefix: string): GlobalEventConversion | null {
+export function buildGlobalEventQuest(event: H3mGlobalTimedEvent, existingSids: string[], idPrefix: string, humanSides: number[] | null = null): GlobalEventConversion | null {
   if (event.humanAffected === 0) return null
   const message = event.message.trim()
   const hasResources = event.resources.some((amount) => amount !== 0)
@@ -102,17 +103,20 @@ export function buildGlobalEventQuest(event: H3mGlobalTimedEvent, existingSids: 
     slides: message ? [{ id: 'start', text: dialogTextSid, end: true }] : [],
   }
 
-  const quest: GlobalEventQuest = {
-    sid: questSid,
+  // `humanSides` null: the event reaches every human player, one cloned quest. Otherwise one quest per affected player, pinned to that player
+  // with sharing SideN (N = the player's 0-based index, the guide's "only work for the player with the corresponding index"); one dialog and
+  // one text token serve them all.
+  const build = (sid: string, sharing: string, who: string): GlobalEventQuest => ({
+    sid,
     activeOnStart: true,
-    comment: `H3 import: global timed event "${event.name}" (day ${event.triggerDay})`,
+    comment: `H3 import: global timed event "${event.name}" (day ${event.triggerDay})${who}`,
     main: false,
     hidden: true,
     name: nameSid,
     desc: '',
-    sharing: 'Clone',
+    sharing,
     subQuests: [{
-      sid: `${questSid}_sub`,
+      sid: `${sid}_sub`,
       activeOnStart: true,
       hidden: true,
       name: nameSid,
@@ -126,7 +130,10 @@ export function buildGlobalEventQuest(event: H3mGlobalTimedEvent, existingSids: 
         conditionsLogic: 'And',
       }],
     }],
-  }
+  })
+  const quests = humanSides === null
+    ? [build(questSid, 'Clone', '')]
+    : humanSides.map((side) => build(`${questSid}_player_${side + 1}`, `Side${side}`, ` for player ${side + 1}`))
 
-  return { quest, dialogFlow, localizationTokens }
+  return { quests, dialogFlow, localizationTokens }
 }
