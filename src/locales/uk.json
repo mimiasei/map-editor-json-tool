@@ -3750,6 +3750,7 @@
     "noRecent": "Нещодавніх файлів ще немає.",
     "removeRecent": "Прибрати зі списку",
     "byAuthor": "Автор: {{author}}",
+    "backToMap": "Назад до мапи",
     "whatsNew": "Що нового"
   },
   "h3Mapping": {

@@ -3651,6 +3651,7 @@
     "noRecent": "Noch keine zuletzt geöffneten Dateien.",
     "removeRecent": "Aus der Liste entfernen",
     "byAuthor": "Von {{author}}",
+    "backToMap": "Zurück zur Karte",
     "whatsNew": "Neuigkeiten"
   },
   "h3Mapping": {

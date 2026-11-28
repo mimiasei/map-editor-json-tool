@@ -3651,6 +3651,7 @@
     "noRecent": "Ingen nylige filer ennå.",
     "removeRecent": "Fjern fra listen",
     "byAuthor": "Av {{author}}",
+    "backToMap": "Tilbake til kartet",
     "whatsNew": "Hva er nytt"
   },
   "h3Mapping": {

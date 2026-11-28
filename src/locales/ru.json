@@ -3750,6 +3750,7 @@
     "noRecent": "Недавних файлов пока нет.",
     "removeRecent": "Убрать из списка",
     "byAuthor": "Автор: {{author}}",
+    "backToMap": "Назад к карте",
     "whatsNew": "Что нового"
   },
   "h3Mapping": {

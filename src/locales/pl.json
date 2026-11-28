@@ -3750,6 +3750,7 @@
     "noRecent": "Nie ma jeszcze ostatnich plików.",
     "removeRecent": "Usuń z listy",
     "byAuthor": "Autor: {{author}}",
+    "backToMap": "Wróć do mapy",
     "whatsNew": "Co nowego"
   },
   "h3Mapping": {

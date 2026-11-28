@@ -5,11 +5,13 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
-import { Clock, Dices, FilePlus, FolderOpen, GraduationCap, Import, Keyboard, Upload, X } from '@/components/ui/icons'
+import { ArrowLeft, Clock, Dices, FilePlus, FolderOpen, GraduationCap, Import, Keyboard, Upload, X } from '@/components/ui/icons'
 import { isTauri } from '@/lib/native-fs'
 import { getRecentFiles, removeRecentFile, type RecentFile } from '@/lib/recent-files'
 import { cn } from '@/lib/utils'
 import { useStartScreenBackground } from '@/lib/start-screen-color'
+import { useMapContextStore } from '@/store/useMapContextStore'
+import { useViewBridgeStore } from '@/store/useViewBridgeStore'
 
 const AUTHOR = 'Mikkel Syse Grøsland'
 
@@ -44,6 +46,9 @@ export default function StartScreen() {
   const [recent, setRecent] = useState<RecentFile[]>(() => (desktop ? getRecentFiles() : []))
   const [recentOpen, setRecentOpen] = useState(false)
   const background = useStartScreenBackground()
+  // A loaded map is still there when the Map Grid's X brought us here.
+  const mapLoaded = useMapContextStore((s) => s.context !== null)
+  const openMapGrid = useViewBridgeStore((s) => s.openMapGrid)
 
   useEffect(() => {
     if (!desktop) return
@@ -53,6 +58,12 @@ export default function StartScreen() {
   return (
     <div data-start-screen className="flex h-full items-start justify-center overflow-auto rounded-lg py-10" style={{ backgroundColor: background }}>
       <div className="w-full max-w-[864px] space-y-6 px-4">
+        {mapLoaded && (
+          <Button size="lg" className="w-full gap-2" onClick={openMapGrid}>
+            <ArrowLeft className="h-4 w-4" />
+            {t('startScreen.backToMap')}
+          </Button>
+        )}
         <div className="grid grid-cols-3 gap-3">
           <div className="flex aspect-square flex-col justify-between p-3">
             <div className="flex flex-1 flex-col justify-center">

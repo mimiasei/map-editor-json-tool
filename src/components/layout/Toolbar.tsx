@@ -222,6 +222,8 @@ export default function Toolbar({
   // A boolean selector, so map edits don't re-render the toolbar.
   const hasMap = useMapContextStore((s) => !!s.context)
   const rmgOpen = useViewBridgeStore((s) => s.rmgOpen)
+  // The X of the Map Grid shows the start screen with the map still loaded; the map's own tools wait until it is shown again.
+  const startScreenOpen = useViewBridgeStore((s) => s.startScreenOpen)
   const goToQuests = useViewBridgeStore((s) => s.goToQuests)
   const viewMapCombo = useHotkeyCombo('viewMap')
   const viewQuestsCombo = useHotkeyCombo('viewQuests')
@@ -984,7 +986,7 @@ export default function Toolbar({
               onClick={handleImportH3mClick}
             />
           )}
-          {hasMap && (
+          {hasMap && !startScreenOpen && (
             <ToolButton
               icon={<BalanceScale className="h-3.5 w-3.5" />}
               label={t('layout.toolbar.fairness')}
@@ -992,7 +994,7 @@ export default function Toolbar({
               onClick={handleOpenFairness}
             />
           )}
-          {hasMap && (
+          {hasMap && !startScreenOpen && (
             <ToolButton
               icon={<Wand2 className="h-3.5 w-3.5" />}
               label={t('layout.toolbar.generateOnMap')}
@@ -1000,7 +1002,7 @@ export default function Toolbar({
               onClick={() => setGenerateOnMapOpen(true)}
             />
           )}
-          {validateButton}
+          {!startScreenOpen && validateButton}
           </>
           ) : (
             <>
