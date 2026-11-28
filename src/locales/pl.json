@@ -1450,6 +1450,26 @@
       "highlightPortal": "Podświetl"
     },
     "mapGridSettingsDialog": {
+      "tip": {
+        "terrainTexture": "Rysuje tekstury podłoża z gry pod mapą.",
+        "terrainOpacity": "Jak mocno widać kolory biomów.",
+        "fadeBetweenBiomes": "Łagodnie łączy tekstury tam, gdzie biomy się stykają.",
+        "iconImages": "Pokazuje prawdziwe obrazy obiektów zamiast liter.",
+        "rotationNumbers": "Pokazuje kąt obróconego obiektu jako małą liczbę.",
+        "drawingQuality": "Obniż, jeśli mapa działa wolno. Wyższa jest ostrzejsza, ale zużywa więcej pamięci.",
+        "objectCount": "Pokazuje, ile obiektów leży na jednym polu.",
+        "gridLines": "Rysuje linię między polami.",
+        "gridNumbers": "Pokazuje numery wierszy i kolumn przy krawędziach mapy.",
+        "gridHover": "Obrysowuje pole pod kursorem.",
+        "elevationShading": "Rozjaśnia podniesione pola i ciemni obniżone.",
+        "cliffEdges": "Rysuje klify z gry wzdłuż podniesionego terenu.",
+        "texturedLines": "Wypełnia drogi i rzeki teksturami z gry.",
+        "waterSurface": "Rysuje wodę jako falującą powierzchnię.",
+        "lineShading": "Ciemni długie krawędzie dróg i rzek.",
+        "confirmDelete": "Pyta przed usunięciem pojedynczego obiektu.",
+        "backgroundImage": "Obraz pod mapą do odrysowywania.",
+        "bucketBoundary": "Wiadro terenu zatrzymuje się na obiektach i ścianach zamiast malować pod nimi."
+      },
       "mapGridSettings": "Ustawienia siatki mapy",
       "terrainTexture": "Tekstura terenu",
       "extractTheGameImagesDesktop": "Wyodrębnij obrazy gry (aplikacja desktopowa), aby włączyć tekstury podłoża.",
@@ -1744,6 +1764,14 @@
         "fromCentre": "Alt: od środka"
       },
       "toasterMoveTitle": "Przeciągnij, aby przesunąć. Dwukrotne kliknięcie przywraca położenie."
+    },
+    "minimap": {
+      "title": "Minimapa",
+      "hide": "Ukryj minimapę",
+      "moveTitle": "Przeciągnij, aby przesunąć. Dwukrotne kliknięcie przywraca położenie.",
+      "settings": "Ustawienia minimapy",
+      "opacity": "Przezroczystość",
+      "roadsRivers": "Pokaż drogi i rzeki"
     },
     "objectBrowserPanel": {
       "units": "Jednostki",
@@ -3722,6 +3750,7 @@
     "noRecent": "Nie ma jeszcze ostatnich plików.",
     "removeRecent": "Usuń z listy",
     "byAuthor": "Autor: {{author}}",
+    "backToMap": "Wróć do mapy",
     "whatsNew": "Co nowego"
   },
   "h3Mapping": {

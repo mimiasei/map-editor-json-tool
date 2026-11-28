@@ -1388,6 +1388,26 @@
       "highlightPortal": "Fremhev"
     },
     "mapGridSettingsDialog": {
+      "tip": {
+        "terrainTexture": "Tegner spillets bakketekstur under kartet.",
+        "terrainOpacity": "Hvor sterkt biomfargene vises.",
+        "fadeBetweenBiomes": "Blander bakketeksturer mykt der biomer møtes.",
+        "iconImages": "Viser ekte objektbilder i stedet for bokstavmerker.",
+        "rotationNumbers": "Viser vinkelen til et rotert objekt som et lite tall.",
+        "drawingQuality": "Sett lavere hvis kartet er tregt. Høyere er skarpere, men bruker mer minne.",
+        "objectCount": "Viser hvor mange objekter som deler en rute.",
+        "gridLines": "Tegner en linje mellom rutene.",
+        "gridNumbers": "Viser rad- og kolonnenumre i kanten av kartet.",
+        "gridHover": "Rammer inn ruten under pekeren.",
+        "elevationShading": "Gjør hevede ruter lysere og senkede ruter mørkere.",
+        "cliffEdges": "Tegner spillets klippedeler langs hevet mark.",
+        "texturedLines": "Fyller veier og elver med spillets teksturer.",
+        "waterSurface": "Tegner vann som en bølgende overflate.",
+        "lineShading": "Mørkner de lange kantene på veier og elver.",
+        "confirmDelete": "Spør før et enkelt objekt slettes.",
+        "backgroundImage": "Et bilde under kartet du kan tegne etter.",
+        "bucketBoundary": "Terreng-bøtta stopper ved objekter og vegger i stedet for å male under dem."
+      },
       "mapGridSettings": "Kartrutenett-innstillinger",
       "terrainTexture": "Terrengtekstur",
       "extractTheGameImagesDesktop": "Trekk ut spillbildene (skrivebordsappen) for å aktivere bakketekstur.",
@@ -1678,6 +1698,14 @@
         "fromCentre": "Alt: fra midten"
       },
       "toasterMoveTitle": "Dra for å flytte. Dobbeltklikk for å sette det tilbake."
+    },
+    "minimap": {
+      "title": "Minikart",
+      "hide": "Skjul minikartet",
+      "moveTitle": "Dra for å flytte. Dobbeltklikk for å sette det tilbake.",
+      "settings": "Innstillinger for minikartet",
+      "opacity": "Gjennomsiktighet",
+      "roadsRivers": "Vis veier og elver"
     },
     "objectBrowserPanel": {
       "units": "Enheter",
@@ -3623,6 +3651,7 @@
     "noRecent": "Ingen nylige filer ennå.",
     "removeRecent": "Fjern fra listen",
     "byAuthor": "Av {{author}}",
+    "backToMap": "Tilbake til kartet",
     "whatsNew": "Hva er nytt"
   },
   "h3Mapping": {

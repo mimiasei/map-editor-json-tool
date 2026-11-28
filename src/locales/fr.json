@@ -1419,6 +1419,26 @@
       "highlightPortal": "Surligner"
     },
     "mapGridSettingsDialog": {
+      "tip": {
+        "terrainTexture": "Affiche les textures de sol du jeu sous la carte.",
+        "terrainOpacity": "Intensité des couleurs de biome.",
+        "fadeBetweenBiomes": "Fond doucement les textures là où les biomes se rejoignent.",
+        "iconImages": "Affiche les vraies images d'objets au lieu de pastilles à lettre.",
+        "rotationNumbers": "Affiche l'angle d'un objet pivoté sous forme de petit nombre.",
+        "drawingQuality": "Baissez-la si la carte est lente. Plus haut est plus net mais utilise plus de mémoire.",
+        "objectCount": "Affiche combien d'objets partagent une case.",
+        "gridLines": "Trace une ligne entre les cases.",
+        "gridNumbers": "Affiche les numéros de ligne et de colonne au bord de la carte.",
+        "gridHover": "Entoure la case sous le curseur.",
+        "elevationShading": "Éclaircit les cases surélevées et assombrit les cases abaissées.",
+        "cliffEdges": "Trace les falaises du jeu le long des terrains surélevés.",
+        "texturedLines": "Remplit routes et rivières avec les textures du jeu.",
+        "waterSurface": "Dessine l'eau comme une surface ondulée.",
+        "lineShading": "Assombrit les longs bords des routes et des rivières.",
+        "confirmDelete": "Demande confirmation avant de supprimer un seul objet.",
+        "backgroundImage": "Une image sous la carte à décalquer.",
+        "bucketBoundary": "Le seau Terrain s'arrête aux objets et aux murs au lieu de peindre dessous."
+      },
       "mapGridSettings": "Paramètres de la Grille de carte",
       "terrainTexture": "Texture du terrain",
       "extractTheGameImagesDesktop": "Extrayez les images du jeu (application de bureau) pour activer les textures du sol.",
@@ -1711,6 +1731,14 @@
         "fromCentre": "Alt : depuis le centre"
       },
       "toasterMoveTitle": "Faites glisser pour déplacer. Double-clic pour le remettre en place."
+    },
+    "minimap": {
+      "title": "Mini-carte",
+      "hide": "Masquer la mini-carte",
+      "moveTitle": "Faites glisser pour la déplacer. Double-clic pour la remettre.",
+      "settings": "Réglages de la mini-carte",
+      "opacity": "Opacité",
+      "roadsRivers": "Afficher routes et rivières"
     },
     "objectBrowserPanel": {
       "units": "Unités",
@@ -3672,6 +3700,7 @@
     "noRecent": "Aucun fichier récent.",
     "removeRecent": "Retirer de la liste",
     "byAuthor": "Par {{author}}",
+    "backToMap": "Retour à la carte",
     "whatsNew": "Nouveautés"
   },
   "h3Mapping": {

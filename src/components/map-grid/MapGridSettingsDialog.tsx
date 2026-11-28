@@ -22,6 +22,7 @@ import { useMapContextStore } from '@/store/useMapContextStore'
 import { biomeTexturesAvailable } from '@/lib/map-grid/terrain-textures'
 import { DEFAULT_SQUAD_DIFFICULTY_RANGES, DEFAULT_SQUAD_RANDOM_WEIGHTS, squadDifficultyName, type DifficultyRange, type DifficultyWeight } from '@/lib/map-grid/squad-pool'
 import { Settings, ChevronDown } from '@/components/ui/icons'
+import LabelWithTooltip from '@/components/map-grid/LabelWithTooltip'
 import { useTranslation } from 'react-i18next'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 
@@ -55,6 +56,12 @@ export interface MapGridSettings {
    *  Toggled from the header icon row now, not this popover — kept here only
    *  for persistence. */
   showBlockedTiles: boolean
+  /** The minimap in the top-left corner of the map view (MapGridMinimap). */
+  showMinimap: boolean
+  /** 0.3-1: how see-through the minimap panel is. */
+  minimapOpacity: number
+  /** Roads and rivers as one-tile lines in the minimap; off keeps the picture to terrain, objects and players. */
+  minimapShowRoads: boolean
   /** Translucent darker/lighter fill over every level -1 / level 1 tile (see
    *  elevation-shading.ts) — a flat elevation-relief tint, independent of the
    *  blocked-tile overlay's wall-vs-interior distinction. */
@@ -121,6 +128,9 @@ export const DEFAULT_MAP_GRID_SETTINGS: MapGridSettings = {
   showGridNumbers: false,
   showGridHover: true,
   showBlockedTiles: false,
+  showMinimap: true,
+  minimapOpacity: 1,
+  minimapShowRoads: false,
   showElevationShading: true,
   showCliffs: true,
   lineFeatureTextures: true,
@@ -217,12 +227,12 @@ export default function MapGridSettingsDialog({
       </PopoverTrigger>
       <PopoverContent
         align="end"
-        className={`${advancedOpen ? 'w-80' : 'w-64'} space-y-4 transition-[width] max-h-[min(80vh,var(--radix-popover-content-available-height))] overflow-y-auto`}
+        className={`z-[1100] ${advancedOpen ? 'w-80' : 'w-64'} space-y-4 transition-[width] max-h-[min(80vh,var(--radix-popover-content-available-height))] overflow-y-auto`}
         data-nodrag
       >
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
-            <Label htmlFor="grid-terrain-texture" className="text-xs cursor-pointer">{t('mapGrid.mapGridSettingsDialog.terrainTexture')}</Label>
+            <LabelWithTooltip htmlFor="grid-terrain-texture" tooltip={t('mapGrid.mapGridSettingsDialog.tip.terrainTexture')}>{t('mapGrid.mapGridSettingsDialog.terrainTexture')}</LabelWithTooltip>
             <Switch
               id="grid-terrain-texture"
               checked={settings.terrainTextureEnabled}
@@ -238,7 +248,7 @@ export default function MapGridSettingsDialog({
         {!(settings.terrainTextureEnabled && biomeTexturesAvailable()) && (
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <Label className="text-xs">{t('mapGrid.mapGridSettingsDialog.terrainOpacity')}</Label>
+              <LabelWithTooltip tooltip={t('mapGrid.mapGridSettingsDialog.tip.terrainOpacity')}>{t('mapGrid.mapGridSettingsDialog.terrainOpacity')}</LabelWithTooltip>
               <span className="text-xs text-muted-foreground">{Math.round(settings.terrainOpacity * 100)}%</span>
             </div>
             <Slider
@@ -252,7 +262,7 @@ export default function MapGridSettingsDialog({
         {/* Only drawn on the ground textures, so it has nothing to do while they are off. */}
         {settings.terrainTextureEnabled && biomeTexturesAvailable() && (
           <div className="flex items-center justify-between">
-            <Label htmlFor="grid-biome-fade" className="text-xs cursor-pointer">{t('mapGrid.mapGridSettingsDialog.fadeBetweenBiomes')}</Label>
+            <LabelWithTooltip htmlFor="grid-biome-fade" tooltip={t('mapGrid.mapGridSettingsDialog.tip.fadeBetweenBiomes')}>{t('mapGrid.mapGridSettingsDialog.fadeBetweenBiomes')}</LabelWithTooltip>
             <Switch
               id="grid-biome-fade"
               checked={settings.biomeEdgeFade}
@@ -274,7 +284,7 @@ export default function MapGridSettingsDialog({
         </div>
 
         <div className="flex items-center justify-between">
-          <Label htmlFor="grid-icon-images" className="text-xs cursor-pointer">{t('mapGrid.mapGridSettingsDialog.iconImages')}</Label>
+          <LabelWithTooltip htmlFor="grid-icon-images" tooltip={t('mapGrid.mapGridSettingsDialog.tip.iconImages')}>{t('mapGrid.mapGridSettingsDialog.iconImages')}</LabelWithTooltip>
           <Switch
             id="grid-icon-images"
             checked={settings.iconImagesEnabled}
@@ -283,7 +293,7 @@ export default function MapGridSettingsDialog({
         </div>
 
         <div className="flex items-center justify-between">
-          <Label htmlFor="grid-rotation-numbers" className="text-xs cursor-pointer">{t('mapGrid.mapGridSettingsDialog.rotationNumbers')}</Label>
+          <LabelWithTooltip htmlFor="grid-rotation-numbers" tooltip={t('mapGrid.mapGridSettingsDialog.tip.rotationNumbers')}>{t('mapGrid.mapGridSettingsDialog.rotationNumbers')}</LabelWithTooltip>
           <Switch
             id="grid-rotation-numbers"
             checked={settings.rotationNumberEnabled}
@@ -293,7 +303,7 @@ export default function MapGridSettingsDialog({
 
         <div className="space-y-2 rounded-md border border-border p-2">
           <div className="flex items-center justify-between">
-            <Label className="text-xs">{t('mapGrid.mapGridSettingsDialog.drawingQuality')}</Label>
+            <LabelWithTooltip tooltip={t('mapGrid.mapGridSettingsDialog.tip.drawingQuality')}>{t('mapGrid.mapGridSettingsDialog.drawingQuality')}</LabelWithTooltip>
             <div className="flex items-center gap-1">
               {settings.drawQuality === 'custom' && (
                 <button
@@ -309,7 +319,7 @@ export default function MapGridSettingsDialog({
               )}
               <Select value={settings.drawQuality} onValueChange={(v) => setQualityChoice(v as DrawQualityChoice)}>
                 <SelectTrigger className="h-6 w-auto gap-2 px-2 py-0 text-xs"><SelectValue /></SelectTrigger>
-                <SelectContent>
+                <SelectContent className="z-[1200]">
                   <SelectItem value="low">{t('mapGrid.mapGridSettingsDialog.low')}</SelectItem>
                   <SelectItem value="medium">{t('mapGrid.mapGridSettingsDialog.medium')}</SelectItem>
                   <SelectItem value="high">{t('mapGrid.mapGridSettingsDialog.high')}</SelectItem>
@@ -364,7 +374,7 @@ export default function MapGridSettingsDialog({
         </div>
 
         <div className="flex items-center justify-between">
-          <Label htmlFor="grid-object-count" className="text-xs cursor-pointer">{t('mapGrid.mapGridSettingsDialog.objectCountPerTile')}</Label>
+          <LabelWithTooltip htmlFor="grid-object-count" tooltip={t('mapGrid.mapGridSettingsDialog.tip.objectCount')}>{t('mapGrid.mapGridSettingsDialog.objectCountPerTile')}</LabelWithTooltip>
           <Switch
             id="grid-object-count"
             checked={settings.objectCountEnabled}
@@ -373,7 +383,7 @@ export default function MapGridSettingsDialog({
         </div>
 
         <div className="flex items-center justify-between">
-          <Label htmlFor="grid-show-lines" className="text-xs cursor-pointer">{t('mapGrid.mapGridSettingsDialog.gridLines')}</Label>
+          <LabelWithTooltip htmlFor="grid-show-lines" tooltip={t('mapGrid.mapGridSettingsDialog.tip.gridLines')}>{t('mapGrid.mapGridSettingsDialog.gridLines')}</LabelWithTooltip>
           <Switch
             id="grid-show-lines"
             checked={settings.showGridLines}
@@ -382,7 +392,7 @@ export default function MapGridSettingsDialog({
         </div>
 
         <div className="flex items-center justify-between">
-          <Label htmlFor="grid-show-numbers" className="text-xs cursor-pointer">{t('mapGrid.mapGridSettingsDialog.gridNumbers')}</Label>
+          <LabelWithTooltip htmlFor="grid-show-numbers" tooltip={t('mapGrid.mapGridSettingsDialog.tip.gridNumbers')}>{t('mapGrid.mapGridSettingsDialog.gridNumbers')}</LabelWithTooltip>
           <Switch
               id="grid-show-numbers"
               checked={settings.showGridNumbers}
@@ -391,7 +401,7 @@ export default function MapGridSettingsDialog({
         </div>
 
         <div className="flex items-center justify-between">
-          <Label htmlFor="grid-show-hover" className="text-xs cursor-pointer">{t('mapGrid.mapGridSettingsDialog.gridHoverBorder')}</Label>
+          <LabelWithTooltip htmlFor="grid-show-hover" tooltip={t('mapGrid.mapGridSettingsDialog.tip.gridHover')}>{t('mapGrid.mapGridSettingsDialog.gridHoverBorder')}</LabelWithTooltip>
           <Switch
               id="grid-show-hover"
               checked={settings.showGridHover}
@@ -400,7 +410,7 @@ export default function MapGridSettingsDialog({
         </div>
 
         <div className="flex items-center justify-between">
-          <Label htmlFor="grid-show-elevation" className="text-xs cursor-pointer">{t('mapGrid.mapGridSettingsDialog.elevationShading')}</Label>
+          <LabelWithTooltip htmlFor="grid-show-elevation" tooltip={t('mapGrid.mapGridSettingsDialog.tip.elevationShading')}>{t('mapGrid.mapGridSettingsDialog.elevationShading')}</LabelWithTooltip>
           <Switch
               id="grid-show-elevation"
               checked={settings.showElevationShading}
@@ -411,7 +421,7 @@ export default function MapGridSettingsDialog({
         </div>
 
         <div className="flex items-center justify-between">
-          <Label htmlFor="grid-show-cliffs" className="text-xs cursor-pointer">{t('mapGrid.mapGridSettingsDialog.cliffEdges')}</Label>
+          <LabelWithTooltip htmlFor="grid-show-cliffs" tooltip={t('mapGrid.mapGridSettingsDialog.tip.cliffEdges')}>{t('mapGrid.mapGridSettingsDialog.cliffEdges')}</LabelWithTooltip>
           <Switch
               id="grid-show-cliffs"
               checked={settings.showCliffs}
@@ -420,7 +430,7 @@ export default function MapGridSettingsDialog({
         </div>
 
         <div className="flex items-center justify-between">
-          <Label htmlFor="grid-line-feature-textures" className="text-xs cursor-pointer">{t('mapGrid.mapGridSettingsDialog.texturedRoadsAndRivers')}</Label>
+          <LabelWithTooltip htmlFor="grid-line-feature-textures" tooltip={t('mapGrid.mapGridSettingsDialog.tip.texturedLines')}>{t('mapGrid.mapGridSettingsDialog.texturedRoadsAndRivers')}</LabelWithTooltip>
           <Switch
               id="grid-line-feature-textures"
               checked={settings.lineFeatureTextures}
@@ -429,7 +439,7 @@ export default function MapGridSettingsDialog({
         </div>
 
         <div className="flex items-center justify-between">
-          <Label htmlFor="grid-water-surface" className="text-xs cursor-pointer">{t('mapGrid.mapGridSettingsDialog.waterRipplesAndSurface')}</Label>
+          <LabelWithTooltip htmlFor="grid-water-surface" tooltip={t('mapGrid.mapGridSettingsDialog.tip.waterSurface')}>{t('mapGrid.mapGridSettingsDialog.waterRipplesAndSurface')}</LabelWithTooltip>
           <Switch
               id="grid-water-surface"
               checked={settings.waterSurface}
@@ -439,7 +449,7 @@ export default function MapGridSettingsDialog({
 
         {!settings.lineFeatureTextures && (
           <div className="flex items-center justify-between">
-            <Label htmlFor="grid-line-feature-shading" className="text-xs cursor-pointer">{t('mapGrid.mapGridSettingsDialog.roadRiverEdgeShading')}</Label>
+            <LabelWithTooltip htmlFor="grid-line-feature-shading" tooltip={t('mapGrid.mapGridSettingsDialog.tip.lineShading')}>{t('mapGrid.mapGridSettingsDialog.roadRiverEdgeShading')}</LabelWithTooltip>
             <Switch
                 id="grid-line-feature-shading"
                 checked={settings.lineFeatureShading}
@@ -449,7 +459,7 @@ export default function MapGridSettingsDialog({
         )}
 
         <div className="flex items-center justify-between">
-          <Label htmlFor="grid-confirm-delete" className="text-xs cursor-pointer">{t('mapGrid.mapGridSettingsDialog.confirmBeforeDeleting')}</Label>
+          <LabelWithTooltip htmlFor="grid-confirm-delete" tooltip={t('mapGrid.mapGridSettingsDialog.tip.confirmDelete')}>{t('mapGrid.mapGridSettingsDialog.confirmBeforeDeleting')}</LabelWithTooltip>
           <Switch
             id="grid-confirm-delete"
             checked={settings.confirmBeforeDelete}
@@ -459,7 +469,7 @@ export default function MapGridSettingsDialog({
 
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
-            <Label className="text-xs">{t('mapGrid.mapGridSettingsDialog.backgroundImage')}</Label>
+            <LabelWithTooltip tooltip={t('mapGrid.mapGridSettingsDialog.tip.backgroundImage')}>{t('mapGrid.mapGridSettingsDialog.backgroundImage')}</LabelWithTooltip>
             <Button
               variant="outline"
               size="sm"
@@ -510,7 +520,7 @@ export default function MapGridSettingsDialog({
           {advancedOpen && (
             <div className="space-y-4 pt-3">
               <div className="flex items-center justify-between">
-                <Label htmlFor="grid-bucket-objects-boundary" className="text-xs cursor-pointer">{t('mapGrid.mapGridSettingsDialog.terrainBucketFillStopsAt')}</Label>
+                <LabelWithTooltip htmlFor="grid-bucket-objects-boundary" tooltip={t('mapGrid.mapGridSettingsDialog.tip.bucketBoundary')}>{t('mapGrid.mapGridSettingsDialog.terrainBucketFillStopsAt')}</LabelWithTooltip>
                 <Switch
                     id="grid-bucket-objects-boundary"
                     checked={settings.bucketFillObjectsAsBoundary}

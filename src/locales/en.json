@@ -1396,6 +1396,26 @@
       "highlightPortal": "Highlight"
     },
     "mapGridSettingsDialog": {
+      "tip": {
+        "terrainTexture": "Draw the game's ground textures under the map.",
+        "terrainOpacity": "How strongly the biome colours show.",
+        "fadeBetweenBiomes": "Blend ground textures softly where biomes meet.",
+        "iconImages": "Show real object pictures instead of letter badges.",
+        "rotationNumbers": "Show a rotated object's angle as a small number.",
+        "drawingQuality": "Lower it if the map is slow. Higher is sharper but uses more memory.",
+        "objectCount": "Show how many objects share a tile.",
+        "gridLines": "Draw a line between tiles.",
+        "gridNumbers": "Show row and column numbers at the map edges.",
+        "gridHover": "Outline the tile under the cursor.",
+        "elevationShading": "Tint raised tiles lighter and lowered tiles darker.",
+        "cliffEdges": "Draw the game's cliff pieces along raised ground.",
+        "texturedLines": "Fill roads and rivers with the game's textures.",
+        "waterSurface": "Draw water as a rippling surface.",
+        "lineShading": "Darken the long edges of roads and rivers.",
+        "confirmDelete": "Ask before deleting a single object.",
+        "backgroundImage": "A picture under the map to trace over.",
+        "bucketBoundary": "The Terrain bucket stops at objects and walls instead of painting under them."
+      },
       "mapGridSettings": "Map Grid settings",
       "terrainTexture": "Terrain texture",
       "extractTheGameImagesDesktop": "Extract the game images (desktop app) to enable ground textures.",
@@ -1686,6 +1706,14 @@
         "fromCentre": "Alt: from centre"
       },
       "toasterMoveTitle": "Drag to move. Double-click to put it back."
+    },
+    "minimap": {
+      "title": "Minimap",
+      "hide": "Hide minimap",
+      "moveTitle": "Drag to move. Double-click to put it back.",
+      "settings": "Minimap settings",
+      "opacity": "Opacity",
+      "roadsRivers": "Show roads and rivers"
     },
     "objectBrowserPanel": {
       "units": "Units",
@@ -3631,6 +3659,7 @@
     "noRecent": "No recent files yet.",
     "removeRecent": "Remove from list",
     "byAuthor": "By {{author}}",
+    "backToMap": "Back to map",
     "whatsNew": "What's new"
   },
   "h3Mapping": {

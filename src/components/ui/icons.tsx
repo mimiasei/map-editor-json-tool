@@ -81,6 +81,7 @@ import {
   MoreHorizontalIcon,
   LoaderCircleIcon,
   MapIcon,
+  MapsSearchIcon,
   MapPinIcon,
   MaximizeScreenIcon,
   MessageSquareIcon,
@@ -219,6 +220,7 @@ export const List = make(ListIcon, 'List')
 export const ListChecks = make(ListChecksIcon, 'ListChecks')
 export const Loader2 = make(LoaderCircleIcon, 'Loader2')
 export const Map = make(MapIcon, 'Map')
+export const MapsSearch = make(MapsSearchIcon, 'MapsSearch')
 export const Keyboard = make(KeyboardIcon, 'Keyboard')
 export const MoreHorizontal = make(MoreHorizontalIcon, 'MoreHorizontal')
 export const MapPin = make(MapPinIcon, 'MapPin')

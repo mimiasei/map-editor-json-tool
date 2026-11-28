@@ -49,6 +49,8 @@ export const HOTKEY_DEFS: readonly HotkeyDef[] = [
   { id: 'gridPaste', scope: 'mapGrid', group: 'mapClipboard', defaultCombo: 'mod+v' },
   { id: 'gridFlip', scope: 'mapGrid', group: 'mapClipboard', defaultCombo: 'm' },
   { id: 'gridRotate', scope: 'mapGrid', group: 'mapClipboard', defaultCombo: 'r' },
+  // Unbound by default: no key is free for it. The label is the minimap's own title.
+  { id: 'gridMinimap', scope: 'mapGrid', group: 'mapTools', defaultCombo: '', labelKey: 'mapGrid.minimap.title' },
   gridTool('toolTerrain', 'mapGrid.mapGridDialog.terrain'),
   gridTool('toolObjects', 'shared.objects'),
   gridTool('toolSpawner', 'shared.spawner'),
