@@ -18,6 +18,7 @@ import { computeConnectivityGuarantee } from './connectivity-guarantee'
 import { computeWaterSpeckGuarantee } from './water-specks'
 import { computeOverlapAutoFix } from './overlap-autofix'
 import { unburyPickups } from './pickup-unbury'
+import { computeIsolationFix } from './isolation-autofix'
 import { duplicateEncounterIds } from './encounter-dedupe'
 import { computeElevationSpikeAutoFix } from './elevation-spike-autofix'
 import { findMapValidationIssues, describeMapValidationIssue } from './map-validation'
@@ -56,6 +57,9 @@ const MAX_REACHABILITY_AUTOFIX_PASSES = 5
 // change what the next round's overlap scan sees (e.g. a moved item landing
 // on a different decoration's footprint).
 const MAX_OVERLAP_AUTOFIX_PASSES = 5
+
+// One isolated start is fixed per round, so this is about the number of players on a map.
+const MAX_ISOLATION_AUTOFIX_PASSES = 8
 
 export interface PlacementAutoFixOptions {
   /** Generated maps only (issue #248): after the normal passes, additionally
@@ -131,6 +135,14 @@ export function runPlacementAutoFix(container: MapContainer, catalog: GameCatalo
       reachabilityStep()
     }
     reachabilityFixCount += reachability.deletions.length + reachability.relocations.length
+  }
+
+  // A player start walled off from every other player by a few objects: clear that chain (isolation-autofix.ts), one start per round.
+  for (let pass = 0; pass < MAX_ISOLATION_AUTOFIX_PASSES; pass++) {
+    const isolation = computeIsolationFix(readContext(fixed), catalog, may)
+    if (isolation.deletions.length === 0 && isolation.relocations.length === 0) break
+    for (const del of isolation.deletions) fixed = applyMapEdit(fixed, { kind: 'deleteObject', entityType: 0, entityId: del.id }).container
+    for (const rel of isolation.relocations) fixed = applyMapEdit(fixed, { kind: 'moveObject', entityType: 0, entityId: rel.id, newNode: rel.toNode }).container
   }
 
   progress(0.545)

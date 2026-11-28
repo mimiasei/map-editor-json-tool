@@ -151,7 +151,7 @@ export interface ReachabilityAutoFixResult {
   unresolved: UnreachablePlacement[]
 }
 
-type ReachabilityContext = Pick<MapContext, 'sizeX' | 'sizeZ' | 'placedObjects' | 'levelsMap' | 'climbsMap' | 'waterMap' | 'customAreasPainting'>
+export type ReachabilityContext = Pick<MapContext, 'sizeX' | 'sizeZ' | 'placedObjects' | 'levelsMap' | 'climbsMap' | 'waterMap' | 'customAreasPainting'>
 
 export const PLAYER_START_SIDS = new Set(['city-spawner', 'hero-spawner'])
 const NEIGHBOR_OFFSETS: [number, number][] = [[-1, 0], [1, 0], [0, -1], [0, 1]]
