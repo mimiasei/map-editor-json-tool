@@ -805,6 +805,12 @@ export default function Toolbar({
     setGuardRewards(context && catalog ? findGuardRewardMismatches(context, catalog) : [])
   }
 
+  // Any of these dialogs opening ends the Map Grid's active tool (and so its toaster); see the listener in MapGridDialog.
+  const anyDialogOpen = validateOpen || fairnessOpen || generateOnMapOpen || rebalanceOpen || publishOpen || aboutOpen || whatsNewOpen || newMapOpen || importH3mOpen || hotkeysOpen || themeEditorOpen || catalogDialogOpen || importFeedbackOpen || thumbnailDialogOpen || zipErrorOpen
+  useEffect(() => {
+    if (anyDialogOpen) window.dispatchEvent(new Event('oe:close-tools'))
+  }, [anyDialogOpen])
+
   const handleOpenValidate = () => {
     setBulkDelete(null)
     recheckPlacement()

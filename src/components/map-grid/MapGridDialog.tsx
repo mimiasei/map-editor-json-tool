@@ -4180,6 +4180,15 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
 
   const stopCopyMode = () => { setCopyMode('off'); setSelectedKeys(new Set()); setPasteAnchor(null); setCopyNote(null) }
 
+  // A dialog opened elsewhere (the Toolbar's Validate, Publish, New Map...) ends the tool in use, so no tool toaster stays open behind it.
+  const closeToolsRef = useRef<() => void>(() => {})
+  closeToolsRef.current = () => { stopAllTools(); stopCopyMode() }
+  useEffect(() => {
+    const onCloseTools = () => closeToolsRef.current()
+    window.addEventListener('oe:close-tools', onCloseTools)
+    return () => window.removeEventListener('oe:close-tools', onCloseTools)
+  }, [])
+
   // Searching selects what it finds (the same selection the Select tool makes), so the hits can be moved or deleted as a batch.
   // Only when the query changes: later edits to the selection (Ctrl+click) are not overridden. Player spawners, portals and zone markers
   // are never part of a selection (isCopyable), so a search for them only highlights.
