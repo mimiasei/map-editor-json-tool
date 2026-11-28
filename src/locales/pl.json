@@ -1745,6 +1745,11 @@
       },
       "toasterMoveTitle": "Przeciągnij, aby przesunąć. Dwukrotne kliknięcie przywraca położenie."
     },
+    "minimap": {
+      "title": "Minimapa",
+      "hide": "Ukryj minimapę",
+      "moveTitle": "Przeciągnij, aby przesunąć. Dwukrotne kliknięcie przywraca położenie."
+    },
     "objectBrowserPanel": {
       "units": "Jednostki",
       "resetAllFilters": "Resetuj wszystkie filtry",

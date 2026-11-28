@@ -55,6 +55,8 @@ export interface MapGridSettings {
    *  Toggled from the header icon row now, not this popover — kept here only
    *  for persistence. */
   showBlockedTiles: boolean
+  /** The minimap in the top-left corner of the map view (MapGridMinimap). */
+  showMinimap: boolean
   /** Translucent darker/lighter fill over every level -1 / level 1 tile (see
    *  elevation-shading.ts) — a flat elevation-relief tint, independent of the
    *  blocked-tile overlay's wall-vs-interior distinction. */
@@ -121,6 +123,7 @@ export const DEFAULT_MAP_GRID_SETTINGS: MapGridSettings = {
   showGridNumbers: false,
   showGridHover: true,
   showBlockedTiles: false,
+  showMinimap: true,
   showElevationShading: true,
   showCliffs: true,
   lineFeatureTextures: true,

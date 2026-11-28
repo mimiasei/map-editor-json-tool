@@ -104,6 +104,8 @@ import EncounterScalerDialog from '@/components/map-grid/EncounterScalerDialog'
 import PrefabLibraryPopover from '@/components/map-grid/PrefabLibraryPopover'
 import SelectionToaster from '@/components/map-grid/SelectionToaster'
 import PaintToaster from '@/components/map-grid/PaintToaster'
+import MapGridMinimap from '@/components/map-grid/MapGridMinimap'
+import { PLAYER_START_SIDS } from '@/lib/map-grid/reachability-validation'
 import WaterSwatch from '@/components/map-grid/WaterSwatch'
 import { nodesInPolygon, type LassoPoint } from '@/lib/map-grid/lasso'
 import ModeToggleButton from '@/components/map-grid/ModeToggleButton'
@@ -161,6 +163,7 @@ import {
     Users,
     Gem,
     LandPlot,
+    Map as MapIcon,
     Box,
   Castle,
   Crown,
@@ -2681,13 +2684,23 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   // selector's "jump to this spawner" rows. z is converted to a screen row
   // via the same `sizeZ - 1 - z` flip the highlight-marker overlay and every
   // other screen<->world conversion in this file already use (issue #130).
+  const centerOnWorld = useCallback((worldX: number, worldY: number) => {
+    setTransform((prev) => ({ ...prev, x: containerSize.width / 2 - worldX * prev.scale, y: containerSize.height / 2 - worldY * prev.scale }))
+  }, [containerSize])
   const centerOnTile = useCallback((x: number, z: number) => {
-    setTransform((prev) => {
-      const worldX = (x + 0.5) * BASE_CELL_PX
-      const worldY = (sizeZ - 1 - z + 0.5) * BASE_CELL_PX
-      return { ...prev, x: containerSize.width / 2 - worldX * prev.scale, y: containerSize.height / 2 - worldY * prev.scale }
-    })
-  }, [sizeZ, containerSize])
+    centerOnWorld((x + 0.5) * BASE_CELL_PX, (sizeZ - 1 - z + 0.5) * BASE_CELL_PX)
+  }, [sizeZ, centerOnWorld])
+
+  // What the minimap draws on top of the terrain: one colour per occupied tile, and the player starts.
+  const minimapSwatches = useMemo(() => {
+    const out = new Map<number, string>()
+    for (const [node, pick] of primaryByNode) out.set(node, GROUP_COLORS[pick.group])
+    return out
+  }, [primaryByNode])
+  const minimapStarts = useMemo(
+    () => placedObjects.filter((o) => o.type === 0 && PLAYER_START_SIDS.has(o.sid)).map((o) => ({ x: o.x, z: o.z })),
+    [placedObjects],
+  )
 
   const zoomTo100 = useCallback(() => {
     setTransform((prev) => {
@@ -4626,6 +4639,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
       if (copyMode !== 'select' || selectedKeys.size === 0) return false
       copySelection()
     },
+    gridMinimap: () => updateSettings({ ...settings, showMinimap: !settings.showMinimap }),
     gridPaste: () => {
       if (!clipboard || otherToolActive) return false
       setCopyMode('paste')
@@ -5029,6 +5043,12 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                 onClick={zoomTo100} />
               <ToolButton icon={<Maximize2 />} label={t('mapGrid.mapGridDialog.fitToWindow')}
                 onClick={fitToViewport} />
+              <ToolButton
+                active={settings.showMinimap}
+                icon={<MapIcon />}
+                label={t('mapGrid.minimap.title')}
+                onClick={() => updateSettings({ ...settings, showMinimap: !settings.showMinimap })}
+              />
               <ToolButton
                 active={settings.showBlockedTiles}
                 icon={(
@@ -6198,6 +6218,14 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                     <Cancel className="h-3.5 w-3.5" />
                   </Button>
                 </div>
+              )}
+              {settings.showMinimap && sizeX > 0 && sizeZ > 0 && (
+                <MapGridMinimap
+                  sizeX={sizeX} sizeZ={sizeZ} tilesMap={tilesMap} waterMap={waterMap} terrainOpacity={settings.terrainOpacity}
+                  swatches={minimapSwatches} starts={minimapStarts} transform={transform} containerSize={containerSize}
+                  cellPx={BASE_CELL_PX} gridNumbers={settings.showGridNumbers} onCenterWorld={centerOnWorld}
+                  onClose={() => updateSettings({ ...settings, showMinimap: false })}
+                />
               )}
               {paintToaster}
               {copyMode !== 'off' && (

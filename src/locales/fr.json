@@ -1712,6 +1712,11 @@
       },
       "toasterMoveTitle": "Faites glisser pour déplacer. Double-clic pour le remettre en place."
     },
+    "minimap": {
+      "title": "Mini-carte",
+      "hide": "Masquer la mini-carte",
+      "moveTitle": "Faites glisser pour la déplacer. Double-clic pour la remettre."
+    },
     "objectBrowserPanel": {
       "units": "Unités",
       "resetAllFilters": "Réinitialiser tous les filtres",

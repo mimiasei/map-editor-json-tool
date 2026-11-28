@@ -1679,6 +1679,11 @@
       },
       "toasterMoveTitle": "Dra for å flytte. Dobbeltklikk for å sette det tilbake."
     },
+    "minimap": {
+      "title": "Minikart",
+      "hide": "Skjul minikartet",
+      "moveTitle": "Dra for å flytte. Dobbeltklikk for å sette det tilbake."
+    },
     "objectBrowserPanel": {
       "units": "Enheter",
       "resetAllFilters": "Tilbakestill alle filtre",
