@@ -23,7 +23,7 @@ export const useOnboardingStore = create<OnboardingState>()(
       activeTour: null,
       step: 0,
       setWelcomeDismissed: (dismissed) => set({ welcomeDismissed: dismissed }),
-      startTour: (id) => set({ activeTour: id, step: 0, welcomeDismissed: true }),
+      startTour: (id) => set({ activeTour: id, step: 0 }),
       goToStep: (step) => set({ step }),
       endTour: (finished) => {
         const { activeTour, completed } = get()
