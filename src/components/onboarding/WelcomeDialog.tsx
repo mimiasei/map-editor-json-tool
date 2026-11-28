@@ -36,8 +36,8 @@ export default function WelcomeDialog({ open, onOpenChange }: Props) {
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o) skip(); else onOpenChange(true) }}>
       <DialogContent className="max-w-[33.6rem]">
-        <div className="space-y-4 py-1">
-          <div className="space-y-1.5 text-center">
+        <div className="space-y-7 py-4">
+          <div className="space-y-3 text-center">
             <DialogTitle className="flex flex-col gap-1">
               <span className="text-[11px] font-medium">{t('startScreen.title')}</span>
               {/* Same title as the start screen; its subtitle has a line break that the dialog turns into a space. */}
@@ -50,7 +50,7 @@ export default function WelcomeDialog({ open, onOpenChange }: Props) {
               <button
                 type="button"
                 onClick={() => begin('create')}
-                className="flex flex-col items-center gap-2 rounded-lg border border-border bg-background p-5 text-center transition-colors hover:bg-accent/50"
+                className="flex flex-col items-center gap-3 rounded-lg border border-border bg-background px-5 py-8 text-center transition-colors hover:bg-accent/50"
               >
                 <FilePlus className="h-12 w-12 text-muted-foreground" />
                 <span className="text-base font-semibold">{t('onboarding.createTitle')}</span>
@@ -60,7 +60,7 @@ export default function WelcomeDialog({ open, onOpenChange }: Props) {
             <button
               type="button"
               onClick={() => begin('generate')}
-              className="flex flex-col items-center gap-2 rounded-lg border border-border bg-background p-5 text-center transition-colors hover:bg-accent/50"
+              className="flex flex-col items-center gap-3 rounded-lg border border-border bg-background px-5 py-8 text-center transition-colors hover:bg-accent/50"
             >
               <Dices className="h-12 w-12 text-muted-foreground" />
               <span className="text-base font-semibold">{t('onboarding.generateTitle')}</span>
