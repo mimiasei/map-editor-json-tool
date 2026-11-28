@@ -1017,7 +1017,8 @@ export async function convertH3mToMap(
         type: 0, id: objectId, isDefined: !town.freeChoice, factionSid: town.factionSid,
         spawnHero: false, customCityName: town.customCityName,
       })
-      propOwners.push({ type: 0, id: objectId })
+      // owner -1 is 'no player' (5 of 7 real random-city samples, see RANDOM_CITY_DEFAULT_TABLES). A row without it read as Player 1's.
+      propOwners.push({ type: 0, id: objectId, owner: -1 })
       neutralTownIds.set(town.index, objectId)
       const townDetail = townDetailByIndex[town.index]
       townDetail.mappedSid = town.sid
