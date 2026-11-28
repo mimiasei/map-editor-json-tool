@@ -5,8 +5,9 @@
 
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Button } from '@/components/ui/button'
 import { Slider } from '@/components/ui/slider'
-import { Freehand, RectSelect } from '@/components/ui/icons'
+import { Freehand, RectSelect, StepDown, StepUp } from '@/components/ui/icons'
 import ToolToaster from './ToolToaster'
 
 export interface PaintKind {
@@ -46,6 +47,20 @@ function SliderRow({ label, value, children }: { label: string; value: string; c
         <span className="tabular-nums text-muted-foreground">{value}</span>
       </div>
       {children}
+    </div>
+  )
+}
+
+// The up/down arrows beside a slider (the old toolbar had them for Size and Disperse): one step per click.
+function StepButtons({ upTitle, downTitle, upDisabled, downDisabled, onUp, onDown }: { upTitle: string; downTitle: string; upDisabled: boolean; downDisabled: boolean; onUp: () => void; onDown: () => void }) {
+  return (
+    <div className="flex shrink-0 flex-col">
+      <Button variant="ghost" size="icon" className="h-3 w-5" title={upTitle} disabled={upDisabled} onClick={onUp}>
+        <StepUp className="h-3 w-3" />
+      </Button>
+      <Button variant="ghost" size="icon" className="h-3 w-5" title={downTitle} disabled={downDisabled} onClick={onDown}>
+        <StepDown className="h-3 w-3" />
+      </Button>
     </div>
   )
 }
@@ -107,10 +122,24 @@ export default function PaintToaster({ title, onClose, kinds, bucket, shape, bru
       {showBrush && brush && (
         <>
           <SliderRow label={t('mapGrid.mapGridDialog.size')} value={String(brush.radius)}>
-            <Slider min={1} max={15} step={1} value={[brush.radius]} onValueChange={([v]) => brush.onRadius(v)} />
+            <div className="flex items-center gap-1">
+              <Slider className="flex-1" min={1} max={15} step={1} value={[brush.radius]} onValueChange={([v]) => brush.onRadius(v)} />
+              <StepButtons
+                upTitle={t('mapGrid.mapGridDialog.biggerBrush')} downTitle={t('mapGrid.mapGridDialog.smallerBrush')}
+                upDisabled={brush.radius >= 15} downDisabled={brush.radius <= 1}
+                onUp={() => brush.onRadius(Math.min(15, brush.radius + 1))} onDown={() => brush.onRadius(Math.max(1, brush.radius - 1))}
+              />
+            </div>
           </SliderRow>
           <SliderRow label={t('mapGrid.mapGridDialog.disperse')} value={`${Math.round(brush.disperse * 100)}%`}>
-            <Slider min={0} max={1} step={0.1} value={[brush.disperse]} onValueChange={([v]) => brush.onDisperse(Math.round(v * 10) / 10)} />
+            <div className="flex items-center gap-1">
+              <Slider className="flex-1" min={0} max={1} step={0.1} value={[brush.disperse]} onValueChange={([v]) => brush.onDisperse(Math.round(v * 10) / 10)} />
+              <StepButtons
+                upTitle={t('mapGrid.mapGridDialog.moreDisperse')} downTitle={t('mapGrid.mapGridDialog.lessDisperse')}
+                upDisabled={brush.disperse >= 1} downDisabled={brush.disperse <= 0}
+                onUp={() => brush.onDisperse(Math.min(1, Math.round((brush.disperse + 0.1) * 10) / 10))} onDown={() => brush.onDisperse(Math.max(0, Math.round((brush.disperse - 0.1) * 10) / 10))}
+              />
+            </div>
           </SliderRow>
         </>
       )}
