@@ -3505,6 +3505,8 @@
       "unreachableBlockedBy": "{{where}} — nieosiągalny z żadnego startu gracza, blokują go: {{blockers}}",
       "blocker": "{{sid}} (id {{id}})",
       "isolatedPlayerStart": "{{sid}} (id {{id}}) gracza {{owner}} w ({{x}}, {{z}}) nie może dotrzeć do startu żadnego innego gracza — brak połączonej ścieżki ani łączącego portalu. Ta strona, która ma mniej rzeczywistej zawartości mapy, jest dla swojego gracza w praktyce niegrywalna, mimo że findUnreachablePlacements niczego z tego nie oznaczy (nadal jest „osiągalne”, ale tylko dla drugiego gracza).",
+      "tooFewPlayers": "Mapa ma {{count}} start(ów) gracza. Do gry potrzeba co najmniej {{min}} graczy: każdy musi mieć punkt startowy miasta lub bohatera.",
+      "startWithoutSlot": "{{where}} — nie ma miejsca gracza, więc nie jest prawidłowym startem. Postaw go ponownie narzędziem Punkt startowy.",
       "autoFixed": "Automatycznie naprawiono problemy z rozmieszczeniem: {{count}}.",
       "unresolved": "Nierozwiązane: {{issue}}",
       "guardUnder": "{{where}} — straż o wartości {{guard}} przy obiekcie wycenionym na {{reward}} ({{pct}}%): znacznie słabsza niż w jakiejkolwiek dołączonej mapie",

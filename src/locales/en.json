@@ -3414,6 +3414,8 @@
       "unreachableBlockedBy": "{{where}} — unreachable from any player start, blocked by: {{blockers}}",
       "blocker": "{{sid}} (id {{id}})",
       "isolatedPlayerStart": "Player {{owner}}'s {{sid}} (id {{id}}) at ({{x}}, {{z}}) can't reach any other player's start — no connected path or bridging portal. Whichever side has less of the map's real content is effectively unplayable for that player, even though findUnreachablePlacements won't flag any of it (it's still \"reachable\", just only by the other player).",
+      "tooFewPlayers": "The map has {{count}} player start(s). At least {{min}} players are needed to play it: give each a city or hero spawner.",
+      "startWithoutSlot": "{{where}} — has no player slot, so it is not a valid player start. Place it again with the Spawner tool.",
       "autoFixed": "Auto-fixed {{count}} placement issue(s).",
       "unresolved": "Unresolved: {{issue}}",
       "guardUnder": "{{where}} — guard worth {{guard}} for an object priced {{reward}} ({{pct}}%): much weaker than any shipped map uses",

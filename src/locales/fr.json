@@ -3455,6 +3455,8 @@
       "unreachableBlockedBy": "{{where}} — inaccessible depuis tout départ de joueur, bloqué par : {{blockers}}",
       "blocker": "{{sid}} (id {{id}})",
       "isolatedPlayerStart": "{{sid}} (id {{id}}) du joueur {{owner}} en ({{x}}, {{z}}) ne peut atteindre le départ d'aucun autre joueur : pas de chemin connecté ni de portail faisant le lien. Le côté qui a le moins du contenu réel de la carte est pratiquement injouable pour ce joueur, même si findUnreachablePlacements n'en signale rien (c'est toujours « accessible », mais seulement par l'autre joueur).",
+      "tooFewPlayers": "La carte compte {{count}} départ(s) de joueur. Il faut au moins {{min}} joueurs pour la jouer : donnez à chacun un point d'apparition de ville ou de héros.",
+      "startWithoutSlot": "{{where}} — n'a pas d'emplacement de joueur : ce n'est pas un départ valide. Replacez-le avec l'outil Point d'apparition.",
       "autoFixed": "{{count}} problème(s) de placement corrigé(s) automatiquement.",
       "unresolved": "Non résolu : {{issue}}",
       "guardUnder": "{{where}} — garde d'une valeur de {{guard}} pour un objet estimé à {{reward}} ({{pct}} %) : bien plus faible que dans toute carte livrée",
