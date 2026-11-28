@@ -1620,10 +1620,10 @@ export default function Toolbar({
       {/* After Save: the dialogs, text and custom content only reach the game through Publish. */}
       {/* A modal in the middle of the page, not a corner toast: a small notice in the corner was easy to miss and the map then never worked in the game. */}
       <Dialog open={publishNudge && !publishOpen} onOpenChange={(open) => { if (!open) setPublishNudge(false) }}>
-        <DialogContent className="max-w-md border-amber-500/60">
+        <DialogContent className="max-w-[29.4rem] border-amber-500/60">
           <div className="flex flex-col items-center gap-4 py-2 text-center">
             <UploadCloud className="h-12 w-12 text-amber-500" />
-            <DialogTitle className="text-xl">{t('layout.toolbar.publishNudgeTitle')}</DialogTitle>
+            <DialogTitle className="whitespace-nowrap text-xl">{t('layout.toolbar.publishNudgeTitle')}</DialogTitle>
             <p className="text-sm text-muted-foreground">{t('layout.toolbar.publishNudge')}</p>
             <div className="flex gap-2">
               <Button size="lg" onClick={() => { setPublishNudge(false); setPublishOpen(true) }}>
