@@ -57,6 +57,10 @@ export interface MapGridSettings {
   showBlockedTiles: boolean
   /** The minimap in the top-left corner of the map view (MapGridMinimap). */
   showMinimap: boolean
+  /** 0.3-1: how see-through the minimap panel is. */
+  minimapOpacity: number
+  /** Roads and rivers as one-tile lines in the minimap; off keeps the picture to terrain, objects and players. */
+  minimapShowRoads: boolean
   /** Translucent darker/lighter fill over every level -1 / level 1 tile (see
    *  elevation-shading.ts) — a flat elevation-relief tint, independent of the
    *  blocked-tile overlay's wall-vs-interior distinction. */
@@ -124,6 +128,8 @@ export const DEFAULT_MAP_GRID_SETTINGS: MapGridSettings = {
   showGridHover: true,
   showBlockedTiles: false,
   showMinimap: true,
+  minimapOpacity: 1,
+  minimapShowRoads: false,
   showElevationShading: true,
   showCliffs: true,
   lineFeatureTextures: true,

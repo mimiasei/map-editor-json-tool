@@ -1690,7 +1690,10 @@
     "minimap": {
       "title": "Minimap",
       "hide": "Hide minimap",
-      "moveTitle": "Drag to move. Double-click to put it back."
+      "moveTitle": "Drag to move. Double-click to put it back.",
+      "settings": "Minimap settings",
+      "opacity": "Opacity",
+      "roadsRivers": "Show roads and rivers"
     },
     "objectBrowserPanel": {
       "units": "Units",

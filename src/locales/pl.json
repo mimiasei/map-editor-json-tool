@@ -1748,7 +1748,10 @@
     "minimap": {
       "title": "Minimapa",
       "hide": "Ukryj minimapę",
-      "moveTitle": "Przeciągnij, aby przesunąć. Dwukrotne kliknięcie przywraca położenie."
+      "moveTitle": "Przeciągnij, aby przesunąć. Dwukrotne kliknięcie przywraca położenie.",
+      "settings": "Ustawienia minimapy",
+      "opacity": "Przezroczystość",
+      "roadsRivers": "Pokaż drogi i rzeki"
     },
     "objectBrowserPanel": {
       "units": "Jednostki",

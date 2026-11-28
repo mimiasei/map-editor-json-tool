@@ -1715,7 +1715,10 @@
     "minimap": {
       "title": "Mini-carte",
       "hide": "Masquer la mini-carte",
-      "moveTitle": "Faites glisser pour la déplacer. Double-clic pour la remettre."
+      "moveTitle": "Faites glisser pour la déplacer. Double-clic pour la remettre.",
+      "settings": "Réglages de la mini-carte",
+      "opacity": "Opacité",
+      "roadsRivers": "Afficher routes et rivières"
     },
     "objectBrowserPanel": {
       "units": "Unités",

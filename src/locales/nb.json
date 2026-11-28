@@ -1682,7 +1682,10 @@
     "minimap": {
       "title": "Minikart",
       "hide": "Skjul minikartet",
-      "moveTitle": "Dra for å flytte. Dobbeltklikk for å sette det tilbake."
+      "moveTitle": "Dra for å flytte. Dobbeltklikk for å sette det tilbake.",
+      "settings": "Innstillinger for minikartet",
+      "opacity": "Gjennomsiktighet",
+      "roadsRivers": "Vis veier og elver"
     },
     "objectBrowserPanel": {
       "units": "Enheter",

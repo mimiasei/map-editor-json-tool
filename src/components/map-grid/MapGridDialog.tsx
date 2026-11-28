@@ -6222,7 +6222,10 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
               {settings.showMinimap && sizeX > 0 && sizeZ > 0 && (
                 <MapGridMinimap
                   sizeX={sizeX} sizeZ={sizeZ} tilesMap={tilesMap} waterMap={waterMap} terrainOpacity={settings.terrainOpacity}
-                  swatches={minimapSwatches} starts={minimapStarts} transform={transform} containerSize={containerSize}
+                  swatches={minimapSwatches} starts={minimapStarts} roadsMap={roadsMap} riverNodes={riverNodes} transform={transform} containerSize={containerSize}
+                  opacity={settings.minimapOpacity} showRoads={settings.minimapShowRoads}
+                  onOpacityChange={(v) => updateSettings({ ...settings, minimapOpacity: v })}
+                  onShowRoadsChange={(v) => updateSettings({ ...settings, minimapShowRoads: v })}
                   cellPx={BASE_CELL_PX} gridNumbers={settings.showGridNumbers} onCenterWorld={centerOnWorld}
                   onClose={() => updateSettings({ ...settings, showMinimap: false })}
                 />

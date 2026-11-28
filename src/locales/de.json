@@ -1682,7 +1682,10 @@
     "minimap": {
       "title": "Minikarte",
       "hide": "Minikarte ausblenden",
-      "moveTitle": "Ziehen zum Verschieben. Doppelklick setzt sie zurück."
+      "moveTitle": "Ziehen zum Verschieben. Doppelklick setzt sie zurück.",
+      "settings": "Minikarten-Einstellungen",
+      "opacity": "Deckkraft",
+      "roadsRivers": "Straßen und Flüsse zeigen"
     },
     "objectBrowserPanel": {
       "units": "Einheiten",

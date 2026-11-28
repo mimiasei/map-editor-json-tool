@@ -10,9 +10,14 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
-import { Cancel } from '@/components/ui/icons'
+import { Label } from '@/components/ui/label'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { Slider } from '@/components/ui/slider'
+import { Switch } from '@/components/ui/switch'
+import { Cancel, Settings } from '@/components/ui/icons'
 import { useDraggableOffset } from '@/hooks/useDraggableOffset'
 import { paintTerrainCanvas } from '@/lib/map-grid/terrain-canvas'
+import { RIVER_BASE_COLOR, ROAD_BASE_COLORS } from '@/lib/map-grid/terrain-colors'
 
 /** Longest side of the picture, in screen pixels. */
 const MAX_SIZE_PX = 200
@@ -29,6 +34,13 @@ interface Props {
   swatches: Map<number, string>
   /** Player starts, drawn as the player's number so a player's town is one click away. owner is the player slot (1..N), -1 when unknown. */
   starts: { x: number; z: number; owner: number }[]
+  /** Road id per tile (0 none, 1 dirt, 2 stone) and the river tiles; drawn as one-tile lines when showRoads is on. */
+  roadsMap: number[]
+  riverNodes: Map<number, unknown>
+  opacity: number
+  showRoads: boolean
+  onOpacityChange: (opacity: number) => void
+  onShowRoadsChange: (show: boolean) => void
   transform: { x: number; y: number; scale: number }
   containerSize: { width: number; height: number }
   /** World pixels of one tile at scale 1 (BASE_CELL_PX of the grid). */
@@ -39,7 +51,7 @@ interface Props {
   onClose: () => void
 }
 
-export default function MapGridMinimap({ sizeX, sizeZ, tilesMap, waterMap, terrainOpacity, swatches, starts, transform, containerSize, cellPx, gridNumbers, onCenterWorld, onClose }: Props) {
+export default function MapGridMinimap({ sizeX, sizeZ, tilesMap, waterMap, terrainOpacity, swatches, starts, roadsMap, riverNodes, opacity, showRoads, onOpacityChange, onShowRoadsChange, transform, containerSize, cellPx, gridNumbers, onCenterWorld, onClose }: Props) {
   const { t } = useTranslation()
   const { ref, offset, handleProps } = useDraggableOffset(STORAGE_KEY, 'top-left', t('mapGrid.minimap.moveTitle'))
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -62,13 +74,26 @@ export default function MapGridMinimap({ sizeX, sizeZ, tilesMap, waterMap, terra
       canvas.width = sizeX
       canvas.height = sizeZ
       paintTerrainCanvas(ctx, sizeX, sizeZ, tilesMap, waterMap, terrainOpacity, undefined, 1)
+      // Roads and rivers go under the object swatches, one tile wide: at this scale a real road (a third of a tile) would not show at all.
+      if (showRoads) {
+        if (roadsMap.length === sizeX * sizeZ) {
+          for (let node = 0; node < roadsMap.length; node++) {
+            const id = roadsMap[node]
+            if (!id) continue
+            ctx.fillStyle = ROAD_BASE_COLORS[id] ?? ROAD_BASE_COLORS[1]
+            ctx.fillRect(node % sizeX, sizeZ - 1 - Math.floor(node / sizeX), 1, 1)
+          }
+        }
+        ctx.fillStyle = RIVER_BASE_COLOR
+        for (const node of riverNodes.keys()) ctx.fillRect(node % sizeX, sizeZ - 1 - Math.floor(node / sizeX), 1, 1)
+      }
       for (const [node, colour] of swatches) {
         ctx.fillStyle = colour
         ctx.fillRect(node % sizeX, sizeZ - 1 - Math.floor(node / sizeX), 1, 1)
       }
     }, REDRAW_DELAY_MS)
     return () => window.clearTimeout(timer)
-  }, [sizeX, sizeZ, tilesMap, waterMap, terrainOpacity, swatches])
+  }, [sizeX, sizeZ, tilesMap, waterMap, terrainOpacity, swatches, showRoads, roadsMap, riverNodes])
 
   // The part of the map the main view shows, in picture pixels and clipped to the picture.
   const view = useMemo(() => {
@@ -102,7 +127,7 @@ export default function MapGridMinimap({ sizeX, sizeZ, tilesMap, waterMap, terra
     <div
       ref={ref}
       className="absolute z-[1000] rounded-lg bg-popover/95 p-1.5 text-xs shadow-lg ring-1 ring-border"
-      style={{ left: gridNumbers ? 32 : 8, top: gridNumbers ? 24 : 8, transform: `translate(${offset.dx}px, ${offset.dy}px)` }}
+      style={{ left: gridNumbers ? 32 : 8, top: gridNumbers ? 24 : 8, opacity, transform: `translate(${offset.dx}px, ${offset.dy}px)` }}
       onPointerDown={stop}
       onPointerMove={stop}
       onPointerUp={stop}
@@ -114,6 +139,27 @@ export default function MapGridMinimap({ sizeX, sizeZ, tilesMap, waterMap, terra
         <div className="flex-1 cursor-grab touch-none select-none active:cursor-grabbing" {...handleProps}>
           <span className="text-xs font-semibold">{t('mapGrid.minimap.title')}</span>
         </div>
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button variant="ghost" size="icon" className="h-5 w-5" title={t('mapGrid.minimap.settings')}>
+              <Settings className="h-3 w-3" />
+            </Button>
+          </PopoverTrigger>
+          {/* Above the minimap and the tool toaster (z-[1000]); data-nodrag keeps clicks from reaching the grid. */}
+          <PopoverContent align="start" className="z-[1100] w-56 space-y-3" data-nodrag>
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <Label className="text-xs">{t('mapGrid.minimap.opacity')}</Label>
+                <span className="tabular-nums text-xs text-muted-foreground">{Math.round(opacity * 100)}%</span>
+              </div>
+              <Slider min={0.3} max={1} step={0.05} value={[opacity]} onValueChange={([v]) => onOpacityChange(Math.round(v * 100) / 100)} />
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              <Label htmlFor="minimap-roads" className="cursor-pointer text-xs">{t('mapGrid.minimap.roadsRivers')}</Label>
+              <Switch id="minimap-roads" checked={showRoads} onCheckedChange={onShowRoadsChange} />
+            </div>
+          </PopoverContent>
+        </Popover>
         <Button variant="ghost" size="icon" className="h-5 w-5" title={t('mapGrid.minimap.hide')} onClick={onClose}>
           <Cancel className="h-3 w-3" />
         </Button>
@@ -141,8 +187,10 @@ export default function MapGridMinimap({ sizeX, sizeZ, tilesMap, waterMap, terra
             const cy = ((sizeZ - 1 - s.z + 0.5) / sizeZ) * height
             return (
               <g key={i}>
-                <circle cx={cx} cy={cy} r={s.owner > 0 ? 7 : 3} fill="#fff" stroke="#000" strokeWidth={1} />
-                {s.owner > 0 && <text x={cx} y={cy} textAnchor="middle" dominantBaseline="central" fontSize={10} fontWeight={700} fill="#000">{s.owner}</text>}
+                {/* A white number with a thin dark outline for legibility on light terrain, no background; a start without a slot is a dot. */}
+                {s.owner > 0
+                  ? <text x={cx} y={cy} textAnchor="middle" dominantBaseline="central" fontSize={12} fontWeight={700} fill="#fff" stroke="#000" strokeWidth={2.5} paintOrder="stroke">{s.owner}</text>
+                  : <circle cx={cx} cy={cy} r={3} fill="#fff" stroke="#000" strokeWidth={1} />}
               </g>
             )
           })}
