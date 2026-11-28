@@ -3614,7 +3614,6 @@
     "conflict": "Déjà utilisé par : {{action}}"
   },
   "onboarding": {
-    "welcomeTitle": "Bienvenue dans TSE",
     "welcomeBody": "Créez des cartes et des quêtes pour Heroes of Might and Magic: Olden Era.",
     "createTitle": "Créer une carte",
     "createHint": "La construire à la main",

@@ -35,10 +35,14 @@ export default function WelcomeDialog({ open, onOpenChange }: Props) {
 
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o) skip(); else onOpenChange(true) }}>
-      <DialogContent className="max-w-lg">
+      <DialogContent className="max-w-[33.6rem]">
         <div className="space-y-4 py-1">
           <div className="space-y-1.5 text-center">
-            <DialogTitle className="text-xl">{t('onboarding.welcomeTitle')}</DialogTitle>
+            <DialogTitle className="flex flex-col gap-1">
+              <span className="text-[11px] font-medium">{t('startScreen.title')}</span>
+              {/* Same title as the start screen; its subtitle has a line break that the dialog turns into a space. */}
+              <span data-skin-display className="text-2xl font-bold leading-tight">{t('startScreen.subtitle').split('\n').join(' ')}</span>
+            </DialogTitle>
             <DialogDescription>{t('onboarding.welcomeBody')}</DialogDescription>
           </div>
           <div className={desktop ? 'grid grid-cols-2 gap-3' : 'grid grid-cols-1 gap-3'}>

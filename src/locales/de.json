@@ -3565,7 +3565,6 @@
     "conflict": "Bereits belegt von: {{action}}"
   },
   "onboarding": {
-    "welcomeTitle": "Willkommen bei TSE",
     "welcomeBody": "Erstelle Karten und Quests für Heroes of Might and Magic: Olden Era.",
     "createTitle": "Karte erstellen",
     "createHint": "Von Hand bauen",

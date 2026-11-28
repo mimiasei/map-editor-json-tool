@@ -3664,7 +3664,6 @@
     "conflict": "Już używane przez: {{action}}"
   },
   "onboarding": {
-    "welcomeTitle": "Witaj w TSE",
     "welcomeBody": "Twórz mapy i zadania do Heroes of Might and Magic: Olden Era.",
     "createTitle": "Utwórz mapę",
     "createHint": "Zbuduj ją ręcznie",

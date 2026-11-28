@@ -3573,7 +3573,6 @@
     "conflict": "Already used by: {{action}}"
   },
   "onboarding": {
-    "welcomeTitle": "Welcome to TSE",
     "welcomeBody": "Make maps and quests for Heroes of Might and Magic: Olden Era.",
     "createTitle": "Create a map",
     "createHint": "Build one by hand",

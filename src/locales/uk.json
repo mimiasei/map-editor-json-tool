@@ -3664,7 +3664,6 @@
     "conflict": "Уже використовується: {{action}}"
   },
   "onboarding": {
-    "welcomeTitle": "Ласкаво просимо до TSE",
     "welcomeBody": "Створюйте мапи й завдання для Heroes of Might and Magic: Olden Era.",
     "createTitle": "Створити мапу",
     "createHint": "Побудувати вручну",

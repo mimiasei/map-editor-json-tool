@@ -3565,7 +3565,6 @@
     "conflict": "Brukes allerede av: {{action}}"
   },
   "onboarding": {
-    "welcomeTitle": "Velkommen til TSE",
     "welcomeBody": "Lag kart og oppdrag for Heroes of Might and Magic: Olden Era.",
     "createTitle": "Lag et kart",
     "createHint": "Bygg et for hånd",
