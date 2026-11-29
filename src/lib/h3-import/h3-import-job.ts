@@ -20,7 +20,12 @@ import { unburyPickups } from '@/lib/map-grid/pickup-unbury'
 import { separateEncountersFromInteractables } from '@/lib/map-grid/encounter-separation'
 import { repositionStrandedPortals } from './portal-reposition'
 import { WATER_PORTAL_SID } from './water-portals'
-import { findUnreachablePlacements, findIsolatedPlayerStarts, type UnreachablePlacement, type IsolatedPlayerStart } from '@/lib/map-grid/reachability-validation'
+import { findUnreachablePlacements, findIsolatedPlayerStarts, computeReachabilityGuarantee, type UnreachablePlacement, type IsolatedPlayerStart } from '@/lib/map-grid/reachability-validation'
+import { applyMapEdit } from '@/lib/map-save'
+import { parseH3mFile } from './parse-h3m'
+import { buildSideBySideLayerAtlas } from './atlas'
+import { buildGroundTruthWalkableSet } from './ground-truth-passability'
+import { splitUnreachableByH3 } from './h3-reachability-compare'
 
 export interface H3ImportJobInput {
   data: Uint8Array
@@ -42,7 +47,10 @@ export interface H3ImportJobResult {
   dialogFlows: Record<string, DialogFlow>
   validationErrors: string[]
   autoFixWarnings: string[]
+  /** Still unreachable after the last pass, the ones the conversion cut off first, then the ones that are cut off in the H3 map too. */
   unreachablePlacements: UnreachablePlacement[]
+  /** How many of unreachablePlacements are cut off in the H3 map as well (the map maker's own sealed pockets). */
+  unreachableSealedInH3Count: number
   isolatedPlayerStarts: IsolatedPlayerStart[]
 }
 
@@ -106,11 +114,39 @@ export async function runH3ImportJob(input: H3ImportJobInput, onProgress?: H3Imp
     mayDeleteForEntrance: (entityType, id) => !(entityType === 0 && pockets.has(id)),
   })
   autoFixWarnings.push(...last.warnings)
-  const fixed = separateEncountersFromInteractables(last.fixed, importCatalog).container
+  let fixed = separateEncountersFromInteractables(last.fixed, importCatalog).container
 
   await reportH3Stage(onProgress, 'validating', 90)
-  const finalContext = extractMapContext(containerToRawBlocks(fixed))
-  const unreachablePlacements = findUnreachablePlacements(finalContext, importCatalog)
+  let finalContext = extractMapContext(containerToRawBlocks(fixed))
+  let unreachablePlacements = findUnreachablePlacements(finalContext, importCatalog)
+  let unreachableSealedInH3Count = 0
+  // What is still cut off is mostly cut off in the H3 map too (sealed pockets the map maker filled); the few the conversion cut off, a squad or a
+  // building left in a nook the auto-fix will not open because an interactable is in the way, are moved to the nearest reachable tile.
+  if (unreachablePlacements.length > 0) {
+    const parsed = parseH3mFile(input.data)
+    const atlas = buildSideBySideLayerAtlas(parsed.shape.size, parsed.shape.size, Array.from({ length: parsed.shape.layers }, (_, i) => i))
+    // The H3 ground and the converted map share one node grid; if they ever differ the comparison is skipped rather than guessed.
+    if (atlas.atlasWidth === finalContext.sizeX && atlas.atlasHeight === finalContext.sizeZ) {
+      const h3Walkable = buildGroundTruthWalkableSet(parsed, atlas)
+      let split = splitUnreachableByH3(finalContext, importCatalog, unreachablePlacements, h3Walkable)
+      if (split.fromConversion.length > 0) {
+        const movable = new Set(split.fromConversion.map((u) => `${u.entityType}:${u.id}`))
+        for (let pass = 0; pass < 3; pass++) {
+          const guarantee = computeReachabilityGuarantee(extractMapContext(containerToRawBlocks(fixed)), importCatalog, {
+            only: (entityType, id) => movable.has(`${entityType}:${id}`) && !(entityType === 0 && sealed.has(id) && !landmarks.has(id)),
+            keepWhenNoSpot: true,
+          })
+          if (guarantee.relocations.length === 0) break
+          for (const rel of guarantee.relocations) fixed = applyMapEdit(fixed, { kind: 'moveObject', entityType: rel.entityType, entityId: rel.id, newNode: rel.toNode }).container
+        }
+        finalContext = extractMapContext(containerToRawBlocks(fixed))
+        unreachablePlacements = findUnreachablePlacements(finalContext, importCatalog)
+        split = splitUnreachableByH3(finalContext, importCatalog, unreachablePlacements, h3Walkable)
+      }
+      unreachableSealedInH3Count = split.sealedInH3.length
+      unreachablePlacements = [...split.fromConversion, ...split.sealedInH3]
+    }
+  }
   const isolatedPlayerStarts = findIsolatedPlayerStarts(finalContext, importCatalog)
 
   const decoder = new TextDecoder('utf-8')
@@ -118,5 +154,5 @@ export async function runH3ImportJob(input: H3ImportJobInput, onProgress?: H3Imp
   const b2 = JSON.parse(decoder.decode(fixed.chunks[1])) as Record<string, unknown>
   const { errors: validationErrors } = validateMapStructure(b1, b2)
 
-  return { container: fixed, report, localizationTokens, customMapObjects, dialogFlows, validationErrors, autoFixWarnings, unreachablePlacements, isolatedPlayerStarts }
+  return { container: fixed, report, localizationTokens, customMapObjects, dialogFlows, validationErrors, autoFixWarnings, unreachablePlacements, unreachableSealedInH3Count, isolatedPlayerStarts }
 }

@@ -677,7 +677,14 @@ export interface ReachabilityGuaranteeResult {
  * solid footprint added, its own entrance AND every other already-reachable
  * placement stays reachable.
  */
-export function computeReachabilityGuarantee(context: ReachabilityContext, catalog: GameCatalog | null): ReachabilityGuaranteeResult {
+export interface ReachabilityGuaranteeOptions {
+  /** Only these placements are moved (the H3 import moves just the ones its conversion cut off). */
+  only?: (entityType: 0 | 2, id: number) => boolean
+  /** A placement with no legal tile anywhere stays where it is instead of being deleted. */
+  keepWhenNoSpot?: boolean
+}
+
+export function computeReachabilityGuarantee(context: ReachabilityContext, catalog: GameCatalog | null, options: ReachabilityGuaranteeOptions = {}): ReachabilityGuaranteeResult {
   const result: ReachabilityGuaranteeResult = { relocations: [], deletions: [] }
   const { sizeX, sizeZ } = context
   // A blocked entrance (entrance-validation.ts) is the same class of defect
@@ -687,6 +694,10 @@ export function computeReachabilityGuarantee(context: ReachabilityContext, catal
     ...findUnreachablePlacements(context, catalog).map((u) => ({ entityType: u.entityType, id: u.id, viaReachability: true })),
     ...findBlockedEntrancePlacements(context, catalog).map((b) => ({ entityType: 0 as const, id: b.id, viaReachability: false })),
   ]
+  if (options.only) {
+    const keep = options.only
+    for (let i = targets.length - 1; i >= 0; i--) if (!keep(targets[i].entityType, targets[i].id)) targets.splice(i, 1)
+  }
   if (targets.length === 0) return result
 
   const catalogById = new Map((catalog?.mapObjects ?? []).map((o) => [o.id, o]))
@@ -821,6 +832,7 @@ export function computeReachabilityGuarantee(context: ReachabilityContext, catal
 
     const found = findNearestValidPosition(mover.x, mover.z, sizeX, sizeZ, isValid)
     if (!found) {
+      if (options.keepWhenNoSpot) continue
       result.deletions.push({ entityType: target.entityType, id: mover.id, sid: mover.sid })
       working.splice(idx, 1)
       continue

@@ -333,6 +333,7 @@
       "unreachableItems_other": "{{count}} items/resources/interactables could not be made reachable automatically — often because the source map guarded them with water, rock, or a gate/quest mechanic this importer doesn't yet emit. Worth checking manually with the Map Grid's blocked-tile overlay.",
       "unreachablePlacements_one": "Final reachability check found {{count}} placement (including squads) still unreachable from any player start after auto-fix:",
       "unreachablePlacements_other": "Final reachability check found {{count}} placements (including squads) still unreachable from any player start after auto-fix:",
+      "unreachableSealedInH3": "{{count}} of them are cut off in the H3 map too (sealed pockets the map maker built); they are listed last.",
       "andMore": "…and {{count}} more.",
       "isolatedStarts_one": "{{count}} player start is isolated from every other player — not auto-fixable, needs a manual road/bridge/portal:",
       "isolatedStarts_other": "{{count}} player starts are isolated from every other player — not auto-fixable, needs a manual road/bridge/portal:",

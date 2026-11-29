@@ -325,6 +325,7 @@
       "unreachableItems_other": "{{count}} gjenstander/ressurser/interaktive objekter kunne ikke gjøres tilgjengelige automatisk — ofte fordi kildekartet voktet dem med vann, fjell eller en port-/oppdragsmekanikk denne importøren ennå ikke lager. Verdt å sjekke manuelt med Kartrutenettets overlegg for blokkerte ruter.",
       "unreachablePlacements_one": "Den endelige tilgjengelighetskontrollen fant {{count}} plassering (inkludert tropper) som fortsatt er utilgjengelig fra enhver spillerstart etter automatisk retting:",
       "unreachablePlacements_other": "Den endelige tilgjengelighetskontrollen fant {{count}} plasseringer (inkludert tropper) som fortsatt er utilgjengelige fra enhver spillerstart etter automatisk retting:",
+      "unreachableSealedInH3": "{{count}} av dem er også avskåret på H3-kartet (forseglede lommer kartbyggeren laget); de står sist i listen.",
       "andMore": "…og {{count}} til.",
       "isolatedStarts_one": "{{count}} spillerstart er isolert fra alle andre spillere — kan ikke rettes automatisk, trenger en manuell vei/bro/portal:",
       "isolatedStarts_other": "{{count}} spillerstarter er isolert fra alle andre spillere — kan ikke rettes automatisk, trenger en manuell vei/bro/portal:",

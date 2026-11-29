@@ -44,6 +44,8 @@ export interface ImportH3mResult {
    *  resort) couldn't safely resolve — a real, disclosed gap, not a
    *  pre-fix snapshot. */
   unreachablePlacements: UnreachablePlacement[]
+  /** How many of them are cut off in the H3 map as well; they come last in the list. */
+  unreachableSealedInH3Count: number
   /** Isolated player starts (reachability-validation.ts's own separate
    *  check, merged-reachability's blind spot — see its header comment):
    *  two players' zones can each be internally fine yet mutually
@@ -114,7 +116,7 @@ export async function importH3mFile(onProgress?: H3ImportProgress): Promise<Impo
 
   // The conversion, the placement auto-fix and the validations run in a Web Worker (h3-import-job.ts), so the dialog's text, bar and spinner stay live.
   const {
-    container: fixed, report, localizationTokens, customMapObjects, dialogFlows, validationErrors, autoFixWarnings, unreachablePlacements, isolatedPlayerStarts,
+    container: fixed, report, localizationTokens, customMapObjects, dialogFlows, validationErrors, autoFixWarnings, unreachablePlacements, unreachableSealedInH3Count, isolatedPlayerStarts,
   } = await runH3ImportJobOffThread({ data, catalog, template: templateContainer, mapName: file.name.replace(/.h3m$/i, ''), language: i18n.language, mappingEdits: useH3MappingStore.getState().edits }, onProgress)
   // The map loads with the converter's custom map objects (the subterranean gates) in the catalog: clones of real ones under a new sid the game's
   // catalog does not list, same footprint as the source, the clone's own name.
@@ -156,5 +158,5 @@ export async function importH3mFile(onProgress?: H3ImportProgress): Promise<Impo
   }
 
   await stage('done', 100)
-  return { name, report, validationErrors, autoFixWarnings, unreachablePlacements, isolatedPlayerStarts }
+  return { name, report, validationErrors, autoFixWarnings, unreachablePlacements, unreachableSealedInH3Count, isolatedPlayerStarts }
 }
