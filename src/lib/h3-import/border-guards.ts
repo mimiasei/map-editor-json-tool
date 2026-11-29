@@ -1,6 +1,6 @@
 // ─── H3 Border Guards and Keymaster Tents → custom objects + one quest per colour ──────────────────────────────
 // H3: visiting a coloured Keymaster Tent lets the player's heroes through every Border Guard of that colour. OE has neither object, so both become
-// map-local clones of real interactable templates (the custom map object mechanism, like the subterranean gates) with no native logic, and one hidden
+// map-local clones of real interactable templates (the custom map object mechanism, like the subterranean gates) carrying an inert logic, and one hidden
 // quest per colour does the rest: a counter says whether the tent was visited; a guard visited before that sends the hero back, after that it is
 // deleted. Deliberate simplifications: the key is global (any player's visit opens the guards for everyone: counters have no per-player or per-hero
 // dimension in OE), and the guard's "Do you wish to pass?" is a plain message, not a choice.
@@ -14,6 +14,9 @@ export const H3_KEYMASTER_TENT_OBJECT_ID = 10
 /** Real catalog templates the two objects are placed as during the conversion and cloned from afterwards (4_interactables.json in Core.zip). */
 export const BORDER_GUARD_SOURCE_SID = 'fort_campaign'
 export const KEYMASTER_TENT_SOURCE_SID = 'temporary_camp'
+
+/** The game's own do-nothing interaction: an invisible, unlimited event bank adding 0 move points (Core.zip objects_logic/event_banks/campaign_objects). */
+export const INERT_LOGIC_SOURCE = 'campaign_M4_diary'
 
 /** H3's eight player colours in subtype order. */
 const COLOURS = ['red', 'blue', 'tan', 'green', 'orange', 'purple', 'teal', 'pink']

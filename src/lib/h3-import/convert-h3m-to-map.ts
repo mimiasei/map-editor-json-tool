@@ -63,7 +63,7 @@ import { dedupeSid, generateDisplayNameSid } from '@/lib/slugify'
 import { mapNameSnakeCase, mintCustomSid } from '@/lib/zip-export'
 import type { CustomMapObjectDefinition } from '@/types/custom-map-object'
 import { buildGlobalEventQuest, type GlobalEventQuest } from './global-events'
-import { BORDER_GUARD_SOURCE_SID, buildBorderGuardScripts, H3_BORDER_GUARD_OBJECT_ID, H3_KEYMASTER_TENT_OBJECT_ID, KEYMASTER_TENT_SOURCE_SID, type KeyObjectPlacement } from './border-guards'
+import { INERT_LOGIC_SOURCE, BORDER_GUARD_SOURCE_SID, buildBorderGuardScripts, H3_BORDER_GUARD_OBJECT_ID, H3_KEYMASTER_TENT_OBJECT_ID, KEYMASTER_TENT_SOURCE_SID, type KeyObjectPlacement } from './border-guards'
 import type { DialogFlow } from '@/types/dialog'
 import { buildVariantFamilies, pickVariant, createSeededRng, seedFromString } from './scenery-variants'
 import {
@@ -1387,8 +1387,12 @@ export async function convertH3mToMap(
     localizationTokens[`${sid}_name`] = name
     localizationTokens[`${sid}_description`] = description
     localizationTokens[`${sid}_narrativeDescription`] = narrative
+    // A clone with no logic at all showed only the forbidden cursor in the game (a hero cannot interact with it). The game's own scripted-interaction
+    // objects (campaign_M4_diary, block_campaign) carry an invisible, unlimited event bank that adds 0 move points: an interaction that does nothing itself.
+    const inert = catalog.objectLogics.find((l) => l.id === INERT_LOGIC_SOURCE)
     customMapObjects.push({
-      id: sid, sourceObjectId: sourceSid, noNativeLogic: true,
+      id: sid, sourceObjectId: sourceSid,
+      ...(inert ? { logic: { ...inert.raw, id: sid }, logicSourcePath: inert.sourcePath, logicSourceObjectId: INERT_LOGIC_SOURCE } : { noNativeLogic: true }),
       template: { ...source.raw, id: sid, name: `${sid}_name`, description: `${sid}_description`, narrativeDescription: `${sid}_narrativeDescription` },
     })
     keySidOf.set(sourceSid, sid)
