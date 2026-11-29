@@ -9,6 +9,7 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "release-history": "node scripts/generate-release-history.mjs",
+    "check:guides": "node scripts/check-guides.mjs",
     "tauri": "tauri",
     "tauri:dev": "tauri dev",
     "tauri:build": "tauri build && npm run tauri:sweep",

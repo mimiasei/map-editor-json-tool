@@ -55,7 +55,8 @@
         "interruptions": "Переривання",
         "quests": "Завдання",
         "subquests": "Підзавдання",
-        "triggers": "Тригери"
+        "triggers": "Тригери",
+        "manual": "Посібник"
       },
       "triggerN": "Тригер №{{n}}"
     },
@@ -3447,7 +3448,11 @@
     "guidesPanel": {
       "searchGuides": "Шукати посібники…",
       "selectAGuideFromThe": "Виберіть посібник на бічній панелі.",
-      "failedToLoad": "Не вдалося завантажити: {{loadError}}"
+      "failedToLoad": "Не вдалося завантажити: {{loadError}}",
+      "back": "Назад",
+      "previous": "Попередня",
+      "next": "Наступна",
+      "noResults": "Нічого не знайдено."
     },
     "templatePickerDialog": {
       "title": "Нова з шаблону",
@@ -3456,6 +3461,12 @@
       "loadFailed": "Не вдалося завантажити шаблон: {{errors}}"
     },
     "categories": {
+      "start": "Початок",
+      "map": "Мапа",
+      "generate": "Генерація",
+      "check": "Перевірка",
+      "app": "Застосунок",
+      "quests": "Завдання",
       "getting-started": "Початок роботи",
       "concepts": "Основні поняття",
       "recipes": "Рецепти й шаблони",
@@ -3666,6 +3677,7 @@
       "redo": "Повторити",
       "redoAlt": "Повторити (альтернатива)",
       "commandPalette": "Пошук / палітра команд",
+      "manual": "Відкрити посібник",
       "quit": "Вийти",
       "gridUndo": "Скасувати зміну мапи",
       "gridRedo": "Повторити зміну мапи",
@@ -3702,6 +3714,7 @@
     "generateHint": "Хай збудує генератор",
     "dontShow": "Більше не показувати",
     "skipDialog": "Пропустити",
+    "openManual": "Відкрити посібник",
     "tutorials": "Навчання",
     "skip": "Пропустити",
     "back": "Назад",
@@ -3751,6 +3764,7 @@
     "removeRecent": "Прибрати зі списку",
     "byAuthor": "Автор: {{author}}",
     "backToMap": "Назад до мапи",
+    "manual": "Посібник",
     "whatsNew": "Що нового"
   },
   "h3Mapping": {

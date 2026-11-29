@@ -55,7 +55,8 @@
         "interruptions": "Przerwania",
         "quests": "Zadania",
         "subquests": "Podzadania",
-        "triggers": "Wyzwalacze"
+        "triggers": "Wyzwalacze",
+        "manual": "Podręcznik"
       },
       "triggerN": "Wyzwalacz nr {{n}}"
     },
@@ -3447,7 +3448,11 @@
     "guidesPanel": {
       "searchGuides": "Szukaj w poradnikach…",
       "selectAGuideFromThe": "Wybierz poradnik z paska bocznego.",
-      "failedToLoad": "Nie udało się wczytać: {{loadError}}"
+      "failedToLoad": "Nie udało się wczytać: {{loadError}}",
+      "back": "Wstecz",
+      "previous": "Poprzedni",
+      "next": "Następny",
+      "noResults": "Brak wyników."
     },
     "templatePickerDialog": {
       "title": "Nowy z szablonu",
@@ -3456,6 +3461,12 @@
       "loadFailed": "Nie udało się wczytać szablonu: {{errors}}"
     },
     "categories": {
+      "start": "Start",
+      "map": "Mapa",
+      "generate": "Generuj",
+      "check": "Sprawdź",
+      "app": "Aplikacja",
+      "quests": "Zadania",
       "getting-started": "Pierwsze kroki",
       "concepts": "Podstawowe pojęcia",
       "recipes": "Przepisy i wzorce",
@@ -3666,6 +3677,7 @@
       "redo": "Ponów",
       "redoAlt": "Ponów (alternatywnie)",
       "commandPalette": "Szukaj / paleta poleceń",
+      "manual": "Otwórz podręcznik",
       "quit": "Zakończ",
       "gridUndo": "Cofnij zmianę mapy",
       "gridRedo": "Ponów zmianę mapy",
@@ -3702,6 +3714,7 @@
     "generateHint": "Niech zrobi to generator",
     "dontShow": "Nie pokazuj ponownie",
     "skipDialog": "Pomiń",
+    "openManual": "Otwórz podręcznik",
     "tutorials": "Samouczki",
     "skip": "Pomiń",
     "back": "Wstecz",
@@ -3751,6 +3764,7 @@
     "removeRecent": "Usuń z listy",
     "byAuthor": "Autor: {{author}}",
     "backToMap": "Wróć do mapy",
+    "manual": "Podręcznik",
     "whatsNew": "Co nowego"
   },
   "h3Mapping": {

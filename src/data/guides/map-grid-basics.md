@@ -1,0 +1,36 @@
+---
+title: Map Grid basics
+category: map
+order: 1
+---
+
+## Browse and Paint {#modes}
+
+- **Browse**: click a tile to see what is on it. Use the search box to find objects by SID or name.
+- **Paint**: pick a tool to change the map (see [Paint tools](guide:paint-tools)).
+
+Esc ends the active tool.
+
+## Move around {#navigate}
+
+- Wheel: zoom. Right mouse button drag: pan. Arrow keys: pan.
+- Toolbar buttons: zoom in, zoom out, **Zoom to 100%**, **Fit to window**.
+
+## Minimap {#minimap}
+
+The small map shows where you are. Click or drag on it to jump there. Drag its title bar to move it, double-click the title to reset it. The gear sets opacity and shows roads and rivers. Hide it with its X; the map icon in the toolbar brings it back.
+
+Numbers mark each player's start.
+
+## Overlays {#overlays}
+
+- **Toggle blocked-tile overlay**: red tiles cannot be walked on, green tiles are object entrances. Red wins where they overlap.
+- **Player Areas fill**: colours the player areas (see [Zones and player areas](guide:zones-player-areas)).
+
+## Select and copy {#select}
+
+With **Select**: click an object, Ctrl+click to add, or drag a rectangle. Ctrl+C copies. Click to stamp the copy, M flips it, R turns it, Esc stops. Delete removes the selection.
+
+## Grid settings {#settings}
+
+The gear next to the zoom buttons sets textures, quality, grid lines and numbers, shading and more. Hover a setting for a short description.

@@ -1,0 +1,33 @@
+---
+title: Aperçu de l'éditeur de quêtes
+category: quests
+order: 1
+---
+
+## La vue Quêtes {#view}
+
+Cliquez sur **Quêtes** (ou appuyez sur Q). La barre latérale liste vos quêtes, sous-quêtes, déclencheurs, compteurs et interruptions. L'éditeur montre l'élément sélectionné. **Afficher/masquer la barre latérale**, **Afficher/masquer l'éditeur** et **Afficher/masquer l'aperçu JSON** montrent ou cachent les panneaux.
+
+## Partir de quelque chose {#start}
+
+- **Modèle** : un schéma de quête tout prêt.
+- **Modèles de script** : des scripts pour des objets H3 classiques qui manquent à Olden Era.
+- **Histoire** : une histoire toute faite ou personnalisée avec quêtes, dialogues et choix.
+
+## Vérifier et publier {#check}
+
+**Valider** vérifie vos quêtes. **Chronologie des événements** et le **Diagramme de flux des quêtes** montrent comment elles s'enchaînent. **Publier** met tout dans le jeu (voir [Enregistrer et publier](guide:save-and-publish)).
+
+## Guides sur les quêtes {#guides}
+
+1. [Comment fonctionnent les quêtes](guide:how-quests-work)
+2. [Créer votre première quête](guide:first-quest)
+3. [Déclencheurs et conditions](guide:triggers-and-conditions)
+4. [Compteurs et suivi](guide:counters-and-tracking)
+5. [Interruptions](guide:interruptions)
+6. [Déclencheurs d'interaction et zones de déclenchement](guide:interaction-triggers-and-zones)
+7. [Intégration des dialogues](guide:dialog-integration)
+8. [Événements chronométrés](guide:timed-event)
+9. [Créateur d'histoires](guide:story-builder)
+10. [Tester votre carte](guide:testing-your-map)
+11. [Pièges et contournements](guide:gotchas-and-workarounds)

@@ -1,0 +1,36 @@
+---
+title: Generator for tilfeldige kart
+category: generate
+order: 1
+---
+
+## Åpne den {#open}
+
+Klikk på **Generer tilfeldig kart** (Ctrl+Alt+R). Velg **Kartnavn**, **Størrelse** og **Spillere**, og så **Generer**.
+
+## Klassisk eller Avansert {#modes}
+
+- **Klassisk**: bare hovedvalgene, som **Rikdom**, **Kompleksitet**, **Vanskelighetsgrad** og **Vann**.
+- **Avansert**: grupper med detaljerte innstillinger for terreng, veier og elver, skatter, vakter og mer.
+
+## Spillmal {#template}
+
+**Bruk en spillmal…** bygger kartet fra en av spillets egne maler. Malen bestemmer da spillere, helter, rikdom, objekter og vann, og disse valgene blir grå.
+
+## Seed {#seed}
+
+Samme **Seed** gir samme kart. **Trekk ny seed** velger en ny. Du kan skrive inn en eksakt seed under **Avansert**.
+
+## Forhåndsvisning {#preview}
+
+**Direkteforhåndsvisning** viser terreng, så veier og elver, før objektene. Juster innstillingene, og klikk **Bekreft terreng** og **Bekreft veier**. **Bare terreng** stopper etter terrenget.
+
+## Resultat {#result}
+
+**Åpne kart** laster kartet i kartrutenettet. **Generer på nytt** kaster om med de samme innstillingene. **Lagre mal…** og **Last inn mal…** tar vare på innstillingene dine.
+
+Sjekk resultatet med **Valider** og **Rettferdighet**.
+
+## Legg til på et eksisterende kart {#generate-on-map}
+
+**Generer på kartet** legger genererte dekorasjoner og interaktive objekter til kartet du har åpent.

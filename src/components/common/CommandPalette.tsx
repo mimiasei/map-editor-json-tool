@@ -1,4 +1,5 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
+import { searchGuides } from '@/lib/guide-search'
 import { useScenarioStore } from '@/store/useScenarioStore'
 import {
   Dialog,
@@ -14,6 +15,7 @@ import {
   CommandList,
 } from '@/components/ui/command'
 import {
+  BookOpen,
   Hash,
   Zap,
   ScrollText,
@@ -41,6 +43,11 @@ interface CommandPaletteProps {
 export default function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
   const { t } = useTranslation()
   const { scenario, setSelection } = useScenarioStore()
+  const [query, setQuery] = useState('')
+
+  // The manual is searched by its own index (cmdk's fuzzy filter only sees the item's value), so each hit carries the typed text in its
+  // value to pass cmdk's filter.
+  const manualHits = useMemo(() => (query.trim().length >= 2 ? searchGuides(query.trim(), 6) : []), [query])
 
   const groups = useMemo(() => {
     const counters: PaletteItem[] = scenario.counters.map((c, i) => ({
@@ -105,17 +112,22 @@ export default function CommandPalette({ open, onOpenChange }: CommandPalettePro
     ].filter((g) => g.items.length > 0)
   }, [scenario, t])
 
+  const openManual = (articleId: string, sectionId: string) => {
+    window.dispatchEvent(new CustomEvent('oe:manual', { detail: { article: articleId, section: sectionId } }))
+    onOpenChange(false)
+  }
+
   const handleSelect = (item: PaletteItem) => {
     setSelection(item.type, item.path)
     onOpenChange(false)
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={(o) => { if (!o) setQuery(''); onOpenChange(o) }}>
       <DialogContent className="overflow-hidden p-0 max-w-xl gap-0">
         <DialogTitle className="sr-only">{t('common.commandPalette.searchScenario')}</DialogTitle>
         <Command>
-          <CommandInput autoFocus placeholder={t('common.commandPalette.searchCountersQuestsTriggers')} />
+          <CommandInput autoFocus value={query} onValueChange={setQuery} placeholder={t('common.commandPalette.searchCountersQuestsTriggers')} />
           <CommandList className="max-h-96">
             <CommandEmpty>{t('common.commandPalette.noResultsFound')}</CommandEmpty>
             {groups.map((group) => (
@@ -137,6 +149,17 @@ export default function CommandPalette({ open, onOpenChange }: CommandPalettePro
                 ))}
               </CommandGroup>
             ))}
+            {manualHits.length > 0 && (
+              <CommandGroup heading={t('common.commandPalette.groups.manual')}>
+                {manualHits.map((h) => (
+                  <CommandItem key={`${h.articleId}#${h.sectionId}`} value={`manual ${h.articleId} ${h.sectionId} ${query}`} onSelect={() => openManual(h.articleId, h.sectionId)}>
+                    <BookOpen className="h-4 w-4 shrink-0 text-muted-foreground" />
+                    <span className="flex-1 truncate">{h.heading ?? h.articleTitle}</span>
+                    <span className="ml-2 max-w-[8rem] truncate text-xs text-muted-foreground">{h.articleTitle}</span>
+                  </CommandItem>
+                ))}
+              </CommandGroup>
+            )}
           </CommandList>
         </Command>
       </DialogContent>

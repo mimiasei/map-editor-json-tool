@@ -28,6 +28,11 @@ export default function WelcomeDialog({ open, onOpenChange }: Props) {
     onOpenChange(false)
     startTour(id)
   }
+  // Leaves the welcome as it is (not dismissed for good) and opens the manual.
+  const openManual = () => {
+    onOpenChange(false)
+    window.dispatchEvent(new Event('oe:manual'))
+  }
   const skip = () => {
     if (dontShow) setWelcomeDismissed(true)
     onOpenChange(false)
@@ -71,6 +76,7 @@ export default function WelcomeDialog({ open, onOpenChange }: Props) {
             <Checkbox id="welcome-dont-show" checked={dontShow} onCheckedChange={(c) => setDontShow(c === true)} />
             <Label htmlFor="welcome-dont-show" className="text-xs">{t('onboarding.dontShow')}</Label>
             <div className="flex-1" />
+            <Button variant="ghost" size="sm" onClick={openManual}>{t('onboarding.openManual')}</Button>
             <Button variant="ghost" size="sm" onClick={skip}>{t('onboarding.skipDialog')}</Button>
           </div>
         </div>

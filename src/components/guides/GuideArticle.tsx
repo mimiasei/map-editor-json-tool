@@ -1,18 +1,26 @@
+import { useEffect, useRef, useState } from 'react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import type { Components } from 'react-markdown'
 import type { GuideSection } from '@/hooks/useGuideData'
 import { Info, AlertTriangle } from '@/components/ui/icons'
 import { useGuideStore } from '@/store/useGuideStore'
+import { openExternal } from '@/lib/native-fs'
 
 interface Props {
   title: string
   sections: GuideSection[]
+  /** A section to scroll to and flash (from a link or a search hit); onSectionShown is called once it has been handled. */
+  activeSectionId?: string | null
+  onSectionShown?: () => void
 }
+
+const FLASH_MS = 1600
+const sectionDomId = (id: string) => `guide-section-${id}`
 
 // ── Markdown component map ───────────────────────────────────────────────────
 
-function useMarkdownComponents(navigateTo: (id: string) => void): Components {
+function useMarkdownComponents(navigateTo: (id: string, sectionId?: string) => void): Components {
   return {
     // Headings (h3/h4 inside section bodies)
     h3: ({ children }) => (
@@ -94,26 +102,27 @@ function useMarkdownComponents(navigateTo: (id: string) => void): Components {
     // Links — handle guide: protocol internally, open others externally
     a: ({ href, children }) => {
       if (href?.startsWith('guide:')) {
-        const articleId = href.slice('guide:'.length)
+        // guide:article or guide:article#section
+        const [articleId, sectionId] = href.slice('guide:'.length).split('#')
         return (
           <button
             type="button"
-            onClick={() => navigateTo(articleId)}
+            onClick={() => navigateTo(articleId, sectionId || undefined)}
             className="text-primary underline underline-offset-2 hover:text-primary/80"
           >
             {children}
           </button>
         )
       }
+      // Through the shell, so the desktop webview itself is not navigated away from the app.
       return (
-        <a
-          href={href}
-          target="_blank"
-          rel="noreferrer"
+        <button
+          type="button"
+          onClick={() => { if (href) void openExternal(href) }}
           className="text-primary underline underline-offset-2 hover:text-primary/80"
         >
           {children}
-        </a>
+        </button>
       )
     },
 
@@ -124,16 +133,57 @@ function useMarkdownComponents(navigateTo: (id: string) => void): Components {
 
 // ── Article renderer ─────────────────────────────────────────────────────────
 
-export default function GuideArticle({ title, sections }: Props) {
+export default function GuideArticle({ title, sections, activeSectionId, onSectionShown }: Props) {
   const { navigateTo } = useGuideStore()
   const components = useMarkdownComponents(navigateTo)
+  const [flash, setFlash] = useState<string | null>(null)
+  // A ref, not an effect cleanup: handling the target clears it, which re-runs the effect, and that would cancel the timer.
+  const flashTimer = useRef(0)
+
+  const scrollToSection = (id: string) => {
+    const el = document.getElementById(sectionDomId(id))
+    if (!el) return
+    el.scrollIntoView({ block: 'start', behavior: 'smooth' })
+    setFlash(id)
+    window.clearTimeout(flashTimer.current)
+    flashTimer.current = window.setTimeout(() => setFlash(null), FLASH_MS)
+  }
+  useEffect(() => {
+    if (!activeSectionId) return
+    scrollToSection(activeSectionId)
+    onSectionShown?.()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeSectionId, sections])
+  useEffect(() => () => window.clearTimeout(flashTimer.current), [])
+
+  const chips = sections.filter((s) => s.heading)
 
   return (
     <article className="space-y-4 text-sm">
       <h2 className="text-base font-semibold text-foreground">{title}</h2>
 
+      {/* Jump to a section: the quickest way around a longer article. */}
+      {chips.length >= 3 && (
+        <div className="flex flex-wrap gap-1">
+          {chips.map((s) => (
+            <button
+              key={s.id}
+              type="button"
+              onClick={() => scrollToSection(s.id)}
+              className="rounded-full border border-border px-2 py-0.5 text-[11px] text-muted-foreground hover:bg-accent hover:text-foreground"
+            >
+              {s.heading}
+            </button>
+          ))}
+        </div>
+      )}
+
       {sections.map((section, i) => (
-        <section key={i} className="space-y-2">
+        <section
+          key={i}
+          id={sectionDomId(section.id)}
+          className={`scroll-mt-2 space-y-2 rounded-md transition-colors duration-700 ${flash === section.id ? 'bg-amber-500/15 ring-2 ring-amber-500/40' : ''}`}
+        >
           {section.heading && (
             <h3 className="text-sm font-medium text-foreground">{section.heading}</h3>
           )}

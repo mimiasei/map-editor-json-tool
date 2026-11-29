@@ -55,7 +55,8 @@
         "interruptions": "Unterbrechungen",
         "quests": "Aufgaben",
         "subquests": "Teilaufgaben",
-        "triggers": "Auslöser"
+        "triggers": "Auslöser",
+        "manual": "Handbuch"
       },
       "triggerN": "Auslöser #{{n}}"
     },
@@ -3348,7 +3349,11 @@
     "guidesPanel": {
       "searchGuides": "Anleitungen durchsuchen…",
       "selectAGuideFromThe": "Wählen Sie eine Anleitung in der Seitenleiste.",
-      "failedToLoad": "Laden fehlgeschlagen: {{loadError}}"
+      "failedToLoad": "Laden fehlgeschlagen: {{loadError}}",
+      "back": "Zurück",
+      "previous": "Vorherige",
+      "next": "Nächste",
+      "noResults": "Keine Treffer."
     },
     "templatePickerDialog": {
       "title": "Neu aus Vorlage",
@@ -3357,6 +3362,12 @@
       "loadFailed": "Vorlage konnte nicht geladen werden: {{errors}}"
     },
     "categories": {
+      "start": "Start",
+      "map": "Karte",
+      "generate": "Erzeugen",
+      "check": "Prüfen",
+      "app": "App",
+      "quests": "Aufgaben",
       "getting-started": "Erste Schritte",
       "concepts": "Grundkonzepte",
       "recipes": "Rezepte & Muster",
@@ -3567,6 +3578,7 @@
       "redo": "Wiederholen",
       "redoAlt": "Wiederholen (Alternative)",
       "commandPalette": "Suche / Befehlspalette",
+      "manual": "Handbuch öffnen",
       "quit": "Beenden",
       "gridUndo": "Karten-Änderung rückgängig",
       "gridRedo": "Karten-Änderung wiederholen",
@@ -3603,6 +3615,7 @@
     "generateHint": "Vom Generator bauen lassen",
     "dontShow": "Nicht mehr anzeigen",
     "skipDialog": "Überspringen",
+    "openManual": "Handbuch öffnen",
     "tutorials": "Tutorials",
     "skip": "Überspringen",
     "back": "Zurück",
@@ -3652,6 +3665,7 @@
     "removeRecent": "Aus der Liste entfernen",
     "byAuthor": "Von {{author}}",
     "backToMap": "Zurück zur Karte",
+    "manual": "Handbuch",
     "whatsNew": "Neuigkeiten"
   },
   "h3Mapping": {

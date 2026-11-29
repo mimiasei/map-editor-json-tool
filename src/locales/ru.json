@@ -55,7 +55,8 @@
         "interruptions": "Прерывания",
         "quests": "Задания",
         "subquests": "Подзадания",
-        "triggers": "Триггеры"
+        "triggers": "Триггеры",
+        "manual": "Руководство"
       },
       "triggerN": "Триггер №{{n}}"
     },
@@ -3447,7 +3448,11 @@
     "guidesPanel": {
       "searchGuides": "Поиск по руководствам…",
       "selectAGuideFromThe": "Выберите руководство на боковой панели.",
-      "failedToLoad": "Не удалось загрузить: {{loadError}}"
+      "failedToLoad": "Не удалось загрузить: {{loadError}}",
+      "back": "Назад",
+      "previous": "Предыдущая",
+      "next": "Следующая",
+      "noResults": "Ничего не найдено."
     },
     "templatePickerDialog": {
       "title": "Новый из шаблона",
@@ -3456,6 +3461,12 @@
       "loadFailed": "Не удалось загрузить шаблон: {{errors}}"
     },
     "categories": {
+      "start": "Начало",
+      "map": "Карта",
+      "generate": "Генерация",
+      "check": "Проверка",
+      "app": "Приложение",
+      "quests": "Задания",
       "getting-started": "Начало работы",
       "concepts": "Основные понятия",
       "recipes": "Рецепты и приёмы",
@@ -3666,6 +3677,7 @@
       "redo": "Повторить",
       "redoAlt": "Повторить (альтернатива)",
       "commandPalette": "Поиск / палитра команд",
+      "manual": "Открыть руководство",
       "quit": "Выход",
       "gridUndo": "Отменить изменение карты",
       "gridRedo": "Повторить изменение карты",
@@ -3702,6 +3714,7 @@
     "generateHint": "Пусть построит генератор",
     "dontShow": "Больше не показывать",
     "skipDialog": "Пропустить",
+    "openManual": "Открыть руководство",
     "tutorials": "Обучение",
     "skip": "Пропустить",
     "back": "Назад",
@@ -3751,6 +3764,7 @@
     "removeRecent": "Убрать из списка",
     "byAuthor": "Автор: {{author}}",
     "backToMap": "Назад к карте",
+    "manual": "Руководство",
     "whatsNew": "Что нового"
   },
   "h3Mapping": {

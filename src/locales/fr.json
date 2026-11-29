@@ -55,7 +55,8 @@
         "interruptions": "Interruptions",
         "quests": "Quêtes",
         "subquests": "Sous-quêtes",
-        "triggers": "Déclencheurs"
+        "triggers": "Déclencheurs",
+        "manual": "Manuel"
       },
       "triggerN": "Déclencheur n° {{n}}"
     },
@@ -3397,7 +3398,11 @@
     "guidesPanel": {
       "searchGuides": "Rechercher des guides…",
       "selectAGuideFromThe": "Sélectionnez un guide dans la barre latérale.",
-      "failedToLoad": "Échec du chargement : {{loadError}}"
+      "failedToLoad": "Échec du chargement : {{loadError}}",
+      "back": "Retour",
+      "previous": "Précédent",
+      "next": "Suivant",
+      "noResults": "Aucun résultat."
     },
     "templatePickerDialog": {
       "title": "Nouveau à partir d'un modèle",
@@ -3406,6 +3411,12 @@
       "loadFailed": "Échec du chargement du modèle : {{errors}}"
     },
     "categories": {
+      "start": "Démarrer",
+      "map": "Carte",
+      "generate": "Générer",
+      "check": "Vérifier",
+      "app": "Application",
+      "quests": "Quêtes",
       "getting-started": "Premiers pas",
       "concepts": "Concepts clés",
       "recipes": "Recettes et modèles",
@@ -3616,6 +3627,7 @@
       "redo": "Rétablir",
       "redoAlt": "Rétablir (alternative)",
       "commandPalette": "Recherche / palette de commandes",
+      "manual": "Ouvrir le manuel",
       "quit": "Quitter",
       "gridUndo": "Annuler la modification de la carte",
       "gridRedo": "Rétablir la modification de la carte",
@@ -3652,6 +3664,7 @@
     "generateHint": "Laisser le générateur la créer",
     "dontShow": "Ne plus afficher",
     "skipDialog": "Passer",
+    "openManual": "Ouvrir le manuel",
     "tutorials": "Tutoriels",
     "skip": "Passer",
     "back": "Retour",
@@ -3701,6 +3714,7 @@
     "removeRecent": "Retirer de la liste",
     "byAuthor": "Par {{author}}",
     "backToMap": "Retour à la carte",
+    "manual": "Manuel",
     "whatsNew": "Nouveautés"
   },
   "h3Mapping": {

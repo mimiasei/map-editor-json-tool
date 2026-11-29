@@ -39,6 +39,7 @@ export const HOTKEY_DEFS: readonly HotkeyDef[] = [
   { id: 'redo', scope: 'global', group: 'app', defaultCombo: 'mod+shift+z', nativeMenuId: 'redo' },
   { id: 'redoAlt', scope: 'global', group: 'app', defaultCombo: 'mod+y' },
   { id: 'commandPalette', scope: 'global', group: 'app', defaultCombo: 'mod+k' },
+  { id: 'manual', scope: 'global', group: 'app', defaultCombo: 'f1' },
   { id: 'quit', scope: 'global', group: 'app', defaultCombo: 'mod+q', nativeMenuId: 'quit' },
   { id: 'gridUndo', scope: 'mapGrid', group: 'mapEdit', defaultCombo: 'mod+z' },
   { id: 'gridRedo', scope: 'mapGrid', group: 'mapEdit', defaultCombo: 'mod+shift+z' },

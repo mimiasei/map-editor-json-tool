@@ -5,7 +5,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
-import { ArrowLeft, Clock, Dices, FilePlus, FolderOpen, GraduationCap, Import, Keyboard, Upload, X } from '@/components/ui/icons'
+import { ArrowLeft, BookOpen, Clock, Dices, FilePlus, FolderOpen, GraduationCap, Import, Keyboard, Upload, X } from '@/components/ui/icons'
 import { isTauri } from '@/lib/native-fs'
 import { getRecentFiles, removeRecentFile, type RecentFile } from '@/lib/recent-files'
 import { cn } from '@/lib/utils'
@@ -128,6 +128,10 @@ export default function StartScreen() {
         )}
 
         <div className="flex flex-wrap items-center gap-2">
+          <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => fire('oe:manual')}>
+            <BookOpen className="h-3.5 w-3.5" />
+            {t('startScreen.manual')}
+          </Button>
           <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => fire('oe:welcome')}>
             <GraduationCap className="h-3.5 w-3.5" />
             {t('onboarding.tutorials')}
