@@ -55,7 +55,8 @@
         "interruptions": "Avbrudd",
         "quests": "Oppdrag",
         "subquests": "Underoppdrag",
-        "triggers": "Utløsere"
+        "triggers": "Utløsere",
+        "manual": "Håndbok"
       },
       "triggerN": "Utløser #{{n}}"
     },
@@ -3577,6 +3578,7 @@
       "redo": "Gjør om",
       "redoAlt": "Gjør om (alternativ)",
       "commandPalette": "Søk / kommandopalett",
+      "manual": "Åpne håndboken",
       "quit": "Avslutt",
       "gridUndo": "Angre kartendring",
       "gridRedo": "Gjør om kartendring",
@@ -3613,6 +3615,7 @@
     "generateHint": "La generatoren bygge et",
     "dontShow": "Ikke vis dette igjen",
     "skipDialog": "Hopp over",
+    "openManual": "Åpne håndboken",
     "tutorials": "Opplæring",
     "skip": "Hopp over",
     "back": "Tilbake",
@@ -3662,6 +3665,7 @@
     "removeRecent": "Fjern fra listen",
     "byAuthor": "Av {{author}}",
     "backToMap": "Tilbake til kartet",
+    "manual": "Håndbok",
     "whatsNew": "Hva er nytt"
   },
   "h3Mapping": {

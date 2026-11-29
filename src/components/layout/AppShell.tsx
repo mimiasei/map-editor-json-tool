@@ -59,6 +59,7 @@ import GenerateRandomMapDialog from '@/components/common/GenerateRandomMapDialog
 import ThumbnailExtractDialog from '@/components/common/ThumbnailExtractDialog'
 import SetupDialog from '@/components/common/SetupDialog'
 import WelcomeDialog from '@/components/onboarding/WelcomeDialog'
+import { useGuideStore } from '@/store/useGuideStore'
 import TutorialOverlay from '@/components/onboarding/TutorialOverlay'
 import { useOnboardingStore } from '@/store/useOnboardingStore'
 import ObjectRenderDialog, { RENDER_PROMPT_OFF_KEY } from '@/components/common/ObjectRenderDialog'
@@ -187,6 +188,16 @@ export default function AppShell() {
   const setupOpenRef = useRef(false)
   // Welcome: open from the first render on every launch until "Don't show this again" is ticked. The Tutorials button on the start screen
   // and the More menu open it again through oe:welcome.
+  // The manual (Guides) from anywhere: oe:manual, optionally with { article, section } to open a given place.
+  useEffect(() => {
+    const onManual = (e: Event) => {
+      const detail = (e as CustomEvent<{ article?: string; section?: string } | undefined>).detail
+      if (detail?.article) useGuideStore.getState().navigateTo(detail.article, detail.section)
+      setGuidesOpen(true)
+    }
+    window.addEventListener('oe:manual', onManual)
+    return () => window.removeEventListener('oe:manual', onManual)
+  }, [])
   const [welcomeOpen, setWelcomeOpen] = useState(() => !useOnboardingStore.getState().welcomeDismissed)
   useEffect(() => {
     const open = () => setWelcomeOpen(true)
@@ -497,6 +508,7 @@ export default function AppShell() {
       useScenarioStore.setState({ isDirty: true })
     },
     commandPalette: () => setPaletteOpen((v) => !v),
+    manual: () => { window.dispatchEvent(new Event('oe:manual')) },
     save: () => { void handleSave() },
     saveAs: () => { window.dispatchEvent(new Event('oe:save-as')) },
     newScenario: () => { void handleNew() },

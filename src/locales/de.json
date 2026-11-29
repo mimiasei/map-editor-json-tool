@@ -55,7 +55,8 @@
         "interruptions": "Unterbrechungen",
         "quests": "Aufgaben",
         "subquests": "Teilaufgaben",
-        "triggers": "Auslöser"
+        "triggers": "Auslöser",
+        "manual": "Handbuch"
       },
       "triggerN": "Auslöser #{{n}}"
     },
@@ -3577,6 +3578,7 @@
       "redo": "Wiederholen",
       "redoAlt": "Wiederholen (Alternative)",
       "commandPalette": "Suche / Befehlspalette",
+      "manual": "Handbuch öffnen",
       "quit": "Beenden",
       "gridUndo": "Karten-Änderung rückgängig",
       "gridRedo": "Karten-Änderung wiederholen",
@@ -3613,6 +3615,7 @@
     "generateHint": "Vom Generator bauen lassen",
     "dontShow": "Nicht mehr anzeigen",
     "skipDialog": "Überspringen",
+    "openManual": "Handbuch öffnen",
     "tutorials": "Tutorials",
     "skip": "Überspringen",
     "back": "Zurück",
@@ -3662,6 +3665,7 @@
     "removeRecent": "Aus der Liste entfernen",
     "byAuthor": "Von {{author}}",
     "backToMap": "Zurück zur Karte",
+    "manual": "Handbuch",
     "whatsNew": "Neuigkeiten"
   },
   "h3Mapping": {

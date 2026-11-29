@@ -55,7 +55,8 @@
         "interruptions": "Przerwania",
         "quests": "Zadania",
         "subquests": "Podzadania",
-        "triggers": "Wyzwalacze"
+        "triggers": "Wyzwalacze",
+        "manual": "Podręcznik"
       },
       "triggerN": "Wyzwalacz nr {{n}}"
     },
@@ -3676,6 +3677,7 @@
       "redo": "Ponów",
       "redoAlt": "Ponów (alternatywnie)",
       "commandPalette": "Szukaj / paleta poleceń",
+      "manual": "Otwórz podręcznik",
       "quit": "Zakończ",
       "gridUndo": "Cofnij zmianę mapy",
       "gridRedo": "Ponów zmianę mapy",
@@ -3712,6 +3714,7 @@
     "generateHint": "Niech zrobi to generator",
     "dontShow": "Nie pokazuj ponownie",
     "skipDialog": "Pomiń",
+    "openManual": "Otwórz podręcznik",
     "tutorials": "Samouczki",
     "skip": "Pomiń",
     "back": "Wstecz",
@@ -3761,6 +3764,7 @@
     "removeRecent": "Usuń z listy",
     "byAuthor": "Autor: {{author}}",
     "backToMap": "Wróć do mapy",
+    "manual": "Podręcznik",
     "whatsNew": "Co nowego"
   },
   "h3Mapping": {
