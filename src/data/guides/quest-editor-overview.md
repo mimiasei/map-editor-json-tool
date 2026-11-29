@@ -1,0 +1,33 @@
+---
+title: Quest editor overview
+category: quests
+order: 1
+---
+
+## The Quests view {#view}
+
+Click **Quests** (or press Q). The sidebar lists your quests, subquests, triggers, counters and interruptions. The editor shows the one you select. **Toggle sidebar**, **Toggle editor** and **Toggle JSON preview** show or hide the panels.
+
+## Start from something {#start}
+
+- **Template**: a ready quest pattern.
+- **Script Templates**: scripting for classic H3 objects Olden Era lacks.
+- **Story**: a ready-made or custom story with quests, dialogs and choices.
+
+## Check and publish {#check}
+
+**Validate** checks your quests. **Event timeline** and the **Quest flow diagram** show how they connect. **Publish** puts everything into the game (see [Save and publish](guide:save-and-publish)).
+
+## Quest guides {#guides}
+
+1. [How quests work](guide:how-quests-work)
+2. [Your first quest](guide:first-quest)
+3. [Triggers and conditions](guide:triggers-and-conditions)
+4. [Counters](guide:counters-and-tracking)
+5. [Interruptions](guide:interruptions)
+6. [Interaction triggers and zones](guide:interaction-triggers-and-zones)
+7. [Dialogs](guide:dialog-integration)
+8. [Timed events](guide:timed-event)
+9. [Story Builder](guide:story-builder)
+10. [Testing your map](guide:testing-your-map)
+11. [Gotchas](guide:gotchas-and-workarounds)
