@@ -1,0 +1,33 @@
+---
+title: Oversikt over oppdragseditoren
+category: quests
+order: 1
+---
+
+## Oppdragsvisningen {#view}
+
+Klikk på **Oppdrag** (eller trykk Q). Sidepanelet lister oppdragene, deloppdragene, utløserne, tellerne og avbruddene dine. Editoren viser det du velger. **Vis/skjul sidepanel**, **Vis/skjul redigerer** og **Vis/skjul JSON-forhåndsvisning** viser eller skjuler panelene.
+
+## Start med noe {#start}
+
+- **Mal**: et ferdig oppdragsmønster.
+- **Skriptmaler**: skripting for klassiske H3-objekter som mangler i Olden Era.
+- **Historie**: en ferdig eller egendefinert historie med oppdrag, dialoger og valg.
+
+## Sjekk og publiser {#check}
+
+**Valider** sjekker oppdragene dine. **Hendelsestidslinje** og **Oppdragsflytdiagram** viser hvordan de henger sammen. **Publiser** legger alt inn i spillet (se [Lagre og publiser](guide:save-and-publish)).
+
+## Guider om oppdrag {#guides}
+
+1. [Slik fungerer oppdrag](guide:how-quests-work)
+2. [Lag ditt første oppdrag](guide:first-quest)
+3. [Utløsere og betingelser](guide:triggers-and-conditions)
+4. [Tellere og sporing](guide:counters-and-tracking)
+5. [Avbrudd](guide:interruptions)
+6. [Samhandlingsutløsere og utløsersoner](guide:interaction-triggers-and-zones)
+7. [Dialogintegrasjon](guide:dialog-integration)
+8. [Tidsstyrte hendelser](guide:timed-event)
+9. [Historiebygger](guide:story-builder)
+10. [Teste kartet ditt](guide:testing-your-map)
+11. [Fallgruver og løsninger](guide:gotchas-and-workarounds)
