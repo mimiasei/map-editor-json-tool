@@ -63,6 +63,7 @@ import { dedupeSid, generateDisplayNameSid } from '@/lib/slugify'
 import { mapNameSnakeCase, mintCustomSid } from '@/lib/zip-export'
 import type { CustomMapObjectDefinition } from '@/types/custom-map-object'
 import { buildGlobalEventQuest, type GlobalEventQuest } from './global-events'
+import { BORDER_GUARD_SOURCE_SID, buildBorderGuardScripts, H3_BORDER_GUARD_OBJECT_ID, H3_KEYMASTER_TENT_OBJECT_ID, KEYMASTER_TENT_SOURCE_SID, type KeyObjectPlacement } from './border-guards'
 import type { DialogFlow } from '@/types/dialog'
 import { buildVariantFamilies, pickVariant, createSeededRng, seedFromString } from './scenery-variants'
 import {
@@ -525,6 +526,8 @@ export async function convertH3mToMap(
   let outOfEnvelopeCount = 0
   let clusterCellsClipped = 0
 
+  // Border Guards and Keymaster Tents: placed as their source templates here, cloned into custom objects and scripted after the loop (border-guards.ts).
+  const keyPlacements: KeyObjectPlacement[] = []
   await stage('objects', 18)
   for (const record of parsed.records) {
     const oid = record.templateObjectId
@@ -674,6 +677,15 @@ export async function convertH3mToMap(
       continue
     }
 
+    if (oid === H3_BORDER_GUARD_OBJECT_ID || oid === H3_KEYMASTER_TENT_OBJECT_ID) {
+      const role = oid === H3_BORDER_GUARD_OBJECT_ID ? 'guard' : 'tent'
+      const keySid = role === 'guard' ? BORDER_GUARD_SOURCE_SID : KEYMASTER_TENT_SOURCE_SID
+      const placedId = placeObject(keySid, atlas.targetNode(record.layer, record.x, record.y), 0, visitCellOe(record.templateVisitMask, record.x, record.y, record.layer, atlas))
+      objectsPlaced += 1
+      keyPlacements.push({ id: placedId, role, colour: subId })
+      detailInstances.push({ h3Id: oid, subId, h3Name, defName, category, mappedSid: keySid, note: 'Custom object with a key quest' })
+      continue
+    }
     const resolution = resolveObjectSid(oid, record.templateAnimation, record.templateSubtype, h3Terrain)
     if (resolution.action === 'omit') {
       omittedReasonCounts[resolution.reason] = (omittedReasonCounts[resolution.reason] ?? 0) + 1
@@ -1363,7 +1375,27 @@ export async function convertH3mToMap(
       logicSourcePath: 'portals',
     })
   }
-  const objects = Array.from(objectGroups.entries()).map(([sid, g]) => ({ sid: sid === 'portal_5' && gateSid ? gateSid : sid, ...g }))
+  // The two key objects: clones of a real template with no native logic, so the quest below is all that happens when a hero visits them.
+  const borderGuardScripts = buildBorderGuardScripts(keyPlacements, idPrefix)
+  Object.assign(dialogFlows, borderGuardScripts.dialogFlows)
+  Object.assign(localizationTokens, borderGuardScripts.localizationTokens)
+  const keySidOf = new Map<string, string>()
+  const cloneKeyObject = (sourceSid: string, prefix: string, name: string, description: string, narrative: string) => {
+    const source = catalogById.get(sourceSid)
+    if (!(objectGroups.get(sourceSid)?.ids.length) || !source) return
+    const sid = mintCustomSid(mapName || title || '', prefix, [...catalog.mapObjects.map((o) => o.id), ...customMapObjects.map((o) => o.id)])
+    localizationTokens[`${sid}_name`] = name
+    localizationTokens[`${sid}_description`] = description
+    localizationTokens[`${sid}_narrativeDescription`] = narrative
+    customMapObjects.push({
+      id: sid, sourceObjectId: sourceSid, noNativeLogic: true,
+      template: { ...source.raw, id: sid, name: `${sid}_name`, description: `${sid}_description`, narrativeDescription: `${sid}_narrativeDescription` },
+    })
+    keySidOf.set(sourceSid, sid)
+  }
+  cloneKeyObject(BORDER_GUARD_SOURCE_SID, 'border_guard', 'Border Guard', 'Only lets heroes pass once a Keymaster\'s Tent has been visited.', 'A guard on watch at a border.')
+  cloneKeyObject(KEYMASTER_TENT_SOURCE_SID, 'keymaster_tent', 'Keymaster\'s Tent', 'Visit it to let heroes pass the Border Guards.', 'A tent where the caretaker sends word to the border.')
+  const objects = Array.from(objectGroups.entries()).map(([sid, g]) => ({ sid: sid === 'portal_5' && gateSid ? gateSid : keySidOf.get(sid) ?? sid, ...g }))
   const squads = Array.from(squadGroups.entries()).map(([sid, g]) => ({ sid, ...g }))
 
   const decoder = new TextDecoder('utf-8')
@@ -1482,6 +1514,10 @@ export async function convertH3mToMap(
       propCities, propOwners, propSpawns, propRandomSquads, propRandomItems, propRandomHires, propGrowthUnits, propHeroes, propSquads,
       propCitiesHold: cityHoldId === null ? [] : [{ type: 0, id: cityHoldId, isCityHold: true }],
       propPortals: portalLinks.propPortals,
+      propEntities: [
+        ...(((templateB2.objectsProperties as Record<string, unknown> | undefined)?.propEntities as unknown[] | undefined) ?? []),
+        ...borderGuardScripts.entities.map((e) => ({ type: 0, id: e.id, sid: e.sid })),
+      ],
     },
   }
 
@@ -1489,9 +1525,9 @@ export async function convertH3mToMap(
   const b4 = {
     comment: templateB4.comment ?? '',
     aiRolesId: templateB4.aiRolesId ?? '',
-    counters: [] as unknown[],
+    counters: [...borderGuardScripts.counters] as unknown[],
     interruptions: [] as unknown[],
-    quests: [...globalEventQuests],
+    quests: [...globalEventQuests, ...borderGuardScripts.quests],
   }
   // Real editors never emit a 4th chunk when it would be entirely default —
   // see buildBlankMap's own doc comment (map-write.ts) for the real-map

@@ -1,0 +1,108 @@
+// ─── H3 Border Guards and Keymaster Tents → custom objects + one quest per colour ──────────────────────────────
+// H3: visiting a coloured Keymaster Tent lets the player's heroes through every Border Guard of that colour. OE has neither object, so both become
+// map-local clones of real interactable templates (the custom map object mechanism, like the subterranean gates) with no native logic, and one hidden
+// quest per colour does the rest: a counter says whether the tent was visited; a guard visited before that sends the hero back, after that it is
+// deleted. Deliberate simplifications: the key is global (any player's visit opens the guards for everyone: counters have no per-player or per-hero
+// dimension in OE), and the guard's "Do you wish to pass?" is a plain message, not a choice.
+// Untested in the game: that a no-logic interactable fires ObjectInteractionAfter when a hero walks into it, that StepBack works there (the guide
+// documents BreakInterruptions + StepBack for battles), and that the cloned meshes (`fort_campaign`, `temporary_camp`) show up as intended.
+
+import type { DialogFlow } from '@/types/dialog'
+
+export const H3_BORDER_GUARD_OBJECT_ID = 9
+export const H3_KEYMASTER_TENT_OBJECT_ID = 10
+/** Real catalog templates the two objects are placed as during the conversion and cloned from afterwards (4_interactables.json in Core.zip). */
+export const BORDER_GUARD_SOURCE_SID = 'fort_campaign'
+export const KEYMASTER_TENT_SOURCE_SID = 'temporary_camp'
+
+/** H3's eight player colours in subtype order. */
+const COLOURS = ['red', 'blue', 'tan', 'green', 'orange', 'purple', 'teal', 'pink']
+
+const TEXT = {
+  guardBlocked: '"No one told me of your coming," says the Border Guard. "I cannot let you pass. Perhaps you should first seek a Keymaster\'s Tent."',
+  guardOpen: 'As you reign in your horse, a guard steps up to you, "Welcome. I have received word of your arrival. Do you wish to pass at this time?"',
+  tentFirst: 'The caretaker of this Keymaster\'s Tent seems happy to see you. "Ah, finally someone worthy," he says. "I shall send word immediately to the Border Guard that you be allowed to pass."',
+  tentAgain: 'The caretaker of this keymaster\'s tent recognizes you as you approach. "I have already sent word that you be allowed to pass." he says. "Begone."',
+}
+
+export interface KeyObjectPlacement { id: number; role: 'guard' | 'tent'; colour: number }
+
+interface QuestCondition { comment: string; p: string[]; counter: number; c: string }
+interface QuestAction { comment: string; p: string[]; a: string }
+interface QuestTrigger { comment: string; repeat: boolean; conditions: QuestCondition[]; actions: QuestAction[]; conditionsLogic: string }
+export interface BorderGuardQuest {
+  sid: string; activeOnStart: boolean; comment: string; main: boolean; hidden: boolean
+  name: string; desc: string; sharing: string
+  subQuests: { sid: string; activeOnStart: boolean; hidden: boolean; name: string; desc: string; comment: string; triggers: QuestTrigger[] }[]
+}
+
+export interface BorderGuardScripts {
+  quests: BorderGuardQuest[]
+  counters: { sid: string; value: number; sharing: string; comment: string }[]
+  dialogFlows: Record<string, DialogFlow>
+  localizationTokens: Record<string, string>
+  /** The entity sid of every placed guard and tent (objectsProperties.propEntities), for the conditions above. */
+  entities: { id: number; sid: string }[]
+}
+
+const cond = (c: string, p: string[]): QuestCondition => ({ comment: '', p, counter: 1, c })
+const act = (a: string, p: string[] = []): QuestAction => ({ comment: '', p, a })
+
+export function buildBorderGuardScripts(placements: KeyObjectPlacement[], idPrefix: string): BorderGuardScripts {
+  const out: BorderGuardScripts = { quests: [], counters: [], dialogFlows: {}, localizationTokens: {}, entities: [] }
+  if (placements.length === 0) return out
+
+  // One dialog per message, shared by every colour. The first slide is called `start` (the game shows a blank dialog otherwise, CLAUDE.md).
+  const dialog = (key: keyof typeof TEXT, mapActions?: QuestAction[]): string => {
+    const id = `${idPrefix}border_guard_${key}`
+    const textSid = `${id}_text`
+    out.localizationTokens[textSid] = TEXT[key]
+    out.dialogFlows[id] = {
+      id, localization: true,
+      slides: [{ id: 'start', text: textSid, end: true, ...(mapActions ? { mapActions: mapActions.map((a) => ({ a: a.a, p: a.p })) } : {}) }],
+    }
+    return id
+  }
+  const blockedDialog = dialog('guardBlocked', [act('BreakInterruptions'), act('StepBack')])
+  const openDialog = dialog('guardOpen')
+  const firstDialog = dialog('tentFirst')
+  const againDialog = dialog('tentAgain')
+
+  for (const colour of [...new Set(placements.map((p) => p.colour))].sort((a, b) => a - b)) {
+    const name = COLOURS[colour] ?? `colour_${colour}`
+    const counterSid = `${idPrefix}keymaster_${name}_visited`
+    const mine = placements.filter((p) => p.colour === colour)
+    out.counters.push({ sid: counterSid, value: 0, sharing: 'Clone', comment: `H3 import: 1 once a ${name} Keymaster's Tent has been visited` })
+    const guardAt = (n: number) => `${idPrefix}border_guard_${name}_${n}`
+    const tentAt = (n: number) => `${idPrefix}keymaster_tent_${name}_${n}`
+    const triggers: QuestTrigger[] = []
+    let guards = 0, tents = 0
+    for (const p of mine) {
+      if (p.role === 'tent') {
+        const entity = tentAt(++tents)
+        out.entities.push({ id: p.id, sid: entity })
+        // The "again" message comes first: the first-visit trigger sets the counter, and the two must not both fire on one visit.
+        triggers.push(
+          { comment: '', repeat: true, conditionsLogic: 'And', conditions: [cond('ObjectInteractionAfter', [entity, '']), cond('Counter', [counterSid, '=', '1'])], actions: [act('Dialog', [againDialog])] },
+          { comment: '', repeat: false, conditionsLogic: 'And', conditions: [cond('ObjectInteractionAfter', [entity, '']), cond('Counter', [counterSid, '=', '0'])], actions: [act('CounterSet', [counterSid, '1']), act('Dialog', [firstDialog])] },
+        )
+      } else {
+        const entity = guardAt(++guards)
+        out.entities.push({ id: p.id, sid: entity })
+        triggers.push(
+          { comment: '', repeat: true, conditionsLogic: 'And', conditions: [cond('ObjectInteractionAfter', [entity, '']), cond('Counter', [counterSid, '=', '0'])], actions: [act('Dialog', [blockedDialog])] },
+          { comment: '', repeat: false, conditionsLogic: 'And', conditions: [cond('ObjectInteractionAfter', [entity, '']), cond('Counter', [counterSid, '=', '1'])], actions: [act('Dialog', [openDialog]), act('DeleteEntity', [entity])] },
+        )
+      }
+    }
+    const questSid = `${idPrefix}keymaster_${name}`
+    const nameSid = `${questSid}_name_sid`
+    out.localizationTokens[nameSid] = `Keymaster (${name})`
+    out.quests.push({
+      sid: questSid, activeOnStart: true, comment: `H3 import: ${name} Keymaster's Tents open the ${name} Border Guards`, main: false, hidden: true,
+      name: nameSid, desc: '', sharing: 'Clone',
+      subQuests: [{ sid: `${questSid}_sub`, activeOnStart: true, hidden: true, name: nameSid, desc: '', comment: '', triggers }],
+    })
+  }
+  return out
+}
