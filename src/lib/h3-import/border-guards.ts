@@ -4,7 +4,8 @@
 // quest per colour does the rest: a counter says whether the tent was visited; a guard visited before that sends the hero back, after that it is
 // deleted. Deliberate simplifications: the key is global (any player's visit opens the guards for everyone: counters have no per-player or per-hero
 // dimension in OE), and the guard's "Do you wish to pass?" is a plain message, not a choice.
-// Untested in the game: that a no-logic interactable fires ObjectInteractionAfter when a hero walks into it, that StepBack works there (the guide
+// Untested in the game (a first version with two conditions per trigger, event AND counter, did nothing at all: the counter is now checked by DialogIfCounter): that
+// ObjectInteractionAfter fires on these objects, that StepBack works there (the guide
 // documents BreakInterruptions + StepBack for battles), and that the cloned meshes (`fort_campaign`, `temporary_camp`) show up as intended.
 
 import type { DialogFlow } from '@/types/dialog'
@@ -41,7 +42,7 @@ export interface BorderGuardQuest {
 
 export interface BorderGuardScripts {
   quests: BorderGuardQuest[]
-  counters: { sid: string; value: number; sharing: string; comment: string }[]
+  counters: { sid: string; value: number; comment: string }[]
   dialogFlows: Record<string, DialogFlow>
   localizationTokens: Record<string, string>
   /** The entity sid of every placed guard and tent (objectsProperties.propEntities), for the conditions above. */
@@ -55,47 +56,48 @@ export function buildBorderGuardScripts(placements: KeyObjectPlacement[], idPref
   const out: BorderGuardScripts = { quests: [], counters: [], dialogFlows: {}, localizationTokens: {}, entities: [] }
   if (placements.length === 0) return out
 
-  // One dialog per message, shared by every colour. The first slide is called `start` (the game shows a blank dialog otherwise, CLAUDE.md).
-  const dialog = (key: keyof typeof TEXT, mapActions?: QuestAction[]): string => {
-    const id = `${idPrefix}border_guard_${key}`
-    const textSid = `${id}_text`
+  // One text token per message, shared by every colour; one dialog per place that needs its own map action. The first slide is called `start` (the game
+  // shows a blank dialog otherwise, CLAUDE.md).
+  const textOf = (key: keyof typeof TEXT): string => {
+    const textSid = `${idPrefix}border_guard_${key}_text`
     out.localizationTokens[textSid] = TEXT[key]
+    return textSid
+  }
+  const dialog = (id: string, key: keyof typeof TEXT, slide: { mapActions?: QuestAction[]; closeMapActions?: QuestAction[] } = {}): string => {
+    const strip = (list?: QuestAction[]) => list?.map((a) => ({ a: a.a, p: a.p }))
     out.dialogFlows[id] = {
       id, localization: true,
-      slides: [{ id: 'start', text: textSid, end: true, ...(mapActions ? { mapActions: mapActions.map((a) => ({ a: a.a, p: a.p })) } : {}) }],
+      slides: [{ id: 'start', text: textOf(key), end: true, ...(slide.mapActions ? { mapActions: strip(slide.mapActions) } : {}), ...(slide.closeMapActions ? { closeMapActions: strip(slide.closeMapActions) } : {}) }],
     }
     return id
   }
-  const blockedDialog = dialog('guardBlocked', [act('BreakInterruptions'), act('StepBack')])
-  const openDialog = dialog('guardOpen')
-  const firstDialog = dialog('tentFirst')
-  const againDialog = dialog('tentAgain')
+  const blockedDialog = dialog(`${idPrefix}border_guard_blocked`, 'guardBlocked', { mapActions: [act('BreakInterruptions'), act('StepBack')] })
+  const againDialog = dialog(`${idPrefix}keymaster_tent_again`, 'tentAgain')
 
   for (const colour of [...new Set(placements.map((p) => p.colour))].sort((a, b) => a - b)) {
     const name = COLOURS[colour] ?? `colour_${colour}`
     const counterSid = `${idPrefix}keymaster_${name}_visited`
     const mine = placements.filter((p) => p.colour === colour)
-    out.counters.push({ sid: counterSid, value: 0, sharing: 'Clone', comment: `H3 import: 1 once a ${name} Keymaster's Tent has been visited` })
-    const guardAt = (n: number) => `${idPrefix}border_guard_${name}_${n}`
-    const tentAt = (n: number) => `${idPrefix}keymaster_tent_${name}_${n}`
+    // No `sharing`: the shipped maps' counters have none, and DialogIfCounter works with the map's own counters only (guide).
+    out.counters.push({ sid: counterSid, value: 0, comment: `H3 import: 1 once a ${name} Keymaster's Tent has been visited` })
+    // The first visit's dialog sets the counter when it opens.
+    const firstDialog = dialog(`${idPrefix}keymaster_tent_${name}_first`, 'tentFirst', { mapActions: [act('CounterSet', [counterSid, '1'])] })
     const triggers: QuestTrigger[] = []
     let guards = 0, tents = 0
+    // One trigger per object with the interaction as its only condition: the counter is checked by the dialog actions (DialogIfCounter), not by a
+    // second condition, which an interaction event cannot be combined with reliably.
+    const trigger = (entity: string, actions: QuestAction[]): QuestTrigger => ({ comment: '', repeat: true, conditionsLogic: 'And', conditions: [cond('ObjectInteractionAfter', [entity])], actions })
     for (const p of mine) {
       if (p.role === 'tent') {
-        const entity = tentAt(++tents)
+        const entity = `${idPrefix}keymaster_tent_${name}_${++tents}`
         out.entities.push({ id: p.id, sid: entity })
-        // The "again" message comes first: the first-visit trigger sets the counter, and the two must not both fire on one visit.
-        triggers.push(
-          { comment: '', repeat: true, conditionsLogic: 'And', conditions: [cond('ObjectInteractionAfter', [entity, '']), cond('Counter', [counterSid, '=', '1'])], actions: [act('Dialog', [againDialog])] },
-          { comment: '', repeat: false, conditionsLogic: 'And', conditions: [cond('ObjectInteractionAfter', [entity, '']), cond('Counter', [counterSid, '=', '0'])], actions: [act('CounterSet', [counterSid, '1']), act('Dialog', [firstDialog])] },
-        )
+        triggers.push(trigger(entity, [act('DialogIfCounter', [againDialog, counterSid, '=', '1']), act('DialogIfCounter', [firstDialog, counterSid, '=', '0'])]))
       } else {
-        const entity = guardAt(++guards)
+        const entity = `${idPrefix}border_guard_${name}_${++guards}`
         out.entities.push({ id: p.id, sid: entity })
-        triggers.push(
-          { comment: '', repeat: true, conditionsLogic: 'And', conditions: [cond('ObjectInteractionAfter', [entity, '']), cond('Counter', [counterSid, '=', '0'])], actions: [act('Dialog', [blockedDialog])] },
-          { comment: '', repeat: false, conditionsLogic: 'And', conditions: [cond('ObjectInteractionAfter', [entity, '']), cond('Counter', [counterSid, '=', '1'])], actions: [act('Dialog', [openDialog]), act('DeleteEntity', [entity])] },
-        )
+        // Each guard has its own "pass" dialog: closing it deletes that guard.
+        const openDialog = dialog(`${entity}_open`, 'guardOpen', { closeMapActions: [act('DeleteEntity', [entity])] })
+        triggers.push(trigger(entity, [act('DialogIfCounter', [blockedDialog, counterSid, '=', '0']), act('DialogIfCounter', [openDialog, counterSid, '=', '1'])]))
       }
     }
     const questSid = `${idPrefix}keymaster_${name}`

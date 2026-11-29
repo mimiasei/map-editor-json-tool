@@ -124,7 +124,7 @@ export async function importH3mFile(onProgress?: H3ImportProgress): Promise<Impo
     ...catalog,
     mapObjects: [...catalog.mapObjects, ...customMapObjects.flatMap((custom) => {
       const source = catalog.mapObjects.find((o) => o.id === custom.sourceObjectId)
-      return source ? [{ ...source, id: custom.id, name: 'Subterranean Gate', raw: custom.template }] : []
+      return source ? [{ ...source, id: custom.id, name: localizationTokens[`${custom.id}_name`] ?? 'Subterranean Gate', raw: custom.template }] : []
     })],
   }
   const stage = (key: H3ImportStage, pct: number) => reportH3Stage(onProgress, key, pct)
