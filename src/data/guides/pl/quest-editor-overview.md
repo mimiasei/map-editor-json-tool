@@ -1,0 +1,33 @@
+---
+title: Przegląd edytora zadań
+category: quests
+order: 1
+---
+
+## Widok zadań {#view}
+
+Kliknij **Zadania** (lub naciśnij Q). Pasek boczny wypisuje twoje zadania, podzadania, wyzwalacze, liczniki i przerwania. Edytor pokazuje wybrany element. **Pokaż/ukryj pasek boczny**, **Pokaż/ukryj edytor** i **Pokaż/ukryj podgląd JSON** pokazują lub chowają panele.
+
+## Zacznij od czegoś {#start}
+
+- **Szablon**: gotowy wzór zadania.
+- **Szablony skryptów**: skrypty dla klasycznych obiektów H3, których brakuje w Olden Era.
+- **Historia**: gotowa lub własna historia z zadaniami, dialogami i wyborami.
+
+## Sprawdź i opublikuj {#check}
+
+**Sprawdź** sprawdza twoje zadania. **Oś czasu zdarzeń** i **Diagram przebiegu zadań** pokazują, jak się łączą. **Opublikuj** przenosi wszystko do gry (zobacz [Zapis i publikacja](guide:save-and-publish)).
+
+## Poradniki o zadaniach {#guides}
+
+1. [Jak działają zadania](guide:how-quests-work)
+2. [Tworzenie pierwszego zadania](guide:first-quest)
+3. [Wyzwalacze i warunki](guide:triggers-and-conditions)
+4. [Liczniki i śledzenie](guide:counters-and-tracking)
+5. [Przerwania](guide:interruptions)
+6. [Wyzwalacze interakcji i strefy wyzwalaczy](guide:interaction-triggers-and-zones)
+7. [Integracja dialogów](guide:dialog-integration)
+8. [Zdarzenia czasowe](guide:timed-event)
+9. [Kreator opowieści](guide:story-builder)
+10. [Testowanie mapy](guide:testing-your-map)
+11. [Pułapki i obejścia](guide:gotchas-and-workarounds)
