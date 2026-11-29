@@ -65,11 +65,11 @@ export function buildBorderGuardScripts(placements: KeyObjectPlacement[], idPref
     out.localizationTokens[textSid] = TEXT[key]
     return textSid
   }
-  const dialog = (id: string, key: keyof typeof TEXT, slide: { mapActions?: QuestAction[]; closeMapActions?: QuestAction[] } = {}): string => {
+  const dialog = (id: string, key: keyof typeof TEXT, slide: { mapActions?: QuestAction[] } = {}): string => {
     const strip = (list?: QuestAction[]) => list?.map((a) => ({ a: a.a, p: a.p }))
     out.dialogFlows[id] = {
       id, localization: true,
-      slides: [{ id: 'start', text: textOf(key), end: true, ...(slide.mapActions ? { mapActions: strip(slide.mapActions) } : {}), ...(slide.closeMapActions ? { closeMapActions: strip(slide.closeMapActions) } : {}) }],
+      slides: [{ id: 'start', text: textOf(key), end: true, ...(slide.mapActions ? { mapActions: strip(slide.mapActions) } : {}) }],
     }
     return id
   }
@@ -97,8 +97,9 @@ export function buildBorderGuardScripts(placements: KeyObjectPlacement[], idPref
       } else {
         const entity = `${idPrefix}border_guard_${name}_${++guards}`
         out.entities.push({ id: p.id, sid: entity })
-        // Each guard has its own "pass" dialog: closing it deletes that guard.
-        const openDialog = dialog(`${entity}_open`, 'guardOpen', { closeMapActions: [act('DeleteEntity', [entity])] })
+        // Each guard has its own "pass" dialog: showing it deletes that guard.
+        // mapActions, not closeMapActions: the log of the game shows the dialog closing with no deletion, while CounterSet in mapActions works (tent dialog).
+        const openDialog = dialog(`${entity}_open`, 'guardOpen', { mapActions: [act('DeleteEntity', [entity])] })
         triggers.push(trigger(entity, [act('DialogIfCounter', [blockedDialog, counterSid, '=', '0']), act('DialogIfCounter', [openDialog, counterSid, '=', '1'])]))
       }
     }
