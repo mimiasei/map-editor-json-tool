@@ -25,7 +25,7 @@ Numbers mark each player's start.
 ## Overlays {#overlays}
 
 - **Toggle blocked-tile overlay**: red tiles cannot be walked on, green tiles are object entrances. Red wins where they overlap.
-- **Player areas fill**: colours the player areas (see [Zones and player areas](guide:zones-player-areas)).
+- **Player Areas fill**: colours the player areas (see [Zones and player areas](guide:zones-player-areas)).
 
 ## Select and copy {#select}
 

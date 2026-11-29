@@ -16,7 +16,7 @@ Click **Quests** (or press Q). The sidebar lists your quests, subquests, trigger
 
 ## Check and publish {#check}
 
-**Validate** checks your quests. **Event timeline** and the **Quest flow diagram** show how they connect. **Publish** puts everything into the game (see [Save and publish](guide:save-and-publish)).
+**Validate** checks your quests. **Event Timeline** and the **Quest Flow Diagram** show how they connect. **Publish** puts everything into the game (see [Save and publish](guide:save-and-publish)).
 
 ## Quest guides {#guides}
 
