@@ -333,7 +333,7 @@
       "unreachablePlacements_few": "Końcowa kontrola dostępności wykryła {{count}} umieszczone elementy (w tym oddziały), które po automatycznej poprawce nadal są niedostępne z jakiegokolwiek startu gracza:",
       "unreachablePlacements_many": "Końcowa kontrola dostępności wykryła {{count}} umieszczonych elementów (w tym oddziałów), które po automatycznej poprawce nadal są niedostępne z jakiegokolwiek startu gracza:",
       "unreachablePlacements_other": "Końcowa kontrola dostępności wykryła {{count}} umieszczonego elementu (w tym oddziałów), który po automatycznej poprawce nadal jest niedostępny z jakiegokolwiek startu gracza:",
-      "unreachableSealedInH3": "{{count}} z nich jest odcięte także na mapie H3 (zamknięte kieszenie zrobione przez autora mapy); są na końcu listy.",
+      "unreachableSealedInH3": "{{count}} z nich nie da się dojść pieszo także na mapie H3 (na przykład sale za strażnikami zadań); są na końcu listy.",
       "andMore": "…i jeszcze {{count}}.",
       "isolatedStarts_one": "{{count}} start gracza jest odizolowany od wszystkich pozostałych graczy — nie da się tego naprawić automatycznie, potrzebna ręczna droga/most/portal:",
       "isolatedStarts_few": "{{count}} starty graczy są odizolowane od wszystkich pozostałych graczy — nie da się tego naprawić automatycznie, potrzebna ręczna droga/most/portal:",

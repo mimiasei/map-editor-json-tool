@@ -104,7 +104,7 @@ function buildReportText(result: ImportH3mResult): string {
   if (result.unreachablePlacements.length > 0) {
     lines.push('')
     lines.push(`WARNING: final reachability check found ${result.unreachablePlacements.length} placement(s) (including squads) still unreachable from any player start after auto-fix:`)
-    if (result.unreachableSealedInH3Count > 0) lines.push(`  (${result.unreachableSealedInH3Count} of them, the last in this list, are cut off in the H3 map as well.)`)
+    if (result.unreachableSealedInH3Count > 0) lines.push(`  (${result.unreachableSealedInH3Count} of them, the last in this list, cannot be walked to in the H3 map either.)`)
     for (const issue of result.unreachablePlacements) lines.push(`  ${describeUnreachablePlacement(issue)}`)
   }
   if (result.isolatedPlayerStarts.length > 0) {

@@ -325,7 +325,7 @@
       "unreachableItems_other": "{{count}} Gegenstände/Ressourcen/interaktive Objekte konnten nicht automatisch erreichbar gemacht werden — oft, weil die Quellkarte sie mit Wasser, Fels oder einem Tor-/Aufgabenmechanismus abgesichert hat, den dieser Importer noch nicht erzeugt. Prüfen Sie sie manuell mit der Sperrkachel-Überlagerung des Kartenrasters.",
       "unreachablePlacements_one": "Die abschließende Erreichbarkeitsprüfung fand {{count}} Platzierung (einschließlich Trupps), die nach der automatischen Korrektur von keinem Spielerstart aus erreichbar ist:",
       "unreachablePlacements_other": "Die abschließende Erreichbarkeitsprüfung fand {{count}} Platzierungen (einschließlich Trupps), die nach der automatischen Korrektur von keinem Spielerstart aus erreichbar sind:",
-      "unreachableSealedInH3": "{{count}} davon sind auch auf der H3-Karte abgeschnitten (vom Kartenbauer versiegelte Taschen); sie stehen am Ende der Liste.",
+      "unreachableSealedInH3": "{{count}} davon sind auch auf der H3-Karte nicht zu Fuß erreichbar (zum Beispiel Räume hinter Questwächtern); sie stehen am Ende der Liste.",
       "andMore": "…und {{count}} weitere.",
       "isolatedStarts_one": "{{count}} Spielerstart ist von allen anderen Spielern isoliert — nicht automatisch behebbar, erfordert eine manuelle Straße/Brücke/ein Portal:",
       "isolatedStarts_other": "{{count}} Spielerstarts sind von allen anderen Spielern isoliert — nicht automatisch behebbar, erfordern eine manuelle Straße/Brücke/ein Portal:",

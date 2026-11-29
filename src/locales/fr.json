@@ -329,7 +329,7 @@
       "unreachablePlacements_one": "La vérification finale d'accessibilité a trouvé {{count}} emplacement (pelotons compris) encore inaccessible depuis tout départ de joueur après la correction automatique :",
       "unreachablePlacements_many": "La vérification finale d'accessibilité a trouvé {{count}} emplacements (pelotons compris) encore inaccessibles depuis tout départ de joueur après la correction automatique :",
       "unreachablePlacements_other": "La vérification finale d'accessibilité a trouvé {{count}} emplacements (pelotons compris) encore inaccessibles depuis tout départ de joueur après la correction automatique :",
-      "unreachableSealedInH3": "{{count}} d'entre eux sont aussi coupés sur la carte H3 (poches scellées par l'auteur de la carte) ; ils figurent en dernier.",
+      "unreachableSealedInH3": "{{count}} d'entre eux ne sont pas non plus accessibles à pied sur la carte H3 (par exemple des salles derrière des gardes de quête) ; ils figurent en dernier.",
       "andMore": "…et {{count}} de plus.",
       "isolatedStarts_one": "{{count}} départ de joueur est isolé de tous les autres joueurs — non corrigeable automatiquement, il faut une route, un pont ou un portail à la main :",
       "isolatedStarts_many": "{{count}} départs de joueur sont isolés de tous les autres joueurs — non corrigeables automatiquement, il faut une route, un pont ou un portail à la main :",
