@@ -1388,11 +1388,11 @@ export async function convertH3mToMap(
     localizationTokens[`${sid}_description`] = description
     localizationTokens[`${sid}_narrativeDescription`] = narrative
     // A clone with no logic at all showed only the forbidden cursor in the game (a hero cannot interact with it). The game's own scripted-interaction
-    // objects (campaign_M4_diary, block_campaign) carry an invisible, unlimited event bank that adds 0 move points: an interaction that does nothing itself.
+    // objects (campaign_M4_diary, block_campaign) carry an invisible, unlimited event bank that adds 0 move points (shipped to the folder the source file really sits in, nested one level deeper than the catalog's sourcePath): an interaction that does nothing itself.
     const inert = catalog.objectLogics.find((l) => l.id === INERT_LOGIC_SOURCE)
     customMapObjects.push({
       id: sid, sourceObjectId: sourceSid,
-      ...(inert ? { logic: { ...inert.raw, id: sid }, logicSourcePath: inert.sourcePath, logicSourceObjectId: INERT_LOGIC_SOURCE } : { noNativeLogic: true }),
+      ...(inert ? { logic: { ...inert.raw, id: sid }, logicSourcePath: 'event_banks/campaign_objects', logicSourceObjectId: INERT_LOGIC_SOURCE } : { noNativeLogic: true }),
       template: { ...source.raw, id: sid, name: `${sid}_name`, description: `${sid}_description`, narrativeDescription: `${sid}_narrativeDescription` },
     })
     keySidOf.set(sourceSid, sid)
