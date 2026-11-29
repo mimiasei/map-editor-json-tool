@@ -651,7 +651,7 @@ export async function convertH3mToMap(
         let placed = 0
         const firstId = nextId
         if (landmark.pieces) {
-          for (const p of coverCells(cells, landmark.pieces.filter((piece) => piece.sids.every((sid) => catalogById.has(sid))), rng)) {
+          for (const p of coverCells(cells, landmark.pieces.filter((piece) => piece.sids.every((sid) => catalogById.has(sid))), rng, size)) {
             const node = atlas.targetNode(record.layer, p.anchor.x, p.anchor.z)
             const count = placeScenery(p.sid, node, null)
             if (count > 0) for (const cell of solidCells(p.sid, node, 0)) landmarkCells.add(cell)
