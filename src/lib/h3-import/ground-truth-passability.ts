@@ -26,6 +26,11 @@ import { blockMaskOffsets } from './h3m-object-registry'
 
 const H3_WATER_TERRAIN_ID = 8
 const H3_ROCK_TERRAIN_ID = 9
+/** The importer omits Quest Guards (OE has none), so the room behind one is open ground here, not a sealed pocket. */
+const H3_QUEST_GUARD_OBJECT_ID = 215
+/** Objects a hero walks onto or fights and that then vanish (artifacts, resources, chests, campfires, monsters and their random forms): their footprint
+ *  stands in H3's passability map but is no wall. OE treats the same placements as walk-onto, so they do not close a corridor here either. */
+const H3_WALK_ONTO_OBJECT_IDS = new Set([5, 6, 12, 54, 65, 66, 67, 68, 69, 71, 72, 73, 74, 75, 76, 79, 93, 101])
 
 /** Every atlas node whose H3 source tile is walkable per H3's own terrain +
  *  placed-object data — independent of anything this importer places. */
@@ -47,6 +52,7 @@ export function buildGroundTruthWalkableSet(parsed: ParsedH3M, atlas: LayerAtlas
     // Same out-of-envelope skip as convert-h3m-to-map.ts's own main loop —
     // an anchor with no valid atlas node has no footprint to clear either.
     if (record.x >= size || record.y >= size) continue
+    if (record.templateObjectId === H3_QUEST_GUARD_OBJECT_ID || H3_WALK_ONTO_OBJECT_IDS.has(record.templateObjectId)) continue
     const walkable = walkableByLayer[record.layer]
     if (!walkable) continue
     // Deliberately NOT footprintCellsInBounds() (scenery-clusters.ts) — its

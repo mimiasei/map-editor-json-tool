@@ -26,6 +26,7 @@ import { parseH3mFile } from './parse-h3m'
 import { buildSideBySideLayerAtlas } from './atlas'
 import { buildGroundTruthWalkableSet } from './ground-truth-passability'
 import { splitUnreachableByH3 } from './h3-reachability-compare'
+import { computeOpeningFix } from '@/lib/map-grid/opening-autofix'
 
 export interface H3ImportJobInput {
   data: Uint8Array
@@ -132,6 +133,21 @@ export async function runH3ImportJob(input: H3ImportJobInput, onProgress?: H3Imp
     if (atlas.atlasWidth === finalContext.sizeX && atlas.atlasHeight === finalContext.sizeZ) {
       const h3Walkable = buildGroundTruthWalkableSet(parsed, atlas)
       let split = splitUnreachableByH3(finalContext, importCatalog, unreachablePlacements, h3Walkable)
+      // First open what plugs the way (a room whose Quest Guard the import left out): decoration goes, an interactable in the corridor moves aside.
+      // Sealed cave rocks may go too here, as the way in is the point; the rocks that wall a player into a pocket never do.
+      const mayOpen = (entityType: number, id: number) => !(entityType === 0 && (portalIds.has(id) || pockets.has(id)))
+      for (let round = 0; round < 24 && split.fromConversion.length > 0; round++) {
+        const plan = computeOpeningFix(
+          { ...extractMapContext(containerToRawBlocks(fixed)), forbiddenNodes }, importCatalog, mayOpen,
+          split.fromConversion.map((u) => ({ entityType: u.entityType, id: u.id })),
+        )
+        if (!plan) break
+        for (const del of plan.deletions) fixed = applyMapEdit(fixed, { kind: 'deleteObject', entityType: 0, entityId: del.id }).container
+        for (const rel of plan.relocations) fixed = applyMapEdit(fixed, { kind: 'moveObject', entityType: 0, entityId: rel.id, newNode: rel.toNode }).container
+        finalContext = extractMapContext(containerToRawBlocks(fixed))
+        unreachablePlacements = findUnreachablePlacements(finalContext, importCatalog)
+        split = splitUnreachableByH3(finalContext, importCatalog, unreachablePlacements, h3Walkable)
+      }
       if (split.fromConversion.length > 0) {
         const movable = new Set(split.fromConversion.map((u) => `${u.entityType}:${u.id}`))
         for (let pass = 0; pass < 3; pass++) {
