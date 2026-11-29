@@ -3447,7 +3447,11 @@
     "guidesPanel": {
       "searchGuides": "Szukaj w poradnikach…",
       "selectAGuideFromThe": "Wybierz poradnik z paska bocznego.",
-      "failedToLoad": "Nie udało się wczytać: {{loadError}}"
+      "failedToLoad": "Nie udało się wczytać: {{loadError}}",
+      "back": "Wstecz",
+      "previous": "Poprzedni",
+      "next": "Następny",
+      "noResults": "Brak wyników."
     },
     "templatePickerDialog": {
       "title": "Nowy z szablonu",

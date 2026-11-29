@@ -3348,7 +3348,11 @@
     "guidesPanel": {
       "searchGuides": "Anleitungen durchsuchen…",
       "selectAGuideFromThe": "Wählen Sie eine Anleitung in der Seitenleiste.",
-      "failedToLoad": "Laden fehlgeschlagen: {{loadError}}"
+      "failedToLoad": "Laden fehlgeschlagen: {{loadError}}",
+      "back": "Zurück",
+      "previous": "Vorherige",
+      "next": "Nächste",
+      "noResults": "Keine Treffer."
     },
     "templatePickerDialog": {
       "title": "Neu aus Vorlage",

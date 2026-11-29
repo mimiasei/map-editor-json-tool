@@ -3447,7 +3447,11 @@
     "guidesPanel": {
       "searchGuides": "Поиск по руководствам…",
       "selectAGuideFromThe": "Выберите руководство на боковой панели.",
-      "failedToLoad": "Не удалось загрузить: {{loadError}}"
+      "failedToLoad": "Не удалось загрузить: {{loadError}}",
+      "back": "Назад",
+      "previous": "Предыдущая",
+      "next": "Следующая",
+      "noResults": "Ничего не найдено."
     },
     "templatePickerDialog": {
       "title": "Новый из шаблона",

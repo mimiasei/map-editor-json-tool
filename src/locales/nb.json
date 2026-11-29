@@ -3348,7 +3348,11 @@
     "guidesPanel": {
       "searchGuides": "Søk i guider…",
       "selectAGuideFromThe": "Velg en guide fra sidepanelet.",
-      "failedToLoad": "Kunne ikke laste: {{loadError}}"
+      "failedToLoad": "Kunne ikke laste: {{loadError}}",
+      "back": "Tilbake",
+      "previous": "Forrige",
+      "next": "Neste",
+      "noResults": "Ingen treff."
     },
     "templatePickerDialog": {
       "title": "Ny fra mal",

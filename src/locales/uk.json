@@ -3447,7 +3447,11 @@
     "guidesPanel": {
       "searchGuides": "Шукати посібники…",
       "selectAGuideFromThe": "Виберіть посібник на бічній панелі.",
-      "failedToLoad": "Не вдалося завантажити: {{loadError}}"
+      "failedToLoad": "Не вдалося завантажити: {{loadError}}",
+      "back": "Назад",
+      "previous": "Попередня",
+      "next": "Наступна",
+      "noResults": "Нічого не знайдено."
     },
     "templatePickerDialog": {
       "title": "Нова з шаблону",

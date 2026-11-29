@@ -3397,7 +3397,11 @@
     "guidesPanel": {
       "searchGuides": "Rechercher des guides…",
       "selectAGuideFromThe": "Sélectionnez un guide dans la barre latérale.",
-      "failedToLoad": "Échec du chargement : {{loadError}}"
+      "failedToLoad": "Échec du chargement : {{loadError}}",
+      "back": "Retour",
+      "previous": "Précédent",
+      "next": "Suivant",
+      "noResults": "Aucun résultat."
     },
     "templatePickerDialog": {
       "title": "Nouveau à partir d'un modèle",

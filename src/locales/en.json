@@ -3356,7 +3356,11 @@
     "guidesPanel": {
       "searchGuides": "Search guides…",
       "selectAGuideFromThe": "Select a guide from the sidebar.",
-      "failedToLoad": "Failed to load: {{loadError}}"
+      "failedToLoad": "Failed to load: {{loadError}}",
+      "back": "Back",
+      "previous": "Previous",
+      "next": "Next",
+      "noResults": "No results found."
     },
     "templatePickerDialog": {
       "title": "New from Template",
