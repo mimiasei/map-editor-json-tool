@@ -12,6 +12,8 @@ import type { DialogFlow } from '@/types/dialog'
 
 export const H3_BORDER_GUARD_OBJECT_ID = 9
 export const H3_KEYMASTER_TENT_OBJECT_ID = 10
+/** The Border Gate: the same colour-keyed barrier in another look, for subtypes 0-7 (1000 and above are HotA quest gates, left out like the Quest Guard). */
+export const H3_BORDER_GATE_OBJECT_ID = 212
 /** Real catalog templates the two objects are placed as during the conversion and cloned from afterwards (4_interactables.json in Core.zip). */
 export const BORDER_GUARD_SOURCE_SID = 'fort_campaign'
 export const KEYMASTER_TENT_SOURCE_SID = 'temporary_camp'

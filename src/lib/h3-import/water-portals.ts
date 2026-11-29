@@ -106,7 +106,7 @@ export function buildWaterPortals(env: WaterPortalEnv, shipyardNodes: number[]):
   type Tier = (typeof TIERS)[number]
   const fitsAt = (island: number, ax: number, az: number, { margin, avoid, ring }: Tier): boolean => {
     const cells = computeFootprintTiles(template, ax, az, 0)
-    if (ring && !entranceGroups(cells, width, height).some((g) => isLand(g.entranceNode) && islandOf[g.entranceNode] === island && [...g.protectedNodes].every((n) => isLand(n) && islandOf[n] === island && !solidClaimed.has(n)))) return false
+    if (ring && !entranceGroups(cells, width, height).some((g) => isLand(g.entranceNode) && !solidClaimed.has(g.entranceNode) && islandOf[g.entranceNode] === island && [...g.protectedNodes].every((n) => isLand(n) && islandOf[n] === island && !solidClaimed.has(n)))) return false
     for (const c of cells) {
       if (c.value < 1) continue
       if (c.x < 0 || c.z < 0 || c.x >= width || c.z >= height) return false

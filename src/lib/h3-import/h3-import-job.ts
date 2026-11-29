@@ -27,6 +27,8 @@ import { buildSideBySideLayerAtlas } from './atlas'
 import { buildGroundTruthWalkableSet } from './ground-truth-passability'
 import { splitUnreachableByH3 } from './h3-reachability-compare'
 import { computeOpeningFix } from '@/lib/map-grid/opening-autofix'
+import { clearKeyEntrances } from './key-entrances'
+import { BORDER_GUARD_SOURCE_SID, KEYMASTER_TENT_SOURCE_SID } from './border-guards'
 
 export interface H3ImportJobInput {
   data: Uint8Array
@@ -76,12 +78,20 @@ export async function runH3ImportJob(input: H3ImportJobInput, onProgress?: H3Imp
   // A shipyard portal is the only way onto its island: the fixes may not move it (the nearest free tile is often across the water, and the island
   // behind the pair is then cut off), so they move or remove whatever stands in its way instead.
   const portalIds = new Set(waterPortalHomes.map(([id]) => id))
+  // A Border Guard stands where H3's did and opens once its tent is visited: no pass moves or deletes it, and the reachability checks look past it
+  // (the rooms behind a guard are reachable once the key is found).
+  const guardSids = new Set(customMapObjects.filter((c) => c.sourceObjectId === BORDER_GUARD_SOURCE_SID).map((c) => c.id))
+  const guardIds = new Set(extractMapContext(containerToRawBlocks(container)).placedObjects.filter((o) => o.type === 0 && guardSids.has(o.sid)).map((o) => o.id))
+  const lookPastGuards = <T extends { placedObjects: { sid: string }[] }>(context: T): T => (guardSids.size === 0 ? context : { ...context, placedObjects: context.placedObjects.filter((o) => !guardSids.has(o.sid)) })
   const fixOptions = {
-    mayChange: (entityType: number, id: number) => !(entityType === 0 && (sealed.has(id) || portalIds.has(id))),
+    mayChange: (entityType: number, id: number) => !(entityType === 0 && (sealed.has(id) || portalIds.has(id) || guardIds.has(id))),
     fixElevation: false,
     forbiddenNodes,
   }
-  const { fixed: autoFixed, warnings: autoFixWarnings } = runPlacementAutoFix(container, importCatalog, {
+  // The border guards and tents are bigger than their H3 objects: free their entrances of decoration before the auto-fix would move them.
+  const keySids = new Set(customMapObjects.filter((c) => c.sourceObjectId === BORDER_GUARD_SOURCE_SID || c.sourceObjectId === KEYMASTER_TENT_SOURCE_SID).map((c) => c.id))
+  const keyEntrancesFree = clearKeyEntrances(container, importCatalog, keySids, (id) => !sealed.has(id))
+  const { fixed: autoFixed, warnings: autoFixWarnings } = runPlacementAutoFix(keyEntrancesFree, importCatalog, {
     ...fixOptions,
     // The auto-fix is the longest stretch (about a minute on a large map): its own progress fills the 78-90 range of the bar.
     onProgress: (fraction) => onProgress?.(stageLabel('fixing'), 78 + 12 * fraction, 'fixing'),
@@ -89,19 +99,20 @@ export async function runH3ImportJob(input: H3ImportJobInput, onProgress?: H3Imp
 
   // The auto-fix moves objects too, so a shipyard portal is judged by where it ended up: one standing in a pocket cut off from its island moves into
   // the island's biggest open region (portal-reposition.ts). Done on the final map, so nothing after it can close the portal in again.
-  {
+  const repositionPortals = (target: MapContainer) => {
     const decoderPortals = new TextDecoder('utf-8')
-    const placedBlocks = extractMapContext(containerToRawBlocks(autoFixed))
-    const b2Portals = JSON.parse(decoderPortals.decode(autoFixed.chunks[1])) as { objects: { sid: string; ids: number[]; nodes: number[]; rotations: number[]; levels: number[] }[] }
+    const placedBlocks = extractMapContext(containerToRawBlocks(target))
+    const b2Portals = JSON.parse(decoderPortals.decode(target.chunks[1])) as { objects: { sid: string; ids: number[]; nodes: number[]; rotations: number[]; levels: number[] }[] }
     const moved = repositionStrandedPortals(
       new Map(b2Portals.objects.map((group) => [group.sid, group])), WATER_PORTAL_SID, placedBlocks.sizeX, placedBlocks.sizeZ,
       { levelsMap: placedBlocks.levelsMap, climbsMap: placedBlocks.climbsMap, waterMap: placedBlocks.waterMap },
       importCatalog, new Map(importCatalog.mapObjects.map((o) => [o.id, o])), forbiddenNodes, new Map(waterPortalHomes),
     )
-    report.shipyardPortalsMoved = moved.moved
+    report.shipyardPortalsMoved += moved.moved
     report.shipyardPortalsStranded = moved.stranded
-    if (moved.moved > 0) autoFixed.chunks[1] = new TextEncoder().encode(JSON.stringify(b2Portals))
+    if (moved.moved > 0) target.chunks[1] = new TextEncoder().encode(JSON.stringify(b2Portals))
   }
+  repositionPortals(autoFixed)
 
   // H3 lets a monster stand on an object's own tile; in OE that leaves an interactable with an encounter on top of it (encounter-separation.ts).
   const separated = separateEncountersFromInteractables(autoFixed, importCatalog).container
@@ -113,15 +124,17 @@ export async function runH3ImportJob(input: H3ImportJobInput, onProgress?: H3Imp
   const pockets = new Set(pocketSealIds)
   const last = runPlacementAutoFix(unburied, importCatalog, {
     ...fixOptions,
-    mayChange: (entityType, id) => !(entityType === 0 && (portalIds.has(id) || (sealed.has(id) && !landmarks.has(id)))),
+    mayChange: (entityType, id) => !(entityType === 0 && (portalIds.has(id) || guardIds.has(id) || (sealed.has(id) && !landmarks.has(id)))),
     // A cave rock on an object's entrance goes; the rocks that wall a player into a pocket never do.
     mayDeleteForEntrance: (entityType, id) => !(entityType === 0 && pockets.has(id)),
   })
   autoFixWarnings.push(...last.warnings)
   let fixed = separateEncountersFromInteractables(last.fixed, importCatalog).container
+  // The passes since the first move (the last auto-fix, mostly) can close a portal in again, and the fix may not move a portal itself.
+  repositionPortals(fixed)
 
   await reportH3Stage(onProgress, 'validating', 90)
-  let finalContext = extractMapContext(containerToRawBlocks(fixed))
+  let finalContext = lookPastGuards(extractMapContext(containerToRawBlocks(fixed)))
   let unreachablePlacements = findUnreachablePlacements(finalContext, importCatalog)
   let unreachableSealedInH3Count = 0
   // What is still cut off is mostly cut off in the H3 map too (sealed pockets the map maker filled); the few the conversion cut off, a squad or a
@@ -135,30 +148,30 @@ export async function runH3ImportJob(input: H3ImportJobInput, onProgress?: H3Imp
       let split = splitUnreachableByH3(finalContext, importCatalog, unreachablePlacements, h3Walkable)
       // First open what plugs the way (a room whose Quest Guard the import left out): decoration goes, an interactable in the corridor moves aside.
       // Sealed cave rocks may go too here, as the way in is the point; the rocks that wall a player into a pocket never do.
-      const mayOpen = (entityType: number, id: number) => !(entityType === 0 && (portalIds.has(id) || pockets.has(id)))
+      const mayOpen = (entityType: number, id: number) => !(entityType === 0 && (portalIds.has(id) || pockets.has(id) || guardIds.has(id)))
       for (let round = 0; round < 24 && split.fromConversion.length > 0; round++) {
         const plan = computeOpeningFix(
-          { ...extractMapContext(containerToRawBlocks(fixed)), forbiddenNodes }, importCatalog, mayOpen,
+          { ...lookPastGuards(extractMapContext(containerToRawBlocks(fixed))), forbiddenNodes }, importCatalog, mayOpen,
           split.fromConversion.map((u) => ({ entityType: u.entityType, id: u.id })),
         )
         if (!plan) break
         for (const del of plan.deletions) fixed = applyMapEdit(fixed, { kind: 'deleteObject', entityType: 0, entityId: del.id }).container
         for (const rel of plan.relocations) fixed = applyMapEdit(fixed, { kind: 'moveObject', entityType: 0, entityId: rel.id, newNode: rel.toNode }).container
-        finalContext = extractMapContext(containerToRawBlocks(fixed))
+        finalContext = lookPastGuards(extractMapContext(containerToRawBlocks(fixed)))
         unreachablePlacements = findUnreachablePlacements(finalContext, importCatalog)
         split = splitUnreachableByH3(finalContext, importCatalog, unreachablePlacements, h3Walkable)
       }
       if (split.fromConversion.length > 0) {
         const movable = new Set(split.fromConversion.map((u) => `${u.entityType}:${u.id}`))
         for (let pass = 0; pass < 3; pass++) {
-          const guarantee = computeReachabilityGuarantee(extractMapContext(containerToRawBlocks(fixed)), importCatalog, {
+          const guarantee = computeReachabilityGuarantee(lookPastGuards(extractMapContext(containerToRawBlocks(fixed))), importCatalog, {
             only: (entityType, id) => movable.has(`${entityType}:${id}`) && !(entityType === 0 && (portalIds.has(id) || (sealed.has(id) && !landmarks.has(id)))),
             keepWhenNoSpot: true,
           })
           if (guarantee.relocations.length === 0) break
           for (const rel of guarantee.relocations) fixed = applyMapEdit(fixed, { kind: 'moveObject', entityType: rel.entityType, entityId: rel.id, newNode: rel.toNode }).container
         }
-        finalContext = extractMapContext(containerToRawBlocks(fixed))
+        finalContext = lookPastGuards(extractMapContext(containerToRawBlocks(fixed)))
         unreachablePlacements = findUnreachablePlacements(finalContext, importCatalog)
         split = splitUnreachableByH3(finalContext, importCatalog, unreachablePlacements, h3Walkable)
       }

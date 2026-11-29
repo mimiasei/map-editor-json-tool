@@ -21,7 +21,9 @@ const MIN_COVERAGE = 0.5
 
 /** `size` is the source map's side: a piece may hang over the footprint but never over the map edge. On Crimson and Clover, Carpe Diem and Tale of two
  *  lands a landmark at the edge got a piece whose anchor lay at -1, and the whole import stopped with "Source coordinate outside emitted envelope". */
-export function coverCells(cells: FootprintCell[], pieces: CoverPiece[], rng: () => number, size: number): ClusterPlacement[] {
+/** `exact`: a piece is placed only where every cell of its square is a footprint cell still to be covered (a lake is not widened), and a cell no
+ *  piece fits is left for the caller. */
+export function coverCells(cells: FootprintCell[], pieces: CoverPiece[], rng: () => number, size: number, exact = false): ClusterPlacement[] {
   const sizes = pieces.map((p) => p.size).sort((a, b) => b - a)
   const smallest = sizes[sizes.length - 1]
   const key = (x: number, z: number) => `${x},${z}`
@@ -72,15 +74,15 @@ export function coverCells(cells: FootprintCell[], pieces: CoverPiece[], rng: ()
     if (claimed.has(key(cell.x, cell.z))) continue
     let done = false
     for (const size of sizes) {
-      if (size > smallest && rng() < (BIG_SKIP_CHANCE[size] ?? 0.4)) continue
+      if (!exact && size > smallest && rng() < (BIG_SKIP_CHANCE[size] ?? 0.4)) continue
       const origins = bestOrigins(size, cell)
-      if (origins.length === 0 || (size > smallest && origins[0].score < size * size * MIN_COVERAGE)) continue
+      if (origins.length === 0 || (exact ? origins[0].score < size * size : size > smallest && origins[0].score < size * size * MIN_COVERAGE)) continue
       const chosen = origins[Math.floor(rng() * origins.length)]
       place(size, chosen.ox, chosen.oz)
       done = true
       break
     }
-    if (done) continue
+    if (done || exact) continue
     // Nothing free of the neighbouring pieces: the smallest piece on the cell itself, if that tile is still free.
     const fx = smallest === 1 ? cell.x : cell.x - smallest + 1
     const fz = smallest === 1 ? cell.z : cell.z - smallest + 1
