@@ -57,7 +57,7 @@ export interface H3ImportJobResult {
 export async function runH3ImportJob(input: H3ImportJobInput, onProgress?: H3ImportProgress): Promise<H3ImportJobResult> {
   if (i18n.language !== input.language) await i18n.changeLanguage(input.language)
   applyMappingEdits(input.mappingEdits)
-  const { container, report, localizationTokens, customMapObjects, dialogFlows, sealIds, landmarkIds, pocketSealIds, forbiddenNodes } =
+  const { container, report, localizationTokens, customMapObjects, dialogFlows, sealIds, landmarkIds, pocketSealIds, forbiddenNodes, waterPortalHomes } =
     await convertH3mToMap(input.data, input.catalog, input.template, undefined, onProgress, input.mapName)
   // The converter's custom map objects (the subterranean gates) are clones of real ones under a new sid the game's catalog does not list, so the
   // passes below get the catalog with those clones added: same footprint as the source, the clone's own name.
@@ -72,8 +72,11 @@ export async function runH3ImportJob(input: H3ImportJobInput, onProgress?: H3Imp
   // converter's levels are H3's rock and floor, and a lone rock tile is real H3 data (the spike fix would raise the floor tile it encloses).
   await reportH3Stage(onProgress, 'fixing', 78)
   const sealed = new Set(sealIds)
+  // A shipyard portal is the only way onto its island: the fixes may not move it (the nearest free tile is often across the water, and the island
+  // behind the pair is then cut off), so they move or remove whatever stands in its way instead.
+  const portalIds = new Set(waterPortalHomes.map(([id]) => id))
   const fixOptions = {
-    mayChange: (entityType: number, id: number) => !(entityType === 0 && sealed.has(id)),
+    mayChange: (entityType: number, id: number) => !(entityType === 0 && (sealed.has(id) || portalIds.has(id))),
     fixElevation: false,
     forbiddenNodes,
   }
@@ -92,7 +95,7 @@ export async function runH3ImportJob(input: H3ImportJobInput, onProgress?: H3Imp
     const moved = repositionStrandedPortals(
       new Map(b2Portals.objects.map((group) => [group.sid, group])), WATER_PORTAL_SID, placedBlocks.sizeX, placedBlocks.sizeZ,
       { levelsMap: placedBlocks.levelsMap, climbsMap: placedBlocks.climbsMap, waterMap: placedBlocks.waterMap },
-      importCatalog, new Map(importCatalog.mapObjects.map((o) => [o.id, o])), forbiddenNodes,
+      importCatalog, new Map(importCatalog.mapObjects.map((o) => [o.id, o])), forbiddenNodes, new Map(waterPortalHomes),
     )
     report.shipyardPortalsMoved = moved.moved
     report.shipyardPortalsStranded = moved.stranded
@@ -109,7 +112,7 @@ export async function runH3ImportJob(input: H3ImportJobInput, onProgress?: H3Imp
   const pockets = new Set(pocketSealIds)
   const last = runPlacementAutoFix(unburied, importCatalog, {
     ...fixOptions,
-    mayChange: (entityType, id) => !(entityType === 0 && sealed.has(id) && !landmarks.has(id)),
+    mayChange: (entityType, id) => !(entityType === 0 && (portalIds.has(id) || (sealed.has(id) && !landmarks.has(id)))),
     // A cave rock on an object's entrance goes; the rocks that wall a player into a pocket never do.
     mayDeleteForEntrance: (entityType, id) => !(entityType === 0 && pockets.has(id)),
   })
@@ -133,7 +136,7 @@ export async function runH3ImportJob(input: H3ImportJobInput, onProgress?: H3Imp
         const movable = new Set(split.fromConversion.map((u) => `${u.entityType}:${u.id}`))
         for (let pass = 0; pass < 3; pass++) {
           const guarantee = computeReachabilityGuarantee(extractMapContext(containerToRawBlocks(fixed)), importCatalog, {
-            only: (entityType, id) => movable.has(`${entityType}:${id}`) && !(entityType === 0 && sealed.has(id) && !landmarks.has(id)),
+            only: (entityType, id) => movable.has(`${entityType}:${id}`) && !(entityType === 0 && (portalIds.has(id) || (sealed.has(id) && !landmarks.has(id)))),
             keepWhenNoSpot: true,
           })
           if (guarantee.relocations.length === 0) break

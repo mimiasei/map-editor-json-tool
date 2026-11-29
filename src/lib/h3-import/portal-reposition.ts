@@ -8,6 +8,10 @@
 // So, once everything stands: a portal whose walkable region is small and much smaller than the biggest region of its island moves into that
 // biggest region, onto the nearest spot where its footprint fits and its entrance leads somewhere. The link (by object id) does not change.
 // A region with a player start in it is left alone: H3 puts players in sealed pockets on purpose, with a portal as the way out.
+//
+// The placement fixes (entrances, overlaps) also move a portal when it stands on something, to the nearest free tile, and that tile can lie across
+// the water: on Tale of two lands a portal left its 26-tile island for the mainland, and the island's gold mine, squad and chest stayed cut off. So
+// a portal that is no longer on the island it was placed on goes back to that island (`homes`: portal id to its first node).
 
 import type { CatalogMapObject, GameCatalog } from '@/lib/catalog/types'
 import type { PlacedObject } from '@/types/map-context'
@@ -35,6 +39,7 @@ export function repositionStrandedPortals(
   catalog: GameCatalog,
   catalogById: Map<string, CatalogMapObject>,
   forbiddenNodes: Set<number>,
+  homes: Map<number, number> = new Map(),
 ): PortalRepositionReport {
   const report: PortalRepositionReport = { moved: 0, stranded: 0 }
   const group = objectGroups.get(portalSid)
@@ -135,17 +140,30 @@ export function repositionStrandedPortals(
     const access = accessOf(ax, az)
     if (access === null) continue
     const region = walk.of[access]
-    const isl = island.of[access]
+    let isl = island.of[access]
     if (isl < 0) continue
-    if (startRegions.has(region)) continue
-    const size = region >= 0 ? walk.sizes[region] : 0
-    const biggest = biggestWalk.get(isl) ?? 0
-    if (size >= POCKET_MAX_TILES || size >= biggest * POCKET_RATIO) continue
+    // Off its own island: back to it, wherever the pocket test would have said.
+    const homeNode = homes.get(group.ids[i])
+    const homeAccess = homeNode === undefined ? null : accessOf(homeNode % atlasWidth, Math.floor(homeNode / atlasWidth))
+    const homeIsland = homeAccess === null ? -1 : island.of[homeAccess]
+    const offHome = homeIsland >= 0 && homeIsland !== isl
+    if (offHome) {
+      isl = homeIsland
+    } else {
+      if (startRegions.has(region)) continue
+      const size = region >= 0 ? walk.sizes[region] : 0
+      const biggest = biggestWalk.get(isl) ?? 0
+      if (size >= POCKET_MAX_TILES || size >= biggest * POCKET_RATIO) continue
+    }
 
     // The nearest anchor, in the island's biggest region, where the footprint fits and the entrance has a free neighbour in that region.
-    const target = biggestId.get(isl) as number
+    const target = biggestId.get(isl)
+    if (target === undefined) { report.stranded += 1; continue }
+    // Near where it stood on its island (or, off the island, near its first place).
+    const nearX = offHome && homeNode !== undefined ? homeNode % atlasWidth : ax
+    const nearZ = offHome && homeNode !== undefined ? Math.floor(homeNode / atlasWidth) : az
     const candidates: { n: number; d: number }[] = []
-    for (let n = 0; n < total; n++) if (walk.of[n] === target) candidates.push({ n, d: Math.hypot((n % atlasWidth) - ax, Math.floor(n / atlasWidth) - az) })
+    for (let n = 0; n < total; n++) if (walk.of[n] === target) candidates.push({ n, d: Math.hypot((n % atlasWidth) - nearX, Math.floor(n / atlasWidth) - nearZ) })
     candidates.sort((a, b) => a.d - b.d)
     let placed = false
     for (const { n } of candidates) {

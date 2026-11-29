@@ -236,6 +236,8 @@ export interface H3ImportResult {
   landmarkIds: number[]
   /** The part of `sealIds` that walls a player start into its pocket: never deleted, not even to free an entrance. */
   pocketSealIds: number[]
+  /** Each shipyard portal's id and the node it was placed on, on its island; the placement fixes can move one off it (see portal-reposition.ts). */
+  waterPortalHomes: [number, number][]
   /** Atlas nodes of H3 rock and the border: the auto-fix must not move anything onto them. */
   forbiddenNodes: Set<number>
 }
@@ -1079,11 +1081,16 @@ export async function convertH3mToMap(
       }
     }
   }
+  const waterPortalHomes: [number, number][] = []
   const waterPortals = buildWaterPortals({
     width: atlas.atlasWidth, height: atlas.atlasHeight, catalogById, waterMap: out.waterMap, levelsMap: out.levelsMap,
     landNodes: floorNodes, solidClaimed, entranceNodes: entranceCells, avoidNodes: entranceAvoid, rng,
     objectNodes: [...objectGroups.entries()].flatMap(([, group]) => group.nodes),
-    place: (node) => placeObject(WATER_PORTAL_SID, node),
+    place: (node) => {
+      const id = placeObject(WATER_PORTAL_SID, node)
+      waterPortalHomes.push([id, node])
+      return id
+    },
   }, shipyardNodes)
   for (const detail of shipyardDetails) {
     detail.mappedSid = waterPortals.shipyardsConverted > 0 ? WATER_PORTAL_SID : null
@@ -1550,6 +1557,7 @@ export async function convertH3mToMap(
     sealIds: [...sealIds],
     landmarkIds: [...landmarkIds],
     pocketSealIds: [...pocketSealIds],
+    waterPortalHomes,
     forbiddenNodes,
   }
 }

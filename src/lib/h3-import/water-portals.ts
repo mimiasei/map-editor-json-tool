@@ -6,7 +6,7 @@
 // Pairs are linked explicitly (`targetIdx`), never by sid, so they cannot mix with the monolith pairs (`portal-links.ts`).
 
 import type { CatalogMapObject } from '@/lib/catalog/types'
-import { computeFootprintTiles } from '@/lib/map-grid/footprint'
+import { computeFootprintTiles, entranceGroups } from '@/lib/map-grid/footprint'
 
 /** Not used by the H3 mapping table (monoliths are portal_1-3, the subterranean gate portal_5). */
 export const WATER_PORTAL_SID = 'portal_4'
@@ -96,10 +96,17 @@ export function buildWaterPortals(env: WaterPortalEnv, shipyardNodes: number[]):
   if (!template) return none
   // Strictest first: room around it and off other objects' entrances; then only the entrances; last, anywhere free (the placement
   // auto-fix then moves whichever object blocks an entrance).
-  const TIERS = [{ margin: true, avoid: true }, { margin: false, avoid: true }, { margin: false, avoid: false }]
+  // `ring`: the tiles around the entrance are all free land too, as the entrance check (entrance-validation.ts) needs: a portal on the very shore has
+  // water beside its entrance and is flagged, and the placement fixes then move it to the nearest free tile, which can lie across the water (on Tale of
+  // two lands that cut small islands off for good). Tried first; the tiers without it are for islands too small to have such a spot.
+  const TIERS = [
+    { margin: true, avoid: true, ring: true }, { margin: false, avoid: true, ring: true }, { margin: false, avoid: false, ring: true },
+    { margin: true, avoid: true, ring: false }, { margin: false, avoid: true, ring: false }, { margin: false, avoid: false, ring: false },
+  ]
   type Tier = (typeof TIERS)[number]
-  const fitsAt = (island: number, ax: number, az: number, { margin, avoid }: Tier): boolean => {
+  const fitsAt = (island: number, ax: number, az: number, { margin, avoid, ring }: Tier): boolean => {
     const cells = computeFootprintTiles(template, ax, az, 0)
+    if (ring && !entranceGroups(cells, width, height).some((g) => isLand(g.entranceNode) && islandOf[g.entranceNode] === island && [...g.protectedNodes].every((n) => isLand(n) && islandOf[n] === island && !solidClaimed.has(n)))) return false
     for (const c of cells) {
       if (c.value < 1) continue
       if (c.x < 0 || c.z < 0 || c.x >= width || c.z >= height) return false
