@@ -1,0 +1,33 @@
+---
+title: Überblick Aufgabeneditor
+category: quests
+order: 1
+---
+
+## Die Aufgabenansicht {#view}
+
+Klicke auf **Aufgaben** (oder drücke Q). Die Seitenleiste listet deine Aufgaben, Teilaufgaben, Auslöser, Zähler und Unterbrechungen. Der Editor zeigt die ausgewählte. **Seitenleiste umschalten**, **Editor umschalten** und **JSON-Vorschau umschalten** blenden die Bereiche ein oder aus.
+
+## Mit etwas beginnen {#start}
+
+- **Vorlage**: ein fertiges Aufgabenmuster.
+- **Skriptvorlagen**: Skripte für klassische H3-Objekte, die Olden Era fehlen.
+- **Geschichte**: eine fertige oder eigene Geschichte mit Aufgaben, Dialogen und Entscheidungen.
+
+## Prüfen und veröffentlichen {#check}
+
+**Validieren** prüft deine Aufgaben. **Ereignis-Zeitleiste** und das **Aufgabenfluss-Diagramm** zeigen, wie sie zusammenhängen. **Veröffentlichen** bringt alles ins Spiel (siehe [Speichern und veröffentlichen](guide:save-and-publish)).
+
+## Anleitungen zu Aufgaben {#guides}
+
+1. [So funktionieren Aufgaben](guide:how-quests-work)
+2. [Ihre erste Aufgabe erstellen](guide:first-quest)
+3. [Auslöser und Bedingungen](guide:triggers-and-conditions)
+4. [Zähler und Fortschrittsverfolgung](guide:counters-and-tracking)
+5. [Unterbrechungen](guide:interruptions)
+6. [Interaktionsauslöser & Auslösezonen](guide:interaction-triggers-and-zones)
+7. [Dialoge einbinden](guide:dialog-integration)
+8. [Zeitgesteuerte Ereignisse](guide:timed-event)
+9. [Geschichtsbauer](guide:story-builder)
+10. [Ihre Karte testen](guide:testing-your-map)
+11. [Stolperfallen & Workarounds](guide:gotchas-and-workarounds)

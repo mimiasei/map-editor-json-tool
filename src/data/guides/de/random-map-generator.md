@@ -1,0 +1,36 @@
+---
+title: Zufallskarten-Generator
+category: generate
+order: 1
+---
+
+## Öffnen {#open}
+
+Klicke auf **Zufällige Karte generieren** (Strg+Alt+R). Wähle **Kartenname**, **Größe** und **Spieler**, dann **Generieren**.
+
+## Klassisch oder Fortgeschritten {#modes}
+
+- **Klassisch**: nur die wichtigsten Auswahlen, etwa **Reichtum**, **Komplexität**, **Schwierigkeitsgrad** und **Wasser**.
+- **Fortgeschritten**: Gruppen detaillierter Einstellungen für Gelände, Straßen und Flüsse, Schätze, Wachen und mehr.
+
+## Spielvorlage {#template}
+
+**Spielvorlage verwenden…** baut die Karte aus einer der Vorlagen des Spiels. Die Vorlage legt dann Spieler, Helden, Reichtum, Objekte und Wasser fest, und diese Regler werden grau.
+
+## Seed {#seed}
+
+Derselbe **Seed** ergibt dieselbe Karte. **Seed neu würfeln** wählt einen neuen. Einen genauen Seed kannst du unter **Fortgeschritten** eintippen.
+
+## Vorschau {#preview}
+
+**Live-Vorschau** zeigt Gelände, dann Straßen und Flüsse, vor den Objekten. Stelle die Einstellungen ein und klicke auf **Gelände bestätigen** und **Straßen bestätigen**. **Nur Gelände** hört nach dem Gelände auf.
+
+## Ergebnis {#result}
+
+**Karte öffnen** lädt die Karte im Kartenraster. **Neu generieren** würfelt mit denselben Einstellungen neu. **Vorlage speichern…** und **Vorlage laden…** bewahren deine Einstellungen.
+
+Prüfe das Ergebnis mit **Validieren** und **Fairness**.
+
+## Zu einer bestehenden Karte hinzufügen {#generate-on-map}
+
+**Auf Karte generieren** fügt der geöffneten Karte generierte Dekoration und Interaktionsobjekte hinzu.
