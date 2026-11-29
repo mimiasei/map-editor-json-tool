@@ -3357,6 +3357,12 @@
       "loadFailed": "Vorlage konnte nicht geladen werden: {{errors}}"
     },
     "categories": {
+      "start": "Start",
+      "map": "Karte",
+      "generate": "Erzeugen",
+      "check": "Prüfen",
+      "app": "App",
+      "quests": "Quests",
       "getting-started": "Erste Schritte",
       "concepts": "Grundkonzepte",
       "recipes": "Rezepte & Muster",

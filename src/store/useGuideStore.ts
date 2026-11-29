@@ -1,46 +1,63 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
+interface GuidePlace {
+  articleId: string | null
+  sectionId: string | null
+}
+
 interface GuideStore {
-  /** Whether the guides panel is open */
-  panelOpen: boolean
   /** Currently displayed article ID, or null for the index */
   activeArticleId: string | null
+  /** Section of the active article to scroll to and highlight; set by a link or a search hit, consumed by the article view. */
+  activeSectionId: string | null
+  /** The places visited before the current one, for the Back button. */
+  history: GuidePlace[]
   /** Annotation paths the user has dismissed this session + persisted across reloads */
   dismissedAnnotations: string[]
   /** Annotations loaded from the active template (_annotations map) */
   templateAnnotations: Record<string, string>
 
-  openPanel(articleId?: string): void
-  closePanel(): void
-  togglePanel(): void
-  navigateTo(articleId: string): void
+  navigateTo(articleId: string, sectionId?: string): void
+  goBack(): void
+  clearActiveSection(): void
   dismissAnnotation(path: string): void
   clearDismissedAnnotations(): void
 }
 
+const MAX_HISTORY = 30
+
 export const useGuideStore = create<GuideStore>()(
   persist(
     (set) => ({
-      panelOpen: false,
       activeArticleId: null,
+      activeSectionId: null,
+      history: [],
       dismissedAnnotations: [],
       templateAnnotations: {},
 
-      openPanel(articleId) {
-        set({ panelOpen: true, ...(articleId ? { activeArticleId: articleId } : {}) })
+      navigateTo(articleId, sectionId) {
+        set((s) => {
+          const here: GuidePlace = { articleId: s.activeArticleId, sectionId: s.activeSectionId }
+          const moved = here.articleId !== articleId || (sectionId ?? null) !== here.sectionId
+          return {
+            activeArticleId: articleId,
+            activeSectionId: sectionId ?? null,
+            history: moved && here.articleId ? [...s.history, here].slice(-MAX_HISTORY) : s.history,
+          }
+        })
       },
 
-      closePanel() {
-        set({ panelOpen: false })
+      goBack() {
+        set((s) => {
+          const previous = s.history[s.history.length - 1]
+          if (!previous) return s
+          return { activeArticleId: previous.articleId, activeSectionId: previous.sectionId, history: s.history.slice(0, -1) }
+        })
       },
 
-      togglePanel() {
-        set((s) => ({ panelOpen: !s.panelOpen }))
-      },
-
-      navigateTo(articleId) {
-        set({ activeArticleId: articleId, panelOpen: true })
+      clearActiveSection() {
+        set({ activeSectionId: null })
       },
 
       dismissAnnotation(path) {
@@ -57,7 +74,7 @@ export const useGuideStore = create<GuideStore>()(
     }),
     {
       name: 'oe-guide-store',
-      // Only persist dismissedAnnotations and the panel open state
+      // Only the dismissed annotations survive a restart; where the reader stands and its history start over.
       partialize: (s) => ({
         dismissedAnnotations: s.dismissedAnnotations,
       }),

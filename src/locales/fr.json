@@ -3406,6 +3406,12 @@
       "loadFailed": "Échec du chargement du modèle : {{errors}}"
     },
     "categories": {
+      "start": "Démarrer",
+      "map": "Carte",
+      "generate": "Générer",
+      "check": "Vérifier",
+      "app": "Application",
+      "quests": "Quêtes",
       "getting-started": "Premiers pas",
       "concepts": "Concepts clés",
       "recipes": "Recettes et modèles",

@@ -3365,6 +3365,12 @@
       "loadFailed": "Failed to load template: {{errors}}"
     },
     "categories": {
+      "start": "Start",
+      "map": "Map",
+      "generate": "Generate",
+      "check": "Check",
+      "app": "App",
+      "quests": "Quests",
       "getting-started": "Getting Started",
       "concepts": "Core Concepts",
       "recipes": "Recipes & Patterns",

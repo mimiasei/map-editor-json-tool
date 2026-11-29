@@ -3456,6 +3456,12 @@
       "loadFailed": "Nie udało się wczytać szablonu: {{errors}}"
     },
     "categories": {
+      "start": "Start",
+      "map": "Mapa",
+      "generate": "Generuj",
+      "check": "Sprawdź",
+      "app": "Aplikacja",
+      "quests": "Zadania",
       "getting-started": "Pierwsze kroki",
       "concepts": "Podstawowe pojęcia",
       "recipes": "Przepisy i wzorce",

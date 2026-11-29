@@ -12,6 +12,8 @@ import i18n from '@/lib/i18n'
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 export interface GuideSection {
+  /** Stable anchor for links and search hits: the `{#id}` written after the heading, else a slug of it. Same in every language when the id is written. */
+  id: string
   heading?: string
   body: string
   note?: string
@@ -46,6 +48,13 @@ export interface GuideIndex {
 // Adding a new category: add an entry here and use the id in guide frontmatter.
 
 const CATEGORY_LABELS: Record<string, string> = {
+  // The manual (the editor itself), then the quest guides.
+  'start':           'Start',
+  'map':             'Map',
+  'generate':        'Generate',
+  'check':           'Check',
+  'app':             'App',
+  'quests':          'Quests',
   'getting-started': 'Getting Started',
   'concepts':        'Core Concepts',
   'recipes':         'Recipes & Patterns',
@@ -94,6 +103,14 @@ function parseFrontmatter(raw: string): { meta: Record<string, string>; body: st
   return { meta, body }
 }
 
+/** `## Heading {#anchor}`: the anchor is part of the heading line in the file and is not shown. */
+const HEADING_ID = /\s*\{#([A-Za-z0-9_-]+)\}\s*$/
+
+function slugOf(heading: string, index: number): string {
+  const slug = heading.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '')
+  return slug || `s${index}`
+}
+
 function parseSections(body: string): GuideSection[] {
   // Split on lines that start a new ## heading
   const parts = body.split(/\n(?=## )/)
@@ -104,11 +121,14 @@ function parseSections(body: string): GuideSection[] {
     if (!trimmed) continue
 
     let heading: string | undefined
+    let anchor: string | undefined
     let content: string
 
     if (trimmed.startsWith('## ')) {
       const nl = trimmed.indexOf('\n')
-      heading = nl === -1 ? trimmed.slice(3).trim() : trimmed.slice(3, nl).trim()
+      const line = nl === -1 ? trimmed.slice(3).trim() : trimmed.slice(3, nl).trim()
+      anchor = line.match(HEADING_ID)?.[1]
+      heading = line.replace(HEADING_ID, '').trim()
       content = nl === -1 ? '' : trimmed.slice(nl + 1).trim()
     } else {
       content = trimmed
@@ -129,7 +149,12 @@ function parseSections(body: string): GuideSection[] {
       bodyLines.push(line)
     }
 
+    // Unique within the article, so a link always lands on one section.
+    let id = anchor ?? (heading !== undefined ? slugOf(heading, sections.length) : 'intro')
+    while (sections.some((s) => s.id === id)) id = `${id}-${sections.length}`
+
     sections.push({
+      id,
       ...(heading !== undefined ? { heading } : {}),
       body: bodyLines.join('\n').trim(),
       ...(note     !== undefined ? { note }    : {}),
@@ -192,10 +217,9 @@ export function buildGuideIndex(): GuideIndex {
   return { categories, articles: articleMetas }
 }
 
-/** Load a guide article by ID. Synchronous — all content is eager-loaded. */
-export async function loadGuideArticle(id: string): Promise<GuideArticle> {
+function articleSync(id: string): GuideArticle | undefined {
   const raw = rawFor(id)
-  if (raw === undefined) return Promise.reject(new Error(`Unknown guide article: ${id}`))
+  if (raw === undefined) return undefined
   const key = `${i18n.language}:${id}`
   let article = parsedArticles.get(key)
   if (!article) {
@@ -203,4 +227,19 @@ export async function loadGuideArticle(id: string): Promise<GuideArticle> {
     parsedArticles.set(key, article)
   }
   return article
+}
+
+/** Load a guide article by ID. Synchronous — all content is eager-loaded. */
+export async function loadGuideArticle(id: string): Promise<GuideArticle> {
+  const article = articleSync(id)
+  if (!article) return Promise.reject(new Error(`Unknown guide article: ${id}`))
+  return article
+}
+
+/** Every article in the UI language (English where untranslated), in the order of the index; category comes from the English file. */
+export function listGuideArticles(): GuideArticle[] {
+  return buildGuideIndex().articles.flatMap((meta) => {
+    const article = articleSync(meta.id)
+    return article ? [{ ...article, category: meta.category }] : []
+  })
 }

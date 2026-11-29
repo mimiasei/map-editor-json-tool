@@ -3357,6 +3357,12 @@
       "loadFailed": "Kunne ikke laste malen: {{errors}}"
     },
     "categories": {
+      "start": "Start",
+      "map": "Kart",
+      "generate": "Generer",
+      "check": "Sjekk",
+      "app": "Appen",
+      "quests": "Oppdrag",
       "getting-started": "Kom i gang",
       "concepts": "Kjernebegreper",
       "recipes": "Oppskrifter og mønstre",
