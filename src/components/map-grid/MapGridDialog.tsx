@@ -192,6 +192,17 @@ const MAX_SCALE = 4
 // icon set the app used before Hugeicons (path data copied below) on a translucent white badge so it reads on both light
 // and dark canvas backgrounds. Built as a raw data-URI (not the React
 // component) since a CSS cursor needs a URL, not a rendered element.
+// The Select tool's cursor while Shift (add to the area) or Alt (take away from it) is held: a crosshair with a small + or − beside it.
+const selectCursor = (sign: '+' | '−'): string => `url("data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 26 26" fill="none">' +
+    '<path d="M10 2v16M2 10h16" stroke="white" stroke-width="3" stroke-linecap="round"/>' +
+    '<path d="M10 2v16M2 10h16" stroke="black" stroke-width="1.2" stroke-linecap="round"/>' +
+    '<rect x="14" y="14" width="11" height="11" rx="2" fill="white" stroke="black" stroke-width="1"/>' +
+    '<path d="M16.5 19.5h6' + (sign === '+' ? 'M19.5 16.5v6' : '') + '" stroke="black" stroke-width="1.6" stroke-linecap="round"/>' +
+    '</svg>'
+)}") 10 10, crosshair`
+const SELECT_CURSOR_ADD = selectCursor('+')
+const SELECT_CURSOR_SUBTRACT = selectCursor('−')
 const ROTATE_CURSOR_CSS = `url("data:image/svg+xml,${encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none">' +
     '<circle cx="12" cy="12" r="11" fill="white" fill-opacity="0.85"/>' +
@@ -2248,7 +2259,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
       const { x, z } = screenToTileRaw(e.clientX, e.clientY, e.currentTarget.getBoundingClientRect())
       rectPointerRef.current = { x, z }
       setRectMods((prev) => (prev.shift === e.shiftKey && prev.alt === e.altKey ? prev : { shift: e.shiftKey, alt: e.altKey }))
-      const bounds = computeRectangleBounds(drag.startX, drag.startZ, x, z, e.shiftKey, e.altKey, sizeX, sizeZ)
+      const bounds = computeRectangleBounds(drag.startX, drag.startZ, x, z, drag.tool !== 'select' && e.shiftKey, drag.tool !== 'select' && e.altKey, sizeX, sizeZ)
       // Same tile bounds: keep the old object so a pointer move inside one tile does not re-render this whole dialog.
       setRectanglePreview((prev) => (prev && prev.minX === bounds.minX && prev.maxX === bounds.maxX && prev.minZ === bounds.minZ && prev.maxZ === bounds.maxZ ? prev : bounds))
       return
@@ -2470,17 +2481,19 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
       lassoRef.current = null
       setLassoPath(null)
       if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId)
-      const additive = e.ctrlKey || e.metaKey
+      // Shift (or Ctrl) adds, Alt takes away from the selection area; Alt leaves the selected objects alone.
+      const additive = e.ctrlKey || e.metaKey || e.shiftKey
       const start = path[0]
       // A loop that never left its first tile is a click.
       if (path.every((q) => Math.hypot(q.x - start.x, q.z - start.z) < 1)) {
         const x = Math.min(sizeX - 1, Math.max(0, Math.floor(start.x)))
         const z = Math.min(sizeZ - 1, Math.max(0, Math.floor(start.z)))
-        applySelectHit({ minX: x, maxX: x, minZ: z, maxZ: z }, additive)
+        applySelectHit({ minX: x, maxX: x, minZ: z, maxZ: z }, additive, e.altKey)
         return
       }
       const inLoop = nodesInPolygon(path, sizeX, sizeZ)
-      growArea(inLoop, additive ? (e.shiftKey ? 'subtract' : 'add') : 'replace')
+      growArea(inLoop, e.altKey ? 'subtract' : additive ? 'add' : 'replace')
+      if (e.altKey) return
       const hits = keysOnNodes(inLoop, (n) => tileIndex.get(n) ?? [])
       setCopyNote(null)
       setSelectedKeys((prev) => combineSelection(prev, hits, additive ? 'add' : 'replace'))
@@ -2489,7 +2502,9 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     if (rectangleDragRef.current) {
       const drag = rectangleDragRef.current
       const { x, z } = screenToTileRaw(e.clientX, e.clientY, e.currentTarget.getBoundingClientRect())
-      const bounds = computeRectangleBounds(drag.startX, drag.startZ, x, z, e.shiftKey, e.altKey, sizeX, sizeZ)
+      // Select uses Shift and Alt to add to / take away from the area, so they do not square or centre its rectangle.
+      const selecting = drag.tool === 'select'
+      const bounds = computeRectangleBounds(drag.startX, drag.startZ, x, z, !selecting && e.shiftKey, !selecting && e.altKey, sizeX, sizeZ)
       // 'objects' is handled directly (not via applyRectangleFill) since it
       // needs placingSid/commitObjectPaintStroke, both declared later in
       // this component — safe to reference here since onPointerUp is a
@@ -2498,7 +2513,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
       if (drag.tool === 'objects') {
         commitObjectPaintStroke(limitToArea(nodesInRectangle(bounds, sizeX)))
       } else if (drag.tool === 'select') {
-        applySelectHit(bounds, e.ctrlKey || e.metaKey, e.shiftKey)
+        applySelectHit(bounds, e.ctrlKey || e.metaKey || e.shiftKey, e.altKey)
       } else {
         applyRectangleFill(drag.tool, bounds)
       }
@@ -4233,7 +4248,8 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   const applySelectHit = (bounds: RectangleBounds, additive: boolean, subtract = false) => {
     const single = bounds.minX === bounds.maxX && bounds.minZ === bounds.maxZ
     // A click only picks an object; a dragged rectangle also sets the selection area (Ctrl adds to it, Ctrl+Shift takes away).
-    if (!single) growArea(nodesInRectangle(bounds, sizeX), additive ? (subtract ? 'subtract' : 'add') : 'replace')
+    if (!single) growArea(nodesInRectangle(bounds, sizeX), subtract ? 'subtract' : additive ? 'add' : 'replace')
+    if (subtract) return
     let hits: string[]
     if (single) {
       const item = primaryByNode.get(bounds.minZ * sizeX + bounds.minX)?.primary
@@ -4376,6 +4392,25 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
 
   // Shift and Alt pressed or released mid-drag redraw the rectangle without the mouse having to move. Alt is swallowed because on Windows a
   // lone Alt press otherwise moves focus to the menu bar and the drag loses its keys.
+  // Which of Shift (add) / Alt (take away) is held in the Select tool, for the cursor. Alt is swallowed for the same reason as above.
+  const [selectMod, setSelectMod] = useState<'add' | 'subtract' | null>(null)
+  useEffect(() => {
+    if (copyMode !== 'select') { setSelectMod(null); return }
+    const handler = (e: KeyboardEvent) => {
+      if (e.key === 'Alt') e.preventDefault()
+      const next = e.altKey ? 'subtract' : e.shiftKey ? 'add' : null
+      setSelectMod((prev) => (prev === next ? prev : next))
+    }
+    window.addEventListener('keydown', handler)
+    window.addEventListener('keyup', handler)
+    const clear = () => setSelectMod(null)
+    window.addEventListener('blur', clear)
+    return () => {
+      window.removeEventListener('keydown', handler)
+      window.removeEventListener('keyup', handler)
+      window.removeEventListener('blur', clear)
+    }
+  }, [copyMode])
   const rectDragging = rectanglePreview !== null
   useEffect(() => {
     if (!rectDragging) return
@@ -4389,7 +4424,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
       const pointer = rectPointerRef.current
       if (e.key === 'Alt') e.preventDefault()
       setRectMods((prev) => (prev.shift === e.shiftKey && prev.alt === e.altKey ? prev : { shift: e.shiftKey, alt: e.altKey }))
-      if (drag && pointer) setRectanglePreview(computeRectangleBounds(drag.startX, drag.startZ, pointer.x, pointer.z, e.shiftKey, e.altKey, sizeX, sizeZ))
+      if (drag && pointer) setRectanglePreview(computeRectangleBounds(drag.startX, drag.startZ, pointer.x, pointer.z, drag.tool !== 'select' && e.shiftKey, drag.tool !== 'select' && e.altKey, sizeX, sizeZ))
     }
     window.addEventListener('keydown', handler)
     window.addEventListener('keyup', handler)
@@ -5828,7 +5863,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                     ? 'cursor-crosshair'
                     : 'cursor-default'
               }`}
-              style={isRotateHover ? { cursor: ROTATE_CURSOR_CSS } : undefined}
+              style={isRotateHover ? { cursor: ROTATE_CURSOR_CSS } : copyMode === 'select' && selectMod ? { cursor: selectMod === 'add' ? SELECT_CURSOR_ADD : SELECT_CURSOR_SUBTRACT } : undefined}
               onPointerDown={onPointerDown}
               onPointerMove={onPointerMove}
               onPointerUp={onPointerUp}
@@ -6499,12 +6534,14 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                     <span className="rounded bg-popover/95 px-1.5 py-0.5 font-medium shadow ring-1 ring-border">
                       {rectanglePreview.maxX - rectanglePreview.minX + 1} × {rectanglePreview.maxZ - rectanglePreview.minZ + 1}
                     </span>
+                    {copyMode !== 'select' && (<>
                     <span className={`rounded px-1.5 py-0.5 shadow ring-1 ring-border ${rectMods.shift ? 'bg-primary text-primary-foreground' : 'bg-popover/95 text-muted-foreground'}`}>
                       {t('mapGrid.mapGridDialog.rectHint.square')}
                     </span>
                     <span className={`rounded px-1.5 py-0.5 shadow ring-1 ring-border ${rectMods.alt ? 'bg-primary text-primary-foreground' : 'bg-popover/95 text-muted-foreground'}`}>
                       {t('mapGrid.mapGridDialog.rectHint.fromCentre')}
                     </span>
+                    </>)}
                   </div>
                 </>
               )}

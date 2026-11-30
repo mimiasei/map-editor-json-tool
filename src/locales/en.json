@@ -1665,7 +1665,7 @@
         "lassoHint": "Drag a loop around the objects.",
         "area": "Selection area: {{count}} tiles",
         "areaNone": "No selection area",
-        "areaHint": "Drag to make one; painting then only changes tiles inside it. Ctrl adds, Ctrl+Shift takes away.",
+        "areaHint": "Drag to make one; painting then only changes tiles inside it. Shift adds, Alt takes away.",
         "deselectArea": "Deselect",
         "invertArea": "Invert",
         "fuzzyEdge": "Fuzzy edge",

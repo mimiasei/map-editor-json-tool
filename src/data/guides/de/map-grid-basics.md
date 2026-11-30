@@ -33,7 +33,7 @@ Mit **Auswahl**: Klicke ein Objekt an, Strg+Klick fügt hinzu, oder ziehe ein Re
 
 ## Auswahlbereich {#area}
 
-Mit **Auswahl** legt ein aufgezogenes Rechteck oder Lasso auch einen Auswahlbereich fest (laufende Ameisen). Jedes Malwerkzeug, auch die Füllung, ändert dann nur Felder darin. Strg fügt hinzu, Strg+Umschalt nimmt weg, Strg+D hebt auf, Strg+Umschalt+I kehrt um. **Weicher Rand**: entlang der Grenze (1-5 Felder) setzen Objektwerkzeuge nur begehbare Objekte. Im Spiel nicht getestet.
+Mit **Auswahl** legt ein aufgezogenes Rechteck oder Lasso auch einen Auswahlbereich fest (laufende Ameisen). Jedes Malwerkzeug, auch die Füllung, ändert dann nur Felder darin. Umschalt fügt hinzu, Alt nimmt weg, Strg+D hebt auf, Strg+Umschalt+I kehrt um. **Weicher Rand**: entlang der Grenze (1-5 Felder) setzen Objektwerkzeuge nur begehbare Objekte. Im Spiel nicht getestet.
 
 ## Rastereinstellungen {#settings}
 

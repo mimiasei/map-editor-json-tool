@@ -84,11 +84,7 @@ export default function SelectionToaster(p: Props) {
               </button>
             ))}
           </div>
-          <p className="text-muted-foreground">
-            {p.shape === 'rectangle'
-              ? `${t('mapGrid.mapGridDialog.rectHint.square')} · ${t('mapGrid.mapGridDialog.rectHint.fromCentre')}`
-              : t('mapGrid.mapGridDialog.copy.lassoHint')}
-          </p>
+          {p.shape === 'lasso' && <p className="text-muted-foreground">{t('mapGrid.mapGridDialog.copy.lassoHint')}</p>}
         </div>
       )}
       <p className="text-muted-foreground">
@@ -133,16 +129,16 @@ export default function SelectionToaster(p: Props) {
           <p className="text-muted-foreground">{t('mapGrid.mapGridDialog.copy.areaHint')}</p>
           <div className="grid grid-cols-2 gap-1">
             <div className="flex flex-col items-center gap-0.5">
-              <Button variant="outline" size="sm" className="h-7 w-full gap-1 px-2 text-xs" disabled={p.areaCount === 0} onClick={p.onDeselectArea}>
+              <Button variant="outline" size="sm" className="h-7 w-full gap-2 px-2 text-xs" disabled={p.areaCount === 0} onClick={p.onDeselectArea}>
                 <X className="h-3.5 w-3.5" />{t('mapGrid.mapGridDialog.copy.deselectArea')}
               </Button>
-              {deselectCombo && <span className="text-[10px] text-muted-foreground">{comboLabel(deselectCombo)}</span>}
+              {deselectCombo && <span className="text-[8px] text-muted-foreground">{comboLabel(deselectCombo)}</span>}
             </div>
             <div className="flex flex-col items-center gap-0.5">
-              <Button variant="outline" size="sm" className="h-7 w-full gap-1 px-2 text-xs" onClick={p.onInvertArea}>
+              <Button variant="outline" size="sm" className="h-7 w-full gap-2 px-2 text-xs" onClick={p.onInvertArea}>
                 <FlipHorizontal className="h-3.5 w-3.5" />{t('mapGrid.mapGridDialog.copy.invertArea')}
               </Button>
-              {invertCombo && <span className="text-[10px] text-muted-foreground">{comboLabel(invertCombo)}</span>}
+              {invertCombo && <span className="text-[8px] text-muted-foreground">{comboLabel(invertCombo)}</span>}
             </div>
           </div>
           <label className="flex items-center justify-between gap-2" title={t('mapGrid.mapGridDialog.copy.fuzzyEdgeTitle')}>

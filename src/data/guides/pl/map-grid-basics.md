@@ -33,7 +33,7 @@ Z narzędziem **Zaznacz**: kliknij obiekt, Ctrl+klik dodaje, albo przeciągnij p
 
 ## Obszar zaznaczenia {#area}
 
-Z narzędziem **Zaznacz** przeciągnięty prostokąt lub lasso ustawia też obszar zaznaczenia (maszerujące mrówki). Każde narzędzie malowania, także wypełnianie, zmienia wtedy tylko pola wewnątrz. Ctrl dodaje, Ctrl+Shift odejmuje, Ctrl+D odznacza, Ctrl+Shift+I odwraca. **Miękka krawędź**: wzdłuż granicy (1-5 pól) narzędzia obiektów stawiają tylko obiekty, po których można chodzić. Nie testowane w grze.
+Z narzędziem **Zaznacz** przeciągnięty prostokąt lub lasso ustawia też obszar zaznaczenia (maszerujące mrówki). Każde narzędzie malowania, także wypełnianie, zmienia wtedy tylko pola wewnątrz. Shift dodaje, Alt odejmuje, Ctrl+D odznacza, Ctrl+Shift+I odwraca. **Miękka krawędź**: wzdłuż granicy (1-5 pól) narzędzia obiektów stawiają tylko obiekty, po których można chodzić. Nie testowane w grze.
 
 ## Ustawienia siatki {#settings}
 

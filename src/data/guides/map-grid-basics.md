@@ -33,7 +33,7 @@ With **Select**: click an object, Ctrl+click to add, or drag a rectangle. Ctrl+C
 
 ## Selection area {#area}
 
-With **Select**, dragging a rectangle or lasso also sets a selection area (marching ants). Every paint tool, bucket fills included, then changes only tiles inside it. Ctrl adds, Ctrl+Shift takes away, Ctrl+D deselects, Ctrl+Shift+I inverts. **Fuzzy edge**: along the border (1-5 tiles) object tools place only objects you can walk on. Untested in the game.
+With **Select**, dragging a rectangle or lasso also sets a selection area (marching ants). Every paint tool, bucket fills included, then changes only tiles inside it. Shift adds, Alt takes away, Ctrl+D deselects, Ctrl+Shift+I inverts. **Fuzzy edge**: along the border (1-5 tiles) object tools place only objects you can walk on. Untested in the game.
 
 ## Grid settings {#settings}
 

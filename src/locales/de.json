@@ -1657,7 +1657,7 @@
         "lassoHint": "Eine Schlinge um die Objekte ziehen.",
         "area": "Auswahlbereich: {{count}} Felder",
         "areaNone": "Kein Auswahlbereich",
-        "areaHint": "Ziehen, um einen anzulegen; gemalt wird dann nur innerhalb. Strg fügt hinzu, Strg+Umschalt nimmt weg.",
+        "areaHint": "Ziehen, um einen anzulegen; gemalt wird dann nur innerhalb. Umschalt fügt hinzu, Alt nimmt weg.",
         "deselectArea": "Auswahl aufheben",
         "invertArea": "Umkehren",
         "fuzzyEdge": "Weicher Rand",

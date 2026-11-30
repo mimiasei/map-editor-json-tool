@@ -1723,7 +1723,7 @@
         "lassoHint": "Narysuj pętlę wokół obiektów.",
         "area": "Obszar zaznaczenia: {{count}} pól",
         "areaNone": "Brak obszaru zaznaczenia",
-        "areaHint": "Przeciągnij, aby go utworzyć; malowanie zmienia wtedy tylko pola wewnątrz. Ctrl dodaje, Ctrl+Shift odejmuje.",
+        "areaHint": "Przeciągnij, aby go utworzyć; malowanie zmienia wtedy tylko pola wewnątrz. Shift dodaje, Alt odejmuje.",
         "deselectArea": "Odznacz",
         "invertArea": "Odwróć",
         "fuzzyEdge": "Miękka krawędź",

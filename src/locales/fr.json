@@ -1690,7 +1690,7 @@
         "lassoHint": "Tracez une boucle autour des objets.",
         "area": "Zone de sélection : {{count}} cases",
         "areaNone": "Aucune zone de sélection",
-        "areaHint": "Faites glisser pour en créer une ; la peinture ne modifie alors que les cases à l’intérieur. Ctrl ajoute, Ctrl+Maj retire.",
+        "areaHint": "Faites glisser pour en créer une ; la peinture ne modifie alors que les cases à l’intérieur. Maj ajoute, Alt retire.",
         "deselectArea": "Désélectionner",
         "invertArea": "Inverser",
         "fuzzyEdge": "Bord flou",

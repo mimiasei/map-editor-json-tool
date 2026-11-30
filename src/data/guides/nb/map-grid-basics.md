@@ -33,7 +33,7 @@ Med **Velg**: klikk på et objekt, Ctrl+klikk for å legge til, eller dra et rek
 
 ## Utvalgsområde {#area}
 
-Med **Velg** setter et rektangel eller lasso også et utvalgsområde (marsjerende maur). Alle malerverktøy, også fyll, endrer da bare ruter innenfor. Ctrl legger til, Ctrl+Shift fjerner, Ctrl+D fjerner utvalget, Ctrl+Shift+I inverterer. **Myk kant**: langs grensen (1-5 ruter) plasserer objektverktøyene bare objekter man kan gå på. Ikke testet i spillet.
+Med **Velg** setter et rektangel eller lasso også et utvalgsområde (marsjerende maur). Alle malerverktøy, også fyll, endrer da bare ruter innenfor. Shift legger til, Alt fjerner, Ctrl+D fjerner utvalget, Ctrl+Shift+I inverterer. **Myk kant**: langs grensen (1-5 ruter) plasserer objektverktøyene bare objekter man kan gå på. Ikke testet i spillet.
 
 ## Rutenettinnstillinger {#settings}
 
