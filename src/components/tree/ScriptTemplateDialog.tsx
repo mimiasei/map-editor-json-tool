@@ -173,7 +173,7 @@ export default function ScriptTemplateDialog({ open, onOpenChange }: Props) {
       const map = useMapDocumentStore.getState()
       map.applyEditsAsOne((apply) => {
         for (const place of previewResult.placements ?? []) {
-          const id = apply({ kind: 'addObject', entityType: 0, sid: place.sid, node: place.node })
+          const id = apply({ kind: 'addObject', entityType: 0, sid: place.sid, node: place.node, rotation: place.rotation })
           if (id !== undefined) apply({ kind: 'assignEntitySid', entityType: 0, entityId: id, sid: place.entitySid })
         }
       })

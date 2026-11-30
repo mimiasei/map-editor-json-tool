@@ -2272,6 +2272,12 @@
         "notPlaced": "Noch nicht platziert",
         "placeOnMap": "Auf der Karte platzieren: {{what}}",
         "remove": "Entfernen",
+        "chooseLook": "Aussehen des Grenzwächters wählen",
+        "look": {
+          "label": "Aussehen des Grenzwächters",
+          "fort_campaign": "Fort",
+          "pvp_promo_barracks": "Kaserne"
+        },
         "colours": {
           "red": "Rot",
           "blue": "Blau",

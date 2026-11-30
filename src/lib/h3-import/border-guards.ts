@@ -19,6 +19,10 @@ export const H3_BORDER_GATE_OBJECT_ID = 212
 /** Real catalog templates the two objects are placed as during the conversion and cloned from afterwards (4_interactables.json in Core.zip). */
 export const BORDER_GUARD_SOURCE_SID = 'fort_campaign'
 export const KEYMASTER_TENT_SOURCE_SID = 'temporary_camp'
+/** The Border Guard's look is a choice (the script template offers both); the import uses the first. */
+export const BORDER_GUARD_STYLES = [BORDER_GUARD_SOURCE_SID, 'pvp_promo_barracks'] as const
+/** Placed mirrored (rotation 10): the barracks' entrance faces right as the game has it, and a guard's entrance faces left like the fort's. */
+export const guardRotationOf = (sourceSid: string): number => (sourceSid === 'pvp_promo_barracks' ? 10 : 0)
 
 /** The game's own do-nothing interaction: an invisible, unlimited event bank adding 0 move points (Core.zip objects_logic/event_banks/campaign_objects). */
 export const INERT_LOGIC_SOURCE = 'campaign_M4_diary'
@@ -128,8 +132,8 @@ export function buildBorderGuardScripts(placements: KeyObjectPlacement[], idPref
 /** The map-local clone of a guard or a tent in one colour: a real interactable template with the game's inert interaction logic (a clone with no logic at all
  *  showed only the forbidden cursor in the game; campaign_M4_diary and block_campaign are the game's own scripted-interaction objects). The colour is in the
  *  name, the only thing that tells the lookalike objects apart. Null when the catalog lacks the source template. */
-export function keyObjectDefinition(catalog: GameCatalog, role: 'guard' | 'tent', colour: number, sid: string): { definition: CustomMapObjectDefinition; tokens: Record<string, string> } | null {
-  const sourceSid = role === 'guard' ? BORDER_GUARD_SOURCE_SID : KEYMASTER_TENT_SOURCE_SID
+export function keyObjectDefinition(catalog: GameCatalog, role: 'guard' | 'tent', colour: number, sid: string, guardSource: string = BORDER_GUARD_SOURCE_SID): { definition: CustomMapObjectDefinition; tokens: Record<string, string> } | null {
+  const sourceSid = role === 'guard' ? guardSource : KEYMASTER_TENT_SOURCE_SID
   const source = catalog.mapObjects.find((o) => o.id === sourceSid)
   if (!source) return null
   const colourWord = colourName(colour)

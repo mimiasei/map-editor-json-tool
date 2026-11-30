@@ -2348,6 +2348,12 @@
         "notPlaced": "Jeszcze nie umieszczono",
         "placeOnMap": "Umieść na mapie: {{what}}",
         "remove": "Usuń",
+        "chooseLook": "Wybierz wygląd strażnika granicznego",
+        "look": {
+          "label": "Wygląd strażnika granicznego",
+          "fort_campaign": "Fort",
+          "pvp_promo_barracks": "Koszary"
+        },
         "colours": {
           "red": "Czerwony",
           "blue": "Niebieski",

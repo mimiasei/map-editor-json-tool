@@ -83,7 +83,7 @@ export interface ScriptTemplateGenerateResult {
   /** New custom map objects the generated content needs (registered in the project and the object catalog on Add). */
   customMapObjects?: CustomMapObjectDefinition[]
   /** Objects to place on the map on Add: `sid` at `node`, given the entity sid the generated quest refers to. */
-  placements?: { sid: string; node: number; entitySid: string }[]
+  placements?: { sid: string; node: number; entitySid: string; /** 10 = mirrored. */ rotation?: number }[]
 }
 
 export interface ScriptTemplateFieldsProps {

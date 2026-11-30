@@ -2348,6 +2348,12 @@
         "notPlaced": "Ещё не размещено",
         "placeOnMap": "Разместить на карте: {{what}}",
         "remove": "Убрать",
+        "chooseLook": "Выберите вид пограничного стража",
+        "look": {
+          "label": "Вид пограничного стража",
+          "fort_campaign": "Форт",
+          "pvp_promo_barracks": "Казарма"
+        },
         "colours": {
           "red": "Красный",
           "blue": "Синий",

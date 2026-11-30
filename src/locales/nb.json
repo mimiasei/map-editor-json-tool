@@ -2272,6 +2272,12 @@
         "notPlaced": "Ikke plassert ennå",
         "placeOnMap": "Plasser på kartet: {{what}}",
         "remove": "Fjern",
+        "chooseLook": "Velg utseende til grensevakten",
+        "look": {
+          "label": "Utseende til grensevakten",
+          "fort_campaign": "Fort",
+          "pvp_promo_barracks": "Kaserne"
+        },
         "colours": {
           "red": "Rød",
           "blue": "Blå",

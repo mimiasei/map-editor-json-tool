@@ -2280,6 +2280,12 @@
         "notPlaced": "Not placed yet",
         "placeOnMap": "Place on the map: {{what}}",
         "remove": "Remove",
+        "chooseLook": "Choose the Border Guard's look",
+        "look": {
+          "label": "Look of the Border Guard",
+          "fort_campaign": "Fort",
+          "pvp_promo_barracks": "Barracks"
+        },
         "colours": {
           "red": "Red",
           "blue": "Blue",

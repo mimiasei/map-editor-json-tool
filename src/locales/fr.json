@@ -2263,6 +2263,12 @@
         "notPlaced": "Pas encore placé",
         "placeOnMap": "Placer sur la carte : {{what}}",
         "remove": "Retirer",
+        "chooseLook": "Choisir l'apparence du garde-frontière",
+        "look": {
+          "label": "Apparence du garde-frontière",
+          "fort_campaign": "Fort",
+          "pvp_promo_barracks": "Caserne"
+        },
         "colours": {
           "red": "Rouge",
           "blue": "Bleu",
