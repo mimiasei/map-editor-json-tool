@@ -2,6 +2,9 @@
 // The tile area painting is limited to (marquee or lasso), as in photo editors. A mask is one byte per tile (`z * sizeX + x`), 1 = selected.
 // Everything here is pure; the Select tool builds the mask and every paint tool asks `isAllowed`.
 
+import type { GameCatalog } from '@/lib/catalog/types'
+import { objectBlockedCells } from './passability'
+
 export type MaskMode = 'replace' | 'add' | 'subtract'
 
 export function maskFromNodes(nodes: Iterable<number>, tileCount: number): Uint8Array {
@@ -101,4 +104,29 @@ export function maskOutline(mask: Uint8Array, sizeX: number, sizeZ: number): [nu
     }
   }
   return runs
+}
+
+export interface PaintArea {
+  mask: Uint8Array
+  /** The fuzzy edge band (null when the fuzzy edge is off). */
+  edge: Uint8Array | null
+}
+
+/**
+ * Whether an object may be painted at `node`: its anchor and every solid footprint cell must lie inside the area, and on the fuzzy edge only a
+ * non-blocking object (no solid cell) is allowed.
+ */
+export function placementAllowed(sid: string, node: number, rotation: number | undefined, area: PaintArea, sizeX: number, sizeZ: number, catalog: GameCatalog | null): boolean {
+  if (!area.mask[node]) return false
+  const x = node % sizeX
+  const z = (node - x) / sizeX
+  const solid = objectBlockedCells(sid, x, z, catalog, false, rotation)
+  for (const cell of solid) {
+    if (cell.x < 0 || cell.z < 0 || cell.x >= sizeX || cell.z >= sizeZ) continue
+    const n = cell.z * sizeX + cell.x
+    if (!area.mask[n] || area.edge?.[n]) return false
+  }
+  // A solid object's anchor can sit on the edge band while its solid cells do not; the band applies to what blocks, so the anchor of a blocking object counts too.
+  if (solid.length > 0 && area.edge?.[node]) return false
+  return true
 }
