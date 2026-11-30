@@ -263,42 +263,54 @@ export function createRoadAvoidanceCost(distanceField: Int32Array, sizeX: number
  *  queue. Small, local, and only ever used here (no existing shared heap
  *  utility in this codebase to reuse). */
 export class MinHeap {
-  private items: [number, number][] = []
+  // Two parallel arrays instead of one array of [priority, value] pairs: a 512x512 river search pushes millions of entries.
+  private priorities: number[] = []
+  private values: number[] = []
 
   push(priority: number, value: number): void {
-    this.items.push([priority, value])
-    let i = this.items.length - 1
+    const { priorities, values } = this
+    let i = priorities.length
+    priorities.push(priority)
+    values.push(value)
     while (i > 0) {
       const parent = (i - 1) >> 1
-      if (this.items[parent][0] <= this.items[i][0]) break
-      ;[this.items[parent], this.items[i]] = [this.items[i], this.items[parent]]
+      if (priorities[parent] <= priority) break
+      priorities[i] = priorities[parent]
+      values[i] = values[parent]
       i = parent
     }
+    priorities[i] = priority
+    values[i] = value
   }
 
   pop(): [number, number] | undefined {
-    const top = this.items[0]
-    if (top === undefined) return undefined
-    const last = this.items.pop() as [number, number]
-    if (this.items.length > 0) {
-      this.items[0] = last
+    const { priorities, values } = this
+    if (priorities.length === 0) return undefined
+    const top: [number, number] = [priorities[0], values[0]]
+    const lastPriority = priorities.pop() as number
+    const lastValue = values.pop() as number
+    const n = priorities.length
+    if (n > 0) {
       let i = 0
       for (;;) {
         const l = 2 * i + 1
-        const r = 2 * i + 2
-        let smallest = i
-        if (l < this.items.length && this.items[l][0] < this.items[smallest][0]) smallest = l
-        if (r < this.items.length && this.items[r][0] < this.items[smallest][0]) smallest = r
-        if (smallest === i) break
-        ;[this.items[smallest], this.items[i]] = [this.items[i], this.items[smallest]]
-        i = smallest
+        if (l >= n) break
+        const r = l + 1
+        // The smaller child; the left one on a tie, and a child only moves up when strictly below the last item.
+        const child = r < n && priorities[r] < priorities[l] ? r : l
+        if (!(priorities[child] < lastPriority)) break
+        priorities[i] = priorities[child]
+        values[i] = values[child]
+        i = child
       }
+      priorities[i] = lastPriority
+      values[i] = lastValue
     }
     return top
   }
 
   get size(): number {
-    return this.items.length
+    return this.priorities.length
   }
 }
 

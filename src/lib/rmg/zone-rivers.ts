@@ -149,41 +149,60 @@ function cliffDistances(t: RiverTerrain, cap: number): Uint8Array {
   return dist
 }
 
-/** Smooth 2D value noise in 0..1: random values on a grid of `cell` tiles,
- *  smoothstep-interpolated between them. */
-function valueNoise(sizeX: number, sizeZ: number, cell: number, rng: () => number): Float32Array {
+/** Smooth 2D value noise in 0..1: random values on a grid of `cell` tiles, smoothstep-interpolated between them. Returns the value at a tile; only the grid is
+ *  drawn up front (a river search visits a small part of a big map, so the rest is never computed). */
+function valueNoise(sizeX: number, sizeZ: number, cell: number, rng: () => number): (x: number, z: number) => number {
   const gx = Math.ceil(sizeX / cell) + 2
   const gz = Math.ceil(sizeZ / cell) + 2
   const grid = Array.from({ length: gx * gz }, () => rng())
   const smooth = (t: number): number => t * t * (3 - 2 * t)
-  const out = new Float32Array(sizeX * sizeZ)
-  for (let z = 0; z < sizeZ; z++) {
+  return (x, z) => {
     const fz = z / cell
     const iz = Math.floor(fz)
     const tz = smooth(fz - iz)
-    for (let x = 0; x < sizeX; x++) {
-      const fx = x / cell
-      const ix = Math.floor(fx)
-      const tx = smooth(fx - ix)
-      const top = grid[iz * gx + ix] + (grid[iz * gx + ix + 1] - grid[iz * gx + ix]) * tx
-      const bottom = grid[(iz + 1) * gx + ix] + (grid[(iz + 1) * gx + ix + 1] - grid[(iz + 1) * gx + ix]) * tx
-      out[z * sizeX + x] = top + (bottom - top) * tz
-    }
+    const fx = x / cell
+    const ix = Math.floor(fx)
+    const tx = smooth(fx - ix)
+    const top = grid[iz * gx + ix] + (grid[iz * gx + ix + 1] - grid[iz * gx + ix]) * tx
+    const bottom = grid[(iz + 1) * gx + ix] + (grid[(iz + 1) * gx + ix + 1] - grid[(iz + 1) * gx + ix]) * tx
+    // Float32 like the table it replaces, so the river costs (and so the rivers) are exactly what they were.
+    return Math.fround(top + (bottom - top) * tz)
   }
-  return out
 }
 
 /** The per-tile extra cost that makes rivers wind: two octaves of smooth
  *  noise (bends every ~5-12 tiles). The cheapest route follows the noise's
  *  valleys around its ridges, so a stronger `meander` (0-1) means taller
  *  ridges and bigger detours. */
-function meanderField(sizeX: number, sizeZ: number, meander: number, rng: () => number): Float32Array {
+function meanderField(sizeX: number, sizeZ: number, meander: number, rng: () => number): (node: number) => number {
   const coarse = valueNoise(sizeX, sizeZ, 12, rng)
   const fine = valueNoise(sizeX, sizeZ, 5, rng)
   const amplitude = 0.3 + 6 * meander
-  const field = new Float32Array(sizeX * sizeZ)
-  for (let i = 0; i < field.length; i++) field[i] = amplitude * (0.65 * coarse[i] + 0.35 * fine[i]) + 0.1 * rng()
-  return field
+  // One random draw per tile, in tile order, as before (the rest of the generation continues from the same random stream).
+  const jitter = new Float64Array(sizeX * sizeZ)
+  for (let i = 0; i < jitter.length; i++) jitter[i] = 0.1 * rng()
+  return (node) => Math.fround(amplitude * (0.65 * coarse(node % sizeX, Math.floor(node / sizeX)) + 0.35 * fine(node % sizeX, Math.floor(node / sizeX))) + jitter[node])
+}
+
+interface SearchScratch {
+  stamp: number
+  dist: Float64Array
+  prev: Int32Array
+  steps: Int32Array
+  lowSteps: Int32Array
+  /** `seen[state] === stamp`: the state has a distance in this search. */
+  seen: Uint32Array
+  /** `closed[state] === stamp`: the state is settled in this search. */
+  closed: Uint32Array
+}
+let searchScratchTables: SearchScratch | null = null
+
+/** The state tables of `routeRiver`, grown when a bigger map needs more. Reusing them saves allocating and clearing tens of megabytes per search on a big map. */
+function searchScratch(size: number): SearchScratch {
+  if (!searchScratchTables || searchScratchTables.dist.length < size) {
+    searchScratchTables = { stamp: 0, dist: new Float64Array(size), prev: new Int32Array(size), steps: new Int32Array(size), lowSteps: new Int32Array(size), seen: new Uint32Array(size), closed: new Uint32Array(size) }
+  }
+  return searchScratchTables
 }
 
 /** Lowest-cost river from `start` to the first tile satisfying `isGoal` at
@@ -198,7 +217,7 @@ export function routeRiver(
   leg?: { turnCost: number; extraCost: (node: number) => number },
 ): RiverRoute | null {
   const { sizeX, sizeZ, levels } = t
-  const noise = meanderField(sizeX, sizeZ, meander, rng)
+  const noiseAt = meanderField(sizeX, sizeZ, meander, rng)
   const clearance = t.cliffClearance ?? 0
   const cliffDist = clearance > 0 ? cliffDistances(t, clearance) : null
   // A turn costs extra so the path doesn't zig-zag; less so when winding.
@@ -214,11 +233,13 @@ export function routeRiver(
     }
     return false
   }
+  const ramps = nearRamp(t)
+  const anyRiver = t.riverNodes.size > 0
   const allowed = (from: number, to: number, lowSoFar: number): boolean => {
-    if (t.water.has(to) || nearRamp(t)[to] || t.usedAnchors.has(to) || (nearRiver(to) && !t.joinTile?.(to))) return false
     const level = levels[to]
-    if (level < 0 || level > levels[from]) return false
+    if (level < 0 || level > levels[from] || ramps[to]) return false
     if (level >= 1 && !sourceHill?.has(to)) return false
+    if (t.water.has(to) || t.usedAnchors.has(to) || (anyRiver && nearRiver(to) && !t.joinTile?.(to))) return false
     if (t.blocked.has(to) && !(sourceHill?.has(to) && t.wallNodes.has(to))) return false
     if (cliffDist && level === 0 && cliffDist[to] < clearance) {
       // Only the exit from the source hill may pass the cliff foot, and only
@@ -227,27 +248,28 @@ export function routeRiver(
     }
     return true
   }
-  // State = node * 5 + arrival direction (4 = the start).
-  const dist = new Map<number, number>()
-  const prev = new Map<number, number>()
-  const steps = new Map<number, number>()
-  // Tiles walked on level 0 so far (after the waterfall).
-  const lowSteps = new Map<number, number>()
-  const done = new Set<number>()
+  // State = node * 5 + arrival direction (4 = the start). The per-state tables are shared by every call (a stamp says whether an entry belongs to this one).
+  const scratch = searchScratch(sizeX * sizeZ * 5)
+  const stamp = ++scratch.stamp
+  const { dist, prev, steps, lowSteps, seen, closed } = scratch
   const heap = new MinHeap()
   const startState = start * 5 + 4
-  dist.set(startState, 0)
-  steps.set(startState, 1)
+  seen[startState] = stamp
+  dist[startState] = 0
+  prev[startState] = -1
+  steps[startState] = 1
+  lowSteps[startState] = 0
   heap.push(0, startState)
   let goalState: number | null = null
   while (heap.size > 0) {
     const [d, state] = heap.pop() as [number, number]
-    if (done.has(state)) continue
-    done.add(state)
+    if (closed[state] === stamp) continue
+    closed[state] = stamp
     const node = Math.floor(state / 5)
     const dir = state % 5
-    const len = steps.get(state) ?? 1
-    if (node !== start && len >= minLength && (lowSteps.get(state) ?? 0) >= minLowLength && isGoal(node, dir)) { goalState = state; break }
+    const len = steps[state]
+    const low = lowSteps[state]
+    if (node !== start && len >= minLength && low >= minLowLength && isGoal(node, dir)) { goalState = state; break }
     // A confluence tile ends its river; never route on through it.
     if (t.joinTile?.(node)) continue
     const x = node % sizeX
@@ -257,28 +279,29 @@ export function routeRiver(
       const nz = z + DIRS[k][1]
       if (nx < 0 || nx >= sizeX || nz < 0 || nz >= sizeZ) continue
       const n = nz * sizeX + nx
-      if (!allowed(node, n, lowSteps.get(state) ?? 0)) continue
+      if (!allowed(node, n, low)) continue
       const next = n * 5 + k
-      if (done.has(next)) continue
-      let cost = 1 + noise[n] + (leg ? leg.extraCost(n) : 0)
+      if (closed[next] === stamp) continue
+      let cost = 1 + noiseAt(n) + (leg ? leg.extraCost(n) : 0)
       if (dir !== 4 && dir !== k) cost += turnCost
       if (t.roadNodes.has(n)) cost += t.roadNodes.has(node) ? ROAD_ALONG_COST : ROAD_COST
       if (t.wallNodes.has(n)) cost += WALL_COST
       if (levels[n] >= 1) cost += HILL_COST
       if (nx === 0 || nz === 0 || nx === sizeX - 1 || nz === sizeZ - 1) cost += EDGE_COST
       const nd = d + cost
-      if (nd < (dist.get(next) ?? Infinity)) {
-        dist.set(next, nd)
-        prev.set(next, state)
-        steps.set(next, len + 1)
-        lowSteps.set(next, (lowSteps.get(state) ?? 0) + (levels[n] === 0 ? 1 : 0))
+      if (seen[next] !== stamp || nd < dist[next]) {
+        seen[next] = stamp
+        dist[next] = nd
+        prev[next] = state
+        steps[next] = len + 1
+        lowSteps[next] = low + (levels[n] === 0 ? 1 : 0)
         heap.push(nd, next)
       }
     }
   }
   if (goalState === null) return null
   const path: number[] = []
-  for (let s: number | undefined = goalState; s !== undefined; s = prev.get(s)) path.push(Math.floor(s / 5))
+  for (let s = goalState as number; s !== -1; s = prev[s]) path.push(Math.floor(s / 5))
   path.reverse()
   // A path that visits a tile twice (possible across directions) isn't a river.
   if (new Set(path).size !== path.length) return null
@@ -743,13 +766,14 @@ function carveRiver(
   // A pool needs a free block whose first cell is the tile right after the river's
   // last land tile (a 3×3 pool is centred two tiles on; a 2×2 one has four
   // possible positions around that cell).
+  const ramps = nearRamp(t)
   const poolCliffDist = cliffClearance > 0 ? cliffDistances(t, cliffClearance) : null
   const poolBlockFree = (cells: number[]): boolean => {
     for (const q of cells) {
       const qx = q % sizeX
       const qz = Math.floor(q / sizeX)
       if (qx < 1 || qz < 1 || qx > sizeX - 2 || qz > sizeZ - 2) return false
-      if (t.levels[q] !== 0 || t.water.has(q) || t.blocked.has(q) || t.usedAnchors.has(q) || nearRamp(t)[q] || t.roadNodes.has(q) || touchesRiver(q)) return false
+      if (t.levels[q] !== 0 || t.water.has(q) || t.blocked.has(q) || t.usedAnchors.has(q) || ramps[q] || t.roadNodes.has(q) || touchesRiver(q)) return false
       if (poolCliffDist && poolCliffDist[q] < cliffClearance) return false
     }
     return true
@@ -809,7 +833,7 @@ function carveRiver(
     const hill = new Set(c)
     // A source at least 2 tiles inside the hill, on free ground.
     const interior = c.filter((n) => {
-      if (t.blocked.has(n) || t.usedAnchors.has(n) || nearRamp(t)[n] || touchesRiver(n) || (t.sourceOk && !t.sourceOk(n))) return false
+      if (ramps[n] || t.blocked.has(n) || t.usedAnchors.has(n) || touchesRiver(n) || (t.sourceOk && !t.sourceOk(n))) return false
       const x = n % sizeX
       const z = Math.floor(n / sizeX)
       for (let dz = -2; dz <= 2; dz++) {
@@ -852,12 +876,15 @@ function carveRiver(
       }
       return true
     }
-    const spots = shuffle(t.levels.map((_, n) => n).filter((n) => {
+    const plainSpots: number[] = []
+    for (let n = 0; n < t.levels.length; n++) {
       const x = n % sizeX
       const z = Math.floor(n / sizeX)
-      if (x < PLAIN_SOURCE_EDGE_MARGIN || z < PLAIN_SOURCE_EDGE_MARGIN || x >= sizeX - PLAIN_SOURCE_EDGE_MARGIN || z >= sizeZ - PLAIN_SOURCE_EDGE_MARGIN) return false
-      return t.levels[n] === 0 && !nearRamp(t)[n] && !touchesRiver(n) && roomAround(n) && (!t.sourceOk || t.sourceOk(n)) && (!cliffDist || cliffDist[n] >= cliffClearance + 2)
-    }), rng).sort((a, b) => Number(preferNode(b)) - Number(preferNode(a)))
+      if (x < PLAIN_SOURCE_EDGE_MARGIN || z < PLAIN_SOURCE_EDGE_MARGIN || x >= sizeX - PLAIN_SOURCE_EDGE_MARGIN || z >= sizeZ - PLAIN_SOURCE_EDGE_MARGIN) continue
+      // The typed-array tests first, the neighbour scans last: all are plain predicates.
+      if (t.levels[n] === 0 && !ramps[n] && (!cliffDist || cliffDist[n] >= cliffClearance + 2) && !touchesRiver(n) && roomAround(n) && (!t.sourceOk || t.sourceOk(n))) plainSpots.push(n)
+    }
+    const spots = shuffle(plainSpots, rng).sort((a, b) => Number(preferNode(b)) - Number(preferNode(a)))
     for (const start of spots.slice(0, MAX_SOURCE_TRIES)) {
       const route = routeRiver(t, start, null, goal, minLength, rng, 0, meander)
       if (!route) continue
@@ -869,9 +896,11 @@ function carveRiver(
   }
 
   // Lowland river: lake shore or map edge → another lake or edge, far away.
-  const sources = shuffle(t.levels.map((_, n) => n).filter((n) =>
-    t.levels[n] === 0 && !t.blocked.has(n) && !t.usedAnchors.has(n) && !nearRamp(t)[n] && !touchesRiver(n) &&
-    (touchesWater(n, t) || isEdge(n, sizeX, sizeZ))), rng)
+  const lowlandSources: number[] = []
+  for (let n = 0; n < t.levels.length; n++) {
+    if (t.levels[n] === 0 && !ramps[n] && !t.blocked.has(n) && !t.usedAnchors.has(n) && !touchesRiver(n) && (touchesWater(n, t) || isEdge(n, sizeX, sizeZ))) lowlandSources.push(n)
+  }
+  const sources = shuffle(lowlandSources, rng)
   for (const start of sources.slice(0, MAX_SOURCE_TRIES)) {
     const sx = start % sizeX
     const sz = Math.floor(start / sizeX)
