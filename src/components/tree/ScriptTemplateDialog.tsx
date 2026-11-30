@@ -27,6 +27,8 @@ import type { ScriptTemplateDef, ScriptTemplateInput } from '@/types/script-temp
 import { useMapContextStore } from '@/store/useMapContextStore'
 import { useScenarioStore } from '@/store/useScenarioStore'
 import { useViewBridgeStore } from '@/store/useViewBridgeStore'
+import { useMapDocumentStore } from '@/store/useMapDocumentStore'
+import { useCatalogStore } from '@/store/useCatalogStore'
 import EntityPickerList from '@/components/common/EntityPickerList'
 import { useTranslation } from 'react-i18next'
 import { templateName, templateDescription, templateSlotLabel, templateSlotDescription, templateParamLabel, templateParamPlaceholder } from '@/lib/script-templates/template-display'
@@ -56,6 +58,7 @@ export default function ScriptTemplateDialog({ open, onOpenChange }: Props) {
   const appendGeneratedContent = useScenarioStore((s) => s.appendGeneratedContent)
   const setDialogFlow = useScenarioStore((s) => s.setDialogFlow)
   const setLocalizationBatch = useScenarioStore((s) => s.setLocalizationBatch)
+  const setCustomMapObject = useScenarioStore((s) => s.setCustomMapObject)
 
   const selectedTemplate = SCRIPT_TEMPLATE_LIST.find((tpl) => tpl.id === selectedId) ?? null
 
@@ -67,6 +70,16 @@ export default function ScriptTemplateDialog({ open, onOpenChange }: Props) {
     onOpenChange(false)
     requestPick({
       kind: 'mapEntity',
+      label,
+      onResolve: onPicked,
+      onFinish: () => onOpenChange(true),
+    })
+  }
+
+  const requestNodePick = (label: string, onPicked: (node: string) => void) => {
+    onOpenChange(false)
+    requestPick({
+      kind: 'node',
       label,
       onResolve: onPicked,
       onFinish: () => onOpenChange(true),
@@ -140,6 +153,31 @@ export default function ScriptTemplateDialog({ open, onOpenChange }: Props) {
       setDialogFlow(previewResult.dialogFlow.id, previewResult.dialogFlow)
     }
     for (const flow of previewResult.dialogFlows ?? []) setDialogFlow(flow.id, flow)
+    // New custom objects join the project (they ship in the publish zip) and the object catalog, so the Map Grid knows them like the import does.
+    const customObjects = previewResult.customMapObjects ?? []
+    for (const custom of customObjects) setCustomMapObject(custom.id, custom)
+    const catalog = useCatalogStore.getState().catalog
+    if (catalog && customObjects.length > 0) {
+      useCatalogStore.setState({
+        catalog: {
+          ...catalog,
+          mapObjects: [...catalog.mapObjects, ...customObjects.flatMap((custom) => {
+            const source = catalog.mapObjects.find((o) => o.id === custom.sourceObjectId)
+            return source ? [{ ...source, id: custom.id, name: previewResult.localizationTokens?.[`${custom.id}_name`] ?? source.name, raw: custom.template }] : []
+          })],
+        },
+      })
+    }
+    // The placements are one undo step: each object goes on its tile and gets the entity sid the quest refers to.
+    if (previewResult.placements && previewResult.placements.length > 0) {
+      const map = useMapDocumentStore.getState()
+      map.applyEditsAsOne((apply) => {
+        for (const place of previewResult.placements ?? []) {
+          const id = apply({ kind: 'addObject', entityType: 0, sid: place.sid, node: place.node, rotation: place.rotation })
+          if (id !== undefined) apply({ kind: 'assignEntitySid', entityType: 0, entityId: id, sid: place.entitySid })
+        }
+      })
+    }
     appendGeneratedContent(previewResult.quest, previewResult.counters ?? [])
     handleClose(false)
   }
@@ -187,6 +225,7 @@ export default function ScriptTemplateDialog({ open, onOpenChange }: Props) {
                 setInput,
                 mapContext,
                 requestMapPick: mapContext ? requestMapPick : undefined,
+                requestNodePick: mapContext ? requestNodePick : undefined,
               })
             ) : (
               <>

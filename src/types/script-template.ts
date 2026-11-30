@@ -15,6 +15,7 @@ import type { ReactNode } from 'react'
 import type { Quest, Counter } from './scenario'
 import type { MapContext } from './map-context'
 import type { DialogFlow } from './dialog'
+import type { CustomMapObjectDefinition } from './custom-map-object'
 
 export interface ScriptTemplateExistingSids {
   quests: string[]
@@ -79,6 +80,10 @@ export interface ScriptTemplateGenerateResult {
    *  generated content references (e.g. riddle/answer text) that don't already
    *  exist elsewhere in the project. */
   localizationTokens?: Record<string, string>
+  /** New custom map objects the generated content needs (registered in the project and the object catalog on Add). */
+  customMapObjects?: CustomMapObjectDefinition[]
+  /** Objects to place on the map on Add: `sid` at `node`, given the entity sid the generated quest refers to. */
+  placements?: { sid: string; node: number; entitySid: string; /** 10 = mirrored. */ rotation?: number }[]
 }
 
 export interface ScriptTemplateFieldsProps {
@@ -89,6 +94,9 @@ export interface ScriptTemplateFieldsProps {
    *  entity SID if it has none), then reopens the wizard and passes the SID to `onPicked`.
    *  Absent when no map is loaded. */
   requestMapPick?: (label: string, onPicked: (sid: string) => void) => void
+  /** Closes the wizard, lets the user click a tile in the Map Grid, then reopens it and passes the tile's node number (as a string) to `onPicked`.
+   *  Absent when no map is loaded. */
+  requestNodePick?: (label: string, onPicked: (node: string) => void) => void
 }
 
 export interface ScriptTemplateDef {

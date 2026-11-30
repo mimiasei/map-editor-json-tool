@@ -19,7 +19,11 @@ const BIG_SKIP_CHANCE: Record<number, number> = { 3: 0.45, 2: 0.4 }
 /** A piece may hang over the footprint, but at least this share of its area must lie on footprint cells still to be covered. */
 const MIN_COVERAGE = 0.5
 
-export function coverCells(cells: FootprintCell[], pieces: CoverPiece[], rng: () => number): ClusterPlacement[] {
+/** `size` is the source map's side: a piece may hang over the footprint but never over the map edge. On Crimson and Clover, Carpe Diem and Tale of two
+ *  lands a landmark at the edge got a piece whose anchor lay at -1, and the whole import stopped with "Source coordinate outside emitted envelope". */
+/** `exact`: a piece is placed only where every cell of its square is a footprint cell still to be covered (a lake is not widened), and a cell no
+ *  piece fits is left for the caller. */
+export function coverCells(cells: FootprintCell[], pieces: CoverPiece[], rng: () => number, size: number, exact = false): ClusterPlacement[] {
   const sizes = pieces.map((p) => p.size).sort((a, b) => b - a)
   const smallest = sizes[sizes.length - 1]
   const key = (x: number, z: number) => `${x},${z}`
@@ -42,12 +46,14 @@ export function coverCells(cells: FootprintCell[], pieces: CoverPiece[], rng: ()
     for (let dz = 0; dz < size; dz++) for (let dx = 0; dx < size; dx++) block.push(key(ox + dx, oz + dz))
     return block
   }
+  const insideMap = (pieceSize: number, ox: number, oz: number) => ox >= 0 && oz >= 0 && ox + pieceSize <= size && oz + pieceSize <= size
   /** The origins of the squares of `size` that contain `cell`, free of other pieces, with the most still-uncovered footprint cells. */
   const bestOrigins = (size: number, cell: FootprintCell): { ox: number; oz: number; score: number }[] => {
     let best: { ox: number; oz: number; score: number }[] = []
     let bestScore = -1
     for (let oz = cell.z - size + 1; oz <= cell.z; oz++) {
       for (let ox = cell.x - size + 1; ox <= cell.x; ox++) {
+        if (!insideMap(size, ox, oz)) continue
         const block = blockOf(size, ox, oz)
         if (block.some((k) => taken.has(k))) continue
         const score = block.filter((k) => occupied.has(k) && !claimed.has(k)).length
@@ -68,17 +74,19 @@ export function coverCells(cells: FootprintCell[], pieces: CoverPiece[], rng: ()
     if (claimed.has(key(cell.x, cell.z))) continue
     let done = false
     for (const size of sizes) {
-      if (size > smallest && rng() < (BIG_SKIP_CHANCE[size] ?? 0.4)) continue
+      if (!exact && size > smallest && rng() < (BIG_SKIP_CHANCE[size] ?? 0.4)) continue
       const origins = bestOrigins(size, cell)
-      if (origins.length === 0 || (size > smallest && origins[0].score < size * size * MIN_COVERAGE)) continue
+      if (origins.length === 0 || (exact ? origins[0].score < size * size : size > smallest && origins[0].score < size * size * MIN_COVERAGE)) continue
       const chosen = origins[Math.floor(rng() * origins.length)]
       place(size, chosen.ox, chosen.oz)
       done = true
       break
     }
-    if (done) continue
+    if (done || exact) continue
     // Nothing free of the neighbouring pieces: the smallest piece on the cell itself, if that tile is still free.
-    if (!taken.has(key(cell.x, cell.z))) place(smallest, smallest === 1 ? cell.x : cell.x - smallest + 1, smallest === 1 ? cell.z : cell.z - smallest + 1)
+    const fx = smallest === 1 ? cell.x : cell.x - smallest + 1
+    const fz = smallest === 1 ? cell.z : cell.z - smallest + 1
+    if (!taken.has(key(cell.x, cell.z)) && insideMap(smallest, fx, fz)) place(smallest, fx, fz)
   }
   return placements
 }

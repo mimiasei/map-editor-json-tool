@@ -49,7 +49,7 @@ import { parseH3mFile } from './parse-h3m'
 import { buildSideBySideLayerAtlas } from './atlas'
 import { buildEmptyAtlasArrays, projectLayerIntoAtlas, applyRockSkirt, paintEnvelopePadding, buildRiverNodesTable } from './terrain-map'
 import { clampFootprintToLayer } from './object-footprint-clamp'
-import { computeFootprintTiles } from '@/lib/map-grid/footprint'
+import { computeFootprintTiles, entranceGroups } from '@/lib/map-grid/footprint'
 import { NON_BLOCKING_SPAWNER_SIDS, buildBlockedTileSet } from '@/lib/map-grid/passability'
 import { anchorByVisitCell, visitCellOe, type VisitCell } from './object-anchor'
 import { H3_UNDERGROUND_ROCK_TERRAIN_ID } from './terrain-map'
@@ -63,6 +63,7 @@ import { dedupeSid, generateDisplayNameSid } from '@/lib/slugify'
 import { mapNameSnakeCase, mintCustomSid } from '@/lib/zip-export'
 import type { CustomMapObjectDefinition } from '@/types/custom-map-object'
 import { buildGlobalEventQuest, type GlobalEventQuest } from './global-events'
+import { colourName, keyObjectDefinition, H3_BORDER_GATE_OBJECT_ID, BORDER_GUARD_SOURCE_SID, buildBorderGuardScripts, H3_BORDER_GUARD_OBJECT_ID, H3_KEYMASTER_TENT_OBJECT_ID, KEYMASTER_TENT_SOURCE_SID, type KeyObjectPlacement } from './border-guards'
 import type { DialogFlow } from '@/types/dialog'
 import { buildVariantFamilies, pickVariant, createSeededRng, seedFromString } from './scenery-variants'
 import {
@@ -236,6 +237,8 @@ export interface H3ImportResult {
   landmarkIds: number[]
   /** The part of `sealIds` that walls a player start into its pocket: never deleted, not even to free an entrance. */
   pocketSealIds: number[]
+  /** Each shipyard portal's id and the node it was placed on, on its island; the placement fixes can move one off it (see portal-reposition.ts). */
+  waterPortalHomes: [number, number][]
   /** Atlas nodes of H3 rock and the border: the auto-fix must not move anything onto them. */
   forbiddenNodes: Set<number>
 }
@@ -443,6 +446,10 @@ export async function convertH3mToMap(
   }
 
   const deferredScenery: (() => void)[] = []
+  // Every blocking decoration's H3 footprint, so the cells the placed models left open can be closed afterwards (see the footprint filler below).
+  const sceneryFootprints: { layer: number; role: string; cells: { x: number; z: number }[] }[] = []
+  const blockedCellsOf = (record: { templateBlockMask: number[]; x: number; y: number }) =>
+    blockMaskOffsets(record.templateBlockMask as never).map(({ dx, dz }) => ({ x: record.x + dx, z: record.y + dz })).filter((c) => c.x >= 0 && c.z >= 0 && c.x < size && c.z < size)
   const waterMountainField = new Map<number, Map<string, { x: number; z: number }>>()
   // Landmarks (the volcano) go down before any other decoration, so the trees and mountains around one cannot take its footprint.
   const landmarkScenery: (() => void)[] = []
@@ -523,6 +530,8 @@ export async function convertH3mToMap(
   let outOfEnvelopeCount = 0
   let clusterCellsClipped = 0
 
+  // Border Guards and Keymaster Tents: placed as their source templates here, cloned into custom objects and scripted after the loop (border-guards.ts).
+  const keyPlacements: KeyObjectPlacement[] = []
   await stage('objects', 18)
   for (const record of parsed.records) {
     const oid = record.templateObjectId
@@ -623,6 +632,7 @@ export async function convertH3mToMap(
     const spriteRule = matchSpriteRule(defName)
     const mixEntries = spriteRule ? null : resolveMix(oid)
     if (spriteRule || mixEntries) {
+      sceneryFootprints.push({ layer: record.layer, role: 'rock', cells: blockedCellsOf(record) })
       const entries = (spriteRule?.entries ?? mixEntries) as MixEntry[]
       const mixLabel = spriteRule?.id ?? 'mix'
       deferredScenery.push(() => {
@@ -651,7 +661,7 @@ export async function convertH3mToMap(
         let placed = 0
         const firstId = nextId
         if (landmark.pieces) {
-          for (const p of coverCells(cells, landmark.pieces.filter((piece) => piece.sids.every((sid) => catalogById.has(sid))), rng)) {
+          for (const p of coverCells(cells, landmark.pieces.filter((piece) => piece.sids.every((sid) => catalogById.has(sid))), rng, size)) {
             const node = atlas.targetNode(record.layer, p.anchor.x, p.anchor.z)
             const count = placeScenery(p.sid, node, null)
             if (count > 0) for (const cell of solidCells(p.sid, node, 0)) landmarkCells.add(cell)
@@ -672,6 +682,15 @@ export async function convertH3mToMap(
       continue
     }
 
+    if (oid === H3_BORDER_GUARD_OBJECT_ID || oid === H3_KEYMASTER_TENT_OBJECT_ID || (oid === H3_BORDER_GATE_OBJECT_ID && subId >= 0 && subId <= 7)) {
+      const role = oid === H3_KEYMASTER_TENT_OBJECT_ID ? 'tent' : 'guard'
+      const keySid = role === 'guard' ? BORDER_GUARD_SOURCE_SID : KEYMASTER_TENT_SOURCE_SID
+      const placedId = placeObject(keySid, atlas.targetNode(record.layer, record.x, record.y), 0, visitCellOe(record.templateVisitMask, record.x, record.y, record.layer, atlas))
+      objectsPlaced += 1
+      keyPlacements.push({ id: placedId, role, colour: subId })
+      detailInstances.push({ h3Id: oid, subId, h3Name, defName, category, mappedSid: keySid, note: 'Custom object with a key quest' })
+      continue
+    }
     const resolution = resolveObjectSid(oid, record.templateAnimation, record.templateSubtype, h3Terrain)
     if (resolution.action === 'omit') {
       omittedReasonCounts[resolution.reason] = (omittedReasonCounts[resolution.reason] ?? 0) + 1
@@ -683,6 +702,7 @@ export async function convertH3mToMap(
     const visit = visitCellOe(record.templateVisitMask, record.x, record.y, record.layer, atlas)
 
     if (resolution.kind === 'scenery') {
+      if (resolution.role && ['tree', 'mountain', 'rock', 'ruin', 'shrub', 'pool', 'pool_big'].includes(resolution.role)) sceneryFootprints.push({ layer: record.layer, role: resolution.role, cells: blockedCellsOf(record) })
       // Decoration goes down after everything that blocks (see `solidClaimed`), so it is queued here and placed after the main loop.
       deferredScenery.push(() => {
         // An object that blocks no tile (its block mask is empty) is walkable decoration: it becomes random walkable ground cover of its biome
@@ -771,7 +791,20 @@ export async function convertH3mToMap(
         // H3 has small and large pools: eight or more blocked tiles make a large one, whatever size the table's row names.
         let baseSid = resolution.sid
         if (resolution.role === 'pool' || resolution.role === 'pool_big') {
+          // A lake is covered by pool models that lie wholly on its footprint (3x3, then 2x2); what no model fits is closed by the footprint filler.
           const poolBiome = H3_TERRAIN_BIOME[h3Terrain] ?? 'grass'
+          const squares = ([[3, BIOME_ROLE_REPLACEMENTS.pool_big[poolBiome]], [2, BIOME_ROLE_REPLACEMENTS.pool[poolBiome]]] as [number, string][])
+            .filter(([edge, sid]) => catalogById.get(sid)?.sizeX === edge && catalogById.get(sid)?.sizeZ === edge)
+            .map(([edge, sid]) => ({ size: edge, sids: [sid] }))
+          if (squares.length > 0) {
+            const { cells } = footprintCellsInBounds(record.templateBlockMask, record.x, record.y, size)
+            let placedPools = 0
+            for (const p of coverCells(cells, squares, rng, size, true)) placedPools += placeScenery(p.sid, atlas.targetNode(record.layer, p.anchor.x, p.anchor.z), null)
+            sceneryVariantCounts[resolution.sid] = (sceneryVariantCounts[resolution.sid] ?? 0) + placedPools
+            sceneryPlaced += placedPools
+            detailInstances.push({ h3Id: oid, subId, h3Name, defName, category, mappedSid: resolution.sid, note: `Scenery (lake, ${placedPools} pool model(s))` })
+            return
+          }
           baseSid = BIOME_ROLE_REPLACEMENTS[blockMaskOffsets(record.templateBlockMask).length >= 8 ? 'pool_big' : 'pool'][poolBiome]
         }
         const variantSid = pickVariant(baseSid, families, rng)
@@ -1079,11 +1112,16 @@ export async function convertH3mToMap(
       }
     }
   }
+  const waterPortalHomes: [number, number][] = []
   const waterPortals = buildWaterPortals({
     width: atlas.atlasWidth, height: atlas.atlasHeight, catalogById, waterMap: out.waterMap, levelsMap: out.levelsMap,
     landNodes: floorNodes, solidClaimed, entranceNodes: entranceCells, avoidNodes: entranceAvoid, rng,
     objectNodes: [...objectGroups.entries()].flatMap(([, group]) => group.nodes),
-    place: (node) => placeObject(WATER_PORTAL_SID, node),
+    place: (node) => {
+      const id = placeObject(WATER_PORTAL_SID, node)
+      waterPortalHomes.push([id, node])
+      return id
+    },
   }, shipyardNodes)
   for (const detail of shipyardDetails) {
     detail.mappedSid = waterPortals.shipyardsConverted > 0 ? WATER_PORTAL_SID : null
@@ -1117,6 +1155,57 @@ export async function convertH3mToMap(
     }
     sceneryVariantCounts['water mountains'] = (sceneryVariantCounts['water mountains'] ?? 0) + placed
     sceneryPlaced += placed
+  }
+
+  // The footprint filler: a model that overlapped something, a cluster that left a cell out or an H3 footprint bigger than the OE model leave H3-blocked
+  // cells open here. Each such cell gets a one-tile blocker of its role and biome (a tree for trees, a small mountain for rocks, ruins and ranges, a
+  // bush-like plant for shrubs), so the converted map blocks where the H3 map does. Cells on water, rock or under an object stay as they are.
+  // H3 heroes also step diagonally between two blockers, OE's reachability check does not: where two open H3 tiles touch only at a corner, one of the two
+  // blocked tiles between them stays open, so the walkway H3 has is a walkway here too.
+  const h3Open = buildGroundTruthWalkableSet(parsed, atlas)
+  const width = atlas.atlasWidth
+  const cutsDiagonalLink = (node: number): boolean => {
+    for (const h of [node - 1, node + 1]) for (const v of [node - width, node + width]) {
+      if (!h3Open.has(h) || !h3Open.has(v)) continue
+      const corner = h + v - node
+      if (solidClaimed.has(corner) || !h3Open.has(corner) && (rockNodes.has(corner) || out.waterMap[corner] !== 0 || !floorNodes.has(corner))) return true
+    }
+    return false
+  }
+  // The entrance and the approach tiles of every object stay open: a blocker there makes the object unreachable (a shipyard portal that cannot move was cut
+  // off from its island this way on Back For Revenge).
+  const protectedEntrances = new Set<number>()
+  for (const [sid, group] of objectGroups) {
+    const template = catalogById.get(sid)
+    if (!template) continue
+    for (let i = 0; i < group.nodes.length; i++) {
+      for (const g of entranceGroups(computeFootprintTiles(template, group.nodes[i] % width, Math.floor(group.nodes[i] / width), group.rotations[i]), width, atlas.atlasHeight)) {
+        protectedEntrances.add(g.entranceNode)
+        for (const n of g.protectedNodes) protectedEntrances.add(n)
+      }
+    }
+  }
+  let footprintFilled = 0
+  for (const footprint of sceneryFootprints) {
+    for (const { x, z } of footprint.cells) {
+      const node = atlas.targetNode(footprint.layer, x, z)
+      const terrain = parsed.layers[footprint.layer]?.[z * size + x]?.terrain
+      if (terrain === undefined || terrain === 8 || terrain === 9 || !floorNodes.has(node) || rockNodes.has(node) || out.waterMap[node] !== 0 || solidClaimed.has(node)) continue
+      const h3Biome = H3_TERRAIN_BIOME[terrain] ?? 'grass'
+      const treeBiome = decorationPicker.biomeOf(BIOME_ROLE_REPLACEMENTS.tree[h3Biome], 'tree')
+      const mountainBiome = decorationPicker.biomeOf(BIOME_ROLE_REPLACEMENTS.mountain[h3Biome], 'mountain')
+      if (protectedEntrances.has(node) || cutsDiagonalLink(node)) continue
+      let sid: string | null = null
+      if (footprint.role === 'tree') sid = treeBiome !== null ? decorationPicker.pickTree(treeBiome, rng) : null
+      else if (footprint.role === 'shrub') sid = mountainBiome !== null ? decorationPicker.pickBush(mountainBiome, rng) : null
+      if (sid === null && mountainBiome !== null && footprint.role !== 'tree') sid = decorationPicker.pickMountain(mountainBiome, 1, rng)
+      if (sid === null && treeBiome !== null) sid = decorationPicker.pickTree(treeBiome, rng)
+      if (sid !== null) footprintFilled += placeScenery(sid, node, null)
+    }
+  }
+  if (footprintFilled > 0) {
+    sceneryVariantCounts['footprint filler'] = footprintFilled
+    sceneryPlaced += footprintFilled
   }
 
   // ── Last two decoration passes (they need every object and the mountains in place) ──
@@ -1356,7 +1445,38 @@ export async function convertH3mToMap(
       logicSourcePath: 'portals',
     })
   }
-  const objects = Array.from(objectGroups.entries()).map(([sid, g]) => ({ sid: sid === 'portal_5' && gateSid ? gateSid : sid, ...g }))
+  // The two key objects: clones of a real template with no native logic, so the quest below is all that happens when a hero visits them.
+  const borderGuardScripts = buildBorderGuardScripts(keyPlacements, idPrefix)
+  Object.assign(dialogFlows, borderGuardScripts.dialogFlows)
+  Object.assign(localizationTokens, borderGuardScripts.localizationTokens)
+  const keySidOf = new Map<string, string>()
+  const cloneKeyObject = (role: 'guard' | 'tent', colour: number, prefix: string) => {
+    const sid = mintCustomSid(mapName || title || '', prefix, [...catalog.mapObjects.map((o) => o.id), ...customMapObjects.map((o) => o.id)])
+    const made = keyObjectDefinition(catalog, role, colour, sid)
+    if (!made) return
+    Object.assign(localizationTokens, made.tokens)
+    customMapObjects.push(made.definition)
+    keySidOf.set(`${role === 'guard' ? BORDER_GUARD_SOURCE_SID : KEYMASTER_TENT_SOURCE_SID}:${colour}`, sid)
+  }
+  // One clone per colour and role: the colour is in the name the game shows, the only thing that tells the lookalike objects apart.
+  for (const colour of new Set(keyPlacements.map((p) => p.colour))) {
+    const colourWord = colourName(colour)
+    cloneKeyObject('guard', colour, `border_guard_${colourWord}`)
+    cloneKeyObject('tent', colour, `keymaster_tent_${colourWord}`)
+  }
+  const colourOfId = new Map(keyPlacements.map((p) => [p.id, p.colour]))
+  const objects = Array.from(objectGroups.entries()).flatMap(([sid, g]) => {
+    if (sid !== BORDER_GUARD_SOURCE_SID && sid !== KEYMASTER_TENT_SOURCE_SID) return [{ sid: sid === 'portal_5' && gateSid ? gateSid : sid, ...g }]
+    // Split by colour: every id of these two templates is a key object.
+    const byColour = new Map<number, { ids: number[]; nodes: number[]; rotations: number[]; levels: number[] }>()
+    g.ids.forEach((id, i) => {
+      const colour = colourOfId.get(id) as number
+      const part = byColour.get(colour) ?? { ids: [], nodes: [], rotations: [], levels: [] }
+      part.ids.push(id); part.nodes.push(g.nodes[i]); part.rotations.push(g.rotations[i]); part.levels.push(g.levels[i])
+      byColour.set(colour, part)
+    })
+    return [...byColour].map(([colour, part]) => ({ sid: keySidOf.get(`${sid}:${colour}`) ?? sid, ...part }))
+  })
   const squads = Array.from(squadGroups.entries()).map(([sid, g]) => ({ sid, ...g }))
 
   const decoder = new TextDecoder('utf-8')
@@ -1475,6 +1595,10 @@ export async function convertH3mToMap(
       propCities, propOwners, propSpawns, propRandomSquads, propRandomItems, propRandomHires, propGrowthUnits, propHeroes, propSquads,
       propCitiesHold: cityHoldId === null ? [] : [{ type: 0, id: cityHoldId, isCityHold: true }],
       propPortals: portalLinks.propPortals,
+      propEntities: [
+        ...(((templateB2.objectsProperties as Record<string, unknown> | undefined)?.propEntities as unknown[] | undefined) ?? []),
+        ...borderGuardScripts.entities.map((e) => ({ type: 0, id: e.id, sid: e.sid })),
+      ],
     },
   }
 
@@ -1482,9 +1606,9 @@ export async function convertH3mToMap(
   const b4 = {
     comment: templateB4.comment ?? '',
     aiRolesId: templateB4.aiRolesId ?? '',
-    counters: [] as unknown[],
+    counters: [...borderGuardScripts.counters] as unknown[],
     interruptions: [] as unknown[],
-    quests: [...globalEventQuests],
+    quests: [...globalEventQuests, ...borderGuardScripts.quests],
   }
   // Real editors never emit a 4th chunk when it would be entirely default —
   // see buildBlankMap's own doc comment (map-write.ts) for the real-map
@@ -1550,6 +1674,7 @@ export async function convertH3mToMap(
     sealIds: [...sealIds],
     landmarkIds: [...landmarkIds],
     pocketSealIds: [...pocketSealIds],
+    waterPortalHomes,
     forbiddenNodes,
   }
 }

@@ -329,6 +329,7 @@
       "unreachablePlacements_one": "La vérification finale d'accessibilité a trouvé {{count}} emplacement (pelotons compris) encore inaccessible depuis tout départ de joueur après la correction automatique :",
       "unreachablePlacements_many": "La vérification finale d'accessibilité a trouvé {{count}} emplacements (pelotons compris) encore inaccessibles depuis tout départ de joueur après la correction automatique :",
       "unreachablePlacements_other": "La vérification finale d'accessibilité a trouvé {{count}} emplacements (pelotons compris) encore inaccessibles depuis tout départ de joueur après la correction automatique :",
+      "unreachableSealedInH3": "{{count}} d'entre eux ne sont pas non plus accessibles à pied sur la carte H3 (par exemple des salles derrière des gardes de quête) ; ils figurent en dernier.",
       "andMore": "…et {{count}} de plus.",
       "isolatedStarts_one": "{{count}} départ de joueur est isolé de tous les autres joueurs — non corrigeable automatiquement, il faut une route, un pont ou un portail à la main :",
       "isolatedStarts_many": "{{count}} départs de joueur sont isolés de tous les autres joueurs — non corrigeables automatiquement, il faut une route, un pont ou un portail à la main :",
@@ -2242,16 +2243,39 @@
         "loadMapSphinx": "Chargez un fichier .map pour déterminer la position du Sphinx pour la pénalité de combat.",
         "sphinxPosition": "Impossible de déterminer la position sur la carte de l'objet Sphinx « {{sid}} ».",
         "giver": "Choisissez l'objet qui donne la quête.",
-        "tent": "Choisissez au moins un objet Tente.",
-        "guard": "Choisissez au moins un objet Garde.",
-        "keyName": "Nommez la clé (cela crée un nouveau compteur indiquant si elle a été trouvée).",
-        "keyUsed": "« {{sid}} » est déjà utilisé par un autre compteur : choisissez un autre nom de clé.",
-        "loadMapTent": "Chargez un fichier .map pour déterminer les positions des tentes pour l'effet visuel (ou videz le champ d'effet visuel pour l'ignorer).",
-        "tentPosition": "Impossible de déterminer la position sur la carte de l'objet Tente « {{sid}} » : elle est nécessaire pour placer l'effet visuel.",
         "hutPick": "Choisissez au moins un objet Hutte des mages.",
         "eyePick": "Choisissez au moins un objet Œil des mages.",
         "loadMapPositions": "Chargez un fichier .map pour déterminer les positions des objets avant de générer.",
-        "eyePosition": "Impossible de déterminer la position sur la carte de l'objet Œil « {{sid}} » : est-il placé et nommé sur la carte chargée ?"
+        "eyePosition": "Impossible de déterminer la position sur la carte de l'objet Œil « {{sid}} » : est-il placé et nommé sur la carte chargée ?",
+        "keyLockLoadMap": "Chargez un fichier .map : les gardes et les tentes y sont placés.",
+        "keyLockGuard": "Placez le garde-frontière.",
+        "keyLockTent": "Placez la tente du maître des clés.",
+        "keyLockSamePlace": "Deux objets sont sur la même case.",
+        "keyLockColourUsed": "Les gardes et tentes de couleur {{colour}} sont déjà configurés sur cette carte."
+      },
+      "keyLock": {
+        "colour": "Couleur",
+        "guards": "Garde-frontière",
+        "tents": "Tente du maître des clés",
+        "tile": "Case {{x}}, {{z}}",
+        "notPlaced": "Pas encore placé",
+        "placeOnMap": "Placer sur la carte : {{what}}",
+        "chooseLook": "Choisir l'apparence du garde-frontière",
+        "look": {
+          "label": "Apparence du garde-frontière",
+          "fort_campaign": "Fort",
+          "pvp_promo_barracks": "Caserne"
+        },
+        "colours": {
+          "red": "Rouge",
+          "blue": "Bleu",
+          "tan": "Beige",
+          "green": "Vert",
+          "orange": "Orange",
+          "purple": "Violet",
+          "teal": "Turquoise",
+          "pink": "Rose"
+        }
       },
       "defs": {
         "seersHut": {
@@ -2267,36 +2291,8 @@
           "description": "Une quête visible confiée par un objet, avec le titre du journal de quêtes, la description et les dialogues d'introduction et de récompense rédigés pour vous dans le ton de votre choix (héroïque, sombre, humoristique, mystérieux). Relancez jusqu'à ce que la formulation vous plaise ; modifiez-la ensuite dans l'éditeur de localisation."
         },
         "keyLock": {
-          "name": "Tente du maître des clés / Garde-frontière",
-          "description": "Visiter une Tente débloque définitivement tous les Gardes qui partagent sa clé : le mécanisme classique des portails colorés de HoMM3, généralisé à autant de clés indépendantes que nécessaire.",
-          "slots": {
-            "tents": {
-              "label": "Objets Tente",
-              "description": "Visiter l'un d'eux marque la clé comme trouvée."
-            },
-            "guards": {
-              "label": "Objets Garde",
-              "description": "Bloque le passage jusqu'à ce que la clé soit trouvée, puis est retiré définitivement."
-            }
-          },
-          "params": {
-            "keyCounterSid": {
-              "label": "Nom de la clé (nouveau compteur)",
-              "placeholder": "p. ex. red_key_found"
-            },
-            "tentDialogSid": {
-              "label": "Dialogue de visite de la tente (facultatif)",
-              "placeholder": "SID d'un dialogue existant"
-            },
-            "guardBlockDialogSid": {
-              "label": "Dialogue de blocage du garde (facultatif)",
-              "placeholder": "SID d'un dialogue existant"
-            },
-            "vfxSid": {
-              "label": "Effet visuel d'activation de la tente (facultatif)",
-              "placeholder": "p. ex. fx_map_fire"
-            }
-          }
+          "name": "Garde-frontière et tente du maître des clés",
+          "description": "Visiter la tente du maître des clés laisse les héros passer le garde-frontière de sa couleur : la porte colorée classique de HoMM3. Choisissez une couleur et la case du garde et de la tente ; les objets et les textes sont créés pour vous."
         },
         "hutOfTheMagi": {
           "name": "Hutte des mages / Œil des mages",

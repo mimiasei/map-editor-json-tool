@@ -325,6 +325,7 @@
       "unreachableItems_other": "{{count}} Gegenstände/Ressourcen/interaktive Objekte konnten nicht automatisch erreichbar gemacht werden — oft, weil die Quellkarte sie mit Wasser, Fels oder einem Tor-/Aufgabenmechanismus abgesichert hat, den dieser Importer noch nicht erzeugt. Prüfen Sie sie manuell mit der Sperrkachel-Überlagerung des Kartenrasters.",
       "unreachablePlacements_one": "Die abschließende Erreichbarkeitsprüfung fand {{count}} Platzierung (einschließlich Trupps), die nach der automatischen Korrektur von keinem Spielerstart aus erreichbar ist:",
       "unreachablePlacements_other": "Die abschließende Erreichbarkeitsprüfung fand {{count}} Platzierungen (einschließlich Trupps), die nach der automatischen Korrektur von keinem Spielerstart aus erreichbar sind:",
+      "unreachableSealedInH3": "{{count}} davon sind auch auf der H3-Karte nicht zu Fuß erreichbar (zum Beispiel Räume hinter Questwächtern); sie stehen am Ende der Liste.",
       "andMore": "…und {{count}} weitere.",
       "isolatedStarts_one": "{{count}} Spielerstart ist von allen anderen Spielern isoliert — nicht automatisch behebbar, erfordert eine manuelle Straße/Brücke/ein Portal:",
       "isolatedStarts_other": "{{count}} Spielerstarts sind von allen anderen Spielern isoliert — nicht automatisch behebbar, erfordern eine manuelle Straße/Brücke/ein Portal:",
@@ -2251,16 +2252,39 @@
         "loadMapSphinx": "Laden Sie eine .map-Datei, um die Position der Sphinx für die Kampfstrafe aufzulösen.",
         "sphinxPosition": "Für das Sphinx-Objekt „{{sid}}“ konnte keine Kartenposition aufgelöst werden.",
         "giver": "Wählen Sie das Objekt, das die Aufgabe vergibt.",
-        "tent": "Wählen Sie mindestens ein Zelt-Objekt.",
-        "guard": "Wählen Sie mindestens ein Wächter-Objekt.",
-        "keyName": "Benennen Sie den Schlüssel (dies wird ein neuer Zähler, der verfolgt, ob er gefunden wurde).",
-        "keyUsed": "„{{sid}}“ wird bereits von einem anderen Zähler verwendet — wählen Sie einen anderen Schlüsselnamen.",
-        "loadMapTent": "Laden Sie eine .map-Datei, um die Zeltpositionen für den visuellen Effekt aufzulösen (oder leeren Sie das VFX-Feld, um ihn zu überspringen).",
-        "tentPosition": "Für das Zelt-Objekt „{{sid}}“ konnte keine Kartenposition aufgelöst werden — sie wird zum Platzieren des visuellen Effekts benötigt.",
         "hutPick": "Wählen Sie mindestens ein Objekt „Hütte der Magier“.",
         "eyePick": "Wählen Sie mindestens ein Objekt „Auge der Magier“.",
         "loadMapPositions": "Laden Sie eine .map-Datei, um die Objektpositionen vor dem Generieren aufzulösen.",
-        "eyePosition": "Für das Augen-Objekt „{{sid}}“ konnte keine Kartenposition aufgelöst werden — ist es auf der geladenen Karte platziert und benannt?"
+        "eyePosition": "Für das Augen-Objekt „{{sid}}“ konnte keine Kartenposition aufgelöst werden — ist es auf der geladenen Karte platziert und benannt?",
+        "keyLockLoadMap": "Lade eine .map-Datei: Wächter und Zelte werden darauf platziert.",
+        "keyLockGuard": "Platziere den Grenzwächter.",
+        "keyLockTent": "Platziere das Zelt des Schlüsselmeisters.",
+        "keyLockSamePlace": "Zwei Objekte stehen auf demselben Feld.",
+        "keyLockColourUsed": "Die Wächter und Zelte in {{colour}} sind auf dieser Karte schon eingerichtet."
+      },
+      "keyLock": {
+        "colour": "Farbe",
+        "guards": "Grenzwächter",
+        "tents": "Zelt des Schlüsselmeisters",
+        "tile": "Feld {{x}}, {{z}}",
+        "notPlaced": "Noch nicht platziert",
+        "placeOnMap": "Auf der Karte platzieren: {{what}}",
+        "chooseLook": "Aussehen des Grenzwächters wählen",
+        "look": {
+          "label": "Aussehen des Grenzwächters",
+          "fort_campaign": "Fort",
+          "pvp_promo_barracks": "Kaserne"
+        },
+        "colours": {
+          "red": "Rot",
+          "blue": "Blau",
+          "tan": "Hellbraun",
+          "green": "Grün",
+          "orange": "Orange",
+          "purple": "Lila",
+          "teal": "Türkis",
+          "pink": "Rosa"
+        }
       },
       "defs": {
         "seersHut": {
@@ -2276,36 +2300,8 @@
           "description": "Eine sichtbare Aufgabe, die an einem Objekt vergeben wird, mit Titel im Aufgabenbuch, Beschreibung und Einführungs-/Belohnungsdialogen, die für Sie in einem von Ihnen gewählten Ton geschrieben werden (heroisch, düster, humorvoll, geheimnisvoll). Würfeln Sie neu, bis Ihnen die Formulierung gefällt; bearbeiten Sie sie später im Lokalisierungseditor."
         },
         "keyLock": {
-          "name": "Zelt des Schlüsselmeisters / Grenzwächter",
-          "description": "Der Besuch eines beliebigen Zelts schaltet dauerhaft jeden Wächter frei, der denselben Schlüssel teilt — die klassische farbige Torsmechanik aus HoMM3, verallgemeinert auf beliebig viele unabhängige Schlüssel.",
-          "slots": {
-            "tents": {
-              "label": "Zelt-Objekte",
-              "description": "Der Besuch eines davon setzt den Schlüssel als gefunden."
-            },
-            "guards": {
-              "label": "Wächter-Objekte",
-              "description": "Blockieren den Durchgang, bis der Schlüssel gefunden ist, und werden dann dauerhaft entfernt."
-            }
-          },
-          "params": {
-            "keyCounterSid": {
-              "label": "Schlüsselname (neuer Zähler)",
-              "placeholder": "z. B. red_key_found"
-            },
-            "tentDialogSid": {
-              "label": "Dialog beim Zeltbesuch (optional)",
-              "placeholder": "Vorhandene Dialog-SID"
-            },
-            "guardBlockDialogSid": {
-              "label": "Dialog bei Wächterblockade (optional)",
-              "placeholder": "Vorhandene Dialog-SID"
-            },
-            "vfxSid": {
-              "label": "VFX bei Zeltaktivierung (optional)",
-              "placeholder": "z. B. fx_map_fire"
-            }
-          }
+          "name": "Grenzwächter und Zelt des Schlüsselmeisters",
+          "description": "Der Besuch des Zelts des Schlüsselmeisters lässt Helden am Grenzwächter seiner Farbe vorbei: das klassische farbige Tor aus HoMM3. Wähle eine Farbe und das Feld des Wächters und des Zelts; Objekte und Texte werden für dich erstellt."
         },
         "hutOfTheMagi": {
           "name": "Hütte der Magier / Auge der Magier",

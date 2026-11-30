@@ -333,6 +333,7 @@
       "unreachablePlacements_few": "Końcowa kontrola dostępności wykryła {{count}} umieszczone elementy (w tym oddziały), które po automatycznej poprawce nadal są niedostępne z jakiegokolwiek startu gracza:",
       "unreachablePlacements_many": "Końcowa kontrola dostępności wykryła {{count}} umieszczonych elementów (w tym oddziałów), które po automatycznej poprawce nadal są niedostępne z jakiegokolwiek startu gracza:",
       "unreachablePlacements_other": "Końcowa kontrola dostępności wykryła {{count}} umieszczonego elementu (w tym oddziałów), który po automatycznej poprawce nadal jest niedostępny z jakiegokolwiek startu gracza:",
+      "unreachableSealedInH3": "{{count}} z nich nie da się dojść pieszo także na mapie H3 (na przykład sale za strażnikami zadań); są na końcu listy.",
       "andMore": "…i jeszcze {{count}}.",
       "isolatedStarts_one": "{{count}} start gracza jest odizolowany od wszystkich pozostałych graczy — nie da się tego naprawić automatycznie, potrzebna ręczna droga/most/portal:",
       "isolatedStarts_few": "{{count}} starty graczy są odizolowane od wszystkich pozostałych graczy — nie da się tego naprawić automatycznie, potrzebna ręczna droga/most/portal:",
@@ -2327,16 +2328,39 @@
         "loadMapSphinx": "Załaduj plik .map, aby ustalić pozycję Sfinksa dla kary w postaci walki.",
         "sphinxPosition": "Nie udało się ustalić pozycji na mapie dla obiektu Sfinks „{{sid}}”.",
         "giver": "Wybierz obiekt, który daje zadanie.",
-        "tent": "Wybierz co najmniej jeden obiekt Namiot.",
-        "guard": "Wybierz co najmniej jeden obiekt Strażnik.",
-        "keyName": "Nazwij klucz (to staje się nowym licznikiem śledzącym, czy został znaleziony).",
-        "keyUsed": "„{{sid}}” jest już używany przez inny licznik — wybierz inną nazwę klucza.",
-        "loadMapTent": "Załaduj plik .map, aby ustalić pozycje Namiotów dla efektu wizualnego (albo wyczyść pole VFX, by go pominąć).",
-        "tentPosition": "Nie udało się ustalić pozycji na mapie dla obiektu Namiot „{{sid}}” — jest potrzebna do umieszczenia efektu wizualnego.",
         "hutPick": "Wybierz co najmniej jeden obiekt Chata Magów.",
         "eyePick": "Wybierz co najmniej jeden obiekt Oko Magów.",
         "loadMapPositions": "Załaduj plik .map, aby przed generowaniem ustalić pozycje obiektów.",
-        "eyePosition": "Nie udało się ustalić pozycji na mapie dla obiektu Oko „{{sid}}” — czy jest postawiony i nazwany na załadowanej mapie?"
+        "eyePosition": "Nie udało się ustalić pozycji na mapie dla obiektu Oko „{{sid}}” — czy jest postawiony i nazwany na załadowanej mapie?",
+        "keyLockLoadMap": "Wczytaj plik .map: strażnicy i namioty zostaną na nim umieszczeni.",
+        "keyLockGuard": "Umieść strażnika granicznego.",
+        "keyLockTent": "Umieść namiot Klucznika.",
+        "keyLockSamePlace": "Dwa obiekty stoją na tym samym polu.",
+        "keyLockColourUsed": "Strażnicy i namioty w kolorze {{colour}} są już skonfigurowani na tej mapie."
+      },
+      "keyLock": {
+        "colour": "Kolor",
+        "guards": "Strażnik graniczny",
+        "tents": "Namiot Klucznika",
+        "tile": "Pole {{x}}, {{z}}",
+        "notPlaced": "Jeszcze nie umieszczono",
+        "placeOnMap": "Umieść na mapie: {{what}}",
+        "chooseLook": "Wybierz wygląd strażnika granicznego",
+        "look": {
+          "label": "Wygląd strażnika granicznego",
+          "fort_campaign": "Fort",
+          "pvp_promo_barracks": "Koszary"
+        },
+        "colours": {
+          "red": "Czerwony",
+          "blue": "Niebieski",
+          "tan": "Beżowy",
+          "green": "Zielony",
+          "orange": "Pomarańczowy",
+          "purple": "Fioletowy",
+          "teal": "Morski",
+          "pink": "Różowy"
+        }
       },
       "defs": {
         "seersHut": {
@@ -2352,36 +2376,8 @@
           "description": "Widoczne zadanie wydawane przy obiekcie, z tytułem w dzienniku zadań, opisem oraz dialogami wstępnym i z nagrodą napisanymi za Ciebie w wybranym tonie (heroicznym, ponurym, humorystycznym, tajemniczym). Losuj ponownie, aż brzmienie Ci odpowiada; edytuj je później w edytorze lokalizacji."
         },
         "keyLock": {
-          "name": "Namiot Kluczników / Strażnik Granicy",
-          "description": "Odwiedzenie dowolnego Namiotu na stałe odblokowuje każdego Strażnika dzielącego jego klucz — klasyczny mechanizm kolorowych bram z HoMM3, uogólniony na dowolną liczbę niezależnych kluczy.",
-          "slots": {
-            "tents": {
-              "label": "Obiekty Namiot",
-              "description": "Odwiedzenie któregokolwiek z nich oznacza klucz jako znaleziony."
-            },
-            "guards": {
-              "label": "Obiekty Strażnik",
-              "description": "Blokują przejście, dopóki klucz nie zostanie znaleziony, po czym są usuwane na stałe."
-            }
-          },
-          "params": {
-            "keyCounterSid": {
-              "label": "Nazwa klucza (nowy licznik)",
-              "placeholder": "np. red_key_found"
-            },
-            "tentDialogSid": {
-              "label": "Dialog odwiedzin Namiotu (opcjonalnie)",
-              "placeholder": "SID istniejącego dialogu"
-            },
-            "guardBlockDialogSid": {
-              "label": "Dialog blokady Strażnika (opcjonalnie)",
-              "placeholder": "SID istniejącego dialogu"
-            },
-            "vfxSid": {
-              "label": "VFX aktywacji Namiotu (opcjonalnie)",
-              "placeholder": "np. fx_map_fire"
-            }
-          }
+          "name": "Strażnik graniczny i namiot Klucznika",
+          "description": "Odwiedzenie namiotu Klucznika pozwala bohaterom minąć strażnika granicznego w jego kolorze: klasyczna kolorowa brama z HoMM3. Wybierz kolor i pole strażnika i namiotu; obiekty i teksty zostaną utworzone za Ciebie."
         },
         "hutOfTheMagi": {
           "name": "Chata Magów / Oko Magów",

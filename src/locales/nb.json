@@ -325,6 +325,7 @@
       "unreachableItems_other": "{{count}} gjenstander/ressurser/interaktive objekter kunne ikke gjøres tilgjengelige automatisk — ofte fordi kildekartet voktet dem med vann, fjell eller en port-/oppdragsmekanikk denne importøren ennå ikke lager. Verdt å sjekke manuelt med Kartrutenettets overlegg for blokkerte ruter.",
       "unreachablePlacements_one": "Den endelige tilgjengelighetskontrollen fant {{count}} plassering (inkludert tropper) som fortsatt er utilgjengelig fra enhver spillerstart etter automatisk retting:",
       "unreachablePlacements_other": "Den endelige tilgjengelighetskontrollen fant {{count}} plasseringer (inkludert tropper) som fortsatt er utilgjengelige fra enhver spillerstart etter automatisk retting:",
+      "unreachableSealedInH3": "{{count}} av dem kan heller ikke nås til fots på H3-kartet (for eksempel rom bak oppdragsvakter); de står sist i listen.",
       "andMore": "…og {{count}} til.",
       "isolatedStarts_one": "{{count}} spillerstart er isolert fra alle andre spillere — kan ikke rettes automatisk, trenger en manuell vei/bro/portal:",
       "isolatedStarts_other": "{{count}} spillerstarter er isolert fra alle andre spillere — kan ikke rettes automatisk, trenger en manuell vei/bro/portal:",
@@ -2251,16 +2252,39 @@
         "loadMapSphinx": "Last inn en .map-fil for å finne Sphinx-posisjonen for kampstraffen.",
         "sphinxPosition": "Kunne ikke finne en kartposisjon for Sphinx-objektet «{{sid}}».",
         "giver": "Velg objektet som gir oppdraget.",
-        "tent": "Velg minst ett Tent-objekt.",
-        "guard": "Velg minst ett Guard-objekt.",
-        "keyName": "Gi nøkkelen et navn (dette blir en ny teller som sporer om den er funnet).",
-        "keyUsed": "«{{sid}}» brukes allerede av en annen teller — velg et annet nøkkelnavn.",
-        "loadMapTent": "Last inn en .map-fil for å finne Tent-posisjonene for den visuelle effekten (eller tøm VFX-feltet for å hoppe over den).",
-        "tentPosition": "Kunne ikke finne en kartposisjon for Tent-objektet «{{sid}}» — trengs for å plassere den visuelle effekten.",
         "hutPick": "Velg minst ett Hut of the Magi-objekt.",
         "eyePick": "Velg minst ett Eye of the Magi-objekt.",
         "loadMapPositions": "Last inn en .map-fil for å finne objektposisjonene før generering.",
-        "eyePosition": "Kunne ikke finne en kartposisjon for Eye-objektet «{{sid}}» — er det plassert og navngitt på det innlastede kartet?"
+        "eyePosition": "Kunne ikke finne en kartposisjon for Eye-objektet «{{sid}}» — er det plassert og navngitt på det innlastede kartet?",
+        "keyLockLoadMap": "Last inn en .map-fil: vaktene og teltene plasseres på den.",
+        "keyLockGuard": "Plasser grensevakten.",
+        "keyLockTent": "Plasser nøkkelmesterens telt.",
+        "keyLockSamePlace": "To objekter står på samme felt.",
+        "keyLockColourUsed": "Vaktene og teltene i {{colour}} er allerede satt opp på dette kartet."
+      },
+      "keyLock": {
+        "colour": "Farge",
+        "guards": "Grensevakt",
+        "tents": "Nøkkelmesterens telt",
+        "tile": "Felt {{x}}, {{z}}",
+        "notPlaced": "Ikke plassert ennå",
+        "placeOnMap": "Plasser på kartet: {{what}}",
+        "chooseLook": "Velg utseende til grensevakten",
+        "look": {
+          "label": "Utseende til grensevakten",
+          "fort_campaign": "Fort",
+          "pvp_promo_barracks": "Kaserne"
+        },
+        "colours": {
+          "red": "Rød",
+          "blue": "Blå",
+          "tan": "Beige",
+          "green": "Grønn",
+          "orange": "Oransje",
+          "purple": "Lilla",
+          "teal": "Turkis",
+          "pink": "Rosa"
+        }
       },
       "defs": {
         "seersHut": {
@@ -2276,36 +2300,8 @@
           "description": "Et synlig oppdrag delt ut ved et objekt, med oppdragsloggens tittel, beskrivelse og intro-/belønningsdialogene skrevet for deg i en tone du velger (heroisk, dyster, humoristisk, mystisk). Trekk på nytt til du liker ordlyden; rediger den senere i Lokaliseringsredigereren."
         },
         "keyLock": {
-          "name": "Keymaster's Tent / Border Guard",
-          "description": "Å besøke et hvilket som helst Tent låser opp hvert Guard som deler nøkkelen, permanent — den klassiske HoMM3-mekanikken med fargede porter, generalisert til så mange uavhengige nøkler du trenger.",
-          "slots": {
-            "tents": {
-              "label": "Tent-objekter",
-              "description": "Å besøke et av disse setter nøkkelen som funnet."
-            },
-            "guards": {
-              "label": "Guard-objekter",
-              "description": "Blokkerer passasje til nøkkelen er funnet, og fjernes deretter permanent."
-            }
-          },
-          "params": {
-            "keyCounterSid": {
-              "label": "Nøkkelnavn (ny teller)",
-              "placeholder": "f.eks. red_key_found"
-            },
-            "tentDialogSid": {
-              "label": "Tent-besøksdialog (valgfritt)",
-              "placeholder": "Eksisterende dialog-SID"
-            },
-            "guardBlockDialogSid": {
-              "label": "Guard-blokkeringsdialog (valgfritt)",
-              "placeholder": "Eksisterende dialog-SID"
-            },
-            "vfxSid": {
-              "label": "VFX ved Tent-aktivering (valgfritt)",
-              "placeholder": "f.eks. fx_map_fire"
-            }
-          }
+          "name": "Grensevakt og nøkkelmesterens telt",
+          "description": "Å besøke nøkkelmesterens telt lar heltene passere grensevakten i samme farge: den klassiske fargede porten fra HoMM3. Velg en farge og feltet til vakten og teltet; objektene og tekstene lages for deg."
         },
         "hutOfTheMagi": {
           "name": "Hut of the Magi / Eye of the Magi",

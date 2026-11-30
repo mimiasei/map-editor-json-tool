@@ -104,6 +104,7 @@ function buildReportText(result: ImportH3mResult): string {
   if (result.unreachablePlacements.length > 0) {
     lines.push('')
     lines.push(`WARNING: final reachability check found ${result.unreachablePlacements.length} placement(s) (including squads) still unreachable from any player start after auto-fix:`)
+    if (result.unreachableSealedInH3Count > 0) lines.push(`  (${result.unreachableSealedInH3Count} of them, the last in this list, cannot be walked to in the H3 map either.)`)
     for (const issue of result.unreachablePlacements) lines.push(`  ${describeUnreachablePlacement(issue)}`)
   }
   if (result.isolatedPlayerStarts.length > 0) {
@@ -374,6 +375,9 @@ export default function ImportH3mDialog({ open, onOpenChange }: Props) {
                   <p>
                     {t('common.importH3mDialog.unreachablePlacements', { count: result.unreachablePlacements.length })}
                   </p>
+                  {result.unreachableSealedInH3Count > 0 && (
+                    <p>{t('common.importH3mDialog.unreachableSealedInH3', { count: result.unreachableSealedInH3Count })}</p>
+                  )}
                   <ul className="list-disc pl-4 mt-1">
                     {result.unreachablePlacements.slice(0, 10).map((issue, i) => <li key={i}>{describeUnreachablePlacement(issue)}</li>)}
                   </ul>

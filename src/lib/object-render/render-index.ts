@@ -6,6 +6,7 @@
 import { convertFileSrc } from '@tauri-apps/api/core'
 import { isTauri } from '@/lib/native-fs'
 import { useObjectRenderStore, type RenderEntry, type RenderIndex } from '@/store/useObjectRenderStore'
+import { useScenarioStore } from '@/store/useScenarioStore'
 
 export { RENDER_PPU as RENDER_PX_PER_TILE } from './canvas-size'
 
@@ -70,6 +71,9 @@ export function objectRender(sid: string | undefined): ObjectRender | null {
 function renderId(index: RenderIndex, sid: string): string | null {
   const direct = index.aliases[sid] ?? sid
   if (direct in index.objects) return direct
+  // A custom map object is a clone of a real one and looks like it: it has no render of its own, so it uses its source's.
+  const source = useScenarioStore.getState().customMapObjects[sid]?.sourceObjectId
+  if (source && source !== sid) return renderId(index, source)
   let base = sid
   for (;;) {
     const next = base.replace(/^(custom|campaign)_/, '').replace(/_(custom|campaign)$/, '')
