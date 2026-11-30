@@ -6515,7 +6515,8 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                   height={1}
                   style={{ transform: `translate(${transform.x}px, ${transform.y}px)` }}
                 >
-                  <polygon
+                  {/* A polyline, not a polygon: no stroke is drawn back to the start (the area still closes itself when the drag ends). */}
+                  <polyline
                     points={lassoPath.map((q) => `${q.x * effectiveCellPx},${(sizeZ - q.z) * effectiveCellPx}`).join(' ')}
                     className="fill-amber-500/15 stroke-amber-500"
                     strokeWidth={2}
