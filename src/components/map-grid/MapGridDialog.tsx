@@ -1077,8 +1077,8 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   const clipboard = useMapGridStore((s) => s.clipboard)
   const setClipboard = useMapGridStore((s) => s.setClipboard)
   // The selection area painting is limited to. A mask made for another map size is ignored.
-  const storedMask = useMapGridStore((s) => s.selectionMask)
-  const setSelectionMask = useMapGridStore((s) => s.setSelectionMask)
+  const storedMask = useMapDocumentStore((s) => s.selectionMask)
+  const setSelectionMask = useMapDocumentStore((s) => s.setSelectionMask)
   const fuzzyEdge = useMapGridStore((s) => s.fuzzyEdge)
   const fuzzyEdgeWidth = useMapGridStore((s) => s.fuzzyEdgeWidth)
   const setFuzzyEdge = useMapGridStore((s) => s.setFuzzyEdge)

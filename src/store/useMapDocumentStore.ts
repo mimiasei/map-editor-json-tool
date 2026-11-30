@@ -73,6 +73,9 @@ export type CommitResult = { status: 'saved' } & MapSaveResult
 interface MapDocumentStore {
   container: MapContainer | null
   mapIsDirty: boolean
+  /** The Map Grid's selection area (1 = selected, one byte per tile), or null. Kept here so it is part of the undo history, with the edits it limits. */
+  selectionMask: Uint8Array | null
+  setSelectionMask: (mask: Uint8Array | null) => void
   /** Set by `commitToDisk` after a successful write whenever a save-time
    *  check finds a problem, so a single, app-shell-level dialog can show the
    *  offending objects as a post-save warning; cleared by
@@ -141,6 +144,9 @@ export const useMapDocumentStore = create<MapDocumentStore>()(
     (set, get) => ({
       container: null,
       mapIsDirty: false,
+      selectionMask: null,
+      // Not a map edit, so the map does not become dirty; the change is still one undo step.
+      setSelectionMask: (selectionMask) => set({ selectionMask }),
       mapValidationIssues: null,
       clearMapValidationIssues: () => set({ mapValidationIssues: null }),
 
@@ -233,7 +239,7 @@ export const useMapDocumentStore = create<MapDocumentStore>()(
       },
 
       loadContainer: (container) => {
-        set({ container, mapIsDirty: false })
+        set({ container, mapIsDirty: false, selectionMask: null })
         useMapDocumentStore.temporal.getState().clear()
         useStackOrderStore.getState().reset((containerToRawBlocks(container).block2 as { objectsFreeId?: number }).objectsFreeId ?? Infinity)
       },
@@ -271,7 +277,7 @@ export const useMapDocumentStore = create<MapDocumentStore>()(
       },
 
       clear: () => {
-        set({ container: null, mapIsDirty: false })
+        set({ container: null, mapIsDirty: false, selectionMask: null })
         useMapDocumentStore.temporal.getState().clear()
         useStackOrderStore.getState().reset(Infinity)
       },
@@ -280,18 +286,21 @@ export const useMapDocumentStore = create<MapDocumentStore>()(
         useMapDocumentStore.temporal.getState().undo()
         const current = get().container
         if (current) useMapContextStore.getState().setContext(extractMapContext(containerToRawBlocks(current)))
-        set({ mapIsDirty: useMapDocumentStore.temporal.getState().pastStates.length > 0 })
+        // A selection-only step in the history is not an unsaved change to the map.
+        set({ mapIsDirty: useMapDocumentStore.temporal.getState().pastStates.some((s) => s.container !== current) })
       },
       redo: () => {
+        const before = get().container
         useMapDocumentStore.temporal.getState().redo()
         const current = get().container
         if (current) useMapContextStore.getState().setContext(extractMapContext(containerToRawBlocks(current)))
-        set({ mapIsDirty: true })
+        // Redoing a selection-only step leaves the map as it was.
+        if (current !== before) set({ mapIsDirty: true })
       },
     }),
     {
-      partialize: (state) => ({ container: state.container }),
-      equality: (a, b) => a.container === b.container,
+      partialize: (state) => ({ container: state.container, selectionMask: state.selectionMask }),
+      equality: (a, b) => a.container === b.container && a.selectionMask === b.selectionMask,
       limit: 100,
     },
   ),

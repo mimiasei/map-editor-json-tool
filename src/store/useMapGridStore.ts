@@ -21,9 +21,6 @@ function saveFuzzy(on: boolean, width: number): void {
 }
 
 interface MapGridStore {
-  /** The tile area painting is limited to (1 = selected, one byte per tile), or null for the whole map. Not part of the document's undo. */
-  selectionMask: Uint8Array | null
-  setSelectionMask: (mask: Uint8Array | null) => void
   /** On the edge of the area, object tools place only non-blocking objects. */
   fuzzyEdge: boolean
   /** How many tiles in from the area's edge the fuzzy edge reaches (1-5). */
@@ -49,8 +46,6 @@ interface FocusRequest { x: number; z: number; requestId: number }
 let nextFocusRequestId = 0
 
 export const useMapGridStore = create<MapGridStore>((set, get) => ({
-    selectionMask: null,
-    setSelectionMask: (selectionMask) => set({ selectionMask }),
     fuzzyEdge: loadFuzzy().on,
     fuzzyEdgeWidth: loadFuzzy().width,
     setFuzzyEdge: (on, width) => {

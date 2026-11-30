@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Slider } from '@/components/ui/slider'
 import { Freehand, RectSelect, StepDown, StepUp } from '@/components/ui/icons'
-import { useMapGridStore } from '@/store/useMapGridStore'
+import { useMapDocumentStore } from '@/store/useMapDocumentStore'
 import ToolToaster from './ToolToaster'
 
 export interface PaintKind {
@@ -71,8 +71,8 @@ export default function PaintToaster({ title, onClose, kinds, bucket, shape, bru
   const bucketOn = bucket?.value ?? false
   const showShape = !!shape && !bucketOn
   const showBrush = !!brush && !bucketOn && shape?.value !== 'rectangle'
-  const hasArea = useMapGridStore((s) => s.selectionMask !== null)
-  const setSelectionMask = useMapGridStore((s) => s.setSelectionMask)
+  const hasArea = useMapDocumentStore((s) => s.selectionMask !== null)
+  const setSelectionMask = useMapDocumentStore((s) => s.setSelectionMask)
 
   return (
     <ToolToaster title={title} closeTitle={t('mapGrid.mapGridDialog.stopEsc')} onClose={onClose}>
