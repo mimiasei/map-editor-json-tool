@@ -25,6 +25,9 @@ import { readTemplateAndCatalog } from '@/lib/rmg/generate-map-file'
 import { BALANCE_TARGET_SCORE } from '@/lib/rmg/generate-map-file'
 import { ProgressStatus } from '@/components/common/ProgressStatus'
 import { DIFFICULTY_LEVELS, RICHNESS_LEVELS, WATER_LEVELS, type RmgDifficulty, type RmgRichness } from '@/lib/rmg/classic-presets'
+import TimingsPanel from '@/components/common/TimingsPanel'
+import { logInfo } from '@/lib/logger'
+import { formatDuration } from '@/lib/rmg/stage-timer'
 import { DECORATION_TYPES, TREASURE_TYPES, generateOnMap, OnMapCancelled, type DecorationType, type OnMapResult, type TreasureType } from '@/lib/rmg/generate-on-map'
 
 interface Props {
@@ -101,6 +104,7 @@ export default function GenerateOnMapDialog({ open, onOpenChange }: Props) {
   const [result, setResult] = useState<OnMapResult['added'] | null>(null)
   const [warnings, setWarnings] = useState<string[]>([])
   const [balance, setBalance] = useState<OnMapResult['balance']>(null)
+  const [timings, setTimings] = useState<OnMapResult['timings'] | null>(null)
   /** After Finish the layer settings are out of the way: only the four choices above and the summary stay. */
   const [finishMode, setFinishMode] = useState(false)
   const abortRef = useRef<AbortController | null>(null)
@@ -132,6 +136,7 @@ export default function GenerateOnMapDialog({ open, onOpenChange }: Props) {
     setResult(null)
     setWarnings([])
     setBalance(null)
+    setTimings(null)
     setFinishMode(finish)
     // Let the busy state paint before the synchronous generation blocks the thread.
     window.setTimeout(async () => {
@@ -164,6 +169,8 @@ export default function GenerateOnMapDialog({ open, onOpenChange }: Props) {
         setResult(out.added)
         setWarnings(out.warnings)
         setBalance(out.balance)
+        setTimings(out.timings)
+        logInfo(`Generate on map time: ${formatDuration(out.timings.totalMs)} — ${out.timings.stages.map((s) => `${s.label} ${formatDuration(s.ms)}`).join(', ')}`)
       } catch (e) {
         setError(e instanceof OnMapCancelled ? t('mapGrid.generateOnMap.cancelled') : e instanceof Error ? e.message : String(e))
       } finally {
@@ -227,6 +234,7 @@ export default function GenerateOnMapDialog({ open, onOpenChange }: Props) {
                 <p className="text-xs text-emerald-600">{t('mapGrid.generateOnMap.done', result)}</p>
                 {balance && <p className="text-xs">{t(balance.score < BALANCE_TARGET_SCORE && balance.reasons.length > 0 ? 'rmg.fairnessWarningReasons' : 'rmg.fairnessWarning', { score: balance.score, verdict: t(`validate.balance.verdicts.${balance.verdict}` as never), reasons: balance.reasons.join('; ') })}</p>}
                 {warnings.slice(0, 6).map((w) => <p key={w} className="text-xs text-muted-foreground">{w}</p>)}
+                {timings && <TimingsPanel timings={timings} />}
               </div>
             )}
 

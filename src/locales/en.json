@@ -954,6 +954,8 @@
     }
   },
   "shared": {
+    "timeTaken": "Time taken",
+    "total": "Total",
     "bannedArtifacts": "Banned artifacts",
     "banned": "{{size}} banned",
     "reset": "Reset",
@@ -3519,6 +3521,7 @@
       "writingMapFile": "Writing map file",
       "done": "Done",
       "checkingFairness": "Checking fairness of player zones (score {{score}}/100)",
+      "fairnessCheck": "Checking fairness",
       "rebalancePrefix": "Rebalancing players (try {{attempt}}/{{max}}, best fairness {{score}}/100) — ",
       "startingOver": "starting over"
     },

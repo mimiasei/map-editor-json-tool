@@ -975,6 +975,8 @@
     }
   },
   "shared": {
+    "timeTaken": "Temps écoulé",
+    "total": "Total",
     "bannedArtifacts": "Artefacts bannis",
     "banned": "{{size}} bannis",
     "reset": "Réinitialiser",
@@ -3560,6 +3562,7 @@
       "writingMapFile": "Écriture du fichier de carte",
       "done": "Terminé",
       "checkingFairness": "Vérification de l'équité des zones de joueur (score {{score}}/100)",
+      "fairnessCheck": "Vérification de l’équité",
       "rebalancePrefix": "Rééquilibrage des joueurs (essai {{attempt}}/{{max}}, meilleure équité {{score}}/100) — ",
       "startingOver": "nouveau départ"
     },

@@ -946,6 +946,8 @@
     }
   },
   "shared": {
+    "timeTaken": "Tid brukt",
+    "total": "Totalt",
     "bannedArtifacts": "Forbudte artefakter",
     "banned": "{{size}} forbudt",
     "reset": "Tilbakestill",
@@ -3511,6 +3513,7 @@
       "writingMapFile": "Skriver kartfil",
       "done": "Ferdig",
       "checkingFairness": "Sjekker rettferdigheten i spillersonene (poengsum {{score}}/100)",
+      "fairnessCheck": "Sjekker rettferdighet",
       "rebalancePrefix": "Balanserer spillere på nytt (forsøk {{attempt}}/{{max}}, beste rettferdighet {{score}}/100) —",
       "startingOver": "starter på nytt"
     },

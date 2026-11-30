@@ -946,6 +946,8 @@
     }
   },
   "shared": {
+    "timeTaken": "Benötigte Zeit",
+    "total": "Gesamt",
     "bannedArtifacts": "Gesperrte Artefakte",
     "banned": "{{size}} gesperrt",
     "reset": "Zurücksetzen",
@@ -3511,6 +3513,7 @@
       "writingMapFile": "Kartendatei wird geschrieben",
       "done": "Fertig",
       "checkingFairness": "Fairness der Spielerzonen wird geprüft (Wert {{score}}/100)",
+      "fairnessCheck": "Fairness prüfen",
       "rebalancePrefix": "Spieler werden neu ausbalanciert (Versuch {{attempt}}/{{max}}, beste Fairness {{score}}/100) — ",
       "startingOver": "Neustart"
     },

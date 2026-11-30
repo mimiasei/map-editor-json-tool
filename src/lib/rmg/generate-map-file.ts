@@ -27,6 +27,7 @@ import { yieldToUI } from '@/lib/async-utils'
 import { computePlayerBalance, type PlayerBalance } from '@/lib/map-grid/player-balance'
 import { runQualityPass } from './quality-pass'
 import type { RmgQuality } from './classic-presets'
+import { createStageTimer, type GenerationTimings } from './stage-timer'
 
 /** A generation scoring below this is re-rolled (up to `MAX_BALANCE_ATTEMPTS`
  *  total); the best-scoring attempt wins. */
@@ -105,6 +106,7 @@ export interface GeneratedMapBytes {
   unreachablePlacements: UnreachablePlacement[]
   isolatedPlayerStarts: IsolatedPlayerStart[]
   warnings: string[]
+  timings: GenerationTimings
 }
 
 /** The whole generation pipeline up to the finished gzipped `.map` bytes,
@@ -127,7 +129,14 @@ export async function generateRandomMapBytes(options: GenerateRandomMapFileOptio
   // 10% slice (60-90%) with a "Rebalancing" label that names the attempt and
   // the score it is trying to beat, so a longer run reads as deliberate work
   // rather than a stalled bar.
+  const timer = createStageTimer()
+  // The stage is timed under its plain label; the re-roll prefix would split one stage into one row per attempt.
+  const report = (label: string, pct: number): void => {
+    timer.mark(label)
+    options.onProgress?.(label, pct)
+  }
   const reportWindow = (lo: number, hi: number, prefix: string) => (label: string, pct: number): void => {
+    timer.mark(label)
     options.onProgress?.(`${prefix}${label}`, Math.round(lo + (pct / 100) * (hi - lo)))
   }
   // One fairness score everywhere (issue #255): the same `computePlayerBalance`
@@ -137,6 +146,7 @@ export async function generateRandomMapBytes(options: GenerateRandomMapFileOptio
   const quality = QUALITY_PRESETS[options.quality ?? 'normal']
   const generation: GenerateRandomMapOptions = { ...options, powerAwareInteractables: options.quality !== 'fast' }
   let best = await generateRandomMap(loaded.template, catalog, { ...generation, onProgress: reportWindow(0, 60, '') })
+  timer.mark(i18n.t('rmg.progress.fairnessCheck'))
   let bestScore = fairnessOf(best)
   options.onProgress?.(i18n.t('rmg.progress.checkingFairness', { score: bestScore }), 60)
   await yieldToUI()
@@ -150,20 +160,21 @@ export async function generateRandomMapBytes(options: GenerateRandomMapFileOptio
     options.onProgress?.(`${prefix}${i18n.t('rmg.progress.startingOver')}`, lo)
     await yieldToUI()
     const next = await generateRandomMap(loaded.template, catalog, { ...generation, onProgress: reportWindow(lo, Math.round(lo + slice), prefix) })
+    timer.mark(i18n.t('rmg.progress.fairnessCheck'))
     const nextScore = fairnessOf(next)
     if (nextScore > bestScore) { best = next; bestScore = nextScore }
   }
-  options.onProgress?.(i18n.t('rmg.progress.playerZonesBalanced'), 90)
+  report(i18n.t('rmg.progress.playerZonesBalanced'), 90)
   const { balanceReport } = best
   let container = best.container
   // A mirrored map must stay a mirror image and a game template decides where its own objects go, so neither gets one-sided moves.
   if (quality.passIterations > 0 && !options.mirrored && !options.gameTemplateJson && !options.terrainOnly) {
-    options.onProgress?.(i18n.t('rmg.progress.qualityPass'), 91)
+    report(i18n.t('rmg.progress.qualityPass'), 91)
     await yieldToUI()
     container = runQualityPass(container, catalog, { iterations: quality.passIterations, rng: options.rng ?? Math.random }).container
   }
 
-  options.onProgress?.(i18n.t('rmg.progress.autoFixing'), 92)
+  report(i18n.t('rmg.progress.autoFixing'), 92)
   await yieldToUI()
   // On a mirrored map the auto-fix may nudge an object on one side only; the two sides stay alike enough
   // (every footprint it reads honours the mirrored flag, see computeFootprintTiles).
@@ -178,7 +189,7 @@ export async function generateRandomMapBytes(options: GenerateRandomMapFileOptio
   // relocates the target itself as a last resort), so this final read-only
   // pass only ever reports what THAT couldn't safely resolve — a real,
   // disclosed gap in the generated map, not a pre-fix snapshot.
-  options.onProgress?.(i18n.t('rmg.progress.validatingReachability'), 96)
+  report(i18n.t('rmg.progress.validatingReachability'), 96)
   await yieldToUI()
   const finalContext = extractMapContext(containerToRawBlocks(fixed))
   const unreachablePlacements = findUnreachablePlacements(finalContext, catalog)
@@ -191,16 +202,17 @@ export async function generateRandomMapBytes(options: GenerateRandomMapFileOptio
   // runPlacementAutoFix.
   const isolatedPlayerStarts = findIsolatedPlayerStarts(finalContext, catalog)
 
-  options.onProgress?.(i18n.t('rmg.progress.writingMapFile'), 98)
+  report(i18n.t('rmg.progress.writingMapFile'), 98)
   await yieldToUI()
   const gzipped = await gzipBytes(buildMapContainer(fixed))
 
+  const timings = timer.finish()
   options.onProgress?.(i18n.t('rmg.progress.done'), 100)
   const playerBalance = computePlayerBalance(finalContext, catalog)
   const balanceWarnings = playerBalance && playerBalance.score < BALANCE_TARGET_SCORE && !options.gameTemplateJson
     ? [i18n.t(playerBalance.reasons.length > 0 ? 'rmg.fairnessWarningReasons' : 'rmg.fairnessWarning', { score: playerBalance.score, verdict: i18n.t(`validate.balance.verdicts.${playerBalance.verdict}`), reasons: playerBalance.reasons.join('; ') })]
     : []
-  return { bytes: gzipped, warnings: [...balanceWarnings, ...autoFixWarnings], balanceReport, playerBalance, unreachablePlacements, isolatedPlayerStarts }
+  return { bytes: gzipped, warnings: [...balanceWarnings, ...autoFixWarnings], balanceReport, playerBalance, unreachablePlacements, isolatedPlayerStarts, timings }
 }
 
 /**
@@ -208,7 +220,7 @@ export async function generateRandomMapBytes(options: GenerateRandomMapFileOptio
  * app exactly like Import Map/New Map would — with no file path yet.
  * Returns null only when not running in Tauri.
  */
-export async function generateRandomMapFile(options: GenerateRandomMapFileOptions): Promise<(OpenMapResult & { balanceReport: BalanceReport; playerBalance: PlayerBalance | null; unreachablePlacements: UnreachablePlacement[]; isolatedPlayerStarts: IsolatedPlayerStart[] }) | null> {
+export async function generateRandomMapFile(options: GenerateRandomMapFileOptions): Promise<(OpenMapResult & { balanceReport: BalanceReport; playerBalance: PlayerBalance | null; unreachablePlacements: UnreachablePlacement[]; isolatedPlayerStarts: IsolatedPlayerStart[]; timings: GenerationTimings }) | null> {
   const generated = await generateRandomMapBytes(options)
   if (!generated) return null
   const { bytes, warnings, ...reports } = generated

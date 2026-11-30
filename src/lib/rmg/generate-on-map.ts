@@ -33,6 +33,7 @@ import { RMG_GUARD_DIFFICULTY_RANGES, RMG_GUARD_RANDOM_WEIGHTS } from './guard-v
 import { paintOnMapTerrain, type OnMapTerrainLayer } from './on-map-terrain'
 import { zonesFromTerrain } from './zones-from-terrain'
 import i18n from '@/lib/i18n'
+import { createStageTimer, type GenerationTimings, type StageTimer } from './stage-timer'
 import { computePlayerBalance, type PlayerBalance } from '@/lib/map-grid/player-balance'
 import { BALANCE_TARGET_SCORE, MAX_BALANCE_ATTEMPTS as FULL_MAP_BALANCE_ATTEMPTS } from './generate-map-file'
 import { yieldToUI } from '@/lib/async-utils'
@@ -133,6 +134,7 @@ export interface OnMapResult {
   warnings: string[]
   /** How even the players' areas are after the run (null: the map has no painted player areas to compare). */
   balance: PlayerBalance | null
+  timings: GenerationTimings
 }
 
 function decorationTypeOf(sid: string, catalogById: Map<string, CatalogMapObject>): DecorationSubcategory {
@@ -166,8 +168,10 @@ export async function generateOnMap(container: MapContainer, catalog: GameCatalo
   const balanceOf = (result: { container: MapContainer }): PlayerBalance | null => computePlayerBalance(extractMapContext(containerToRawBlocks(result.container)), catalog)
   const windowed = (lo: number, hi: number, prefix: string) => (label: string, pct: number): void => onProgress?.(`${prefix}${label}`, Math.round(lo + (pct / 100) * (hi - lo)))
   const FIRST_ATTEMPT_END = 70
-  let best = await generateOnMapOnce(container, catalog, layers, rng, windowed(0, FIRST_ATTEMPT_END, ''), signal)
+  const timer = createStageTimer()
+  let best = await generateOnMapOnce(container, catalog, layers, rng, windowed(0, FIRST_ATTEMPT_END, ''), signal, timer)
   checkCancelled()
+  timer.mark(i18n.t('rmg.progress.fairnessCheck'))
   let bestBalance = balanceOf(best)
   let bestScore = bestBalance?.score ?? 100
   onProgress?.(i18n.t('rmg.progress.checkingFairness', { score: bestScore }), FIRST_ATTEMPT_END)
@@ -179,20 +183,23 @@ export async function generateOnMap(container: MapContainer, catalog: GameCatalo
     const prefix = i18n.t('rmg.progress.rebalancePrefix', { attempt, max: MAX_BALANCE_ATTEMPTS, score: bestScore })
     onProgress?.(`${prefix}${i18n.t('rmg.progress.startingOver')}`, lo)
     await yieldToUI()
-    const next = await generateOnMapOnce(container, catalog, layers, rng, windowed(lo, Math.round(lo + slice), prefix), signal)
+    const next = await generateOnMapOnce(container, catalog, layers, rng, windowed(lo, Math.round(lo + slice), prefix), signal, timer)
     checkCancelled()
+    timer.mark(i18n.t('rmg.progress.fairnessCheck'))
     const nextBalance = balanceOf(next)
     const nextScore = nextBalance?.score ?? 100
     if (nextScore > bestScore) { best = next; bestBalance = nextBalance; bestScore = nextScore }
   }
-  return { ...best, balance: bestBalance }
+  return { ...best, balance: bestBalance, timings: timer.finish() }
 }
 
-async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, layers: OnMapLayers, rng: () => number, onProgress?: (label: string, pct: number) => void, signal?: AbortSignal): Promise<Omit<OnMapResult, 'balance'>> {
+async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, layers: OnMapLayers, rng: () => number, onProgress?: (label: string, pct: number) => void, signal?: AbortSignal, timer?: StageTimer): Promise<Omit<OnMapResult, 'balance' | 'timings'>> {
   const progress = async (labelKey: string, pct: number): Promise<void> => {
     if (signal?.aborted) throw new OnMapCancelled()
+    const label = `${i18n.t(`mapGrid.generateOnMap.${labelKey}` as never)}…`
+    timer?.mark(label)
     if (!onProgress) return
-    onProgress(`${i18n.t(`mapGrid.generateOnMap.${labelKey}` as never)}…`, pct)
+    onProgress(label, pct)
     await yieldToUI()
     if (signal?.aborted) throw new OnMapCancelled()
   }

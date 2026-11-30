@@ -70,6 +70,8 @@ import { createSeededRng } from '@/lib/rmg/seeded-rng'
 import { loadClassicTuning } from '@/lib/rmg/load-tuning'
 import { useCatalogStore } from '@/store/useCatalogStore'
 import PlayerBalancePanel from '@/components/common/PlayerBalancePanel'
+import TimingsPanel from '@/components/common/TimingsPanel'
+import { formatDuration, type GenerationTimings } from '@/lib/rmg/stage-timer'
 import type { PlayerBalance } from '@/lib/map-grid/player-balance'
 import {
     COMPLEXITY_LEVELS,
@@ -267,7 +269,7 @@ export default function GenerateRandomMapDialog({ open, onOpenChange, onGenerate
   const [generating, setGenerating] = useState(false)
   // Result step (issue #255): the dialog stays open after generating so the
   // balance report can be read and the map re-rolled before committing.
-  const [generated, setGenerated] = useState<{ name: string; warnings: string[]; balance: PlayerBalance | null } | null>(null)
+  const [generated, setGenerated] = useState<{ name: string; warnings: string[]; balance: PlayerBalance | null; timings: GenerationTimings } | null>(null)
   const [genProgress, setGenProgress] = useState<{ pct: number; label: string } | null>(null)
 
   const [terrainOnly, setTerrainOnly] = useState(false)
@@ -510,7 +512,8 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
         logWarn(`Reachability check: ${result.isolatedPlayerStarts.length} player start(s) isolated from every other player`)
         for (const issue of result.isolatedPlayerStarts) logWarn(`  ${describeIsolatedPlayerStart(issue)}`)
       }
-      setGenerated({ name: result.name, warnings: result.warnings, balance: result.playerBalance })
+      setGenerated({ name: result.name, warnings: result.warnings, balance: result.playerBalance, timings: result.timings })
+      logInfo(`Generation time: ${formatDuration(result.timings.totalMs)} — ${result.timings.stages.map((s) => `${s.label} ${formatDuration(s.ms)}`).join(', ')}`)
     } catch (e) {
       logError(`Failed to generate random map: ${e instanceof Error ? e.message : String(e)}`)
     } finally {
@@ -700,6 +703,7 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
                 <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">{t('shared.playerBalance')}</h3>
                 <PlayerBalancePanel balance={generated.balance} />
               </div>
+              <TimingsPanel timings={generated.timings} />
               {generated.warnings.length > 0 && (
                 <div>
                   <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">{t('common.generateRandomMapDialog.notes')}</h3>
