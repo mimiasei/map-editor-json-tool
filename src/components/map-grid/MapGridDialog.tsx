@@ -984,6 +984,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
       poolChance: poolsEligible ? obstaclePoolChance : 0,
       crossBiomeChance: 1 - obstacleBiomePurity,
       allowHighContrastBiomes: obstacleAllowHighContrast,
+      walkableOnly: onFuzzyEdge,
     }).filter((a) => placeableInArea(a.sid, a.node))
   }, [fuzzyObstaclePools, sizeX, tilesMap, obstacleMountainChance, obstaclePoolChance, obstacleBiomePurity, obstacleAllowHighContrast])
   const [obstacleStaged, setObstacleStaged] = useState<{ node: number; sid: string }[]>([])
@@ -1033,8 +1034,8 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
       const v = tilesMap[n]
       return v >= 1 && v <= 7 ? (v as BiomeId) : undefined
     }, pools, treeKind === 'flowers'
-      ? { crossBiomeChance: 1 - flowerBiomePurity, allowHighContrastBiomes: flowerAllowHighContrast }
-      : { crossBiomeChance: 1 - treeBiomePurity, allowHighContrastBiomes: treeAllowHighContrast })
+      ? { crossBiomeChance: 1 - flowerBiomePurity, allowHighContrastBiomes: flowerAllowHighContrast, walkableOnly: onFuzzyEdge }
+      : { crossBiomeChance: 1 - treeBiomePurity, allowHighContrastBiomes: treeAllowHighContrast, walkableOnly: onFuzzyEdge })
     return (treeKind === 'flowers' ? rebalanceGrass(sampled, pools, flowerGrassChance) : sampled).filter((a) => placeableInArea(a.sid, a.node))
   }, [treeKind, treePools, walkablePools, sizeX, tilesMap, treeBiomePurity, treeAllowHighContrast, flowerBiomePurity, flowerAllowHighContrast, flowerGrassChance])
   const [treeStaged, setTreeStaged] = useState<{ node: number; sid: string }[]>([])
@@ -1091,6 +1092,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   // The tools' callbacks outlive a render, so they read the area through a ref.
   const areaRef = useRef<{ mask: Uint8Array; edge: Uint8Array | null; sizeX: number; sizeZ: number } | null>(null)
   areaRef.current = areaMask ? { mask: areaMask, edge: areaEdge, sizeX, sizeZ } : null
+  const onFuzzyEdge = (node: number): boolean => areaRef.current?.edge?.[node] === 1
   const limitToArea = (nodes: number[]): number[] => filterNodes(nodes, areaRef.current?.mask ?? null)
   const inArea = (node: number): boolean => !areaRef.current || areaRef.current.mask[node] === 1
   /** Whether this object may be painted here: inside the area, and on the fuzzy edge only if nothing of it blocks. */
