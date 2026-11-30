@@ -5,7 +5,7 @@ import { LAYOUT_ARCHETYPES, type LayoutArchetype } from './zone-archetypes'
 import { DEFAULT_CLASSIC_SETTINGS, COMPLEXITY_LEVELS, DIFFICULTY_LEVELS, RICHNESS_LEVELS, WATER_LEVELS, type ClassicSettings } from './classic-presets'
 import { parseWinConditionList } from './win-conditions'
 import { MAX_RANDOM_CITIES } from './rmg-tuning'
-import { MAP_SIZE_PRESETS, presetKey } from '@/components/common/NewMapDialog'
+import { MAP_SIZE_PRESETS, presetKey } from '@/lib/map-size'
 
 export interface HeadlessArgs {
   output: string

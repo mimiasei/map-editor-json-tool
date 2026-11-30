@@ -1016,6 +1016,8 @@
     "playerBalance": "Баланс гравців",
     "mapName": "Назва мапи",
     "size": "Розмір",
+    "width": "Ширина",
+    "height": "Висота",
     "players": "Гравці",
     "layout": "Схема",
     "bannedSpells": "Заборонені чари",

@@ -21,7 +21,8 @@ import { DraggableDialogContent, DraggableDialogDragHandle } from '@/components/
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import MapSizeSelects from '@/components/common/MapSizeSelects'
+import { DEFAULT_MAP_SIZE, parseSizeKey, presetKey } from '@/lib/map-size'
 import { BIOME_BASE_COLORS, type BiomeId } from '@/lib/map-grid/terrain-colors'
 import { createNewMap } from '@/lib/create-map'
 import { logError, logInfo } from '@/lib/logger'
@@ -34,28 +35,7 @@ interface Props {
   onCreated: (result: { name: string; warnings: string[] }) => void
 }
 
-/** Every size this project's own map-format research confirms the real game
- *  ships (not just squares — several real maps are rectangular). */
-export const MAP_SIZE_PRESETS: { sizeX: number; sizeZ: number }[] = [
-  { sizeX: 16, sizeZ: 16 },
-  { sizeX: 32, sizeZ: 32 },
-  { sizeX: 48, sizeZ: 32 },
-  { sizeX: 48, sizeZ: 48 },
-  { sizeX: 64, sizeZ: 32 },
-  { sizeX: 64, sizeZ: 48 },
-  { sizeX: 64, sizeZ: 64 },
-  { sizeX: 80, sizeZ: 80 },
-  { sizeX: 96, sizeZ: 64 },
-  { sizeX: 96, sizeZ: 96 },
-  { sizeX: 128, sizeZ: 64 },
-  { sizeX: 128, sizeZ: 128 },
-  { sizeX: 256, sizeZ: 128 },
-  { sizeX: 256, sizeZ: 256 },
-]
-export function presetKey(p: { sizeX: number; sizeZ: number }): string {
-  return `${p.sizeX}x${p.sizeZ}`
-}
-const DEFAULT_SIZE_KEY = presetKey({ sizeX: 64, sizeZ: 64 })
+const DEFAULT_SIZE_KEY = presetKey(DEFAULT_MAP_SIZE)
 
 const BIOME_ORDER: BiomeId[] = [1, 2, 3, 4, 5, 6, 7]
 
@@ -66,7 +46,7 @@ export default function NewMapDialog({ open, onOpenChange, onCreated }: Props) {
   const [biomeId, setBiomeId] = useState<BiomeId>(1)
   const [creating, setCreating] = useState(false)
 
-  const selectedSize = MAP_SIZE_PRESETS.find((p) => presetKey(p) === sizeKey) ?? MAP_SIZE_PRESETS[6]
+  const selectedSize = parseSizeKey(sizeKey) ?? DEFAULT_MAP_SIZE
 
   const handleCreate = async () => {
     setCreating(true)
@@ -96,17 +76,7 @@ export default function NewMapDialog({ open, onOpenChange, onCreated }: Props) {
             <Input id="new-map-name" value={mapName} onChange={(e) => setMapName(e.target.value)} className="h-8 text-sm" />
           </div>
 
-          <div className="space-y-1.5">
-            <Label className="text-xs">{t('shared.size')}</Label>
-            <Select value={sizeKey} onValueChange={setSizeKey}>
-              <SelectTrigger className="h-8 text-sm"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                {MAP_SIZE_PRESETS.map((p) => (
-                  <SelectItem key={presetKey(p)} value={presetKey(p)}>{p.sizeX} × {p.sizeZ}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+          <MapSizeSelects sizeKey={sizeKey} onChange={setSizeKey} />
 
           <div className="space-y-1.5">
             <Label className="text-xs">{t('common.newMapDialog.terrainBiome')}</Label>
@@ -136,7 +106,7 @@ export default function NewMapDialog({ open, onOpenChange, onCreated }: Props) {
           <Button variant="ghost" size="sm" data-skin-large onClick={() => onOpenChange(false)} disabled={creating}>
             {t('shared.cancel')}
           </Button>
-          <Button size="sm" data-skin-large data-tour="new-map-create" onClick={handleCreate} disabled={creating || !mapName.trim()}>
+          <Button size="sm" data-skin-large data-tour="new-map-create" onClick={handleCreate} disabled={creating || !mapName.trim() || !parseSizeKey(sizeKey)}>
             {creating ? t('common.newMapDialog.creating') : t('shared.create')}
           </Button>
         </div>

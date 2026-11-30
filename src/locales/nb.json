@@ -958,6 +958,8 @@
     "playerBalance": "Spillerbalanse",
     "mapName": "Kartnavn",
     "size": "Størrelse",
+    "width": "Bredde",
+    "height": "Høyde",
     "players": "Spillere",
     "layout": "Oppsett",
     "bannedSpells": "Forbudte trylleformler",

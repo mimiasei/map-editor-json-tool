@@ -1016,6 +1016,8 @@
     "playerBalance": "Balans graczy",
     "mapName": "Nazwa mapy",
     "size": "Rozmiar",
+    "width": "Szerokość",
+    "height": "Wysokość",
     "players": "Gracze",
     "layout": "Układ",
     "bannedSpells": "Zakazane zaklęcia",

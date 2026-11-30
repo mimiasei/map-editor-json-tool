@@ -987,6 +987,8 @@
     "playerBalance": "Équilibre des joueurs",
     "mapName": "Nom de la carte",
     "size": "Taille",
+    "width": "Largeur",
+    "height": "Hauteur",
     "players": "Joueurs",
     "layout": "Disposition",
     "bannedSpells": "Sorts bannis",

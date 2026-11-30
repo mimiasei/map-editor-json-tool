@@ -958,6 +958,8 @@
     "playerBalance": "Spielerbalance",
     "mapName": "Kartenname",
     "size": "Größe",
+    "width": "Breite",
+    "height": "Höhe",
     "players": "Spieler",
     "layout": "Layout",
     "bannedSpells": "Gesperrte Zauber",
