@@ -54,8 +54,8 @@ export default function SelectionToaster(p: Props) {
   const rotateKey = label(useHotkeyCombo('gridRotate'))
   const deleteKey = label(useHotkeyCombo('gridDelete'))
   const escKey = ' (Esc)'
-  const deselectKey = label(useHotkeyCombo('gridDeselect'))
-  const invertKey = label(useHotkeyCombo('gridInvertSelection'))
+  const deselectCombo = useHotkeyCombo('gridDeselect')
+  const invertCombo = useHotkeyCombo('gridInvertSelection')
   const none = p.selectedCount === 0
   const row = 'h-7 w-full justify-start gap-2 px-2 text-xs'
 
@@ -132,12 +132,18 @@ export default function SelectionToaster(p: Props) {
           <p className="font-medium">{p.areaCount > 0 ? t('mapGrid.mapGridDialog.copy.area', { count: p.areaCount }) : t('mapGrid.mapGridDialog.copy.areaNone')}</p>
           <p className="text-muted-foreground">{t('mapGrid.mapGridDialog.copy.areaHint')}</p>
           <div className="grid grid-cols-2 gap-1">
-            <Button variant="outline" size="sm" className="h-7 gap-1 px-2 text-xs" disabled={p.areaCount === 0} onClick={p.onDeselectArea}>
-              <X className="h-3.5 w-3.5" />{t('mapGrid.mapGridDialog.copy.deselectArea')}{deselectKey}
-            </Button>
-            <Button variant="outline" size="sm" className="h-7 gap-1 px-2 text-xs" onClick={p.onInvertArea}>
-              <FlipHorizontal className="h-3.5 w-3.5" />{t('mapGrid.mapGridDialog.copy.invertArea')}{invertKey}
-            </Button>
+            <div className="flex flex-col items-center gap-0.5">
+              <Button variant="outline" size="sm" className="h-7 w-full gap-1 px-2 text-xs" disabled={p.areaCount === 0} onClick={p.onDeselectArea}>
+                <X className="h-3.5 w-3.5" />{t('mapGrid.mapGridDialog.copy.deselectArea')}
+              </Button>
+              {deselectCombo && <span className="text-[10px] text-muted-foreground">{comboLabel(deselectCombo)}</span>}
+            </div>
+            <div className="flex flex-col items-center gap-0.5">
+              <Button variant="outline" size="sm" className="h-7 w-full gap-1 px-2 text-xs" onClick={p.onInvertArea}>
+                <FlipHorizontal className="h-3.5 w-3.5" />{t('mapGrid.mapGridDialog.copy.invertArea')}
+              </Button>
+              {invertCombo && <span className="text-[10px] text-muted-foreground">{comboLabel(invertCombo)}</span>}
+            </div>
           </div>
           <label className="flex items-center justify-between gap-2" title={t('mapGrid.mapGridDialog.copy.fuzzyEdgeTitle')}>
             <span>{t('mapGrid.mapGridDialog.copy.fuzzyEdge')}</span>
