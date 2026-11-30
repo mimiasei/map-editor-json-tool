@@ -1,12 +1,14 @@
 Desktop release for macOS (Apple Silicon), Windows, and Linux.
 
-### What's new since 0.9.14
+### What's new since 0.9.17
 
-- **H3 import, timed events**: a timed event reaches only the players its player mask names, instead of every player. Unowned H3 towns (random towns) get no owner instead of defaulting to Player 1. The day-1 message dialog's first slide is now called `start`, so the game no longer shows a blank dialog.
-- **H3 import, auto-fix**: the fixer runs once more as the last pass of an import, deletes a cave rock that stands on an object's entrance, and clears the chain of objects between a player start and the rest of the map when it is walled off from every other player.
-- **Validation**: a **Scale all guards** button in the guard section of the validator.
-- **Publish**: the notice after Save to publish the map is a centred modal instead of a corner toast, slightly wider, with its title on one line.
+- **H3 import: Border Guards, Border Gates and Keymaster's Tents**: they now convert. Each colour gets its own custom objects, named with the colour, and one hidden quest. Visiting the tent of a colour opens every guard of that colour for everyone; before that the guard says which colour of tent to find. The texts are the H3 ones.
+- **H3 import: decoration**: every blocking H3 decoration tile is now blocked in the converted map. Lakes are covered by pool models that lie on the lake, and cells the placed models missed get a one-tile tree, rock or bush of the right biome. Entrances stay open.
+- **H3 import: islands and rooms**: shipyard portals stay on their island and are moved again after the last fix if something closes them in. The rooms behind Quest Guards are opened. Placements that cannot be reached are sorted: the ones the conversion cut off are moved, and the report lists last those that cannot be walked to in the H3 map either.
+- **H3 import fixes**: no more "Source coordinate outside emitted envelope" error on maps with a landmark at the edge (Crimson and Clover, Tale of two lands, Carpe Diem).
+- **Script template: Border Guard and Keymaster's Tent**: pick a colour and a look (Fort or Barracks), then place the guard and the tent on the map with the locate button. The template makes the objects and the quest. One pair per colour.
+- **Custom map objects** show the render of the object they are cloned from in the Map Grid, not the small icon.
 
-Not played in the game: the H3 import and auto-fix changes were checked by importing real H3 maps in scripts, not by playing the results.
+Not played in the game: the decoration, portal and Quest Guard changes were checked on imported maps only. The border guard quest was played from the H3 import, not from the script template. New texts in French, German, Norwegian, Polish, Ukrainian and Russian need native review.
 
-See [CHANGELOG](https://github.com/mimiasei/map-editor-json-tool/compare/v0.9.14...v0.9.16) for what changed.
+See [CHANGELOG](https://github.com/mimiasei/map-editor-json-tool/compare/v0.9.17...v0.9.18) for what changed.
