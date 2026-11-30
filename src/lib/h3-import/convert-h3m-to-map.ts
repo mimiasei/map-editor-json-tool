@@ -63,7 +63,7 @@ import { dedupeSid, generateDisplayNameSid } from '@/lib/slugify'
 import { mapNameSnakeCase, mintCustomSid } from '@/lib/zip-export'
 import type { CustomMapObjectDefinition } from '@/types/custom-map-object'
 import { buildGlobalEventQuest, type GlobalEventQuest } from './global-events'
-import { colourName, guardNameOf, tentNameOf, H3_BORDER_GATE_OBJECT_ID, INERT_LOGIC_SOURCE, BORDER_GUARD_SOURCE_SID, buildBorderGuardScripts, H3_BORDER_GUARD_OBJECT_ID, H3_KEYMASTER_TENT_OBJECT_ID, KEYMASTER_TENT_SOURCE_SID, type KeyObjectPlacement } from './border-guards'
+import { colourName, keyObjectDefinition, H3_BORDER_GATE_OBJECT_ID, BORDER_GUARD_SOURCE_SID, buildBorderGuardScripts, H3_BORDER_GUARD_OBJECT_ID, H3_KEYMASTER_TENT_OBJECT_ID, KEYMASTER_TENT_SOURCE_SID, type KeyObjectPlacement } from './border-guards'
 import type { DialogFlow } from '@/types/dialog'
 import { buildVariantFamilies, pickVariant, createSeededRng, seedFromString } from './scenery-variants'
 import {
@@ -1450,28 +1450,19 @@ export async function convertH3mToMap(
   Object.assign(dialogFlows, borderGuardScripts.dialogFlows)
   Object.assign(localizationTokens, borderGuardScripts.localizationTokens)
   const keySidOf = new Map<string, string>()
-  const cloneKeyObject = (sourceSid: string, colour: number, prefix: string, name: string, description: string, narrative: string) => {
-    const source = catalogById.get(sourceSid)
-    if (!source) return
+  const cloneKeyObject = (role: 'guard' | 'tent', colour: number, prefix: string) => {
     const sid = mintCustomSid(mapName || title || '', prefix, [...catalog.mapObjects.map((o) => o.id), ...customMapObjects.map((o) => o.id)])
-    localizationTokens[`${sid}_name`] = name
-    localizationTokens[`${sid}_description`] = description
-    localizationTokens[`${sid}_narrativeDescription`] = narrative
-    // A clone with no logic at all showed only the forbidden cursor in the game (a hero cannot interact with it). The game's own scripted-interaction
-    // objects (campaign_M4_diary, block_campaign) carry an invisible, unlimited event bank that adds 0 move points (shipped to the folder the source file really sits in, nested one level deeper than the catalog's sourcePath): an interaction that does nothing itself.
-    const inert = catalog.objectLogics.find((l) => l.id === INERT_LOGIC_SOURCE)
-    customMapObjects.push({
-      id: sid, sourceObjectId: sourceSid,
-      ...(inert ? { logic: { ...inert.raw, id: sid }, logicSourcePath: 'event_banks/campaign_objects', logicSourceObjectId: INERT_LOGIC_SOURCE } : { noNativeLogic: true }),
-      template: { ...source.raw, id: sid, name: `${sid}_name`, description: `${sid}_description`, narrativeDescription: `${sid}_narrativeDescription` },
-    })
-    keySidOf.set(`${sourceSid}:${colour}`, sid)
+    const made = keyObjectDefinition(catalog, role, colour, sid)
+    if (!made) return
+    Object.assign(localizationTokens, made.tokens)
+    customMapObjects.push(made.definition)
+    keySidOf.set(`${role === 'guard' ? BORDER_GUARD_SOURCE_SID : KEYMASTER_TENT_SOURCE_SID}:${colour}`, sid)
   }
   // One clone per colour and role: the colour is in the name the game shows, the only thing that tells the lookalike objects apart.
   for (const colour of new Set(keyPlacements.map((p) => p.colour))) {
     const colourWord = colourName(colour)
-    cloneKeyObject(BORDER_GUARD_SOURCE_SID, colour, `border_guard_${colourWord}`, guardNameOf(colour), `Only lets heroes pass once a ${colourWord} Keymaster's Tent has been visited.`, 'A guard on watch at a border.')
-    cloneKeyObject(KEYMASTER_TENT_SOURCE_SID, colour, `keymaster_tent_${colourWord}`, tentNameOf(colour), `Visit it to let heroes pass the ${colourWord} Border Guards.`, 'A tent where the caretaker sends word to the border.')
+    cloneKeyObject('guard', colour, `border_guard_${colourWord}`)
+    cloneKeyObject('tent', colour, `keymaster_tent_${colourWord}`)
   }
   const colourOfId = new Map(keyPlacements.map((p) => [p.id, p.colour]))
   const objects = Array.from(objectGroups.entries()).flatMap(([sid, g]) => {

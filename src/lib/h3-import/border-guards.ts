@@ -1,4 +1,4 @@
-// ─── H3 Border Guards and Keymaster Tents → custom objects + one quest per colour ──────────────────────────────
+// ─── Border Guards and Keymaster's Tents: custom objects + one quest per colour (H3 import and the Border Guard script template) ──────────────────────────────
 // H3: visiting a coloured Keymaster Tent lets the player's heroes through every Border Guard of that colour. OE has neither object, so both become
 // map-local clones of real interactable templates (the custom map object mechanism, like the subterranean gates) carrying an inert logic, and one hidden
 // quest per colour does the rest: a counter says whether the tent was visited; a guard visited before that sends the hero back, after that it is
@@ -9,6 +9,8 @@
 // documents BreakInterruptions + StepBack for battles), and that the cloned meshes (`fort_campaign`, `temporary_camp`) show up as intended.
 
 import type { DialogFlow } from '@/types/dialog'
+import type { GameCatalog } from '@/lib/catalog/types'
+import type { CustomMapObjectDefinition } from '@/types/custom-map-object'
 
 export const H3_BORDER_GUARD_OBJECT_ID = 9
 export const H3_KEYMASTER_TENT_OBJECT_ID = 10
@@ -30,14 +32,15 @@ const capitalised = (word: string): string => word.charAt(0).toUpperCase() + wor
 export const guardNameOf = (colour: number): string => `${capitalised(colourName(colour))} Border Guard`
 export const tentNameOf = (colour: number): string => `${capitalised(colourName(colour))} Keymaster's Tent`
 
-const TEXT = {
+export const TEXT = {
   guardBlocked: '"No one told me of your coming," says the Border Guard. "I cannot let you pass. Perhaps you should first seek a {colour} Keymaster\'s Tent."',
   guardOpen: 'As you reign in your horse, a guard steps up to you, "Welcome. I have received word of your arrival. Do you wish to pass at this time?"',
   tentFirst: 'The caretaker of this Keymaster\'s Tent seems happy to see you. "Ah, finally someone worthy," he says. "I shall send word immediately to the Border Guard that you be allowed to pass."',
   tentAgain: 'The caretaker of this keymaster\'s tent recognizes you as you approach. "I have already sent word that you be allowed to pass." he says. "Begone."',
 }
 
-export interface KeyObjectPlacement { id: number; role: 'guard' | 'tent'; colour: number }
+/** `entity`: the entity sid the object already has (the script template names them itself); without it one is made from the colour and the order. */
+export interface KeyObjectPlacement { id: number; role: 'guard' | 'tent'; colour: number; entity?: string }
 
 interface QuestCondition { comment: string; p: string[]; counter: number; c: string }
 interface QuestAction { comment: string; p: string[]; a: string }
@@ -88,7 +91,7 @@ export function buildBorderGuardScripts(placements: KeyObjectPlacement[], idPref
     const counterSid = `${idPrefix}keymaster_${name}_visited`
     const mine = placements.filter((p) => p.colour === colour)
     // No `sharing`: the shipped maps' counters have none, and DialogIfCounter works with the map's own counters only (guide).
-    out.counters.push({ sid: counterSid, value: 0, comment: `H3 import: 1 once a ${name} Keymaster's Tent has been visited` })
+    out.counters.push({ sid: counterSid, value: 0, comment: `1 once a ${name} Keymaster's Tent has been visited` })
     // The first visit's dialog sets the counter when it opens.
     const firstDialog = dialog(`${idPrefix}keymaster_tent_${name}_first`, 'tentFirst', { mapActions: [act('CounterSet', [counterSid, '1'])] })
     const triggers: QuestTrigger[] = []
@@ -98,11 +101,11 @@ export function buildBorderGuardScripts(placements: KeyObjectPlacement[], idPref
     const trigger = (entity: string, actions: QuestAction[]): QuestTrigger => ({ comment: '', repeat: true, conditionsLogic: 'And', conditions: [cond('ObjectInteractionAfter', [entity])], actions })
     for (const p of mine) {
       if (p.role === 'tent') {
-        const entity = `${idPrefix}keymaster_tent_${name}_${++tents}`
+        const entity = p.entity ?? `${idPrefix}keymaster_tent_${name}_${++tents}`
         out.entities.push({ id: p.id, sid: entity })
         triggers.push(trigger(entity, [act('DialogIfCounter', [againDialog, counterSid, '=', '1']), act('DialogIfCounter', [firstDialog, counterSid, '=', '0'])]))
       } else {
-        const entity = `${idPrefix}border_guard_${name}_${++guards}`
+        const entity = p.entity ?? `${idPrefix}border_guard_${name}_${++guards}`
         out.entities.push({ id: p.id, sid: entity })
         // Each guard has its own "pass" dialog: showing it deletes that guard.
         // mapActions, not closeMapActions: the log of the game shows the dialog closing with no deletion, while CounterSet in mapActions works (tent dialog).
@@ -114,10 +117,33 @@ export function buildBorderGuardScripts(placements: KeyObjectPlacement[], idPref
     const nameSid = `${questSid}_name_sid`
     out.localizationTokens[nameSid] = `Keymaster (${name})`
     out.quests.push({
-      sid: questSid, activeOnStart: true, comment: `H3 import: ${name} Keymaster's Tents open the ${name} Border Guards`, main: false, hidden: true,
+      sid: questSid, activeOnStart: true, comment: `${name} Keymaster's Tents open the ${name} Border Guards`, main: false, hidden: true,
       name: nameSid, desc: '', sharing: 'Clone',
       subQuests: [{ sid: `${questSid}_sub`, activeOnStart: true, hidden: true, name: nameSid, desc: '', comment: '', triggers }],
     })
   }
   return out
+}
+
+/** The map-local clone of a guard or a tent in one colour: a real interactable template with the game's inert interaction logic (a clone with no logic at all
+ *  showed only the forbidden cursor in the game; campaign_M4_diary and block_campaign are the game's own scripted-interaction objects). The colour is in the
+ *  name, the only thing that tells the lookalike objects apart. Null when the catalog lacks the source template. */
+export function keyObjectDefinition(catalog: GameCatalog, role: 'guard' | 'tent', colour: number, sid: string): { definition: CustomMapObjectDefinition; tokens: Record<string, string> } | null {
+  const sourceSid = role === 'guard' ? BORDER_GUARD_SOURCE_SID : KEYMASTER_TENT_SOURCE_SID
+  const source = catalog.mapObjects.find((o) => o.id === sourceSid)
+  if (!source) return null
+  const colourWord = colourName(colour)
+  const tokens = {
+    [`${sid}_name`]: role === 'guard' ? guardNameOf(colour) : tentNameOf(colour),
+    [`${sid}_description`]: role === 'guard' ? `Only lets heroes pass once a ${colourWord} Keymaster's Tent has been visited.` : `Visit it to let heroes pass the ${colourWord} Border Guards.`,
+    [`${sid}_narrativeDescription`]: role === 'guard' ? 'A guard on watch at a border.' : 'A tent where the caretaker sends word to the border.',
+  }
+  const inert = catalog.objectLogics.find((l) => l.id === INERT_LOGIC_SOURCE)
+  const definition: CustomMapObjectDefinition = {
+    id: sid, sourceObjectId: sourceSid,
+    // Shipped to the folder the source file really sits in, one level deeper than the catalog's own sourcePath.
+    ...(inert ? { logic: { ...inert.raw, id: sid }, logicSourcePath: 'event_banks/campaign_objects', logicSourceObjectId: INERT_LOGIC_SOURCE } : { noNativeLogic: true }),
+    template: { ...source.raw, id: sid, name: `${sid}_name`, description: `${sid}_description`, narrativeDescription: `${sid}_narrativeDescription` },
+  }
+  return { definition, tokens }
 }

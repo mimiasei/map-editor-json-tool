@@ -2260,16 +2260,36 @@
         "loadMapSphinx": "Load a .map file to resolve the Sphinx position for the combat penalty.",
         "sphinxPosition": "Could not resolve a map position for Sphinx object \"{{sid}}\".",
         "giver": "Pick the object that gives the quest.",
-        "tent": "Pick at least one Tent object.",
-        "guard": "Pick at least one Guard object.",
-        "keyName": "Name the key (this becomes a new counter tracking whether it has been found).",
-        "keyUsed": "\"{{sid}}\" is already used by another counter — pick a different key name.",
-        "loadMapTent": "Load a .map file to resolve Tent positions for the visual effect (or clear the VFX field to skip it).",
-        "tentPosition": "Could not resolve a map position for Tent object \"{{sid}}\" — needed to place the visual effect.",
         "hutPick": "Pick at least one Hut of the Magi object.",
         "eyePick": "Pick at least one Eye of the Magi object.",
         "loadMapPositions": "Load a .map file to resolve object positions before generating.",
-        "eyePosition": "Could not resolve a map position for Eye object \"{{sid}}\" — is it placed and named on the loaded map?"
+        "eyePosition": "Could not resolve a map position for Eye object \"{{sid}}\" — is it placed and named on the loaded map?",
+        "keyLockLoadMap": "Load a .map file: the guards and tents are placed on it.",
+        "keyLockGuard": "Place at least one Border Guard.",
+        "keyLockTent": "Place at least one Keymaster's Tent.",
+        "keyLockSamePlace": "Two objects are on the same tile.",
+        "keyLockColourUsed": "The {{colour}} guards and tents are already set up on this map."
+      },
+      "keyLock": {
+        "colour": "Colour",
+        "guards": "Border Guards",
+        "tents": "Keymaster's Tents",
+        "addGuard": "Add a Border Guard",
+        "addTent": "Add a Keymaster's Tent",
+        "tile": "Tile {{x}}, {{z}}",
+        "notPlaced": "Not placed yet",
+        "placeOnMap": "Place on the map: {{what}}",
+        "remove": "Remove",
+        "colours": {
+          "red": "Red",
+          "blue": "Blue",
+          "tan": "Tan",
+          "green": "Green",
+          "orange": "Orange",
+          "purple": "Purple",
+          "teal": "Teal",
+          "pink": "Pink"
+        }
       },
       "defs": {
         "seersHut": {
@@ -2285,36 +2305,8 @@
           "description": "A visible quest handed out at an object, with the quest log title, description and the intro/reward dialogs written for you in a tone you pick (heroic, grim, humorous, mysterious). Re-roll until you like the wording; edit it later in the Localization editor."
         },
         "keyLock": {
-          "name": "Keymaster's Tent / Border Guard",
-          "description": "Visiting any Tent unlocks every Guard sharing its key, permanently — the classic HoMM3 colored gate mechanic, generalized to as many independent keys as you need.",
-          "slots": {
-            "tents": {
-              "label": "Tent objects",
-              "description": "Visiting any of these sets the key as found."
-            },
-            "guards": {
-              "label": "Guard objects",
-              "description": "Blocks passage until the key is found, then is removed permanently."
-            }
-          },
-          "params": {
-            "keyCounterSid": {
-              "label": "Key name (new counter)",
-              "placeholder": "e.g. red_key_found"
-            },
-            "tentDialogSid": {
-              "label": "Tent visit dialog (optional)",
-              "placeholder": "Existing dialog SID"
-            },
-            "guardBlockDialogSid": {
-              "label": "Guard block dialog (optional)",
-              "placeholder": "Existing dialog SID"
-            },
-            "vfxSid": {
-              "label": "Tent activation VFX (optional)",
-              "placeholder": "e.g. fx_map_fire"
-            }
-          }
+          "name": "Border Guard and Keymaster's Tent",
+          "description": "Visiting a Keymaster's Tent lets heroes pass every Border Guard of its colour: the classic HoMM3 coloured gate. Pick a colour and the tile of each guard and tent; the objects and the texts are made for you."
         },
         "hutOfTheMagi": {
           "name": "Hut of the Magi / Eye of the Magi",
