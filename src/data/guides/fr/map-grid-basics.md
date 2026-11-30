@@ -29,7 +29,11 @@ Des numéros marquent le départ de chaque joueur.
 
 ## Sélectionner et copier {#select}
 
-Avec **Sélection** : cliquez sur un objet, Ctrl+clic pour ajouter, ou tracez un rectangle. Ctrl+C copie. Cliquez pour poser la copie, M la retourne, R la tourne, Échap arrête. Suppr efface la sélection.
+Avec **Sélection** : cliquez sur un objet, Maj+clic pour ajouter, ou tracez un rectangle ou un lasso. Ctrl+C copie. Cliquez pour poser la copie, M la retourne, R la tourne, Échap arrête. Suppr efface la sélection.
+
+## Zone de sélection {#area}
+
+Un rectangle ou un lasso tracé avec **Sélection** définit aussi la zone de sélection (fourmis marchantes). Tous les outils de peinture, seaux compris, ne modifient alors que les cases à l’intérieur. Maintenez Maj pour ajouter à la zone (le curseur montre une icône d’ajout), Alt pour retirer (une icône de retrait). Ctrl+D désélectionne, Ctrl+Maj+I inverse, Échap efface. **Bord flou** : le long de la limite (1 à 5 cases), les outils d’objets ne placent que des objets franchissables. Non testé dans le jeu.
 
 ## Réglages de la grille {#settings}
 

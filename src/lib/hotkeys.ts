@@ -48,6 +48,8 @@ export const HOTKEY_DEFS: readonly HotkeyDef[] = [
   { id: 'gridDeleteAlt', scope: 'mapGrid', group: 'mapEdit', defaultCombo: 'backspace' },
   { id: 'gridCopy', scope: 'mapGrid', group: 'mapClipboard', defaultCombo: 'mod+c' },
   { id: 'gridPaste', scope: 'mapGrid', group: 'mapClipboard', defaultCombo: 'mod+v' },
+  { id: 'gridDeselect', scope: 'mapGrid', group: 'mapClipboard', defaultCombo: 'mod+d' },
+  { id: 'gridInvertSelection', scope: 'mapGrid', group: 'mapClipboard', defaultCombo: 'mod+shift+i' },
   { id: 'gridFlip', scope: 'mapGrid', group: 'mapClipboard', defaultCombo: 'm' },
   { id: 'gridRotate', scope: 'mapGrid', group: 'mapClipboard', defaultCombo: 'r' },
   // Unbound by default: no key is free for it. The label is the minimap's own title.

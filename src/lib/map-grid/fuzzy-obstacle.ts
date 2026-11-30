@@ -418,6 +418,8 @@ export interface FuzzyObstacleOptions {
    *  entirely for every existing caller (the Fuzzy Obstacle brush editor
    *  tool), so this never changes behavior unless a caller opts in. */
   mountainChanceFor?: (node: number) => number
+  /** Nodes where only non-blocking objects (clutter, ground cover) may be picked: the Map Grid selection area's fuzzy edge. */
+  walkableOnly?: (node: number) => boolean
   /** Same idea as `mountainChanceFor`, for `poolChance`. */
   poolChanceFor?: (node: number) => number
   /** Called immediately after EVERY node's fate is decided (an addition, or
@@ -449,7 +451,7 @@ export function sampleFuzzyObstacles(
   pools: Record<BiomeId, FuzzyObstaclePool>,
   options: FuzzyObstacleOptions = {},
 ): { node: number; sid: string }[] {
-  const { edgeFalloff = 0.7, crossBiomeChance = 0.1, allowHighContrastBiomes = true, mountainChance = 0, poolChance = 0, rng = Math.random, mountainChanceFor, poolChanceFor, onDecided, weights } = options
+  const { edgeFalloff = 0.7, crossBiomeChance = 0.1, allowHighContrastBiomes = true, mountainChance = 0, poolChance = 0, rng = Math.random, mountainChanceFor, poolChanceFor, walkableOnly, onDecided, weights } = options
   const pObstacleFloor = 0.15
   const additions: { node: number; sid: string }[] = []
 
@@ -472,7 +474,8 @@ export function sampleFuzzyObstacles(
         pool = pick.pool
       }
     }
-    const hasAnyObstacleRole = pool.obstacles.length > 0 || pool.mountains.length > 0 || pool.pools.length > 0
+    const walkable = walkableOnly?.(node) ?? false
+    const hasAnyObstacleRole = !walkable && (pool.obstacles.length > 0 || pool.mountains.length > 0 || pool.pools.length > 0)
     const biomeWeights = weights?.[biomeId]
 
     let addition: { sid: string } | undefined

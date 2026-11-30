@@ -140,6 +140,9 @@ import {
   ZapIcon,
   ZoomInIcon,
   ZoomOutIcon,
+  Cursor02Icon,
+  CursorAddSelection02Icon,
+  CursorRemoveSelection02Icon,
 } from '@hugeicons/core-free-icons'
 
 export interface IconProps extends Omit<SVGProps<SVGSVGElement>, 'ref'> {
@@ -156,6 +159,17 @@ function make(icon: IconSvgElement, name: string): AppIcon {
   Icon.displayName = name
   return Icon
 }
+
+/** An icon as a CSS cursor (a data-URI image): a plain white stroke, no border. `hotX`/`hotY` are in the icon's 24-unit grid. */
+export function iconCursor(icon: IconSvgElement, hotX: number, hotY: number, fallback = 'default'): string {
+  const paths = icon.map(([tag, attrs]) => `<${tag} d="${(attrs as Record<string, string>).d}" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>`).join('')
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">${paths}</svg>`
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}") ${hotX} ${hotY}, ${fallback}`
+}
+/** The Select tool's mouse cursors: plain, adding to the area (Shift), taking away from it (Alt). */
+export const SELECT_CURSOR = iconCursor(Cursor02Icon, 4, 4)
+export const SELECT_CURSOR_ADD = iconCursor(CursorAddSelection02Icon, 4, 4)
+export const SELECT_CURSOR_SUBTRACT = iconCursor(CursorRemoveSelection02Icon, 4, 5)
 
 export const AlertTriangle = make(Alert01Icon, 'AlertTriangle')
 export const AppWindow = make(AppWindowIcon, 'AppWindow')

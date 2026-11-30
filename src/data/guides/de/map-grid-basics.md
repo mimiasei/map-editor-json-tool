@@ -29,7 +29,11 @@ Zahlen markieren den Start jedes Spielers.
 
 ## Auswählen und kopieren {#select}
 
-Mit **Auswahl**: Klicke ein Objekt an, Strg+Klick fügt hinzu, oder ziehe ein Rechteck auf. Strg+C kopiert. Klicke, um die Kopie abzusetzen, M spiegelt sie, R dreht sie, Esc beendet. Entf löscht die Auswahl.
+Mit **Auswahl**: Klicke ein Objekt an, Umschalt+Klick fügt hinzu, oder ziehe ein Rechteck oder Lasso auf. Strg+C kopiert. Klicke, um die Kopie abzusetzen, M spiegelt sie, R dreht sie, Esc beendet. Entf löscht die Auswahl.
+
+## Auswahlbereich {#area}
+
+Ein mit **Auswahl** aufgezogenes Rechteck oder Lasso legt auch den Auswahlbereich fest (laufende Ameisen). Jedes Malwerkzeug, auch die Füllung, ändert dann nur Felder darin. Mit gedrückter Umschalttaste fügst du dem Bereich hinzu (der Cursor zeigt ein Hinzufügen-Symbol), mit Alt nimmst du weg (ein Entfernen-Symbol). Strg+D hebt auf, Strg+Umschalt+I kehrt um, Esc löscht. **Weicher Rand**: entlang der Grenze (1-5 Felder) setzen Objektwerkzeuge nur begehbare Objekte. Im Spiel nicht getestet.
 
 ## Rastereinstellungen {#settings}
 

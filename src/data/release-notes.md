@@ -1,14 +1,11 @@
 Desktop release for macOS (Apple Silicon), Windows, and Linux.
 
-### What's new since 0.9.17
+### What's new since 0.9.18
 
-- **H3 import: Border Guards, Border Gates and Keymaster's Tents**: they now convert. Each colour gets its own custom objects, named with the colour, and one hidden quest. Visiting the tent of a colour opens every guard of that colour for everyone; before that the guard says which colour of tent to find. The texts are the H3 ones.
-- **H3 import: decoration**: every blocking H3 decoration tile is now blocked in the converted map. Lakes are covered by pool models that lie on the lake, and cells the placed models missed get a one-tile tree, rock or bush of the right biome. Entrances stay open.
-- **H3 import: islands and rooms**: shipyard portals stay on their island and are moved again after the last fix if something closes them in. The rooms behind Quest Guards are opened. Placements that cannot be reached are sorted: the ones the conversion cut off are moved, and the report lists last those that cannot be walked to in the H3 map either.
-- **H3 import fixes**: no more "Source coordinate outside emitted envelope" error on maps with a landmark at the edge (Crimson and Clover, Tale of two lands, Carpe Diem).
-- **Script template: Border Guard and Keymaster's Tent**: pick a colour and a look (Fort or Barracks), then place the guard and the tent on the map with the locate button. The template makes the objects and the quest. One pair per colour.
-- **Custom map objects** show the render of the object they are cloned from in the Map Grid, not the small icon.
+- **Map size**: the size dropdown is now two, **Width** and **Height**, in the random map generator and in New Map. Widths go from 32 to 512 in steps of 16. The height is the same as the width or half of it, and stays greyed out until a width is chosen. A saved size that no longer fits is moved to the nearest one.
+- **Random map generator on big maps**: a 512×512 map with 4 players no longer freezes at "Laying out zones and terrain". Laying out the zones, the river routing and the organic terrain blending are much faster. Zone layouts and rivers are the same as before. Organic terrain blending on 256×256 and larger maps now gives slightly different border tiles for the same seed. Generating a 512×512 map still takes a while.
+- **Generation time**: the end report of the random map generator and of Generate on map now shows **Time taken**, the total and the time spent in each stage (also written to the log).
 
-Not played in the game: the decoration, portal and Quest Guard changes were checked on imported maps only. The border guard quest was played from the H3 import, not from the script template. New texts in French, German, Norwegian, Polish, Ukrainian and Russian need native review.
+Not played in the game: the map-size and speed changes were checked with generated maps only. New texts in French, German, Norwegian, Polish, Ukrainian and Russian need native review.
 
-See [CHANGELOG](https://github.com/mimiasei/map-editor-json-tool/compare/v0.9.17...v0.9.18) for what changed.
+See [CHANGELOG](https://github.com/mimiasei/map-editor-json-tool/compare/v0.9.18...v0.9.19) for what changed.

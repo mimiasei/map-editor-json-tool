@@ -8,7 +8,24 @@
 import { create } from 'zustand'
 import type { ObjectClipboard } from '@/lib/map-grid/clipboard'
 
+const FUZZY_KEY = 'oe-map-grid-fuzzy-edge'
+function loadFuzzy(): { on: boolean; width: number } {
+  try {
+    const raw = JSON.parse(localStorage.getItem(FUZZY_KEY) ?? 'null') as { on?: unknown; width?: unknown } | null
+    const width = typeof raw?.width === 'number' ? Math.min(5, Math.max(1, Math.round(raw.width))) : 1
+    return { on: raw?.on === true, width }
+  } catch { return { on: false, width: 1 } }
+}
+function saveFuzzy(on: boolean, width: number): void {
+  try { localStorage.setItem(FUZZY_KEY, JSON.stringify({ on, width })) } catch { /* private mode: the setting just isn't kept */ }
+}
+
 interface MapGridStore {
+  /** On the edge of the area, object tools place only non-blocking objects. */
+  fuzzyEdge: boolean
+  /** How many tiles in from the area's edge the fuzzy edge reaches (1-5). */
+  fuzzyEdgeWidth: number
+  setFuzzyEdge: (on: boolean, width?: number) => void
   /** Tile node clicked in the grid, or null if none/cleared. */
   selectedNode: number | null
   /** True once the user closes the column via its own X — the column stays
@@ -28,7 +45,14 @@ interface FocusRequest { x: number; z: number; requestId: number }
 
 let nextFocusRequestId = 0
 
-export const useMapGridStore = create<MapGridStore>((set) => ({
+export const useMapGridStore = create<MapGridStore>((set, get) => ({
+    fuzzyEdge: loadFuzzy().on,
+    fuzzyEdgeWidth: loadFuzzy().width,
+    setFuzzyEdge: (on, width) => {
+      const w = width ?? get().fuzzyEdgeWidth
+      saveFuzzy(on, w)
+      set({ fuzzyEdge: on, fuzzyEdgeWidth: w })
+    },
     selectedNode: null,
     columnClosed: false,
     focusRequest: null,

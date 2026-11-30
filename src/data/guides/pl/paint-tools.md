@@ -45,7 +45,7 @@ Więcej w [Obiekty, gracze, spotkania](guide:objects-players-encounters).
 | **Strefy** | Stawia znacznik strefy. |
 | **Obszary graczy** | Maluje obszar oznaczony kolorem dla gracza. |
 | **Gumka** | Usuwa obiekty, jednostki i strefy, nie teren. |
-| **Zaznacz** | Zaznacza, kopiuje i usuwa obiekty. |
+| **Zaznacz** | Zaznacza, kopiuje i usuwa obiekty oraz ustawia obszar zaznaczenia, który ogranicza malowanie. |
 
 ## Wskazówki {#tips}
 

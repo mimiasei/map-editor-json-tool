@@ -29,7 +29,11 @@ Tall markerer starten til hver spiller.
 
 ## Velg og kopier {#select}
 
-Med **Velg**: klikk på et objekt, Ctrl+klikk for å legge til, eller dra et rektangel. Ctrl+C kopierer. Klikk for å sette ned kopien, M speiler den, R dreier den, Esc stopper. Delete fjerner utvalget.
+Med **Velg**: klikk på et objekt, Shift+klikk for å legge til, eller dra et rektangel eller lasso. Ctrl+C kopierer. Klikk for å sette ned kopien, M speiler den, R dreier den, Esc stopper. Delete fjerner utvalget.
+
+## Utvalgsområde {#area}
+
+Et rektangel eller lasso dratt med **Velg** setter også utvalgsområdet (marsjerende maur). Alle malerverktøy, også fyll, endrer da bare ruter innenfor. Hold Shift for å legge til området (markøren viser et tillegg-ikon), Alt for å fjerne (et fjern-ikon). Ctrl+D fjerner utvalget, Ctrl+Shift+I inverterer, Esc tømmer. **Myk kant**: langs grensen (1-5 ruter) plasserer objektverktøyene bare objekter man kan gå på. Ikke testet i spillet.
 
 ## Rutenettinnstillinger {#settings}
 

@@ -45,7 +45,7 @@ More in [Objects, players, encounters](guide:objects-players-encounters).
 | **Zones** | Places a zone marker. |
 | **Player Areas** | Paints a colour-coded area for a player. |
 | **Eraser** | Deletes objects, units and zones, not terrain. |
-| **Select** | Selects, copies and deletes objects. |
+| **Select** | Selects, copies and deletes objects, and sets the selection area that limits painting. |
 
 ## Tips {#tips}
 

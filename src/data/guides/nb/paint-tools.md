@@ -45,7 +45,7 @@ Mer i [Objekter, spillere, møter](guide:objects-players-encounters).
 | **Soner** | Plasserer en sonemarkør. |
 | **Spillerområder** | Maler et fargekodet område for en spiller. |
 | **Viskelær** | Sletter objekter, enheter og soner, ikke terreng. |
-| **Velg** | Velger, kopierer og sletter objekter. |
+| **Velg** | Velger, kopierer og sletter objekter, og setter utvalgsområdet som begrenser maling. |
 
 ## Tips {#tips}
 

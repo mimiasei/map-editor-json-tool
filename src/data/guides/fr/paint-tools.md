@@ -45,7 +45,7 @@ Plus dans [Objets, joueurs, rencontres](guide:objects-players-encounters).
 | **Zones** | Place un marqueur de zone. |
 | **Zones de joueur** | Peint une zone codée par couleur pour un joueur. |
 | **Gomme** | Supprime objets, unités et zones, pas le terrain. |
-| **Sélection** | Sélectionne, copie et supprime des objets. |
+| **Sélection** | Sélectionne, copie et supprime des objets, et définit la zone de sélection qui limite la peinture. |
 
 ## Conseils {#tips}
 

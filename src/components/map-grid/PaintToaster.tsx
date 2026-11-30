@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Slider } from '@/components/ui/slider'
 import { Freehand, RectSelect, StepDown, StepUp } from '@/components/ui/icons'
+import { useMapDocumentStore } from '@/store/useMapDocumentStore'
 import ToolToaster from './ToolToaster'
 
 export interface PaintKind {
@@ -70,9 +71,17 @@ export default function PaintToaster({ title, onClose, kinds, bucket, shape, bru
   const bucketOn = bucket?.value ?? false
   const showShape = !!shape && !bucketOn
   const showBrush = !!brush && !bucketOn && shape?.value !== 'rectangle'
+  const hasArea = useMapDocumentStore((s) => s.selectionMask !== null)
+  const setSelectionMask = useMapDocumentStore((s) => s.setSelectionMask)
 
   return (
     <ToolToaster title={title} closeTitle={t('mapGrid.mapGridDialog.stopEsc')} onClose={onClose}>
+      {hasArea && (
+        <div className="flex items-center justify-between gap-2 rounded border border-amber-500/50 bg-amber-500/10 px-2 py-1">
+          <span>{t('mapGrid.mapGridDialog.copy.limitedToArea')}</span>
+          <Button variant="ghost" size="sm" className="h-5 px-1.5 text-xs" onClick={() => setSelectionMask(null)}>{t('mapGrid.mapGridDialog.copy.deselectArea')}</Button>
+        </div>
+      )}
       {kinds && (
         <div className={kinds.list ? 'flex flex-col gap-1' : 'flex flex-wrap gap-1'}>
           {kinds.options.map((k) => (

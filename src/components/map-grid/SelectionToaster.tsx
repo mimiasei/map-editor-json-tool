@@ -6,6 +6,8 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
+import { Switch } from '@/components/ui/switch'
+import { Slider } from '@/components/ui/slider'
 import { Freehand, RectSelect, ClipboardCopy, ClipboardPaste, FlipHorizontal, Percent, RotateCw, Trash2, X } from '@/components/ui/icons'
 import { comboLabel } from '@/lib/hotkeys'
 import { useHotkeyCombo } from '@/store/useHotkeyStore'
@@ -22,6 +24,13 @@ interface Props {
   shape: 'rectangle' | 'lasso'
   onShape: (shape: 'rectangle' | 'lasso') => void
   note: string | null
+  /** Tiles in the selection area painting is limited to (0 = none). */
+  areaCount: number
+  fuzzyEdge: boolean
+  fuzzyEdgeWidth: number
+  onFuzzyEdge: (on: boolean, width?: number) => void
+  onDeselectArea: () => void
+  onInvertArea: () => void
   /** The prefab library button, rendered by the caller (it owns the clipboard and paste hand-over). */
   prefabs: ReactNode
   onCopy: () => void
@@ -45,6 +54,8 @@ export default function SelectionToaster(p: Props) {
   const rotateKey = label(useHotkeyCombo('gridRotate'))
   const deleteKey = label(useHotkeyCombo('gridDelete'))
   const escKey = ' (Esc)'
+  const deselectCombo = useHotkeyCombo('gridDeselect')
+  const invertCombo = useHotkeyCombo('gridInvertSelection')
   const none = p.selectedCount === 0
   const row = 'h-7 w-full justify-start gap-2 px-2 text-xs'
 
@@ -73,11 +84,7 @@ export default function SelectionToaster(p: Props) {
               </button>
             ))}
           </div>
-          <p className="text-muted-foreground">
-            {p.shape === 'rectangle'
-              ? `${t('mapGrid.mapGridDialog.rectHint.square')} · ${t('mapGrid.mapGridDialog.rectHint.fromCentre')}`
-              : t('mapGrid.mapGridDialog.copy.lassoHint')}
-          </p>
+          {p.shape === 'lasso' && <p className="text-muted-foreground">{t('mapGrid.mapGridDialog.copy.lassoHint')}</p>}
         </div>
       )}
       <p className="text-muted-foreground">
@@ -115,6 +122,37 @@ export default function SelectionToaster(p: Props) {
           </Button>
         )}
       </div>
+
+      {p.mode === 'select' && (
+        <div className="space-y-1.5 border-t border-border pt-1.5">
+          <p className="font-medium">{p.areaCount > 0 ? t('mapGrid.mapGridDialog.copy.area', { count: p.areaCount }) : t('mapGrid.mapGridDialog.copy.areaNone')}</p>
+          <p className="text-muted-foreground">{t('mapGrid.mapGridDialog.copy.areaHint')}</p>
+          <div className="grid grid-cols-2 gap-1">
+            <div className="flex flex-col items-center gap-0.5">
+              <Button variant="outline" size="sm" className="h-7 w-full gap-2 px-2 text-xs" disabled={p.areaCount === 0} onClick={p.onDeselectArea}>
+                <X className="h-3.5 w-3.5" />{t('mapGrid.mapGridDialog.copy.deselectArea')}
+              </Button>
+              {deselectCombo && <span className="text-[8px] text-muted-foreground">{comboLabel(deselectCombo)}</span>}
+            </div>
+            <div className="flex flex-col items-center gap-0.5">
+              <Button variant="outline" size="sm" className="h-7 w-full gap-2 px-2 text-xs" onClick={p.onInvertArea}>
+                <FlipHorizontal className="h-3.5 w-3.5" />{t('mapGrid.mapGridDialog.copy.invertArea')}
+              </Button>
+              {invertCombo && <span className="text-[8px] text-muted-foreground">{comboLabel(invertCombo)}</span>}
+            </div>
+          </div>
+          <label className="flex items-center justify-between gap-2" title={t('mapGrid.mapGridDialog.copy.fuzzyEdgeTitle')}>
+            <span>{t('mapGrid.mapGridDialog.copy.fuzzyEdge')}</span>
+            <Switch checked={p.fuzzyEdge} onCheckedChange={(on) => p.onFuzzyEdge(on)} />
+          </label>
+          {p.fuzzyEdge && (
+            <div className="space-y-1">
+              <div className="flex justify-between"><span>{t('mapGrid.mapGridDialog.copy.edgeWidth')}</span><span className="tabular-nums">{p.fuzzyEdgeWidth}</span></div>
+              <Slider min={1} max={5} step={1} value={[p.fuzzyEdgeWidth]} onValueChange={([w]) => p.onFuzzyEdge(true, w)} />
+            </div>
+          )}
+        </div>
+      )}
 
       {p.mode === 'select' && p.canEdit && (
         <div className="space-y-1 border-t border-border pt-1.5">

@@ -31,6 +31,7 @@ import { isDefaultDepthOrder, isFxSid, layerOrder, orderStack } from '@/lib/map-
 import { useCatalogStore } from '@/store/useCatalogStore'
 import { useScenarioStore } from '@/store/useScenarioStore'
 import { useMapGridStore } from '@/store/useMapGridStore'
+import { combineMask, edgeBand, filterNodes, invertMask, maskCount, maskFromNodes, maskOutline, placementAllowed } from '@/lib/map-grid/selection-mask'
 import { CatalogIcon } from '@/lib/catalog/thumbnails'
 import {
   buildTileIndex,
@@ -124,6 +125,7 @@ import { stepRotation } from '@/lib/map-write'
 import { randomDecorRotation } from '@/lib/h3-import/scenery-clusters'
 import { logError } from '@/lib/logger'
 import UndockButton from '@/components/panels/UndockButton'
+import { SELECT_CURSOR, SELECT_CURSOR_ADD, SELECT_CURSOR_SUBTRACT } from '@/components/ui/icons'
 import MapGridSettingsDialog, {
   loadMapGridSettings,
   TERRAIN_TEXTURE_STRENGTH,
@@ -401,7 +403,10 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   // undefined (both for every other kind, and if the edit failed).
   const applyEdit = useCallback((edit: MapSaveEdit, failureLabel: string): number | undefined => {
     try {
-      return useMapDocumentStore.getState().applyEdit(edit)
+      // With a selection area, paint edits keep only what lies inside it (the same filter every tool's preview already uses).
+      const limited = restrictEditToArea(edit)
+      if (!limited) return undefined
+      return useMapDocumentStore.getState().applyEdit(limited)
     } catch (e) {
       logError(`Failed to ${failureLabel}: ${e instanceof Error ? e.message : String(e)}`)
       return undefined
@@ -980,7 +985,8 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
       poolChance: poolsEligible ? obstaclePoolChance : 0,
       crossBiomeChance: 1 - obstacleBiomePurity,
       allowHighContrastBiomes: obstacleAllowHighContrast,
-    })
+      walkableOnly: onFuzzyEdge,
+    }).filter((a) => placeableInArea(a.sid, a.node))
   }, [fuzzyObstaclePools, sizeX, tilesMap, obstacleMountainChance, obstaclePoolChance, obstacleBiomePurity, obstacleAllowHighContrast])
   const [obstacleStaged, setObstacleStaged] = useState<{ node: number; sid: string }[]>([])
   // Per-stroke memory of what each tile got, so a growing stroke never re-rolls the tiles it already painted.
@@ -1029,9 +1035,9 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
       const v = tilesMap[n]
       return v >= 1 && v <= 7 ? (v as BiomeId) : undefined
     }, pools, treeKind === 'flowers'
-      ? { crossBiomeChance: 1 - flowerBiomePurity, allowHighContrastBiomes: flowerAllowHighContrast }
-      : { crossBiomeChance: 1 - treeBiomePurity, allowHighContrastBiomes: treeAllowHighContrast })
-    return treeKind === 'flowers' ? rebalanceGrass(sampled, pools, flowerGrassChance) : sampled
+      ? { crossBiomeChance: 1 - flowerBiomePurity, allowHighContrastBiomes: flowerAllowHighContrast, walkableOnly: onFuzzyEdge }
+      : { crossBiomeChance: 1 - treeBiomePurity, allowHighContrastBiomes: treeAllowHighContrast, walkableOnly: onFuzzyEdge })
+    return (treeKind === 'flowers' ? rebalanceGrass(sampled, pools, flowerGrassChance) : sampled).filter((a) => placeableInArea(a.sid, a.node))
   }, [treeKind, treePools, walkablePools, sizeX, tilesMap, treeBiomePurity, treeAllowHighContrast, flowerBiomePurity, flowerAllowHighContrast, flowerGrassChance])
   const [treeStaged, setTreeStaged] = useState<{ node: number; sid: string }[]>([])
   const treeDecidedRef = useRef(new Map<number, string | null>())
@@ -1070,6 +1076,51 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   const [copyNote, setCopyNote] = useState<string | null>(null)
   const clipboard = useMapGridStore((s) => s.clipboard)
   const setClipboard = useMapGridStore((s) => s.setClipboard)
+  // The selection area painting is limited to. A mask made for another map size is ignored.
+  const storedMask = useMapDocumentStore((s) => s.selectionMask)
+  const setSelectionMask = useMapDocumentStore((s) => s.setSelectionMask)
+  const fuzzyEdge = useMapGridStore((s) => s.fuzzyEdge)
+  const fuzzyEdgeWidth = useMapGridStore((s) => s.fuzzyEdgeWidth)
+  const setFuzzyEdge = useMapGridStore((s) => s.setFuzzyEdge)
+  const areaMask = storedMask && storedMask.length === sizeX * sizeZ ? storedMask : null
+  const catalogRef = useRef(catalog)
+  catalogRef.current = catalog
+  const areaCount = useMemo(() => (areaMask ? maskCount(areaMask) : 0), [areaMask])
+  /** Selected tiles that are within the fuzzy edge's width of the area's border (object tools place only walkable objects there). */
+  const areaEdge = useMemo(() => (areaMask && fuzzyEdge ? edgeBand(areaMask, sizeX, sizeZ, fuzzyEdgeWidth) : null), [areaMask, fuzzyEdge, fuzzyEdgeWidth, sizeX, sizeZ])
+  // The outline as one SVG path in the map's own pixels (the zoomed content div scales it).
+  const areaOutlinePath = useMemo(() => (areaMask ? maskOutline(areaMask, sizeX, sizeZ).map(([x1, z1, x2, z2]) => `M${x1 * BASE_CELL_PX} ${(sizeZ - z1) * BASE_CELL_PX}L${x2 * BASE_CELL_PX} ${(sizeZ - z2) * BASE_CELL_PX}`).join('') : ''), [areaMask, sizeX, sizeZ])
+  // The tools' callbacks outlive a render, so they read the area through a ref.
+  const areaRef = useRef<{ mask: Uint8Array; edge: Uint8Array | null; sizeX: number; sizeZ: number } | null>(null)
+  areaRef.current = areaMask ? { mask: areaMask, edge: areaEdge, sizeX, sizeZ } : null
+  const onFuzzyEdge = (node: number): boolean => areaRef.current?.edge?.[node] === 1
+  const limitToArea = (nodes: number[]): number[] => filterNodes(nodes, areaRef.current?.mask ?? null)
+  const inArea = (node: number): boolean => !areaRef.current || areaRef.current.mask[node] === 1
+  /** Whether this object may be painted here: inside the area, and on the fuzzy edge only if nothing of it blocks. */
+  const placeableInArea = (sid: string, node: number, rotation?: number): boolean => {
+    const area = areaRef.current
+    return !area || placementAllowed(sid, node, rotation, area, area.sizeX, area.sizeZ, catalogRef.current)
+  }
+  function restrictEditToArea(edit: MapSaveEdit): MapSaveEdit | null {
+    const area = areaRef.current
+    if (!area) return edit
+    switch (edit.kind) {
+      case 'paintTerrain': case 'paintLevel': case 'paintWater': case 'paintRoad': case 'paintClimb': case 'paintZone': case 'paintRiver': {
+        const changes = (edit.changes as { node: number }[]).filter((c) => area.mask[c.node] === 1)
+        return changes.length > 0 ? ({ ...edit, changes } as MapSaveEdit) : null
+      }
+      case 'paintObjects': {
+        const additions = edit.additions.filter((a) => placeableInArea(a.sid, a.node, a.rotation))
+        return additions.length > 0 ? { ...edit, additions } : null
+      }
+      case 'addObject': return (edit.entityType === 0 ? placeableInArea(edit.sid, edit.node, edit.rotation) : inArea(edit.node)) ? edit : null
+      case 'addMarker': return inArea(edit.node) ? edit : null
+      default: return edit
+    }
+  }
+  const growArea = (nodes: number[], mode: 'replace' | 'add' | 'subtract') => setSelectionMask(combineMask(areaMask, maskFromNodes(nodes, sizeX * sizeZ), mode))
+  const deselectArea = () => setSelectionMask(null)
+  const invertArea = () => setSelectionMask(areaMask ? invertMask(areaMask) : null)
   const eraserDragRef = useRef<Set<number> | null>(null)
   const stopEraser = () => { setEraserActive(false); setErasedKeys((prev) => (prev.size ? new Set() : prev)) }
   // The tile index registers an object on every footprint cell, the same overlap rule commitEraserStroke deletes by.
@@ -1151,7 +1202,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   // commitPaintStroke below (called from onPointerUp) for where this
   // actually applies to the document.
   const stagePaintNode = useCallback((node: number, biomeId: BiomeId) => {
-    const tiles = tilesInRadius(node % sizeX, Math.floor(node / sizeX), brushRadius, sizeX, sizeZ, brushDisperse)
+    const tiles = limitToArea(tilesInRadius(node % sizeX, Math.floor(node / sizeX), brushRadius, sizeX, sizeZ, brushDisperse))
     if (tiles.every((n) => paintStaged.get(n) === biomeId)) return
     setPaintStaged((prev) => {
       const next = new Map(prev)
@@ -1181,7 +1232,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     const targetBiome = tilesMap[node]
     const targetLevel = levelsMap[node]
     const objectsAsBoundary = settings.bucketFillObjectsAsBoundary
-    return floodFillRegion(node, sizeX, sizeZ, (n) => tilesMap[n] === targetBiome && levelsMap[n] === targetLevel && (!objectsAsBoundary || !blockedTileSet.has(n)))
+    return floodFillRegion(node, sizeX, sizeZ, (n) => inArea(n) && tilesMap[n] === targetBiome && levelsMap[n] === targetLevel && (!objectsAsBoundary || !blockedTileSet.has(n)))
   }, [tilesMap, levelsMap, sizeX, sizeZ, settings.bucketFillObjectsAsBoundary, blockedTileSet])
 
   // Click a tile, flood-fill every contiguous tile of ITS CURRENT biome with
@@ -1231,7 +1282,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     setPaintZoneStaged((prev) => (prev.size ? new Map() : prev))
   }
   const stageZoneNode = useCallback((node: number, zoneId: number) => {
-    const tiles = tilesInRadius(node % sizeX, Math.floor(node / sizeX), brushRadius, sizeX, sizeZ, brushDisperse)
+    const tiles = limitToArea(tilesInRadius(node % sizeX, Math.floor(node / sizeX), brushRadius, sizeX, sizeZ, brushDisperse))
     if (tiles.every((n) => paintZoneStaged.get(n) === zoneId)) return
     setPaintZoneStaged((prev) => {
       const next = new Map(prev)
@@ -1258,14 +1309,14 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     // Stops at blocked tiles (a closed wall) and at the edge of the clicked tile's biome (open ground between two terrains).
     const startBiome = tilesMap[node]
     const region = floodFillRegion(node, sizeX, sizeZ, (n) => {
-      if (blockedTileSet.has(n) || tilesMap[n] !== startBiome) return false
+      if (!inArea(n) || blockedTileSet.has(n) || tilesMap[n] !== startBiome) return false
       const z = customAreasPainting[n] ?? 0
       return z === 0 || z === startZone
     })
     if (region.length === 0) return
     // A city or mine inside the area is part of it: its blocked tiles are painted too (see zone-fill.ts).
     const inside = enclosedBlockedTiles(region, (n) => blockedTileSet.has(n), (n) => (customAreasPainting[n] ?? 0) === 0 || customAreasPainting[n] === startZone, sizeX, sizeZ)
-    applyEdit({ kind: 'paintZone', changes: [...region, ...inside].map((n) => ({ node: n, zoneId })) }, 'bucket-fill player area')
+    applyEdit({ kind: 'paintZone', changes: limitToArea([...region, ...inside]).map((n) => ({ node: n, zoneId })) }, 'bucket-fill player area')
   }, [customAreasPainting, tilesMap, sizeX, sizeZ, blockedTileSet, applyEdit])
 
   // Interactable brush settings + pool — declared here (rather than
@@ -1328,7 +1379,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     return false
   }, [levelsMap, sizeX, sizeZ])
   const applyRectangleFill = useCallback((tool: 'terrain' | 'level' | 'obstacles' | 'trees' | 'interactable' | 'squad' | 'eraser' | 'resource' | 'zone', bounds: RectangleBounds) => {
-    const nodes = nodesInRectangle(bounds, sizeX)
+    const nodes = limitToArea(nodesInRectangle(bounds, sizeX))
     if (nodes.length === 0) return
     if (tool === 'obstacles') {
       commitObstacleStroke(nodes)
@@ -1420,7 +1471,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   // commitLevelStroke below (called from onPointerUp) for where this
   // actually applies to the document.
   const stageLevelNode = useCallback((node: number, level: -1 | 0 | 1) => {
-    const tiles = tilesInRadius(node % sizeX, Math.floor(node / sizeX), brushRadius, sizeX, sizeZ, brushDisperse)
+    const tiles = limitToArea(tilesInRadius(node % sizeX, Math.floor(node / sizeX), brushRadius, sizeX, sizeZ, brushDisperse))
     if (tiles.every((n) => paintLevelStaged.get(n) === level)) return
     setPaintLevelStaged((prev) => {
       const next = new Map(prev)
@@ -1447,7 +1498,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   // tool clears its water instead (see paintLevelTiles in map-write.ts).
   const applyWaterFill = useCallback((node: number, waterId: number) => {
     if (levelsMap[node] !== -1) return
-    const region = floodFillRegion(node, sizeX, sizeZ, (n) => (levelsMap[n] ?? 0) === -1)
+    const region = floodFillRegion(node, sizeX, sizeZ, (n) => inArea(n) && (levelsMap[n] ?? 0) === -1)
     if (region.length === 0) return
     applyEdit({ kind: 'paintWater', changes: region.map((n) => ({ node: n, waterId })) }, 'paint water')
   }, [levelsMap, sizeX, sizeZ, applyEdit])
@@ -1470,7 +1521,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   // a real road is a single-tile-wide path, unlike Terrain/Level/Obstacles/
   // Trees/Ramp which are legitimately area brushes).
   const stageRoadNode = useCallback((node: number, roadId: number) => {
-    if (paintRoadStaged.get(node) === roadId) return
+    if (!inArea(node) || paintRoadStaged.get(node) === roadId) return
     setPaintRoadStaged((prev) => {
       const next = new Map(prev)
       next.set(node, roadId)
@@ -1508,7 +1559,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   // Deliberately NOT scaled by brushRadius/brushDisperse (user-requested —
   // unlike every area brush, a ramp tile is a single structural marker).
   const stageRampNode = useCallback((node: number) => {
-    if (!isValidRampNode(node) || paintRampStaged.has(node)) return
+    if (!inArea(node) || !isValidRampNode(node) || paintRampStaged.has(node)) return
     setPaintRampStaged((prev) => new Set(prev).add(node))
   }, [paintRampStaged, isValidRampNode])
   const commitRampStroke = useCallback(() => {
@@ -1530,7 +1581,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   const [interactableStaged, setInteractableStaged] = useState<Map<number, string>>(new Map())
   const stageInteractableNode = useCallback((node: number) => {
     if (!interactablePools) return
-    const tiles = tilesInRadius(node % sizeX, Math.floor(node / sizeX), brushRadius, sizeX, sizeZ, brushDisperse)
+    const tiles = limitToArea(tilesInRadius(node % sizeX, Math.floor(node / sizeX), brushRadius, sizeX, sizeZ, brushDisperse))
       .filter((n) => !interactableStaged.has(n))
     if (tiles.length === 0) return
     setInteractableStaged((prev) => {
@@ -1569,7 +1620,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   const squadPaintingRef = useRef(false)
   const [squadStaged, setSquadStaged] = useState<Map<number, { requestedValue: number; fraction: string }>>(new Map())
   const stageSquadNode = useCallback((node: number) => {
-    const tiles = tilesInRadius(node % sizeX, Math.floor(node / sizeX), brushRadius, sizeX, sizeZ, brushDisperse)
+    const tiles = limitToArea(tilesInRadius(node % sizeX, Math.floor(node / sizeX), brushRadius, sizeX, sizeZ, brushDisperse))
       .filter((n) => !squadStaged.has(n))
     if (tiles.length === 0) return
     setSquadStaged((prev) => {
@@ -1608,7 +1659,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     const resourcePaintingRef = useRef(false)
     const [resourceStaged, setResourceStaged] = useState<Map<number, string>>(new Map())
     const stageResourceNode = useCallback((node: number) => {
-        const tiles = tilesInRadius(node % sizeX, Math.floor(node / sizeX), brushRadius, sizeX, sizeZ, brushDisperse)
+        const tiles = limitToArea(tilesInRadius(node % sizeX, Math.floor(node / sizeX), brushRadius, sizeX, sizeZ, brushDisperse))
           .filter((n) => !resourceStaged.has(n))
         if (tiles.length === 0) return
         setResourceStaged((prev) => {
@@ -1980,7 +2031,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
       riverDragRef.current = []
       e.currentTarget.setPointerCapture(e.pointerId)
       const node = screenToNode(e.clientX, e.clientY, e.currentTarget.getBoundingClientRect())
-      if (node !== null) {
+      if (node !== null && inArea(node)) {
         riverDragRef.current.push(node)
         setRiverStaged(new Set(riverDragRef.current))
       }
@@ -2010,7 +2061,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
       e.currentTarget.setPointerCapture(e.pointerId)
       const node = screenToNode(e.clientX, e.clientY, e.currentTarget.getBoundingClientRect())
       if (node !== null) {
-        for (const n of tilesInRadius(node % sizeX, Math.floor(node / sizeX), brushRadius, sizeX, sizeZ, brushDisperse)) {
+        for (const n of limitToArea(tilesInRadius(node % sizeX, Math.floor(node / sizeX), brushRadius, sizeX, sizeZ, brushDisperse))) {
           obstacleDragRef.current.add(n)
         }
         previewObstacleStroke([...obstacleDragRef.current])
@@ -2039,7 +2090,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
       e.currentTarget.setPointerCapture(e.pointerId)
       const node = screenToNode(e.clientX, e.clientY, e.currentTarget.getBoundingClientRect())
       if (node !== null) {
-        for (const n of tilesInRadius(node % sizeX, Math.floor(node / sizeX), brushRadius, sizeX, sizeZ, brushDisperse)) {
+        for (const n of limitToArea(tilesInRadius(node % sizeX, Math.floor(node / sizeX), brushRadius, sizeX, sizeZ, brushDisperse))) {
           treeDragRef.current.add(n)
         }
         previewTreeStroke([...treeDragRef.current])
@@ -2062,7 +2113,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
       e.currentTarget.setPointerCapture(e.pointerId)
       const node = screenToNode(e.clientX, e.clientY, e.currentTarget.getBoundingClientRect())
       if (node !== null) {
-        const tiles = tilesInRadius(node % sizeX, Math.floor(node / sizeX), brushRadius, sizeX, sizeZ, brushDisperse)
+        const tiles = limitToArea(tilesInRadius(node % sizeX, Math.floor(node / sizeX), brushRadius, sizeX, sizeZ, brushDisperse))
         for (const n of tiles) eraserDragRef.current.add(n)
         hideErasedAt(tiles)
       }
@@ -2198,7 +2249,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
       const { x, z } = screenToTileRaw(e.clientX, e.clientY, e.currentTarget.getBoundingClientRect())
       rectPointerRef.current = { x, z }
       setRectMods((prev) => (prev.shift === e.shiftKey && prev.alt === e.altKey ? prev : { shift: e.shiftKey, alt: e.altKey }))
-      const bounds = computeRectangleBounds(drag.startX, drag.startZ, x, z, e.shiftKey, e.altKey, sizeX, sizeZ)
+      const bounds = computeRectangleBounds(drag.startX, drag.startZ, x, z, drag.tool !== 'select' && e.shiftKey, drag.tool !== 'select' && e.altKey, sizeX, sizeZ)
       // Same tile bounds: keep the old object so a pointer move inside one tile does not re-render this whole dialog.
       setRectanglePreview((prev) => (prev && prev.minX === bounds.minX && prev.maxX === bounds.maxX && prev.minZ === bounds.minZ && prev.maxZ === bounds.maxZ ? prev : bounds))
       return
@@ -2253,7 +2304,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     }
     if (riverDragRef.current) {
       const node = screenToNode(e.clientX, e.clientY, e.currentTarget.getBoundingClientRect())
-      if (node !== null && riverDragRef.current[riverDragRef.current.length - 1] !== node) {
+      if (node !== null && inArea(node) && riverDragRef.current[riverDragRef.current.length - 1] !== node) {
         riverDragRef.current.push(node)
         setRiverStaged(new Set(riverDragRef.current))
       }
@@ -2263,7 +2314,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     if (obstacleDragRef.current) {
       const node = screenToNode(e.clientX, e.clientY, e.currentTarget.getBoundingClientRect())
       if (node !== null) {
-        for (const n of tilesInRadius(node % sizeX, Math.floor(node / sizeX), brushRadius, sizeX, sizeZ, brushDisperse)) {
+        for (const n of limitToArea(tilesInRadius(node % sizeX, Math.floor(node / sizeX), brushRadius, sizeX, sizeZ, brushDisperse))) {
           obstacleDragRef.current.add(n)
         }
         previewObstacleStroke([...obstacleDragRef.current])
@@ -2274,7 +2325,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     if (treeDragRef.current) {
       const node = screenToNode(e.clientX, e.clientY, e.currentTarget.getBoundingClientRect())
       if (node !== null) {
-        for (const n of tilesInRadius(node % sizeX, Math.floor(node / sizeX), brushRadius, sizeX, sizeZ, brushDisperse)) {
+        for (const n of limitToArea(tilesInRadius(node % sizeX, Math.floor(node / sizeX), brushRadius, sizeX, sizeZ, brushDisperse))) {
           treeDragRef.current.add(n)
         }
         previewTreeStroke([...treeDragRef.current])
@@ -2285,7 +2336,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     if (eraserDragRef.current) {
       const node = screenToNode(e.clientX, e.clientY, e.currentTarget.getBoundingClientRect())
       if (node !== null) {
-        const tiles = tilesInRadius(node % sizeX, Math.floor(node / sizeX), brushRadius, sizeX, sizeZ, brushDisperse)
+        const tiles = limitToArea(tilesInRadius(node % sizeX, Math.floor(node / sizeX), brushRadius, sizeX, sizeZ, brushDisperse))
         for (const n of tiles) eraserDragRef.current.add(n)
         hideErasedAt(tiles)
       }
@@ -2420,16 +2471,20 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
       lassoRef.current = null
       setLassoPath(null)
       if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId)
-      const additive = e.ctrlKey || e.metaKey
+      // Shift (or Ctrl) adds, Alt takes away from the selection area; Alt leaves the selected objects alone.
+      const additive = e.ctrlKey || e.metaKey || e.shiftKey
       const start = path[0]
       // A loop that never left its first tile is a click.
       if (path.every((q) => Math.hypot(q.x - start.x, q.z - start.z) < 1)) {
         const x = Math.min(sizeX - 1, Math.max(0, Math.floor(start.x)))
         const z = Math.min(sizeZ - 1, Math.max(0, Math.floor(start.z)))
-        applySelectHit({ minX: x, maxX: x, minZ: z, maxZ: z }, additive)
+        applySelectHit({ minX: x, maxX: x, minZ: z, maxZ: z }, additive, e.altKey)
         return
       }
-      const hits = keysOnNodes(nodesInPolygon(path, sizeX, sizeZ), (n) => tileIndex.get(n) ?? [])
+      const inLoop = nodesInPolygon(path, sizeX, sizeZ)
+      growArea(inLoop, e.altKey ? 'subtract' : additive ? 'add' : 'replace')
+      if (e.altKey) return
+      const hits = keysOnNodes(inLoop, (n) => tileIndex.get(n) ?? [])
       setCopyNote(null)
       setSelectedKeys((prev) => combineSelection(prev, hits, additive ? 'add' : 'replace'))
       return
@@ -2437,16 +2492,18 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     if (rectangleDragRef.current) {
       const drag = rectangleDragRef.current
       const { x, z } = screenToTileRaw(e.clientX, e.clientY, e.currentTarget.getBoundingClientRect())
-      const bounds = computeRectangleBounds(drag.startX, drag.startZ, x, z, e.shiftKey, e.altKey, sizeX, sizeZ)
+      // Select uses Shift and Alt to add to / take away from the area, so they do not square or centre its rectangle.
+      const selecting = drag.tool === 'select'
+      const bounds = computeRectangleBounds(drag.startX, drag.startZ, x, z, !selecting && e.shiftKey, !selecting && e.altKey, sizeX, sizeZ)
       // 'objects' is handled directly (not via applyRectangleFill) since it
       // needs placingSid/commitObjectPaintStroke, both declared later in
       // this component — safe to reference here since onPointerUp is a
       // plain function, not a useCallback with an eagerly-evaluated deps
       // array, but not safe to add to applyRectangleFill's own deps list.
       if (drag.tool === 'objects') {
-        commitObjectPaintStroke(nodesInRectangle(bounds, sizeX))
+        commitObjectPaintStroke(limitToArea(nodesInRectangle(bounds, sizeX)))
       } else if (drag.tool === 'select') {
-        applySelectHit(bounds, e.ctrlKey || e.metaKey)
+        applySelectHit(bounds, e.ctrlKey || e.metaKey || e.shiftKey, e.altKey)
       } else {
         applyRectangleFill(drag.tool, bounds)
       }
@@ -2594,7 +2651,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
         if (node !== null) {
           const tiles = isSingleTileSid(placingSid)
             ? [node]
-            : tilesInRadius(node % sizeX, Math.floor(node / sizeX), brushRadius, sizeX, sizeZ, brushDisperse)
+            : limitToArea(tilesInRadius(node % sizeX, Math.floor(node / sizeX), brushRadius, sizeX, sizeZ, brushDisperse))
           commitObjectPaintStroke(tiles)
         }
       } else if (wasClick && placingCreatureId) {
@@ -3350,6 +3407,27 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
       ctx.fillRect(x, sizeZ - 1 - z, 1, 1)
     }
   }, [blockedCanvasEl, sizeX, sizeZ, settings.showBlockedTiles, blockedTileSet, entranceTileSet])
+
+  // The selection area: tiles outside it are dimmed, and the fuzzy edge band is tinted amber.
+  const [areaCanvasEl, setAreaCanvasEl] = useState<HTMLCanvasElement | null>(null)
+  useEffect(() => {
+    if (!areaCanvasEl || sizeX <= 0 || sizeZ <= 0) return
+    areaCanvasEl.width = sizeX
+    areaCanvasEl.height = sizeZ
+    const ctx = areaCanvasEl.getContext('2d')
+    if (!ctx) return
+    ctx.clearRect(0, 0, sizeX, sizeZ)
+    if (!areaMask) return
+    const image = ctx.createImageData(sizeX, sizeZ)
+    for (let node = 0; node < areaMask.length; node++) {
+      const x = node % sizeX
+      const z = (node - x) / sizeX
+      const at = ((sizeZ - 1 - z) * sizeX + x) * 4
+      if (!areaMask[node]) { image.data[at + 3] = 90 }
+      else if (areaEdge?.[node]) { image.data[at] = 245; image.data[at + 1] = 158; image.data[at + 2] = 11; image.data[at + 3] = 80 }
+    }
+    ctx.putImageData(image, 0, 0)
+  }, [areaCanvasEl, sizeX, sizeZ, areaMask, areaEdge])
 
   // ── Player Areas overlay canvas — a translucent fill per zone id
   // (zone-colors.ts), skipping unpainted (0) tiles entirely. Stacked right
@@ -4157,8 +4235,11 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   )
 
   // A click picks the top object of the tile (Ctrl toggles it); a dragged rectangle picks everything standing in it (Ctrl adds).
-  const applySelectHit = (bounds: RectangleBounds, additive: boolean) => {
+  const applySelectHit = (bounds: RectangleBounds, additive: boolean, subtract = false) => {
     const single = bounds.minX === bounds.maxX && bounds.minZ === bounds.maxZ
+    // A click only picks an object; a dragged rectangle also sets the selection area (Ctrl adds to it, Ctrl+Shift takes away).
+    if (!single) growArea(nodesInRectangle(bounds, sizeX), subtract ? 'subtract' : additive ? 'add' : 'replace')
+    if (subtract) return
     let hits: string[]
     if (single) {
       const item = primaryByNode.get(bounds.minZ * sizeX + bounds.minX)?.primary
@@ -4301,6 +4382,25 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
 
   // Shift and Alt pressed or released mid-drag redraw the rectangle without the mouse having to move. Alt is swallowed because on Windows a
   // lone Alt press otherwise moves focus to the menu bar and the drag loses its keys.
+  // Which of Shift (add) / Alt (take away) is held in the Select tool, for the cursor. Alt is swallowed for the same reason as above.
+  const [selectMod, setSelectMod] = useState<'add' | 'subtract' | null>(null)
+  useEffect(() => {
+    if (copyMode !== 'select') { setSelectMod(null); return }
+    const handler = (e: KeyboardEvent) => {
+      if (e.key === 'Alt') e.preventDefault()
+      const next = e.altKey ? 'subtract' : e.shiftKey ? 'add' : null
+      setSelectMod((prev) => (prev === next ? prev : next))
+    }
+    window.addEventListener('keydown', handler)
+    window.addEventListener('keyup', handler)
+    const clear = () => setSelectMod(null)
+    window.addEventListener('blur', clear)
+    return () => {
+      window.removeEventListener('keydown', handler)
+      window.removeEventListener('keyup', handler)
+      window.removeEventListener('blur', clear)
+    }
+  }, [copyMode])
   const rectDragging = rectanglePreview !== null
   useEffect(() => {
     if (!rectDragging) return
@@ -4314,7 +4414,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
       const pointer = rectPointerRef.current
       if (e.key === 'Alt') e.preventDefault()
       setRectMods((prev) => (prev.shift === e.shiftKey && prev.alt === e.altKey ? prev : { shift: e.shiftKey, alt: e.altKey }))
-      if (drag && pointer) setRectanglePreview(computeRectangleBounds(drag.startX, drag.startZ, pointer.x, pointer.z, e.shiftKey, e.altKey, sizeX, sizeZ))
+      if (drag && pointer) setRectanglePreview(computeRectangleBounds(drag.startX, drag.startZ, pointer.x, pointer.z, drag.tool !== 'select' && e.shiftKey, drag.tool !== 'select' && e.altKey, sizeX, sizeZ))
     }
     window.addEventListener('keydown', handler)
     window.addEventListener('keyup', handler)
@@ -4340,6 +4440,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
       e.preventDefault()
       if (copyMode === 'paste') { setCopyMode('select'); setPasteAnchor(null) }
       else if (selectedKeys.size > 0) setSelectedKeys(new Set())
+      else if (areaMask) deselectArea()
       else stopCopyMode()
     }
     window.addEventListener('keydown', handler)
@@ -4420,8 +4521,8 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   const stageObjectPaint = useCallback((node: number, sid: string) => {
     // city-spawner/hero-spawner are real player-start points, never a
     // decorative scatter — always single-tile, brush Size/Disperse ignored.
-    const tiles = (isSingleTileSid(sid) ? [node] : tilesInRadius(node % sizeX, Math.floor(node / sizeX), brushRadius, sizeX, sizeZ, brushDisperse))
-      .filter((n) => isNodeInBoundsForPlacement(sid, n) && !isNodeBlockedForObjectPaint(n))
+    const tiles = (isSingleTileSid(sid) ? [node] : limitToArea(tilesInRadius(node % sizeX, Math.floor(node / sizeX), brushRadius, sizeX, sizeZ, brushDisperse)))
+      .filter((n) => isNodeInBoundsForPlacement(sid, n) && !isNodeBlockedForObjectPaint(n) && placeableInArea(sid, n))
     if (tiles.length === 0 || tiles.every((n) => paintObjectStaged.get(n) === sid)) return
     setPaintObjectStaged((prev) => {
       const next = new Map(prev)
@@ -4440,8 +4541,8 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   const commitObjectPaintStroke = useCallback((nodes?: number[]) => {
     const sid = placingSid
     const entries: [number, string][] = nodes
-      ? (sid ? nodes.filter((n) => isNodeInBoundsForPlacement(sid, n) && !isNodeBlockedForObjectPaint(n)).map((n): [number, string] => [n, sid]) : [])
-      : [...paintObjectStaged.entries()]
+      ? (sid ? nodes.filter((n) => isNodeInBoundsForPlacement(sid, n) && !isNodeBlockedForObjectPaint(n) && placeableInArea(sid, n)).map((n): [number, string] => [n, sid]) : [])
+      : [...paintObjectStaged.entries()].filter(([n, s]) => placeableInArea(s, n))
     if (entries.length === 0) return
     const additions = entries.map(([node, s]) => ({ node, sid: s, rotation: randomInitialRotation(s) }))
     const sidByNode = new Map(entries)
@@ -4640,6 +4741,14 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
       copySelection()
     },
     gridMinimap: () => updateSettings({ ...settings, showMinimap: !settings.showMinimap }),
+    gridDeselect: () => {
+      if (!areaMask) return false
+      deselectArea()
+    },
+    gridInvertSelection: () => {
+      if (!areaMask) return false
+      invertArea()
+    },
     gridPaste: () => {
       if (!clipboard || otherToolActive) return false
       setCopyMode('paste')
@@ -4700,8 +4809,9 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   const brushToolActive = interactionMode === 'freehand' && !activeToolIsBucket && (paintBiome !== null || levelBrush !== null || obstacleBrushActive || treesActive || eraserActive || paintZone !== null || (placingSid !== null && !isSingleTileSid(placingSid)) || interactableActive || squadActive || resourceActive)
   const brushPreviewTiles = useMemo(() => {
     if (!brushToolActive || hoveredNode === null) return []
-    return tilesInRadius(hoveredNode % sizeX, Math.floor(hoveredNode / sizeX), brushRadius, sizeX, sizeZ, brushDisperse)
-  }, [brushToolActive, hoveredNode, brushRadius, brushDisperse, sizeX, sizeZ])
+    return limitToArea(tilesInRadius(hoveredNode % sizeX, Math.floor(hoveredNode / sizeX), brushRadius, sizeX, sizeZ, brushDisperse))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [brushToolActive, hoveredNode, brushRadius, brushDisperse, sizeX, sizeZ, areaMask])
 
   // The settings of whichever brush tool is armed, in one floating panel (PaintToaster) instead of controls spread over the toolbar.
   const brushSettings = (tool: 'obstacles' | 'trees' | 'flowers' | 'interactable' | 'squad' | 'resource') => (
@@ -5743,7 +5853,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                     ? 'cursor-crosshair'
                     : 'cursor-default'
               }`}
-              style={isRotateHover ? { cursor: ROTATE_CURSOR_CSS } : undefined}
+              style={isRotateHover ? { cursor: ROTATE_CURSOR_CSS } : copyMode === 'select' && !isPanning && !moveState ? { cursor: selectMod === 'add' ? SELECT_CURSOR_ADD : selectMod === 'subtract' ? SELECT_CURSOR_SUBTRACT : SELECT_CURSOR } : undefined}
               onPointerDown={onPointerDown}
               onPointerMove={onPointerMove}
               onPointerUp={onPointerUp}
@@ -6124,6 +6234,19 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                 {/* Blocked-tile overlay — a separate canvas stacked AFTER the
                     icon layer above, so the red tint paints on top of every
                     tile including occupied ones, not just bare terrain. */}
+                {areaMask && (
+                  <canvas
+                    ref={setAreaCanvasEl}
+                    className="absolute top-0 left-0 pointer-events-none"
+                    style={{ width: sizeX * BASE_CELL_PX, height: sizeZ * BASE_CELL_PX, imageRendering: 'pixelated' }}
+                  />
+                )}
+                {areaMask && (
+                  <svg className="absolute left-0 top-0 pointer-events-none" width={sizeX * BASE_CELL_PX} height={sizeZ * BASE_CELL_PX} style={{ overflow: 'visible' }}>
+                    <path d={areaOutlinePath} fill="none" stroke="#fff" strokeWidth={1.5} vectorEffect="non-scaling-stroke" />
+                    <path className="oe-marching-ants" d={areaOutlinePath} fill="none" stroke="#000" strokeWidth={1.5} strokeDasharray="4 4" vectorEffect="non-scaling-stroke" />
+                  </svg>
+                )}
                 <canvas
                   ref={setBlockedCanvasEl}
                   className="absolute top-0 left-0 pointer-events-none"
@@ -6242,6 +6365,12 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                   shape={selectShape}
                   onShape={setSelectShape}
                   note={copyNote}
+                  areaCount={areaCount}
+                  fuzzyEdge={fuzzyEdge}
+                  fuzzyEdgeWidth={fuzzyEdgeWidth}
+                  onFuzzyEdge={setFuzzyEdge}
+                  onDeselectArea={deselectArea}
+                  onInvertArea={invertArea}
                   prefabs={
                     <PrefabLibraryPopover
                       label={t('mapGrid.mapGridDialog.library.title')}
@@ -6395,12 +6524,14 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                     <span className="rounded bg-popover/95 px-1.5 py-0.5 font-medium shadow ring-1 ring-border">
                       {rectanglePreview.maxX - rectanglePreview.minX + 1} × {rectanglePreview.maxZ - rectanglePreview.minZ + 1}
                     </span>
+                    {copyMode !== 'select' && (<>
                     <span className={`rounded px-1.5 py-0.5 shadow ring-1 ring-border ${rectMods.shift ? 'bg-primary text-primary-foreground' : 'bg-popover/95 text-muted-foreground'}`}>
                       {t('mapGrid.mapGridDialog.rectHint.square')}
                     </span>
                     <span className={`rounded px-1.5 py-0.5 shadow ring-1 ring-border ${rectMods.alt ? 'bg-primary text-primary-foreground' : 'bg-popover/95 text-muted-foreground'}`}>
                       {t('mapGrid.mapGridDialog.rectHint.fromCentre')}
                     </span>
+                    </>)}
                   </div>
                 </>
               )}
@@ -6411,7 +6542,8 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                   height={1}
                   style={{ transform: `translate(${transform.x}px, ${transform.y}px)` }}
                 >
-                  <polygon
+                  {/* A polyline, not a polygon: no stroke is drawn back to the start (the area still closes itself when the drag ends). */}
+                  <polyline
                     points={lassoPath.map((q) => `${q.x * effectiveCellPx},${(sizeZ - q.z) * effectiveCellPx}`).join(' ')}
                     className="fill-amber-500/15 stroke-amber-500"
                     strokeWidth={2}
