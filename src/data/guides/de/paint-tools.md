@@ -45,7 +45,7 @@ Mehr unter [Objekte, Spieler, Begegnungen](guide:objects-players-encounters).
 | **Zonen** | Platziert einen Zonenmarker. |
 | **Spielerbereiche** | Malt einen farbcodierten Bereich für einen Spieler. |
 | **Radierer** | Löscht Objekte, Einheiten und Zonen, kein Gelände. |
-| **Auswahl** | Wählt Objekte aus, kopiert und löscht sie. |
+| **Auswahl** | Wählt Objekte aus, kopiert und löscht sie und legt den Auswahlbereich fest, der das Malen begrenzt. |
 
 ## Tipps {#tips}
 

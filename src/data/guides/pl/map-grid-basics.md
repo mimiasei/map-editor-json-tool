@@ -29,11 +29,11 @@ Liczby oznaczają start każdego gracza.
 
 ## Zaznaczanie i kopiowanie {#select}
 
-Z narzędziem **Zaznacz**: kliknij obiekt, Ctrl+klik dodaje, albo przeciągnij prostokąt. Ctrl+C kopiuje. Kliknij, aby postawić kopię, M ją odbija, R obraca, Esc kończy. Delete usuwa zaznaczenie.
+Z narzędziem **Zaznacz**: kliknij obiekt, Shift+klik dodaje, albo przeciągnij prostokąt lub lasso. Ctrl+C kopiuje. Kliknij, aby postawić kopię, M ją odbija, R obraca, Esc kończy. Delete usuwa zaznaczenie.
 
 ## Obszar zaznaczenia {#area}
 
-Z narzędziem **Zaznacz** przeciągnięty prostokąt lub lasso ustawia też obszar zaznaczenia (maszerujące mrówki). Każde narzędzie malowania, także wypełnianie, zmienia wtedy tylko pola wewnątrz. Shift dodaje, Alt odejmuje, Ctrl+D odznacza, Ctrl+Shift+I odwraca. **Miękka krawędź**: wzdłuż granicy (1-5 pól) narzędzia obiektów stawiają tylko obiekty, po których można chodzić. Nie testowane w grze.
+Prostokąt lub lasso przeciągnięte narzędziem **Zaznacz** ustawia też obszar zaznaczenia (maszerujące mrówki). Każde narzędzie malowania, także wypełnianie, zmienia wtedy tylko pola wewnątrz. Przytrzymaj Shift, aby dodać do obszaru (kursor pokazuje ikonę dodawania), Alt, aby odjąć (ikonę usuwania). Ctrl+D odznacza, Ctrl+Shift+I odwraca, Esc czyści. **Miękka krawędź**: wzdłuż granicy (1-5 pól) narzędzia obiektów stawiają tylko obiekty, po których można chodzić. Nie testowane w grze.
 
 ## Ustawienia siatki {#settings}
 
