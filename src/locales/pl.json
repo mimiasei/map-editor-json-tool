@@ -2333,21 +2333,18 @@
         "loadMapPositions": "Załaduj plik .map, aby przed generowaniem ustalić pozycje obiektów.",
         "eyePosition": "Nie udało się ustalić pozycji na mapie dla obiektu Oko „{{sid}}” — czy jest postawiony i nazwany na załadowanej mapie?",
         "keyLockLoadMap": "Wczytaj plik .map: strażnicy i namioty zostaną na nim umieszczeni.",
-        "keyLockGuard": "Umieść co najmniej jednego strażnika granicznego.",
-        "keyLockTent": "Umieść co najmniej jeden namiot Klucznika.",
+        "keyLockGuard": "Umieść strażnika granicznego.",
+        "keyLockTent": "Umieść namiot Klucznika.",
         "keyLockSamePlace": "Dwa obiekty stoją na tym samym polu.",
         "keyLockColourUsed": "Strażnicy i namioty w kolorze {{colour}} są już skonfigurowani na tej mapie."
       },
       "keyLock": {
         "colour": "Kolor",
-        "guards": "Strażnicy graniczni",
-        "tents": "Namioty Klucznika",
-        "addGuard": "Dodaj strażnika granicznego",
-        "addTent": "Dodaj namiot Klucznika",
+        "guards": "Strażnik graniczny",
+        "tents": "Namiot Klucznika",
         "tile": "Pole {{x}}, {{z}}",
         "notPlaced": "Jeszcze nie umieszczono",
         "placeOnMap": "Umieść na mapie: {{what}}",
-        "remove": "Usuń",
         "chooseLook": "Wybierz wygląd strażnika granicznego",
         "look": {
           "label": "Wygląd strażnika granicznego",
@@ -2380,7 +2377,7 @@
         },
         "keyLock": {
           "name": "Strażnik graniczny i namiot Klucznika",
-          "description": "Odwiedzenie namiotu Klucznika pozwala bohaterom minąć wszystkich strażników granicznych w jego kolorze: klasyczna kolorowa brama z HoMM3. Wybierz kolor i pole każdego strażnika i namiotu; obiekty i teksty zostaną utworzone za Ciebie."
+          "description": "Odwiedzenie namiotu Klucznika pozwala bohaterom minąć strażnika granicznego w jego kolorze: klasyczna kolorowa brama z HoMM3. Wybierz kolor i pole strażnika i namiotu; obiekty i teksty zostaną utworzone za Ciebie."
         },
         "hutOfTheMagi": {
           "name": "Chata Magów / Oko Magów",

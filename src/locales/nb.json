@@ -2257,21 +2257,18 @@
         "loadMapPositions": "Last inn en .map-fil for å finne objektposisjonene før generering.",
         "eyePosition": "Kunne ikke finne en kartposisjon for Eye-objektet «{{sid}}» — er det plassert og navngitt på det innlastede kartet?",
         "keyLockLoadMap": "Last inn en .map-fil: vaktene og teltene plasseres på den.",
-        "keyLockGuard": "Plasser minst én grensevakt.",
-        "keyLockTent": "Plasser minst ett nøkkelmestertelt.",
+        "keyLockGuard": "Plasser grensevakten.",
+        "keyLockTent": "Plasser nøkkelmesterens telt.",
         "keyLockSamePlace": "To objekter står på samme felt.",
         "keyLockColourUsed": "Vaktene og teltene i {{colour}} er allerede satt opp på dette kartet."
       },
       "keyLock": {
         "colour": "Farge",
-        "guards": "Grensevakter",
+        "guards": "Grensevakt",
         "tents": "Nøkkelmesterens telt",
-        "addGuard": "Legg til en grensevakt",
-        "addTent": "Legg til et nøkkelmestertelt",
         "tile": "Felt {{x}}, {{z}}",
         "notPlaced": "Ikke plassert ennå",
         "placeOnMap": "Plasser på kartet: {{what}}",
-        "remove": "Fjern",
         "chooseLook": "Velg utseende til grensevakten",
         "look": {
           "label": "Utseende til grensevakten",
@@ -2304,7 +2301,7 @@
         },
         "keyLock": {
           "name": "Grensevakt og nøkkelmesterens telt",
-          "description": "Å besøke nøkkelmesterens telt lar heltene passere alle grensevakter i samme farge: den klassiske fargede porten fra HoMM3. Velg en farge og feltet til hver vakt og hvert telt; objektene og tekstene lages for deg."
+          "description": "Å besøke nøkkelmesterens telt lar heltene passere grensevakten i samme farge: den klassiske fargede porten fra HoMM3. Velg en farge og feltet til vakten og teltet; objektene og tekstene lages for deg."
         },
         "hutOfTheMagi": {
           "name": "Hut of the Magi / Eye of the Magi",

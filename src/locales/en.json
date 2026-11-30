@@ -2265,21 +2265,18 @@
         "loadMapPositions": "Load a .map file to resolve object positions before generating.",
         "eyePosition": "Could not resolve a map position for Eye object \"{{sid}}\" — is it placed and named on the loaded map?",
         "keyLockLoadMap": "Load a .map file: the guards and tents are placed on it.",
-        "keyLockGuard": "Place at least one Border Guard.",
-        "keyLockTent": "Place at least one Keymaster's Tent.",
+        "keyLockGuard": "Place the Border Guard.",
+        "keyLockTent": "Place the Keymaster's Tent.",
         "keyLockSamePlace": "Two objects are on the same tile.",
         "keyLockColourUsed": "The {{colour}} guards and tents are already set up on this map."
       },
       "keyLock": {
         "colour": "Colour",
-        "guards": "Border Guards",
-        "tents": "Keymaster's Tents",
-        "addGuard": "Add a Border Guard",
-        "addTent": "Add a Keymaster's Tent",
+        "guards": "Border Guard",
+        "tents": "Keymaster's Tent",
         "tile": "Tile {{x}}, {{z}}",
         "notPlaced": "Not placed yet",
         "placeOnMap": "Place on the map: {{what}}",
-        "remove": "Remove",
         "chooseLook": "Choose the Border Guard's look",
         "look": {
           "label": "Look of the Border Guard",
@@ -2312,7 +2309,7 @@
         },
         "keyLock": {
           "name": "Border Guard and Keymaster's Tent",
-          "description": "Visiting a Keymaster's Tent lets heroes pass every Border Guard of its colour: the classic HoMM3 coloured gate. Pick a colour and the tile of each guard and tent; the objects and the texts are made for you."
+          "description": "Visiting a Keymaster's Tent lets heroes pass the Border Guard of its colour: the classic HoMM3 coloured gate. Pick a colour and the tile of the guard and of the tent; the objects and the texts are made for you."
         },
         "hutOfTheMagi": {
           "name": "Hut of the Magi / Eye of the Magi",

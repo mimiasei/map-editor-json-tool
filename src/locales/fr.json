@@ -2248,21 +2248,18 @@
         "loadMapPositions": "Chargez un fichier .map pour déterminer les positions des objets avant de générer.",
         "eyePosition": "Impossible de déterminer la position sur la carte de l'objet Œil « {{sid}} » : est-il placé et nommé sur la carte chargée ?",
         "keyLockLoadMap": "Chargez un fichier .map : les gardes et les tentes y sont placés.",
-        "keyLockGuard": "Placez au moins un garde-frontière.",
-        "keyLockTent": "Placez au moins une tente du maître des clés.",
+        "keyLockGuard": "Placez le garde-frontière.",
+        "keyLockTent": "Placez la tente du maître des clés.",
         "keyLockSamePlace": "Deux objets sont sur la même case.",
         "keyLockColourUsed": "Les gardes et tentes de couleur {{colour}} sont déjà configurés sur cette carte."
       },
       "keyLock": {
         "colour": "Couleur",
-        "guards": "Gardes-frontières",
-        "tents": "Tentes du maître des clés",
-        "addGuard": "Ajouter un garde-frontière",
-        "addTent": "Ajouter une tente du maître des clés",
+        "guards": "Garde-frontière",
+        "tents": "Tente du maître des clés",
         "tile": "Case {{x}}, {{z}}",
         "notPlaced": "Pas encore placé",
         "placeOnMap": "Placer sur la carte : {{what}}",
-        "remove": "Retirer",
         "chooseLook": "Choisir l'apparence du garde-frontière",
         "look": {
           "label": "Apparence du garde-frontière",
@@ -2295,7 +2292,7 @@
         },
         "keyLock": {
           "name": "Garde-frontière et tente du maître des clés",
-          "description": "Visiter une tente du maître des clés laisse les héros passer tous les gardes-frontières de sa couleur : la porte colorée classique de HoMM3. Choisissez une couleur et la case de chaque garde et de chaque tente ; les objets et les textes sont créés pour vous."
+          "description": "Visiter la tente du maître des clés laisse les héros passer le garde-frontière de sa couleur : la porte colorée classique de HoMM3. Choisissez une couleur et la case du garde et de la tente ; les objets et les textes sont créés pour vous."
         },
         "hutOfTheMagi": {
           "name": "Hutte des mages / Œil des mages",

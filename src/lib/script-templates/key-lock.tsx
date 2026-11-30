@@ -2,7 +2,7 @@
 // The H3 mechanic as the H3 import converts it (h3-import/border-guards.ts: same objects, quest and texts): visiting a Keymaster's Tent of a colour lets
 // heroes through every Border Guard of that colour, permanently. The template makes the two custom objects for the chosen colour (clones of a real
 // interactable with the game's inert interaction logic), and the user only says where they stand: each guard and tent is placed on the tile picked on the
-// map. One colour per run; run it again for another colour.
+// map. One colour and one guard and tent pair per run; run it again for another colour.
 //
 // Deliberate simplifications, as in the import: the key is global (any player's visit opens the guards for everyone; counters have no per-player or
 // per-hero dimension in OE), and "Do you wish to pass?" is a plain message. The texts are fixed (the H3 ones, with the colour in the guard's refusal).
@@ -10,7 +10,7 @@
 
 import { Fragment, useState } from 'react'
 import { Button } from '@/components/ui/button'
-import { MapPin, Plus, Trash2 } from '@/components/ui/icons'
+import { MapPin } from '@/components/ui/icons'
 import type { ScriptTemplateDef, ScriptTemplateFieldsProps, ScriptTemplateInput } from '@/types/script-template'
 import type { MapContext } from '@/types/map-context'
 import type { CustomMapObjectDefinition } from '@/types/custom-map-object'
@@ -105,45 +105,26 @@ function generate(input: ScriptTemplateInput) {
 
 // ─── Fields ──────────────────────────────────────────────────────────────────────────────────────────────────────
 
-function PlaceRow({ node, mapContext, label, onPick, onRemove }: { node: string; mapContext: MapContext | null; label: string; onPick: () => void; onRemove: () => void }) {
+function PlaceRow({ slot, props, label }: { slot: 'guards' | 'tents'; props: ScriptTemplateFieldsProps; label: string }) {
+  const { input, setInput, mapContext, requestNodePick } = props
+  const node = (input.slots[slot] ?? [''])[0] ?? ''
   const n = Number(node)
   return (
-    <div className="flex items-center gap-1.5">
-      <div className="flex-1 min-w-0 rounded-md border border-input px-3 py-2 text-sm">
-        {node.trim() !== '' && mapContext
-          ? i18n.t('tree.scriptTemplateForms.keyLock.tile', { x: n % mapContext.sizeX, z: Math.floor(n / mapContext.sizeX) })
-          : <span className="text-muted-foreground">{i18n.t('tree.scriptTemplateForms.keyLock.notPlaced')}</span>}
-      </div>
-      <Button type="button" variant="outline" size="icon" className="h-9 w-9 shrink-0" title={i18n.t('tree.scriptTemplateForms.keyLock.placeOnMap', { what: label })} onClick={onPick}>
-        <MapPin className="h-3.5 w-3.5" />
-      </Button>
-      <Button type="button" variant="ghost" size="icon" className="h-9 w-9 shrink-0" title={i18n.t('tree.scriptTemplateForms.keyLock.remove')} onClick={onRemove}>
-        <Trash2 className="h-3.5 w-3.5" />
-      </Button>
-    </div>
-  )
-}
-
-function PlaceList({ slot, props, label, addLabel }: { slot: 'guards' | 'tents'; props: ScriptTemplateFieldsProps; label: string; addLabel: string }) {
-  const { input, setInput, mapContext, requestNodePick } = props
-  const values = input.slots[slot] ?? ['']
-  const set = (next: string[]) => setInput((s) => ({ ...s, slots: { ...s.slots, [slot]: next.length > 0 ? next : [''] } }))
-  return (
     <Field label={label}>
-      {values.map((node, i) => (
-        <PlaceRow
-          key={i}
-          node={node}
-          mapContext={mapContext}
-          label={label}
-          onPick={() => requestNodePick?.(label, (picked) => set(values.map((v, j) => (j === i ? picked : v))))}
-          onRemove={() => set(values.filter((_, j) => j !== i))}
-        />
-      ))}
-      <Button type="button" variant="outline" size="sm" onClick={() => set([...values, ''])}>
-        <Plus className="h-3.5 w-3.5 mr-1" />
-        {addLabel}
-      </Button>
+      <div className="flex items-center gap-1.5">
+        <div className="flex-1 min-w-0 rounded-md border border-input px-3 py-2 text-sm">
+          {node.trim() !== '' && mapContext
+            ? i18n.t('tree.scriptTemplateForms.keyLock.tile', { x: n % mapContext.sizeX, z: Math.floor(n / mapContext.sizeX) })
+            : <span className="text-muted-foreground">{i18n.t('tree.scriptTemplateForms.keyLock.notPlaced')}</span>}
+        </div>
+        <Button
+          type="button" variant="outline" size="icon" className="h-9 w-9 shrink-0"
+          title={i18n.t('tree.scriptTemplateForms.keyLock.placeOnMap', { what: label })}
+          onClick={() => requestNodePick?.(label, (picked) => setInput((s) => ({ ...s, slots: { ...s.slots, [slot]: [picked] } })))}
+        >
+          <MapPin className="h-3.5 w-3.5" />
+        </Button>
+      </div>
     </Field>
   )
 }
@@ -173,8 +154,8 @@ function renderFields(props: ScriptTemplateFieldsProps) {
         />
       </Field>
       <LookField input={input} setInput={setInput} />
-      <PlaceList slot="guards" props={props} label={i18n.t('tree.scriptTemplateForms.keyLock.guards')} addLabel={i18n.t('tree.scriptTemplateForms.keyLock.addGuard')} />
-      <PlaceList slot="tents" props={props} label={i18n.t('tree.scriptTemplateForms.keyLock.tents')} addLabel={i18n.t('tree.scriptTemplateForms.keyLock.addTent')} />
+      <PlaceRow slot="guards" props={props} label={i18n.t('tree.scriptTemplateForms.keyLock.guards')} />
+      <PlaceRow slot="tents" props={props} label={i18n.t('tree.scriptTemplateForms.keyLock.tents')} />
     </Fragment>
   )
 }
