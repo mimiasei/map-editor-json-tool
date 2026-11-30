@@ -24,6 +24,10 @@
 import { TILE_ADJACENCY_WEIGHTS } from './terrain-adjacency-stats'
 import { RESTRICTED_BIOMES } from './biome-isolation'
 
+/** A border band bigger than this is collapsed with the bucketed picker below. The scan picker is quadratic in the band: 512x512 (a band of 78000 tiles) took two minutes, 256x256 (16000) six seconds
+ *  in this function alone. Below the limit the scan stays, so a given seed gives the same terrain it always did on the sizes that already worked. */
+const SCAN_PICKER_BAND_LIMIT = 8000
+
 export interface TerrainBorderBlendOptions {
   sizeX: number
   sizeZ: number
@@ -143,24 +147,47 @@ export function blendZoneBordersWFC(options: TerrainBorderBlendOptions): number[
   }
 
   const uncollapsed = new Set(borderBand)
+  const bucketed = borderBand.size > SCAN_PICKER_BAND_LIMIT
+  // Bucketed picker: the uncollapsed cells listed by how many options they have left, so the lowest-entropy cell is the first of the first non-empty list.
+  const buckets: number[][] = []
+  const bucketSize = new Uint8Array(tileCount)
+  const bucketPos = new Int32Array(tileCount)
+  const bucketAdd = (node: number, size: number): void => {
+    while (buckets.length <= size) buckets.push([])
+    bucketSize[node] = size
+    bucketPos[node] = buckets[size].length
+    buckets[size].push(node)
+  }
+  const bucketRemove = (node: number): void => {
+    const list = buckets[bucketSize[node]]
+    const last = list.pop() as number
+    if (last !== node) { list[bucketPos[node]] = last; bucketPos[last] = bucketPos[node] }
+  }
+  if (bucketed) for (const node of borderBand) bucketAdd(node, domain.get(node)!.length)
   while (uncollapsed.size > 0) {
     // Lowest-entropy cell (fewest remaining options), ties broken by rng.
     let bestNode = -1
-    let bestSize = Infinity
-    let bestTieRoll = -1
-    for (const node of uncollapsed) {
-      const size = domain.get(node)!.length
-      if (size < bestSize || (size === bestSize && rng() > bestTieRoll)) {
-        bestNode = node
-        bestSize = size
-        bestTieRoll = rng()
+    if (bucketed) {
+      const list = buckets.find((l) => l.length > 0) as number[]
+      bestNode = list[Math.floor(rng() * list.length)]
+      bucketRemove(bestNode)
+    } else {
+      let bestSize = Infinity
+      let bestTieRoll = -1
+      for (const node of uncollapsed) {
+        const size = domain.get(node)!.length
+        if (size < bestSize || (size === bestSize && rng() > bestTieRoll)) {
+          bestNode = node
+          bestSize = size
+          bestTieRoll = rng()
+        }
       }
     }
 
     const options = domain.get(bestNode)!
     const ownZoneBiome = zoneBiome.get(zoneIdByNode[bestNode]) ?? 1
     const neighborBiomes = neighborsOf(bestNode).filter((n) => collapsed[n]).map((n) => result[n])
-    let weights = options.map((b) => {
+    const weights = options.map((b) => {
       let w = b === ownZoneBiome ? zonePriorWeight : 1
       for (const nb of neighborBiomes) w *= 1 + compatWeight(nb, b)
       return w
@@ -190,7 +217,9 @@ export function blendZoneBordersWFC(options: TerrainBorderBlendOptions): number[
       const nOptions = domain.get(n)
       if (!nOptions) continue
       const narrowed = nOptions.filter((b) => compatWeight(chosen, b) > 0 || b === chosen)
-      domain.set(n, narrowed.length > 0 ? narrowed : [zoneBiome.get(zoneIdByNode[n]) ?? 1])
+      const next = narrowed.length > 0 ? narrowed : [zoneBiome.get(zoneIdByNode[n]) ?? 1]
+      domain.set(n, next)
+      if (bucketed && next.length !== nOptions.length) { bucketRemove(n); bucketAdd(n, next.length) }
     }
   }
 
