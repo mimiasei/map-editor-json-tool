@@ -31,6 +31,10 @@ Liczby oznaczają start każdego gracza.
 
 Z narzędziem **Zaznacz**: kliknij obiekt, Ctrl+klik dodaje, albo przeciągnij prostokąt. Ctrl+C kopiuje. Kliknij, aby postawić kopię, M ją odbija, R obraca, Esc kończy. Delete usuwa zaznaczenie.
 
+## Obszar zaznaczenia {#area}
+
+Z narzędziem **Zaznacz** przeciągnięty prostokąt lub lasso ustawia też obszar zaznaczenia (maszerujące mrówki). Każde narzędzie malowania, także wypełnianie, zmienia wtedy tylko pola wewnątrz. Ctrl dodaje, Ctrl+Shift odejmuje, Ctrl+D odznacza, Ctrl+Shift+I odwraca. **Miękka krawędź**: wzdłuż granicy (1-5 pól) narzędzia obiektów stawiają tylko obiekty, po których można chodzić. Nie testowane w grze.
+
 ## Ustawienia siatki {#settings}
 
 Koło zębate obok przycisków zoomu ustawia tekstury, jakość, linie i numery siatki, cieniowanie i więcej. Najedź na ustawienie, aby zobaczyć krótki opis.

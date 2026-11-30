@@ -31,6 +31,10 @@ Zahlen markieren den Start jedes Spielers.
 
 Mit **Auswahl**: Klicke ein Objekt an, Strg+Klick fügt hinzu, oder ziehe ein Rechteck auf. Strg+C kopiert. Klicke, um die Kopie abzusetzen, M spiegelt sie, R dreht sie, Esc beendet. Entf löscht die Auswahl.
 
+## Auswahlbereich {#area}
+
+Mit **Auswahl** legt ein aufgezogenes Rechteck oder Lasso auch einen Auswahlbereich fest (laufende Ameisen). Jedes Malwerkzeug, auch die Füllung, ändert dann nur Felder darin. Strg fügt hinzu, Strg+Umschalt nimmt weg, Strg+D hebt auf, Strg+Umschalt+I kehrt um. **Weicher Rand**: entlang der Grenze (1-5 Felder) setzen Objektwerkzeuge nur begehbare Objekte. Im Spiel nicht getestet.
+
 ## Rastereinstellungen {#settings}
 
 Das Zahnrad neben den Zoom-Schaltflächen stellt Texturen, Qualität, Gitterlinien und Zahlen, Schattierung und mehr ein. Fahre über eine Einstellung für eine kurze Beschreibung.

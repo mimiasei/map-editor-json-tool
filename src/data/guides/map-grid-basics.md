@@ -31,6 +31,10 @@ Numbers mark each player's start.
 
 With **Select**: click an object, Ctrl+click to add, or drag a rectangle. Ctrl+C copies. Click to stamp the copy, M flips it, R turns it, Esc stops. Delete removes the selection.
 
+## Selection area {#area}
+
+With **Select**, dragging a rectangle or lasso also sets a selection area (marching ants). Every paint tool, bucket fills included, then changes only tiles inside it. Ctrl adds, Ctrl+Shift takes away, Ctrl+D deselects, Ctrl+Shift+I inverts. **Fuzzy edge**: along the border (1-5 tiles) object tools place only objects you can walk on. Untested in the game.
+
 ## Grid settings {#settings}
 
 The gear next to the zoom buttons sets textures, quality, grid lines and numbers, shading and more. Hover a setting for a short description.
