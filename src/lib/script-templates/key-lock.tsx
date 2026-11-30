@@ -37,6 +37,10 @@ function colourLabel(colour: number): string {
 }
 
 function validate(input: ScriptTemplateInput, mapContext: MapContext | null, existingCounters: string[]): string[] {
+  // A colour that is already set up is the one thing to say: asking for guards and tents to place on top of it would only look silly.
+  if (existingCounters.includes(`${prefixOf()}keymaster_${colourName(colourOf(input))}_visited`)) {
+    return [i18n.t('tree.scriptTemplateForms.errors.keyLockColourUsed', { colour: colourLabel(colourOf(input)) })]
+  }
   const errors: string[] = []
   if (!mapContext) errors.push(i18n.t('tree.scriptTemplateForms.errors.keyLockLoadMap'))
   const guards = nodesOf(input, 'guards')
@@ -44,9 +48,6 @@ function validate(input: ScriptTemplateInput, mapContext: MapContext | null, exi
   if (guards.length === 0) errors.push(i18n.t('tree.scriptTemplateForms.errors.keyLockGuard'))
   if (tents.length === 0) errors.push(i18n.t('tree.scriptTemplateForms.errors.keyLockTent'))
   if (new Set([...guards, ...tents]).size < guards.length + tents.length) errors.push(i18n.t('tree.scriptTemplateForms.errors.keyLockSamePlace'))
-  if (existingCounters.includes(`${prefixOf()}keymaster_${colourName(colourOf(input))}_visited`)) {
-    errors.push(i18n.t('tree.scriptTemplateForms.errors.keyLockColourUsed', { colour: colourLabel(colourOf(input)) }))
-  }
   return errors
 }
 
