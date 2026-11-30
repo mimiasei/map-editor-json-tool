@@ -49,7 +49,8 @@ import FieldInfo from '@/components/common/FieldInfo'
 import { loadRmgDialogSettings, saveRmgDialogSettings } from '@/lib/rmg/dialog-persist'
 import { neutralZoneRange, availableArchetypes, type LayoutArchetype } from '@/lib/rmg/zone-archetypes'
 import { MAX_CITIES_PER_ZONE } from '@/lib/rmg/rmg-tuning'
-import { MAP_SIZE_PRESETS, presetKey } from '@/components/common/NewMapDialog'
+import MapSizeSelects from '@/components/common/MapSizeSelects'
+import { closestMapSize, DEFAULT_MAP_SIZE, MAP_SIZE_PRESETS, normalizeSizeKey, parseSizeKey, presetKey } from '@/lib/map-size'
 import { generateRandomMapFile, previewTerrain } from '@/lib/rmg/generate-map-file'
 import { previewRoads } from '@/lib/rmg/preview-roads'
 import type { TerrainResult } from '@/lib/rmg/generate-terrain'
@@ -69,6 +70,8 @@ import { createSeededRng } from '@/lib/rmg/seeded-rng'
 import { loadClassicTuning } from '@/lib/rmg/load-tuning'
 import { useCatalogStore } from '@/store/useCatalogStore'
 import PlayerBalancePanel from '@/components/common/PlayerBalancePanel'
+import TimingsPanel from '@/components/common/TimingsPanel'
+import { formatDuration, type GenerationTimings } from '@/lib/rmg/stage-timer'
 import type { PlayerBalance } from '@/lib/map-grid/player-balance'
 import {
     COMPLEXITY_LEVELS,
@@ -92,7 +95,7 @@ interface Props {
   onGenerated: (result: { name: string; warnings: string[] }) => void
 }
 
-const DEFAULT_SIZE_KEY = presetKey({ sizeX: 64, sizeZ: 64 })
+const DEFAULT_SIZE_KEY = presetKey(DEFAULT_MAP_SIZE)
 const PLAYER_COUNT_OPTIONS = [2, 3, 4, 5, 6, 7, 8]
 const PREVIEW_DEBOUNCE_MS = 250
 const RANDOM_LAYOUT = 'random'
@@ -173,17 +176,6 @@ function roadWindinessToState(v: number): { roadWindingAmplitude: number; roadWi
   return { roadWindingAmplitude: (v / 100) * 6, roadWindingWavelength: 100 - (v / 100) * 80 }
 }
 
-/** The preset closest in tile area to `(sizeX, sizeZ)` — used when loading
- *  a template whose size doesn't exactly match a preset, so the dialog's
- *  preset-only Size selector still shows something sensible rather than
- *  silently reverting to the default. */
-function closestPreset(sizeX: number, sizeZ: number): { sizeX: number; sizeZ: number } {
-  const targetArea = sizeX * sizeZ
-  return MAP_SIZE_PRESETS.reduce((best, p) => (
-    Math.abs(p.sizeX * p.sizeZ - targetArea) < Math.abs(best.sizeX * best.sizeZ - targetArea) ? p : best
-  ), MAP_SIZE_PRESETS[0])
-}
-
 /** A small icon-only reroll button — reused for both the terrain seed and
  *  the independent road seed below. */
 function RerollButton({ onClick, disabled, title }: { onClick: () => void; disabled?: boolean; title: string }) {
@@ -203,7 +195,7 @@ export default function GenerateRandomMapDialog({ open, onOpenChange, onGenerate
   const [mode, setMode] = useState<'classic' | 'advanced'>(saved.mode ?? 'classic')
   const [classic, setClassic] = useState<ClassicSettings>(saved.classic ?? DEFAULT_CLASSIC_SETTINGS)
   const [mapName, setMapName] = useState(saved.mapName ?? 'Random Map')
-  const [sizeKey, setSizeKey] = useState(saved.sizeKey ?? DEFAULT_SIZE_KEY)
+  const [sizeKey, setSizeKey] = useState(normalizeSizeKey(saved.sizeKey ?? DEFAULT_SIZE_KEY))
   const [playerCount, setPlayerCount] = useState(saved.playerCount ?? 2)
   // Total neutral cities: off = the default (tuning file or 1), on = `cityTotal`.
   const [limitCities, setLimitCities] = useState(saved.limitCities ?? false)
@@ -277,7 +269,7 @@ export default function GenerateRandomMapDialog({ open, onOpenChange, onGenerate
   const [generating, setGenerating] = useState(false)
   // Result step (issue #255): the dialog stays open after generating so the
   // balance report can be read and the map re-rolled before committing.
-  const [generated, setGenerated] = useState<{ name: string; warnings: string[]; balance: PlayerBalance | null } | null>(null)
+  const [generated, setGenerated] = useState<{ name: string; warnings: string[]; balance: PlayerBalance | null; timings: GenerationTimings } | null>(null)
   const [genProgress, setGenProgress] = useState<{ pct: number; label: string } | null>(null)
 
   const [terrainOnly, setTerrainOnly] = useState(false)
@@ -303,7 +295,7 @@ export default function GenerateRandomMapDialog({ open, onOpenChange, onGenerate
       disabledInteractableSids: [...disabledInteractableSids], bannedSpellSids: [...bannedSpellSids], bannedArtifactSids: [...bannedArtifactSids],
     })
   }, [mode, classic, mapName, sizeKey, limitCities, usePortals, waterContent, boundaryGuardStrength, playerCount, cityTotal, maxHeroes, waterChance, islandLandRatio, hillChance, valleyChance, obstacleDensity, interactableDensity, mountainDensity, treasureDensity, objectVariety, zoneJaggedness, zoneSpread, squadDensity, roadWindingAmplitude, roadWindingWavelength, organicTerrainBlending, decorationRoadDecayStrength, decorationCoOccurrenceStrength, decorationElevationDecayStrength, mineGoldBiomeBiasStrength, enabledBiomes, disabledInteractableSids, bannedSpellSids, bannedArtifactSids])
-  const selectedSize = MAP_SIZE_PRESETS.find((p) => presetKey(p) === sizeKey) ?? MAP_SIZE_PRESETS[6]
+  const selectedSize = parseSizeKey(sizeKey) ?? DEFAULT_MAP_SIZE
 const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.sizeZ, playerCount)
   const previewActive = previewPhase !== 'off'
   // Terrain-defining controls (Size/Players/water/zone/seed) are only ever
@@ -520,7 +512,8 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
         logWarn(`Reachability check: ${result.isolatedPlayerStarts.length} player start(s) isolated from every other player`)
         for (const issue of result.isolatedPlayerStarts) logWarn(`  ${describeIsolatedPlayerStart(issue)}`)
       }
-      setGenerated({ name: result.name, warnings: result.warnings, balance: result.playerBalance })
+      setGenerated({ name: result.name, warnings: result.warnings, balance: result.playerBalance, timings: result.timings })
+      logInfo(`Generation time: ${formatDuration(result.timings.totalMs)} — ${result.timings.stages.map((s) => `${s.label} ${formatDuration(s.ms)}`).join(', ')}`)
     } catch (e) {
       logError(`Failed to generate random map: ${e instanceof Error ? e.message : String(e)}`)
     } finally {
@@ -597,7 +590,7 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
       if (!matchedPreset) {
         logWarn(`RMG template size ${template.sizeX}×${template.sizeZ} isn't one of this dialog's presets — using the closest preset instead`)
       }
-      const size = matchedPreset ?? closestPreset(template.sizeX, template.sizeZ)
+      const size = matchedPreset ?? closestMapSize(template.sizeX, template.sizeZ)
       setSizeKey(presetKey(size))
       setMode('advanced') // a loaded template's values live in the Advanced sliders
       setPlayerCount(template.playerCount)
@@ -710,6 +703,7 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
                 <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">{t('shared.playerBalance')}</h3>
                 <PlayerBalancePanel balance={generated.balance} />
               </div>
+              <TimingsPanel timings={generated.timings} />
               {generated.warnings.length > 0 && (
                 <div>
                   <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">{t('common.generateRandomMapDialog.notes')}</h3>
@@ -772,17 +766,7 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
 
                   <div className="space-y-1.5">
                     <div className="grid grid-cols-3 gap-3" data-tour="rmg-size-players">
-                      <div className="space-y-1.5">
-                        <Label className="text-xs">{t('shared.size')}</Label>
-                        <Select value={sizeKey} onValueChange={setSizeKey} disabled={terrainLocked}>
-                          <SelectTrigger className="h-8 text-sm"><SelectValue /></SelectTrigger>
-                          <SelectContent>
-                            {MAP_SIZE_PRESETS.map((p) => (
-                              <SelectItem key={presetKey(p)} value={presetKey(p)}>{p.sizeX} × {p.sizeZ}</SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
+                      <MapSizeSelects sizeKey={sizeKey} onChange={setSizeKey} disabled={terrainLocked} />
 
                       <div className="space-y-1.5">
                         <Label className="text-xs">{t('shared.players')}</Label>

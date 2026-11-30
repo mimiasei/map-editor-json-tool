@@ -1004,6 +1004,8 @@
     }
   },
   "shared": {
+    "timeTaken": "Czas trwania",
+    "total": "Razem",
     "bannedArtifacts": "Zakazane artefakty",
     "banned": "Zakazane: {{size}}",
     "reset": "Resetuj",
@@ -1016,6 +1018,8 @@
     "playerBalance": "Balans graczy",
     "mapName": "Nazwa mapy",
     "size": "Rozmiar",
+    "width": "Szerokość",
+    "height": "Wysokość",
     "players": "Gracze",
     "layout": "Układ",
     "bannedSpells": "Zakazane zaklęcia",
@@ -3608,6 +3612,7 @@
       "writingMapFile": "Zapisywanie pliku mapy",
       "done": "Gotowe",
       "checkingFairness": "Sprawdzanie uczciwości stref graczy (wynik {{score}}/100)",
+      "fairnessCheck": "Sprawdzanie uczciwości",
       "rebalancePrefix": "Równoważenie graczy (próba {{attempt}}/{{max}}, najlepsza uczciwość {{score}}/100) — ",
       "startingOver": "zaczynanie od nowa"
     },

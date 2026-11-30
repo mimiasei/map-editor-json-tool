@@ -55,6 +55,7 @@ function collectVertices(tiles: RhombusTile[], scale: number, cx: number, cz: nu
 
 const AREA_BALANCE_ITERATIONS = 160
 const AREA_BALANCE_TOLERANCE = 0.02
+const AREA_BALANCE_PATIENCE = 30
 
 export function assignTilesToZonesPenrose(
   sizeX: number,
@@ -133,35 +134,51 @@ export function assignTilesToZonesPenrose(
   const baseWeight = new Map(zones.map((z) => [z.id, Math.sqrt(z.size)]))
   const weightByZone = new Map(baseWeight)
   const vertexZoneId = new Array<number>(vertices.length)
+
+  // Only the vertices some tile is nearest to matter, and how many tiles each one holds is fixed, so a zone's area is a sum over those vertices instead of
+  // a pass over every tile. At 512x512 with 129 zones the old per-iteration pass over every vertex and zone took minutes (the dialog sat on "Laying out zones").
+  const tilesAtVertex = new Int32Array(vertices.length)
+  let strayTiles = 0
+  for (let node = 0; node < tileVertex.length; node++) {
+    if (tileVertex[node] !== -1) tilesAtVertex[tileVertex[node]]++
+    else strayTiles++
+  }
+  const used: number[] = []
+  for (let i = 0; i < vertices.length; i++) if (tilesAtVertex[i] > 0) used.push(i)
+  const centerX = Float64Array.from(centers, (c) => c.x)
+  const centerZ = Float64Array.from(centers, (c) => c.z)
+  const invWeightSquared = new Float64Array(centers.length)
   const assignVertices = (): void => {
-    for (let i = 0; i < vertices.length; i++) {
-      const [vx, vz] = vertices[i]
-      let bestZoneId = centers[0].zoneId
+    for (let c = 0; c < centers.length; c++) invWeightSquared[c] = 1 / ((weightByZone.get(centers[c].zoneId) ?? 1) ** 2)
+    for (const i of used) {
+      const vx = vertices[i][0]
+      const vz = vertices[i][1]
+      let best = 0
       let bestScore = Infinity
-      for (const center of centers) {
-        const dx = vx - center.x
-        const dz = vz - center.z
-        const score = Math.sqrt(dx * dx + dz * dz) / (weightByZone.get(center.zoneId) ?? 1)
-        if (score < bestScore) {
-          bestScore = score
-          bestZoneId = center.zoneId
-        }
+      // The squared distance over the squared weight orders the centers exactly as distance over weight does.
+      for (let c = 0; c < centers.length; c++) {
+        const dx = vx - centerX[c]
+        const dz = vz - centerZ[c]
+        const score = (dx * dx + dz * dz) * invWeightSquared[c]
+        if (score < bestScore) { bestScore = score; best = c }
       }
-      vertexZoneId[i] = bestZoneId
+      vertexZoneId[i] = centers[best].zoneId
     }
   }
   const countAreas = (): Map<number, number> => {
     const areas = new Map<number, number>(zones.map((z) => [z.id, 0]))
-    for (let node = 0; node < tileVertex.length; node++) {
-      const v = tileVertex[node]
-      const zoneId = v !== -1 ? vertexZoneId[v] : centers[0].zoneId
-      areas.set(zoneId, (areas.get(zoneId) ?? 0) + 1)
-    }
+    for (const i of used) areas.set(vertexZoneId[i], (areas.get(vertexZoneId[i]) ?? 0) + tilesAtVertex[i])
+    if (strayTiles > 0) areas.set(centers[0].zoneId, (areas.get(centers[0].zoneId) ?? 0) + strayTiles)
     return areas
   }
   assignVertices()
   const totalSize = zones.reduce((sum, z) => sum + z.size, 0)
   const totalTiles = sizeX * sizeZ
+  // Some layouts cannot reach every zone's share (the weights are clamped), and the loop then ran all its iterations for nothing: it stops once it has gone
+  // AREA_BALANCE_PATIENCE iterations without a better worst case, and keeps the weights of the best one.
+  let bestWorst = Infinity
+  let bestWeights = new Map(weightByZone)
+  let sinceBest = 0
   for (let iter = 0; iter < AREA_BALANCE_ITERATIONS; iter++) {
     const areas = countAreas()
     let worst = 0
@@ -169,7 +186,12 @@ export function assignTilesToZonesPenrose(
       const target = (totalTiles * z.size) / totalSize
       worst = Math.max(worst, Math.abs((areas.get(z.id) ?? 0) - target) / target)
     }
+    if (worst < bestWorst) { bestWorst = worst; bestWeights = new Map(weightByZone); sinceBest = 0 } else sinceBest++
     if (worst < AREA_BALANCE_TOLERANCE) break
+    if (sinceBest >= AREA_BALANCE_PATIENCE) {
+      for (const [id, weight] of bestWeights) weightByZone.set(id, weight)
+      break
+    }
     for (const z of zones) {
       const target = (totalTiles * z.size) / totalSize
       const step = Math.min(1.1, Math.max(0.9, Math.pow(target / Math.max(1, areas.get(z.id) ?? 0), 0.3)))
@@ -178,6 +200,7 @@ export function assignTilesToZonesPenrose(
     }
     assignVertices()
   }
+  assignVertices()
 
   const zoneIdByNode = new Array<number>(sizeX * sizeZ)
   const tilesByZone = new Map<number, number[]>(zones.map((z) => [z.id, []]))
