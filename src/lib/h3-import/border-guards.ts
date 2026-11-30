@@ -23,9 +23,15 @@ export const INERT_LOGIC_SOURCE = 'campaign_M4_diary'
 
 /** H3's eight player colours in subtype order. */
 const COLOURS = ['red', 'blue', 'tan', 'green', 'orange', 'purple', 'teal', 'pink']
+export const colourName = (colour: number): string => COLOURS[colour] ?? `colour_${colour}`
+const capitalised = (word: string): string => word.charAt(0).toUpperCase() + word.slice(1)
+
+/** The clones look alike, so the colour is what tells a guard and its tent apart: it is in the object's name and in the guard's refusal. */
+export const guardNameOf = (colour: number): string => `${capitalised(colourName(colour))} Border Guard`
+export const tentNameOf = (colour: number): string => `${capitalised(colourName(colour))} Keymaster's Tent`
 
 const TEXT = {
-  guardBlocked: '"No one told me of your coming," says the Border Guard. "I cannot let you pass. Perhaps you should first seek a Keymaster\'s Tent."',
+  guardBlocked: '"No one told me of your coming," says the Border Guard. "I cannot let you pass. Perhaps you should first seek a {colour} Keymaster\'s Tent."',
   guardOpen: 'As you reign in your horse, a guard steps up to you, "Welcome. I have received word of your arrival. Do you wish to pass at this time?"',
   tentFirst: 'The caretaker of this Keymaster\'s Tent seems happy to see you. "Ah, finally someone worthy," he says. "I shall send word immediately to the Border Guard that you be allowed to pass."',
   tentAgain: 'The caretaker of this keymaster\'s tent recognizes you as you approach. "I have already sent word that you be allowed to pass." he says. "Begone."',
@@ -60,24 +66,25 @@ export function buildBorderGuardScripts(placements: KeyObjectPlacement[], idPref
 
   // One text token per message, shared by every colour; one dialog per place that needs its own map action. The first slide is called `start` (the game
   // shows a blank dialog otherwise, CLAUDE.md).
-  const textOf = (key: keyof typeof TEXT): string => {
-    const textSid = `${idPrefix}border_guard_${key}_text`
-    out.localizationTokens[textSid] = TEXT[key]
+  const textOf = (key: keyof typeof TEXT, colour?: string): string => {
+    const textSid = colour ? `${idPrefix}border_guard_${key}_${colour}_text` : `${idPrefix}border_guard_${key}_text`
+    out.localizationTokens[textSid] = TEXT[key].replace('{colour}', colour ?? '')
     return textSid
   }
-  const dialog = (id: string, key: keyof typeof TEXT, slide: { mapActions?: QuestAction[] } = {}): string => {
+  const dialog = (id: string, key: keyof typeof TEXT, slide: { mapActions?: QuestAction[]; colour?: string } = {}): string => {
     const strip = (list?: QuestAction[]) => list?.map((a) => ({ a: a.a, p: a.p }))
     out.dialogFlows[id] = {
       id, localization: true,
-      slides: [{ id: 'start', text: textOf(key), end: true, ...(slide.mapActions ? { mapActions: strip(slide.mapActions) } : {}) }],
+      slides: [{ id: 'start', text: textOf(key, slide.colour), end: true, ...(slide.mapActions ? { mapActions: strip(slide.mapActions) } : {}) }],
     }
     return id
   }
-  const blockedDialog = dialog(`${idPrefix}border_guard_blocked`, 'guardBlocked', { mapActions: [act('BreakInterruptions'), act('StepBack')] })
   const againDialog = dialog(`${idPrefix}keymaster_tent_again`, 'tentAgain')
 
   for (const colour of [...new Set(placements.map((p) => p.colour))].sort((a, b) => a - b)) {
-    const name = COLOURS[colour] ?? `colour_${colour}`
+    const name = colourName(colour)
+    // The refusal names the colour of the tent to look for.
+    const blockedDialog = dialog(`${idPrefix}border_guard_${name}_blocked`, 'guardBlocked', { mapActions: [act('BreakInterruptions'), act('StepBack')], colour: name })
     const counterSid = `${idPrefix}keymaster_${name}_visited`
     const mine = placements.filter((p) => p.colour === colour)
     // No `sharing`: the shipped maps' counters have none, and DialogIfCounter works with the map's own counters only (guide).

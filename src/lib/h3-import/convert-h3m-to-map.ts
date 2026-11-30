@@ -63,7 +63,7 @@ import { dedupeSid, generateDisplayNameSid } from '@/lib/slugify'
 import { mapNameSnakeCase, mintCustomSid } from '@/lib/zip-export'
 import type { CustomMapObjectDefinition } from '@/types/custom-map-object'
 import { buildGlobalEventQuest, type GlobalEventQuest } from './global-events'
-import { H3_BORDER_GATE_OBJECT_ID, INERT_LOGIC_SOURCE, BORDER_GUARD_SOURCE_SID, buildBorderGuardScripts, H3_BORDER_GUARD_OBJECT_ID, H3_KEYMASTER_TENT_OBJECT_ID, KEYMASTER_TENT_SOURCE_SID, type KeyObjectPlacement } from './border-guards'
+import { colourName, guardNameOf, tentNameOf, H3_BORDER_GATE_OBJECT_ID, INERT_LOGIC_SOURCE, BORDER_GUARD_SOURCE_SID, buildBorderGuardScripts, H3_BORDER_GUARD_OBJECT_ID, H3_KEYMASTER_TENT_OBJECT_ID, KEYMASTER_TENT_SOURCE_SID, type KeyObjectPlacement } from './border-guards'
 import type { DialogFlow } from '@/types/dialog'
 import { buildVariantFamilies, pickVariant, createSeededRng, seedFromString } from './scenery-variants'
 import {
@@ -1450,9 +1450,9 @@ export async function convertH3mToMap(
   Object.assign(dialogFlows, borderGuardScripts.dialogFlows)
   Object.assign(localizationTokens, borderGuardScripts.localizationTokens)
   const keySidOf = new Map<string, string>()
-  const cloneKeyObject = (sourceSid: string, prefix: string, name: string, description: string, narrative: string) => {
+  const cloneKeyObject = (sourceSid: string, colour: number, prefix: string, name: string, description: string, narrative: string) => {
     const source = catalogById.get(sourceSid)
-    if (!(objectGroups.get(sourceSid)?.ids.length) || !source) return
+    if (!source) return
     const sid = mintCustomSid(mapName || title || '', prefix, [...catalog.mapObjects.map((o) => o.id), ...customMapObjects.map((o) => o.id)])
     localizationTokens[`${sid}_name`] = name
     localizationTokens[`${sid}_description`] = description
@@ -1465,11 +1465,27 @@ export async function convertH3mToMap(
       ...(inert ? { logic: { ...inert.raw, id: sid }, logicSourcePath: 'event_banks/campaign_objects', logicSourceObjectId: INERT_LOGIC_SOURCE } : { noNativeLogic: true }),
       template: { ...source.raw, id: sid, name: `${sid}_name`, description: `${sid}_description`, narrativeDescription: `${sid}_narrativeDescription` },
     })
-    keySidOf.set(sourceSid, sid)
+    keySidOf.set(`${sourceSid}:${colour}`, sid)
   }
-  cloneKeyObject(BORDER_GUARD_SOURCE_SID, 'border_guard', 'Border Guard', 'Only lets heroes pass once a Keymaster\'s Tent has been visited.', 'A guard on watch at a border.')
-  cloneKeyObject(KEYMASTER_TENT_SOURCE_SID, 'keymaster_tent', 'Keymaster\'s Tent', 'Visit it to let heroes pass the Border Guards.', 'A tent where the caretaker sends word to the border.')
-  const objects = Array.from(objectGroups.entries()).map(([sid, g]) => ({ sid: sid === 'portal_5' && gateSid ? gateSid : keySidOf.get(sid) ?? sid, ...g }))
+  // One clone per colour and role: the colour is in the name the game shows, the only thing that tells the lookalike objects apart.
+  for (const colour of new Set(keyPlacements.map((p) => p.colour))) {
+    const colourWord = colourName(colour)
+    cloneKeyObject(BORDER_GUARD_SOURCE_SID, colour, `border_guard_${colourWord}`, guardNameOf(colour), `Only lets heroes pass once a ${colourWord} Keymaster's Tent has been visited.`, 'A guard on watch at a border.')
+    cloneKeyObject(KEYMASTER_TENT_SOURCE_SID, colour, `keymaster_tent_${colourWord}`, tentNameOf(colour), `Visit it to let heroes pass the ${colourWord} Border Guards.`, 'A tent where the caretaker sends word to the border.')
+  }
+  const colourOfId = new Map(keyPlacements.map((p) => [p.id, p.colour]))
+  const objects = Array.from(objectGroups.entries()).flatMap(([sid, g]) => {
+    if (sid !== BORDER_GUARD_SOURCE_SID && sid !== KEYMASTER_TENT_SOURCE_SID) return [{ sid: sid === 'portal_5' && gateSid ? gateSid : sid, ...g }]
+    // Split by colour: every id of these two templates is a key object.
+    const byColour = new Map<number, { ids: number[]; nodes: number[]; rotations: number[]; levels: number[] }>()
+    g.ids.forEach((id, i) => {
+      const colour = colourOfId.get(id) as number
+      const part = byColour.get(colour) ?? { ids: [], nodes: [], rotations: [], levels: [] }
+      part.ids.push(id); part.nodes.push(g.nodes[i]); part.rotations.push(g.rotations[i]); part.levels.push(g.levels[i])
+      byColour.set(colour, part)
+    })
+    return [...byColour].map(([colour, part]) => ({ sid: keySidOf.get(`${sid}:${colour}`) ?? sid, ...part }))
+  })
   const squads = Array.from(squadGroups.entries()).map(([sid, g]) => ({ sid, ...g }))
 
   const decoder = new TextDecoder('utf-8')
