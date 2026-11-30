@@ -125,6 +125,7 @@ import { stepRotation } from '@/lib/map-write'
 import { randomDecorRotation } from '@/lib/h3-import/scenery-clusters'
 import { logError } from '@/lib/logger'
 import UndockButton from '@/components/panels/UndockButton'
+import { SELECT_CURSOR, SELECT_CURSOR_ADD, SELECT_CURSOR_SUBTRACT } from '@/components/ui/icons'
 import MapGridSettingsDialog, {
   loadMapGridSettings,
   TERRAIN_TEXTURE_STRENGTH,
@@ -192,17 +193,6 @@ const MAX_SCALE = 4
 // icon set the app used before Hugeicons (path data copied below) on a translucent white badge so it reads on both light
 // and dark canvas backgrounds. Built as a raw data-URI (not the React
 // component) since a CSS cursor needs a URL, not a rendered element.
-// The Select tool's cursor while Shift (add to the area) or Alt (take away from it) is held: a crosshair with a small + or − beside it.
-const selectCursor = (sign: '+' | '−'): string => `url("data:image/svg+xml,${encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 26 26" fill="none">' +
-    '<path d="M10 2v16M2 10h16" stroke="white" stroke-width="3" stroke-linecap="round"/>' +
-    '<path d="M10 2v16M2 10h16" stroke="black" stroke-width="1.2" stroke-linecap="round"/>' +
-    '<rect x="14" y="14" width="11" height="11" rx="2" fill="white" stroke="black" stroke-width="1"/>' +
-    '<path d="M16.5 19.5h6' + (sign === '+' ? 'M19.5 16.5v6' : '') + '" stroke="black" stroke-width="1.6" stroke-linecap="round"/>' +
-    '</svg>'
-)}") 10 10, crosshair`
-const SELECT_CURSOR_ADD = selectCursor('+')
-const SELECT_CURSOR_SUBTRACT = selectCursor('−')
 const ROTATE_CURSOR_CSS = `url("data:image/svg+xml,${encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none">' +
     '<circle cx="12" cy="12" r="11" fill="white" fill-opacity="0.85"/>' +
@@ -5863,7 +5853,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                     ? 'cursor-crosshair'
                     : 'cursor-default'
               }`}
-              style={isRotateHover ? { cursor: ROTATE_CURSOR_CSS } : copyMode === 'select' && selectMod ? { cursor: selectMod === 'add' ? SELECT_CURSOR_ADD : SELECT_CURSOR_SUBTRACT } : undefined}
+              style={isRotateHover ? { cursor: ROTATE_CURSOR_CSS } : copyMode === 'select' && !isPanning && !moveState ? { cursor: selectMod === 'add' ? SELECT_CURSOR_ADD : selectMod === 'subtract' ? SELECT_CURSOR_SUBTRACT : SELECT_CURSOR } : undefined}
               onPointerDown={onPointerDown}
               onPointerMove={onPointerMove}
               onPointerUp={onPointerUp}
