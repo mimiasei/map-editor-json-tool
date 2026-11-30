@@ -31,6 +31,7 @@ import { isDefaultDepthOrder, isFxSid, layerOrder, orderStack } from '@/lib/map-
 import { useCatalogStore } from '@/store/useCatalogStore'
 import { useScenarioStore } from '@/store/useScenarioStore'
 import { useMapGridStore } from '@/store/useMapGridStore'
+import { combineMask, edgeBand, invertMask, maskCount, maskFromNodes, maskOutline } from '@/lib/map-grid/selection-mask'
 import { CatalogIcon } from '@/lib/catalog/thumbnails'
 import {
   buildTileIndex,
@@ -1070,6 +1071,21 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   const [copyNote, setCopyNote] = useState<string | null>(null)
   const clipboard = useMapGridStore((s) => s.clipboard)
   const setClipboard = useMapGridStore((s) => s.setClipboard)
+  // The selection area painting is limited to. A mask made for another map size is ignored.
+  const storedMask = useMapGridStore((s) => s.selectionMask)
+  const setSelectionMask = useMapGridStore((s) => s.setSelectionMask)
+  const fuzzyEdge = useMapGridStore((s) => s.fuzzyEdge)
+  const fuzzyEdgeWidth = useMapGridStore((s) => s.fuzzyEdgeWidth)
+  const setFuzzyEdge = useMapGridStore((s) => s.setFuzzyEdge)
+  const areaMask = storedMask && storedMask.length === sizeX * sizeZ ? storedMask : null
+  const areaCount = useMemo(() => (areaMask ? maskCount(areaMask) : 0), [areaMask])
+  /** Selected tiles that are within the fuzzy edge's width of the area's border (object tools place only walkable objects there). */
+  const areaEdge = useMemo(() => (areaMask && fuzzyEdge ? edgeBand(areaMask, sizeX, sizeZ, fuzzyEdgeWidth) : null), [areaMask, fuzzyEdge, fuzzyEdgeWidth, sizeX, sizeZ])
+  // The outline as one SVG path in the map's own pixels (the zoomed content div scales it).
+  const areaOutlinePath = useMemo(() => (areaMask ? maskOutline(areaMask, sizeX, sizeZ).map(([x1, z1, x2, z2]) => `M${x1 * BASE_CELL_PX} ${(sizeZ - z1) * BASE_CELL_PX}L${x2 * BASE_CELL_PX} ${(sizeZ - z2) * BASE_CELL_PX}`).join('') : ''), [areaMask, sizeX, sizeZ])
+  const growArea = (nodes: number[], mode: 'replace' | 'add' | 'subtract') => setSelectionMask(combineMask(areaMask, maskFromNodes(nodes, sizeX * sizeZ), mode))
+  const deselectArea = () => setSelectionMask(null)
+  const invertArea = () => setSelectionMask(areaMask ? invertMask(areaMask) : null)
   const eraserDragRef = useRef<Set<number> | null>(null)
   const stopEraser = () => { setEraserActive(false); setErasedKeys((prev) => (prev.size ? new Set() : prev)) }
   // The tile index registers an object on every footprint cell, the same overlap rule commitEraserStroke deletes by.
@@ -2429,7 +2445,9 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
         applySelectHit({ minX: x, maxX: x, minZ: z, maxZ: z }, additive)
         return
       }
-      const hits = keysOnNodes(nodesInPolygon(path, sizeX, sizeZ), (n) => tileIndex.get(n) ?? [])
+      const inLoop = nodesInPolygon(path, sizeX, sizeZ)
+      growArea(inLoop, additive ? (e.shiftKey ? 'subtract' : 'add') : 'replace')
+      const hits = keysOnNodes(inLoop, (n) => tileIndex.get(n) ?? [])
       setCopyNote(null)
       setSelectedKeys((prev) => combineSelection(prev, hits, additive ? 'add' : 'replace'))
       return
@@ -2446,7 +2464,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
       if (drag.tool === 'objects') {
         commitObjectPaintStroke(nodesInRectangle(bounds, sizeX))
       } else if (drag.tool === 'select') {
-        applySelectHit(bounds, e.ctrlKey || e.metaKey)
+        applySelectHit(bounds, e.ctrlKey || e.metaKey, e.shiftKey)
       } else {
         applyRectangleFill(drag.tool, bounds)
       }
@@ -3351,6 +3369,27 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     }
   }, [blockedCanvasEl, sizeX, sizeZ, settings.showBlockedTiles, blockedTileSet, entranceTileSet])
 
+  // The selection area: tiles outside it are dimmed, and the fuzzy edge band is tinted amber.
+  const [areaCanvasEl, setAreaCanvasEl] = useState<HTMLCanvasElement | null>(null)
+  useEffect(() => {
+    if (!areaCanvasEl || sizeX <= 0 || sizeZ <= 0) return
+    areaCanvasEl.width = sizeX
+    areaCanvasEl.height = sizeZ
+    const ctx = areaCanvasEl.getContext('2d')
+    if (!ctx) return
+    ctx.clearRect(0, 0, sizeX, sizeZ)
+    if (!areaMask) return
+    const image = ctx.createImageData(sizeX, sizeZ)
+    for (let node = 0; node < areaMask.length; node++) {
+      const x = node % sizeX
+      const z = (node - x) / sizeX
+      const at = ((sizeZ - 1 - z) * sizeX + x) * 4
+      if (!areaMask[node]) { image.data[at + 3] = 90 }
+      else if (areaEdge?.[node]) { image.data[at] = 245; image.data[at + 1] = 158; image.data[at + 2] = 11; image.data[at + 3] = 80 }
+    }
+    ctx.putImageData(image, 0, 0)
+  }, [areaCanvasEl, sizeX, sizeZ, areaMask, areaEdge])
+
   // ── Player Areas overlay canvas — a translucent fill per zone id
   // (zone-colors.ts), skipping unpainted (0) tiles entirely. Stacked right
   // after the base terrain canvas and before the line-feature canvas (see
@@ -4157,8 +4196,10 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   )
 
   // A click picks the top object of the tile (Ctrl toggles it); a dragged rectangle picks everything standing in it (Ctrl adds).
-  const applySelectHit = (bounds: RectangleBounds, additive: boolean) => {
+  const applySelectHit = (bounds: RectangleBounds, additive: boolean, subtract = false) => {
     const single = bounds.minX === bounds.maxX && bounds.minZ === bounds.maxZ
+    // A click only picks an object; a dragged rectangle also sets the selection area (Ctrl adds to it, Ctrl+Shift takes away).
+    if (!single) growArea(nodesInRectangle(bounds, sizeX), additive ? (subtract ? 'subtract' : 'add') : 'replace')
     let hits: string[]
     if (single) {
       const item = primaryByNode.get(bounds.minZ * sizeX + bounds.minX)?.primary
@@ -4340,6 +4381,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
       e.preventDefault()
       if (copyMode === 'paste') { setCopyMode('select'); setPasteAnchor(null) }
       else if (selectedKeys.size > 0) setSelectedKeys(new Set())
+      else if (areaMask) deselectArea()
       else stopCopyMode()
     }
     window.addEventListener('keydown', handler)
@@ -4640,6 +4682,14 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
       copySelection()
     },
     gridMinimap: () => updateSettings({ ...settings, showMinimap: !settings.showMinimap }),
+    gridDeselect: () => {
+      if (!areaMask) return false
+      deselectArea()
+    },
+    gridInvertSelection: () => {
+      if (!areaMask) return false
+      invertArea()
+    },
     gridPaste: () => {
       if (!clipboard || otherToolActive) return false
       setCopyMode('paste')
@@ -6124,6 +6174,19 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                 {/* Blocked-tile overlay — a separate canvas stacked AFTER the
                     icon layer above, so the red tint paints on top of every
                     tile including occupied ones, not just bare terrain. */}
+                {areaMask && (
+                  <canvas
+                    ref={setAreaCanvasEl}
+                    className="absolute top-0 left-0 pointer-events-none"
+                    style={{ width: sizeX * BASE_CELL_PX, height: sizeZ * BASE_CELL_PX, imageRendering: 'pixelated' }}
+                  />
+                )}
+                {areaMask && (
+                  <svg className="absolute left-0 top-0 pointer-events-none" width={sizeX * BASE_CELL_PX} height={sizeZ * BASE_CELL_PX} style={{ overflow: 'visible' }}>
+                    <path d={areaOutlinePath} fill="none" stroke="#fff" strokeWidth={1.5} vectorEffect="non-scaling-stroke" />
+                    <path className="oe-marching-ants" d={areaOutlinePath} fill="none" stroke="#000" strokeWidth={1.5} strokeDasharray="4 4" vectorEffect="non-scaling-stroke" />
+                  </svg>
+                )}
                 <canvas
                   ref={setBlockedCanvasEl}
                   className="absolute top-0 left-0 pointer-events-none"
@@ -6242,6 +6305,12 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                   shape={selectShape}
                   onShape={setSelectShape}
                   note={copyNote}
+                  areaCount={areaCount}
+                  fuzzyEdge={fuzzyEdge}
+                  fuzzyEdgeWidth={fuzzyEdgeWidth}
+                  onFuzzyEdge={setFuzzyEdge}
+                  onDeselectArea={deselectArea}
+                  onInvertArea={invertArea}
                   prefabs={
                     <PrefabLibraryPopover
                       label={t('mapGrid.mapGridDialog.library.title')}
