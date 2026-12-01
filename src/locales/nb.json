@@ -1198,7 +1198,7 @@
       "portals": "Portaler kobler endene sammen",
       "diagonal": "Diagonale trekk",
       "cornerCutting": "Diagonaler kan skjære hjørner",
-      "cornerCuttingTitle": "Av: et diagonalt steg krever at begge rutene ved siden av er frie, så et sted lukket på alle fire sider forblir lukket. Det er ikke kjent om spillet tillater det.",
+      "cornerCuttingTitle": "Sett i spillet: en helt kan gå diagonalt mellom to blokkerte ruter. Av: begge rutene ved siden av et diagonalt steg må være frie.",
       "calibration": "Bevegelsestall",
       "calibrationNote": "Fra fellesskapskilder: ikke i spillfilene, ikke testet i spillet. Endre dem etter det du måler.",
       "mpPerDay": "Poeng per dag",

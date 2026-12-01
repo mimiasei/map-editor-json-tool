@@ -1260,7 +1260,7 @@
       "portals": "Portale łączą swoje końce",
       "diagonal": "Ruchy po przekątnej",
       "cornerCutting": "Przekątne mogą ścinać rogi",
-      "cornerCuttingTitle": "Wyłączone: krok po przekątnej wymaga, by oba sąsiednie pola były wolne, więc miejsce zamknięte z czterech stron zostaje zamknięte. Nie wiadomo, czy gra na to pozwala.",
+      "cornerCuttingTitle": "Zaobserwowano w grze: bohater może przejść po przekątnej między dwoma zablokowanymi polami. Wyłączone: oba sąsiednie pola kroku po przekątnej muszą być wolne.",
       "calibration": "Wartości ruchu",
       "calibrationNote": "Ze źródeł społeczności: nie ma ich w plikach gry, nie testowano w grze. Zmień je według własnych pomiarów.",
       "mpPerDay": "Punkty na dzień",

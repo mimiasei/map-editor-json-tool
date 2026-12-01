@@ -1206,7 +1206,7 @@
       "portals": "Portals link their ends",
       "diagonal": "Diagonal moves",
       "cornerCutting": "Diagonals may cut corners",
-      "cornerCuttingTitle": "Off: a diagonal step needs both tiles beside it free, so a spot closed on its four sides stays closed. Whether the game allows the squeeze is not known.",
+      "cornerCuttingTitle": "Seen in the game: a hero can step diagonally between two blocked tiles. Off: both tiles beside a diagonal step must be free.",
       "calibration": "Movement numbers",
       "calibrationNote": "From community sources: not in the game files, untested in the game. Change them to match what you measure.",
       "mpPerDay": "Points per day",
