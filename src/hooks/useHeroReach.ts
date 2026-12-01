@@ -7,6 +7,7 @@ import type { MapContext } from '@/types/map-context'
 import { nativeBiomeOfFaction } from '@/lib/map-grid/hero-reach/movement-model'
 import { searchReach, type ReachResult } from '@/lib/map-grid/hero-reach/reach-search'
 import { prepareReachWorld, type ReachWorld } from '@/lib/map-grid/hero-reach/reach-world'
+import { computeVisitReach, type VisitReach } from '@/lib/map-grid/hero-reach/reach-visits'
 import type { ReachStart } from '@/lib/map-grid/hero-reach/visit-points'
 import { useReachStore } from '@/store/useReachStore'
 
@@ -22,6 +23,8 @@ export interface PlayerReach {
 export interface ReachData {
   world: ReachWorld
   players: PlayerReach[]
+  /** Who gets to each visit point first, and when. */
+  visits: VisitReach[]
 }
 
 const DEBOUNCE_MS = 250
@@ -54,7 +57,7 @@ export function useHeroReach(context: MapContext | null): { data: ReachData | nu
         const native = override ? (override === 'none' ? null : nativeBiomeOfFaction(override)) : start.native
         return { start, native, colorIndex: start.owner > 0 ? start.owner - 1 : i, result: searchReach(world.input, start.node, native) }
       })
-      setData({ world, players })
+      setData({ world, players, visits: computeVisitReach(world.visitPoints, players) })
       setComputing(false)
     }, DEBOUNCE_MS)
     return () => window.clearTimeout(timer)

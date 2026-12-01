@@ -209,6 +209,15 @@
   .oe-marching-ants { animation: none; }
 }
 
+/* The dashes of a hero reach route flow away from the start. */
+@keyframes oe-reach-flow {
+  to { stroke-dashoffset: -12; }
+}
+.oe-reach-flow { animation: oe-reach-flow 0.8s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .oe-reach-flow { animation: none; }
+}
+
 @keyframes progress-creep {
   from { transform: translateX(calc(var(--creep-from) * 1% - 100%)); }
   to { transform: translateX(calc(var(--creep-to) * 1% - 100%)); }

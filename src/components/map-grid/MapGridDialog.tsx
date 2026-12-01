@@ -125,7 +125,11 @@ import { stepRotation } from '@/lib/map-write'
 import { randomDecorRotation } from '@/lib/h3-import/scenery-clusters'
 import { logError } from '@/lib/logger'
 import UndockButton from '@/components/panels/UndockButton'
-import { SELECT_CURSOR, SELECT_CURSOR_ADD, SELECT_CURSOR_SUBTRACT } from '@/components/ui/icons'
+import { Footprints, SELECT_CURSOR, SELECT_CURSOR_ADD, SELECT_CURSOR_SUBTRACT } from '@/components/ui/icons'
+import { useReachStore } from '@/store/useReachStore'
+import { useHeroReach } from '@/hooks/useHeroReach'
+import ReachOverlay from '@/components/map-grid/ReachOverlay'
+import ReachToaster from '@/components/map-grid/ReachToaster'
 import MapGridSettingsDialog, {
   loadMapGridSettings,
   TERRAIN_TEXTURE_STRENGTH,
@@ -662,6 +666,10 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     const kept = placedObjects.filter((o) => o.type !== 0 || (passesFilters(o) && (!entitySidsOnly || !!o.entitySid?.trim())))
     return { objectsForBlocked: kept, blockedFiltered: kept.length < placedObjects.length }
   }, [placedObjects, passesFilters, entitySidsOnly])
+  // Hero reach overlay: what a level-1 hero can walk to from each start (off until the Reach button is pressed).
+  const reachSettings = useReachStore((s) => s.settings)
+  const updateReach = useReachStore((s) => s.update)
+  const { data: reach, computing: reachComputing } = useHeroReach(reachSettings.enabled ? context : null)
   const blockedTileSet = useMemo(
     () => buildBlockedTileSet({ sizeX, sizeZ, placedObjects: objectsForBlocked, levelsMap, climbsMap, waterMap }, catalog),
     [sizeX, sizeZ, objectsForBlocked, levelsMap, climbsMap, waterMap, catalog],
@@ -4762,7 +4770,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
       turnClipboard()
     },
     // Presses the tool's idle toolbar button; a tool that is already running has no such button, so the key then does nothing.
-    ...Object.fromEntries(["toolTerrain","toolObjects","toolSpawner","toolHero","toolLandmark","toolEncounter","toolResource","toolLevel","toolRamp","toolWater","toolRiver","toolRoad","toolObstacles","toolTrees","toolWalkables","toolPlayerAreas","toolEraser","toolSelect"].map((id) => [id, () => pressToolButton(id)])),
+    ...Object.fromEntries(["toolTerrain","toolObjects","toolSpawner","toolHero","toolLandmark","toolEncounter","toolResource","toolLevel","toolRamp","toolWater","toolRiver","toolRoad","toolObstacles","toolTrees","toolWalkables","toolPlayerAreas","toolEraser","toolSelect","toolReach"].map((id) => [id, () => pressToolButton(id)])),
   }, open)
 
 
@@ -5175,6 +5183,14 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                 icon={<LandPlot />}
                 label={t('mapGrid.mapGridSettingsDialog.playerAreasFill')}
                 onClick={() => updateSettings({ ...settings, showPlayerAreas: !settings.showPlayerAreas })}
+              />
+              <ToolButton
+                active={reachSettings.enabled}
+                icon={<Footprints />}
+                hotkeyId="toolReach"
+                label={t('mapGrid.reach.title')}
+                title={t('mapGrid.reach.buttonTitle')}
+                onClick={() => updateReach({ enabled: !reachSettings.enabled })}
               />
               <div className="w-px h-4 bg-border mx-1" />
               <MapGridSettingsDialog
@@ -6234,6 +6250,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                 {/* Blocked-tile overlay — a separate canvas stacked AFTER the
                     icon layer above, so the red tint paints on top of every
                     tile including occupied ones, not just bare terrain. */}
+                {reach && reachSettings.enabled && <ReachOverlay data={reach} settings={reachSettings} sizeX={sizeX} sizeZ={sizeZ} cellPx={BASE_CELL_PX} scale={transform.scale} />}
                 {areaMask && (
                   <canvas
                     ref={setAreaCanvasEl}
@@ -6354,6 +6371,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                 />
               )}
               {paintToaster}
+              {reachSettings.enabled && <ReachToaster data={reach} computing={reachComputing} settings={reachSettings} update={updateReach} onClose={() => updateReach({ enabled: false })} />}
               {copyMode !== 'off' && (
                 <SelectionToaster
                   mode={copyMode}
