@@ -130,6 +130,7 @@ import { useReachStore } from '@/store/useReachStore'
 import { useHeroReach } from '@/hooks/useHeroReach'
 import ReachOverlay from '@/components/map-grid/ReachOverlay'
 import ReachToaster from '@/components/map-grid/ReachToaster'
+import ReachMarkers from '@/components/map-grid/ReachMarkers'
 import MapGridSettingsDialog, {
   loadMapGridSettings,
   TERRAIN_TEXTURE_STRENGTH,
@@ -6370,6 +6371,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                   onClose={() => updateSettings({ ...settings, showMinimap: false })}
                 />
               )}
+              {reach && reachSettings.enabled && <ReachMarkers data={reach} settings={reachSettings} sizeX={sizeX} sizeZ={sizeZ} x={transform.x} y={transform.y} cellPx={effectiveCellPx} width={containerSize.width} height={containerSize.height} iconsVisible={showIcons} />}
               {paintToaster}
               {reachSettings.enabled && <ReachToaster data={reach} computing={reachComputing} settings={reachSettings} update={updateReach} onClose={() => updateReach({ enabled: false })} />}
               {copyMode !== 'off' && (
