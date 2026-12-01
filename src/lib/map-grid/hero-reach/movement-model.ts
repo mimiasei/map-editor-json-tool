@@ -24,9 +24,6 @@ export interface MovementParams {
   /** A diagonal step costs floor(straight * this). */
   diagonalFactor: number
   allowDiagonal: boolean
-  /** A diagonal step may pass between two blocked tiles. Verified in the game on the test map testDiagonal: a hero walks from (31,25) to (32,26) with
-   *  (31,26) and (32,25) both blocked, while a chest with all eight neighbours blocked stays out of reach. Off: both tiles beside the step must be free. */
-  diagonalSqueeze: boolean
 }
 
 export const DEFAULT_MOVEMENT: MovementParams = {
@@ -38,7 +35,6 @@ export const DEFAULT_MOVEMENT: MovementParams = {
   roadBonus2: 0.3,
   diagonalFactor: 1.4,
   allowDiagonal: true,
-  diagonalSqueeze: true,
 }
 
 /** tilesMap biome ids, from DB/map/tiles/tiles.json. */

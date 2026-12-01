@@ -1205,8 +1205,6 @@
       "guardsBlockTitle": "Off: encounters never stop a hero, as in the reachability check",
       "portals": "Portals link their ends",
       "diagonal": "Diagonal moves",
-      "cornerCutting": "Diagonals may cut corners",
-      "cornerCuttingTitle": "Seen in the game: a hero can step diagonally between two blocked tiles. Off: both tiles beside a diagonal step must be free.",
       "calibration": "Movement numbers",
       "calibrationNote": "From community sources: not in the game files, untested in the game. Change them to match what you measure.",
       "mpPerDay": "Points per day",

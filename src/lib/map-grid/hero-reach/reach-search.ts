@@ -78,7 +78,8 @@ export function searchReach(input: ReachInput, start: number, native: number | n
         if (nx < 0 || nx >= sizeX) continue
         const to = nz * sizeX + nx
         if (blocked[to]) continue
-        if (diagonal && !params.diagonalSqueeze && (blocked[z * sizeX + nx] || blocked[nz * sizeX + x])) continue
+        // No check of the two tiles beside a diagonal step: in the game a hero passes between two blocked tiles (seen on the test map testDiagonal, from
+        // (31,25) to (32,26) with (31,26) and (32,25) blocked, while a chest with all eight neighbours blocked stays out of reach).
         const slot = (tiles[to] & 7) * 3 + (roads[to] > 2 ? 2 : roads[to])
         relax(node, to, diagonal ? costs.diagonal[slot] : costs.straight[slot], priority)
       }

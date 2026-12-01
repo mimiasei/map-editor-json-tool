@@ -1197,8 +1197,6 @@
       "guardsBlockTitle": "Aus: Begegnungen halten einen Helden nie auf, wie bei der Erreichbarkeitsprüfung",
       "portals": "Portale verbinden ihre Enden",
       "diagonal": "Diagonale Züge",
-      "cornerCutting": "Diagonalen dürfen Ecken schneiden",
-      "cornerCuttingTitle": "Im Spiel beobachtet: Ein Held kann diagonal zwischen zwei blockierten Feldern hindurch. Aus: Beide Nachbarfelder eines diagonalen Schritts müssen frei sein.",
       "calibration": "Bewegungswerte",
       "calibrationNote": "Aus Community-Quellen: nicht in den Spieldateien, im Spiel ungetestet. Passe sie an deine Messungen an.",
       "mpPerDay": "Punkte pro Tag",

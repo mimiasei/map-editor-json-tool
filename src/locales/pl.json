@@ -1259,8 +1259,6 @@
       "guardsBlockTitle": "Wyłączone: spotkania nigdy nie zatrzymują bohatera, jak w sprawdzaniu osiągalności",
       "portals": "Portale łączą swoje końce",
       "diagonal": "Ruchy po przekątnej",
-      "cornerCutting": "Przekątne mogą ścinać rogi",
-      "cornerCuttingTitle": "Zaobserwowano w grze: bohater może przejść po przekątnej między dwoma zablokowanymi polami. Wyłączone: oba sąsiednie pola kroku po przekątnej muszą być wolne.",
       "calibration": "Wartości ruchu",
       "calibrationNote": "Ze źródeł społeczności: nie ma ich w plikach gry, nie testowano w grze. Zmień je według własnych pomiarów.",
       "mpPerDay": "Punkty na dzień",

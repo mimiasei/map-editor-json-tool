@@ -1228,8 +1228,6 @@
       "guardsBlockTitle": "Désactivé : les rencontres n’arrêtent jamais un héros, comme dans la vérification d’accessibilité",
       "portals": "Les portails relient leurs extrémités",
       "diagonal": "Déplacements en diagonale",
-      "cornerCutting": "Diagonales en coupant les coins",
-      "cornerCuttingTitle": "Constaté dans le jeu : un héros peut passer en diagonale entre deux cases bloquées. Désactivé : les deux cases voisines d’un pas en diagonale doivent être libres.",
       "calibration": "Valeurs de déplacement",
       "calibrationNote": "Issues de sources de la communauté : absentes des fichiers du jeu, non testées dans le jeu. Modifiez-les selon vos mesures.",
       "mpPerDay": "Points par jour",
