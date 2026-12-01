@@ -2396,15 +2396,8 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
         }
         drag.moved = true
         startMove(drag.item)
-        // Without this, an item dragged without first being clicked-to-select
-        // never surfaces its Move Save/Cancel controls (the info column only
-        // shows them for `selected.key === moveState.key`) — and since the
-        // icon onClick guard below is `!moveState`, no other item becomes
-        // selectable either once a move starts. That combination was a real
-        // dead end: the drag visibly staged nothing reachable, and clicking
-        // anything else silently did nothing until Escape (which didn't
-        // cancel Move either — see the Escape handler fix below).
-        selectNode(drag.item.node)
+        // A drag-move is one gesture that commits on release, so it needs no Save/Cancel controls and must not open the info column (it
+        // would resize the map under the cursor mid-drag). Esc cancels it.
         setSpawnerSelectorOpen(false)
         e.currentTarget.setPointerCapture(e.pointerId)
       }
@@ -2631,7 +2624,8 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
         // since nothing else can race a discrete pointerup event.
         if (moveState && moveState.node !== drag.item.node) {
           applyEdit({ kind: 'moveObject', entityType: moveState.type, entityId: moveState.id, newNode: moveState.node }, 'move object')
-          selectNode(moveState.node)
+          // The moved object stays the selected tile; the info column opens only if it already was.
+          useMapGridStore.setState({ selectedNode: moveState.node })
           setSpawnerSelectorOpen(false)
         }
         setMoveState(null)
