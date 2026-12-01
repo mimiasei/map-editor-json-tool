@@ -6,7 +6,8 @@
 
 import type { CatalogMapObject } from '@/lib/catalog/types'
 import type { BiomeId } from '@/lib/map-grid/terrain-colors'
-import { sealBoundaryBand } from './zone-boundary'
+import { placeBorderCoreWall, placeBorderScenery, sealBoundaryBand } from './zone-boundary'
+import { buildBorderBands } from './zone-border-bands'
 import type { PlacementState, ZonePlacement } from './zone-population'
 
 /** Borders longer than this get a second gate, at the far end. */
@@ -94,8 +95,15 @@ export function wallZoneBorders(options: {
   plan: BorderGatePlan
 }): ZonePlacement[] {
   const { sizeX, sizeZ, zoneIdByNode, state } = options
-  return sealBoundaryBand({
-    sizeX, sizeZ, zoneIdByNode: [...zoneIdByNode], zoneBiome: options.zoneBiome, mapObjects: options.mapObjects, catalogById: options.catalogById,
-    isBlocked: (node) => state.blocked.has(node), keepOpen: new Set([...options.openNodes, ...options.plan.corridors]), importantNodes: new Set(state.usedAnchors), state, rng: options.rng,
+  const ids = [...zoneIdByNode]
+  const keepOpen = new Set([...options.openNodes, ...options.plan.corridors])
+  const bands = buildBorderBands(options.mapObjects, options.catalogById)
+  const common = { sizeX, sizeZ, zoneIdByNode: ids, zoneBiome: options.zoneBiome, mapObjects: options.mapObjects, catalogById: options.catalogById, state, rng: options.rng, keepOpen, bands }
+  // The border as bands (zone-border-bands.ts): the sealed core of mountains, the gaps in it plugged, then the scenery rings around it.
+  const core = placeBorderCoreWall(common)
+  const plugs = sealBoundaryBand({
+    sizeX, sizeZ, zoneIdByNode: ids, zoneBiome: options.zoneBiome, mapObjects: options.mapObjects, catalogById: options.catalogById,
+    isBlocked: (node) => state.blocked.has(node), keepOpen, importantNodes: new Set(state.usedAnchors), state, rng: options.rng, bands,
   })
+  return [...core, ...plugs, ...placeBorderScenery(common)]
 }

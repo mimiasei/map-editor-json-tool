@@ -43,8 +43,7 @@
 import { createSeededRng } from './seeded-rng'
 import type { CatalogMapObject, GameCatalog } from '@/lib/catalog/types'
 import type { BiomeId } from '@/lib/map-grid/terrain-colors'
-import { buildFuzzyObstaclePools, pickWeighted } from '@/lib/map-grid/fuzzy-obstacle'
-import { applyBiomeDecorationMix } from './biome-decoration-mix'
+import { borderDepthField, buildBorderBands, placeBorderCore, placeBorderRings, plugCandidates, ringWidths, type BorderBands } from './zone-border-bands'
 import {
   pickSquadRange,
   randomInRange,
@@ -61,7 +60,6 @@ import {
   type ZonePlacement,
 } from './zone-population'
 import type { ZoneSpec } from './zone-graph'
-import { computeFootprintTiles } from '@/lib/map-grid/footprint'
 //import {CLUSTER_MOUNTAIN_HEAVY_CHANCE} from "@/lib/rmg/zone-decoration.ts";
 
 /** Every tile whose immediate (4-neighbor) cell belongs to a DIFFERENT zone
@@ -70,7 +68,7 @@ import { computeFootprintTiles } from '@/lib/map-grid/footprint'
  *  them. Only checks the E/S neighbor per tile (the standard "each adjacent
  *  pair counted once" trick), but adds BOTH sides of a differing pair, so
  *  the result is symmetric regardless of scan direction. */
-function computeAllBoundaryTiles(zoneIdByNode: number[], sizeX: number, sizeZ: number): Set<number> {
+export function computeAllBoundaryTiles(zoneIdByNode: number[], sizeX: number, sizeZ: number): Set<number> {
   const boundary = new Set<number>()
   for (let z = 0; z < sizeZ; z++) {
     for (let x = 0; x < sizeX; x++) {
@@ -200,7 +198,6 @@ export interface FortifyZoneBoundariesOptions {
    *  `zone-population.ts`'s own `placeGuard`. No effect if `catalog` is
    *  omitted. */
   objectVariety?: number
-  mountainDensity: number
   strength: BoundaryGuardStrength
   state: PlacementState
   rng: () => number
@@ -265,15 +262,60 @@ const GATE_BUFFER_RADIUS = 0
 // its objects meet at a corner. Every tile within this many tiles of the zone border (either side) is walled: a band 2 + 2 * radius tiles thick.
 const WALL_BAND_RADIUS = 1
 
-// Mountains read as a real barrier; trees and rocks are the fallback when a biome has no mountain object.
-const WALL_MOUNTAIN_CHANCE = 0.9
-
 /** Zones with fewer tiles are not walled (see fortifyZoneBoundaries). */
 const MIN_ZONE_SIZE_TO_WALL = 40
 
 /** The tiles walled between zones: both sides of every border, `WALL_BAND_RADIUS` tiles further out. */
 export function boundaryBand(zoneIdByNode: number[], sizeX: number, sizeZ: number): Set<number> {
   return thicken(computeAllBoundaryTiles(zoneIdByNode, sizeX, sizeZ), WALL_BAND_RADIUS, sizeX, sizeZ)
+}
+
+export interface BorderBandOptions {
+  sizeX: number
+  sizeZ: number
+  zoneIdByNode: number[]
+  zoneBiome: Map<number, BiomeId>
+  mapObjects: CatalogMapObject[]
+  catalogById: Map<string, CatalogMapObject>
+  state: PlacementState
+  rng: () => number
+  /** Tiles that stay clear: gates, roads, rivers. */
+  keepOpen: ReadonlySet<number>
+  waterNodes?: ReadonlySet<number>
+  islandZoneIds?: ReadonlySet<number>
+  /** The sorted decoration pools; built from `mapObjects` when a caller placing several layers does not share them. */
+  bands?: BorderBands
+}
+
+/** Tiles that get no border object: kept open, water, an island zone (see fortifyZoneBoundaries) or a zone too small to wall. */
+function borderSkip(options: BorderBandOptions): (node: number) => boolean {
+  const { zoneIdByNode, keepOpen, waterNodes, islandZoneIds } = options
+  const zoneTileCounts = new Map<number, number>()
+  for (const zoneId of zoneIdByNode) zoneTileCounts.set(zoneId, (zoneTileCounts.get(zoneId) ?? 0) + 1)
+  return (node) => {
+    const zoneId = zoneIdByNode[node]
+    return keepOpen.has(node) || !!waterNodes?.has(node) || !!islandZoneIds?.has(zoneId) || (zoneTileCounts.get(zoneId) ?? 0) < MIN_ZONE_SIZE_TO_WALL
+  }
+}
+
+/** The centre of every zone border: mostly large mountains mixed with small ones (zone-border-bands.ts). Gaps are plugged later by sealBoundaryBand. */
+export function placeBorderCoreWall(options: BorderBandOptions): ZonePlacement[] {
+  const { sizeX, sizeZ, zoneIdByNode, zoneBiome, mapObjects, catalogById, state, rng } = options
+  return placeBorderCore({
+    sizeX, sizeZ, zoneIdByNode, zoneBiome, catalogById, bands: options.bands ?? buildBorderBands(mapObjects, catalogById), state, rng,
+    coreTiles: boundaryBand(zoneIdByNode, sizeX, sizeZ), skip: borderSkip(options),
+  })
+}
+
+/** The rings around the sealed core, outward: small mountains with hills and rocks; trees with logs and a few pools; walkables with the smallest obstacles. */
+export function placeBorderScenery(options: BorderBandOptions): ZonePlacement[] {
+  const { sizeX, sizeZ, zoneIdByNode, zoneBiome, mapObjects, catalogById, state, rng } = options
+  const { ring2, ring3, ring4 } = ringWidths(sizeX, sizeZ)
+  const depth = borderDepthField(computeAllBoundaryTiles(zoneIdByNode, sizeX, sizeZ), sizeX, sizeZ, WALL_BAND_RADIUS + ring2 + ring3 + ring4)
+  return placeBorderRings({
+    sizeX, sizeZ, zoneIdByNode, zoneBiome, catalogById, bands: options.bands ?? buildBorderBands(mapObjects, catalogById), state, rng,
+    depth, coreRadius: WALL_BAND_RADIUS, skip: borderSkip(options),
+  })
 }
 
 /** `nodes` plus every tile within Chebyshev `radius` of one. */
@@ -306,7 +348,7 @@ export function fortifyZoneBoundaries(options: FortifyZoneBoundariesOptions): Fo
 
   const {
     sizeX, sizeZ, zones, zoneIdByNode, zoneBiome, roadPaths, zoneDistances,
-    catalogById, mapObjects, catalog, objectVariety, mountainDensity, strength, state, rng,
+    catalogById, mapObjects, catalog, objectVariety, strength, state, rng,
     islandZoneIds, waterNodes, symmetricZones = false, difficulty,
   } = options
   const playerKindSeed = Math.floor(rng() * 0x7fffffff)
@@ -405,39 +447,13 @@ export function fortifyZoneBoundaries(options: FortifyZoneBoundariesOptions): Fo
   // removable left for `repairSealedZones` (zone-validation.ts) to fix
   // afterward — cheaper to just not wall a zone that fragile in the first
   // place than to rely on repair catching every such case.
-  const zoneTileCounts = new Map<number, number>()
-  for (const zoneId of zoneIdByNode) zoneTileCounts.set(zoneId, (zoneTileCounts.get(zoneId) ?? 0) + 1)
 
-  // Walls pick uniformly among a biome's objects; the decoration mix rules only add the borrowed
-  // objects with their chance, a biome without a rule keeps its exact uniform pick.
-  const { pools, weights: wallWeights } = applyBiomeDecorationMix(buildFuzzyObstaclePools(mapObjects), undefined)
-  const wallPlacements: ZonePlacement[] = []
-  for (const node of boundaryBand(zoneIdByNode, sizeX, sizeZ)) {
-    if (gateBufferAll.has(node)) continue
-    if (state.blocked.has(node) || state.usedAnchors.has(node)) continue
-    if (waterNodes?.has(node)) continue
-    const nodeZoneId = zoneIdByNode[node]
-    // An island zone's real security already comes from being surrounded
-    // by water, and it's reached ONLY by portal — walling its own
-    // (mostly-flooded, post-shrink) notional Voronoi boundary risks
-    // sealing that portal in with no gate (gates are only ever cut for
-    // road/river crossings), which the later accessibility pass then
-    // "fixes" by relocating the trapped portal into an unrelated zone
-    // entirely — see this option's own doc comment for the full story.
-    if (islandZoneIds?.has(nodeZoneId)) continue
-    if ((zoneTileCounts.get(nodeZoneId) ?? 0) < MIN_ZONE_SIZE_TO_WALL) continue
-    const biome = zoneBiome.get(nodeZoneId) ?? ZONE_BIOMES[0]
-    const pool = pools[biome]
-    //const candidates = pool.obstacles.length > 0 ? pool.obstacles : pool.mountains
-    const mountainHeavy = pool.mountains.length > 0 && rng() < Math.max(mountainDensity, WALL_MOUNTAIN_CHANCE)
-    const candidates = mountainHeavy ? pool.mountains : pool.obstacles.length > 0 ? pool.obstacles : pool.mountains;
-
-    if (candidates.length === 0) continue
-    const sid = pickWeighted(candidates, rng, wallWeights?.[biome])
-    if (tryPlaceAt(sid, node, sizeX, sizeZ, catalogById, state)) {
-      wallPlacements.push({ tempId: state.nextTempId++, sid, node })
-    }
-  }
+  // The centre of the border: mostly large mountains, mixed with small ones (zone-border-bands.ts). The islands' real security already comes
+  // from the water around them and they are reached only by portal: walling their notional boundary could seal that portal in with no gate,
+  // which the accessibility pass would then "fix" by moving the portal into an unrelated zone.
+  const wallPlacements = placeBorderCoreWall({
+    sizeX, sizeZ, zoneIdByNode, zoneBiome, mapObjects, catalogById, state, rng, keepOpen: gateBufferAll, waterNodes, islandZoneIds,
+  })
 
   return { wallPlacements, guardPlacements, concreteSquads, gateNodes }
 }
@@ -458,6 +474,7 @@ export interface SealBoundaryBandOptions {
   islandZoneIds?: Set<number>
   state: PlacementState
   rng: () => number
+  bands?: BorderBands
 }
 
 /**
@@ -470,19 +487,11 @@ export function sealBoundaryBand(options: SealBoundaryBandOptions): ZonePlacemen
   const { sizeX, sizeZ, zoneIdByNode, zoneBiome, mapObjects, catalogById, isBlocked, keepOpen, importantNodes, islandZoneIds, state, rng } = options
   const zoneTileCounts = new Map<number, number>()
   for (const zoneId of zoneIdByNode) zoneTileCounts.set(zoneId, (zoneTileCounts.get(zoneId) ?? 0) + 1)
-  const { pools } = applyBiomeDecorationMix(buildFuzzyObstaclePools(mapObjects), undefined)
+  const bands = options.bands ?? buildBorderBands(mapObjects, catalogById)
   const plugsByBiome = new Map<number, string[]>()
   const plugsFor = (biome: BiomeId): string[] => {
     let plugs = plugsByBiome.get(biome)
-    if (!plugs) {
-      const pool = pools[biome]
-      // An object that blocks only the tile it stands on.
-      plugs = [...pool.mountains, ...pool.obstacles].filter((sid) => {
-        const solid = computeFootprintTiles(catalogById.get(sid), 0, 0).filter((c) => c.value === 1 || c.value === 2)
-        return solid.length === 1 && solid[0].x === 0 && solid[0].z === 0
-      })
-      plugsByBiome.set(biome, plugs)
-    }
+    if (!plugs) { plugs = plugCandidates(bands, catalogById, biome); plugsByBiome.set(biome, plugs) }
     return plugs
   }
   const placements: ZonePlacement[] = []
@@ -519,6 +528,7 @@ export interface CloseBorderLeaksOptions {
   guardTemplates: { node: number; overrides: NonNullable<ZonePlacement['randomSquadOverrides']> }[]
   state: PlacementState
   rng: () => number
+  bands?: BorderBands
 }
 
 export interface CloseBorderLeaksResult {
@@ -547,18 +557,11 @@ export function closeBorderLeaks(options: CloseBorderLeaksOptions): CloseBorderL
   const guards = new Set(options.guardNodes)
   const zoneTileCounts = new Map<number, number>()
   for (const zoneId of zoneIdByNode) zoneTileCounts.set(zoneId, (zoneTileCounts.get(zoneId) ?? 0) + 1)
-  const { pools } = applyBiomeDecorationMix(buildFuzzyObstaclePools(mapObjects), undefined)
+  const bands = options.bands ?? buildBorderBands(mapObjects, catalogById)
   const plugsByBiome = new Map<number, string[]>()
   const plugsFor = (biome: BiomeId): string[] => {
     let plugs = plugsByBiome.get(biome)
-    if (!plugs) {
-      const pool = pools[biome]
-      plugs = [...pool.mountains, ...pool.obstacles].filter((sid) => {
-        const solid = computeFootprintTiles(catalogById.get(sid), 0, 0).filter((c) => c.value === 1 || c.value === 2)
-        return solid.length === 1 && solid[0].x === 0 && solid[0].z === 0
-      })
-      plugsByBiome.set(biome, plugs)
-    }
+    if (!plugs) { plugs = plugCandidates(bands, catalogById, biome); plugsByBiome.set(biome, plugs) }
     return plugs
   }
   const walkable = (node: number): boolean => !blocked.has(node) && !guards.has(node)

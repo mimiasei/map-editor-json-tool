@@ -87,7 +87,7 @@ import { scatterZoneElevation, findAdjacentLevelZeroNode } from './zone-elevatio
 import { BUILTIN_RMG_SCHEMA } from './rmg-schema'
 import { PORTAL_SIDS, selectIslandConnections } from './zone-islands'
 import type { PlacedObject } from '@/types/map-context'
-import { boundaryBand, closeBorderLeaks, fortifyZoneBoundaries, sealBoundaryBand, type BoundaryGuardStrength } from './zone-boundary'
+import { boundaryBand, closeBorderLeaks, fortifyZoneBoundaries, placeBorderScenery, sealBoundaryBand, type BoundaryGuardStrength } from './zone-boundary'
 import { scatterProximityGuards } from './zone-guard-scatter'
 import { buildFlatPlaced, reclaimWaterCollisions, repairIsolatedPlayerStarts, repairSealedZones } from './zone-validation'
 import { analyzeBalance, computeExitGuardsByZone, computeZoneWealth, type BalanceReport, type PlayerStartStats } from './balance-analyzer'
@@ -1588,7 +1588,7 @@ export async function generateRandomMap(template: MapContainer, catalog: GameCat
     sizeX, sizeZ, zones: graph.zones, zoneIdByNode, zoneBiome,
     roadPaths: [...roadPathsByEdge.values(), ...gatePaths, ...riverPaths],
     zoneDistances, catalogById, mapObjects: catalog.mapObjects,
-    catalog, objectVariety, mountainDensity, strength: boundaryGuardStrength, state, rng,
+    catalog, objectVariety, strength: boundaryGuardStrength, state, rng,
     islandZoneIds, waterNodes: waterNodesAll, symmetricZones: !gameTemplateJson,
     difficulty: difficultyValues,
   })
@@ -1743,12 +1743,18 @@ export async function generateRandomMap(template: MapContainer, catalog: GameCat
       placedObjects: placedNow.map((p) => ({ key: '', type: 0, id: p.tempId, sid: p.sid, x: p.node % sizeX, z: Math.floor(p.node / sizeX), node: p.node, rotation: p.rotation ?? 0 }) as PlacedObject),
     }, catalog)
     for (const squad of allConcreteSquads) solid.add(squad.node)
+    const borderKeepOpen = new Set([...boundaryResult.gateNodes, ...roadNodes, ...gateCorridorNodes, ...riverNodes])
     boundaryResult.wallPlacements.push(...sealBoundaryBand({
       sizeX, sizeZ, zoneIdByNode, zoneBiome, mapObjects: catalog.mapObjects, catalogById,
       isBlocked: (node) => solid.has(node),
-      keepOpen: new Set([...boundaryResult.gateNodes, ...roadNodes, ...gateCorridorNodes, ...riverNodes]),
+      keepOpen: borderKeepOpen,
       importantNodes: new Set([...placements, ...bankPlacements, ...portalPlacements, ...interactablePlacements, ...boundaryResult.guardPlacements, ...proximityGuards.guardPlacements].map((p) => p.node).concat(allConcreteSquads.map((s) => s.node))),
       islandZoneIds, state, rng,
+    }))
+    // The rings around the sealed core (zone-border-bands.ts): scenery only, so a gap is never a leak; the accessibility pass may delete one that shuts a target in.
+    boundaryResult.wallPlacements.push(...placeBorderScenery({
+      sizeX, sizeZ, zoneIdByNode, zoneBiome, mapObjects: catalog.mapObjects, catalogById, state, rng,
+      keepOpen: borderKeepOpen, waterNodes: waterNodesAll, islandZoneIds,
     }))
   }
   for (const placement of [...placements, ...obstaclePlacements, ...interactablePlacements, ...faunaPlacements, ...beachResult.placements, ...bankPlacements, ...portalPlacements, ...boundaryResult.wallPlacements, ...boundaryResult.guardPlacements, ...proximityGuards.guardPlacements]) {
