@@ -307,11 +307,11 @@ export function placeBorderCoreWall(options: BorderBandOptions): ZonePlacement[]
   })
 }
 
-/** The rings around the sealed core, outward: small mountains with hills and rocks; trees with logs and a few pools; walkables with the smallest obstacles. */
+/** The rings around the sealed core, outward: a blend of small mountains, hills and rocks into trees, logs and a few pools; then walkables with the smallest obstacles. */
 export function placeBorderScenery(options: BorderBandOptions): ZonePlacement[] {
   const { sizeX, sizeZ, zoneIdByNode, zoneBiome, mapObjects, catalogById, state, rng } = options
-  const { ring2, ring3, ring4 } = ringWidths(sizeX, sizeZ)
-  const depth = borderDepthField(computeAllBoundaryTiles(zoneIdByNode, sizeX, sizeZ), sizeX, sizeZ, WALL_BAND_RADIUS + ring2 + ring3 + ring4)
+  const { blend, fringe } = ringWidths(sizeX, sizeZ)
+  const depth = borderDepthField(computeAllBoundaryTiles(zoneIdByNode, sizeX, sizeZ), sizeX, sizeZ, WALL_BAND_RADIUS + blend + fringe)
   return placeBorderRings({
     sizeX, sizeZ, zoneIdByNode, zoneBiome, catalogById, bands: options.bands ?? buildBorderBands(mapObjects, catalogById), state, rng,
     depth, coreRadius: WALL_BAND_RADIUS, skip: borderSkip(options),

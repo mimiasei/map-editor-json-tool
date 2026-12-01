@@ -1,9 +1,8 @@
 // ─── Zone borders as bands ────────────────────────────────────────────────────
 // A zone border is not one kind of wall but a profile, from the border line outward on both sides:
 //   core    mostly large mountains, mixed with some small ones (this is the sealed wall: gaps are plugged by zone-boundary.ts afterwards)
-//   ring 2  small mountains mixed with hills and rocks
-//   ring 3  mostly trees, mixed with some logs and (few) pools
-//   ring 4  fuzziness: walkables mixed with the smallest obstacle decorations
+//   blend   small mountains mixed with hills and rocks next to the core, giving way to mostly trees mixed with some logs and (few) pools further out
+//   fringe  fuzziness: walkables mixed with the smallest obstacle decorations
 // Only the core has to hold a hero back; the outer rings are scenery that fades the wall into the zone, so they are sparse, never touch roads, rivers,
 // gates or water, and the caller marks them decorative (the accessibility pass may delete one that shuts in a target).
 // Used by the full generator (fortifyZoneBoundaries, generate-random-map.ts) and by Generate on map (wallZoneBorders, on-map-borders.ts).
@@ -99,22 +98,27 @@ export function borderDepthField(borderTiles: ReadonlySet<number>, sizeX: number
   return depth
 }
 
-/** How wide each outer ring is, in tiles on each side of the core, for a map of this size (a small map keeps the rings thin so its zones keep their room). */
-export function ringWidths(sizeX: number, sizeZ: number): { ring2: number; ring3: number; ring4: number } {
-  const total = Math.min(7, Math.max(3, Math.round(Math.sqrt(sizeX * sizeZ) / 32)))
-  const ring2 = Math.max(1, Math.round(total * 0.3))
-  const ring3 = Math.max(1, Math.round(total * 0.4))
-  return { ring2, ring3, ring4: Math.max(1, total - ring2 - ring3) }
+/** How wide the blend ring and the fringe are, in tiles on each side of the core, for a map of this size (a small map keeps them thin so its zones keep their room). */
+export function ringWidths(sizeX: number, sizeZ: number): { blend: number; fringe: number } {
+  const total = Math.min(6, Math.max(2, Math.round(Math.sqrt(sizeX * sizeZ) / 42)))
+  const blend = Math.max(1, Math.round(total * 0.55))
+  return { blend, fringe: Math.max(1, total - blend) }
 }
 
 // Share of the core tiles a large mountain is tried on first. One tile at a time, large mountains only fit where nothing is placed yet, and the
 // core filled up with small ones; so every tile is offered a large mountain first, and the small ones fill what is left.
 const CORE_LARGE_MOUNTAIN_CHANCE = 0.9
 
-// Chance a tile of the ring gets an object at its inner edge; it fades to 60 % of that at the outer edge.
-const RING2_DENSITY = 0.55
-const RING3_DENSITY = 0.5
-const RING4_DENSITY = 0.42
+// Chance a tile of the ring gets an object at its inner edge; it fades to 60 % of that at the outer edge. The blend ring is the densest, so the wall
+// still reads as a tight barrier beside the core.
+const BLEND_DENSITY = 0.62
+const FRINGE_DENSITY = 0.42
+// Share of the blend ring's objects that are small mountains, hills and rocks: this at its inner edge, falling to a fifth of it at the outer edge,
+// where trees, logs and pools take over.
+const BLEND_ROCKY_SHARE = 0.85
+// Of the tree side, how many are pools (few) and logs.
+const BLEND_POOL_SHARE = 0.06
+const BLEND_LOG_SHARE = 0.17
 
 const firstNonEmpty = (...lists: string[][]): string[] => lists.find((l) => l.length > 0) ?? []
 
@@ -197,17 +201,16 @@ export interface PlaceBorderRingsOptions {
   skip: (node: number) => boolean
 }
 
-/** The three outer rings: small mountains, hills and rocks; trees, logs and a few pools; walkables and the smallest obstacles. */
+/** The two outer rings: a blend from small mountains, hills and rocks into trees, logs and a few pools; then walkables and the smallest obstacles. */
 export function placeBorderRings(options: PlaceBorderRingsOptions): ZonePlacement[] {
   const { sizeX, sizeZ, zoneIdByNode, zoneBiome, catalogById, bands, state, rng, depth, coreRadius, skip } = options
-  const { ring2, ring3, ring4 } = ringWidths(sizeX, sizeZ)
-  const ring2End = coreRadius + ring2
-  const ring3End = ring2End + ring3
-  const ring4End = ring3End + ring4
+  const { blend, fringe } = ringWidths(sizeX, sizeZ)
+  const blendEnd = coreRadius + blend
+  const fringeEnd = blendEnd + fringe
   const placed: ZonePlacement[] = []
   for (let node = 0; node < depth.length; node++) {
     const d = depth[node]
-    if (d <= coreRadius || d > ring4End) continue
+    if (d <= coreRadius || d > fringeEnd) continue
     if (skip(node) || state.blocked.has(node) || state.usedAnchors.has(node)) continue
     const biome = zoneBiome.get(zoneIdByNode[node]) ?? ZONE_BIOMES[0]
     const pools = bands.pools[biome]
@@ -215,19 +218,21 @@ export function placeBorderRings(options: PlaceBorderRingsOptions): ZonePlacemen
     let t: number
     let candidates: string[][]
     const roll = rng()
-    if (d <= ring2End) {
-      base = RING2_DENSITY
-      t = (d - coreRadius - 1) / Math.max(1, ring2)
-      // Small mountains, hills and rocks.
-      candidates = roll < 0.4 ? [pools.smallMountains, pools.hills, pools.rocks] : roll < 0.72 ? [pools.hills, pools.smallMountains, pools.rocks] : [pools.rocks, pools.hills, pools.smallMountains]
-    } else if (d <= ring3End) {
-      base = RING3_DENSITY
-      t = (d - ring2End - 1) / Math.max(1, ring3)
-      // Mostly trees, some logs, few pools.
-      candidates = roll < 0.76 ? [pools.trees] : roll < 0.93 ? [pools.logs, pools.trees] : [pools.pools, pools.trees]
+    if (d <= blendEnd) {
+      base = BLEND_DENSITY
+      t = (d - coreRadius - 1) / Math.max(1, blend)
+      // Rocky near the core, wooded further out.
+      const rocky = BLEND_ROCKY_SHARE * (1 - 0.8 * t)
+      if (rng() < rocky) {
+        const r = rng()
+        candidates = r < 0.45 ? [pools.smallMountains, pools.hills, pools.rocks] : r < 0.75 ? [pools.hills, pools.smallMountains, pools.rocks] : [pools.rocks, pools.hills, pools.smallMountains]
+      } else {
+        const r = rng()
+        candidates = r < BLEND_POOL_SHARE ? [pools.pools, pools.trees] : r < BLEND_POOL_SHARE + BLEND_LOG_SHARE ? [pools.logs, pools.trees] : [pools.trees]
+      }
     } else {
-      base = RING4_DENSITY
-      t = (d - ring3End - 1) / Math.max(1, ring4)
+      base = FRINGE_DENSITY
+      t = (d - blendEnd - 1) / Math.max(1, fringe)
       candidates = roll < 0.6 ? [pools.walkables, pools.tiny] : [pools.tiny, pools.walkables]
     }
     if (rng() >= base * (1 - 0.4 * t)) continue
