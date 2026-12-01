@@ -35,6 +35,10 @@ Mit **Auswahl**: Klicke ein Objekt an, Umschalt+Klick fügt hinzu, oder ziehe ei
 
 Ein mit **Auswahl** aufgezogenes Rechteck oder Lasso legt auch den Auswahlbereich fest (laufende Ameisen). Jedes Malwerkzeug, auch die Füllung, ändert dann nur Felder darin. Mit gedrückter Umschalttaste fügst du dem Bereich hinzu (der Cursor zeigt ein Hinzufügen-Symbol), mit Alt nimmst du weg (ein Entfernen-Symbol). Strg+D hebt auf, Strg+Umschalt+I kehrt um, Esc löscht. **Weicher Rand**: entlang der Grenze (1-5 Felder) setzen Objektwerkzeuge nur begehbare Objekte. Im Spiel nicht getestet.
 
+## Heldenreichweite {#reach}
+
+Die Schaltfläche **Heldenreichweite** zeigt, wie weit ein Held der Stufe 1 ohne Bewegungsfähigkeiten von jedem Spielerstart läuft. Der Regler stellt die Tage ein. Felder sind nach Spieler getönt, Linien markieren jeden Tag, animierte Routen mit Pfeilen führen zu jedem Besuchsort, gezeichnet nur für den Spieler, der zuerst dort ist (eine Option zeigt alle); Plaketten zeigen Art und Tag (beim Herauszoomen Punkte). Begegnungen sind aus, bis du sie einschaltest. **Bewegungswerte** (175 Punkte pro Tag, +40 % außerhalb des heimischen Geländes, +80 % auf Sand) stammen aus Community-Quellen: im Spiel ungetestet, änderbar.
+
 ## Rastereinstellungen {#settings}
 
 Das Zahnrad neben den Zoom-Schaltflächen stellt Texturen, Qualität, Gitterlinien und Zahlen, Schattierung und mehr ein. Fahre über eine Einstellung für eine kurze Beschreibung.

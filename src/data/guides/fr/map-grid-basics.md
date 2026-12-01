@@ -35,6 +35,10 @@ Avec **Sélection** : cliquez sur un objet, Maj+clic pour ajouter, ou tracez un 
 
 Un rectangle ou un lasso tracé avec **Sélection** définit aussi la zone de sélection (fourmis marchantes). Tous les outils de peinture, seaux compris, ne modifient alors que les cases à l’intérieur. Maintenez Maj pour ajouter à la zone (le curseur montre une icône d’ajout), Alt pour retirer (une icône de retrait). Ctrl+D désélectionne, Ctrl+Maj+I inverse, Échap efface. **Bord flou** : le long de la limite (1 à 5 cases), les outils d’objets ne placent que des objets franchissables. Non testé dans le jeu.
 
+## Portée du héros {#reach}
+
+Le bouton **Portée du héros** montre jusqu’où un héros de niveau 1 sans compétence de déplacement marche depuis chaque départ. Le curseur règle les jours. Les cases sont teintées par joueur, des lignes marquent chaque jour, et des itinéraires animés à flèches mènent à chaque lieu, tracés seulement pour le joueur qui y arrive en premier (une option montre tous les joueurs) ; des pastilles donnent le type et le jour (des points en dézoomant). **Valeurs de déplacement** (175 points par jour, +40 % hors terrain natal, +80 % sur le sable) : sources de la communauté, non testées dans le jeu, modifiables.
+
 ## Réglages de la grille {#settings}
 
 L'engrenage à côté des boutons de zoom règle les textures, la qualité, les lignes et les numéros de la grille, les ombrages et plus. Survolez un réglage pour une courte description.

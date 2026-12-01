@@ -35,6 +35,10 @@ Z narzędziem **Zaznacz**: kliknij obiekt, Shift+klik dodaje, albo przeciągnij 
 
 Prostokąt lub lasso przeciągnięte narzędziem **Zaznacz** ustawia też obszar zaznaczenia (maszerujące mrówki). Każde narzędzie malowania, także wypełnianie, zmienia wtedy tylko pola wewnątrz. Przytrzymaj Shift, aby dodać do obszaru (kursor pokazuje ikonę dodawania), Alt, aby odjąć (ikonę usuwania). Ctrl+D odznacza, Ctrl+Shift+I odwraca, Esc czyści. **Miękka krawędź**: wzdłuż granicy (1-5 pól) narzędzia obiektów stawiają tylko obiekty, po których można chodzić. Nie testowane w grze.
 
+## Zasięg bohatera {#reach}
+
+Przycisk **Zasięg bohatera** pokazuje, dokąd dojdzie bohater 1. poziomu bez umiejętności ruchu z każdego startu gracza. Suwak ustawia dni. Pola są barwione według gracza, linie oznaczają każdy dzień, a animowane trasy ze strzałkami prowadzą do każdego miejsca, rysowane tylko dla gracza, który dociera pierwszy (opcja pokazuje wszystkich); plakietki pokazują rodzaj i dzień (przy oddaleniu kropki). Spotkania są wyłączone, dopóki ich nie włączysz. **Wartości ruchu** (175 punktów na dzień, +40 % poza rodzimym terenem, +80 % na piasku) pochodzą ze źródeł społeczności: nie testowano w grze, można je zmienić.
+
 ## Ustawienia siatki {#settings}
 
 Koło zębate obok przycisków zoomu ustawia tekstury, jakość, linie i numery siatki, cieniowanie i więcej. Najedź na ustawienie, aby zobaczyć krótki opis.

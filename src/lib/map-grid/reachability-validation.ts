@@ -154,7 +154,9 @@ export interface ReachabilityAutoFixResult {
 export type ReachabilityContext = Pick<MapContext, 'sizeX' | 'sizeZ' | 'placedObjects' | 'levelsMap' | 'climbsMap' | 'waterMap' | 'customAreasPainting'>
 
 export const PLAYER_START_SIDS = new Set(['city-spawner', 'hero-spawner'])
-const NEIGHBOR_OFFSETS: [number, number][] = [[-1, 0], [1, 0], [0, -1], [0, 1]]
+// Eight directions: a hero also steps diagonally, even between two blocked tiles (seen in the game on the test map testDiagonal: (31,25) to (32,26) with
+// (31,26) and (32,25) blocked is passable, while a chest with all eight neighbours blocked is out of reach).
+const NEIGHBOR_OFFSETS: [number, number][] = [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, -1], [-1, 1], [1, 1]]
 
 /** Every footprint cell a hero must actually stand on to use this instance:
  *  a fixed squad (squads[], type 2) or a walk-onto-anywhere placeholder
@@ -431,7 +433,7 @@ function analyzeReachability(context: ReachabilityContext, catalog: GameCatalog 
   return { sizeX, sizeZ, catalogById, unreachable }
 }
 
-/** Whether any of a target's access nodes (or their immediate 4-neighbors,
+/** Whether any of a target's access nodes (or their immediate neighbors, diagonals included,
  *  since the wall tile itself may be one step outside the target's own
  *  footprint) is an unramped elevation-wall tile — see passability.ts's
  *  `isElevationWallTile`. Only meaningful for a target whose blockedBy came

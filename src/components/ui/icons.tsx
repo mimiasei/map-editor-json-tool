@@ -140,6 +140,7 @@ import {
   ZapIcon,
   ZoomInIcon,
   ZoomOutIcon,
+  FootprintsIcon,
   Cursor02Icon,
   CursorAddSelection02Icon,
   CursorRemoveSelection02Icon,
@@ -171,6 +172,7 @@ export const SELECT_CURSOR = iconCursor(Cursor02Icon, 4, 4)
 export const SELECT_CURSOR_ADD = iconCursor(CursorAddSelection02Icon, 4, 4)
 export const SELECT_CURSOR_SUBTRACT = iconCursor(CursorRemoveSelection02Icon, 4, 5)
 
+export const Footprints = make(FootprintsIcon, 'Footprints')
 export const AlertTriangle = make(Alert01Icon, 'AlertTriangle')
 export const AppWindow = make(AppWindowIcon, 'AppWindow')
 export const ArrowDown = make(ArrowDownIcon, 'ArrowDown')
