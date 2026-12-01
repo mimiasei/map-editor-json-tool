@@ -24,6 +24,9 @@ export interface MovementParams {
   /** A diagonal step costs floor(straight * this). */
   diagonalFactor: number
   allowDiagonal: boolean
+  /** A diagonal step may pass between two blocked tiles. Off: both tiles beside the step must be free, so a pocket closed on its four sides stays closed
+   *  (as in the reachability check). Whether the game allows the squeeze is not known. */
+  cornerCutting: boolean
 }
 
 export const DEFAULT_MOVEMENT: MovementParams = {
@@ -35,6 +38,7 @@ export const DEFAULT_MOVEMENT: MovementParams = {
   roadBonus2: 0.3,
   diagonalFactor: 1.4,
   allowDiagonal: true,
+  cornerCutting: false,
 }
 
 /** tilesMap biome ids, from DB/map/tiles/tiles.json. */

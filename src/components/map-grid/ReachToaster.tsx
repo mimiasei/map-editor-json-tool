@@ -143,6 +143,7 @@ export default function ReachToaster({ data, computing, settings, update, onClos
         <Row label={t('mapGrid.reach.guardsBlock')} checked={settings.guardsBlock} onChange={(guardsBlock) => update({ guardsBlock })} title={t('mapGrid.reach.guardsBlockTitle')} />
         <Row label={t('mapGrid.reach.portals')} checked={settings.portals} onChange={(portals) => update({ portals })} />
         <Row label={t('mapGrid.reach.diagonal')} checked={m.allowDiagonal} onChange={(allowDiagonal) => setMovement({ allowDiagonal })} />
+        <Row label={t('mapGrid.reach.cornerCutting')} checked={m.cornerCutting} onChange={(cornerCutting) => setMovement({ cornerCutting })} title={t('mapGrid.reach.cornerCuttingTitle')} />
 
         <details className="rounded border border-border px-1.5 py-1">
           <summary className="cursor-pointer font-medium">{t('mapGrid.reach.calibration')}</summary>

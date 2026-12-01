@@ -78,6 +78,7 @@ export function searchReach(input: ReachInput, start: number, native: number | n
         if (nx < 0 || nx >= sizeX) continue
         const to = nz * sizeX + nx
         if (blocked[to]) continue
+        if (diagonal && !params.cornerCutting && (blocked[z * sizeX + nx] || blocked[nz * sizeX + x])) continue
         const slot = (tiles[to] & 7) * 3 + (roads[to] > 2 ? 2 : roads[to])
         relax(node, to, diagonal ? costs.diagonal[slot] : costs.straight[slot], priority)
       }

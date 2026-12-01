@@ -1205,6 +1205,8 @@
       "guardsBlockTitle": "Off: encounters never stop a hero, as in the reachability check",
       "portals": "Portals link their ends",
       "diagonal": "Diagonal moves",
+      "cornerCutting": "Diagonals may cut corners",
+      "cornerCuttingTitle": "Off: a diagonal step needs both tiles beside it free, so a spot closed on its four sides stays closed. Whether the game allows the squeeze is not known.",
       "calibration": "Movement numbers",
       "calibrationNote": "From community sources: not in the game files, untested in the game. Change them to match what you measure.",
       "mpPerDay": "Points per day",
