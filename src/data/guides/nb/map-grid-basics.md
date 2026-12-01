@@ -35,6 +35,10 @@ Med **Velg**: klikk på et objekt, Shift+klikk for å legge til, eller dra et re
 
 Et rektangel eller lasso dratt med **Velg** setter også utvalgsområdet (marsjerende maur). Alle malerverktøy, også fyll, endrer da bare ruter innenfor. Hold Shift for å legge til området (markøren viser et tillegg-ikon), Alt for å fjerne (et fjern-ikon). Ctrl+D fjerner utvalget, Ctrl+Shift+I inverterer, Esc tømmer. **Myk kant**: langs grensen (1-5 ruter) plasserer objektverktøyene bare objekter man kan gå på. Ikke testet i spillet.
 
+## Heltens rekkevidde {#reach}
+
+Knappen **Heltens rekkevidde** viser hvor langt en helt på nivå 1 uten bevegelsesevner går fra hver spillerstart. Glidebryteren velger dagene. Rutene er farget per spiller, linjer markerer hver dag, og animerte ruter med piler fører til besøkssteder som nås først; merker viser type og dag (prikker når du zoomer ut). Møter er av til du slår dem på. **Bevegelsestall** (175 poeng per dag, +40 % utenfor hjemmeterreng, +80 % på sand) er fra fellesskapskilder: ikke testet i spillet, kan endres.
+
 ## Rutenettinnstillinger {#settings}
 
 Tannhjulet ved siden av zoomknappene styrer teksturer, kvalitet, rutenettlinjer og tall, skyggelegging og mer. Hold musen over en innstilling for en kort beskrivelse.

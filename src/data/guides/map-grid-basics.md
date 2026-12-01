@@ -35,6 +35,10 @@ With **Select**: click an object, Shift+click to add, or drag a rectangle or las
 
 A rectangle or lasso drag with **Select** also sets the selection area (marching ants). Every paint tool, bucket fills included, then changes only tiles inside it. Hold Shift to add to the area (the cursor shows an add icon), hold Alt to take away (a remove icon). Ctrl+D deselects, Ctrl+Shift+I inverts, Esc clears it. **Fuzzy edge**: along the border (1-5 tiles) object tools place only objects you can walk on. Untested in the game.
 
+## Hero reach {#reach}
+
+The **Hero reach** button shows where a level-1 hero with no movement skills can walk from each start. The slider sets the days. Tiles are tinted by player, lines mark each day, animated routes with arrows lead to the visit points reached first; badges show type and day (dots when zoomed out). **Movement numbers** (175 points a day, +40 % off native terrain, +80 % on sand) are from community sources: untested in the game, editable.
+
 ## Grid settings {#settings}
 
 The gear next to the zoom buttons sets textures, quality, grid lines and numbers, shading and more. Hover a setting for a short description.
