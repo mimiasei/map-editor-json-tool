@@ -2624,8 +2624,8 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
         // since nothing else can race a discrete pointerup event.
         if (moveState && moveState.node !== drag.item.node) {
           applyEdit({ kind: 'moveObject', entityType: moveState.type, entityId: moveState.id, newNode: moveState.node }, 'move object')
-          // The moved object stays the selected tile; the info column opens only if it already was.
-          useMapGridStore.setState({ selectedNode: moveState.node })
+          // If the info column is already open it follows the moved object; a closed one stays closed (selecting a tile would open it).
+          if (columnOpen) useMapGridStore.setState({ selectedNode: moveState.node })
           setSpawnerSelectorOpen(false)
         }
         setMoveState(null)
