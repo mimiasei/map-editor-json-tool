@@ -37,7 +37,7 @@ Prostokąt lub lasso przeciągnięte narzędziem **Zaznacz** ustawia też obszar
 
 ## Zasięg bohatera {#reach}
 
-Przycisk **Zasięg bohatera** pokazuje, dokąd dojdzie bohater 1. poziomu bez umiejętności ruchu z każdego startu gracza. Suwak ustawia dni. Pola są barwione według gracza, linie oznaczają każdy dzień, a animowane trasy ze strzałkami prowadzą do miejsc osiągniętych najpierw; plakietki pokazują rodzaj i dzień (przy oddaleniu kropki). Spotkania są wyłączone, dopóki ich nie włączysz. **Wartości ruchu** (175 punktów na dzień, +40 % poza rodzimym terenem, +80 % na piasku) pochodzą ze źródeł społeczności: nie testowano w grze, można je zmienić.
+Przycisk **Zasięg bohatera** pokazuje, dokąd dojdzie bohater 1. poziomu bez umiejętności ruchu z każdego startu gracza. Suwak ustawia dni. Pola są barwione według gracza, linie oznaczają każdy dzień, a animowane trasy ze strzałkami prowadzą do każdego miejsca, rysowane tylko dla gracza, który dociera pierwszy (opcja pokazuje wszystkich); plakietki pokazują rodzaj i dzień (przy oddaleniu kropki). Spotkania są wyłączone, dopóki ich nie włączysz. **Wartości ruchu** (175 punktów na dzień, +40 % poza rodzimym terenem, +80 % na piasku) pochodzą ze źródeł społeczności: nie testowano w grze, można je zmienić.
 
 ## Ustawienia siatki {#settings}
 

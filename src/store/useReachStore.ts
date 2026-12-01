@@ -16,6 +16,8 @@ export interface ReachSettings {
   range: boolean
   dayLines: boolean
   routes: boolean
+  /** Routes to every visit point a player can reach, not only the ones that player reaches first. */
+  routesAll: boolean
   animate: boolean
   /** Routes between the players' starts. */
   routesToPlayers: boolean
@@ -37,6 +39,7 @@ export const DEFAULT_REACH: ReachSettings = {
   range: true,
   dayLines: true,
   routes: true,
+  routesAll: false,
   animate: true,
   routesToPlayers: false,
   visit: { mine: true, dwelling: true, interactable: true, resource: true, randomCity: true, portal: true, encounter: false },

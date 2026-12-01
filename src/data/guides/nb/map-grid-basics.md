@@ -37,7 +37,7 @@ Et rektangel eller lasso dratt med **Velg** setter også utvalgsområdet (marsje
 
 ## Heltens rekkevidde {#reach}
 
-Knappen **Heltens rekkevidde** viser hvor langt en helt på nivå 1 uten bevegelsesevner går fra hver spillerstart. Glidebryteren velger dagene. Rutene er farget per spiller, linjer markerer hver dag, og animerte ruter med piler fører til besøkssteder som nås først; merker viser type og dag (prikker når du zoomer ut). Møter er av til du slår dem på. **Bevegelsestall** (175 poeng per dag, +40 % utenfor hjemmeterreng, +80 % på sand) er fra fellesskapskilder: ikke testet i spillet, kan endres.
+Knappen **Heltens rekkevidde** viser hvor langt en helt på nivå 1 uten bevegelsesevner går fra hver spillerstart. Glidebryteren velger dagene. Rutene er farget per spiller, linjer markerer hver dag, og animerte ruter med piler fører til hvert besøkssted, tegnet bare for spilleren som kommer først (et valg viser alle); merker viser type og dag (prikker når du zoomer ut). Møter er av til du slår dem på. **Bevegelsestall** (175 poeng per dag, +40 % utenfor hjemmeterreng, +80 % på sand) er fra fellesskapskilder: ikke testet i spillet, kan endres.
 
 ## Rutenettinnstillinger {#settings}
 

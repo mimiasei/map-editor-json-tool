@@ -88,8 +88,20 @@ export default function ReachOverlay({ data, settings, sizeX, sizeZ, cellPx, sca
       const targets: number[] = []
       if (settings.routes) {
         for (const v of data.visits) {
-          if (v.player < 0 || data.players[v.player] !== p || v.day > days || !settings.visit[v.point.kind]) continue
-          targets.push(v.node)
+          if (!settings.visit[v.point.kind]) continue
+          if (!settings.routesAll) {
+            // A route is drawn only for the player who gets there first.
+            if (v.player < 0 || data.players[v.player] !== p || v.day > days) continue
+            targets.push(v.node)
+            continue
+          }
+          let bestDay = 0
+          let bestNode = -1
+          for (const n of v.point.accessNodes) {
+            const d = p.result.day[n]
+            if (d > 0 && (bestDay === 0 || d < bestDay)) { bestDay = d; bestNode = n }
+          }
+          if (bestNode >= 0 && bestDay <= days) targets.push(bestNode)
         }
       }
       if (settings.routesToPlayers) {
@@ -97,7 +109,7 @@ export default function ReachOverlay({ data, settings, sizeX, sizeZ, cellPx, sca
       }
       return { player: p, tree: buildRouteTree(p.result.parent, sizeX, targets) }
     })
-  }, [visible, data.visits, data.players, days, settings.routes, settings.routesToPlayers, settings.visit, sizeX])
+  }, [visible, data.visits, data.players, days, settings.routes, settings.routesAll, settings.routesToPlayers, settings.visit, sizeX])
 
   const steps = routes.reduce((sum, r) => sum + r.tree.segments.length / 4, 0)
   const flowing = settings.animate && steps <= MAX_ANIMATED_STEPS

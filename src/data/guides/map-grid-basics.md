@@ -37,7 +37,7 @@ A rectangle or lasso drag with **Select** also sets the selection area (marching
 
 ## Hero reach {#reach}
 
-The **Hero reach** button shows where a level-1 hero with no movement skills can walk from each start. The slider sets the days. Tiles are tinted by player, lines mark each day, animated routes with arrows lead to the visit points reached first; badges show type and day (dots when zoomed out). **Movement numbers** (175 points a day, +40 % off native terrain, +80 % on sand) are from community sources: untested in the game, editable.
+The **Hero reach** button shows where a level-1 hero with no movement skills can walk from each start. The slider sets the days. Tiles are tinted by player, lines mark each day, animated arrows lead to each visit point, drawn for the player who gets there first (an option shows everyone's); badges show type and day. **Movement numbers** (175 points a day, +40 % off native terrain, +80 % on sand) are from community sources: untested in the game, editable.
 
 ## Grid settings {#settings}
 

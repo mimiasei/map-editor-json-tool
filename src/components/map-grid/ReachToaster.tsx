@@ -129,7 +129,8 @@ export default function ReachToaster({ data, computing, settings, update, onClos
         <Heading>{t('mapGrid.reach.show')}</Heading>
         <Row label={t('mapGrid.reach.range')} checked={settings.range} onChange={(range) => update({ range })} />
         <Row label={t('mapGrid.reach.dayLines')} checked={settings.dayLines} onChange={(dayLines) => update({ dayLines })} />
-        <Row label={t('mapGrid.reach.routes')} checked={settings.routes} onChange={(routes) => update({ routes })} />
+        <Row label={t('mapGrid.reach.routes')} checked={settings.routes} onChange={(routes) => update({ routes })} title={t('mapGrid.reach.routesTitle')} />
+        <Row label={t('mapGrid.reach.routesAll')} checked={settings.routesAll} onChange={(routesAll) => update({ routesAll })} title={t('mapGrid.reach.routesAllTitle')} />
         <Row label={t('mapGrid.reach.animate')} checked={settings.animate} onChange={(animate) => update({ animate })} />
         <Row label={t('mapGrid.reach.routesToPlayers')} checked={settings.routesToPlayers} onChange={(routesToPlayers) => update({ routesToPlayers })} />
 

@@ -37,7 +37,7 @@ Un rectangle ou un lasso tracé avec **Sélection** définit aussi la zone de s�
 
 ## Portée du héros {#reach}
 
-Le bouton **Portée du héros** montre jusqu’où un héros de niveau 1 sans compétence de déplacement marche depuis chaque départ. Le curseur règle les jours. Les cases sont teintées par joueur, des lignes marquent chaque jour, et des itinéraires animés à flèches mènent aux lieux atteints en premier ; des pastilles donnent le type et le jour (des points en dézoomant). Les rencontres sont masquées tant que vous ne les activez pas. **Valeurs de déplacement** (175 points par jour, +40 % hors terrain natal, +80 % sur le sable) : sources de la communauté, non testées dans le jeu, modifiables.
+Le bouton **Portée du héros** montre jusqu’où un héros de niveau 1 sans compétence de déplacement marche depuis chaque départ. Le curseur règle les jours. Les cases sont teintées par joueur, des lignes marquent chaque jour, et des itinéraires animés à flèches mènent à chaque lieu, tracés seulement pour le joueur qui y arrive en premier (une option montre tous les joueurs) ; des pastilles donnent le type et le jour (des points en dézoomant). **Valeurs de déplacement** (175 points par jour, +40 % hors terrain natal, +80 % sur le sable) : sources de la communauté, non testées dans le jeu, modifiables.
 
 ## Réglages de la grille {#settings}
 
