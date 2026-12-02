@@ -121,7 +121,7 @@ export default function FavoritesToaster({ catalog, placingSid, placingCategoryI
           <PopoverTrigger asChild>
             <Button variant="outline" size="sm" className="h-6 gap-0.5 px-1.5 text-xs">{t('mapGrid.favorites.addCategory')}<ChevronDown className="h-3 w-3" /></Button>
           </PopoverTrigger>
-          <PopoverContent align="end" className="max-h-72 w-52 overflow-y-auto p-1" data-nodrag>
+          <PopoverContent align="end" className="z-[1100] max-h-72 w-52 overflow-y-auto p-1" data-nodrag>
             {categories.map((id) => {
               const on = favorites.some((f) => f.kind === 'category' && f.id === id)
               return (
