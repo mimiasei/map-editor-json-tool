@@ -5,6 +5,8 @@
 import type { CatalogMapObject } from '@/lib/catalog/types'
 import i18n from '@/lib/i18n'
 import { DECORATION_SUBCATEGORY_ORDER, decorationSubcategoryName, resolveDecorationSubcategory, type DecorationSubcategory } from '@/lib/map-grid/decoration-subcategories'
+import { areBiomesCompatible, BIOME_ID_TO_CATALOG_BIOME } from '@/lib/map-grid/fuzzy-obstacle'
+import type { BiomeId } from '@/lib/map-grid/terrain-colors'
 import { INTERACTABLE_SUBCATEGORY_ORDER, interactableSubcategoryName, resolveInteractableSubcategory, type InteractableSubcategory } from '@/lib/map-grid/interactable-subcategories'
 
 export type FavoriteEntry = { kind: 'object'; sid: string } | { kind: 'category'; id: string }
@@ -52,11 +54,26 @@ export function favoriteCategoryPool(id: string, mapObjects: CatalogMapObject[])
   return mapObjects.filter((o) => inFavoriteCategory(o, id))
 }
 
-/** One object of the category for a tile: of the tile's own biome when the category has any, else any of them. `biome` is the catalog's name ("Grass"). */
-export function pickFromCategory(pool: CatalogMapObject[], biome: string | undefined, rng: () => number = Math.random): string | null {
+export interface CategoryPickOptions {
+  /** 1 = only objects of the tile's own biome, 0 = objects of any other biome as often as its own (the paint tools' "biome mix", inverted). */
+  purity: number
+  /** Whether a pick from another biome may be one that looks jarring on this tile (Snow objects on Grass, ...; see areBiomesCompatible). */
+  allowHighContrast: boolean
+}
+
+const BIOME_ID_BY_CATALOG_NAME = new Map<string, BiomeId>((Object.entries(BIOME_ID_TO_CATALOG_BIOME) as [string, string][]).map(([id, name]) => [name, Number(id) as BiomeId]))
+
+/** One object of a category for a tile. A category spans biomes, so most of the time the pick is of the tile's own biome (or of no biome at
+ *  all, like mines); with chance 1 - purity it comes from another biome instead, limited to compatible ones unless high contrast is allowed.
+ *  An empty own set falls back to the whole pool, so a category with nothing for this terrain still places something. */
+export function pickFromCategory(pool: CatalogMapObject[], tileBiome: BiomeId | undefined, options: CategoryPickOptions, rng: () => number = Math.random): string | null {
   if (pool.length === 0) return null
-  const own = biome ? pool.filter((o) => o.biome === biome) : []
-  const from = own.length > 0 ? own : pool
+  const own = pool.filter((o) => !o.biome || BIOME_ID_BY_CATALOG_NAME.get(o.biome) === tileBiome)
+  const other = tileBiome === undefined ? [] : pool.filter((o) => {
+    const id = o.biome ? BIOME_ID_BY_CATALOG_NAME.get(o.biome) : undefined
+    return id !== undefined && id !== tileBiome && (options.allowHighContrast || areBiomesCompatible(tileBiome, id))
+  })
+  const from = other.length > 0 && (own.length === 0 || rng() < 1 - options.purity) ? other : own.length > 0 ? own : pool
   return from[Math.floor(rng() * from.length)].id
 }
 

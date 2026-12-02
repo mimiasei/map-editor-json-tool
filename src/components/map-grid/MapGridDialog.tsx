@@ -133,7 +133,6 @@ import ReachOverlay from '@/components/map-grid/ReachOverlay'
 import ReachToaster from '@/components/map-grid/ReachToaster'
 import FavoritesToaster from '@/components/map-grid/FavoritesToaster'
 import { favoriteCategoryPool, pickFromCategory } from '@/lib/favorites/favorite-categories'
-import { BIOME_ID_TO_CATALOG_BIOME } from '@/lib/map-grid/fuzzy-obstacle'
 import { FAVORITE_MENU_EVENT } from '@/components/common/AppContextMenu'
 import ReachMarkers from '@/components/map-grid/ReachMarkers'
 import MapGridSettingsDialog, {
@@ -4139,11 +4138,13 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   const [placingCategory, setPlacingCategory] = useState<{ id: string; rep: string } | null>(null)
   const activeCategory = placingCategory && placingSid === placingCategory.rep ? placingCategory.id : null
   const categoryPool = useMemo(() => (activeCategory && catalog ? favoriteCategoryPool(activeCategory, catalog.mapObjects) : null), [activeCategory, catalog])
+  // The same two controls the scatter tools have, since a category is a random pick across biomes.
+  const [favoriteBiomePurity, setFavoriteBiomePurity] = useState(0.9)
+  const [favoriteAllowHighContrast, setFavoriteAllowHighContrast] = useState(false)
   const sidForTile = useCallback((node: number, sid: string): string => {
     if (!categoryPool) return sid
-    const biome = BIOME_ID_TO_CATALOG_BIOME[tilesMap[node] as BiomeId]
-    return pickFromCategory(categoryPool, biome) ?? sid
-  }, [categoryPool, tilesMap])
+    return pickFromCategory(categoryPool, tilesMap[node] as BiomeId, { purity: favoriteBiomePurity, allowHighContrast: favoriteAllowHighContrast }) ?? sid
+  }, [categoryPool, tilesMap, favoriteBiomePurity, favoriteAllowHighContrast])
   const [favoritesOpen, setFavoritesOpen] = useState(false)
   // City/Hero spawner tool (next to Objects): which spawner it places.
   const [spawnerKind, setSpawnerKind] = useState<'city' | 'hero'>('city')
@@ -4844,19 +4845,19 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   }, [brushToolActive, hoveredNode, brushRadius, brushDisperse, sizeX, sizeZ, areaMask])
 
   // The settings of whichever brush tool is armed, in one floating panel (PaintToaster) instead of controls spread over the toolbar.
-  const brushSettings = (tool: 'obstacles' | 'trees' | 'flowers' | 'interactable' | 'squad' | 'resource') => (
+  const brushSettings = (tool: 'obstacles' | 'trees' | 'flowers' | 'interactable' | 'squad' | 'resource' | 'favorite') => (
     <ToolBrushSettings
       tool={tool}
       mountainChance={obstacleMountainChance}
       onMountainChanceChange={setObstacleMountainChance}
       poolChance={obstaclePoolChance}
       onPoolChanceChange={setObstaclePoolChance}
-      biomePurity={tool === 'obstacles' ? obstacleBiomePurity : tool === 'trees' ? treeBiomePurity : tool === 'flowers' ? flowerBiomePurity : tool === 'squad' ? squadBiomePurity : interactableBiomePurity}
-      onBiomePurityChange={tool === 'obstacles' ? setObstacleBiomePurity : tool === 'trees' ? setTreeBiomePurity : tool === 'flowers' ? setFlowerBiomePurity : tool === 'squad' ? setSquadBiomePurity : setInteractableBiomePurity}
+      biomePurity={tool === 'favorite' ? favoriteBiomePurity : tool === 'obstacles' ? obstacleBiomePurity : tool === 'trees' ? treeBiomePurity : tool === 'flowers' ? flowerBiomePurity : tool === 'squad' ? squadBiomePurity : interactableBiomePurity}
+      onBiomePurityChange={tool === 'favorite' ? setFavoriteBiomePurity : tool === 'obstacles' ? setObstacleBiomePurity : tool === 'trees' ? setTreeBiomePurity : tool === 'flowers' ? setFlowerBiomePurity : tool === 'squad' ? setSquadBiomePurity : setInteractableBiomePurity}
       grassChance={flowerGrassChance}
       onGrassChanceChange={setFlowerGrassChance}
-      allowHighContrastBiomes={tool === 'obstacles' ? obstacleAllowHighContrast : tool === 'trees' ? treeAllowHighContrast : tool === 'flowers' ? flowerAllowHighContrast : interactableAllowHighContrast}
-      onAllowHighContrastBiomesChange={tool === 'obstacles' ? setObstacleAllowHighContrast : tool === 'trees' ? setTreeAllowHighContrast : tool === 'flowers' ? setFlowerAllowHighContrast : setInteractableAllowHighContrast}
+      allowHighContrastBiomes={tool === 'favorite' ? favoriteAllowHighContrast : tool === 'obstacles' ? obstacleAllowHighContrast : tool === 'trees' ? treeAllowHighContrast : tool === 'flowers' ? flowerAllowHighContrast : interactableAllowHighContrast}
+      onAllowHighContrastBiomesChange={tool === 'favorite' ? setFavoriteAllowHighContrast : tool === 'obstacles' ? setObstacleAllowHighContrast : tool === 'trees' ? setTreeAllowHighContrast : tool === 'flowers' ? setFlowerAllowHighContrast : setInteractableAllowHighContrast}
       squadDifficulties={squadDifficulties}
       onToggleSquadDifficulty={toggleSquadDifficulty}
       squadDifficultyRanges={settings.squadDifficultyRanges}
@@ -4889,7 +4890,9 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
           onClose={stopPlacingOrClearStaged}
           bucket={{ value: objectsBucketMode, onChange: setObjectsBucketMode, brushTitle: paintTitles.brushTitle, bucketTitle: t('mapGrid.mapGridDialog.bucketFillClickToStamp') }}
           shape={shape} brush={brush} staged={paintObjectStaged.size}
-        />
+        >
+          {activeCategory ? brushSettings('favorite') : undefined}
+        </PaintToaster>
       )
     }
     if (spawnerPlacing) {

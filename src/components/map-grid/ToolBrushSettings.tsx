@@ -14,7 +14,7 @@ import { DEFAULT_SQUAD_DIFFICULTY_RANGES, squadDifficultyName, type DifficultyRa
 import { useTranslation } from 'react-i18next'
 
 interface Props {
-  tool: 'obstacles' | 'trees' | 'flowers' | 'interactable' | 'squad' | 'resource'
+  tool: 'obstacles' | 'trees' | 'flowers' | 'interactable' | 'squad' | 'resource' | 'favorite'
   /** Obstacles only — chance an obstacle-role pick is specifically a
    *  mountain_* entry (0 = None, 1 = Always). */
   mountainChance: number
