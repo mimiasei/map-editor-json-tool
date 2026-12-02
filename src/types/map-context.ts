@@ -135,6 +135,8 @@ export interface PlacedObject {
     owner: number
     /** "Player type": 0=Player (human), 1=Bot (AI), 2=Unknown (open slot). */
     spawnType: 0 | 1 | 2
+    /** The slot is locked in the game's lobby (propSpawns `isLocked`; GME's testBotCity.map sets it together with `isAllianceLocked` on a bot slot). */
+    isLocked?: boolean
     /** "Spawner type": 0=City, 1=Hero. */
     spawnPointType: 0 | 1
     /** Set for city spawners with a defined faction; absent/undefined means random. */

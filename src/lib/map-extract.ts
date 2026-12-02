@@ -358,6 +358,7 @@ export function extractMapContext(raw: RawMapBlocks): MapContext {
     spawnerInfoByKey.set(key, {
       owner: s.owner,
       spawnType: s.spawnType as 0 | 1 | 2,
+      isLocked: s.isLocked === true,
       spawnPointType: s.spawnPointType as 0 | 1,
       factionSid: factionByKey.get(key),
       heroSid: heroSidByKey.get(key),

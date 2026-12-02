@@ -1412,6 +1412,8 @@
       "playerAttachedToThisSpawner": "Diesem Startpunkt zugeordneter Spieler",
       "player": "Spieler {{p}}",
       "playerType": "Spielertyp",
+      "playerLocked": "Gesperrt",
+      "playerLockedHint": "Sperrt diesen Spielerplatz in der Lobby des Spiels (isLocked und isAllianceLocked, wie GME es bei einem Bot-Platz geschrieben hat). Im Spiel nicht getestet.",
       "randomCity": "Zufällige Stadt",
       "notSet": "Nicht festgelegt",
       "leaveEmptyForARandomized": "Leer lassen für eine zufällige Anzahl/Kreatur, die das Spiel selbst bestimmt — eine hier festgelegte genaue Einheit überschreibt das.",

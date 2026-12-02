@@ -1412,6 +1412,8 @@
       "playerAttachedToThisSpawner": "Spiller knyttet til denne spawneren",
       "player": "Spiller {{p}}",
       "playerType": "Spillertype",
+      "playerLocked": "Låst",
+      "playerLockedHint": "Låser denne spillerplassen i spillets lobby (isLocked og isAllianceLocked, slik GME skrev det på en botplass). Ikke testet i spillet.",
       "randomCity": "Tilfeldig by",
       "notSet": "Ikke angitt",
       "leaveEmptyForARandomized": "La stå tomt for et tilfeldig antall/en tilfeldig skapning, avgjort av spillet selv — å angi en eksakt enhet her overstyrer det.",

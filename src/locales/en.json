@@ -1420,6 +1420,8 @@
       "playerAttachedToThisSpawner": "Player attached to this spawner",
       "player": "Player {{p}}",
       "playerType": "Player type",
+      "playerLocked": "Locked",
+      "playerLockedHint": "Locks this player slot in the game's lobby (isLocked and isAllianceLocked, as GME wrote on a bot slot). Not tested in the game.",
       "randomCity": "Random city",
       "notSet": "Not set",
       "leaveEmptyForARandomized": "Leave empty for a randomized count/creature, resolved by the game itself — setting an exact unit here overrides that.",

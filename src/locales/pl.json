@@ -1474,6 +1474,8 @@
       "playerAttachedToThisSpawner": "Gracz przypisany do tego spawnera",
       "player": "Gracz {{p}}",
       "playerType": "Typ gracza",
+      "playerLocked": "Zablokowany",
+      "playerLockedHint": "Blokuje to miejsce gracza w lobby gry (isLocked i isAllianceLocked, tak jak zapisał GME przy miejscu bota). Nie testowano w grze.",
       "randomCity": "Losowe miasto",
       "notSet": "Nie ustawiono",
       "leaveEmptyForARandomized": "Zostaw puste, aby liczba/stworzenie były losowane przez samą grę — ustawienie tu konkretnej jednostki to zastępuje.",
