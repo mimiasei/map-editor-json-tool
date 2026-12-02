@@ -73,6 +73,7 @@ export const HOTKEY_DEFS: readonly HotkeyDef[] = [
   gridTool('toolEraser', 'mapGrid.mapGridDialog.eraser'),
   gridTool('toolSelect', 'mapGrid.mapGridDialog.copy.select'),
   gridTool('toolReach', 'mapGrid.reach.title'),
+  { ...gridTool('toolBlocked', 'mapGrid.mapGridDialog.toggleBlockedTileOverlay'), defaultCombo: 'b' },
   { ...gridTool('toolFavorites', 'mapGrid.favorites.title'), defaultCombo: 'f' },
 ]
 
