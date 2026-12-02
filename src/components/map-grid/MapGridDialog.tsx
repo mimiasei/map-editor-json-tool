@@ -5188,6 +5188,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                 onClick={fitToViewport} />
               <ToolButton
                 active={settings.showMinimap}
+                hotkeyId="gridMinimap"
                 icon={<MapsSearch />}
                 label={t('mapGrid.minimap.title')}
                 onClick={() => updateSettings({ ...settings, showMinimap: !settings.showMinimap })}
