@@ -1162,6 +1162,29 @@
     }
   },
   "mapGrid": {
+    "favorites": {
+      "title": "Favorites",
+      "buttonTitle": "Favorites: the objects and categories you use most, in one panel",
+      "add": "Add to favorites",
+      "remove": "Remove from favorites",
+      "empty": "Nothing here yet. Right-click an object (on the map, in the object browser or in the Game Database) and choose Add to favorites.",
+      "addCategory": "Add category",
+      "categoryTitle": "A category: each click places a random object of it that suits the tile's terrain",
+      "objects": "{{count}} objects",
+      "save": "Save",
+      "saveTitle": "Save this list to a file",
+      "load": "Load",
+      "loadTitle": "Replace this list with one from a file",
+      "loadConfirm": "Replace the current list with the one in the file?",
+      "loadFailed": "Could not load the file: {{message}}",
+      "notAFavoritesFile": "This is not a favorites list.",
+      "rename": "Rename the list",
+      "removeTitle": "Remove from the list",
+      "missingObject": "Not in the loaded game data",
+      "onlyFavorites": "Only favorites (objects and categories)",
+      "sign": "Favorite",
+      "noPool": "No object of this category matches the terrain"
+    },
     "reach": {
       "title": "Hero reach",
       "buttonTitle": "Show how far a level-1 hero gets from each start",

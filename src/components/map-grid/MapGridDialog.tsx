@@ -14,6 +14,7 @@
 import { biomeName, waterTypeName, roadTypeName } from '@/lib/map-grid/terrain-names'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { findMapObject } from '@/lib/catalog/map-object-lookup'
+import { localName } from '@/lib/catalog/local-name'
 import type { PointerEvent as ReactPointerEvent, WheelEvent as ReactWheelEvent, MouseEvent as ReactMouseEvent } from 'react'
 import { Group, Panel, Separator } from 'react-resizable-panels'
 import type { PanelImperativeHandle } from 'react-resizable-panels'
@@ -130,6 +131,7 @@ import { useReachStore } from '@/store/useReachStore'
 import { useHeroReach } from '@/hooks/useHeroReach'
 import ReachOverlay from '@/components/map-grid/ReachOverlay'
 import ReachToaster from '@/components/map-grid/ReachToaster'
+import { FAVORITE_MENU_EVENT } from '@/components/common/AppContextMenu'
 import ReachMarkers from '@/components/map-grid/ReachMarkers'
 import MapGridSettingsDialog, {
   loadMapGridSettings,
@@ -2711,6 +2713,14 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     } else if (placingCreatureId) {
       e.preventDefault()
       stopPlacingCreature()
+    } else {
+      // Nothing is being placed: a right-click on an object offers the favorites menu for the one on top.
+      const node = screenToNode(e.clientX, e.clientY, e.currentTarget.getBoundingClientRect())
+      const top = node === null ? undefined : orderStack(tileIndex.get(node) ?? [], catalog, manualStacks[node]).find((i) => i.type === 0 && catalog?.mapObjects.some((o) => o.id === i.sid))
+      if (top) {
+        const name = catalog?.mapObjects.find((o) => o.id === top.sid)
+        window.dispatchEvent(new CustomEvent(FAVORITE_MENU_EVENT, { detail: { x: e.clientX, y: e.clientY, entry: { kind: 'object', sid: top.sid }, label: name ? `${localName(catalog, 'mapObjects', name)} (${top.sid})` : top.sid } }))
+      }
     }
   }
   const onPointerLeaveViewport = () => {
