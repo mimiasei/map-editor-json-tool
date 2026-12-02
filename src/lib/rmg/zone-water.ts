@@ -250,6 +250,8 @@ export interface ScatterZoneWaterOptions {
   /** More tiles every lake must leave land-connected to the anchors — the
    *  road generator's own non-anchor endpoints (mines etc.). */
   connectNodes?: number[]
+  /** Finished-map mode: replaces the anchor test below. Given a candidate lake and the water already placed, says whether everything that was reachable stays so. */
+  acceptLake?: (blob: ReadonlySet<number>, water: ReadonlySet<number>) => boolean
   /** Already-claimed solid footprint cells and anchors — never flood a
    *  mine/dwelling/guard's own tile. */
   blocked: Set<number>
@@ -303,7 +305,7 @@ export function scatterZoneWater(options: ScatterZoneWaterOptions): ZoneWaterRes
   const {
     sizeX, sizeZ, zones, tilesByZone, excludedNodes, blocked, usedAnchors, rng,
     chance = 0.4, minSize = 8, minSizeFraction = 0.08, maxSizeFraction = 0.6, maxSize = 400,
-    chanceByZone, minSizeByZone, connectNodes = [], tileBiome,
+    chanceByZone, minSizeByZone, connectNodes = [], tileBiome, acceptLake,
   } = options
   const waterNodes = new Set<number>()
   const waterChanges: { node: number; waterId: number }[] = []
@@ -340,7 +342,7 @@ export function scatterZoneWater(options: ScatterZoneWaterOptions): ZoneWaterRes
     for (let attempt = 0, size = targetSize; attempt < 8 && size >= zoneMinSize; attempt++, size = Math.floor(size * 0.7)) {
       const seed = [...eligible][Math.floor(rng() * eligible.size)]
       const candidate = growBlob(seed, sizeX, sizeZ, size, eligible, rng, protectedTiles, waterNodes)
-      if (anchorsStayConnected(anchors, new Set([...blocked, ...waterNodes, ...candidate]), sizeX, sizeZ)) { blob = candidate; break }
+      if (acceptLake ? acceptLake(candidate, waterNodes) : anchorsStayConnected(anchors, new Set([...blocked, ...waterNodes, ...candidate]), sizeX, sizeZ)) { blob = candidate; break }
     }
     if (blob.size === 0) continue
     // The water matching the ground that mostly borders the lake. Without biome data (or nothing bordering) a random one, and lava water

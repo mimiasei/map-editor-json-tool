@@ -38,6 +38,8 @@ import { computePlayerBalance, type PlayerBalance } from '@/lib/map-grid/player-
 import { BALANCE_TARGET_SCORE, MAX_BALANCE_ATTEMPTS as FULL_MAP_BALANCE_ATTEMPTS } from './generate-map-file'
 import { yieldToUI } from '@/lib/async-utils'
 import { runPlacementAutoFix } from '@/lib/map-grid/auto-fix-pass'
+import { accessNodesFor, reachabilityWalls } from '@/lib/map-grid/reachability-validation'
+import { createLakeGuard } from './lake-guard'
 import { describeMapValidationIssue, findMapValidationIssues } from '@/lib/map-grid/map-validation'
 
 /** The Map Grid's own decoration subcategories (decoration-subcategories.ts), so the names match the object browser and the stats. The game has no bush
@@ -275,23 +277,34 @@ async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, 
   const roadChanges: { node: number; roadId: number }[] = []
   let riverChanges: { node: number; s: number; isWaterfall?: boolean }[] = []
   const squads: ConcreteSquadPlacement[] = []
+  /** Layers that found no room on this map, so "added 0" has a reason in the report. */
+  const layerNotes: string[] = []
   const added = { terrain: terrainChanges.length, borders: 0, water: 0, elevation: 0, roads: 0, rivers: 0, mines: 0, treasures: 0, decorations: 0, fauna: 0, interactables: 0, encounters: 0 }
 
   // Keeps lakes and hills off the things the player must be able to walk between: start cities, existing mines and dwellings, zone centres.
   const keyNodes = ctx.placedObjects.filter((o) => o.type === 0 && (o.sid === 'city-spawner' || o.sid.startsWith('mine_') || o.sid.startsWith('barracks_'))).map((o) => o.node)
   const connectNodes = [...keyNodes, ...terrain.zoneAnchorNode.values()]
   const protectedAnchors = new Set<number>([...state.usedAnchors, ...walkable, ...nearStart])
+  // Where a hero stands to use every object already on the map: a lake must not cut any of these off from the ones it could reach before.
+  const accessNodes = [...new Set(ctx.placedObjects.flatMap((o) => accessNodesFor(o, catalogById, sizeX)))]
 
   if (layers.water) {
     await progress('water', 12)
     const result = scatterZoneWater({
       sizeX, sizeZ, zones: placerZones, tilesByZone: terrain.tilesByZone, tileBiome: tiles,
-      excludedNodes: new Set(terrain.zoneAnchorNode.values()), connectNodes, blocked: state.blocked, usedAnchors: protectedAnchors, rng, chance: layers.water.chance,
+      excludedNodes: new Set(terrain.zoneAnchorNode.values()), connectNodes, blocked: state.blocked, usedAnchors: new Set([...protectedAnchors, ...accessNodes]), rng, chance: layers.water.chance,
+      acceptLake: createLakeGuard({
+        // The validator's own walls (pickups are not walls), so what it calls reachable now is what the lake has to keep reachable.
+        sizeX, sizeZ, blocked: buildBlockedTileSet({ sizeX, sizeZ, placedObjects: reachabilityWalls(ctx.placedObjects, catalog), levelsMap: levels, climbsMap: climbs, waterMap: water }, catalog), walkable: new Set<number>(),
+        seeds: ctx.placedObjects.filter((o) => o.type === 0 && (o.sid === 'city-spawner' || o.sid === 'hero-spawner')).flatMap((o) => { const a = accessNodesFor(o, catalogById, sizeX); return a.length > 0 ? a : [o.node] }),
+        targets: ctx.placedObjects.map((o) => accessNodesFor(o, catalogById, sizeX)).filter((a) => a.length > 0),
+      }),
     })
     for (const c of result.waterChanges) { water[c.node] = c.waterId; waterChanges.push(c) }
     for (const c of result.levelChanges) { levels[c.node] = c.level; levelChanges.push(c) }
     for (const node of result.waterNodes) { waterNodes.add(node); excluded.add(node); state.blocked.add(node) }
     added.water = result.waterNodes.size
+    if (added.water === 0) layerNotes.push(i18n.t('mapGrid.generateOnMap.noRoomWater' as never))
   }
 
   if (layers.elevation) {
@@ -309,6 +322,7 @@ async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, 
       for (const c of r.climbChanges) { climbs[c.node] = c.climb; climbChanges.push(c) }
     }
     added.elevation = hills.elevatedNodes.size + valleys.elevatedNodes.size
+    if (added.elevation === 0) layerNotes.push(i18n.t('mapGrid.generateOnMap.noRoomElevation' as never))
     // Only the wall tiles of a raised or lowered area block walking (passability.ts), not the whole area.
     for (let node = 0; node < tileCount; node++) if (isElevationWallTile(node, sizeX, sizeZ, levels, climbs)) state.blocked.add(node)
   }
@@ -695,5 +709,5 @@ async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, 
       added.borders += closing.length
     }
   }
-  return { container: finalContainer, added, warnings: fixedResult.warnings.filter((w) => !knownIssues.has(w)) }
+  return { container: finalContainer, added, warnings: [...layerNotes, ...fixedResult.warnings.filter((w) => !knownIssues.has(w))] }
 }

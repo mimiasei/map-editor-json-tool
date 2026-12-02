@@ -1336,6 +1336,8 @@
       "density": "Density",
       "interactables": "Interactables",
       "chooseInteractables": "Choose interactables ({{count}} excluded)",
+      "noRoomWater": "Water: no lake fits on this map (too little free ground, or a lake would cut off cities, mines or dwellings that can reach each other now).",
+      "noRoomElevation": "Elevation: no hill or valley fits on this map (too little free ground).",
       "keepsExisting": "Existing objects, terrain, roads and rivers are never changed. Water, hills, treasure and interactables stay 12 tiles away from start cities. Everything is added in one undo step.",
       "done": "Added {{terrain}} terrain tiles, {{borders}} border obstacles, {{water}} water tiles, {{elevation}} hill/valley tiles, {{roads}} road tiles, {{rivers}} river tiles, {{mines}} mine objects, {{treasures}} treasure objects, {{decorations}} decorations, {{fauna}} animals and effects, {{interactables}} interactables, {{encounters}} guards.",
       "water": "Water",
