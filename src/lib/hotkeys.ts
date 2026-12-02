@@ -73,6 +73,7 @@ export const HOTKEY_DEFS: readonly HotkeyDef[] = [
   gridTool('toolEraser', 'mapGrid.mapGridDialog.eraser'),
   gridTool('toolSelect', 'mapGrid.mapGridDialog.copy.select'),
   gridTool('toolReach', 'mapGrid.reach.title'),
+  gridTool('toolFavorites', 'mapGrid.favorites.title'),
 ]
 
 const DEF_BY_ID = new Map(HOTKEY_DEFS.map((d) => [d.id, d]))

@@ -1,0 +1,147 @@
+// ─── Map Grid — Favorites ─────────────────────────────────────────────────────
+// A movable panel with the favorites list in a three-column grid: click an object to place it, click a category to place random objects
+// of it (matched to each tile's terrain). The list can be saved to a file and loaded again, like a playlist. Adding goes through the
+// right-click menu (AppContextMenu); this panel also has a picker for categories.
+
+import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { BookBookmark, Cancel, Check, ChevronDown } from '@/components/ui/icons'
+import { CatalogIcon } from '@/lib/catalog/thumbnails'
+import { localName } from '@/lib/catalog/local-name'
+import type { GameCatalog } from '@/lib/catalog/types'
+import { objectRender } from '@/lib/object-render/render-index'
+import { objectSizeLabel } from '@/lib/map-grid/object-size'
+import { FAVORITE_CATEGORY_IDS, favoriteCategoryLabel, favoriteCategoryPool, favoriteKey, parseFavorites, serializeFavorites, type FavoriteEntry } from '@/lib/favorites/favorite-categories'
+import { confirmDialog, openFile, saveFile } from '@/lib/native-fs'
+import { useDraggableOffset } from '@/hooks/useDraggableOffset'
+import { useFavoritesStore } from '@/store/useFavoritesStore'
+
+interface Props {
+  catalog: GameCatalog | null
+  /** What is being placed now, to highlight its cell. */
+  placingSid: string | null
+  placingCategoryId: string | null
+  onPlaceObject: (sid: string) => void
+  onPlaceCategory: (id: string) => void
+  onClose: () => void
+}
+
+const STORAGE_KEY = 'oe-favorites-toaster-offset'
+
+export default function FavoritesToaster({ catalog, placingSid, placingCategoryId, onPlaceObject, onPlaceCategory, onClose }: Props) {
+  const { t } = useTranslation()
+  const { ref, offset, handleProps } = useDraggableOffset(STORAGE_KEY, 'top-left', t('mapGrid.mapGridDialog.toasterMoveTitle'))
+  const { name, favorites, toggle, remove, move, rename, replaceAll } = useFavoritesStore()
+  const [dragFrom, setDragFrom] = useState<number | null>(null)
+  const [error, setError] = useState<string | null>(null)
+
+  const byId = useMemo(() => new Map((catalog?.mapObjects ?? []).map((o) => [o.id, o])), [catalog])
+  // Categories with nothing in them (campaign-only ones) are not offered.
+  const categories = useMemo(() => FAVORITE_CATEGORY_IDS.filter((id) => favoriteCategoryPool(id, catalog?.mapObjects ?? []).length > 0), [catalog])
+
+  const save = async () => {
+    setError(null)
+    try { await saveFile(serializeFavorites(name, favorites), `${name.replace(/[\\/:*?"<>|]/g, '_')}.favorites.json`) } catch (e) { setError(e instanceof Error ? e.message : String(e)) }
+  }
+  const load = async () => {
+    setError(null)
+    try {
+      const file = await openFile()
+      if (!file) return
+      const parsed = parseFavorites(file.content)
+      if (favorites.length > 0 && !(await confirmDialog(t('mapGrid.favorites.loadConfirm')))) return
+      replaceAll(parsed.name, parsed.favorites)
+    } catch (e) {
+      setError(t('mapGrid.favorites.loadFailed', { message: e instanceof Error ? e.message : String(e) }))
+    }
+  }
+
+  const cell = (f: FavoriteEntry, index: number) => {
+    const key = favoriteKey(f)
+    const object = f.kind === 'object' ? byId.get(f.sid) : undefined
+    const pool = f.kind === 'category' ? favoriteCategoryPool(f.id, catalog?.mapObjects ?? []) : []
+    const active = f.kind === 'object' ? placingCategoryId === null && placingSid === f.sid : placingCategoryId === f.id
+    const label = f.kind === 'object' ? (object ? localName(catalog, 'mapObjects', object) : f.sid) : favoriteCategoryLabel(f.id)
+    const shown = f.kind === 'object' ? object : pool[0]
+    const missing = f.kind === 'object' ? !object : pool.length === 0
+    const title = missing ? t('mapGrid.favorites.missingObject') : f.kind === 'object' ? `${label} (${object ? objectSizeLabel(object) : ''})\n${f.sid}` : `${label}\n${t('mapGrid.favorites.categoryTitle')}`
+    return (
+      <div
+        key={key}
+        data-fav-object={f.kind === 'object' ? f.sid : undefined}
+        data-fav-category={f.kind === 'category' ? f.id : undefined}
+        draggable
+        onDragStart={() => setDragFrom(index)}
+        onDragOver={(e) => e.preventDefault()}
+        onDrop={() => { if (dragFrom !== null) move(dragFrom, index); setDragFrom(null) }}
+        onDragEnd={() => setDragFrom(null)}
+        className={`group relative flex flex-col items-center gap-0.5 rounded-md border p-1 text-center ${active ? 'border-primary bg-accent' : 'border-border hover:bg-accent/50'} ${missing ? 'opacity-40' : ''}`}
+        title={title}
+      >
+        <button type="button" disabled={missing} className="flex w-full flex-col items-center gap-0.5" onClick={() => (f.kind === 'object' ? onPlaceObject(f.sid) : onPlaceCategory(f.id))}>
+          {shown ? <CatalogIcon iconId={shown.icon} name={label} size={40} src={objectRender(shown.id)?.src ?? undefined} /> : <span className="h-10 w-10" />}
+          <span className="line-clamp-2 w-full break-words text-[10px] leading-tight">{label}</span>
+          {f.kind === 'category' && <span className="text-[9px] text-muted-foreground">{t('mapGrid.favorites.objects', { count: pool.length })}</span>}
+        </button>
+        <button
+          type="button"
+          className="absolute right-0.5 top-0.5 hidden rounded-sm bg-popover/90 p-0.5 text-muted-foreground hover:text-foreground group-hover:block"
+          title={t('mapGrid.favorites.removeTitle')}
+          onClick={() => remove(f)}
+        >
+          <Cancel className="h-3 w-3" />
+        </button>
+      </div>
+    )
+  }
+
+  return (
+    <div
+      ref={ref}
+      className="absolute left-2 top-24 z-[1000] flex max-h-[calc(100%-7rem)] w-[21rem] flex-col rounded-lg bg-popover/95 p-2 text-xs shadow-lg ring-1 ring-border"
+      style={{ transform: `translate(${offset.dx}px, ${offset.dy}px)` }}
+      onPointerDown={(e) => e.stopPropagation()}
+      onPointerUp={(e) => e.stopPropagation()}
+      onWheel={(e) => e.stopPropagation()}
+      data-nodrag
+    >
+      <div className="mb-1.5 flex items-center justify-between gap-2">
+        <div className="flex flex-1 cursor-grab touch-none select-none items-center gap-1.5 font-medium active:cursor-grabbing" {...handleProps}>
+          <BookBookmark className="h-3.5 w-3.5 text-amber-500" />
+          {t('mapGrid.favorites.title')}
+        </div>
+        <Button variant="ghost" size="icon" className="h-5 w-5" title={t('ui.close')} onClick={onClose}><Cancel className="h-3.5 w-3.5" /></Button>
+      </div>
+      <div className="mb-1.5 flex items-center gap-1">
+        <Input value={name} onChange={(e) => rename(e.target.value)} className="h-6 min-w-0 flex-1 px-1.5 text-xs" title={t('mapGrid.favorites.rename')} />
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button variant="outline" size="sm" className="h-6 gap-0.5 px-1.5 text-xs">{t('mapGrid.favorites.addCategory')}<ChevronDown className="h-3 w-3" /></Button>
+          </PopoverTrigger>
+          <PopoverContent align="end" className="max-h-72 w-52 overflow-y-auto p-1" data-nodrag>
+            {categories.map((id) => {
+              const on = favorites.some((f) => f.kind === 'category' && f.id === id)
+              return (
+                <button key={id} type="button" className="flex w-full items-center gap-2 rounded-sm px-2 py-1 text-left text-xs hover:bg-accent" onClick={() => toggle({ kind: 'category', id })}>
+                  <span className="w-3.5 shrink-0">{on && <Check className="h-3.5 w-3.5" />}</span>
+                  {favoriteCategoryLabel(id)}
+                </button>
+              )
+            })}
+          </PopoverContent>
+        </Popover>
+        <Button variant="outline" size="sm" className="h-6 px-1.5 text-xs" title={t('mapGrid.favorites.saveTitle')} onClick={() => { void save() }}>{t('mapGrid.favorites.save')}</Button>
+        <Button variant="outline" size="sm" className="h-6 px-1.5 text-xs" title={t('mapGrid.favorites.loadTitle')} onClick={() => { void load() }}>{t('mapGrid.favorites.load')}</Button>
+      </div>
+      {error && <p className="mb-1 text-[10px] text-destructive">{error}</p>}
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        {favorites.length === 0
+          ? <p className="px-1 py-3 text-center text-[11px] text-muted-foreground">{t('mapGrid.favorites.empty')}</p>
+          : <div className="grid grid-cols-3 gap-1">{favorites.map(cell)}</div>}
+      </div>
+    </div>
+  )
+}

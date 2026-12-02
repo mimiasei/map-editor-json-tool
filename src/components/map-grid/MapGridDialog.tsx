@@ -126,11 +126,14 @@ import { stepRotation } from '@/lib/map-write'
 import { randomDecorRotation } from '@/lib/h3-import/scenery-clusters'
 import { logError } from '@/lib/logger'
 import UndockButton from '@/components/panels/UndockButton'
-import { Footprints, SELECT_CURSOR, SELECT_CURSOR_ADD, SELECT_CURSOR_SUBTRACT } from '@/components/ui/icons'
+import { BookBookmark, Footprints, SELECT_CURSOR, SELECT_CURSOR_ADD, SELECT_CURSOR_SUBTRACT } from '@/components/ui/icons'
 import { useReachStore } from '@/store/useReachStore'
 import { useHeroReach } from '@/hooks/useHeroReach'
 import ReachOverlay from '@/components/map-grid/ReachOverlay'
 import ReachToaster from '@/components/map-grid/ReachToaster'
+import FavoritesToaster from '@/components/map-grid/FavoritesToaster'
+import { favoriteCategoryPool, pickFromCategory } from '@/lib/favorites/favorite-categories'
+import { BIOME_ID_TO_CATALOG_BIOME } from '@/lib/map-grid/fuzzy-obstacle'
 import { FAVORITE_MENU_EVENT } from '@/components/common/AppContextMenu'
 import ReachMarkers from '@/components/map-grid/ReachMarkers'
 import MapGridSettingsDialog, {
@@ -4131,11 +4134,23 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   // Escape or right-click ends it. Mutually exclusive with Move (the icon
   // click/pointerup guards below key off whichever of the two is active).
   const [placingSid, setPlacingSid] = useState<string | null>(null)
+  // A favorite category being placed from: placingSid holds one of its objects (so every placing tool path works as usual), and each tile
+  // that gets staged swaps in a random object of the category that suits the tile's terrain. Only valid while placingSid is still that object.
+  const [placingCategory, setPlacingCategory] = useState<{ id: string; rep: string } | null>(null)
+  const activeCategory = placingCategory && placingSid === placingCategory.rep ? placingCategory.id : null
+  const categoryPool = useMemo(() => (activeCategory && catalog ? favoriteCategoryPool(activeCategory, catalog.mapObjects) : null), [activeCategory, catalog])
+  const sidForTile = useCallback((node: number, sid: string): string => {
+    if (!categoryPool) return sid
+    const biome = BIOME_ID_TO_CATALOG_BIOME[tilesMap[node] as BiomeId]
+    return pickFromCategory(categoryPool, biome) ?? sid
+  }, [categoryPool, tilesMap])
+  const [favoritesOpen, setFavoritesOpen] = useState(false)
   // City/Hero spawner tool (next to Objects): which spawner it places.
   const [spawnerKind, setSpawnerKind] = useState<'city' | 'hero'>('city')
   const spawnerPlacing = placingSid === 'city-spawner' || placingSid === 'hero-spawner'
   const stopPlacing = () => {
     setPlacingSid(null)
+    setPlacingCategory(null)
     setPaintObjectStaged((prev) => (prev.size ? new Map() : prev))
   }
   // Two-stage version for Escape/the "Placing…" button's own click — a
@@ -4534,15 +4549,17 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   const stageObjectPaint = useCallback((node: number, sid: string) => {
     // city-spawner/hero-spawner are real player-start points, never a
     // decorative scatter — always single-tile, brush Size/Disperse ignored.
-    const tiles = (isSingleTileSid(sid) ? [node] : limitToArea(tilesInRadius(node % sizeX, Math.floor(node / sizeX), brushRadius, sizeX, sizeZ, brushDisperse)))
-      .filter((n) => isNodeInBoundsForPlacement(sid, n) && !isNodeBlockedForObjectPaint(n) && placeableInArea(sid, n))
-    if (tiles.length === 0 || tiles.every((n) => paintObjectStaged.get(n) === sid)) return
+    const around = isSingleTileSid(sid) ? [node] : limitToArea(tilesInRadius(node % sizeX, Math.floor(node / sizeX), brushRadius, sizeX, sizeZ, brushDisperse))
+    // From a category every tile draws its own object, once: dragging back over a staged tile must not re-roll it.
+    const picks = (categoryPool ? around.filter((n) => !paintObjectStaged.has(n)) : around).map((n): [number, string] => [n, sidForTile(n, sid)])
+      .filter(([n, s]) => isNodeInBoundsForPlacement(s, n) && !isNodeBlockedForObjectPaint(n) && placeableInArea(s, n))
+    if (picks.length === 0 || (!categoryPool && picks.every(([n]) => paintObjectStaged.get(n) === sid))) return
     setPaintObjectStaged((prev) => {
       const next = new Map(prev)
-      for (const n of tiles) next.set(n, sid)
+      for (const [n, s] of picks) next.set(n, s)
       return next
     })
-  }, [isNodeInBoundsForPlacement, isNodeBlockedForObjectPaint, paintObjectStaged, brushRadius, brushDisperse, sizeX, sizeZ])
+  }, [isNodeInBoundsForPlacement, isNodeBlockedForObjectPaint, paintObjectStaged, brushRadius, brushDisperse, sizeX, sizeZ, categoryPool, sidForTile])
 
   // Rectangle mode and Bucket fill pass an explicit `nodes` list (freshly
   // computed, not staged via drag) — mirrors commitObstacleStroke(nodes?)'s
@@ -4554,7 +4571,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   const commitObjectPaintStroke = useCallback((nodes?: number[]) => {
     const sid = placingSid
     const entries: [number, string][] = nodes
-      ? (sid ? nodes.filter((n) => isNodeInBoundsForPlacement(sid, n) && !isNodeBlockedForObjectPaint(n) && placeableInArea(sid, n)).map((n): [number, string] => [n, sid]) : [])
+      ? (sid ? nodes.map((n): [number, string] => [n, sidForTile(n, sid)]).filter(([n, s]) => isNodeInBoundsForPlacement(s, n) && !isNodeBlockedForObjectPaint(n) && placeableInArea(s, n)) : [])
       : [...paintObjectStaged.entries()].filter(([n, s]) => placeableInArea(s, n))
     if (entries.length === 0) return
     const additions = entries.map(([node, s]) => ({ node, sid: s, rotation: randomInitialRotation(s) }))
@@ -4564,7 +4581,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
       .map((o) => o.id)
     setPaintObjectStaged(new Map())
     applyEdit({ kind: 'paintObjects', additions, deletions }, 'paint objects')
-  }, [paintObjectStaged, placedObjects, randomInitialRotation, applyEdit, placingSid, isNodeInBoundsForPlacement, isNodeBlockedForObjectPaint, objectPaintReplaces])
+  }, [paintObjectStaged, placedObjects, randomInitialRotation, applyEdit, placingSid, sidForTile, isNodeInBoundsForPlacement, isNodeBlockedForObjectPaint, objectPaintReplaces])
 
   // ── In-progress-stroke full-fidelity preview (issue #195 Phase 1) —
   // deliberately placed here rather than up near sortedIconEntries, since a
@@ -4775,7 +4792,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
       turnClipboard()
     },
     // Presses the tool's idle toolbar button; a tool that is already running has no such button, so the key then does nothing.
-    ...Object.fromEntries(["toolTerrain","toolObjects","toolSpawner","toolHero","toolLandmark","toolEncounter","toolResource","toolLevel","toolRamp","toolWater","toolRiver","toolRoad","toolObstacles","toolTrees","toolWalkables","toolPlayerAreas","toolEraser","toolSelect","toolReach"].map((id) => [id, () => pressToolButton(id)])),
+    ...Object.fromEntries(["toolTerrain","toolObjects","toolSpawner","toolHero","toolLandmark","toolEncounter","toolResource","toolLevel","toolRamp","toolWater","toolRiver","toolRoad","toolObstacles","toolTrees","toolWalkables","toolPlayerAreas","toolEraser","toolSelect","toolReach","toolFavorites"].map((id) => [id, () => pressToolButton(id)])),
   }, open)
 
 
@@ -5196,6 +5213,14 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                 label={t('mapGrid.reach.title')}
                 title={t('mapGrid.reach.buttonTitle')}
                 onClick={() => updateReach({ enabled: !reachSettings.enabled })}
+              />
+              <ToolButton
+                active={favoritesOpen}
+                icon={<BookBookmark />}
+                hotkeyId="toolFavorites"
+                label={t('mapGrid.favorites.title')}
+                title={t('mapGrid.favorites.buttonTitle')}
+                onClick={() => setFavoritesOpen((v) => !v)}
               />
               <div className="w-px h-4 bg-border mx-1" />
               <MapGridSettingsDialog
@@ -6377,6 +6402,20 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
               )}
               {reach && reachSettings.enabled && <ReachMarkers data={reach} settings={reachSettings} sizeX={sizeX} sizeZ={sizeZ} x={transform.x} y={transform.y} cellPx={effectiveCellPx} width={containerSize.width} height={containerSize.height} iconsVisible={showIcons} />}
               {paintToaster}
+              {favoritesOpen && (
+                <FavoritesToaster
+                  catalog={catalog}
+                  placingSid={placingSid}
+                  placingCategoryId={activeCategory}
+                  onPlaceObject={(sid) => { stopPainting(); stopPlacingCreature(); setPlacingCategory(null); setPlacingSid(sid) }}
+                  onPlaceCategory={(id) => {
+                    const rep = catalog ? favoriteCategoryPool(id, catalog.mapObjects)[0]?.id : undefined
+                    if (!rep) return
+                    stopPainting(); stopPlacingCreature(); setPlacingSid(rep); setPlacingCategory({ id, rep })
+                  }}
+                  onClose={() => setFavoritesOpen(false)}
+                />
+              )}
               {reachSettings.enabled && <ReachToaster data={reach} computing={reachComputing} settings={reachSettings} update={updateReach} onClose={() => updateReach({ enabled: false })} />}
               {copyMode !== 'off' && (
                 <SelectionToaster
