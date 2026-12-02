@@ -1443,6 +1443,8 @@
       "playerAttachedToThisSpawner": "Joueur rattaché à ce point d'apparition",
       "player": "Joueur {{p}}",
       "playerType": "Type de joueur",
+      "playerLocked": "Verrouillé",
+      "playerLockedHint": "Verrouille cet emplacement de joueur dans le salon du jeu.",
       "randomCity": "Ville aléatoire",
       "notSet": "Non défini",
       "leaveEmptyForARandomized": "Laissez vide pour un nombre/une créature aléatoire, résolu par le jeu lui-même : définir ici une unité précise remplace cela.",

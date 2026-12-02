@@ -101,6 +101,7 @@ export interface MapGridCellContentProps {
    *  to this spawner" has no setter here by design (Unfrozen's own guide flags
    *  reassigning it as bug-prone; this editor only changes the type, not the slot). */
   onSetSpawnerPlayerType?: (item: PlacedObject, spawnType: 0 | 1 | 2) => void
+  onSetSpawnerLocked?: (item: PlacedObject, locked: boolean) => void
   /** The map's player slot count (Block 1 spawns.playersCount), for the
    *  city-spawner owner dropdown's options (1..playersCount). */
   playersCount?: number
@@ -231,6 +232,7 @@ export default function MapGridCellContent({
   onAssignEntitySid,
   existingSids = [],
   onSetSpawnerPlayerType,
+  onSetSpawnerLocked,
   playersCount = 0,
   onSetSpawnerOwner,
   onSetCityFaction,
@@ -803,9 +805,27 @@ export default function MapGridCellContent({
                         {t(`mapGrid.mapGridCellContent.playerTypes.${typeKey}`)}
                       </button>
                     ))}
+                    {onSetSpawnerLocked && (
+                      <button
+                        onClick={() => onSetSpawnerLocked(selected, !selected.spawnerInfo!.isLocked)}
+                        aria-pressed={selected.spawnerInfo.isLocked === true}
+                        title={t('mapGrid.mapGridCellContent.playerLockedHint')}
+                        className={cn(
+                          'h-6 px-2 text-xs rounded border transition-colors ml-1',
+                          selected.spawnerInfo.isLocked
+                            ? 'bg-background text-foreground border-border'
+                            : 'bg-transparent text-muted-foreground border-transparent hover:text-foreground',
+                        )}
+                      >
+                        {t('mapGrid.mapGridCellContent.playerLocked')}
+                      </button>
+                    )}
                   </div>
                 ) : (
-                  <p className="text-xs">{t(`mapGrid.mapGridCellContent.playerTypes.${PLAYER_TYPE_KEYS[selected.spawnerInfo.spawnType] ?? 'unknown'}`)}</p>
+                  <p className="text-xs">
+                    {t(`mapGrid.mapGridCellContent.playerTypes.${PLAYER_TYPE_KEYS[selected.spawnerInfo.spawnType] ?? 'unknown'}`)}
+                    {selected.spawnerInfo.isLocked ? ` · ${t('mapGrid.mapGridCellContent.playerLocked')}` : ''}
+                  </p>
                 )}
               </div>
             </div>

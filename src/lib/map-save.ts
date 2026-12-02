@@ -26,6 +26,7 @@ import {
   upsertPropEntities,
   setNoCombineGeometry,
   setSpawnerPlayerType,
+  setSpawnerLocked,
   swapSpawnerOwners,
   upsertPropPortals,
   setCustomCityName,
@@ -81,6 +82,7 @@ export type MapSaveEdit =
   | { kind: 'assignEntitySid'; entityType: number; entityId: number; sid: string }
   | { kind: 'setNoCombineGeometry'; entityType: number; entityId: number; value: boolean }
   | { kind: 'setSpawnerPlayerType'; entityType: number; entityId: number; spawnType: 0 | 1 | 2 }
+  | { kind: 'setSpawnerLocked'; entityType: number; entityId: number; locked: boolean }
   | { kind: 'swapSpawnerOwner'; entityType: number; entityId: number; newOwner: number }
   | { kind: 'setPortalTarget'; entityType: number; entityId: number; targetIdx?: number; isActive?: boolean }
   /** Link two portals both ways (`b` set) or unlink `a` from its partner (`b` null). */
@@ -152,7 +154,7 @@ interface ActionRowCheck {
  *  map-write.ts). */
 function editedChunkIndices(edit?: MapSaveEdit): Set<number> {
   if (!edit) return new Set()
-  return edit.kind === 'setSpawnerPlayerType' || edit.kind === 'swapSpawnerOwner' || edit.kind === 'deleteObject' || edit.kind === 'addObject' || edit.kind === 'paintObjects' || edit.kind === 'setHeroSid' || edit.kind === 'setCitySpawnHero' || edit.kind === 'setCityFaction' || edit.kind === 'clearAll' || edit.kind === 'setMapSettings'
+  return edit.kind === 'setSpawnerPlayerType' || edit.kind === 'setSpawnerLocked' || edit.kind === 'swapSpawnerOwner' || edit.kind === 'deleteObject' || edit.kind === 'addObject' || edit.kind === 'paintObjects' || edit.kind === 'setHeroSid' || edit.kind === 'setCitySpawnHero' || edit.kind === 'setCityFaction' || edit.kind === 'clearAll' || edit.kind === 'setMapSettings'
     ? new Set([0, 1])
     : new Set([1])
 }
@@ -217,6 +219,10 @@ export function applyMapEdit(container: MapContainer, edit?: MapSaveEdit): Apply
     newChunks[1] = setNoCombineGeometry(newChunks[1], edit.entityType, edit.entityId, edit.value)
   } else if (edit?.kind === 'setSpawnerPlayerType') {
     const patched = setSpawnerPlayerType(newChunks[0], newChunks[1], edit.entityType, edit.entityId, edit.spawnType)
+    newChunks[0] = patched.block1Chunk
+    newChunks[1] = patched.block2Chunk
+  } else if (edit?.kind === 'setSpawnerLocked') {
+    const patched = setSpawnerLocked(newChunks[0], newChunks[1], edit.entityType, edit.entityId, edit.locked)
     newChunks[0] = patched.block1Chunk
     newChunks[1] = patched.block2Chunk
   } else if (edit?.kind === 'swapSpawnerOwner') {
@@ -413,6 +419,22 @@ export function applyMapEdit(container: MapContainer, edit?: MapSaveEdit): Apply
     const entry1 = (block1.spawns?.spawns ?? []).find((e) => e.owner === entry2.owner)
     if (!entry1 || entry1.spawnType !== edit.spawnType) {
       throw new Error('Verification failed: Player type not reflected in the rebuilt Block 1 spawns table')
+    }
+  } else if (edit?.kind === 'setSpawnerLocked') {
+    const block2 = JSON.parse(new TextDecoder('utf-8').decode(reparsed.chunks[1])) as {
+      objectsProperties?: { propSpawns?: Array<{ type?: number | string; id?: number; owner?: number; isLocked?: boolean; isAllianceLocked?: boolean }> }
+    }
+    const entry2 = (block2.objectsProperties?.propSpawns ?? [])
+      .find((e) => String(e.type) === String(edit.entityType) && e.id === edit.entityId)
+    if (!entry2 || entry2.isLocked !== edit.locked || entry2.isAllianceLocked !== edit.locked) {
+      throw new Error('Verification failed: lock not reflected in the rebuilt propSpawns table')
+    }
+    const block1 = JSON.parse(new TextDecoder('utf-8').decode(reparsed.chunks[0])) as {
+      spawns?: { spawns?: Array<{ owner?: number; isLocked?: boolean; isAllianceLocked?: boolean }> }
+    }
+    const entry1 = (block1.spawns?.spawns ?? []).find((e) => e.owner === entry2.owner)
+    if (!entry1 || entry1.isLocked !== edit.locked || entry1.isAllianceLocked !== edit.locked) {
+      throw new Error('Verification failed: lock not reflected in the rebuilt Block 1 spawns table')
     }
   } else if (edit?.kind === 'swapSpawnerOwner') {
     const block2 = JSON.parse(new TextDecoder('utf-8').decode(reparsed.chunks[1])) as {

@@ -3756,6 +3756,8 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     applyEdit({ kind: 'assignEntitySid', entityType: item.type, entityId: item.id, sid }, 'assign entity SID')
   const handleSetSpawnerPlayerType = (item: PlacedObject, spawnType: 0 | 1 | 2) =>
     applyEdit({ kind: 'setSpawnerPlayerType', entityType: item.type, entityId: item.id, spawnType }, 'set spawner Player type')
+  const handleSetSpawnerLocked = (item: PlacedObject, locked: boolean) =>
+    applyEdit({ kind: 'setSpawnerLocked', entityType: item.type, entityId: item.id, locked }, 'lock spawner slot')
   const handleSetSpawnerOwner = (item: PlacedObject, newOwner: number) =>
     applyEdit({ kind: 'swapSpawnerOwner', entityType: item.type, entityId: item.id, newOwner }, 'reassign spawner owner')
   // A city that's isDefined:true (real faction assigned) with spawnHero:true
@@ -6792,6 +6794,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                   onSetNoCombineGeometry={canEditEntities ? handleSetNoCombineGeometry : undefined}
                   onAssignEntitySid={canEditEntities ? handleAssignEntitySid : undefined}
                   onSetSpawnerPlayerType={canEditEntities ? handleSetSpawnerPlayerType : undefined}
+                  onSetSpawnerLocked={canEditEntities ? handleSetSpawnerLocked : undefined}
                   playersCount={context?.playersCount ?? 0}
                   onSetSpawnerOwner={canEditEntities ? handleSetSpawnerOwner : undefined}
                   onSetCityFaction={canEditEntities ? handleSetCityFaction : undefined}

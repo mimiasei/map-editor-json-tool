@@ -472,6 +472,7 @@ interface PropSpawnEntry {
   spawnType?: number
   spawnPointType?: number
   isLocked?: boolean
+  isAllianceLocked?: boolean
 }
 
 interface Block1SpawnEntry {
@@ -531,6 +532,48 @@ export function setSpawnerPlayerType(
     throw new Error(`No Block 1 spawns[] entry found for owner ${owner}`)
   }
   entry1.spawnType = spawnType
+  const patchedText1 = text1.slice(0, span1.arrayOpen) + JSON.stringify(block1Spawns) + text1.slice(span1.arrayClose + 1)
+
+  return {
+    block1Chunk: new TextEncoder().encode(patchedText1),
+    block2Chunk: new TextEncoder().encode(patchedText2),
+  }
+}
+
+/**
+ * Lock or unlock a spawner's player slot in the game's lobby. GME's testBotCity.map (a bot slot the lobby shows as fixed) has isLocked and
+ * isAllianceLocked both true on the slot, in Block 1 spawns.spawns[] and in Block 2 propSpawns[]; the other slots have both false. Shipped maps
+ * also have isLocked alone on human slots and isAllianceLocked alone, so which flag the lobby reads is not known: both are written together,
+ * like GME did. Patches both blocks like setSpawnerPlayerType above.
+ */
+export function setSpawnerLocked(
+  block1Chunk: Uint8Array,
+  block2Chunk: Uint8Array,
+  entityType: number,
+  entityId: number,
+  locked: boolean,
+): { block1Chunk: Uint8Array; block2Chunk: Uint8Array } {
+  const text2 = new TextDecoder('utf-8').decode(block2Chunk)
+  const span2 = findJsonArraySpan(text2, 'propSpawns')
+  const propSpawns = JSON.parse(span2.span) as PropSpawnEntry[]
+  const entry2 = propSpawns.find((e) => String(e.type) === String(entityType) && e.id === entityId)
+  if (!entry2 || entry2.owner === undefined) {
+    throw new Error(`No propSpawns entry found for (type=${entityType}, id=${entityId})`)
+  }
+  const owner = entry2.owner
+  entry2.isLocked = locked
+  entry2.isAllianceLocked = locked
+  const patchedText2 = text2.slice(0, span2.arrayOpen) + JSON.stringify(propSpawns) + text2.slice(span2.arrayClose + 1)
+
+  const text1 = new TextDecoder('utf-8').decode(block1Chunk)
+  const span1 = findJsonArraySpan(text1, 'spawns')
+  const block1Spawns = JSON.parse(span1.span) as Block1SpawnEntry[]
+  const entry1 = block1Spawns.find((e) => e.owner === owner)
+  if (!entry1) {
+    throw new Error(`No Block 1 spawns[] entry found for owner ${owner}`)
+  }
+  entry1.isLocked = locked
+  entry1.isAllianceLocked = locked
   const patchedText1 = text1.slice(0, span1.arrayOpen) + JSON.stringify(block1Spawns) + text1.slice(span1.arrayClose + 1)
 
   return {
