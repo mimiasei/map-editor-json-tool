@@ -8,7 +8,8 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { BookBookmark, Cancel, Check, ChevronDown } from '@/components/ui/icons'
+import { BookBookmark, Cancel, Check, ChevronDown, Plus, Trash2 } from '@/components/ui/icons'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { CatalogIcon } from '@/lib/catalog/thumbnails'
 import { localName } from '@/lib/catalog/local-name'
 import type { GameCatalog } from '@/lib/catalog/types'
@@ -47,7 +48,8 @@ function loadSize(): { w: number; h: number } {
 export default function FavoritesToaster({ catalog, placingSid, placingCategoryId, onPlaceObject, onPlaceCategory, onClose }: Props) {
   const { t } = useTranslation()
   const { ref, offset, handleProps } = useDraggableOffset(STORAGE_KEY, 'top-left', t('mapGrid.mapGridDialog.toasterMoveTitle'), TOP)
-  const { name, favorites, toggle, remove, move, rename, replaceAll } = useFavoritesStore()
+  const { lists, activeId, name, favorites, toggle, remove, move, setActive, addList, removeList } = useFavoritesStore()
+  const [naming, setNaming] = useState<string | null>(null)
   const [dragFrom, setDragFrom] = useState<number | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [initialSize] = useState(loadSize)
@@ -78,11 +80,20 @@ export default function FavoritesToaster({ catalog, placingSid, placingCategoryI
       const file = await openFile()
       if (!file) return
       const parsed = parseFavorites(file.content)
-      if (favorites.length > 0 && !(await confirmDialog(t('mapGrid.favorites.loadConfirm')))) return
-      replaceAll(parsed.name, parsed.favorites)
+      // A loaded file becomes a list of its own, so nothing already here is overwritten.
+      addList(parsed.name, parsed.favorites)
     } catch (e) {
       setError(t('mapGrid.favorites.loadFailed', { message: e instanceof Error ? e.message : String(e) }))
     }
+  }
+
+  const createList = () => {
+    if (naming === null) return
+    addList(naming)
+    setNaming(null)
+  }
+  const deleteList = async () => {
+    if (await confirmDialog(t('mapGrid.favorites.deleteConfirm', { name }))) removeList(activeId)
   }
 
   const cell = (f: FavoriteEntry, index: number) => {
@@ -142,7 +153,29 @@ export default function FavoritesToaster({ catalog, placingSid, placingCategoryI
         <Button variant="ghost" size="icon" className="h-5 w-5" title={t('ui.close')} onClick={onClose}><Cancel className="h-3.5 w-3.5" /></Button>
       </div>
       <div className="mb-1.5 flex items-center gap-1">
-        <Input value={name} onChange={(e) => rename(e.target.value)} className="h-6 min-w-0 flex-1 px-1.5 text-xs" title={t('mapGrid.favorites.rename')} />
+        <Select value={activeId} onValueChange={setActive}>
+          <SelectTrigger className="h-6 min-w-0 flex-1 px-1.5 py-0 text-xs" title={t('mapGrid.favorites.listsTitle')}><SelectValue /></SelectTrigger>
+          <SelectContent className="z-[1100]" data-nodrag>
+            {lists.map((l) => <SelectItem key={l.id} value={l.id} className="text-xs">{l.name}</SelectItem>)}
+          </SelectContent>
+        </Select>
+        <Button variant="outline" size="icon" className="h-6 w-6 shrink-0" title={t('mapGrid.favorites.newList')} onClick={() => setNaming(naming === null ? '' : null)}><Plus className="h-3.5 w-3.5" /></Button>
+        <Button variant="outline" size="icon" className="h-6 w-6 shrink-0" title={t('mapGrid.favorites.deleteList')} onClick={() => { void deleteList() }}><Trash2 className="h-3.5 w-3.5" /></Button>
+      </div>
+      {naming !== null && (
+        <div className="mb-1.5 flex items-center gap-1">
+          <Input
+            autoFocus
+            value={naming}
+            onChange={(e) => setNaming(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Enter') createList(); else if (e.key === 'Escape') { e.stopPropagation(); setNaming(null) } }}
+            placeholder={t('mapGrid.favorites.newListPlaceholder')}
+            className="h-6 min-w-0 flex-1 px-1.5 text-xs"
+          />
+          <Button variant="outline" size="icon" className="h-6 w-6 shrink-0" title={t('mapGrid.favorites.createList')} onClick={createList}><Check className="h-3.5 w-3.5" /></Button>
+        </div>
+      )}
+      <div className="mb-1.5 flex items-center gap-1">
         <Popover>
           <PopoverTrigger asChild>
             <Button variant="outline" size="sm" className="h-6 gap-0.5 px-1.5 text-xs">{t('mapGrid.favorites.addCategory')}<ChevronDown className="h-3 w-3" /></Button>

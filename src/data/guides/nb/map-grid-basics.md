@@ -41,7 +41,7 @@ Knappen **Heltens rekkevidde** viser hvor langt en helt på nivå 1 uten bevegel
 
 ## Favoritter {#favorites}
 
-Knappen **Favoritter** åpner et panel med objekter og kategorier (Gruver, Åser, ...) i tre kolonner. Høyreklikk på et objekt på kartet, i objektleseren eller i spilldatabasen og velg **Legg til i favoritter**; **Legg til kategori** legger til en hel kategori. Klikk på en oppføring for å plassere den: en kategori plasserer tilfeldige objekter som passer til terrenget i hver rute. **Lagre** og **Last inn** tar vare på lister som filer. Spilldatabasen og objektleseren merker favoritter og kan vise bare dem. Ikke testet i spillet.
+Knappen **Favoritter** åpner et panel med objekter og kategorier (Gruver, Åser, ...) i tre kolonner. Høyreklikk på et objekt på kartet, i objektleseren eller i spilldatabasen og velg **Legg til i favoritter**; **Legg til kategori** legger til en hel kategori. Klikk på en oppføring for å plassere den: en kategori plasserer tilfeldige objekter som passer til terrenget i hver rute. **Lagre** og **Last inn** tar vare på lister som filer. Spilldatabasen og objektleseren merker favoritter og kan vise bare dem. Behold flere lister og bytt mellom dem i rullegardinmenyen. Ikke testet i spillet.
 
 ## Rutenettinnstillinger {#settings}
 

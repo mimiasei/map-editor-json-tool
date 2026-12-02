@@ -41,7 +41,7 @@ Przycisk **Zasięg bohatera** pokazuje, dokąd dojdzie bohater 1. poziomu bez um
 
 ## Ulubione {#favorites}
 
-Przycisk **Ulubione** otwiera panel z obiektami i kategoriami (Kopalnie, Wzgórza, ...) w trzech kolumnach. Kliknij prawym przyciskiem obiekt na mapie, w przeglądarce obiektów lub w bazie danych gry i wybierz **Dodaj do ulubionych**; **Dodaj kategorię** dodaje całą kategorię. Kliknięcie wpisu stawia go: kategoria stawia losowe obiekty pasujące do terenu każdego pola. **Zapisz** i **Wczytaj** przechowują listy w plikach. Baza danych gry i przeglądarka obiektów oznaczają ulubione i mogą pokazać tylko je. Nie testowano w grze.
+Przycisk **Ulubione** otwiera panel z obiektami i kategoriami (Kopalnie, Wzgórza, ...) w trzech kolumnach. Kliknij prawym przyciskiem obiekt na mapie, w przeglądarce obiektów lub w bazie danych gry i wybierz **Dodaj do ulubionych**; **Dodaj kategorię** dodaje całą kategorię. Kliknięcie wpisu stawia go: kategoria stawia losowe obiekty pasujące do terenu każdego pola. **Zapisz** i **Wczytaj** przechowują listy w plikach. Baza danych gry i przeglądarka obiektów oznaczają ulubione i mogą pokazać tylko je. Możesz mieć kilka list i przełączać je w menu rozwijanym. Nie testowano w grze.
 
 ## Ustawienia siatki {#settings}
 

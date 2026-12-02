@@ -41,7 +41,7 @@ Le bouton **Portée du héros** montre jusqu’où un héros de niveau 1 sans co
 
 ## Favoris {#favorites}
 
-Le bouton **Favoris** ouvre un panneau d'objets et de catégories (Mines, Collines, ...) sur trois colonnes. Faites un clic droit sur un objet de la carte, du navigateur d'objets ou de la base de données du jeu et choisissez **Ajouter aux favoris** ; **Ajouter une catégorie** ajoute une catégorie entière. Cliquez sur une entrée pour la placer : une catégorie place des objets au hasard adaptés au terrain de chaque case. **Enregistrer** et **Charger** gardent les listes dans des fichiers. La base de données du jeu et le navigateur d'objets marquent les favoris et peuvent n'afficher qu'eux. Non testé dans le jeu.
+Le bouton **Favoris** ouvre un panneau d'objets et de catégories (Mines, Collines, ...) sur trois colonnes. Faites un clic droit sur un objet de la carte, du navigateur d'objets ou de la base de données du jeu et choisissez **Ajouter aux favoris** ; **Ajouter une catégorie** ajoute une catégorie entière. Cliquez sur une entrée pour la placer : une catégorie place des objets au hasard adaptés au terrain de chaque case. **Enregistrer** et **Charger** gardent les listes dans des fichiers. La base de données du jeu et le navigateur d'objets marquent les favoris et peuvent n'afficher qu'eux. Gardez plusieurs listes et passez de l'une à l'autre avec le menu déroulant. Non testé dans le jeu.
 
 ## Réglages de la grille {#settings}
 

@@ -1175,15 +1175,19 @@
       "saveTitle": "Save this list to a file",
       "load": "Load",
       "loadTitle": "Replace this list with one from a file",
-      "loadConfirm": "Replace the current list with the one in the file?",
       "loadFailed": "Could not load the file: {{message}}",
       "notAFavoritesFile": "This is not a favorites list.",
-      "rename": "Rename the list",
       "removeTitle": "Remove from the list",
       "missingObject": "Not in the loaded game data",
       "onlyFavorites": "Only favorites (objects and categories)",
       "sign": "Favorite",
-      "noPool": "No object of this category matches the terrain"
+      "noPool": "No object of this category matches the terrain",
+      "newList": "New list",
+      "newListPlaceholder": "Name of the new list",
+      "createList": "Create the list",
+      "deleteList": "Delete this list",
+      "deleteConfirm": "Delete the list \"{{name}}\"?",
+      "listsTitle": "Your favorites lists"
     },
     "reach": {
       "title": "Hero reach",

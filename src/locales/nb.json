@@ -1167,15 +1167,19 @@
       "saveTitle": "Lagre denne listen i en fil",
       "load": "Last inn",
       "loadTitle": "Erstatt denne listen med en fra en fil",
-      "loadConfirm": "Erstatte den nåværende listen med den i filen?",
       "loadFailed": "Kunne ikke laste inn filen: {{message}}",
       "notAFavoritesFile": "Dette er ikke en favorittliste.",
-      "rename": "Gi listen nytt navn",
       "removeTitle": "Fjern fra listen",
       "missingObject": "Finnes ikke i de innlastede spilldataene",
       "onlyFavorites": "Bare favoritter (objekter og kategorier)",
       "sign": "Favoritt",
-      "noPool": "Ingen objekter i denne kategorien passer til terrenget"
+      "noPool": "Ingen objekter i denne kategorien passer til terrenget",
+      "newList": "Ny liste",
+      "newListPlaceholder": "Navn på den nye listen",
+      "createList": "Opprett listen",
+      "deleteList": "Slett denne listen",
+      "deleteConfirm": "Slette listen «{{name}}»?",
+      "listsTitle": "Favorittlistene dine"
     },
     "reach": {
       "title": "Heltens rekkevidde",

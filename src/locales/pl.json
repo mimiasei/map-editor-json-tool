@@ -1225,15 +1225,19 @@
       "saveTitle": "Zapisz tę listę do pliku",
       "load": "Wczytaj",
       "loadTitle": "Zastąp tę listę listą z pliku",
-      "loadConfirm": "Zastąpić obecną listę listą z pliku?",
       "loadFailed": "Nie udało się wczytać pliku: {{message}}",
       "notAFavoritesFile": "To nie jest lista ulubionych.",
-      "rename": "Zmień nazwę listy",
       "removeTitle": "Usuń z listy",
       "missingObject": "Brak w wczytanych danych gry",
       "onlyFavorites": "Tylko ulubione (obiekty i kategorie)",
       "sign": "Ulubione",
-      "noPool": "Żaden obiekt tej kategorii nie pasuje do terenu"
+      "noPool": "Żaden obiekt tej kategorii nie pasuje do terenu",
+      "newList": "Nowa lista",
+      "newListPlaceholder": "Nazwa nowej listy",
+      "createList": "Utwórz listę",
+      "deleteList": "Usuń tę listę",
+      "deleteConfirm": "Usunąć listę „{{name}}”?",
+      "listsTitle": "Twoje listy ulubionych"
     },
     "reach": {
       "title": "Zasięg bohatera",
