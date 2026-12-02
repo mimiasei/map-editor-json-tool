@@ -111,6 +111,12 @@ export default function GenerateOnMapDialog({ open, onOpenChange }: Props) {
   // Closing the dialog cancels a run in progress: nothing is written to the map until it has finished.
   useEffect(() => { if (!open) abortRef.current?.abort() }, [open])
   const [progress, setProgress] = useState<{ pct: number; label: string } | null>(null)
+  // A different map was opened or started: the last run's report belongs to the old one.
+  const documentSerial = useMapDocumentStore((s) => s.documentSerial)
+  useEffect(() => {
+    abortRef.current?.abort()
+    setResult(null); setWarnings([]); setBalance(null); setTimings(null); setError(null); setProgress(null); setFinishMode(false)
+  }, [documentSerial])
 
   // Borders need zones: the ones the terrain layer lays out in this run, or the map's own (a generated map keeps them as areas).
   const mapZoneCount = useMapContextStore((s) => s.context?.zoneAreas?.length ?? 0)

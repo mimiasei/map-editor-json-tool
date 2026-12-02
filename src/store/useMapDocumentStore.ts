@@ -75,6 +75,8 @@ interface MapDocumentStore {
   mapIsDirty: boolean
   /** The Map Grid's selection area (1 = selected, one byte per tile), or null. Kept here so it is part of the undo history, with the edits it limits. */
   selectionMask: Uint8Array | null
+  /** Goes up whenever a different map is loaded or the map is closed (not on edits, undo or redo), so panels can drop state that belongs to the old map. */
+  documentSerial: number
   setSelectionMask: (mask: Uint8Array | null) => void
   /** Set by `commitToDisk` after a successful write whenever a save-time
    *  check finds a problem, so a single, app-shell-level dialog can show the
@@ -145,6 +147,7 @@ export const useMapDocumentStore = create<MapDocumentStore>()(
       container: null,
       mapIsDirty: false,
       selectionMask: null,
+      documentSerial: 0,
       // Not a map edit, so the map does not become dirty; the change is still one undo step.
       setSelectionMask: (selectionMask) => set({ selectionMask }),
       mapValidationIssues: null,
@@ -239,7 +242,7 @@ export const useMapDocumentStore = create<MapDocumentStore>()(
       },
 
       loadContainer: (container) => {
-        set({ container, mapIsDirty: false, selectionMask: null })
+        set({ container, mapIsDirty: false, selectionMask: null, documentSerial: get().documentSerial + 1 })
         useMapDocumentStore.temporal.getState().clear()
         useStackOrderStore.getState().reset((containerToRawBlocks(container).block2 as { objectsFreeId?: number }).objectsFreeId ?? Infinity)
       },
@@ -277,7 +280,7 @@ export const useMapDocumentStore = create<MapDocumentStore>()(
       },
 
       clear: () => {
-        set({ container: null, mapIsDirty: false, selectionMask: null })
+        set({ container: null, mapIsDirty: false, selectionMask: null, documentSerial: get().documentSerial + 1 })
         useMapDocumentStore.temporal.getState().clear()
         useStackOrderStore.getState().reset(Infinity)
       },
