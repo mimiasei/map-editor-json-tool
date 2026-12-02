@@ -3,7 +3,7 @@
 // of it (matched to each tile's terrain). The list can be saved to a file and loaded again, like a playlist. Adding goes through the
 // right-click menu (AppContextMenu); this panel also has a picker for categories.
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -32,6 +32,17 @@ interface Props {
 const STORAGE_KEY = 'oe-favorites-toaster-offset'
 /** The panel's CSS top (top-24), which the drag range has to account for. */
 const TOP = 96
+const SIZE_KEY = 'oe-favorites-toaster-size'
+const DEFAULT_SIZE = { w: 352, h: 340 }
+
+/** The size the user dragged the panel to (a fixed size: more favorites scroll, they do not make the panel taller). */
+function loadSize(): { w: number; h: number } {
+  try {
+    const raw = JSON.parse(localStorage.getItem(SIZE_KEY) ?? 'null') as { w?: number; h?: number } | null
+    if (raw && Number.isFinite(raw.w) && Number.isFinite(raw.h)) return { w: raw.w as number, h: raw.h as number }
+  } catch { /* not remembered */ }
+  return DEFAULT_SIZE
+}
 
 export default function FavoritesToaster({ catalog, placingSid, placingCategoryId, onPlaceObject, onPlaceCategory, onClose }: Props) {
   const { t } = useTranslation()
@@ -39,6 +50,19 @@ export default function FavoritesToaster({ catalog, placingSid, placingCategoryI
   const { name, favorites, toggle, remove, move, rename, replaceAll } = useFavoritesStore()
   const [dragFrom, setDragFrom] = useState<number | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [initialSize] = useState(loadSize)
+  // The browser's own resize grip changes the inline size; this only remembers it.
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    let timer: number | undefined
+    const observer = new ResizeObserver(() => {
+      window.clearTimeout(timer)
+      timer = window.setTimeout(() => { try { localStorage.setItem(SIZE_KEY, JSON.stringify({ w: el.offsetWidth, h: el.offsetHeight })) } catch { /* not remembered */ } }, 300)
+    })
+    observer.observe(el)
+    return () => { observer.disconnect(); window.clearTimeout(timer) }
+  }, [ref])
 
   const byId = useMemo(() => new Map((catalog?.mapObjects ?? []).map((o) => [o.id, o])), [catalog])
   // Categories with nothing in them (campaign-only ones) are not offered.
@@ -103,8 +127,8 @@ export default function FavoritesToaster({ catalog, placingSid, placingCategoryI
   return (
     <div
       ref={ref}
-      className="absolute left-2 top-24 z-[1000] flex max-h-[calc(100%-7rem)] w-[21rem] flex-col rounded-lg bg-popover/95 p-2 text-xs shadow-lg ring-1 ring-border"
-      style={{ transform: `translate(${offset.dx}px, ${offset.dy}px)` }}
+      className="absolute left-2 top-24 z-[1000] flex flex-col overflow-hidden rounded-lg bg-popover/95 p-2 text-xs shadow-lg ring-1 ring-border"
+      style={{ transform: `translate(${offset.dx}px, ${offset.dy}px)`, width: initialSize.w, height: initialSize.h, minWidth: 260, minHeight: 150, maxWidth: '100%', maxHeight: '100%', resize: 'both' }}
       onPointerDown={(e) => e.stopPropagation()}
       onPointerUp={(e) => e.stopPropagation()}
       onWheel={(e) => e.stopPropagation()}
@@ -142,7 +166,7 @@ export default function FavoritesToaster({ catalog, placingSid, placingCategoryI
       <div className="min-h-0 flex-1 overflow-y-auto">
         {favorites.length === 0
           ? <p className="px-1 py-3 text-center text-[11px] text-muted-foreground">{t('mapGrid.favorites.empty')}</p>
-          : <div className="grid grid-cols-3 gap-1">{favorites.map(cell)}</div>}
+          : <div className="grid gap-1" style={{ gridTemplateColumns: 'repeat(auto-fill, 6.5rem)' }}>{favorites.map(cell)}</div>}
       </div>
     </div>
   )
