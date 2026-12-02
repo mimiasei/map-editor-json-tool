@@ -18,6 +18,8 @@ interface Target {
   entry: FavoriteEntry
   /** Shown in the menu so it is clear what the entry is about. */
   label: string
+  /** The open dialog the click was in: a modal dialog makes everything outside itself unclickable, so the menu is rendered inside it. */
+  container: HTMLElement | null
 }
 
 function entryOf(el: Element | null): FavoriteEntry | null {
@@ -35,13 +37,13 @@ export default function AppContextMenu() {
   const toggle = useFavoritesStore((s) => s.toggle)
 
   useEffect(() => {
-    const open = (x: number, y: number, entry: FavoriteEntry, label?: string) =>
-      setTarget({ x, y, entry, label: label ?? (entry.kind === 'object' ? entry.sid : favoriteCategoryLabel(entry.id)) })
+    const open = (x: number, y: number, entry: FavoriteEntry, label?: string, container: HTMLElement | null = null) =>
+      setTarget({ x, y, entry, container, label: label ?? (entry.kind === 'object' ? entry.sid : favoriteCategoryLabel(entry.id)) })
     const onContextMenu = (e: MouseEvent) => {
       const entry = entryOf(e.target instanceof Element ? e.target : null)
       if (!entry) return
       e.preventDefault()
-      open(e.clientX, e.clientY, entry)
+      open(e.clientX, e.clientY, entry, undefined, (e.target as Element).closest<HTMLElement>('[role="dialog"]'))
     }
     const onMapMenu = (e: Event) => {
       const d = (e as CustomEvent<{ x: number; y: number; entry: FavoriteEntry; label?: string }>).detail
@@ -62,7 +64,7 @@ export default function AppContextMenu() {
       <DropdownMenuTrigger asChild>
         <span aria-hidden style={{ position: 'fixed', left: target.x, top: target.y, width: 0, height: 0, pointerEvents: 'none' }} />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" side="bottom" sideOffset={0} className="z-[2000] min-w-44" onCloseAutoFocus={(e) => e.preventDefault()}>
+      <DropdownMenuContent container={target.container} align="start" side="bottom" sideOffset={0} className="z-[2000] min-w-44" onCloseAutoFocus={(e) => e.preventDefault()}>
         <p className="max-w-64 truncate px-2 py-1 text-[10px] text-muted-foreground">{target.label}</p>
         <DropdownMenuItem onSelect={() => toggle(target.entry)}>
           <BookBookmark className={isFavorite ? 'text-amber-500' : undefined} />
