@@ -29,7 +29,7 @@ Tall markerer starten til hver spiller.
 
 ## Velg og kopier {#select}
 
-Med **Velg**: klikk på et objekt, Shift+klikk for å legge til, eller dra et rektangel eller lasso. Ctrl+C kopierer. Klikk for å sette ned kopien, M speiler den, R dreier den, Esc stopper. Delete fjerner utvalget.
+Med **Velg**: klikk på et objekt, Shift+klikk for å legge til, eller dra et rektangel eller lasso. Ctrl+C kopierer. Klikk for å sette ned kopien, X speiler den, R dreier den, Esc stopper. Delete fjerner utvalget.
 
 ## Utvalgsområde {#area}
 
@@ -38,6 +38,10 @@ Et rektangel eller lasso dratt med **Velg** setter også utvalgsområdet (marsje
 ## Heltens rekkevidde {#reach}
 
 Knappen **Heltens rekkevidde** viser hvor langt en helt på nivå 1 uten bevegelsesevner går fra hver spillerstart. Glidebryteren velger dagene. Rutene er farget per spiller, linjer markerer hver dag, og animerte ruter med piler fører til hvert besøkssted, tegnet bare for spilleren som kommer først (et valg viser alle); merker viser type og dag (prikker når du zoomer ut). Møter er av til du slår dem på. **Bevegelsestall** (175 poeng per dag, +40 % utenfor hjemmeterreng, +80 % på sand) er fra fellesskapskilder: ikke testet i spillet, kan endres.
+
+## Favoritter {#favorites}
+
+Knappen **Favoritter** åpner et panel med objekter og kategorier (Gruver, Åser, ...) i tre kolonner. Høyreklikk på et objekt på kartet, i objektleseren eller i spilldatabasen og velg **Legg til i favoritter**; **Legg til kategori** legger til en hel kategori. Klikk på en oppføring for å plassere den: en kategori plasserer tilfeldige objekter som passer til terrenget i hver rute. **Lagre** og **Last inn** tar vare på lister som filer. Spilldatabasen og objektleseren merker favoritter og kan vise bare dem. Behold flere lister og bytt mellom dem i rullegardinmenyen. Ikke testet i spillet.
 
 ## Rutenettinnstillinger {#settings}
 

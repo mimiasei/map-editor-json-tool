@@ -30,7 +30,9 @@ import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { ScrollArea } from '@/components/ui/scroll-area'
-import { Copy, Check, Filter, Sparkles } from '@/components/ui/icons'
+import { Copy, Check, Filter, Sparkles, BookBookmark } from '@/components/ui/icons'
+import { isFavoriteObject } from '@/lib/favorites/favorite-categories'
+import { useFavoritesStore } from '@/store/useFavoritesStore'
 import { resolveInteractableSubcategory } from '@/lib/map-grid/interactable-subcategories'
 import { resolveDecorationSubcategory } from '@/lib/map-grid/decoration-subcategories'
 import { objectSizeLabel, sizeKeyOf } from '@/lib/map-grid/object-size'
@@ -451,6 +453,8 @@ export default function GameDatabaseDialog({ open, onOpenChange, focusRequest }:
   const [onlyUsed, setOnlyUsed] = useState(false)
   const [sortBy, setSortBy] = useState<'name' | 'valueHigh' | 'valueLow'>('name')
   const [onlyNew, setOnlyNew] = useState(false)
+  const [onlyFavorites, setOnlyFavorites] = useState(false)
+  const favorites = useFavoritesStore((s) => s.favorites)
   const newIdsByTab = useMemo(() => {
     const byTab = new Map<string, Set<string>>()
     for (const kind of SNAPSHOT_KINDS) byTab.set(kind, new Set(catalogChanges?.added[kind] ?? []))
@@ -591,6 +595,7 @@ export default function GameDatabaseDialog({ open, onOpenChange, focusRequest }:
     const shown = items.filter((item) => {
       if (onlyUsed && totalCount(item.id) === 0) return false
       if (newOnly && !newIds?.has(item.id)) return false
+      if (onlyFavorites && activeTab === 'mapObjects' && !isFavoriteObject(item as unknown as CatalogMapObject, favorites)) return false
       if (q && !item.name.toLowerCase().includes(q) && !item.id.toLowerCase().includes(q)) return false
 
       // Tab-specific filter logic
@@ -645,7 +650,7 @@ export default function GameDatabaseDialog({ open, onOpenChange, focusRequest }:
       return (va - vb) * dir || a.name.localeCompare(b.name)
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [items, search, onlyUsed, newOnly, newIds, filterState, activeTab, mapCounts, scriptCounts, sortBy, mapSizeById])
+  }, [items, search, onlyUsed, newOnly, newIds, filterState, activeTab, mapCounts, scriptCounts, sortBy, mapSizeById, onlyFavorites, favorites])
 
   // Heroes are shown grouped by faction, in the game's own faction order. Null for
   // every other tab, which keeps its flat list.
@@ -667,6 +672,7 @@ export default function GameDatabaseDialog({ open, onOpenChange, focusRequest }:
     const row = (
       <button
         key={item.id}
+        data-fav-object={activeTab === 'mapObjects' ? item.id : undefined}
         onClick={() => setSelectedId(item.id === selectedId ? null : item.id)}
         className={`flex items-center gap-2 w-full px-2.5 py-1.5 text-left hover:bg-accent transition-colors ${
           selectedId === item.id ? 'bg-accent' : ''
@@ -677,6 +683,9 @@ export default function GameDatabaseDialog({ open, onOpenChange, focusRequest }:
           <p className="text-xs font-medium truncate leading-tight">{item.name}</p>
           <p className="text-[10px] text-muted-foreground truncate font-mono">{item.id}</p>
         </div>
+        {activeTab === 'mapObjects' && favorites.some((f) => f.kind === 'object' && f.sid === item.id) && (
+          <span title={t('mapGrid.favorites.sign')} className="shrink-0 text-amber-500"><BookBookmark className="h-3 w-3" /></span>
+        )}
         {count > 0 && (
           <Badge variant="secondary" className="h-4 px-1 text-[10px] shrink-0">
             {count}
@@ -745,6 +754,18 @@ export default function GameDatabaseDialog({ open, onOpenChange, focusRequest }:
             ))}
           </div>
 
+          {activeTab === 'mapObjects' && (
+            <Button
+              variant={onlyFavorites ? 'secondary' : 'ghost'}
+              size="icon"
+              className="h-6 w-6 shrink-0"
+              title={t('mapGrid.favorites.onlyFavorites')}
+              aria-pressed={onlyFavorites}
+              onClick={() => setOnlyFavorites((v) => !v)}
+            >
+              <BookBookmark className="h-3.5 w-3.5" />
+            </Button>
+          )}
           {newCount > 0 && (
             <Button
               variant={onlyNew ? 'secondary' : 'ghost'}

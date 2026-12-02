@@ -6,10 +6,10 @@
 
 import type { GameCatalog, CatalogMapObject } from '@/lib/catalog/types'
 import { extractMapContext } from '@/lib/map-extract'
-import { buildBlockedTileSet, isElevationWallTile } from '@/lib/map-grid/passability'
+import { buildBlockedTileSet, isElevationWallTile, objectBlockedCells } from '@/lib/map-grid/passability'
 import type { BiomeId } from '@/lib/map-grid/terrain-colors'
 import { resolveDecorationSubcategory, type DecorationSubcategory } from '@/lib/map-grid/decoration-subcategories'
-import { addObjectInstance, addObjectInstances, paintClimbTiles, paintLevelTiles, paintRiverTiles, paintRoadTiles, paintTerrainTiles, paintWaterTiles, type MapContainer } from '@/lib/map-write'
+import { addObjectInstance, addObjectInstances, deleteObjectInstance, paintClimbTiles, paintLevelTiles, paintRiverTiles, paintRoadTiles, paintTerrainTiles, paintWaterTiles, type MapContainer } from '@/lib/map-write'
 import { containerToRawBlocks } from '@/store/useMapDocumentStore'
 import { difficultyIndex, resolveRichness, type RmgDifficulty, type RmgRichness } from './classic-presets'
 import { buildInteractableRarity } from './interactable-rarity'
@@ -26,7 +26,7 @@ import { scatterZoneWater } from './zone-water'
 import type { ZoneSpec } from './zone-graph'
 import { createPlacementState, createZonePopulator, tryPlaceAt, type ConcreteSquadPlacement, type PlacementState, type ZonePlacement } from './zone-population'
 import { carveRiversOnMap, layRoads } from './on-map-linework'
-import { planBorderGates, wallZoneBorders, type BorderGatePlan } from './on-map-borders'
+import { carveGates, planBorderGates, wallZoneBorders, type BorderGatePlan } from './on-map-borders'
 import { closeBorderLeaks } from './zone-boundary'
 import { pickSquadRange, randomInRange, sampleFraction } from '@/lib/map-grid/squad-pool'
 import { RMG_GUARD_DIFFICULTY_RANGES, RMG_GUARD_RANDOM_WEIGHTS } from './guard-value-bands'
@@ -38,6 +38,8 @@ import { computePlayerBalance, type PlayerBalance } from '@/lib/map-grid/player-
 import { BALANCE_TARGET_SCORE, MAX_BALANCE_ATTEMPTS as FULL_MAP_BALANCE_ATTEMPTS } from './generate-map-file'
 import { yieldToUI } from '@/lib/async-utils'
 import { runPlacementAutoFix } from '@/lib/map-grid/auto-fix-pass'
+import { accessNodesFor, reachabilityWalls } from '@/lib/map-grid/reachability-validation'
+import { createLakeGuard } from './lake-guard'
 import { describeMapValidationIssue, findMapValidationIssues } from '@/lib/map-grid/map-validation'
 
 /** The Map Grid's own decoration subcategories (decoration-subcategories.ts), so the names match the object browser and the stats. The game has no bush
@@ -275,23 +277,34 @@ async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, 
   const roadChanges: { node: number; roadId: number }[] = []
   let riverChanges: { node: number; s: number; isWaterfall?: boolean }[] = []
   const squads: ConcreteSquadPlacement[] = []
+  /** Layers that found no room on this map, so "added 0" has a reason in the report. */
+  const layerNotes: string[] = []
   const added = { terrain: terrainChanges.length, borders: 0, water: 0, elevation: 0, roads: 0, rivers: 0, mines: 0, treasures: 0, decorations: 0, fauna: 0, interactables: 0, encounters: 0 }
 
   // Keeps lakes and hills off the things the player must be able to walk between: start cities, existing mines and dwellings, zone centres.
   const keyNodes = ctx.placedObjects.filter((o) => o.type === 0 && (o.sid === 'city-spawner' || o.sid.startsWith('mine_') || o.sid.startsWith('barracks_'))).map((o) => o.node)
   const connectNodes = [...keyNodes, ...terrain.zoneAnchorNode.values()]
   const protectedAnchors = new Set<number>([...state.usedAnchors, ...walkable, ...nearStart])
+  // Where a hero stands to use every object already on the map: a lake must not cut any of these off from the ones it could reach before.
+  const accessNodes = [...new Set(ctx.placedObjects.flatMap((o) => accessNodesFor(o, catalogById, sizeX)))]
 
   if (layers.water) {
     await progress('water', 12)
     const result = scatterZoneWater({
       sizeX, sizeZ, zones: placerZones, tilesByZone: terrain.tilesByZone, tileBiome: tiles,
-      excludedNodes: new Set(terrain.zoneAnchorNode.values()), connectNodes, blocked: state.blocked, usedAnchors: protectedAnchors, rng, chance: layers.water.chance,
+      excludedNodes: new Set(terrain.zoneAnchorNode.values()), connectNodes, blocked: state.blocked, usedAnchors: new Set([...protectedAnchors, ...accessNodes]), rng, chance: layers.water.chance,
+      acceptLake: createLakeGuard({
+        // The validator's own walls (pickups are not walls), so what it calls reachable now is what the lake has to keep reachable.
+        sizeX, sizeZ, blocked: buildBlockedTileSet({ sizeX, sizeZ, placedObjects: reachabilityWalls(ctx.placedObjects, catalog), levelsMap: levels, climbsMap: climbs, waterMap: water }, catalog), walkable: new Set<number>(),
+        seeds: ctx.placedObjects.filter((o) => o.type === 0 && (o.sid === 'city-spawner' || o.sid === 'hero-spawner')).flatMap((o) => { const a = accessNodesFor(o, catalogById, sizeX); return a.length > 0 ? a : [o.node] }),
+        targets: ctx.placedObjects.map((o) => accessNodesFor(o, catalogById, sizeX)).filter((a) => a.length > 0),
+      }),
     })
     for (const c of result.waterChanges) { water[c.node] = c.waterId; waterChanges.push(c) }
     for (const c of result.levelChanges) { levels[c.node] = c.level; levelChanges.push(c) }
     for (const node of result.waterNodes) { waterNodes.add(node); excluded.add(node); state.blocked.add(node) }
     added.water = result.waterNodes.size
+    if (added.water === 0) layerNotes.push(i18n.t('mapGrid.generateOnMap.noRoomWater' as never))
   }
 
   if (layers.elevation) {
@@ -309,6 +322,7 @@ async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, 
       for (const c of r.climbChanges) { climbs[c.node] = c.climb; climbChanges.push(c) }
     }
     added.elevation = hills.elevatedNodes.size + valleys.elevatedNodes.size
+    if (added.elevation === 0) layerNotes.push(i18n.t('mapGrid.generateOnMap.noRoomElevation' as never))
     // Only the wall tiles of a raised or lowered area block walking (passability.ts), not the whole area.
     for (let node = 0; node < tileCount; node++) if (isElevationWallTile(node, sizeX, sizeZ, levels, climbs)) state.blocked.add(node)
   }
@@ -444,6 +458,8 @@ async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, 
     const zoneBiome = new Map<number, BiomeId>([...biomeVotes].map(([zoneId, votes]) => [zoneId, [...votes].sort((a, b) => b[1] - a[1])[0][0] as BiomeId]))
     const plan = planBorderGates({ sizeX, sizeZ, zoneIdByNode, state, roadNodes })
     for (const node of plan.corridors) excluded.add(node)
+    // The anchor test of `excluded` alone lets a large object standing next to a gate cover it with its footprint; reserved tiles refuse solid cells too.
+    state.terrainReserved = new Set([...(state.terrainReserved ?? []), ...plan.corridors])
     borderSetup = { zoneIdByNode, zoneBiome, plan }
   }
 
@@ -511,11 +527,14 @@ async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, 
     added.rivers = river.tiles
   }
 
+  /** `sid@node` of every wall object this run placed, to tell them from the user's objects once the map is written. */
+  const wallKeys = new Set<string>()
   const gateGuardTemplates: { node: number; overrides: NonNullable<ZonePlacement['randomSquadOverrides']> }[] = []
   if (borderSetup) {
     const { zoneIdByNode, zoneBiome, plan } = borderSetup
     const walls = wallZoneBorders({ sizeX, sizeZ, zoneIdByNode, zoneBiome, mapObjects: catalog.mapObjects, catalogById, state, rng, openNodes: excluded, plan })
     additions.push(...walls)
+    for (const w of walls) wallKeys.add(`${w.sid}@${w.node}`)
     added.borders = walls.length
     // A gate is a chokepoint on the way to everything past it: it gets a guard that is never easy, whatever its distance from a start.
     // An object already standing on the crossing's first tile (a walkable decoration) pushes the guard to the next tile of the gate.
@@ -605,26 +624,6 @@ async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, 
     }
   }
 
-  // Last word on the borders: walk the finished map like a hero and close every way between two zones that is still open (a gap the user left,
-  // a crossing a later layer widened) with a wall plug, or with a gate-strength guard where nothing can be built.
-  if (borderSetup && gateGuardTemplates.length > 0) {
-    const { zoneIdByNode, zoneBiome, plan } = borderSetup
-    const guardNodes = new Set<number>([
-      ...ctx.placedObjects.filter((o) => o.type === 2 || (o.type === 0 && o.sid === 'random-squad')).map((o) => o.node),
-      ...additions.filter((p) => p.sid === 'random-squad').map((p) => p.node),
-      ...squads.map((s) => s.node),
-    ])
-    // Roads and rivers are in the blocked set so nothing is built on them, but a hero walks them.
-    const blocked = new Set(state.blocked)
-    for (const node of [...roadNodes, ...riverNodes]) blocked.delete(node)
-    const leaks = closeBorderLeaks({
-      sizeX, sizeZ, zoneIdByNode, zoneBiome, mapObjects: catalog.mapObjects, catalogById, blocked, guardNodes, importantNodes: new Set(state.usedAnchors),
-      keepOpen: new Set([...roadNodes, ...riverNodes, ...plan.corridors]), guardTemplates: gateGuardTemplates, state, rng,
-    })
-    additions.push(...leaks.plugs, ...leaks.guards)
-    added.borders += leaks.plugs.length + leaks.guards.length
-  }
-
   await progress('generating', 94)
   // Commit onto a copy of the container: tile layers first, then objects, then the concrete squads (their own entity type).
   let block1 = container.chunks[0]
@@ -655,5 +654,60 @@ async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, 
   const fresh = new Set(extractMapContext(containerToRawBlocks(committed)).placedObjects.map((o) => o.key).filter((key) => !before.has(key)))
   const knownIssues = new Set(findMapValidationIssues(ctx, catalog).map((issue) => i18n.t('validate.map.unresolved', { issue: describeMapValidationIssue(issue) })))
   const fixedResult = runPlacementAutoFix(committed, catalog, { mayChange: (type, id) => fresh.has(`${type}:${id}`), fixElevation: !!layers.elevation })
-  return { container: fixedResult.fixed, added, warnings: fixedResult.warnings.filter((w) => !knownIssues.has(w)) }
+  // Last word on the borders, after the auto-fix (which may delete a wall to reach a stranded pickup): walk the finished map like a hero and close every way
+  // between two zones that is still open (a gap the user left, a crossing a later layer widened) with a wall plug, or with a gate-strength guard where
+  // nothing can be built. Nothing runs after it, so what it closes stays closed.
+  let finalContainer = fixedResult.fixed
+  const carved = new Set<number>()
+  if (borderSetup && gateGuardTemplates.length > 0) {
+    // Every gate has to lead all the way through: where the border's own wall objects still shut its far end, take out the ones in the way.
+    const { zoneIdByNode, plan } = borderSetup
+    const before = extractMapContext(containerToRawBlocks(finalContainer))
+    const isWall = (o: { type: number; sid: string; node: number }): boolean => o.type === 0 && wallKeys.has(`${o.sid}@${o.node}`)
+    const wallsAt = new Map<number, number[]>()
+    for (const o of before.placedObjects) {
+      if (!isWall(o)) continue
+      for (const cell of objectBlockedCells(o.sid, o.x, o.z, catalog, false, o.rotation)) {
+        const node = cell.z * sizeX + cell.x
+        if (cell.x < 0 || cell.x >= sizeX || cell.z < 0 || cell.z >= sizeZ) continue
+        wallsAt.set(node, [...(wallsAt.get(node) ?? []), o.id])
+      }
+    }
+    const guardTiles = new Set<number>(before.placedObjects.filter((o) => o.type === 2 || (o.type === 0 && o.sid === 'random-squad')).map((o) => o.node))
+    const hard = buildBlockedTileSet({ ...before, placedObjects: before.placedObjects.filter((o) => !isWall(o)) }, catalog)
+    const result = carveGates({ sizeX, sizeZ, zoneIdByNode, gates: plan.gates, guardNodes: guardTiles, blocked: buildBlockedTileSet(before, catalog), hard, wallsAt })
+    if (result.removeIds.size > 0) {
+      let block1 = finalContainer.chunks[0]
+      let block2 = finalContainer.chunks[1]
+      for (const id of result.removeIds) ({ block1Chunk: block1, block2Chunk: block2 } = deleteObjectInstance(block1, block2, 0, id))
+      const chunks2 = [...finalContainer.chunks]
+      chunks2[0] = block1
+      chunks2[1] = block2
+      finalContainer = { ...finalContainer, chunks: chunks2 }
+      for (const node of result.opened) carved.add(node)
+      added.borders = Math.max(0, added.borders - result.removeIds.size)
+    }
+  }
+  if (borderSetup && gateGuardTemplates.length > 0) {
+    const { zoneIdByNode, zoneBiome, plan } = borderSetup
+    const finalCtx = extractMapContext(containerToRawBlocks(finalContainer))
+    const guardNodes = new Set<number>(finalCtx.placedObjects.filter((o) => o.type === 2 || (o.type === 0 && o.sid === 'random-squad')).map((o) => o.node))
+    // Only the objects that matter (mines, pickups, guards, ...) keep a plug off their tile; scenery may share it.
+    const scenery = new Set(['environments', 'animals', 'fxs'])
+    const importantNodes = new Set<number>(finalCtx.placedObjects.filter((o) => o.type === 2 || !scenery.has(catalogById.get(o.sid)?.category ?? '')).map((o) => o.node))
+    const finalRoads = new Set<number>()
+    finalCtx.roadsMap.forEach((r, node) => { if (r !== 0) finalRoads.add(node) })
+    const leaks = closeBorderLeaks({
+      sizeX, sizeZ, zoneIdByNode, zoneBiome, mapObjects: catalog.mapObjects, catalogById, blocked: buildBlockedTileSet(finalCtx, catalog), guardNodes, importantNodes,
+      keepOpen: new Set([...finalRoads, ...finalCtx.riverNodes.keys(), ...plan.corridors, ...carved]), guardTemplates: gateGuardTemplates, state, rng,
+    })
+    const closing = [...leaks.plugs, ...leaks.guards]
+    if (closing.length > 0) {
+      const chunks2 = [...finalContainer.chunks]
+      chunks2[1] = addObjectInstances(chunks2[1], closing.map((p) => ({ sid: p.sid, node: p.node, rotation: p.rotation, randomSquadOverrides: p.randomSquadOverrides }))).block2Chunk
+      finalContainer = { ...finalContainer, chunks: chunks2 }
+      added.borders += closing.length
+    }
+  }
+  return { container: finalContainer, added, warnings: [...layerNotes, ...fixedResult.warnings.filter((w) => !knownIssues.has(w))] }
 }

@@ -50,10 +50,10 @@ export const HOTKEY_DEFS: readonly HotkeyDef[] = [
   { id: 'gridPaste', scope: 'mapGrid', group: 'mapClipboard', defaultCombo: 'mod+v' },
   { id: 'gridDeselect', scope: 'mapGrid', group: 'mapClipboard', defaultCombo: 'mod+d' },
   { id: 'gridInvertSelection', scope: 'mapGrid', group: 'mapClipboard', defaultCombo: 'mod+shift+i' },
-  { id: 'gridFlip', scope: 'mapGrid', group: 'mapClipboard', defaultCombo: 'm' },
+  { id: 'gridFlip', scope: 'mapGrid', group: 'mapClipboard', defaultCombo: 'x' },
   { id: 'gridRotate', scope: 'mapGrid', group: 'mapClipboard', defaultCombo: 'r' },
   // Unbound by default: no key is free for it. The label is the minimap's own title.
-  { id: 'gridMinimap', scope: 'mapGrid', group: 'mapTools', defaultCombo: '', labelKey: 'mapGrid.minimap.title' },
+  { id: 'gridMinimap', scope: 'mapGrid', group: 'mapTools', defaultCombo: 'm', labelKey: 'mapGrid.minimap.title' },
   gridTool('toolTerrain', 'mapGrid.mapGridDialog.terrain'),
   gridTool('toolObjects', 'shared.objects'),
   gridTool('toolSpawner', 'shared.spawner'),
@@ -73,6 +73,8 @@ export const HOTKEY_DEFS: readonly HotkeyDef[] = [
   gridTool('toolEraser', 'mapGrid.mapGridDialog.eraser'),
   gridTool('toolSelect', 'mapGrid.mapGridDialog.copy.select'),
   gridTool('toolReach', 'mapGrid.reach.title'),
+  { ...gridTool('toolBlocked', 'mapGrid.mapGridDialog.toggleBlockedTileOverlay'), defaultCombo: 'b' },
+  { ...gridTool('toolFavorites', 'mapGrid.favorites.title'), defaultCombo: 'f' },
 ]
 
 const DEF_BY_ID = new Map(HOTKEY_DEFS.map((d) => [d.id, d]))

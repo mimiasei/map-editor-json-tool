@@ -21,7 +21,7 @@ order: 1
 
 ## Map view keys {#map-keys}
 
-Delete removes the selection. Ctrl+C copies, Ctrl+V pastes, M flips the pasted area and R turns it.
+Delete removes the selection. Ctrl+C copies, Ctrl+V pastes, X flips the pasted area and R turns it.
 
 ## Change a key {#rebind}
 

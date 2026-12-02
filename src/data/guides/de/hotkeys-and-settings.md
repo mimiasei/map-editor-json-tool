@@ -21,7 +21,7 @@ order: 1
 
 ## Tasten der Kartenansicht {#map-keys}
 
-Entf löscht die Auswahl. Strg+C kopiert, Strg+V fügt ein, M spiegelt den eingefügten Bereich und R dreht ihn.
+Entf löscht die Auswahl. Strg+C kopiert, Strg+V fügt ein, X spiegelt den eingefügten Bereich und R dreht ihn.
 
 ## Eine Taste ändern {#rebind}
 

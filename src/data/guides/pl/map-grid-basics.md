@@ -29,7 +29,7 @@ Liczby oznaczają start każdego gracza.
 
 ## Zaznaczanie i kopiowanie {#select}
 
-Z narzędziem **Zaznacz**: kliknij obiekt, Shift+klik dodaje, albo przeciągnij prostokąt lub lasso. Ctrl+C kopiuje. Kliknij, aby postawić kopię, M ją odbija, R obraca, Esc kończy. Delete usuwa zaznaczenie.
+Z narzędziem **Zaznacz**: kliknij obiekt, Shift+klik dodaje, albo przeciągnij prostokąt lub lasso. Ctrl+C kopiuje. Kliknij, aby postawić kopię, X ją odbija, R obraca, Esc kończy. Delete usuwa zaznaczenie.
 
 ## Obszar zaznaczenia {#area}
 
@@ -38,6 +38,10 @@ Prostokąt lub lasso przeciągnięte narzędziem **Zaznacz** ustawia też obszar
 ## Zasięg bohatera {#reach}
 
 Przycisk **Zasięg bohatera** pokazuje, dokąd dojdzie bohater 1. poziomu bez umiejętności ruchu z każdego startu gracza. Suwak ustawia dni. Pola są barwione według gracza, linie oznaczają każdy dzień, a animowane trasy ze strzałkami prowadzą do każdego miejsca, rysowane tylko dla gracza, który dociera pierwszy (opcja pokazuje wszystkich); plakietki pokazują rodzaj i dzień (przy oddaleniu kropki). Spotkania są wyłączone, dopóki ich nie włączysz. **Wartości ruchu** (175 punktów na dzień, +40 % poza rodzimym terenem, +80 % na piasku) pochodzą ze źródeł społeczności: nie testowano w grze, można je zmienić.
+
+## Ulubione {#favorites}
+
+Przycisk **Ulubione** otwiera panel z obiektami i kategoriami (Kopalnie, Wzgórza, ...) w trzech kolumnach. Kliknij prawym przyciskiem obiekt na mapie, w przeglądarce obiektów lub w bazie danych gry i wybierz **Dodaj do ulubionych**; **Dodaj kategorię** dodaje całą kategorię. Kliknięcie wpisu stawia go: kategoria stawia losowe obiekty pasujące do terenu każdego pola. **Zapisz** i **Wczytaj** przechowują listy w plikach. Baza danych gry i przeglądarka obiektów oznaczają ulubione i mogą pokazać tylko je. Możesz mieć kilka list i przełączać je w menu rozwijanym. Nie testowano w grze.
 
 ## Ustawienia siatki {#settings}
 

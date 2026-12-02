@@ -25,6 +25,7 @@ import { getRecentFiles, recordRecentFile, removeRecentFile, type RecentFile } f
 import { DraggableDialogContent, DraggableDialogDragHandle } from '@/components/common/DraggableDialogContent'
 import NewMapDialog from '@/components/common/NewMapDialog'
 import GenerateOnMapDialog from '@/components/common/GenerateOnMapDialog'
+import { runHistory } from '@/lib/history-actions'
 import { useViewBridgeStore } from '@/store/useViewBridgeStore'
 import { useOnboardingStore } from '@/store/useOnboardingStore'
 import { saveMapFile } from '@/lib/map-save'
@@ -353,18 +354,16 @@ export default function Toolbar({
     }
     catalogFileInputRef.current?.click()
   }
-  const canUndo = useStore(useScenarioStore.temporal, (s) => s.pastStates.length > 0)
-  const canRedo = useStore(useScenarioStore.temporal, (s) => s.futureStates.length > 0)
+  // The buttons act on the map's history while the Map Grid is open, on the scenario's otherwise (lib/history-actions.ts).
+  const scenarioCanUndo = useStore(useScenarioStore.temporal, (s) => s.pastStates.length > 0)
+  const scenarioCanRedo = useStore(useScenarioStore.temporal, (s) => s.futureStates.length > 0)
+  const mapCanUndo = useStore(useMapDocumentStore.temporal, (s) => s.pastStates.length > 0)
+  const mapCanRedo = useStore(useMapDocumentStore.temporal, (s) => s.futureStates.length > 0)
+  const canUndo = mapGridOpen ? mapCanUndo : scenarioCanUndo
+  const canRedo = mapGridOpen ? mapCanRedo : scenarioCanRedo
 
-  const handleUndo = () => {
-    useScenarioStore.temporal.getState().undo()
-    useScenarioStore.setState({ isDirty: true })
-  }
-
-  const handleRedo = () => {
-    useScenarioStore.temporal.getState().redo()
-    useScenarioStore.setState({ isDirty: true })
-  }
+  const handleUndo = () => { runHistory('undo') }
+  const handleRedo = () => { runHistory('redo') }
 
   // ── Import (Open JSON) ────────────────────────────────────────────────────────
   const handleImport = async () => {

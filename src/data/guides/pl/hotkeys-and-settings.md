@@ -21,7 +21,7 @@ order: 1
 
 ## Klawisze widoku mapy {#map-keys}
 
-Delete usuwa zaznaczenie. Ctrl+C kopiuje, Ctrl+V wkleja, M odbija wklejony obszar, a R go obraca.
+Delete usuwa zaznaczenie. Ctrl+C kopiuje, Ctrl+V wkleja, X odbija wklejony obszar, a R go obraca.
 
 ## Zmiana klawisza {#rebind}
 

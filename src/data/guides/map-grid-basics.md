@@ -29,7 +29,7 @@ Numbers mark each player's start.
 
 ## Select and copy {#select}
 
-With **Select**: click an object, Shift+click to add, or drag a rectangle or lasso. Ctrl+C copies. Click to stamp the copy, M flips it, R turns it, Esc stops. Delete removes the selection.
+With **Select**: click an object, Shift+click to add, or drag a rectangle or lasso. Ctrl+C copies. Click to stamp the copy, X flips it, R turns it, Esc stops. Delete removes the selection.
 
 ## Selection area {#area}
 
@@ -38,6 +38,10 @@ A rectangle or lasso drag with **Select** also sets the selection area (marching
 ## Hero reach {#reach}
 
 The **Hero reach** button shows where a level-1 hero with no movement skills can walk from each start. The slider sets the days. Tiles are tinted by player, lines mark each day, animated arrows lead to each visit point, drawn for the player who gets there first (an option shows everyone's); badges show type and day. **Movement numbers** (175 points a day, +40 % off native terrain, +80 % on sand) are from community sources: untested in the game, editable.
+
+## Favorites {#favorites}
+
+The **Favorites** button opens a panel of objects and categories (Mines, Hills, ...) in three columns. Right-click an object (map, object browser, Game Database) and choose **Add to favorites**; **Add category** adds a category. Click an entry to place it; a category places random objects that suit each tile's terrain. **Save** and **Load** keep lists as files. The Game Database and object browser mark favorites and can show only them. Several lists, switched in the dropdown. Untested in the game.
 
 ## Grid settings {#settings}
 

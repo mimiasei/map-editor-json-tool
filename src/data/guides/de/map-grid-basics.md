@@ -29,7 +29,7 @@ Zahlen markieren den Start jedes Spielers.
 
 ## Auswählen und kopieren {#select}
 
-Mit **Auswahl**: Klicke ein Objekt an, Umschalt+Klick fügt hinzu, oder ziehe ein Rechteck oder Lasso auf. Strg+C kopiert. Klicke, um die Kopie abzusetzen, M spiegelt sie, R dreht sie, Esc beendet. Entf löscht die Auswahl.
+Mit **Auswahl**: Klicke ein Objekt an, Umschalt+Klick fügt hinzu, oder ziehe ein Rechteck oder Lasso auf. Strg+C kopiert. Klicke, um die Kopie abzusetzen, X spiegelt sie, R dreht sie, Esc beendet. Entf löscht die Auswahl.
 
 ## Auswahlbereich {#area}
 
@@ -38,6 +38,10 @@ Ein mit **Auswahl** aufgezogenes Rechteck oder Lasso legt auch den Auswahlbereic
 ## Heldenreichweite {#reach}
 
 Die Schaltfläche **Heldenreichweite** zeigt, wie weit ein Held der Stufe 1 ohne Bewegungsfähigkeiten von jedem Spielerstart läuft. Der Regler stellt die Tage ein. Felder sind nach Spieler getönt, Linien markieren jeden Tag, animierte Routen mit Pfeilen führen zu jedem Besuchsort, gezeichnet nur für den Spieler, der zuerst dort ist (eine Option zeigt alle); Plaketten zeigen Art und Tag (beim Herauszoomen Punkte). Begegnungen sind aus, bis du sie einschaltest. **Bewegungswerte** (175 Punkte pro Tag, +40 % außerhalb des heimischen Geländes, +80 % auf Sand) stammen aus Community-Quellen: im Spiel ungetestet, änderbar.
+
+## Favoriten {#favorites}
+
+Die Schaltfläche **Favoriten** öffnet ein Fenster mit Objekten und Kategorien (Minen, Hügel, ...) in drei Spalten. Klicken Sie mit rechts auf ein Objekt auf der Karte, im Objektbrowser oder in der Spieledatenbank und wählen Sie **Zu Favoriten hinzufügen**; **Kategorie hinzufügen** fügt eine ganze Kategorie hinzu. Ein Klick auf einen Eintrag platziert ihn: Eine Kategorie setzt zufällige Objekte, die zum Gelände jedes Feldes passen. **Speichern** und **Laden** halten Listen in Dateien. Spieledatenbank und Objektbrowser markieren Favoriten und können nur sie zeigen. Mehrere Listen sind möglich, umgeschaltet wird über das Dropdown. Im Spiel ungetestet.
 
 ## Rastereinstellungen {#settings}
 

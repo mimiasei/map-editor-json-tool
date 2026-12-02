@@ -111,6 +111,12 @@ export default function GenerateOnMapDialog({ open, onOpenChange }: Props) {
   // Closing the dialog cancels a run in progress: nothing is written to the map until it has finished.
   useEffect(() => { if (!open) abortRef.current?.abort() }, [open])
   const [progress, setProgress] = useState<{ pct: number; label: string } | null>(null)
+  // A different map was opened or started: the last run's report belongs to the old one.
+  const documentSerial = useMapDocumentStore((s) => s.documentSerial)
+  useEffect(() => {
+    abortRef.current?.abort()
+    setResult(null); setWarnings([]); setBalance(null); setTimings(null); setError(null); setProgress(null); setFinishMode(false)
+  }, [documentSerial])
 
   // Borders need zones: the ones the terrain layer lays out in this run, or the map's own (a generated map keeps them as areas).
   const mapZoneCount = useMapContextStore((s) => s.context?.zoneAreas?.length ?? 0)
@@ -120,6 +126,8 @@ export default function GenerateOnMapDialog({ open, onOpenChange }: Props) {
   const waterLevel = waterLevels.find((l) => Math.abs(l.waterChance - waterChance) < 0.001)
   const definedZones = terrainOn && terrainMode === 'defined'
   const definedAreaCount = useMapContextStore((s) => new Set((s.context?.customAreasPainting ?? []).filter((id) => id !== 0)).size)
+  // Player areas the user already painted are what the terrain should follow, so they are the default; without any, that choice cannot stand.
+  useEffect(() => { setTerrainMode((mode) => (definedAreaCount > 0 ? 'defined' : mode === 'defined' ? 'zones' : mode)) }, [definedAreaCount, documentSerial])
   const zonesAvailable = definedZones ? definedAreaCount > 0 : (terrainOn && terrainMode === 'zones') || mapZoneCount > 1
   const bordersChosen = bordersOn && zonesAvailable
 

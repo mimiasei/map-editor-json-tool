@@ -153,6 +153,16 @@ export interface ReachabilityAutoFixResult {
 
 export type ReachabilityContext = Pick<MapContext, 'sizeX' | 'sizeZ' | 'placedObjects' | 'levelsMap' | 'climbsMap' | 'waterMap' | 'customAreasPainting'>
 
+/** The placed objects that count as walls when asking whether a hero can get somewhere: everything except pickups and walk-onto placeholders. */
+export function reachabilityWalls(placedObjects: PlacedObject[], catalog: GameCatalog | null): PlacedObject[] {
+  return placedObjects.filter((o) => {
+    if (o.type !== 0) return true
+    if (NON_BLOCKING_SPAWNER_SIDS.has(o.sid)) return false
+    const group = groupOf(o, catalog)
+    return group !== 'artifacts' && group !== 'resources'
+  })
+}
+
 export const PLAYER_START_SIDS = new Set(['city-spawner', 'hero-spawner'])
 // Eight directions: a hero also steps diagonally, even between two blocked tiles (seen in the game on the test map testDiagonal: (31,25) to (32,26) with
 // (31,26) and (32,25) blocked is passable, while a chest with all eight neighbours blocked is out of reach).
@@ -391,12 +401,7 @@ function analyzeReachability(context: ReachabilityContext, catalog: GameCatalog 
   // A pickup (artifact, resource, chest, camp fire) disappears when a hero takes it, so it never closes a path for good: it is left out of the
   // walls here. It still counts as a target that must be reachable. Counting it as a wall made ~170 objects on Back For Revenge "unreachable"
   // behind chests in corridors, and sent the fixer moving pickups around that were never in the way.
-  const walls = placedObjects.filter((o) => {
-    if (o.type !== 0) return true
-    if (NON_BLOCKING_SPAWNER_SIDS.has(o.sid)) return false
-    const group = groupOf(o, catalog)
-    return group !== 'artifacts' && group !== 'resources'
-  })
+  const walls = reachabilityWalls(placedObjects, catalog)
   const blocked = buildBlockedTileSet({ ...context, placedObjects: walls }, catalog)
   const nodeOwners = buildNodeOwners(walls, catalogById, sizeX)
 
