@@ -50,6 +50,7 @@ export default function FavoritesToaster({ catalog, placingSid, placingCategoryI
   const { ref, offset, handleProps } = useDraggableOffset(STORAGE_KEY, 'top-left', t('mapGrid.mapGridDialog.toasterMoveTitle'), TOP)
   const { lists, activeId, name, favorites, toggle, remove, move, setActive, addList, removeList } = useFavoritesStore()
   const [naming, setNaming] = useState<string | null>(null)
+  const [categoriesOpen, setCategoriesOpen] = useState(false)
   const [dragFrom, setDragFrom] = useState<number | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [initialSize] = useState(loadSize)
@@ -176,7 +177,7 @@ export default function FavoritesToaster({ catalog, placingSid, placingCategoryI
         </div>
       )}
       <div className="mb-1.5 flex items-center gap-1">
-        <Popover>
+        <Popover open={categoriesOpen} onOpenChange={setCategoriesOpen}>
           <PopoverTrigger asChild>
             <Button variant="outline" size="sm" className="h-6 gap-0.5 px-1.5 text-xs">{t('mapGrid.favorites.addCategory')}<ChevronDown className="h-3 w-3" /></Button>
           </PopoverTrigger>
@@ -184,7 +185,7 @@ export default function FavoritesToaster({ catalog, placingSid, placingCategoryI
             {categories.map((id) => {
               const on = favorites.some((f) => f.kind === 'category' && f.id === id)
               return (
-                <button key={id} type="button" className="flex w-full items-center gap-2 rounded-sm px-2 py-1 text-left text-xs hover:bg-accent" onClick={() => toggle({ kind: 'category', id })}>
+                <button key={id} type="button" className="flex w-full items-center gap-2 rounded-sm px-2 py-1 text-left text-xs hover:bg-accent" onClick={() => { toggle({ kind: 'category', id }); setCategoriesOpen(false) }}>
                   <span className="w-3.5 shrink-0">{on && <Check className="h-3.5 w-3.5" />}</span>
                   {favoriteCategoryLabel(id)}
                 </button>

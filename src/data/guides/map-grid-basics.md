@@ -41,7 +41,7 @@ The **Hero reach** button shows where a level-1 hero with no movement skills can
 
 ## Favorites {#favorites}
 
-The **Favorites** button opens a panel of objects and categories (Mines, Hills, ...) in three columns. Right-click an object (map, object browser, Game Database) and choose **Add to favorites**; **Add category** adds a category. Click an entry to place it; a category places random objects that suit each tile's terrain. **Save** and **Load** keep lists as files. The Game Database and object browser mark favorites and can show only them. Keep several lists and switch between them in the dropdown. Untested in the game.
+The **Favorites** button opens a panel of objects and categories (Mines, Hills, ...) in three columns. Right-click an object (map, object browser, Game Database) and choose **Add to favorites**; **Add category** adds a category. Click an entry to place it; a category places random objects that suit each tile's terrain. **Save** and **Load** keep lists as files. The Game Database and object browser mark favorites and can show only them. Several lists, switched in the dropdown. Untested in the game.
 
 ## Grid settings {#settings}
 
