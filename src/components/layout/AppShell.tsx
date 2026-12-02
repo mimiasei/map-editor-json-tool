@@ -9,6 +9,7 @@ import { useCatalogStore } from '@/store/useCatalogStore'
 import { useMapContextStore } from '@/store/useMapContextStore'
 import { useMapGridStore } from '@/store/useMapGridStore'
 import { useMapDocumentStore } from '@/store/useMapDocumentStore'
+import { runHistory } from '@/lib/history-actions'
 import { useViewBridgeStore } from '@/store/useViewBridgeStore'
 import { loadMappingEditsIfEmpty } from '@/lib/h3-import/mapping-edits-file'
 import { commitMapWithPathPrompt } from '@/lib/map-file'
@@ -495,18 +496,9 @@ export default function AppShell() {
   // The combos are configurable (lib/hotkeys.ts, More > Keyboard shortcuts). On the desktop build the ones with a native menu item
   // (New, Open, Save, Save As, Undo, Redo, Open Map, Quit) are carried by that menu's accelerator and arrive as 'menu-action' below.
   useHotkeys('global', {
-    undo: () => {
-      useScenarioStore.temporal.getState().undo()
-      useScenarioStore.setState({ isDirty: true })
-    },
-    redo: () => {
-      useScenarioStore.temporal.getState().redo()
-      useScenarioStore.setState({ isDirty: true })
-    },
-    redoAlt: () => {
-      useScenarioStore.temporal.getState().redo()
-      useScenarioStore.setState({ isDirty: true })
-    },
+    undo: () => runHistory('undo'),
+    redo: () => runHistory('redo'),
+    redoAlt: () => runHistory('redo'),
     commandPalette: () => setPaletteOpen((v) => !v),
     manual: () => { window.dispatchEvent(new Event('oe:manual')) },
     save: () => { void handleSave() },
@@ -651,14 +643,8 @@ export default function AppShell() {
           case 'clear-map': window.dispatchEvent(new Event('oe:clear-map')); break
           case 'save':     handleSave(); break
           case 'save-as':  window.dispatchEvent(new Event('oe:save-as')); break
-          case 'undo':
-            useScenarioStore.temporal.getState().undo()
-            useScenarioStore.setState({ isDirty: true })
-            break
-          case 'redo':
-            useScenarioStore.temporal.getState().redo()
-            useScenarioStore.setState({ isDirty: true })
-            break
+          case 'undo': runHistory('undo'); break
+          case 'redo': runHistory('redo'); break
           // Help menu — the Toolbar owns both dialogs, so relay rather than duplicate.
           case 'whats-new':     window.dispatchEvent(new Event('oe:whats-new')); break
           case 'about':         window.dispatchEvent(new Event('oe:about')); break

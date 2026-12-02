@@ -132,6 +132,7 @@ import { useHeroReach } from '@/hooks/useHeroReach'
 import ReachOverlay from '@/components/map-grid/ReachOverlay'
 import ReachToaster from '@/components/map-grid/ReachToaster'
 import FavoritesToaster from '@/components/map-grid/FavoritesToaster'
+import { runHistory } from '@/lib/history-actions'
 import { favoriteCategoryPool, pickFromCategory } from '@/lib/favorites/favorite-categories'
 import { FAVORITE_MENU_EVENT } from '@/components/common/AppContextMenu'
 import ReachMarkers from '@/components/map-grid/ReachMarkers'
@@ -4735,12 +4736,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   // (or Ctrl+Y) redoes. A separate effect from Escape's above since it
   // needs to listen whenever there's history to undo/redo, independent of
   // which (if any) placing/paint/move mode is currently active.
-  const gridHistory = (redo: boolean) => {
-    const temporal = useMapDocumentStore.temporal.getState()
-    if (redo ? temporal.futureStates.length === 0 : temporal.pastStates.length === 0) return false
-    if (redo) useMapDocumentStore.getState().redo()
-    else useMapDocumentStore.getState().undo()
-  }
+  const gridHistory = (redo: boolean) => runHistory(redo ? 'redo' : 'undo')
 
   // Delete/Backspace deletes whichever placed object/marker/squad is currently selected.
   const deleteSelected = () => {
