@@ -69,7 +69,14 @@ export function planBorderGates(options: {
     }
     // Only a road that really crosses is the gate; one that runs alongside the border does not let anybody through.
     if (guarded.length > 0) continue
-    const free = crossings.filter(({ n, m }) => !state.blocked.has(n) && !state.blocked.has(m))
+    // The whole one-wide corridor has to be free (the tiles before and after the crossing too), or the guard would stand in a wall with no way to it.
+    const corridorFree = ({ n, m }: { n: number; m: number }): boolean => {
+      const d = m - n
+      if (d === 1 && (n % sizeX === 0 || m % sizeX === sizeX - 1)) return false
+      return [n - d, n, m, m + d].every((node) => node >= 0 && node < tileCount && !state.blocked.has(node))
+    }
+    const open = crossings.filter(({ n, m }) => !state.blocked.has(n) && !state.blocked.has(m))
+    const free = open.filter(corridorFree).length > 0 ? open.filter(corridorFree) : open
     if (free.length === 0) continue
     const mx = crossings.reduce((s, c) => s + (c.n % sizeX), 0) / crossings.length
     const mz = crossings.reduce((s, c) => s + Math.floor(c.n / sizeX), 0) / crossings.length

@@ -298,13 +298,20 @@ function borderSkip(options: BorderBandOptions): (node: number) => boolean {
   }
 }
 
+/** Runs a border pass with the open tiles (gates, roads, rivers) reserved, so no wall object's solid cells land on them: skipping the anchor alone let a large mountain's footprint close a gate. */
+function keepingOpen<T>(state: PlacementState, keepOpen: ReadonlySet<number>, place: () => T): T {
+  const before = state.terrainReserved
+  state.terrainReserved = new Set([...(before ?? []), ...keepOpen])
+  try { return place() } finally { state.terrainReserved = before }
+}
+
 /** The centre of every zone border: mostly large mountains mixed with small ones (zone-border-bands.ts). Gaps are plugged later by sealBoundaryBand. */
 export function placeBorderCoreWall(options: BorderBandOptions): ZonePlacement[] {
   const { sizeX, sizeZ, zoneIdByNode, zoneBiome, mapObjects, catalogById, state, rng } = options
-  return placeBorderCore({
+  return keepingOpen(state, options.keepOpen, () => placeBorderCore({
     sizeX, sizeZ, zoneIdByNode, zoneBiome, catalogById, bands: options.bands ?? buildBorderBands(mapObjects, catalogById), state, rng,
     coreTiles: boundaryBand(zoneIdByNode, sizeX, sizeZ), skip: borderSkip(options),
-  })
+  }))
 }
 
 /** The rings around the sealed core, outward: a blend of small mountains, hills and rocks into trees, logs and a few pools; then walkables with the smallest obstacles. */
@@ -312,10 +319,10 @@ export function placeBorderScenery(options: BorderBandOptions): ZonePlacement[] 
   const { sizeX, sizeZ, zoneIdByNode, zoneBiome, mapObjects, catalogById, state, rng } = options
   const { blend, fringe } = ringWidths(sizeX, sizeZ)
   const depth = borderDepthField(computeAllBoundaryTiles(zoneIdByNode, sizeX, sizeZ), sizeX, sizeZ, WALL_BAND_RADIUS + blend + fringe)
-  return placeBorderRings({
+  return keepingOpen(state, options.keepOpen, () => placeBorderRings({
     sizeX, sizeZ, zoneIdByNode, zoneBiome, catalogById, bands: options.bands ?? buildBorderBands(mapObjects, catalogById), state, rng,
     depth, coreRadius: WALL_BAND_RADIUS, skip: borderSkip(options),
-  })
+  }))
 }
 
 /** `nodes` plus every tile within Chebyshev `radius` of one. */

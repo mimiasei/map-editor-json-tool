@@ -444,6 +444,8 @@ async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, 
     const zoneBiome = new Map<number, BiomeId>([...biomeVotes].map(([zoneId, votes]) => [zoneId, [...votes].sort((a, b) => b[1] - a[1])[0][0] as BiomeId]))
     const plan = planBorderGates({ sizeX, sizeZ, zoneIdByNode, state, roadNodes })
     for (const node of plan.corridors) excluded.add(node)
+    // The anchor test of `excluded` alone lets a large object standing next to a gate cover it with its footprint; reserved tiles refuse solid cells too.
+    state.terrainReserved = new Set([...(state.terrainReserved ?? []), ...plan.corridors])
     borderSetup = { zoneIdByNode, zoneBiome, plan }
   }
 
@@ -605,26 +607,6 @@ async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, 
     }
   }
 
-  // Last word on the borders: walk the finished map like a hero and close every way between two zones that is still open (a gap the user left,
-  // a crossing a later layer widened) with a wall plug, or with a gate-strength guard where nothing can be built.
-  if (borderSetup && gateGuardTemplates.length > 0) {
-    const { zoneIdByNode, zoneBiome, plan } = borderSetup
-    const guardNodes = new Set<number>([
-      ...ctx.placedObjects.filter((o) => o.type === 2 || (o.type === 0 && o.sid === 'random-squad')).map((o) => o.node),
-      ...additions.filter((p) => p.sid === 'random-squad').map((p) => p.node),
-      ...squads.map((s) => s.node),
-    ])
-    // Roads and rivers are in the blocked set so nothing is built on them, but a hero walks them.
-    const blocked = new Set(state.blocked)
-    for (const node of [...roadNodes, ...riverNodes]) blocked.delete(node)
-    const leaks = closeBorderLeaks({
-      sizeX, sizeZ, zoneIdByNode, zoneBiome, mapObjects: catalog.mapObjects, catalogById, blocked, guardNodes, importantNodes: new Set(state.usedAnchors),
-      keepOpen: new Set([...roadNodes, ...riverNodes, ...plan.corridors]), guardTemplates: gateGuardTemplates, state, rng,
-    })
-    additions.push(...leaks.plugs, ...leaks.guards)
-    added.borders += leaks.plugs.length + leaks.guards.length
-  }
-
   await progress('generating', 94)
   // Commit onto a copy of the container: tile layers first, then objects, then the concrete squads (their own entity type).
   let block1 = container.chunks[0]
@@ -655,5 +637,30 @@ async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, 
   const fresh = new Set(extractMapContext(containerToRawBlocks(committed)).placedObjects.map((o) => o.key).filter((key) => !before.has(key)))
   const knownIssues = new Set(findMapValidationIssues(ctx, catalog).map((issue) => i18n.t('validate.map.unresolved', { issue: describeMapValidationIssue(issue) })))
   const fixedResult = runPlacementAutoFix(committed, catalog, { mayChange: (type, id) => fresh.has(`${type}:${id}`), fixElevation: !!layers.elevation })
-  return { container: fixedResult.fixed, added, warnings: fixedResult.warnings.filter((w) => !knownIssues.has(w)) }
+  // Last word on the borders, after the auto-fix (which may delete a wall to reach a stranded pickup): walk the finished map like a hero and close every way
+  // between two zones that is still open (a gap the user left, a crossing a later layer widened) with a wall plug, or with a gate-strength guard where
+  // nothing can be built. Nothing runs after it, so what it closes stays closed.
+  let finalContainer = fixedResult.fixed
+  if (borderSetup && gateGuardTemplates.length > 0) {
+    const { zoneIdByNode, zoneBiome, plan } = borderSetup
+    const finalCtx = extractMapContext(containerToRawBlocks(finalContainer))
+    const guardNodes = new Set<number>(finalCtx.placedObjects.filter((o) => o.type === 2 || (o.type === 0 && o.sid === 'random-squad')).map((o) => o.node))
+    // Only the objects that matter (mines, pickups, guards, ...) keep a plug off their tile; scenery may share it.
+    const scenery = new Set(['environments', 'animals', 'fxs'])
+    const importantNodes = new Set<number>(finalCtx.placedObjects.filter((o) => o.type === 2 || !scenery.has(catalogById.get(o.sid)?.category ?? '')).map((o) => o.node))
+    const finalRoads = new Set<number>()
+    finalCtx.roadsMap.forEach((r, node) => { if (r !== 0) finalRoads.add(node) })
+    const leaks = closeBorderLeaks({
+      sizeX, sizeZ, zoneIdByNode, zoneBiome, mapObjects: catalog.mapObjects, catalogById, blocked: buildBlockedTileSet(finalCtx, catalog), guardNodes, importantNodes,
+      keepOpen: new Set([...finalRoads, ...finalCtx.riverNodes.keys(), ...plan.corridors]), guardTemplates: gateGuardTemplates, state, rng,
+    })
+    const closing = [...leaks.plugs, ...leaks.guards]
+    if (closing.length > 0) {
+      const chunks2 = [...finalContainer.chunks]
+      chunks2[1] = addObjectInstances(chunks2[1], closing.map((p) => ({ sid: p.sid, node: p.node, rotation: p.rotation, randomSquadOverrides: p.randomSquadOverrides }))).block2Chunk
+      finalContainer = { ...finalContainer, chunks: chunks2 }
+      added.borders += closing.length
+    }
+  }
+  return { container: finalContainer, added, warnings: fixedResult.warnings.filter((w) => !knownIssues.has(w)) }
 }
