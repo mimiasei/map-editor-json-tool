@@ -160,8 +160,14 @@ export default function ReachOverlay({ data, settings, sizeX, sizeZ, cellPx, sca
           <g key={r.key}>
             {!zoomedOut && <path d={r.line} fill="none" stroke="#000" strokeOpacity={0.55} strokeWidth={4} strokeLinecap="round" vectorEffect="non-scaling-stroke" />}
             <path d={r.line} fill="none" stroke={zoomedOut ? '#000' : r.color} strokeWidth={zoomedOut ? 4 : 2} strokeLinecap="round" strokeDasharray={flowing ? '7 5' : undefined} className={flowing ? 'oe-reach-flow' : undefined} vectorEffect="non-scaling-stroke" />
-            <path d={r.arrows} fill="none" stroke="#000" strokeOpacity={0.7} strokeWidth={3.5} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-            <path d={r.arrows} fill="none" stroke="#fff" strokeWidth={1.75} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+            {zoomedOut
+              ? <path d={r.arrows} fill="none" stroke="#000" strokeWidth={3.5} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+              : (
+                <>
+                <path d={r.arrows} fill="none" stroke="#000" strokeOpacity={0.7} strokeWidth={3.5} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+                <path d={r.arrows} fill="none" stroke="#fff" strokeWidth={1.75} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+                </>
+              )}
           </g>
         ))}
       </svg>
