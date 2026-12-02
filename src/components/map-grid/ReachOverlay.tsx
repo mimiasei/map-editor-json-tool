@@ -20,6 +20,8 @@ interface Props {
   scale: number
 }
 
+/** Below this zoom (50 %) the route lines stop flowing and keep their size on screen. */
+const STILL_BELOW_ZOOM = 0.5
 /** Above this many route steps the dashes stop flowing (a huge animated path repaints too slowly). */
 const MAX_ANIMATED_STEPS = 20000
 
@@ -112,10 +114,12 @@ export default function ReachOverlay({ data, settings, sizeX, sizeZ, cellPx, sca
   }, [visible, data.visits, data.players, days, settings.routes, settings.routesAll, settings.routesToPlayers, settings.visit, sizeX])
 
   const steps = routes.reduce((sum, r) => sum + r.tree.segments.length / 4, 0)
-  const flowing = settings.animate && steps <= MAX_ANIMATED_STEPS
+  // Zoomed out past this the routes sit still: the flow is too small to read and costs repaints, and the lines and arrows keep the size they have here.
+  const flowing = settings.animate && steps <= MAX_ANIMATED_STEPS && scale >= STILL_BELOW_ZOOM
   // Arrowheads are rebuilt only when the zoom changes by a step of a quarter of an octave, so a wheel zoom does not redo them every frame.
   const arrowScale = Math.pow(2, Math.round(Math.log2(Math.max(0.05, scale)) * 4) / 4)
-  const arrowSize = Math.min(cellPx * 0.6, 7 / arrowScale)
+  // On screen an arrowhead is 7 px (less when a tile is that small); below the still-zoom it stays what it was at that zoom instead of shrinking with the tiles.
+  const arrowSize = scale >= STILL_BELOW_ZOOM ? Math.min(cellPx * 0.6, 7 / arrowScale) : Math.min(cellPx * 0.6 * STILL_BELOW_ZOOM, 7) / arrowScale
 
   const routePaths = useMemo(() => routes.map(({ player, tree }) => {
     const seg = tree.segments
