@@ -116,6 +116,7 @@ export default function ReachOverlay({ data, settings, sizeX, sizeZ, cellPx, sca
   const steps = routes.reduce((sum, r) => sum + r.tree.segments.length / 4, 0)
   // Zoomed out past this the routes sit still: the flow is too small to read and costs repaints, and the lines and arrows keep the size they have here.
   // Zoomed far out the route lines are plain black, with no outline, so they read against the tinted range.
+  // (4 px: the width the coloured line and its outline add up to above 50 %, so the line does not get thinner as the outline goes.)
   const zoomedOut = scale < STILL_BELOW_ZOOM
   const flowing = settings.animate && steps <= MAX_ANIMATED_STEPS && !zoomedOut
   // Arrowheads are rebuilt only when the zoom changes by a step of a quarter of an octave, so a wheel zoom does not redo them every frame.
@@ -158,7 +159,7 @@ export default function ReachOverlay({ data, settings, sizeX, sizeZ, cellPx, sca
         {routePaths.map((r) => (
           <g key={r.key}>
             {!zoomedOut && <path d={r.line} fill="none" stroke="#000" strokeOpacity={0.55} strokeWidth={4} strokeLinecap="round" vectorEffect="non-scaling-stroke" />}
-            <path d={r.line} fill="none" stroke={zoomedOut ? '#000' : r.color} strokeWidth={2} strokeLinecap="round" strokeDasharray={flowing ? '7 5' : undefined} className={flowing ? 'oe-reach-flow' : undefined} vectorEffect="non-scaling-stroke" />
+            <path d={r.line} fill="none" stroke={zoomedOut ? '#000' : r.color} strokeWidth={zoomedOut ? 4 : 2} strokeLinecap="round" strokeDasharray={flowing ? '7 5' : undefined} className={flowing ? 'oe-reach-flow' : undefined} vectorEffect="non-scaling-stroke" />
             <path d={r.arrows} fill="none" stroke="#000" strokeOpacity={0.7} strokeWidth={3.5} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
             <path d={r.arrows} fill="none" stroke="#fff" strokeWidth={1.75} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
           </g>
