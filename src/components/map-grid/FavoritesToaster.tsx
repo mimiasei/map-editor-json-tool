@@ -30,10 +30,12 @@ interface Props {
 }
 
 const STORAGE_KEY = 'oe-favorites-toaster-offset'
+/** The panel's CSS top (top-24), which the drag range has to account for. */
+const TOP = 96
 
 export default function FavoritesToaster({ catalog, placingSid, placingCategoryId, onPlaceObject, onPlaceCategory, onClose }: Props) {
   const { t } = useTranslation()
-  const { ref, offset, handleProps } = useDraggableOffset(STORAGE_KEY, 'top-left', t('mapGrid.mapGridDialog.toasterMoveTitle'))
+  const { ref, offset, handleProps } = useDraggableOffset(STORAGE_KEY, 'top-left', t('mapGrid.mapGridDialog.toasterMoveTitle'), TOP)
   const { name, favorites, toggle, remove, move, rename, replaceAll } = useFavoritesStore()
   const [dragFrom, setDragFrom] = useState<number | null>(null)
   const [error, setError] = useState<string | null>(null)

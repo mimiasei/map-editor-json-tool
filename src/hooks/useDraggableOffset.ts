@@ -31,7 +31,8 @@ function remember(storageKey: string, offset: DragOffset): void {
   try { localStorage.setItem(storageKey, JSON.stringify(offset)) } catch { /* not remembered */ }
 }
 
-export function useDraggableOffset(storageKey: string, anchor: DragAnchor, resetTitle?: string) {
+/** `baseTop`: how far below the parent's top edge the panel starts (its own CSS top), so it can still be dragged all the way up and down. */
+export function useDraggableOffset(storageKey: string, anchor: DragAnchor, resetTitle?: string, baseTop = 0) {
   const ref = useRef<HTMLDivElement>(null)
   const [offset, setOffset] = useState<DragOffset>(() => load(storageKey))
   const drag = useRef<{ x: number; y: number; from: DragOffset } | null>(null)
@@ -43,10 +44,10 @@ export function useDraggableOffset(storageKey: string, anchor: DragAnchor, reset
     const parent = el?.offsetParent as HTMLElement | null
     if (!el || !parent) return o
     const across = Math.max(0, parent.clientWidth - el.offsetWidth - MARGIN)
-    const down = Math.max(0, parent.clientHeight - el.offsetHeight - MARGIN)
+    const down = Math.max(0, parent.clientHeight - el.offsetHeight - MARGIN - baseTop)
     const dx = anchor === 'top-right' ? Math.min(0, Math.max(-across, o.dx)) : Math.max(0, Math.min(across, o.dx))
-    return { dx, dy: Math.max(0, Math.min(down, o.dy)) }
-  }, [anchor])
+    return { dx, dy: Math.max(-baseTop, Math.min(down, o.dy)) }
+  }, [anchor, baseTop])
 
   useLayoutEffect(() => { setOffset((o) => clamp(o)) }, [clamp])
   useEffect(() => {
