@@ -25,7 +25,9 @@ import { biomeName } from '@/lib/map-grid/terrain-names'
 import { localName } from '@/lib/catalog/local-name'
 import { useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Search, Settings, FilterReset, Configuration, X, ChevronDown } from '@/components/ui/icons'
+import { Search, Settings, FilterReset, Configuration, X, ChevronDown, BookBookmark } from '@/components/ui/icons'
+import { isFavoriteObject } from '@/lib/favorites/favorite-categories'
+import { useFavoritesStore } from '@/store/useFavoritesStore'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -159,10 +161,11 @@ function saveStoredFilter(filter: StoredFilter): void {
   try { localStorage.setItem(FILTER_STORAGE_KEY, JSON.stringify(filter)) } catch { /* ignore */ }
 }
 
-function FilterPill({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
+function FilterPill({ active, onClick, children, favCategory }: { active: boolean; onClick: () => void; children: React.ReactNode; favCategory?: string }) {
   return (
     <button
       onClick={onClick}
+      data-fav-category={favCategory}
       className={`h-6 px-2 text-xs rounded border transition-colors ${
         active
           ? 'bg-background text-foreground border-border'
@@ -293,6 +296,9 @@ export default function ObjectBrowserPanel({ catalog, placingSid, onPick, placin
   const [showCustom, setShowCustom] = useState<boolean>(initialFilter.showCustom)
   const [showNoTemplate, setShowNoTemplate] = useState<boolean>(initialFilter.showNoTemplate)
   const [query, setQuery] = useState('')
+  const favorites = useFavoritesStore((s) => s.favorites)
+  const toggleFavorite = useFavoritesStore((s) => s.toggle)
+  const [onlyFavorites, setOnlyFavorites] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
 
   const persist = (next: Partial<StoredFilter>) => {
@@ -469,10 +475,11 @@ export default function ObjectBrowserPanel({ catalog, placingSid, onPick, placin
       if (!sizeFilter[(SIZE_ORDER as readonly string[]).includes(size) ? (size as SizeKey) : 'other']) return false
       if (!showCampaign && o.id.includes('campaign')) return false
       if (!showCustom && o.id.includes('custom')) return false
+      if (onlyFavorites && !isFavoriteObject(o, favorites)) return false
       if (q && !o.name.toLowerCase().includes(q) && !localName(catalog, 'mapObjects', o).toLowerCase().includes(q) && !o.id.toLowerCase().includes(q)) return false
       return true
     })
-  }, [catalog, typeFilter, plainTypeFilter, biomeFilter, sizeFilter, sizeLabels, decorationSubFilter, interactableSubFilter, showCampaign, showCustom, query])
+  }, [catalog, typeFilter, plainTypeFilter, biomeFilter, sizeFilter, sizeLabels, decorationSubFilter, interactableSubFilter, showCampaign, showCustom, query, onlyFavorites, favorites])
 
   const creatureEntries = useMemo(() => {
     const all = catalog?.creatures ?? []
@@ -508,6 +515,11 @@ export default function ObjectBrowserPanel({ catalog, placingSid, onPick, placin
           </button>
         </div>
         <div className="flex items-center gap-1">
+          {mode === 'objects' && (
+            <Button variant={onlyFavorites ? 'secondary' : 'ghost'} size="icon" className="h-6 w-6" title={t('mapGrid.favorites.onlyFavorites')} aria-pressed={onlyFavorites} onClick={() => setOnlyFavorites((v) => !v)}>
+              <BookBookmark className="h-3.5 w-3.5" />
+            </Button>
+          )}
           <Button variant="ghost" size="icon" className="h-6 w-6" title={t('mapGrid.objectBrowserPanel.resetAllFilters')} onClick={resetAllFilters}>
             <FilterReset className="h-3.5 w-3.5" />
           </Button>
@@ -651,7 +663,7 @@ export default function ObjectBrowserPanel({ catalog, placingSid, onPick, placin
                       </div>
                       <div className="border-t border-border pt-2 space-y-2">
                         {PANEL_DECORATION_SUBCATEGORY_ORDER.map((c) => (
-                          <div key={c} className="flex items-center gap-2">
+                          <div key={c} className="flex items-center gap-2" data-fav-category={`decoration:${c}`}>
                             <Checkbox
                               id={`obj-browser-decoration-subcat-${c}`}
                               checked={decorationSubFilter[c]}
@@ -695,7 +707,7 @@ export default function ObjectBrowserPanel({ catalog, placingSid, onPick, placin
                       </div>
                       <div className="border-t border-border pt-2 space-y-2">
                         {INTERACTABLE_SUBCATEGORY_ORDER.map((c) => (
-                          <div key={c} className="flex items-center gap-2">
+                          <div key={c} className="flex items-center gap-2" data-fav-category={`interactable:${c}`}>
                             <Checkbox
                               id={`obj-browser-interactable-subcat-${c}`}
                               checked={interactableSubFilter[c]}
@@ -795,7 +807,7 @@ export default function ObjectBrowserPanel({ catalog, placingSid, onPick, placin
         {mode === 'objects' && (
           <div className="flex flex-wrap gap-1">
             {PLAIN_TYPE_FILTER_ORDER.map((filterKey) => (
-              <FilterPill key={filterKey} active={plainTypeFilter === filterKey} onClick={() => togglePlainType(filterKey)}>
+              <FilterPill key={filterKey} active={plainTypeFilter === filterKey} onClick={() => togglePlainType(filterKey)} favCategory={filterKey === 'spawns' ? undefined : `type:${filterKey}`}>
                 {t(`mapGrid.objectBrowserPanel.typeFilters.${filterKey}`)}
               </FilterPill>
             ))}
@@ -810,20 +822,30 @@ export default function ObjectBrowserPanel({ catalog, placingSid, onPick, placin
               <p className="px-3 py-2 text-xs text-muted-foreground">{t('mapGrid.objectBrowserPanel.noObjectsMatchTheseFilters')}</p>
             )}
             {entries.map((o) => {
+              const isFavorite = favorites.some((f) => f.kind === 'object' && f.sid === o.id)
               const row = (
-                <button
-                  key={o.id}
-                  onClick={() => onPick(o.id)}
-                  className={`w-full flex items-center gap-2 px-3 py-1.5 text-left transition-colors ${
-                    o.id === placingSid ? 'bg-accent' : 'hover:bg-accent/50'
-                  }`}
-                >
-                  <HoverZoomIcon sid={o.id} iconId={o.icon} name={localName(catalog, 'mapObjects', o)} size={24} />
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm truncate">{localName(catalog, 'mapObjects', o)} ({sizeLabels.get(o.id) ?? '1x1'})</p>
-                    <p className="text-xs text-muted-foreground truncate font-mono">{o.id}</p>
-                  </div>
-                </button>
+                <div key={o.id} className="group relative" data-fav-object={o.id}>
+                  <button
+                    onClick={() => onPick(o.id)}
+                    className={`w-full flex items-center gap-2 px-3 py-1.5 text-left transition-colors ${
+                      o.id === placingSid ? 'bg-accent' : 'hover:bg-accent/50'
+                    }`}
+                  >
+                    <HoverZoomIcon sid={o.id} iconId={o.icon} name={localName(catalog, 'mapObjects', o)} size={24} />
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm truncate">{localName(catalog, 'mapObjects', o)} ({sizeLabels.get(o.id) ?? '1x1'})</p>
+                      <p className="text-xs text-muted-foreground truncate font-mono">{o.id}</p>
+                    </div>
+                  </button>
+                  <button
+                    type="button"
+                    className={`absolute right-1.5 top-1/2 -translate-y-1/2 rounded-sm p-1 hover:bg-accent ${isFavorite ? 'text-amber-500' : 'hidden text-muted-foreground group-hover:block'}`}
+                    title={isFavorite ? t('mapGrid.favorites.remove') : t('mapGrid.favorites.add')}
+                    onClick={() => toggleFavorite({ kind: 'object', sid: o.id })}
+                  >
+                    <BookBookmark className="h-3.5 w-3.5" />
+                  </button>
+                </div>
               )
               // Most decorations/fx/animals/blocks have no real description
               // string at all (see CatalogMapObject.description) — skip the
