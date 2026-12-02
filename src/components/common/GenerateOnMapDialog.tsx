@@ -126,6 +126,8 @@ export default function GenerateOnMapDialog({ open, onOpenChange }: Props) {
   const waterLevel = waterLevels.find((l) => Math.abs(l.waterChance - waterChance) < 0.001)
   const definedZones = terrainOn && terrainMode === 'defined'
   const definedAreaCount = useMapContextStore((s) => new Set((s.context?.customAreasPainting ?? []).filter((id) => id !== 0)).size)
+  // Player areas the user already painted are what the terrain should follow, so they are the default; without any, that choice cannot stand.
+  useEffect(() => { setTerrainMode((mode) => (definedAreaCount > 0 ? 'defined' : mode === 'defined' ? 'zones' : mode)) }, [definedAreaCount, documentSerial])
   const zonesAvailable = definedZones ? definedAreaCount > 0 : (terrainOn && terrainMode === 'zones') || mapZoneCount > 1
   const bordersChosen = bordersOn && zonesAvailable
 
