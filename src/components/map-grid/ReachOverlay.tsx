@@ -115,11 +115,13 @@ export default function ReachOverlay({ data, settings, sizeX, sizeZ, cellPx, sca
 
   const steps = routes.reduce((sum, r) => sum + r.tree.segments.length / 4, 0)
   // Zoomed out past this the routes sit still: the flow is too small to read and costs repaints, and the lines and arrows keep the size they have here.
-  const flowing = settings.animate && steps <= MAX_ANIMATED_STEPS && scale >= STILL_BELOW_ZOOM
+  // Zoomed far out the route lines are plain black, with no outline, so they read against the tinted range.
+  const zoomedOut = scale < STILL_BELOW_ZOOM
+  const flowing = settings.animate && steps <= MAX_ANIMATED_STEPS && !zoomedOut
   // Arrowheads are rebuilt only when the zoom changes by a step of a quarter of an octave, so a wheel zoom does not redo them every frame.
   const arrowScale = Math.pow(2, Math.round(Math.log2(Math.max(0.05, scale)) * 4) / 4)
   // On screen an arrowhead is 7 px (less when a tile is that small); below the still-zoom it stays what it was at that zoom instead of shrinking with the tiles.
-  const arrowSize = scale >= STILL_BELOW_ZOOM ? Math.min(cellPx * 0.6, 7 / arrowScale) : Math.min(cellPx * 0.6 * STILL_BELOW_ZOOM, 7) / arrowScale
+  const arrowSize = !zoomedOut ? Math.min(cellPx * 0.6, 7 / arrowScale) : Math.min(cellPx * 0.6 * STILL_BELOW_ZOOM, 7) / arrowScale
 
   const routePaths = useMemo(() => routes.map(({ player, tree }) => {
     const seg = tree.segments
@@ -155,8 +157,8 @@ export default function ReachOverlay({ data, settings, sizeX, sizeZ, cellPx, sca
         ))}
         {routePaths.map((r) => (
           <g key={r.key}>
-            <path d={r.line} fill="none" stroke="#000" strokeOpacity={0.55} strokeWidth={4} strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-            <path d={r.line} fill="none" stroke={r.color} strokeWidth={2} strokeLinecap="round" strokeDasharray={flowing ? '7 5' : undefined} className={flowing ? 'oe-reach-flow' : undefined} vectorEffect="non-scaling-stroke" />
+            {!zoomedOut && <path d={r.line} fill="none" stroke="#000" strokeOpacity={0.55} strokeWidth={4} strokeLinecap="round" vectorEffect="non-scaling-stroke" />}
+            <path d={r.line} fill="none" stroke={zoomedOut ? '#000' : r.color} strokeWidth={2} strokeLinecap="round" strokeDasharray={flowing ? '7 5' : undefined} className={flowing ? 'oe-reach-flow' : undefined} vectorEffect="non-scaling-stroke" />
             <path d={r.arrows} fill="none" stroke="#000" strokeOpacity={0.7} strokeWidth={3.5} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
             <path d={r.arrows} fill="none" stroke="#fff" strokeWidth={1.75} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
           </g>
