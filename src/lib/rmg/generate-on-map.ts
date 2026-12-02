@@ -6,10 +6,10 @@
 
 import type { GameCatalog, CatalogMapObject } from '@/lib/catalog/types'
 import { extractMapContext } from '@/lib/map-extract'
-import { buildBlockedTileSet, isElevationWallTile } from '@/lib/map-grid/passability'
+import { buildBlockedTileSet, isElevationWallTile, objectBlockedCells } from '@/lib/map-grid/passability'
 import type { BiomeId } from '@/lib/map-grid/terrain-colors'
 import { resolveDecorationSubcategory, type DecorationSubcategory } from '@/lib/map-grid/decoration-subcategories'
-import { addObjectInstance, addObjectInstances, paintClimbTiles, paintLevelTiles, paintRiverTiles, paintRoadTiles, paintTerrainTiles, paintWaterTiles, type MapContainer } from '@/lib/map-write'
+import { addObjectInstance, addObjectInstances, deleteObjectInstance, paintClimbTiles, paintLevelTiles, paintRiverTiles, paintRoadTiles, paintTerrainTiles, paintWaterTiles, type MapContainer } from '@/lib/map-write'
 import { containerToRawBlocks } from '@/store/useMapDocumentStore'
 import { difficultyIndex, resolveRichness, type RmgDifficulty, type RmgRichness } from './classic-presets'
 import { buildInteractableRarity } from './interactable-rarity'
@@ -26,7 +26,7 @@ import { scatterZoneWater } from './zone-water'
 import type { ZoneSpec } from './zone-graph'
 import { createPlacementState, createZonePopulator, tryPlaceAt, type ConcreteSquadPlacement, type PlacementState, type ZonePlacement } from './zone-population'
 import { carveRiversOnMap, layRoads } from './on-map-linework'
-import { planBorderGates, wallZoneBorders, type BorderGatePlan } from './on-map-borders'
+import { carveGates, planBorderGates, wallZoneBorders, type BorderGatePlan } from './on-map-borders'
 import { closeBorderLeaks } from './zone-boundary'
 import { pickSquadRange, randomInRange, sampleFraction } from '@/lib/map-grid/squad-pool'
 import { RMG_GUARD_DIFFICULTY_RANGES, RMG_GUARD_RANDOM_WEIGHTS } from './guard-value-bands'
@@ -513,11 +513,14 @@ async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, 
     added.rivers = river.tiles
   }
 
+  /** `sid@node` of every wall object this run placed, to tell them from the user's objects once the map is written. */
+  const wallKeys = new Set<string>()
   const gateGuardTemplates: { node: number; overrides: NonNullable<ZonePlacement['randomSquadOverrides']> }[] = []
   if (borderSetup) {
     const { zoneIdByNode, zoneBiome, plan } = borderSetup
     const walls = wallZoneBorders({ sizeX, sizeZ, zoneIdByNode, zoneBiome, mapObjects: catalog.mapObjects, catalogById, state, rng, openNodes: excluded, plan })
     additions.push(...walls)
+    for (const w of walls) wallKeys.add(`${w.sid}@${w.node}`)
     added.borders = walls.length
     // A gate is a chokepoint on the way to everything past it: it gets a guard that is never easy, whatever its distance from a start.
     // An object already standing on the crossing's first tile (a walkable decoration) pushes the guard to the next tile of the gate.
@@ -641,6 +644,36 @@ async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, 
   // between two zones that is still open (a gap the user left, a crossing a later layer widened) with a wall plug, or with a gate-strength guard where
   // nothing can be built. Nothing runs after it, so what it closes stays closed.
   let finalContainer = fixedResult.fixed
+  const carved = new Set<number>()
+  if (borderSetup && gateGuardTemplates.length > 0) {
+    // Every gate has to lead all the way through: where the border's own wall objects still shut its far end, take out the ones in the way.
+    const { zoneIdByNode, plan } = borderSetup
+    const before = extractMapContext(containerToRawBlocks(finalContainer))
+    const isWall = (o: { type: number; sid: string; node: number }): boolean => o.type === 0 && wallKeys.has(`${o.sid}@${o.node}`)
+    const wallsAt = new Map<number, number[]>()
+    for (const o of before.placedObjects) {
+      if (!isWall(o)) continue
+      for (const cell of objectBlockedCells(o.sid, o.x, o.z, catalog, false, o.rotation)) {
+        const node = cell.z * sizeX + cell.x
+        if (cell.x < 0 || cell.x >= sizeX || cell.z < 0 || cell.z >= sizeZ) continue
+        wallsAt.set(node, [...(wallsAt.get(node) ?? []), o.id])
+      }
+    }
+    const guardTiles = new Set<number>(before.placedObjects.filter((o) => o.type === 2 || (o.type === 0 && o.sid === 'random-squad')).map((o) => o.node))
+    const hard = buildBlockedTileSet({ ...before, placedObjects: before.placedObjects.filter((o) => !isWall(o)) }, catalog)
+    const result = carveGates({ sizeX, sizeZ, zoneIdByNode, gates: plan.gates, guardNodes: guardTiles, blocked: buildBlockedTileSet(before, catalog), hard, wallsAt })
+    if (result.removeIds.size > 0) {
+      let block1 = finalContainer.chunks[0]
+      let block2 = finalContainer.chunks[1]
+      for (const id of result.removeIds) ({ block1Chunk: block1, block2Chunk: block2 } = deleteObjectInstance(block1, block2, 0, id))
+      const chunks2 = [...finalContainer.chunks]
+      chunks2[0] = block1
+      chunks2[1] = block2
+      finalContainer = { ...finalContainer, chunks: chunks2 }
+      for (const node of result.opened) carved.add(node)
+      added.borders = Math.max(0, added.borders - result.removeIds.size)
+    }
+  }
   if (borderSetup && gateGuardTemplates.length > 0) {
     const { zoneIdByNode, zoneBiome, plan } = borderSetup
     const finalCtx = extractMapContext(containerToRawBlocks(finalContainer))
@@ -652,7 +685,7 @@ async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, 
     finalCtx.roadsMap.forEach((r, node) => { if (r !== 0) finalRoads.add(node) })
     const leaks = closeBorderLeaks({
       sizeX, sizeZ, zoneIdByNode, zoneBiome, mapObjects: catalog.mapObjects, catalogById, blocked: buildBlockedTileSet(finalCtx, catalog), guardNodes, importantNodes,
-      keepOpen: new Set([...finalRoads, ...finalCtx.riverNodes.keys(), ...plan.corridors]), guardTemplates: gateGuardTemplates, state, rng,
+      keepOpen: new Set([...finalRoads, ...finalCtx.riverNodes.keys(), ...plan.corridors, ...carved]), guardTemplates: gateGuardTemplates, state, rng,
     })
     const closing = [...leaks.plugs, ...leaks.guards]
     if (closing.length > 0) {

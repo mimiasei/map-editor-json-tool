@@ -260,7 +260,7 @@ const GATE_BUFFER_RADIUS = 0
 
 // Olden Era lets a hero step diagonally between two blocked tiles that only touch at a corner, so a wall one or two tiles thick leaks wherever
 // its objects meet at a corner. Every tile within this many tiles of the zone border (either side) is walled: a band 2 + 2 * radius tiles thick.
-const WALL_BAND_RADIUS = 1
+export const WALL_BAND_RADIUS = 1
 
 /** Zones with fewer tiles are not walled (see fortifyZoneBoundaries). */
 const MIN_ZONE_SIZE_TO_WALL = 40

@@ -6,8 +6,8 @@
 
 import type { CatalogMapObject } from '@/lib/catalog/types'
 import type { BiomeId } from '@/lib/map-grid/terrain-colors'
-import { placeBorderCoreWall, placeBorderScenery, sealBoundaryBand } from './zone-boundary'
-import { buildBorderBands } from './zone-border-bands'
+import { WALL_BAND_RADIUS, computeAllBoundaryTiles, placeBorderCoreWall, placeBorderScenery, sealBoundaryBand } from './zone-boundary'
+import { borderDepthField, buildBorderBands, ringWidths } from './zone-border-bands'
 import type { PlacementState, ZonePlacement } from './zone-population'
 
 /** Borders longer than this get a second gate, at the far end. */
@@ -52,10 +52,27 @@ export function planBorderGates(options: {
 
   const corridors = new Set<number>()
   const gates: number[][] = []
-  // The wall band is four tiles across (both border tiles and one more each side): the gate is that corridor, one tile wide.
+  // The border is the sealed core and, outside it, the scenery rings (zone-border-bands.ts): a gate is one tile wide and has to run through all of it, or the
+  // rings close its far end and the guard stands in a dead end.
+  const { blend, fringe } = ringWidths(sizeX, sizeZ)
+  const reach = WALL_BAND_RADIUS + blend + fringe
+  /** The straight line of tiles through a crossing, `reach` tiles out on each side; tiles off the map (or past a row end) are left out. */
+  const corridorOf = (n: number, m: number): number[] => {
+    const d = m - n
+    const row = (node: number): number => Math.floor(node / sizeX)
+    const tiles: number[] = []
+    for (let k = 0; k <= reach; k++) {
+      for (const node of k === 0 ? [n, m] : [n - k * d, m + k * d]) {
+        if (node < 0 || node >= tileCount) continue
+        if (d === 1 && row(node) !== row(n)) continue
+        tiles.push(node)
+      }
+    }
+    return tiles
+  }
   const openGate = ({ n, m }: { n: number; m: number }): void => {
     const d = m - n
-    for (const node of [n - d, n, m, m + d]) if (node >= 0 && node < tileCount) corridors.add(node)
+    for (const node of corridorOf(n, m)) corridors.add(node)
     gates.push([n, m, n - d, m + d].filter((node) => node >= 0 && node < tileCount))
   }
   for (const crossings of pairs.values()) {
@@ -69,12 +86,8 @@ export function planBorderGates(options: {
     }
     // Only a road that really crosses is the gate; one that runs alongside the border does not let anybody through.
     if (guarded.length > 0) continue
-    // The whole one-wide corridor has to be free (the tiles before and after the crossing too), or the guard would stand in a wall with no way to it.
-    const corridorFree = ({ n, m }: { n: number; m: number }): boolean => {
-      const d = m - n
-      if (d === 1 && (n % sizeX === 0 || m % sizeX === sizeX - 1)) return false
-      return [n - d, n, m, m + d].every((node) => node >= 0 && node < tileCount && !state.blocked.has(node))
-    }
+    // The whole one-wide corridor has to be free, from the zone's own ground on one side to the other, or the guard would stand in a wall with no way through.
+    const corridorFree = ({ n, m }: { n: number; m: number }): boolean => corridorOf(n, m).every((node) => !state.blocked.has(node))
     const open = crossings.filter(({ n, m }) => !state.blocked.has(n) && !state.blocked.has(m))
     const free = open.filter(corridorFree).length > 0 ? open.filter(corridorFree) : open
     if (free.length === 0) continue
@@ -113,4 +126,87 @@ export function wallZoneBorders(options: {
     isBlocked: (node) => state.blocked.has(node), keepOpen, importantNodes: new Set(state.usedAnchors), state, rng: options.rng, bands,
   })
   return [...core, ...plugs, ...placeBorderScenery(common)]
+}
+
+/** How many tiles on each side of a crossing the border reaches (sealed core plus scenery rings): a gate has to run at least this far. */
+export function gateReach(sizeX: number, sizeZ: number): number {
+  const { blend, fringe } = ringWidths(sizeX, sizeZ)
+  return WALL_BAND_RADIUS + blend + fringe
+}
+
+/**
+ * Last check on every gate, on the finished map: walk from its guard to each of the two zones the way a hero does (8 directions) and, where the way
+ * is shut by the border's own wall objects, take out the fewest of them that opens it. The planned corridor is straight, so a border that bends,
+ * or the corner of another border's wall, can still close its far end; this finds that on the real objects instead of guessing at it beforehand.
+ */
+export function carveGates(options: {
+  sizeX: number
+  sizeZ: number
+  zoneIdByNode: readonly number[]
+  gates: readonly number[][]
+  /** Tiles with a guard: the gate guard stands on one tile of each gate, and a hero walks past the others. */
+  guardNodes: ReadonlySet<number>
+  /** Tiles a hero cannot walk on now. */
+  blocked: ReadonlySet<number>
+  /** Tiles blocked by something other than this run's wall objects (water, cliffs, the user's objects): never carved. */
+  hard: ReadonlySet<number>
+  /** For each tile covered by a wall object, the ids of the wall objects covering it. */
+  wallsAt: ReadonlyMap<number, readonly number[]>
+}): { removeIds: Set<number>; opened: Set<number>; shut: number } {
+  const { sizeX, sizeZ, zoneIdByNode, gates, guardNodes, blocked, hard, wallsAt } = options
+  const tileCount = sizeX * sizeZ
+  const reach = gateReach(sizeX, sizeZ)
+  const depth = borderDepthField(computeAllBoundaryTiles(zoneIdByNode as number[], sizeX, sizeZ), sizeX, sizeZ, reach + 1)
+  const removeIds = new Set<number>()
+  const opened = new Set<number>()
+  let shut = 0
+  const radius = reach * 3 + 8
+
+  for (const gate of gates) {
+    const guard = gate.find((node) => guardNodes.has(node))
+    if (guard === undefined) continue
+    const zones = [...new Set(gate.map((node) => zoneIdByNode[node]))]
+    const gx = guard % sizeX
+    const gz = Math.floor(guard / sizeX)
+    for (const zone of zones) {
+      // 0-1 search: a free tile costs nothing, a tile held only by wall objects costs one, anything else is a wall.
+      const cost = new Map<number, number>([[guard, 0]])
+      const parent = new Map<number, number>()
+      const queue: number[] = [guard]
+      let head = 0
+      let target = -1
+      const push = (node: number, c: number, from: number): void => {
+        if ((cost.get(node) ?? Infinity) <= c) return
+        cost.set(node, c)
+        parent.set(node, from)
+        if (c === (cost.get(from) ?? 0)) queue.splice(head, 0, node) // free step: before the dearer ones
+        else queue.push(node)
+      }
+      while (head < queue.length) {
+        const cur = queue[head++]
+        const c = cost.get(cur) ?? 0
+        if (zoneIdByNode[cur] === zone && depth[cur] === -1 && !blocked.has(cur)) { target = cur; break }
+        const cx = cur % sizeX
+        const cz = Math.floor(cur / sizeX)
+        for (let dz = -1; dz <= 1; dz++) {
+          for (let dx = -1; dx <= 1; dx++) {
+            const x = cx + dx
+            const z = cz + dz
+            if ((dx === 0 && dz === 0) || x < 0 || x >= sizeX || z < 0 || z >= sizeZ || Math.hypot(x - gx, z - gz) > radius) continue
+            const next = z * sizeX + x
+            if (next >= tileCount) continue
+            if (!blocked.has(next)) push(next, c, cur)
+            else if (!hard.has(next) && wallsAt.has(next)) push(next, c + 1, cur)
+          }
+        }
+      }
+      if (target === -1) { shut++; continue }
+      for (let node = target; node !== guard; node = parent.get(node) as number) {
+        if (!blocked.has(node)) continue
+        for (const id of wallsAt.get(node) ?? []) removeIds.add(id)
+        opened.add(node)
+      }
+    }
+  }
+  return { removeIds, opened, shut }
 }
