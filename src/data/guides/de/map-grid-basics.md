@@ -29,7 +29,7 @@ Zahlen markieren den Start jedes Spielers.
 
 ## Auswählen und kopieren {#select}
 
-Mit **Auswahl**: Klicke ein Objekt an, Umschalt+Klick fügt hinzu, oder ziehe ein Rechteck oder Lasso auf. Strg+C kopiert. Klicke, um die Kopie abzusetzen, M spiegelt sie, R dreht sie, Esc beendet. Entf löscht die Auswahl.
+Mit **Auswahl**: Klicke ein Objekt an, Umschalt+Klick fügt hinzu, oder ziehe ein Rechteck oder Lasso auf. Strg+C kopiert. Klicke, um die Kopie abzusetzen, X spiegelt sie, R dreht sie, Esc beendet. Entf löscht die Auswahl.
 
 ## Auswahlbereich {#area}
 

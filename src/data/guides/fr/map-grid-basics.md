@@ -29,7 +29,7 @@ Des numéros marquent le départ de chaque joueur.
 
 ## Sélectionner et copier {#select}
 
-Avec **Sélection** : cliquez sur un objet, Maj+clic pour ajouter, ou tracez un rectangle ou un lasso. Ctrl+C copie. Cliquez pour poser la copie, M la retourne, R la tourne, Échap arrête. Suppr efface la sélection.
+Avec **Sélection** : cliquez sur un objet, Maj+clic pour ajouter, ou tracez un rectangle ou un lasso. Ctrl+C copie. Cliquez pour poser la copie, X la retourne, R la tourne, Échap arrête. Suppr efface la sélection.
 
 ## Zone de sélection {#area}
 

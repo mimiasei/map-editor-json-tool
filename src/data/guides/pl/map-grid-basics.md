@@ -29,7 +29,7 @@ Liczby oznaczają start każdego gracza.
 
 ## Zaznaczanie i kopiowanie {#select}
 
-Z narzędziem **Zaznacz**: kliknij obiekt, Shift+klik dodaje, albo przeciągnij prostokąt lub lasso. Ctrl+C kopiuje. Kliknij, aby postawić kopię, M ją odbija, R obraca, Esc kończy. Delete usuwa zaznaczenie.
+Z narzędziem **Zaznacz**: kliknij obiekt, Shift+klik dodaje, albo przeciągnij prostokąt lub lasso. Ctrl+C kopiuje. Kliknij, aby postawić kopię, X ją odbija, R obraca, Esc kończy. Delete usuwa zaznaczenie.
 
 ## Obszar zaznaczenia {#area}
 

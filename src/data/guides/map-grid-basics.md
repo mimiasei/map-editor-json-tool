@@ -29,7 +29,7 @@ Numbers mark each player's start.
 
 ## Select and copy {#select}
 
-With **Select**: click an object, Shift+click to add, or drag a rectangle or lasso. Ctrl+C copies. Click to stamp the copy, M flips it, R turns it, Esc stops. Delete removes the selection.
+With **Select**: click an object, Shift+click to add, or drag a rectangle or lasso. Ctrl+C copies. Click to stamp the copy, X flips it, R turns it, Esc stops. Delete removes the selection.
 
 ## Selection area {#area}
 

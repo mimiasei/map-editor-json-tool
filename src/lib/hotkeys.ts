@@ -50,10 +50,10 @@ export const HOTKEY_DEFS: readonly HotkeyDef[] = [
   { id: 'gridPaste', scope: 'mapGrid', group: 'mapClipboard', defaultCombo: 'mod+v' },
   { id: 'gridDeselect', scope: 'mapGrid', group: 'mapClipboard', defaultCombo: 'mod+d' },
   { id: 'gridInvertSelection', scope: 'mapGrid', group: 'mapClipboard', defaultCombo: 'mod+shift+i' },
-  { id: 'gridFlip', scope: 'mapGrid', group: 'mapClipboard', defaultCombo: 'm' },
+  { id: 'gridFlip', scope: 'mapGrid', group: 'mapClipboard', defaultCombo: 'x' },
   { id: 'gridRotate', scope: 'mapGrid', group: 'mapClipboard', defaultCombo: 'r' },
   // Unbound by default: no key is free for it. The label is the minimap's own title.
-  { id: 'gridMinimap', scope: 'mapGrid', group: 'mapTools', defaultCombo: '', labelKey: 'mapGrid.minimap.title' },
+  { id: 'gridMinimap', scope: 'mapGrid', group: 'mapTools', defaultCombo: 'm', labelKey: 'mapGrid.minimap.title' },
   gridTool('toolTerrain', 'mapGrid.mapGridDialog.terrain'),
   gridTool('toolObjects', 'shared.objects'),
   gridTool('toolSpawner', 'shared.spawner'),

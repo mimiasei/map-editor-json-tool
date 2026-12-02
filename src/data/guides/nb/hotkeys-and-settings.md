@@ -21,7 +21,7 @@ order: 1
 
 ## Taster i kartvisningen {#map-keys}
 
-Delete fjerner utvalget. Ctrl+C kopierer, Ctrl+V limer inn, M speiler det innlimte området og R dreier det.
+Delete fjerner utvalget. Ctrl+C kopierer, Ctrl+V limer inn, X speiler det innlimte området og R dreier det.
 
 ## Endre en tast {#rebind}
 

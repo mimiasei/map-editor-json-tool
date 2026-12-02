@@ -21,7 +21,7 @@ order: 1
 
 ## Touches de la vue Carte {#map-keys}
 
-Suppr efface la sélection. Ctrl+C copie, Ctrl+V colle, M retourne la zone collée et R la tourne.
+Suppr efface la sélection. Ctrl+C copie, Ctrl+V colle, X retourne la zone collée et R la tourne.
 
 ## Changer une touche {#rebind}
 
