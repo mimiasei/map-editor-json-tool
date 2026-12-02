@@ -13,7 +13,7 @@ import type { PlacementState, ZonePlacement } from './zone-population'
 /** Borders longer than this get a second gate, at the far end. */
 const SECOND_GATE_BORDER_TILES = 80
 /** Zones that only touch at a corner are not connected by a border worth a gate. */
-const MIN_BORDER_TILES = 6
+export const MIN_BORDER_TILES = 6
 /** Road tiles of one border closer than this share a guard. */
 const ROAD_GATE_SPACING = 4
 
