@@ -38,7 +38,7 @@ import { computePlayerBalance, type PlayerBalance } from '@/lib/map-grid/player-
 import { BALANCE_TARGET_SCORE, MAX_BALANCE_ATTEMPTS as FULL_MAP_BALANCE_ATTEMPTS } from './generate-map-file'
 import { yieldToUI } from '@/lib/async-utils'
 import { runPlacementAutoFix } from '@/lib/map-grid/auto-fix-pass'
-import { accessNodesFor, reachabilityWalls } from '@/lib/map-grid/reachability-validation'
+import { accessNodesFor, buildPortalEdges, reachabilityWalls } from '@/lib/map-grid/reachability-validation'
 import { createLakeGuard } from './lake-guard'
 import { describeMapValidationIssue, findMapValidationIssues } from '@/lib/map-grid/map-validation'
 
@@ -298,6 +298,7 @@ async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, 
         sizeX, sizeZ, blocked: buildBlockedTileSet({ sizeX, sizeZ, placedObjects: reachabilityWalls(ctx.placedObjects, catalog), levelsMap: levels, climbsMap: climbs, waterMap: water }, catalog), walkable: new Set<number>(),
         seeds: ctx.placedObjects.filter((o) => o.type === 0 && (o.sid === 'city-spawner' || o.sid === 'hero-spawner')).flatMap((o) => { const a = accessNodesFor(o, catalogById, sizeX); return a.length > 0 ? a : [o.node] }),
         targets: ctx.placedObjects.map((o) => accessNodesFor(o, catalogById, sizeX)).filter((a) => a.length > 0),
+        portalEdges: buildPortalEdges(ctx.placedObjects, catalogById, sizeX),
       }),
     })
     for (const c of result.waterChanges) { water[c.node] = c.waterId; waterChanges.push(c) }
