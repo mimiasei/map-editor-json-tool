@@ -1154,6 +1154,29 @@
     }
   },
   "mapGrid": {
+    "favorites": {
+      "title": "Favoritter",
+      "buttonTitle": "Favoritter: objektene og kategoriene du bruker mest, i ett panel",
+      "add": "Legg til i favoritter",
+      "remove": "Fjern fra favoritter",
+      "empty": "Ingenting her ennå. Høyreklikk på et objekt (på kartet, i objektleseren eller i spilldatabasen) og velg Legg til i favoritter.",
+      "addCategory": "Legg til kategori",
+      "categoryTitle": "En kategori: hvert klikk plasserer et tilfeldig objekt fra den som passer til rutens terreng",
+      "objects": "Objekter: {{count}}",
+      "save": "Lagre",
+      "saveTitle": "Lagre denne listen i en fil",
+      "load": "Last inn",
+      "loadTitle": "Erstatt denne listen med en fra en fil",
+      "loadConfirm": "Erstatte den nåværende listen med den i filen?",
+      "loadFailed": "Kunne ikke laste inn filen: {{message}}",
+      "notAFavoritesFile": "Dette er ikke en favorittliste.",
+      "rename": "Gi listen nytt navn",
+      "removeTitle": "Fjern fra listen",
+      "missingObject": "Finnes ikke i de innlastede spilldataene",
+      "onlyFavorites": "Bare favoritter (objekter og kategorier)",
+      "sign": "Favoritt",
+      "noPool": "Ingen objekter i denne kategorien passer til terrenget"
+    },
     "reach": {
       "title": "Heltens rekkevidde",
       "buttonTitle": "Vis hvor langt en helt på nivå 1 kommer fra hver start",

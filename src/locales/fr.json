@@ -1183,6 +1183,29 @@
     }
   },
   "mapGrid": {
+    "favorites": {
+      "title": "Favoris",
+      "buttonTitle": "Favoris : les objets et catégories que vous utilisez le plus, dans un seul panneau",
+      "add": "Ajouter aux favoris",
+      "remove": "Retirer des favoris",
+      "empty": "Rien ici pour l'instant. Faites un clic droit sur un objet (sur la carte, dans le navigateur d'objets ou dans la base de données du jeu) et choisissez Ajouter aux favoris.",
+      "addCategory": "Ajouter une catégorie",
+      "categoryTitle": "Une catégorie : chaque clic place un objet au hasard adapté au terrain de la case",
+      "objects": "Objets : {{count}}",
+      "save": "Enregistrer",
+      "saveTitle": "Enregistrer cette liste dans un fichier",
+      "load": "Charger",
+      "loadTitle": "Remplacer cette liste par celle d'un fichier",
+      "loadConfirm": "Remplacer la liste actuelle par celle du fichier ?",
+      "loadFailed": "Impossible de charger le fichier : {{message}}",
+      "notAFavoritesFile": "Ce n'est pas une liste de favoris.",
+      "rename": "Renommer la liste",
+      "removeTitle": "Retirer de la liste",
+      "missingObject": "Absent des données du jeu chargées",
+      "onlyFavorites": "Favoris uniquement (objets et catégories)",
+      "sign": "Favori",
+      "noPool": "Aucun objet de cette catégorie ne convient au terrain"
+    },
     "reach": {
       "title": "Portée du héros",
       "buttonTitle": "Montrer jusqu’où un héros de niveau 1 va depuis chaque départ",

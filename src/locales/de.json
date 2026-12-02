@@ -1154,6 +1154,29 @@
     }
   },
   "mapGrid": {
+    "favorites": {
+      "title": "Favoriten",
+      "buttonTitle": "Favoriten: die Objekte und Kategorien, die Sie am häufigsten nutzen, in einem Fenster",
+      "add": "Zu Favoriten hinzufügen",
+      "remove": "Aus Favoriten entfernen",
+      "empty": "Noch nichts hier. Klicken Sie mit der rechten Maustaste auf ein Objekt (auf der Karte, im Objektbrowser oder in der Spieledatenbank) und wählen Sie Zu Favoriten hinzufügen.",
+      "addCategory": "Kategorie hinzufügen",
+      "categoryTitle": "Eine Kategorie: Jeder Klick setzt ein zufälliges Objekt daraus, das zum Gelände des Feldes passt",
+      "objects": "Objekte: {{count}}",
+      "save": "Speichern",
+      "saveTitle": "Diese Liste in einer Datei speichern",
+      "load": "Laden",
+      "loadTitle": "Diese Liste durch eine aus einer Datei ersetzen",
+      "loadConfirm": "Die aktuelle Liste durch die in der Datei ersetzen?",
+      "loadFailed": "Die Datei konnte nicht geladen werden: {{message}}",
+      "notAFavoritesFile": "Das ist keine Favoritenliste.",
+      "rename": "Liste umbenennen",
+      "removeTitle": "Aus der Liste entfernen",
+      "missingObject": "Nicht in den geladenen Spieldaten",
+      "onlyFavorites": "Nur Favoriten (Objekte und Kategorien)",
+      "sign": "Favorit",
+      "noPool": "Kein Objekt dieser Kategorie passt zum Gelände"
+    },
     "reach": {
       "title": "Heldenreichweite",
       "buttonTitle": "Zeigen, wie weit ein Held der Stufe 1 von jedem Start kommt",

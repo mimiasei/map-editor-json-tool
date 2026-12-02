@@ -39,6 +39,10 @@ Ein mit **Auswahl** aufgezogenes Rechteck oder Lasso legt auch den Auswahlbereic
 
 Die Schaltfläche **Heldenreichweite** zeigt, wie weit ein Held der Stufe 1 ohne Bewegungsfähigkeiten von jedem Spielerstart läuft. Der Regler stellt die Tage ein. Felder sind nach Spieler getönt, Linien markieren jeden Tag, animierte Routen mit Pfeilen führen zu jedem Besuchsort, gezeichnet nur für den Spieler, der zuerst dort ist (eine Option zeigt alle); Plaketten zeigen Art und Tag (beim Herauszoomen Punkte). Begegnungen sind aus, bis du sie einschaltest. **Bewegungswerte** (175 Punkte pro Tag, +40 % außerhalb des heimischen Geländes, +80 % auf Sand) stammen aus Community-Quellen: im Spiel ungetestet, änderbar.
 
+## Favoriten {#favorites}
+
+Die Schaltfläche **Favoriten** öffnet ein Fenster mit Objekten und Kategorien (Minen, Hügel, ...) in drei Spalten. Klicken Sie mit rechts auf ein Objekt auf der Karte, im Objektbrowser oder in der Spieledatenbank und wählen Sie **Zu Favoriten hinzufügen**; **Kategorie hinzufügen** fügt eine ganze Kategorie hinzu. Ein Klick auf einen Eintrag platziert ihn: Eine Kategorie setzt zufällige Objekte, die zum Gelände jedes Feldes passen. **Speichern** und **Laden** halten Listen in Dateien. Spieledatenbank und Objektbrowser markieren Favoriten und können nur sie zeigen. Im Spiel ungetestet.
+
 ## Rastereinstellungen {#settings}
 
 Das Zahnrad neben den Zoom-Schaltflächen stellt Texturen, Qualität, Gitterlinien und Zahlen, Schattierung und mehr ein. Fahre über eine Einstellung für eine kurze Beschreibung.

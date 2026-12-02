@@ -39,6 +39,10 @@ Un rectangle ou un lasso tracé avec **Sélection** définit aussi la zone de s�
 
 Le bouton **Portée du héros** montre jusqu’où un héros de niveau 1 sans compétence de déplacement marche depuis chaque départ. Le curseur règle les jours. Les cases sont teintées par joueur, des lignes marquent chaque jour, et des itinéraires animés à flèches mènent à chaque lieu, tracés seulement pour le joueur qui y arrive en premier (une option montre tous les joueurs) ; des pastilles donnent le type et le jour (des points en dézoomant). **Valeurs de déplacement** (175 points par jour, +40 % hors terrain natal, +80 % sur le sable) : sources de la communauté, non testées dans le jeu, modifiables.
 
+## Favoris {#favorites}
+
+Le bouton **Favoris** ouvre un panneau d'objets et de catégories (Mines, Collines, ...) sur trois colonnes. Faites un clic droit sur un objet de la carte, du navigateur d'objets ou de la base de données du jeu et choisissez **Ajouter aux favoris** ; **Ajouter une catégorie** ajoute une catégorie entière. Cliquez sur une entrée pour la placer : une catégorie place des objets au hasard adaptés au terrain de chaque case. **Enregistrer** et **Charger** gardent les listes dans des fichiers. La base de données du jeu et le navigateur d'objets marquent les favoris et peuvent n'afficher qu'eux. Non testé dans le jeu.
+
 ## Réglages de la grille {#settings}
 
 L'engrenage à côté des boutons de zoom règle les textures, la qualité, les lignes et les numéros de la grille, les ombrages et plus. Survolez un réglage pour une courte description.

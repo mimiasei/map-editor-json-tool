@@ -1170,7 +1170,7 @@
       "empty": "Nothing here yet. Right-click an object (on the map, in the object browser or in the Game Database) and choose Add to favorites.",
       "addCategory": "Add category",
       "categoryTitle": "A category: each click places a random object of it that suits the tile's terrain",
-      "objects": "{{count}} objects",
+      "objects": "Objects: {{count}}",
       "save": "Save",
       "saveTitle": "Save this list to a file",
       "load": "Load",
