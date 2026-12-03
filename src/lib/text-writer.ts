@@ -220,7 +220,8 @@ export function importStoryDraft(text: string, lang: string): Promise<StoryDraft
 
 // ─── Map plan (issue #332) ─────────────────────────────────────────────────────
 
-export const MAX_PLAN_PROMPT_CHARS = 400
+/** Only a guard against pasting a book; the same number as the Rust side. */
+export const MAX_PLAN_PROMPT_CHARS = 20000
 
 /** The description in, a zone plan out. Rust has validated it; `validateZonePlan` checks it again before a template is built. */
 export async function planMapFromPrompt(text: string): Promise<ZonePlan> {

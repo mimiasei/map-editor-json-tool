@@ -12,6 +12,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import TextWriterSettingsDialog from '@/components/story/TextWriterSettingsDialog'
+import { interactableSubcategoryName } from '@/lib/map-grid/interactable-subcategories'
 import { MAX_PLAN_PROMPT_CHARS, describeError, onWriterStatus, planMapFromPrompt, textWriterReady, textWriterSupported, type TextWriterError } from '@/lib/text-writer'
 import { PLAN_GOALS, PLAN_MAP_SIZES, validateZonePlan, zonePlanToGameTemplate, type ZonePlan } from '@/lib/rmg/zone-plan'
 import { readBundledGameTemplateJson } from '@/lib/rmg/rmg-template-catalog'
@@ -82,6 +83,12 @@ export default function MapPlanPanel({ disabled, onUse }: Props) {
   const setZone = (id: string, patch: Partial<ZonePlan['zones'][number]>) =>
     setPlan((p) => (p ? { ...p, zones: p.zones.map((z) => (z.id === id ? { ...z, ...patch } : z)) } : p))
   const nameOf = (id: string) => plan?.zones.find((z) => z.id === id)?.name ?? id
+  const settingsLine = plan?.settings
+    ? [
+        ...(['trees', 'mountains', 'rocks', 'obstacles', 'treasure', 'interactables', 'guards'] as const).flatMap((k) => (plan.settings?.[k] ? [`${t(`common.generateRandomMapDialog.plan.setting.${k}`)}: ${t(`common.generateRandomMapDialog.plan.level.${plan.settings[k]}`)}`] : [])),
+        ...(plan.settings.exclude?.length ? [`${t('common.generateRandomMapDialog.plan.setting.exclude')}: ${plan.settings.exclude.map((c) => interactableSubcategoryName(c)).join(', ')}`] : []),
+      ].join('; ')
+    : ''
 
   return (
     <div className="space-y-1.5">
@@ -89,8 +96,8 @@ export default function MapPlanPanel({ disabled, onUse }: Props) {
       <Textarea
         value={text}
         maxLength={MAX_PLAN_PROMPT_CHARS}
-        rows={3}
-        className="text-sm"
+        rows={6}
+        className="min-h-24 resize-y text-sm"
         placeholder={t('common.generateRandomMapDialog.plan.placeholder')}
         onChange={(e) => setText(e.target.value)}
         disabled={disabled || busy}
@@ -105,7 +112,7 @@ export default function MapPlanPanel({ disabled, onUse }: Props) {
             {t('common.generateRandomMapDialog.plan.setUp')}
           </Button>
         )}
-        <span className="text-[11px] text-muted-foreground tabular-nums">{text.length}/{MAX_PLAN_PROMPT_CHARS}</span>
+        <span className="text-[11px] text-muted-foreground tabular-nums">{t('common.generateRandomMapDialog.plan.characters', { count: text.length })}</span>
         {busy && status && <span className="truncate text-[11px] text-muted-foreground">{status}</span>}
       </div>
       <p className="text-[11px] text-muted-foreground">{t('common.generateRandomMapDialog.plan.disclosure')}</p>
@@ -129,6 +136,8 @@ export default function MapPlanPanel({ disabled, onUse }: Props) {
               </div>
             ))}
           </div>
+          {settingsLine && <p className="text-[11px] text-muted-foreground">{t('common.generateRandomMapDialog.plan.settingsApplied', { list: settingsLine })}</p>}
+          {plan.ignored && plan.ignored.length > 0 && <p className="text-[11px] text-amber-600">{t('common.generateRandomMapDialog.plan.ignored', { list: plan.ignored.join('; ') })}</p>}
           <p className="text-[11px] text-muted-foreground">
             {plan.links.map((l) => `${nameOf(l.a)} – ${nameOf(l.b)} (${t(`common.generateRandomMapDialog.plan.link.${l.kind}`)})`).join('; ')}
           </p>

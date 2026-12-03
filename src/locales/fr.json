@@ -109,7 +109,26 @@
     "generateRandomMapDialog": {
       "plan": {
         "title": "Décrire la carte (facultatif)",
-        "placeholder": "Lieux, qui commence où, quel est l’objectif…",
+        "placeholder": "Décrivez la carte comme vous voulez : les lieux, qui commence où, l’objectif, ce que la carte doit avoir plus ou moins (arbres, montagnes, banques de créatures…), les quêtes, même des actes…",
+        "characters": "{{count}} caractères",
+        "settingsApplied": "Appliqué depuis votre description : {{list}}",
+        "ignored": "Non appliqué (aucun réglage correspondant) : {{list}}",
+        "level": {
+          "none": "aucun",
+          "few": "peu",
+          "normal": "normal",
+          "many": "beaucoup"
+        },
+        "setting": {
+          "trees": "arbres",
+          "mountains": "montagnes",
+          "rocks": "rochers",
+          "obstacles": "décor",
+          "treasure": "trésors",
+          "interactables": "sites",
+          "guards": "gardes",
+          "exclude": "exclus"
+        },
         "plan": "Planifier les zones",
         "planning": "Planification…",
         "setUp": "Configurer le service de texte",

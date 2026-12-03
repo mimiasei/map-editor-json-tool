@@ -15,7 +15,7 @@ Kliknij **Generuj losową mapę** (Ctrl+Alt+R). Wybierz **Nazwa mapy**, **Rozmia
 
 ## Opisz mapę {#describe}
 
-Napisz kilka zdań o miejscach, kto zaczyna gdzie i jaki jest cel, i kliknij **Zaplanuj strefy**. Usługa tekstowa (klucz z Kreatora historii, Gemini lub Groq) odpowie planem: strefy, biomy, zagrożenie i połączenia. Zmień nazwy stref lub ich zagrożenie, potem **Użyj tego planu**: stanie się szablonem gry i ustawi rozmiar mapy. Opis opuszcza aplikację; darmowe plany mają limity. Nieprzetestowane w grze.
+Opisz mapę własnymi słowami, tak długo jak chcesz: miejsca, kto zaczyna gdzie, cel i czego mapa ma mieć więcej lub mniej (drzew, gór, banków stworzeń). Potem kliknij **Zaplanuj strefy**. Usługa tekstowa (klucz z Kreatora historii, Gemini lub Groq) odpowie planem: strefy, biomy, zagrożenie i połączenia. Zmień nazwy stref lub ich zagrożenie, potem **Użyj tego planu**: stanie się szablonem gry i ustawi rozmiar mapy. Opis opuszcza aplikację; darmowe plany mają limity. Nieprzetestowane w grze.
 
 ## Nazwy i zadanie celu {#plan-story}
 

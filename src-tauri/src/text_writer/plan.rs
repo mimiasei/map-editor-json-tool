@@ -9,7 +9,8 @@ use serde::{Deserialize, Serialize};
 use super::error::WriterError;
 use super::prompt::sanitize;
 
-pub const MAX_PROMPT_CHARS: usize = 400;
+/** Only a guard against pasting a book (about 5000 tokens); a description can be as detailed as it needs. */
+pub const MAX_PROMPT_CHARS: usize = 20_000;
 const MAX_ZONES: usize = 14;
 const MAX_PLAYERS: usize = 8;
 pub const BIOMES: &[&str] = &["Grass", "Sand", "Deathland", "Snow", "Autumn", "Lava", "Dirt"];
@@ -18,6 +19,11 @@ const ROLES: &[&str] = &["start", "neutral", "treasure", "goal"];
 const SIZES: &[&str] = &["small", "medium", "large"];
 const LINKS: &[&str] = &["road", "guarded", "portal"];
 const GOALS: &[&str] = &["capture", "defeat", "hero"];
+const LEVELS: &[&str] = &["none", "few", "normal", "many"];
+const EXCLUDABLE: &[&str] = &[
+    "creatureBanks", "heroBoosts", "dwellings", "portals", "resourceStorage", "altarsOfMagic", "magicAmplifiers", "shrines", "unitTrade", "adventureSites",
+    "treasureAwards", "marketsTrade",
+];
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -27,6 +33,45 @@ pub struct ZonePlanDraft {
     pub zones: Vec<PlanZone>,
     pub links: Vec<PlanLink>,
     pub goal: PlanGoal,
+    /** What the description asks of the generator; only what it mentions. */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub settings: Option<PlanSettings>,
+    /** Wishes about the map the fields above could not express (shown to the player, not applied). */
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub ignored: Vec<String>,
+}
+
+/// Unknown keys are ignored and an unknown level is dropped: a stray key costs one wish, not the whole plan.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Default)]
+#[serde(rename_all = "camelCase")]
+pub struct PlanSettings {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub trees: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mountains: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rocks: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub obstacles: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub treasure: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub interactables: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub guards: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub exclude: Vec<String>,
+}
+
+fn clean_settings(s: &mut PlanSettings) -> bool {
+    for level in [&mut s.trees, &mut s.mountains, &mut s.rocks, &mut s.obstacles, &mut s.treasure, &mut s.interactables, &mut s.guards] {
+        if !level.as_deref().is_some_and(|l| LEVELS.contains(&l)) {
+            *level = None;
+        }
+    }
+    let mut seen = HashSet::new();
+    s.exclude.retain(|c| EXCLUDABLE.contains(&c.as_str()) && seen.insert(c.clone()));
+    s != &PlanSettings::default()
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -187,6 +232,12 @@ fn validate(p: &mut ZonePlanDraft) -> Result<(), String> {
         l.b = rename[&l.b].clone();
     }
     p.goal.zone = rename[&p.goal.zone].clone();
+    if let Some(settings) = p.settings.as_mut() {
+        if !clean_settings(settings) {
+            p.settings = None;
+        }
+    }
+    p.ignored = p.ignored.iter().map(|i| sanitize(i, 120)).filter(|i| !i.is_empty()).take(8).collect();
     let title = clean_name(&p.title, 40);
     p.title = if title.is_empty() { "Generated map".into() } else { title };
     Ok(())
@@ -233,6 +284,18 @@ mod tests {
     }
 
     #[test]
+    fn settings_keep_what_is_valid() {
+        let with = |extra: &str| GOOD.replace("\"goal\":", &format!("{extra},\"goal\":"));
+        let p = parse_and_validate(&with("\"settings\":{\"trees\":\"few\",\"mountains\":\"lots\",\"colour\":\"red\",\"exclude\":[\"creatureBanks\",\"mines\",\"creatureBanks\"]},\"ignored\":[\"a river through the middle\"]")).unwrap();
+        let s = p.settings.unwrap();
+        assert_eq!(s.trees.as_deref(), Some("few"));
+        assert_eq!(s.mountains, None); // "lots" is not a level
+        assert_eq!(s.exclude, vec!["creatureBanks"]); // mines is not offered, the duplicate goes
+        assert_eq!(p.ignored, vec!["a river through the middle"]);
+        assert!(parse_and_validate(&with("\"settings\":{\"trees\":\"lots\"}")).unwrap().settings.is_none());
+    }
+
+    #[test]
     fn goal_kinds() {
         assert_eq!(parse_and_validate(GOOD).unwrap().goal.kind, "capture"); // the default
         assert!(parse_and_validate(&GOOD.replace("\"goal\":{\"zone\":\"mid\"}", "\"goal\":{\"zone\":\"mid\",\"kind\":\"defeat\"}")).is_ok());
@@ -257,7 +320,8 @@ mod tests {
     #[test]
     fn prompt_limits() {
         assert!(prepare_prompt("short").is_err());
-        assert!(prepare_prompt(&"x".repeat(500)).is_err());
+        assert!(prepare_prompt(&"x".repeat(500)).is_ok()); // no 400-character limit any more
+        assert!(prepare_prompt(&"x".repeat(25_000)).is_err());
         assert!(prepare_prompt("A map of Middle-Earth, start in the Shire").is_ok());
     }
 }

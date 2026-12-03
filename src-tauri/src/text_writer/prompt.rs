@@ -131,7 +131,8 @@ Reply with only a JSON object of this shape:\n\
 {\"title\": string (max 40 chars), \"mapSize\": \"S\"|\"M\"|\"L\"|\"XL\",\n\
  \"zones\": [{\"id\": snake_case (max 24 chars), \"name\": string (max 30 chars, a place name from the description), \"role\": \"start\"|\"neutral\"|\"treasure\"|\"goal\", \"biomes\": [1 to 3 of \"Grass\",\"Sand\",\"Deathland\",\"Snow\",\"Autumn\",\"Lava\",\"Dirt\"], \"size\": \"small\"|\"medium\"|\"large\", \"danger\": integer 1 to 5, \"hero\": string (start zones only: the name of that player's hero, a character from the description, max 30 chars)}],\n\
  \"links\": [{\"a\": zone id, \"b\": zone id, \"kind\": \"road\"|\"guarded\"|\"portal\"}],\n\
- \"goal\": {\"zone\": zone id, \"kind\": \"capture\"|\"defeat\"|\"hero\"}}\n\n\
+ \"goal\": {\"zone\": zone id, \"kind\": \"capture\"|\"defeat\"|\"hero\"},\n\
+ \"settings\": optional object, \"ignored\": optional array of strings}\n\n\
 Meaning: a \"start\" zone is where one player begins (one per player, 1 to 8 players; use 2 unless the description says otherwise). \
 \"neutral\" is ordinary land, \"treasure\" a rich zone worth fighting for, \"goal\" the place the story ends (exactly one goal zone). \
 The top-level \"goal\" says how the story is won: \"capture\" = take the town of the goal zone (when the description says to conquer, capture or take a city, fortress or capital; the default); \
@@ -141,6 +142,10 @@ The top-level \"goal\" says how the story is won: \"capture\" = take the town of
 A \"road\" link is an open way, \"guarded\" a way with strong guards, \"portal\" a magic gate for places that are far apart or cut off by sea or mountains.\n\n\
 Rules: 4 to 12 zones, and every place the description names is its own zone (6 to 10 zones when it names several places); every zone is connected to the rest by links; each pair is linked at most once; players should be several links apart, with treasure and goal zones between them; \
 mapSize S for 2 players with few zones, M for up to 4, L or XL for more zones. Use place names from the description for zone names; keep geography loose, the map has no real coordinates. \
+The description may be long and detailed: map rules, what to include or leave out, even the story. Use all of it for the map. \
+\"settings\" sets only what the description asks for and nothing else (leave a key out to leave it to the app): \"trees\", \"mountains\", \"rocks\" (how much of that scenery), \"obstacles\" (scenery overall), \"treasure\" (treasure piles and rewards), \"interactables\" (sites such as banks and shrines), \"guards\": each one of \"none\", \"few\", \"normal\", \"many\"; \
+\"exclude\": site families to leave out entirely, from \"creatureBanks\", \"heroBoosts\", \"dwellings\", \"portals\", \"resourceStorage\", \"altarsOfMagic\", \"magicAmplifiers\", \"shrines\", \"unitTrade\", \"adventureSites\", \"treasureAwards\", \"marketsTrade\" (\"never any creature banks\" is \"exclude\": [\"creatureBanks\"]). \
+\"ignored\": short phrases (at most 8, in the description's language) for wishes about the MAP that no field above can express; never invent fields. Wishes about quests, acts or the story are handled elsewhere: do not put them in \"ignored\". \
 Language: write the title, the zone names and the hero names in the language the description itself is written in (an English description gets English names, a Norwegian one Norwegian names); never switch language. \
 Every start zone gets a distinct character as \"hero\": a name from the description when it gives one, otherwise an invented name that fits the setting (never a placeholder such as \"Hero One\"). \
 Dangerous places (a dark lord's land) get high danger and fitting biomes; homelands get danger 1 to 2.\n\n\

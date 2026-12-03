@@ -86,6 +86,7 @@ import { PORTAL_SIDS, selectIslandConnections } from './zone-islands'
 import type { PlacedObject } from '@/types/map-context'
 import { boundaryBand, closeBorderLeaks, fortifyZoneBoundaries, placeBorderScenery, sealBoundaryBand, type BoundaryGuardStrength } from './zone-boundary'
 import { scatterProximityGuards } from './zone-guard-scatter'
+import { sceneryFamily } from './zone-decoration'
 import { buildFlatPlaced, reclaimWaterCollisions, repairIsolatedPlayerStarts, repairSealedZones } from './zone-validation'
 import { analyzeBalance, computeExitGuardsByZone, computeZoneWealth, type BalanceReport, type PlayerStartStats } from './balance-analyzer'
 import { extractGameRulesPatch, parseGameTemplateJson, deriveWaterOverrides, deriveObstacleOverrides } from './rmg-template-import'
@@ -147,6 +148,10 @@ export interface GenerateRandomMapOptions {
   gameElevationLayouts?: boolean
   /** 0-1 fraction of each zone's own tiles considered for obstacle scattering (zone-decoration.ts). Defaults to that module's own default. */
   obstacleDensity?: number
+  /** Multiplies the scenery density of every zone, a game template's own per-zone values included (1 = unchanged). */
+  obstacleScale?: number
+  /** Share of each scenery family (trees, mountains, rocks and hills) that stays (1 = all, 0 = none), applied to every decorative placement, the zone walls' rings included. */
+  sceneryKeep?: { trees?: number; mountains?: number; rocks?: number }
   /** 0-1 per-tile roll chance for a dedicated interactable scatter pass
    *  (zone-interactables.ts) — a real, direct density control (issue #237
    *  parts 1/2), independent of `treasureDensity`'s own, separate
@@ -341,7 +346,7 @@ export interface GenerateRandomMapResult {
 }
 
 export async function generateRandomMap(template: MapContainer, catalog: GameCatalog, options: GenerateRandomMapOptions): Promise<GenerateRandomMapResult> {
-  const { sizeX, sizeZ, playerCount, playerSpawnerSid, waterContent: requestedWater = 'normal', waterChance = 0.4, islandsIncludePlayerZones = false, islandLandRatio = 0.4, hillChance = 0, valleyChance = 0, gameElevationLayouts = false, obstacleDensity, interactableDensity, mountainDensity = 0.35, treasureDensity, objectVariety, usePortals: requestedPortals = false, zoneJaggedness = 0.5, zoneSpread = 1, layoutArchetype, boundaryGuardStrength = 'strong', squadDensity = 0.45, roadWindingAmplitude = 3, roadWindingWavelength = 50, rng = Math.random, terrainOnly = false, enabledBiomes, randomPlayerFaction = false, mirrored = false, powerAwareInteractables = false, randomCityCount, contentCountLimits = [{ sid: 'university', maxCount: 1 }], stoneRoadChance = 0.35, roadPointOfInterestChance = 0.8, roadFullConnectivityChance = 0.8, gameTemplateJson, organicTerrainBlending = 0, decorationRoadDecayStrength = 0, decorationCoOccurrenceStrength = 0, decorationElevationDecayStrength = 0, mineGoldBiomeBiasStrength = 0, disabledInteractableSids, includePandoraBox = false, richness, difficulty, tuning = EMPTY_TUNING, onProgress } = options
+  const { sizeX, sizeZ, playerCount, playerSpawnerSid, waterContent: requestedWater = 'normal', waterChance = 0.4, islandsIncludePlayerZones = false, islandLandRatio = 0.4, hillChance = 0, valleyChance = 0, gameElevationLayouts = false, obstacleDensity, obstacleScale, sceneryKeep, interactableDensity, mountainDensity = 0.35, treasureDensity, objectVariety, usePortals: requestedPortals = false, zoneJaggedness = 0.5, zoneSpread = 1, layoutArchetype, boundaryGuardStrength = 'strong', squadDensity = 0.45, roadWindingAmplitude = 3, roadWindingWavelength = 50, rng = Math.random, terrainOnly = false, enabledBiomes, randomPlayerFaction = false, mirrored = false, powerAwareInteractables = false, randomCityCount, contentCountLimits = [{ sid: 'university', maxCount: 1 }], stoneRoadChance = 0.35, roadPointOfInterestChance = 0.8, roadFullConnectivityChance = 0.8, gameTemplateJson, organicTerrainBlending = 0, decorationRoadDecayStrength = 0, decorationCoOccurrenceStrength = 0, decorationElevationDecayStrength = 0, mineGoldBiomeBiasStrength = 0, disabledInteractableSids, includePandoraBox = false, richness, difficulty, tuning = EMPTY_TUNING, onProgress } = options
   if (mirrored && gameTemplateJson) throw new Error('A mirrored map cannot use a game template')
   // Islands and portals link zones across water in ways that are not mirrored, so a mirrored map has neither.
   const waterContent = mirrored && requestedWater === 'islands' ? 'normal' : requestedWater
@@ -1619,7 +1624,7 @@ export async function generateRandomMap(template: MapContainer, catalog: GameCat
   const obstaclePlacements = edgeFramePlacements.concat(riverPoolPlacements, bridgePlacements, mineSurroundPlacements, scatterZoneObstacles({
     sizeX, sizeZ, zones: graph.zones, centers, tilesByZone, zoneBiome, catalogById,
     mapObjects: catalog.mapObjects, excludedNodes: new Set([...roadNodes, ...riverNodes, ...waterNodesAll]), state, rng,
-    density: obstacleDensity, densityByZone, ambientPickupByZone,
+    density: obstacleDensity, densityByZone, densityScale: obstacleScale, ambientPickupByZone,
     roadDistanceField, roadDecayStrength: decorationRoadDecayStrength, coOccurrenceStrength: decorationCoOccurrenceStrength,
     levelsMap: levelsMapFinal, climbsMap: climbsMapFinal, elevationDecayStrength: decorationElevationDecayStrength,
     rmgEnvironmentAssets: catalog.rmgEnvironmentAssets,
@@ -1884,6 +1889,24 @@ export async function generateRandomMap(template: MapContainer, catalog: GameCat
     for (const node of waterCollisionResult.reclaimedNodes) {
       waterMapFinal[node] = 0
       levelsMapFinal[node] = 0
+    }
+  }
+
+  // The description asked for less of a scenery family (see `sceneryKeep`): thin it here, before the border closing below, so the walls that matter
+  // are plugged afterwards. Only decorative placements are touched.
+  if (sceneryKeep) {
+    for (const [sid, group] of objectGroups) {
+      const family = sceneryFamily(sid)
+      const share = family ? sceneryKeep[family] : undefined
+      if (share === undefined || share >= 1) continue
+      for (let i = group.ids.length - 1; i >= 0; i--) {
+        if (!decorativeIds.has(group.ids[i]) || rng() < share) continue
+        tempIdToPlacement.delete(group.ids[i])
+        group.ids.splice(i, 1)
+        group.nodes.splice(i, 1)
+        group.rotations.splice(i, 1)
+        group.levels.splice(i, 1)
+      }
     }
   }
 

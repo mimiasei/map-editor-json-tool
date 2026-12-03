@@ -53,6 +53,7 @@ import MapSizeSelects from '@/components/common/MapSizeSelects'
 import MapPlanPanel, { type PlannedTemplate } from '@/components/common/MapPlanPanel'
 import { dressPlannedMap, type PlanDressResult } from '@/lib/rmg/plan-dress'
 import { addPlanStory } from '@/lib/rmg/plan-story'
+import { settingsToOverrides } from '@/lib/rmg/plan-settings'
 import { useScenarioStore } from '@/store/useScenarioStore'
 import { closestMapSize, DEFAULT_MAP_SIZE, MAP_SIZE_PRESETS, normalizeSizeKey, parseSizeKey, presetKey } from '@/lib/map-size'
 import { generateRandomMapFile, previewTerrain } from '@/lib/rmg/generate-map-file'
@@ -444,6 +445,8 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
         : { waterContent, waterChance, islandsIncludePlayerZones, islandLandRatio, hillChance, valleyChance, obstacleDensity, interactableDensity, mountainDensity, treasureDensity, objectVariety, usePortals, zoneJaggedness, zoneSpread, boundaryGuardStrength, squadDensity, roadWindingAmplitude, roadWindingWavelength, organicTerrainBlending, decorationRoadDecayStrength, decorationCoOccurrenceStrength, decorationElevationDecayStrength, mineGoldBiomeBiasStrength, disabledInteractableSids: [...disabledInteractableSids], enabledBiomes: enabledBiomesList, randomCityCount: DEFAULT_TEMPLATE_OVERRIDES.randomCityCount, richness: undefined, difficulty: undefined, gameElevationLayouts: false, tuning: undefined }
       const thePlan = planned && gameTemplate?.fileName === 'ai-plan.rmg.json' ? planned : null
       let dressInfo: PlanDressResult | null = null
+      // What the description asked of the generator (few trees, no creature banks, ...) replaces the dialog's own values for those settings only.
+      const planOver = thePlan ? settingsToOverrides(thePlan.plan.settings, useCatalogStore.getState().catalog, opts.disabledInteractableSids ?? []) : {}
       const result = await generateRandomMapFile({
         mapName,
         dress: thePlan
@@ -467,9 +470,11 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
         hillChance: opts.hillChance,
         valleyChance: opts.valleyChance,
         obstacleDensity: opts.obstacleDensity,
-        interactableDensity: opts.interactableDensity,
+        obstacleScale: planOver.obstacleScale,
+        sceneryKeep: planOver.sceneryKeep,
+        interactableDensity: planOver.interactableDensity ?? opts.interactableDensity,
         mountainDensity: opts.mountainDensity,
-        treasureDensity: opts.treasureDensity,
+        treasureDensity: planOver.treasureDensity ?? opts.treasureDensity,
         objectVariety: opts.objectVariety,
         usePortals: opts.usePortals,
         zoneJaggedness: opts.zoneJaggedness,
@@ -481,7 +486,7 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
         mirrored: mirroredMap,
         quality: classic.quality,
         boundaryGuardStrength: opts.boundaryGuardStrength,
-        squadDensity: opts.squadDensity,
+        squadDensity: planOver.squadDensity ?? opts.squadDensity,
         roadWindingAmplitude: opts.roadWindingAmplitude,
         roadWindingWavelength: opts.roadWindingWavelength,
         organicTerrainBlending: opts.organicTerrainBlending,
@@ -489,7 +494,7 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
         decorationCoOccurrenceStrength: opts.decorationCoOccurrenceStrength,
         decorationElevationDecayStrength: opts.decorationElevationDecayStrength,
         mineGoldBiomeBiasStrength: opts.mineGoldBiomeBiasStrength,
-        disabledInteractableSids: opts.disabledInteractableSids,
+        disabledInteractableSids: planOver.disabledInteractableSids ?? opts.disabledInteractableSids,
         includePandoraBox: classic.includePandoraBox,
         randomCityCount: limitCities ? cityTotalShown : opts.randomCityCount,
         maxHeroes,

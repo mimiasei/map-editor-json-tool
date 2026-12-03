@@ -109,7 +109,26 @@
     "generateRandomMapDialog": {
       "plan": {
         "title": "Beskriv kartet (valgfritt)",
-        "placeholder": "Steder, hvem som starter hvor, hva målet er …",
+        "placeholder": "Beskriv kartet som du vil: stedene, hvem som starter hvor, målet, hva kartet skal ha mer eller mindre av (trær, fjell, skapningsbanker …), oppdragene, til og med akter …",
+        "characters": "{{count}} tegn",
+        "settingsApplied": "Brukt fra beskrivelsen din: {{list}}",
+        "ignored": "Ikke brukt (ingen innstilling for det): {{list}}",
+        "level": {
+          "none": "ingen",
+          "few": "få",
+          "normal": "vanlig",
+          "many": "mange"
+        },
+        "setting": {
+          "trees": "trær",
+          "mountains": "fjell",
+          "rocks": "steiner",
+          "obstacles": "kulisser",
+          "treasure": "skatter",
+          "interactables": "steder",
+          "guards": "vaktene",
+          "exclude": "utelatt"
+        },
         "plan": "Planlegg sonene",
         "planning": "Planlegger …",
         "setUp": "Sett opp teksttjenesten",

@@ -109,7 +109,26 @@
     "generateRandomMapDialog": {
       "plan": {
         "title": "Karte beschreiben (optional)",
-        "placeholder": "Orte, wer wo startet, was das Ziel ist …",
+        "placeholder": "Beschreibe die Karte, wie du möchtest: die Orte, wer wo startet, das Ziel, wovon die Karte mehr oder weniger haben soll (Bäume, Berge, Kreaturenbanken …), die Quests, sogar Akte …",
+        "characters": "{{count}} Zeichen",
+        "settingsApplied": "Aus deiner Beschreibung übernommen: {{list}}",
+        "ignored": "Nicht umgesetzt (keine Einstellung dafür): {{list}}",
+        "level": {
+          "none": "keine",
+          "few": "wenige",
+          "normal": "normal",
+          "many": "viele"
+        },
+        "setting": {
+          "trees": "Bäume",
+          "mountains": "Berge",
+          "rocks": "Felsen",
+          "obstacles": "Kulisse",
+          "treasure": "Schätze",
+          "interactables": "Stätten",
+          "guards": "Wachen",
+          "exclude": "weggelassen"
+        },
         "plan": "Zonen planen",
         "planning": "Plane …",
         "setUp": "Textdienst einrichten",

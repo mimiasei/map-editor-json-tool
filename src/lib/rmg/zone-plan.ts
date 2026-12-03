@@ -4,6 +4,7 @@
 // set from one bundled skeleton template so nothing is invented. Not played in the game.
 
 import { BIOME_NAMES } from '@/lib/map-grid/terrain-colors'
+import { cleanSettings, type PlanSettings } from './plan-settings'
 
 export const PLAN_BIOMES = Object.values(BIOME_NAMES) as string[]
 export const PLAN_ROLES = ['start', 'neutral', 'treasure', 'goal'] as const
@@ -37,6 +38,10 @@ export interface ZonePlan {
   zones: PlanZone[]
   links: { a: string; b: string; kind: PlanLink }[]
   goal: { zone: string; kind: PlanGoalKind }
+  /** The description's wishes for the generator (see plan-settings.ts). */
+  settings?: PlanSettings
+  /** Wishes about the map that no field could express, for the player to read. */
+  ignored?: string[]
 }
 
 /** An id is only a label the links point at (a model writes "nord_øy"): any short text without control characters. */
@@ -102,7 +107,9 @@ export function validateZonePlan(input: unknown): { plan: ZonePlan } | { error: 
   const goalIsStart = zones.find((z) => z.id === goalZone)!.role === 'start'
   if (goalKind === 'hero' && (!goalIsStart || players < 2)) return { error: 'a goal of kind hero needs two start zones and the goal zone must be the enemy start zone' }
   if (goalKind !== 'hero' && goalIsStart) return { error: 'the goal cannot be a start zone' }
-  return { plan: { title: cleanName(p.title, 40) || 'Generated map', mapSize, zones, links, goal: { zone: goalZone, kind: goalKind } } }
+  const settings = cleanSettings(p.settings)
+  const ignored = Array.isArray(p.ignored) ? p.ignored.filter((x): x is string => typeof x === 'string' && x.trim() !== '').slice(0, 8).map((x) => x.trim().slice(0, 120)) : []
+  return { plan: { title: cleanName(p.title, 40) || 'Generated map', mapSize, zones, links, goal: { zone: goalZone, kind: goalKind }, ...(settings ? { settings } : {}), ...(ignored.length > 0 ? { ignored } : {}) } }
 }
 
 // ─── Converter ──────────────────────────────────────────────────────────────
