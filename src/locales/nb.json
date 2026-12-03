@@ -115,6 +115,12 @@
         "setUp": "Sett opp teksttjenesten",
         "needsDesktop": "Å planlegge et kart fra en beskrivelse krever skrivebordsappen.",
         "disclosure": "Beskrivelsen sendes til teksttjenesten du har satt opp (Gemini eller Groq). Gratisnivåer har grenser, og leverandøren kan bruke det du sender. Ellers forlater ingenting appen.",
+        "goalKind": {
+          "capture": "Seier ved å ta målbyen",
+          "defeat": "Seier ved å beseire vaktene i målsonen",
+          "hero": "Seier ved å beseire fiendens helt"
+        },
+        "goalKindHint": "Hvordan historien vinnes. For «fiendens helt» må målsonen være fiendens startsone.",
         "hero": "Heltenavn",
         "withStory": "Legg også til en intro og et oppdrag for å ta målbyen",
         "storyFailed": "Introen og oppdraget kunne ikke legges til: {{reason}}",

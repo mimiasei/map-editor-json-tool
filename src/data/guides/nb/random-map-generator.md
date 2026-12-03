@@ -21,6 +21,10 @@ Skriv noen setninger om stedene, hvem som starter hvor og målet, og klikk **Pla
 
 Den første byen i hver sone får sonens navn. Med **Legg også til en intro og et oppdrag for å ta målbyen** avkrysset får kartet også en introdialog og et oppdrag som avslutter kartet når du tar målbyen. Tekstene er på engelsk; teksttjenesten skriver dem hvis den er satt opp. Helten i en startsone får navnet i feltet **Heltenavn** (en kopi av spillets helt med nytt navn). Ikke testet i spillet.
 
+## Hvordan kartet vinnes {#goal-kinds}
+
+Målarten i planen kommer fra formuleringen din og kan endres under sonelisten: ta målbyen, beseire vaktene i målsonen (monster eller sjef) eller beseire fiendens helt (målsonen er da fiendens startsone, og kartet får seierskravet Vokterens fall). Ikke testet i spillet.
+
 ## Spillmal {#template}
 
 **Bruk en spillmal…** bygger kartet fra en av spillets egne maler. Malen bestemmer da spillere, helter, rikdom, objekter og vann, og disse valgene blir grå.

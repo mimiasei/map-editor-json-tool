@@ -21,6 +21,10 @@ Type a few sentences about the places, who starts where and the goal, then click
 
 Each zone's first town gets the zone's name. With **Also add an intro and a quest to take the goal town** ticked, the map also gets an intro dialog and a quest that ends the map when you take the goal town. Texts are English; the text service writes them when it is set up. A start zone's hero gets the name in its **Hero name** box (a copy of the game's hero under a new name). Untested in the game.
 
+## How the map is won {#goal-kinds}
+
+The plan's goal kind comes from your wording and can be changed under the zone list: take the goal town (conquer, capture), defeat the goal zone's guards (slay a monster or boss), or defeat the enemy hero (the goal zone is then the enemy's start zone and the map gets the Guardian's Demise win condition). Untested in the game.
+
 ## Game template {#template}
 
 **Use a game template…** builds the map from one of the game's own templates. The template then sets players, heroes, richness, objects and water, and those controls turn grey.

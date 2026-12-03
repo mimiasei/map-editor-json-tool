@@ -10,6 +10,9 @@ export const PLAN_ROLES = ['start', 'neutral', 'treasure', 'goal'] as const
 export const PLAN_SIZES = ['small', 'medium', 'large'] as const
 export const PLAN_LINKS = ['road', 'guarded', 'portal'] as const
 export const PLAN_MAP_SIZES = { S: 96, M: 128, L: 160, XL: 192 } as const
+/** How the story is won: take the goal zone's town, defeat the guards of the goal zone, or defeat the enemy player's hero (the goal zone is then that player's start zone). */
+export const PLAN_GOALS = ['capture', 'defeat', 'hero'] as const
+export type PlanGoalKind = (typeof PLAN_GOALS)[number]
 export const MAX_PLAN_ZONES = 14
 export const MAX_PLAN_PLAYERS = 8
 
@@ -33,7 +36,7 @@ export interface ZonePlan {
   mapSize: keyof typeof PLAN_MAP_SIZES
   zones: PlanZone[]
   links: { a: string; b: string; kind: PlanLink }[]
-  goal: { zone: string }
+  goal: { zone: string; kind: PlanGoalKind }
 }
 
 const ID = /^[a-z][a-z0-9_]{0,23}$/
@@ -90,10 +93,15 @@ export function validateZonePlan(input: unknown): { plan: ZonePlan } | { error: 
   const lost = zones.filter((z) => !reached.has(z.id))
   if (lost.length) return { error: `zone "${lost[0].id}" is not connected to the rest` }
   // Players must be able to walk to each other without a portal only if no portal is needed: a start zone linked by portals alone is cut off at the start.
-  const goalZone = String((p.goal as Record<string, unknown> | undefined)?.zone ?? '')
+  const rawGoal = (p.goal ?? {}) as Record<string, unknown>
+  const goalZone = String(rawGoal.zone ?? '')
+  const goalKind = (rawGoal.kind ?? 'capture') as PlanGoalKind
   if (!ids.has(goalZone)) return { error: `goal.zone "${goalZone.slice(0, 30)}" is not a declared zone` }
-  if (zones.find((z) => z.id === goalZone)!.role === 'start') return { error: 'the goal cannot be a start zone' }
-  return { plan: { title: cleanName(p.title, 40) || 'Generated map', mapSize, zones, links, goal: { zone: goalZone } } }
+  if (!(PLAN_GOALS as readonly string[]).includes(goalKind)) return { error: `goal.kind must be one of ${PLAN_GOALS.join(', ')}` }
+  const goalIsStart = zones.find((z) => z.id === goalZone)!.role === 'start'
+  if (goalKind === 'hero' && (!goalIsStart || players < 2)) return { error: 'a goal of kind hero needs two start zones and the goal zone must be the enemy start zone' }
+  if (goalKind !== 'hero' && goalIsStart) return { error: 'the goal cannot be a start zone' }
+  return { plan: { title: cleanName(p.title, 40) || 'Generated map', mapSize, zones, links, goal: { zone: goalZone, kind: goalKind } } }
 }
 
 // ─── Converter ──────────────────────────────────────────────────────────────

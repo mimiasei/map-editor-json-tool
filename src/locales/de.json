@@ -115,6 +115,12 @@
         "setUp": "Textdienst einrichten",
         "needsDesktop": "Eine Karte aus einer Beschreibung zu planen braucht die Desktop-App.",
         "disclosure": "Die Beschreibung wird an den eingerichteten Textdienst (Gemini oder Groq) gesendet. Kostenlose Stufen haben Limits, und der Anbieter darf das Gesendete nutzen. Sonst verlässt nichts die App.",
+        "goalKind": {
+          "capture": "Sieg durch Einnahme der Zielstadt",
+          "defeat": "Sieg durch Besiegen der Wachen der Zielzone",
+          "hero": "Sieg durch Besiegen des feindlichen Helden"
+        },
+        "goalKindHint": "Wie die Geschichte gewonnen wird. Beim „feindlichen Helden“ muss die Zielzone die Startzone des Feindes sein.",
         "hero": "Heldenname",
         "withStory": "Außerdem ein Intro und eine Quest zum Einnehmen der Zielstadt hinzufügen",
         "storyFailed": "Intro und Quest konnten nicht hinzugefügt werden: {{reason}}",

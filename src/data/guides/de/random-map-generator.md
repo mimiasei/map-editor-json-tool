@@ -21,6 +21,10 @@ Schreibe ein paar Sätze über Orte, wer wo startet und das Ziel, und klicke auf
 
 Die erste Stadt jeder Zone erhält den Namen der Zone. Mit **Außerdem ein Intro und eine Quest zum Einnehmen der Zielstadt hinzufügen** bekommt die Karte auch einen Intro-Dialog und eine Quest, die die Karte beendet, sobald du die Zielstadt einnimmst. Die Texte sind englisch; der Textdienst schreibt sie, wenn er eingerichtet ist. Der Held einer Startzone bekommt den Namen aus seinem Feld **Heldenname** (eine Kopie des Spielhelden mit neuem Namen). Im Spiel ungetestet.
 
+## Wie die Karte gewonnen wird {#goal-kinds}
+
+Die Zielart des Plans stammt aus deiner Formulierung und lässt sich unter der Zonenliste ändern: die Zielstadt einnehmen, die Wachen der Zielzone besiegen (Monster oder Boss) oder den feindlichen Helden besiegen (die Zielzone ist dann die Startzone des Feindes, und die Karte erhält die Siegbedingung Der Untergang des Wächters). Im Spiel ungetestet.
+
 ## Spielvorlage {#template}
 
 **Spielvorlage verwenden…** baut die Karte aus einer der Vorlagen des Spiels. Die Vorlage legt dann Spieler, Helden, Reichtum, Objekte und Wasser fest, und diese Regler werden grau.

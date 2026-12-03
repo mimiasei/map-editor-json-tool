@@ -13,7 +13,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import TextWriterSettingsDialog from '@/components/story/TextWriterSettingsDialog'
 import { MAX_PLAN_PROMPT_CHARS, describeError, onWriterStatus, planMapFromPrompt, textWriterReady, textWriterSupported, type TextWriterError } from '@/lib/text-writer'
-import { PLAN_MAP_SIZES, validateZonePlan, zonePlanToGameTemplate, type ZonePlan } from '@/lib/rmg/zone-plan'
+import { PLAN_GOALS, PLAN_MAP_SIZES, validateZonePlan, zonePlanToGameTemplate, type ZonePlan } from '@/lib/rmg/zone-plan'
 import { readBundledGameTemplateJson } from '@/lib/rmg/rmg-template-catalog'
 import { presetKey } from '@/lib/map-size'
 
@@ -132,7 +132,13 @@ export default function MapPlanPanel({ disabled, onUse }: Props) {
           <p className="text-[11px] text-muted-foreground">
             {plan.links.map((l) => `${nameOf(l.a)} – ${nameOf(l.b)} (${t(`common.generateRandomMapDialog.plan.link.${l.kind}`)})`).join('; ')}
           </p>
-          <p className="text-[11px] text-muted-foreground">{t('common.generateRandomMapDialog.plan.goal', { zone: nameOf(plan.goal.zone) })}</p>
+          <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
+            <span className="shrink-0">{t('common.generateRandomMapDialog.plan.goal', { zone: nameOf(plan.goal.zone) })}</span>
+            <Select value={plan.goal.kind} onValueChange={(v) => setPlan({ ...plan, goal: { ...plan.goal, kind: v as ZonePlan['goal']['kind'] } })}>
+              <SelectTrigger className="h-6 flex-1 text-xs" title={t('common.generateRandomMapDialog.plan.goalKindHint')}><SelectValue /></SelectTrigger>
+              <SelectContent>{PLAN_GOALS.map((g) => <SelectItem key={g} value={g}>{t(`common.generateRandomMapDialog.plan.goalKind.${g}`)}</SelectItem>)}</SelectContent>
+            </Select>
+          </div>
           <label className="flex items-center gap-2 text-xs">
             <Checkbox checked={withStory} onCheckedChange={(v) => setWithStory(v === true)} />
             {t('common.generateRandomMapDialog.plan.withStory')}

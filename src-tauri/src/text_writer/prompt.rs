@@ -131,9 +131,12 @@ Reply with only a JSON object of this shape:\n\
 {\"title\": string (max 40 chars), \"mapSize\": \"S\"|\"M\"|\"L\"|\"XL\",\n\
  \"zones\": [{\"id\": snake_case (max 24 chars), \"name\": string (max 30 chars, a place name from the description), \"role\": \"start\"|\"neutral\"|\"treasure\"|\"goal\", \"biomes\": [1 to 3 of \"Grass\",\"Sand\",\"Deathland\",\"Snow\",\"Autumn\",\"Lava\",\"Dirt\"], \"size\": \"small\"|\"medium\"|\"large\", \"danger\": integer 1 to 5, \"hero\": string (start zones only: the name of that player's hero, a character from the description, max 30 chars)}],\n\
  \"links\": [{\"a\": zone id, \"b\": zone id, \"kind\": \"road\"|\"guarded\"|\"portal\"}],\n\
- \"goal\": {\"zone\": zone id}}\n\n\
+ \"goal\": {\"zone\": zone id, \"kind\": \"capture\"|\"defeat\"|\"hero\"}}\n\n\
 Meaning: a \"start\" zone is where one player begins (one per player, 1 to 8 players; use 2 unless the description says otherwise). \
-\"neutral\" is ordinary land, \"treasure\" a rich zone worth fighting for, \"goal\" the place the story ends (never a start zone, exactly one). \
+\"neutral\" is ordinary land, \"treasure\" a rich zone worth fighting for, \"goal\" the place the story ends (exactly one goal zone). \
+The top-level \"goal\" says how the story is won: \"capture\" = take the town of the goal zone (when the description says to conquer, capture or take a city, fortress or capital; the default); \
+\"defeat\" = defeat the guards of the goal zone (when it says to kill, slay or defeat a monster, dragon, guardian or boss); \
+\"hero\" = defeat the enemy player's hero (when it says to beat a rival lord, commander or hero): then the goal zone is that enemy's own \"start\" zone, there are two or more start zones, and that start zone's \"hero\" is the enemy. For \"capture\" and \"defeat\" the goal zone is never a start zone. \
 \"danger\" is how strongly the zone and the roads into it are guarded (start zones: 1). Biomes: Grass is green land, Autumn forest and hills, Sand desert, Snow ice, Deathland undead wastes, Lava volcanic ground, Dirt barren plains. \
 A \"road\" link is an open way, \"guarded\" a way with strong guards, \"portal\" a magic gate for places that are far apart or cut off by sea or mountains.\n\n\
 Rules: 4 to 12 zones, and every place the description names is its own zone (6 to 10 zones when it names several places); every zone is connected to the rest by links; each pair is linked at most once; players should be several links apart, with treasure and goal zones between them; \
@@ -143,7 +146,7 @@ Example of a valid reply:\n\
 {\"title\":\"The Pass\",\"mapSize\":\"S\",\"zones\":[{\"id\":\"west_keep\",\"name\":\"West Keep\",\"role\":\"start\",\"biomes\":[\"Grass\"],\"size\":\"medium\",\"danger\":1,\"hero\":\"Sir Aldric\"},\
 {\"id\":\"east_keep\",\"name\":\"East Keep\",\"role\":\"start\",\"biomes\":[\"Grass\"],\"size\":\"medium\",\"danger\":1,\"hero\":\"Lady Maren\"},\
 {\"id\":\"the_pass\",\"name\":\"The Pass\",\"role\":\"goal\",\"biomes\":[\"Dirt\"],\"size\":\"medium\",\"danger\":3}],\
-\"links\":[{\"a\":\"west_keep\",\"b\":\"the_pass\",\"kind\":\"guarded\"},{\"a\":\"east_keep\",\"b\":\"the_pass\",\"kind\":\"guarded\"}],\"goal\":{\"zone\":\"the_pass\"}}"
+\"links\":[{\"a\":\"west_keep\",\"b\":\"the_pass\",\"kind\":\"guarded\"},{\"a\":\"east_keep\",\"b\":\"the_pass\",\"kind\":\"guarded\"}],\"goal\":{\"zone\":\"the_pass\",\"kind\":\"capture\"}}"
         .to_string()
 }
 

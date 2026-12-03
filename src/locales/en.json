@@ -115,6 +115,12 @@
         "setUp": "Set up the text service",
         "needsDesktop": "Planning a map from a description needs the desktop app.",
         "disclosure": "The description is sent to the text service you set up (Gemini or Groq). Free tiers have limits and the provider may use what you send. Nothing else leaves the app.",
+        "goalKind": {
+          "capture": "Win by taking the goal town",
+          "defeat": "Win by defeating the goal zone's guards",
+          "hero": "Win by defeating the enemy hero"
+        },
+        "goalKindHint": "How the story is won. For \"enemy hero\" the goal zone must be the enemy's start zone.",
         "hero": "Hero name",
         "withStory": "Also add an intro and a quest to take the goal town",
         "storyFailed": "The intro and quest could not be added: {{reason}}",

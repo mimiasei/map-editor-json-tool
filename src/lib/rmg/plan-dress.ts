@@ -1,7 +1,10 @@
-// ─── Put the plan's names on the generated map (issue #332) ─────────────────────
+// ─── Put the plan's names and goal on the generated map (issue #332) ────────────
 // The generator knows the zones only as numbers. The plan's zone order is the template's zone order, so zone N of the map is plan.zones[N]:
-// each zone's first town gets the zone's name, the goal zone's town gets an entity sid so a quest can point at it, and a start zone's hero can be
-// renamed. Same rules as the H3 import: a town's `customCityName` is a localization sid (plain text would show as "LOC:<text>" in the game), and a
+// each zone's first town gets the zone's name, a start zone's hero can be renamed, and the goal is wired up by its kind:
+//   capture: the goal zone's town gets an entity sid a quest can point at;
+//   defeat:  the guard squad nearest that town gets one (falls back to capture when the zone has no concrete squad);
+//   hero:    the map's own "Guardian's Demise" win condition (defeat the opponent's main hero); nothing to tag.
+// Same rules as the H3 import: a town's `customCityName` is a localization sid (plain text would show as "LOC:<text>" in the game), and a
 // renamed hero is a custom clone of the generated one with its own name token. The caller registers `tokens` and `customHeroes` in the project.
 // Not played in the game.
 
@@ -13,12 +16,14 @@ import { dedupeSid, generateDisplayNameSid } from '@/lib/slugify'
 import { mapNameSnakeCase, mintCustomHeroSid } from '@/lib/zip-export'
 import { containerToRawBlocks } from '@/store/useMapDocumentStore'
 import type { CustomHeroDefinition } from '@/types/hero'
-import type { ZonePlan } from './zone-plan'
+import { DEFAULT_WIN_OPTIONS } from './win-conditions'
+import type { PlanGoalKind, ZonePlan } from './zone-plan'
 
-export interface GoalTown {
-  /** The entity sid the story's capture quest points at. */
-  sid: string
-  /** The name the town was given (the goal zone's name). */
+export interface GoalTarget {
+  kind: PlanGoalKind
+  /** The entity sid a quest points at (a town for capture, a squad for defeat); none for hero. */
+  sid?: string
+  /** The name the story uses: the goal zone's name, or the enemy hero's name for kind hero. */
   name: string
 }
 
@@ -26,11 +31,13 @@ export interface PlanDressResult {
   container: MapContainer
   /** Towns that got a zone name. */
   named: number
-  goal: GoalTown | null
+  goal: GoalTarget | null
   /** Localization sid -> text, for the towns' and heroes' names. */
   tokens: Record<string, string>
   /** Renamed heroes, to register with the project (they ship in the publish zip). */
   customHeroes: CustomHeroDefinition[]
+  /** Things the plan asked for that the map could not give (for the log). */
+  notes: string[]
 }
 
 const CITY_SIDS = new Set(['city-spawner', 'random-city'])
@@ -44,6 +51,7 @@ export function dressPlannedMap(
   const snake = mapNameSnakeCase(options.mapName)
   const tokens: Record<string, string> = {}
   const takenTokens: string[] = []
+  const notes: string[] = []
   const nameToken = (text: string): string => {
     const sid = dedupeSid(`${snake}_${generateDisplayNameSid(text, [])}`, takenTokens)
     takenTokens.push(sid)
@@ -53,7 +61,9 @@ export function dressPlannedMap(
   const ctx = extractMapContext(containerToRawBlocks(container))
   const named = new Set<number>()
   let result = container
-  let goal: GoalTown | null = null
+  let captureGoal: GoalTarget | null = null
+  let goalTown: { node: number } | null = null
+  const goalZoneId = plan.zones.findIndex((z) => z.id === plan.goal.zone)
   const towns = ctx.placedObjects.filter((o) => CITY_SIDS.has(o.sid) && o.type === 0)
   // player towns first, so a start zone's own city is the one that carries its name
   towns.sort((a, b) => Number(b.sid === 'city-spawner') - Number(a.sid === 'city-spawner'))
@@ -63,10 +73,11 @@ export function dressPlannedMap(
     if (!zone || named.has(zoneId)) continue
     named.add(zoneId)
     result = applyMapEdit(result, { kind: 'setCityName', entityType: town.type, entityId: town.id, customCityName: nameToken(zone.name) }).container
-    if (zone.id === plan.goal.zone) {
+    if (zoneId === goalZoneId && plan.goal.kind !== 'hero') {
       const sid = `${snake}_goal_town`
       result = applyMapEdit(result, { kind: 'assignEntitySid', entityType: town.type, entityId: town.id, sid }).container
-      goal = { sid, name: zone.name }
+      captureGoal = { kind: 'capture', sid, name: zone.name }
+      goalTown = { node: town.node }
     }
   }
 
@@ -82,5 +93,25 @@ export function dressPlannedMap(
     result = applyMapEdit(result, { kind: 'setHeroSid', entityType: spawner.type, entityId: spawner.id, heroSid }).container
     customHeroes.push({ heroSid, sourceHeroSid: sourceSid, definition: { ...base, id: heroSid, name: nameToken(zone.hero) } })
   })
-  return { container: result, named: named.size, goal, tokens, customHeroes }
+
+  let goal: GoalTarget | null = captureGoal
+  const goalZone = plan.zones[goalZoneId]
+  if (plan.goal.kind === 'defeat' && goalZone) {
+    // The concrete guard squads of the goal zone (random-squad placeholders have no fixed identity to point a quest at); the one nearest the town.
+    const squads = ctx.placedObjects.filter((o) => o.type === 2 && zoneIdByNode[o.node] === goalZoneId)
+    const sizeX = ctx.sizeX
+    const near = (node: number): number => (goalTown ? Math.hypot((node % sizeX) - (goalTown.node % sizeX), Math.floor(node / sizeX) - Math.floor(goalTown.node / sizeX)) : 0)
+    const guard = [...squads].sort((a, b) => near(a.node) - near(b.node))[0]
+    if (guard) {
+      const sid = `${snake}_goal_guard`
+      result = applyMapEdit(result, { kind: 'assignEntitySid', entityType: guard.type, entityId: guard.id, sid }).container
+      goal = { kind: 'defeat', sid, name: goalZone.name }
+    } else {
+      notes.push(`The goal zone "${goalZone.name}" has no guard squad to defeat; the goal is its town instead.`)
+    }
+  } else if (plan.goal.kind === 'hero' && goalZone) {
+    result = applyMapEdit(result, { kind: 'setWinConditions', active: ['classic', 'guardians-demise'], options: DEFAULT_WIN_OPTIONS, cityHoldId: null }).container
+    goal = { kind: 'hero', name: goalZone.hero || goalZone.name }
+  }
+  return { container: result, named: named.size, goal, tokens, customHeroes, notes }
 }

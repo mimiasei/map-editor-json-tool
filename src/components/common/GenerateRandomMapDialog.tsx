@@ -450,7 +450,8 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
           ? (container, zoneIdByNode) => {
               const dressed = dressPlannedMap(container, thePlan.plan, zoneIdByNode, { mapName, catalog: useCatalogStore.getState().catalog, existingHeroSids: Object.keys(useScenarioStore.getState().customHeroes) })
               dressInfo = dressed
-              logInfo(`Planned map: ${dressed.named} towns named after their zones, ${dressed.customHeroes.length} heroes renamed`)
+              logInfo(`Planned map: ${dressed.named} towns named after their zones, ${dressed.customHeroes.length} heroes renamed, goal: ${dressed.goal?.kind ?? 'none'}`)
+              for (const n of dressed.notes) logWarn(n)
               return dressed.container
             }
           : undefined,

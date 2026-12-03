@@ -21,6 +21,10 @@ Cliquez sur **Générer une carte aléatoire** (Ctrl+Alt+R). Choisissez un **Nom
 
 La première ville de chaque zone reçoit le nom de la zone. Avec **Ajouter aussi une introduction et une quête pour prendre la ville objectif** cochée, la carte reçoit aussi un dialogue d’introduction et une quête qui termine la carte quand vous prenez la ville objectif. Les textes sont en anglais ; le service de texte les écrit s’il est configuré. Le héros d’une zone de départ prend le nom de sa case **Nom du héros** (une copie du héros du jeu sous un nouveau nom). Non testé dans le jeu.
 
+## Comment la carte est gagnée {#goal-kinds}
+
+Le type d’objectif du plan découle de votre formulation et se change sous la liste des zones : prendre la ville objectif, battre les gardes de la zone objectif (monstre ou boss) ou battre le héros ennemi (la zone objectif est alors la zone de départ de l’ennemi et la carte reçoit la condition de victoire Trépas du gardien). Non testé dans le jeu.
+
 ## Modèle de jeu {#template}
 
 **Utiliser un modèle de jeu…** construit la carte à partir d'un des modèles du jeu. Le modèle fixe alors les joueurs, les héros, la richesse, les objets et l'eau, et ces réglages deviennent grisés.

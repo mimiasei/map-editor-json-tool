@@ -17,6 +17,7 @@ const MAP_SIZES: &[&str] = &["S", "M", "L", "XL"];
 const ROLES: &[&str] = &["start", "neutral", "treasure", "goal"];
 const SIZES: &[&str] = &["small", "medium", "large"];
 const LINKS: &[&str] = &["road", "guarded", "portal"];
+const GOALS: &[&str] = &["capture", "defeat", "hero"];
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -54,6 +55,13 @@ pub struct PlanLink {
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct PlanGoal {
     pub zone: String,
+    /** "capture" (default), "defeat" or "hero". */
+    #[serde(default = "default_goal_kind")]
+    pub kind: String,
+}
+
+fn default_goal_kind() -> String {
+    "capture".into()
 }
 
 /// Cleans the player's sentence and enforces the size limit.
@@ -158,9 +166,15 @@ fn validate(p: &mut ZonePlanDraft) -> Result<(), String> {
     if let Some(z) = p.zones.iter().find(|z| !reached.contains(z.id.as_str())) {
         return Err(format!("zone \"{}\" is not connected to the rest", z.id));
     }
+    if !GOALS.contains(&p.goal.kind.as_str()) {
+        return Err(format!("goal.kind must be one of {}", GOALS.join(", ")));
+    }
     match p.zones.iter().find(|z| z.id == p.goal.zone) {
         None => return Err(format!("goal.zone \"{}\" is not a declared zone", sanitize(&p.goal.zone, 30))),
-        Some(z) if z.role == "start" => return Err("the goal cannot be a start zone".into()),
+        Some(z) if p.goal.kind == "hero" && (z.role != "start" || players < 2) => {
+            return Err("a goal of kind hero needs two start zones and the goal zone must be the enemy start zone".into())
+        }
+        Some(z) if p.goal.kind != "hero" && z.role == "start" => return Err("the goal cannot be a start zone".into()),
         _ => {}
     }
     // From here on the ids are ours: ASCII, in order, so the template builder never sees model text as an identifier.
@@ -216,6 +230,15 @@ mod tests {
         assert_eq!(p.links[0].b, "zone_3");
         assert_eq!(p.goal.zone, "zone_3");
         assert!(parse_and_validate(&GOOD.replace("\"id\":\"right\"", "\"id\":\"left\"")).is_err()); // two zones with one id
+    }
+
+    #[test]
+    fn goal_kinds() {
+        assert_eq!(parse_and_validate(GOOD).unwrap().goal.kind, "capture"); // the default
+        assert!(parse_and_validate(&GOOD.replace("\"goal\":{\"zone\":\"mid\"}", "\"goal\":{\"zone\":\"mid\",\"kind\":\"defeat\"}")).is_ok());
+        assert!(parse_and_validate(&GOOD.replace("\"goal\":{\"zone\":\"mid\"}", "\"goal\":{\"zone\":\"mid\",\"kind\":\"hero\"}")).is_err()); // not a start zone
+        assert!(parse_and_validate(&GOOD.replace("\"goal\":{\"zone\":\"mid\"}", "\"goal\":{\"zone\":\"right\",\"kind\":\"hero\"}")).is_ok());
+        assert!(parse_and_validate(&GOOD.replace("\"goal\":{\"zone\":\"mid\"}", "\"goal\":{\"zone\":\"mid\",\"kind\":\"win\"}")).is_err());
     }
 
     #[test]

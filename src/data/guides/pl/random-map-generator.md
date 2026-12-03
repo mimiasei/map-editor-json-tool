@@ -21,6 +21,10 @@ Napisz kilka zdań o miejscach, kto zaczyna gdzie i jaki jest cel, i kliknij **Z
 
 Pierwsze miasto każdej strefy dostaje jej nazwę. Przy zaznaczonej opcji **Dodaj też intro i zadanie zdobycia miasta-celu** mapa dostaje też dialog wstępny i zadanie, które kończy mapę po zdobyciu miasta-celu. Teksty są po angielsku; usługa tekstowa pisze je, jeśli jest skonfigurowana. Bohater strefy startowej dostaje imię z pola **Imię bohatera** (kopia bohatera z gry pod nowym imieniem). Nieprzetestowane w grze.
 
+## Jak wygrywa się mapę {#goal-kinds}
+
+Rodzaj celu w planie wynika z twojego opisu i można go zmienić pod listą stref: zdobyć miasto-cel, pokonać strażników strefy celu (potwór lub boss) albo pokonać bohatera wroga (strefa celu to wtedy strefa startowa wroga, a mapa dostaje warunek zwycięstwa Zguba strażnika). Nieprzetestowane w grze.
+
 ## Szablon gry {#template}
 
 **Użyj szablonu gry…** buduje mapę z jednego z szablonów gry. Szablon ustala wtedy graczy, bohaterów, bogactwo, obiekty i wodę, a te ustawienia robią się szare.
