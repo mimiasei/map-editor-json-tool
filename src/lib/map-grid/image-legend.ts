@@ -7,6 +7,7 @@
 // Verified on a real hand-painted sample (512x512, 8 colours): 99.4% of its pixels were exact palette colours, the rest anti-aliasing; every colour pair of the default
 // legend is at least 112 apart in RGB, so a snap tolerance of 48 never has two answers.
 
+import { blobs, downscaleMajority, fillUnset, mergeSpecks, speckThreshold, UNSET } from './image-raster'
 import type { BiomeId } from './terrain-colors'
 
 export type LegendMeaning =
@@ -70,7 +71,6 @@ const DEFAULT_LEGEND: LegendEntry[] = [
 ]
 
 const distance = (a: readonly number[], b: readonly number[]) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])
-const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const
 
 /** The colours of an image worth putting in the legend, each with a first guess at its meaning from the default legend (an unrecognised colour is `ignore`). */
 export function suggestLegend(width: number, height: number, rgba: Uint8ClampedArray): LegendEntry[] {
@@ -87,56 +87,6 @@ export function suggestLegend(width: number, height: number, rgba: Uint8ClampedA
     out.push({ rgb, meaning: known?.meaning ?? { kind: 'ignore' } })
   }
   return out
-}
-
-/** Connected blobs (4 directions) of the pixels `pick` accepts. */
-function blobs(width: number, height: number, pick: (i: number) => boolean): number[][] {
-  const seen = new Uint8Array(width * height)
-  const out: number[][] = []
-  for (let start = 0; start < width * height; start++) {
-    if (seen[start] || !pick(start)) continue
-    const pixels: number[] = []
-    const stack = [start]
-    seen[start] = 1
-    while (stack.length > 0) {
-      const n = stack.pop() as number
-      pixels.push(n)
-      const x = n % width
-      const y = (n - x) / width
-      for (const [dx, dy] of N4) {
-        const nx = x + dx
-        const ny = y + dy
-        if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue
-        const m = ny * width + nx
-        if (!seen[m] && pick(m)) { seen[m] = 1; stack.push(m) }
-      }
-    }
-    out.push(pixels)
-  }
-  return out
-}
-
-const UNSET = 255
-
-/** Gives every `UNSET` pixel the entry of the nearest set one (breadth first). */
-function fillUnset(entry: Uint8Array, width: number, height: number): void {
-  let frontier: number[] = []
-  for (let i = 0; i < entry.length; i++) if (entry[i] !== UNSET) frontier.push(i)
-  while (frontier.length > 0) {
-    const next: number[] = []
-    for (const n of frontier) {
-      const x = n % width
-      const y = (n - x) / width
-      for (const [dx, dy] of N4) {
-        const nx = x + dx
-        const ny = y + dy
-        if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue
-        const m = ny * width + nx
-        if (entry[m] === UNSET) { entry[m] = entry[n]; next.push(m) }
-      }
-    }
-    frontier = next
-  }
 }
 
 export function readDetailMap(width: number, height: number, rgba: Uint8ClampedArray, legend: LegendEntry[], size: number): DetailMap {
@@ -170,45 +120,10 @@ export function readDetailMap(width: number, height: number, rgba: Uint8ClampedA
   fillUnset(entry, width, height)
 
   // Specks (anti-aliasing, drawn digits): a blob smaller than the threshold takes the entry that surrounds it most.
-  const speckThresholdPx = Math.max(8, Math.round(width * height / 5000))
-  let specksMerged = 0
-  for (let e = 0; e < legend.length; e++) {
-    if (isCity(e)) continue
-    for (const pixels of blobs(width, height, (i) => entry[i] === e)) {
-      if (pixels.length >= speckThresholdPx) continue
-      const votes = new Map<number, number>()
-      for (const n of pixels) {
-        const x = n % width
-        const y = (n - x) / width
-        for (const [dx, dy] of N4) {
-          const nx = x + dx
-          const ny = y + dy
-          if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue
-          const v = entry[ny * width + nx]
-          if (v !== e) votes.set(v, (votes.get(v) ?? 0) + 1)
-        }
-      }
-      const top = [...votes].sort((a, b) => b[1] - a[1])[0]
-      if (top) { for (const n of pixels) entry[n] = top[0]; specksMerged++ }
-    }
-  }
+  const threshold = speckThreshold(width, height)
+  const specksMerged = mergeSpecks(entry, width, height, legend.length, threshold, isCity)
 
-  // Majority-vote downscale, rows flipped.
-  const entryOfNode = new Uint8Array(size * size)
-  const tally = new Uint16Array(legend.length)
-  for (let row = 0; row < size; row++) {
-    for (let x = 0; x < size; x++) {
-      const x0 = Math.floor(x * width / size)
-      const x1 = Math.max(x0 + 1, Math.floor((x + 1) * width / size))
-      const y0 = Math.floor(row * height / size)
-      const y1 = Math.max(y0 + 1, Math.floor((row + 1) * height / size))
-      tally.fill(0)
-      for (let y = y0; y < y1; y++) for (let xx = x0; xx < x1; xx++) tally[entry[y * width + xx]]++
-      let top = 0
-      for (let e = 1; e < legend.length; e++) if (tally[e] > tally[top]) top = e
-      entryOfNode[(size - 1 - row) * size + x] = top
-    }
-  }
+  const entryOfNode = downscaleMajority(entry, width, height, size, legend.length)
 
   const cities = found
     .map((c): Omit<DetailCity, 'owner'> => {
@@ -220,7 +135,7 @@ export function readDetailMap(width: number, height: number, rgba: Uint8ClampedA
   const waterTiles = entryOfNode.filter((e) => legend[e].meaning.kind === 'water').length
   return {
     size, legend, entryOfNode, cities: assignOwners(cities, legend),
-    stats: { unmatchedPct: +(100 * unmatched / (width * height)).toFixed(2), speckThresholdPx, specksMerged, waterPct: +(100 * waterTiles / (size * size)).toFixed(1) },
+    stats: { unmatchedPct: +(100 * unmatched / (width * height)).toFixed(2), speckThresholdPx: threshold, specksMerged, waterPct: +(100 * waterTiles / (size * size)).toFixed(1) },
   }
 }
 
