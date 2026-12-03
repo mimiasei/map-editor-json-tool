@@ -1651,6 +1651,23 @@
       }
     },
     "mapGridDialog": {
+      "regions": {
+        "title": "Regions",
+        "toolHint": "Mark forest and mountain areas for Generate on map to fill, or paint arctic ground (Snow terrain)",
+        "forest": "Forest",
+        "forestHint": "Generate on map fills this area with trees",
+        "mountain": "Mountains",
+        "mountainHint": "Generate on map fills this area with mountain ranges",
+        "arctic": "Arctic",
+        "arcticHint": "Paints Snow terrain (saved with the map)",
+        "erase": "Erase",
+        "eraseHint": "Removes forest and mountain marks (terrain stays)",
+        "counts": "Marked: {{forest}} forest tiles, {{mountain}} mountain tiles",
+        "hide": "Hide marks",
+        "show": "Show marks",
+        "clearAll": "Clear all",
+        "clearAllHint": "Removes every forest and mountain mark. Marks are not saved with the map and are lost when another map is opened."
+      },
       "changeNode": "Change node?",
       "change": "Change",
       "closeMapGrid": "Close Map Grid",

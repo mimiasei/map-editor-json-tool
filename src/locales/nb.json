@@ -1643,6 +1643,23 @@
       }
     },
     "mapGridDialog": {
+      "regions": {
+        "title": "Regioner",
+        "toolHint": "Marker skog- og fjellområder som «Generer på kartet» fyller, eller mal arktisk grunn (Snø-terreng)",
+        "forest": "Skog",
+        "forestHint": "«Generer på kartet» fyller dette området med trær",
+        "mountain": "Fjell",
+        "mountainHint": "«Generer på kartet» fyller dette området med fjellkjeder",
+        "arctic": "Arktis",
+        "arcticHint": "Maler Snø-terreng (lagres med kartet)",
+        "erase": "Visk ut",
+        "eraseHint": "Fjerner skog- og fjellmarkeringer (terrenget blir stående)",
+        "counts": "Markert: {{forest}} skogruter, {{mountain}} fjellruter",
+        "hide": "Skjul markeringer",
+        "show": "Vis markeringer",
+        "clearAll": "Fjern alle",
+        "clearAllHint": "Fjerner alle skog- og fjellmarkeringer. Markeringene lagres ikke med kartet og går tapt når et annet kart åpnes."
+      },
       "changeNode": "Endre node?",
       "change": "Endre",
       "closeMapGrid": "Lukk Kartrutenett",

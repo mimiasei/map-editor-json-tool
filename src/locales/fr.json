@@ -1677,6 +1677,23 @@
       }
     },
     "mapGridDialog": {
+      "regions": {
+        "title": "Régions",
+        "toolHint": "Marquer des zones de forêt et de montagne que « Générer sur la carte » remplira, ou peindre un sol arctique (terrain Neige)",
+        "forest": "Forêt",
+        "forestHint": "« Générer sur la carte » remplit cette zone d’arbres",
+        "mountain": "Montagnes",
+        "mountainHint": "« Générer sur la carte » remplit cette zone de chaînes de montagnes",
+        "arctic": "Arctique",
+        "arcticHint": "Peint du terrain Neige (enregistré avec la carte)",
+        "erase": "Effacer",
+        "eraseHint": "Retire les marques de forêt et de montagne (le terrain reste)",
+        "counts": "Marqué : {{forest}} cases de forêt, {{mountain}} cases de montagne",
+        "hide": "Masquer les marques",
+        "show": "Afficher les marques",
+        "clearAll": "Tout effacer",
+        "clearAllHint": "Retire toutes les marques de forêt et de montagne. Les marques ne sont pas enregistrées avec la carte et sont perdues à l’ouverture d’une autre carte."
+      },
       "changeNode": "Changer de nœud ?",
       "change": "Modifier",
       "closeMapGrid": "Fermer la Grille de carte",

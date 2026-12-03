@@ -1643,6 +1643,23 @@
       }
     },
     "mapGridDialog": {
+      "regions": {
+        "title": "Regionen",
+        "toolHint": "Wald- und Berggebiete markieren, die „Auf Karte generieren“ füllt, oder arktischen Boden malen (Schnee-Gelände)",
+        "forest": "Wald",
+        "forestHint": "„Auf Karte generieren“ füllt dieses Gebiet mit Bäumen",
+        "mountain": "Berge",
+        "mountainHint": "„Auf Karte generieren“ füllt dieses Gebiet mit Gebirgen",
+        "arctic": "Arktis",
+        "arcticHint": "Malt Schnee-Gelände (wird mit der Karte gespeichert)",
+        "erase": "Radieren",
+        "eraseHint": "Entfernt Wald- und Bergmarkierungen (das Gelände bleibt)",
+        "counts": "Markiert: {{forest}} Waldfelder, {{mountain}} Bergfelder",
+        "hide": "Markierungen ausblenden",
+        "show": "Markierungen einblenden",
+        "clearAll": "Alle löschen",
+        "clearAllHint": "Entfernt alle Wald- und Bergmarkierungen. Markierungen werden nicht mit der Karte gespeichert und gehen verloren, wenn eine andere Karte geöffnet wird."
+      },
       "changeNode": "Knoten ändern?",
       "change": "Ändern",
       "closeMapGrid": "Kartenraster schließen",

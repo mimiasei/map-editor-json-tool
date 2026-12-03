@@ -1711,6 +1711,23 @@
       }
     },
     "mapGridDialog": {
+      "regions": {
+        "title": "Regiony",
+        "toolHint": "Zaznacz obszary lasu i gór, które wypełni „Generuj na mapie”, albo maluj arktyczne podłoże (teren Śnieg)",
+        "forest": "Las",
+        "forestHint": "„Generuj na mapie” wypełni ten obszar drzewami",
+        "mountain": "Góry",
+        "mountainHint": "„Generuj na mapie” wypełni ten obszar pasmami górskimi",
+        "arctic": "Arktyka",
+        "arcticHint": "Maluje teren Śnieg (zapisywany z mapą)",
+        "erase": "Wymaż",
+        "eraseHint": "Usuwa zaznaczenia lasu i gór (teren zostaje)",
+        "counts": "Zaznaczono: {{forest}} pól lasu, {{mountain}} pól gór",
+        "hide": "Ukryj zaznaczenia",
+        "show": "Pokaż zaznaczenia",
+        "clearAll": "Wyczyść wszystko",
+        "clearAllHint": "Usuwa wszystkie zaznaczenia lasu i gór. Zaznaczenia nie są zapisywane z mapą i znikają po otwarciu innej mapy."
+      },
       "changeNode": "Zmienić węzeł?",
       "change": "Zmień",
       "closeMapGrid": "Zamknij siatkę mapy",

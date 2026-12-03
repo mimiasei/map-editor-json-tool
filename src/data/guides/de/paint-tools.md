@@ -44,6 +44,7 @@ Mehr unter [Objekte, Spieler, Begegnungen](guide:objects-players-encounters).
 |---|---|
 | **Zonen** | Platziert einen Zonenmarker. |
 | **Spielerbereiche** | Malt einen farbcodierten Bereich für einen Spieler. |
+| **Regionen** | Markiert Wald- und Berggebiete, die „Auf Karte generieren“ füllt (die Markierungen gelten nur für diese Sitzung), und malt arktischen Boden (Schnee). Im Spiel ungetestet. |
 | **Radierer** | Löscht Objekte, Einheiten und Zonen, kein Gelände. |
 | **Auswahl** | Wählt Objekte aus, kopiert und löscht sie und legt den Auswahlbereich fest, der das Malen begrenzt. |
 

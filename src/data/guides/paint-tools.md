@@ -44,6 +44,7 @@ More in [Objects, players, encounters](guide:objects-players-encounters).
 |---|---|
 | **Zones** | Places a zone marker. |
 | **Player Areas** | Paints a colour-coded area for a player. |
+| **Regions** | Marks forest and mountain areas for Generate on map to fill (marks last for this session only), and paints arctic (Snow) ground. Untested in the game. |
 | **Eraser** | Deletes objects, units and zones, not terrain. |
 | **Select** | Selects, copies and deletes objects, and sets the selection area that limits painting. |
 
