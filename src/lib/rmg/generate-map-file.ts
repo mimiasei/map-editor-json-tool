@@ -67,6 +67,8 @@ export const QUALITY_PRESETS: Record<RmgQuality, QualityPreset> = {
 export interface GenerateRandomMapFileOptions extends GenerateRandomMapOptions {
   mapName: string
   quality?: RmgQuality
+  /** Last step before the file is written: gets the finished map and the zone of every tile, returns the map to write (names, ids). */
+  dress?: (container: MapContainer, zoneIdByNode: ArrayLike<number>) => MapContainer
 }
 
 /** Reads the same bundled `template.map`/loaded-catalog pair
@@ -181,7 +183,8 @@ export async function generateRandomMapBytes(options: GenerateRandomMapFileOptio
   const autoFixed = runPlacementAutoFix(container, catalog, { guaranteeReachability: true })
   const autoFixWarnings = autoFixed.warnings
   // The auto-fix may have taken a wall or guard away: a mirrored map gets its guard-free routes between starts closed again.
-  const fixed = options.mirrored ? closeGuardFreeRoutesInContainer(autoFixed.fixed, catalog) : autoFixed.fixed
+  const unDressed = options.mirrored ? closeGuardFreeRoutesInContainer(autoFixed.fixed, catalog) : autoFixed.fixed
+  const fixed = options.dress ? options.dress(unDressed, best.zoneIdByNode) : unDressed
 
   // Whole-map reachability validation (reachability-validation.ts) —
   // runPlacementAutoFix above already ran its own reachability auto-fix

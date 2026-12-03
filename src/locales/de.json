@@ -115,6 +115,8 @@
         "setUp": "Textdienst einrichten",
         "needsDesktop": "Eine Karte aus einer Beschreibung zu planen braucht die Desktop-App.",
         "disclosure": "Die Beschreibung wird an den eingerichteten Textdienst (Gemini oder Groq) gesendet. Kostenlose Stufen haben Limits, und der Anbieter darf das Gesendete nutzen. Sonst verlässt nichts die App.",
+        "withStory": "Außerdem ein Intro und eine Quest zum Einnehmen der Zielstadt hinzufügen",
+        "storyFailed": "Intro und Quest konnten nicht hinzugefügt werden: {{reason}}",
         "failed": "Der Textdienst konnte keinen Plan erstellen. Versuche es erneut oder beschreibe die Karte anders.",
         "danger": "Gefahr (1 bis 5)",
         "use": "Diesen Plan verwenden",

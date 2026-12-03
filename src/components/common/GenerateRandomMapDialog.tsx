@@ -50,7 +50,10 @@ import { loadRmgDialogSettings, saveRmgDialogSettings } from '@/lib/rmg/dialog-p
 import { neutralZoneRange, availableArchetypes, type LayoutArchetype } from '@/lib/rmg/zone-archetypes'
 import { MAX_CITIES_PER_ZONE } from '@/lib/rmg/rmg-tuning'
 import MapSizeSelects from '@/components/common/MapSizeSelects'
-import MapPlanPanel from '@/components/common/MapPlanPanel'
+import MapPlanPanel, { type PlannedTemplate } from '@/components/common/MapPlanPanel'
+import { dressPlannedMap, type GoalTown } from '@/lib/rmg/plan-dress'
+import { addPlanStory } from '@/lib/rmg/plan-story'
+import { mapNameSnakeCase } from '@/lib/zip-export'
 import { closestMapSize, DEFAULT_MAP_SIZE, MAP_SIZE_PRESETS, normalizeSizeKey, parseSizeKey, presetKey } from '@/lib/map-size'
 import { generateRandomMapFile, previewTerrain } from '@/lib/rmg/generate-map-file'
 import { previewRoads } from '@/lib/rmg/preview-roads'
@@ -262,6 +265,8 @@ export default function GenerateRandomMapDialog({ open, onOpenChange, onGenerate
   // above — a separate, orthogonal choice from this generator's own
   // slider-driven template format).
   const [gameTemplate, setGameTemplate] = useState<{ fileName: string; name: string; json: string } | null>(null)
+  /** The zone plan behind an "ai-plan.rmg.json" template: its names and goal go onto the map after generation. */
+  const [planned, setPlanned] = useState<PlannedTemplate | null>(null)
   // What the picked template decides, shown in the controls it overrides (greyed out): see template-summary.ts.
   const templateSummary = useMemo(() => (gameTemplate ? summarizeGameTemplate(gameTemplate.json) : null), [gameTemplate])
   const [templatePickerOpen, setTemplatePickerOpen] = useState(false)
@@ -437,8 +442,18 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
       const opts = classicMode
         ? buildClassicOptions(classic, rng, await loadClassicTuning(useCatalogStore.getState().catalog))
         : { waterContent, waterChance, islandsIncludePlayerZones, islandLandRatio, hillChance, valleyChance, obstacleDensity, interactableDensity, mountainDensity, treasureDensity, objectVariety, usePortals, zoneJaggedness, zoneSpread, boundaryGuardStrength, squadDensity, roadWindingAmplitude, roadWindingWavelength, organicTerrainBlending, decorationRoadDecayStrength, decorationCoOccurrenceStrength, decorationElevationDecayStrength, mineGoldBiomeBiasStrength, disabledInteractableSids: [...disabledInteractableSids], enabledBiomes: enabledBiomesList, randomCityCount: DEFAULT_TEMPLATE_OVERRIDES.randomCityCount, richness: undefined, difficulty: undefined, gameElevationLayouts: false, tuning: undefined }
+      const thePlan = planned && gameTemplate?.fileName === 'ai-plan.rmg.json' ? planned : null
+      let goalTown: GoalTown | null = null
       const result = await generateRandomMapFile({
         mapName,
+        dress: thePlan
+          ? (container, zoneIdByNode) => {
+              const dressed = dressPlannedMap(container, thePlan.plan, zoneIdByNode, mapNameSnakeCase(mapName))
+              goalTown = dressed.goal
+              logInfo(`Planned map: ${dressed.named} towns named after their zones`)
+              return dressed.container
+            }
+          : undefined,
         onProgress: (label, pct) => setGenProgress({ label, pct }),
         sizeX: selectedSize.sizeX,
         sizeZ: selectedSize.sizeZ,
@@ -513,7 +528,15 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
         logWarn(`Reachability check: ${result.isolatedPlayerStarts.length} player start(s) isolated from every other player`)
         for (const issue of result.isolatedPlayerStarts) logWarn(`  ${describeIsolatedPlayerStart(issue)}`)
       }
-      setGenerated({ name: result.name, warnings: result.warnings, balance: result.playerBalance, timings: result.timings })
+      const storyWarnings: string[] = []
+      if (thePlan?.withStory && goalTown) {
+        try {
+          logInfo(await addPlanStory({ goal: goalTown, description: thePlan.description, title: thePlan.plan.title, mapName, seed: Math.floor(rng() * 1e9) }))
+        } catch (e) {
+          storyWarnings.push(t('common.generateRandomMapDialog.plan.storyFailed', { reason: e instanceof Error ? e.message : String(e) }))
+        }
+      }
+      setGenerated({ name: result.name, warnings: [...result.warnings, ...storyWarnings], balance: result.playerBalance, timings: result.timings })
       logInfo(`Generation time: ${formatDuration(result.timings.totalMs)} — ${result.timings.stages.map((s) => `${s.label} ${formatDuration(s.ms)}`).join(', ')}`)
     } catch (e) {
       logError(`Failed to generate random map: ${e instanceof Error ? e.message : String(e)}`)
@@ -861,7 +884,7 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
 
                   <MapPlanPanel
                     disabled={terrainLocked}
-                    onUse={({ name, json, sizeKey: plannedSize }) => { setGameTemplate({ fileName: 'ai-plan.rmg.json', name, json }); setSizeKey(plannedSize) }}
+                    onUse={(p) => { setPlanned(p); setGameTemplate({ fileName: 'ai-plan.rmg.json', name: p.name, json: p.json }); setSizeKey(p.sizeKey) }}
                   />
 
                   <div className="space-y-1.5">

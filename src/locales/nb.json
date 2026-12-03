@@ -115,6 +115,8 @@
         "setUp": "Sett opp teksttjenesten",
         "needsDesktop": "Å planlegge et kart fra en beskrivelse krever skrivebordsappen.",
         "disclosure": "Beskrivelsen sendes til teksttjenesten du har satt opp (Gemini eller Groq). Gratisnivåer har grenser, og leverandøren kan bruke det du sender. Ellers forlater ingenting appen.",
+        "withStory": "Legg også til en intro og et oppdrag for å ta målbyen",
+        "storyFailed": "Introen og oppdraget kunne ikke legges til: {{reason}}",
         "failed": "Tekstjenesten klarte ikke å lage en plan. Prøv igjen eller beskriv kartet annerledes.",
         "danger": "Fare (1 til 5)",
         "use": "Bruk denne planen",

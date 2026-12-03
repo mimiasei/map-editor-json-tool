@@ -17,6 +17,10 @@ Klicke auf **Zufällige Karte generieren** (Strg+Alt+R). Wähle **Kartenname**, 
 
 Schreibe ein paar Sätze über Orte, wer wo startet und das Ziel, und klicke auf **Zonen planen**. Der Textdienst (der Schlüssel aus dem Story-Builder, Gemini oder Groq) antwortet mit einem Plan: Zonen, Biome, Gefahr und ihre Verbindungen. Benenne Zonen um oder ändere ihre Gefahr und wähle **Diesen Plan verwenden**: Er wird zur Spielvorlage und setzt die Kartengröße. Die Beschreibung verlässt die App; kostenlose Stufen haben Limits. Im Spiel ungetestet.
 
+## Namen und Zielquest {#plan-story}
+
+Die erste Stadt jeder Zone erhält den Namen der Zone. Mit **Außerdem ein Intro und eine Quest zum Einnehmen der Zielstadt hinzufügen** bekommt die Karte auch einen Intro-Dialog und eine Quest, die die Karte beendet, sobald du die Zielstadt einnimmst. Die Texte sind englisch; der Textdienst schreibt sie, wenn er eingerichtet ist. Helden behalten die Namen des Spiels. Im Spiel ungetestet.
+
 ## Spielvorlage {#template}
 
 **Spielvorlage verwenden…** baut die Karte aus einer der Vorlagen des Spiels. Die Vorlage legt dann Spieler, Helden, Reichtum, Objekte und Wasser fest, und diese Regler werden grau.

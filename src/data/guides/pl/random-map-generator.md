@@ -17,6 +17,10 @@ Kliknij **Generuj losową mapę** (Ctrl+Alt+R). Wybierz **Nazwa mapy**, **Rozmia
 
 Napisz kilka zdań o miejscach, kto zaczyna gdzie i jaki jest cel, i kliknij **Zaplanuj strefy**. Usługa tekstowa (klucz z Kreatora historii, Gemini lub Groq) odpowie planem: strefy, biomy, zagrożenie i połączenia. Zmień nazwy stref lub ich zagrożenie, potem **Użyj tego planu**: stanie się szablonem gry i ustawi rozmiar mapy. Opis opuszcza aplikację; darmowe plany mają limity. Nieprzetestowane w grze.
 
+## Nazwy i zadanie celu {#plan-story}
+
+Pierwsze miasto każdej strefy dostaje jej nazwę. Przy zaznaczonej opcji **Dodaj też intro i zadanie zdobycia miasta-celu** mapa dostaje też dialog wstępny i zadanie, które kończy mapę po zdobyciu miasta-celu. Teksty są po angielsku; usługa tekstowa pisze je, jeśli jest skonfigurowana. Bohaterowie zachowują nazwy z gry. Nieprzetestowane w grze.
+
 ## Szablon gry {#template}
 
 **Użyj szablonu gry…** buduje mapę z jednego z szablonów gry. Szablon ustala wtedy graczy, bohaterów, bogactwo, obiekty i wodę, a te ustawienia robią się szare.

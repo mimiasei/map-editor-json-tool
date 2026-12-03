@@ -17,6 +17,10 @@ Cliquez sur **Générer une carte aléatoire** (Ctrl+Alt+R). Choisissez un **Nom
 
 Écrivez quelques phrases sur les lieux, qui commence où et l’objectif, puis cliquez sur **Planifier les zones**. Le service de texte (la clé du Créateur d’histoires, Gemini ou Groq) répond par un plan : zones, biomes, danger et liaisons. Renommez des zones ou changez leur danger, puis **Utiliser ce plan** : il devient le modèle de jeu et règle la taille de la carte. La description quitte l’application ; les offres gratuites ont des limites. Non testé dans le jeu.
 
+## Noms et quête d’objectif {#plan-story}
+
+La première ville de chaque zone reçoit le nom de la zone. Avec **Ajouter aussi une introduction et une quête pour prendre la ville objectif** cochée, la carte reçoit aussi un dialogue d’introduction et une quête qui termine la carte quand vous prenez la ville objectif. Les textes sont en anglais ; le service de texte les écrit s’il est configuré. Les héros gardent les noms du jeu. Non testé dans le jeu.
+
 ## Modèle de jeu {#template}
 
 **Utiliser un modèle de jeu…** construit la carte à partir d'un des modèles du jeu. Le modèle fixe alors les joueurs, les héros, la richesse, les objets et l'eau, et ces réglages deviennent grisés.

@@ -126,6 +126,8 @@ export function zonePlanToGameTemplate(plan: ZonePlan, skeleton: Json): string {
   const variant = (skeleton.variants as Json[])[0]
   const skeletonZones = variant.zones as Json[]
   const nameOf = new Map<string, string>()
+  const cityEntry = skeletonZones.flatMap((z) => (z.mainObjects as Json[] | undefined) ?? []).find((mo) => mo.type === 'City')
+  if (!cityEntry) throw new Error('the skeleton template has no City main object to copy')
   let player = 0
   const zones: Json[] = plan.zones.map((pz, i) => {
     const z = clone(prototypeFor(skeletonZones, pz.role))
@@ -142,6 +144,8 @@ export function zonePlanToGameTemplate(plan: ZonePlan, skeleton: Json): string {
     }
     const mult = MULTIPLIER_BY_DANGER[pz.danger - 1]
     if (pz.role !== 'start') z.guardMultiplier = Number(z.guardMultiplier ?? 1) * mult
+    // every named place gets a town to carry its name (a shipped treasure zone's own town entry, copied whole)
+    if (pz.role !== 'start' && !((z.mainObjects as Json[] | undefined) ?? []).some((mo) => mo.type === 'City')) z.mainObjects = [...((z.mainObjects as Json[] | undefined) ?? []), clone(cityEntry)]
     delete z.roads
     return z
   })

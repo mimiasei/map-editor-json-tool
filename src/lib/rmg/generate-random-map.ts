@@ -336,6 +336,8 @@ export interface GenerateRandomMapResult {
   /** Advisory-only 0-100 symmetry score (issue #210, Stage 0) — see
    *  balance-analyzer.ts's own header comment. */
   balanceReport: BalanceReport
+  /** Zone id of every tile (the template's own zone order), for callers that name or dress the zones afterwards. */
+  zoneIdByNode: ArrayLike<number>
 }
 
 export async function generateRandomMap(template: MapContainer, catalog: GameCatalog, options: GenerateRandomMapOptions): Promise<GenerateRandomMapResult> {
@@ -390,7 +392,7 @@ export async function generateRandomMap(template: MapContainer, catalog: GameCat
   })
   if (terrainOnly) {
     await reportProgress(i18n.t('rmg.progress.terrainGenerated'), 100)
-    return { container: terrain.container, balanceReport: { score: null, findings: [], summary: { zones: 0, players: 0, totalWealth: 0, wealthPerPlayer: 0, wealthSpread: 0 } } }
+    return { container: terrain.container, balanceReport: { score: null, findings: [], summary: { zones: 0, players: 0, totalWealth: 0, wealthPerPlayer: 0, wealthSpread: 0 } }, zoneIdByNode: terrain.zoneIdByNode }
   }
 
   const objectLogicsById = buildObjectLogicsIndex(catalog)
@@ -2220,7 +2222,7 @@ export async function generateRandomMap(template: MapContainer, catalog: GameCat
   })
   const balanceReport = analyzeBalance(graph, zoneWealth, exitGuardsByZone, playerStats)
 
-  return { container: { ...container, chunks: finalChunks }, balanceReport }
+  return { container: { ...container, chunks: finalChunks }, balanceReport, zoneIdByNode }
 }
 
 /** Block 1 with `startSettings.NeutralsDifficulty` set; other start
