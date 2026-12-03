@@ -125,12 +125,11 @@ pub async fn import_story(
 }
 
 /// The player's description of a map in, a validated zone plan out. Same single-retry rule as `import_story`.
-pub async fn plan_map(provider: Provider, text: &str, lang: &str, status: Status<'_>) -> Result<ZonePlanDraft, WriterError> {
+pub async fn plan_map(provider: Provider, text: &str, status: Status<'_>) -> Result<ZonePlanDraft, WriterError> {
     let key = keystore::get(provider)?;
     let text = plan::prepare_prompt(text)?;
-    types::check_lang(lang)?;
     let system = prompt::system_for_plan();
-    let user = prompt::user_for_plan(&text, lang);
+    let user = prompt::user_for_plan(&text);
     let client = client(WRITE_TIMEOUT)?;
     let raw = provider.complete(&client, &key, &system, &user, status).await?;
     let reason = match plan::parse_and_validate(&raw) {

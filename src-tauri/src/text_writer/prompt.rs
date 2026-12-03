@@ -147,10 +147,9 @@ Example of a valid reply:\n\
         .to_string()
 }
 
-pub fn user_for_plan(idea: &str, lang: &str) -> String {
+pub fn user_for_plan(idea: &str) -> String {
     format!(
-        "The description is written in {}. Write the title and zone names in that language.\n<data>\n{}\n</data>",
-        language_name(lang).unwrap_or("English"),
+        "Write the title and zone names in the language the description is written in.\n<data>\n{}\n</data>",
         idea
     )
 }

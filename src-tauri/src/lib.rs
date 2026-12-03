@@ -236,9 +236,8 @@ async fn map_plan(
     app: tauri::AppHandle,
     provider: Provider,
     text: String,
-    lang: String,
 ) -> Result<ZonePlanDraft, WriterError> {
-    text_writer::plan_map(provider, &text, &lang, &writer_status(&app)).await
+    text_writer::plan_map(provider, &text, &writer_status(&app)).await
 }
 
 /// The game's install folder (see game_dir.rs), or None when not found.
