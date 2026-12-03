@@ -19,7 +19,7 @@ Napisz kilka zdań o miejscach, kto zaczyna gdzie i jaki jest cel, i kliknij **Z
 
 ## Nazwy i zadanie celu {#plan-story}
 
-Pierwsze miasto każdej strefy dostaje jej nazwę. Przy zaznaczonej opcji **Dodaj też intro i zadanie zdobycia miasta-celu** mapa dostaje też dialog wstępny i zadanie, które kończy mapę po zdobyciu miasta-celu. Teksty są po angielsku; usługa tekstowa pisze je, jeśli jest skonfigurowana. Bohaterowie zachowują nazwy z gry. Nieprzetestowane w grze.
+Pierwsze miasto każdej strefy dostaje jej nazwę. Przy zaznaczonej opcji **Dodaj też intro i zadanie zdobycia miasta-celu** mapa dostaje też dialog wstępny i zadanie, które kończy mapę po zdobyciu miasta-celu. Teksty są po angielsku; usługa tekstowa pisze je, jeśli jest skonfigurowana. Bohater strefy startowej dostaje imię z pola **Imię bohatera** (kopia bohatera z gry pod nowym imieniem). Nieprzetestowane w grze.
 
 ## Szablon gry {#template}
 

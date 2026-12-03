@@ -115,6 +115,7 @@
         "setUp": "Configurer le service de texte",
         "needsDesktop": "Planifier une carte à partir d’une description nécessite l’application de bureau.",
         "disclosure": "La description est envoyée au service de texte que vous avez configuré (Gemini ou Groq). Les offres gratuites ont des limites et le fournisseur peut utiliser ce que vous envoyez. Rien d’autre ne quitte l’application.",
+        "hero": "Nom du héros",
         "withStory": "Ajouter aussi une introduction et une quête pour prendre la ville objectif",
         "storyFailed": "L’introduction et la quête n’ont pas pu être ajoutées : {{reason}}",
         "failed": "Le service de texte n’a pas pu faire de plan. Réessayez ou décrivez la carte autrement.",

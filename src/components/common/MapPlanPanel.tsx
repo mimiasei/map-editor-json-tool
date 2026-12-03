@@ -117,6 +117,9 @@ export default function MapPlanPanel({ disabled, onUse }: Props) {
             {plan.zones.map((z) => (
               <div key={z.id} className="flex items-center gap-1.5 text-xs">
                 <Input value={z.name} maxLength={30} className="h-6 flex-1 text-xs" onChange={(e) => setZone(z.id, { name: e.target.value })} />
+                {z.role === 'start' && (
+                  <Input value={z.hero ?? ''} maxLength={30} className="h-6 w-28 text-xs" placeholder={t('common.generateRandomMapDialog.plan.hero')} title={t('common.generateRandomMapDialog.plan.hero')} onChange={(e) => setZone(z.id, { hero: e.target.value })} />
+                )}
                 <span className="w-16 shrink-0 text-muted-foreground">{t(`common.generateRandomMapDialog.plan.role.${z.role}`)}</span>
                 <span className="w-24 shrink-0 truncate text-muted-foreground" title={z.biomes.join(', ')}>{z.biomes.join('/')}</span>
                 <Select value={String(z.danger)} onValueChange={(v) => setZone(z.id, { danger: Number(v) })} disabled={z.role === 'start'}>

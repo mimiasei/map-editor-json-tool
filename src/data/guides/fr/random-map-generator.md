@@ -19,7 +19,7 @@ Cliquez sur **Générer une carte aléatoire** (Ctrl+Alt+R). Choisissez un **Nom
 
 ## Noms et quête d’objectif {#plan-story}
 
-La première ville de chaque zone reçoit le nom de la zone. Avec **Ajouter aussi une introduction et une quête pour prendre la ville objectif** cochée, la carte reçoit aussi un dialogue d’introduction et une quête qui termine la carte quand vous prenez la ville objectif. Les textes sont en anglais ; le service de texte les écrit s’il est configuré. Les héros gardent les noms du jeu. Non testé dans le jeu.
+La première ville de chaque zone reçoit le nom de la zone. Avec **Ajouter aussi une introduction et une quête pour prendre la ville objectif** cochée, la carte reçoit aussi un dialogue d’introduction et une quête qui termine la carte quand vous prenez la ville objectif. Les textes sont en anglais ; le service de texte les écrit s’il est configuré. Le héros d’une zone de départ prend le nom de sa case **Nom du héros** (une copie du héros du jeu sous un nouveau nom). Non testé dans le jeu.
 
 ## Modèle de jeu {#template}
 

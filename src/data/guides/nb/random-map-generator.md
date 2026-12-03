@@ -19,7 +19,7 @@ Skriv noen setninger om stedene, hvem som starter hvor og målet, og klikk **Pla
 
 ## Navn og målkvest {#plan-story}
 
-Den første byen i hver sone får sonens navn. Med **Legg også til en intro og et oppdrag for å ta målbyen** avkrysset får kartet også en introdialog og et oppdrag som avslutter kartet når du tar målbyen. Tekstene er på engelsk; teksttjenesten skriver dem hvis den er satt opp. Heltene beholder spillets navn. Ikke testet i spillet.
+Den første byen i hver sone får sonens navn. Med **Legg også til en intro og et oppdrag for å ta målbyen** avkrysset får kartet også en introdialog og et oppdrag som avslutter kartet når du tar målbyen. Tekstene er på engelsk; teksttjenesten skriver dem hvis den er satt opp. Helten i en startsone får navnet i feltet **Heltenavn** (en kopi av spillets helt med nytt navn). Ikke testet i spillet.
 
 ## Spillmal {#template}
 

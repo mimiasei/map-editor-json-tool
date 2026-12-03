@@ -115,6 +115,7 @@
         "setUp": "Skonfiguruj usługę tekstową",
         "needsDesktop": "Planowanie mapy z opisu wymaga aplikacji na komputer.",
         "disclosure": "Opis jest wysyłany do skonfigurowanej usługi tekstowej (Gemini lub Groq). Darmowe plany mają limity, a dostawca może wykorzystać to, co wysyłasz. Nic innego nie opuszcza aplikacji.",
+        "hero": "Imię bohatera",
         "withStory": "Dodaj też intro i zadanie zdobycia miasta-celu",
         "storyFailed": "Nie udało się dodać intra i zadania: {{reason}}",
         "failed": "Usługa tekstowa nie mogła stworzyć planu. Spróbuj ponownie lub opisz mapę inaczej.",

@@ -51,9 +51,9 @@ import { neutralZoneRange, availableArchetypes, type LayoutArchetype } from '@/l
 import { MAX_CITIES_PER_ZONE } from '@/lib/rmg/rmg-tuning'
 import MapSizeSelects from '@/components/common/MapSizeSelects'
 import MapPlanPanel, { type PlannedTemplate } from '@/components/common/MapPlanPanel'
-import { dressPlannedMap, type GoalTown } from '@/lib/rmg/plan-dress'
+import { dressPlannedMap, type PlanDressResult } from '@/lib/rmg/plan-dress'
 import { addPlanStory } from '@/lib/rmg/plan-story'
-import { mapNameSnakeCase } from '@/lib/zip-export'
+import { useScenarioStore } from '@/store/useScenarioStore'
 import { closestMapSize, DEFAULT_MAP_SIZE, MAP_SIZE_PRESETS, normalizeSizeKey, parseSizeKey, presetKey } from '@/lib/map-size'
 import { generateRandomMapFile, previewTerrain } from '@/lib/rmg/generate-map-file'
 import { previewRoads } from '@/lib/rmg/preview-roads'
@@ -443,14 +443,14 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
         ? buildClassicOptions(classic, rng, await loadClassicTuning(useCatalogStore.getState().catalog))
         : { waterContent, waterChance, islandsIncludePlayerZones, islandLandRatio, hillChance, valleyChance, obstacleDensity, interactableDensity, mountainDensity, treasureDensity, objectVariety, usePortals, zoneJaggedness, zoneSpread, boundaryGuardStrength, squadDensity, roadWindingAmplitude, roadWindingWavelength, organicTerrainBlending, decorationRoadDecayStrength, decorationCoOccurrenceStrength, decorationElevationDecayStrength, mineGoldBiomeBiasStrength, disabledInteractableSids: [...disabledInteractableSids], enabledBiomes: enabledBiomesList, randomCityCount: DEFAULT_TEMPLATE_OVERRIDES.randomCityCount, richness: undefined, difficulty: undefined, gameElevationLayouts: false, tuning: undefined }
       const thePlan = planned && gameTemplate?.fileName === 'ai-plan.rmg.json' ? planned : null
-      let goalTown: GoalTown | null = null
+      let dressInfo: PlanDressResult | null = null
       const result = await generateRandomMapFile({
         mapName,
         dress: thePlan
           ? (container, zoneIdByNode) => {
-              const dressed = dressPlannedMap(container, thePlan.plan, zoneIdByNode, mapNameSnakeCase(mapName))
-              goalTown = dressed.goal
-              logInfo(`Planned map: ${dressed.named} towns named after their zones`)
+              const dressed = dressPlannedMap(container, thePlan.plan, zoneIdByNode, { mapName, catalog: useCatalogStore.getState().catalog, existingHeroSids: Object.keys(useScenarioStore.getState().customHeroes) })
+              dressInfo = dressed
+              logInfo(`Planned map: ${dressed.named} towns named after their zones, ${dressed.customHeroes.length} heroes renamed`)
               return dressed.container
             }
           : undefined,
@@ -529,9 +529,16 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
         for (const issue of result.isolatedPlayerStarts) logWarn(`  ${describeIsolatedPlayerStart(issue)}`)
       }
       const storyWarnings: string[] = []
-      if (thePlan?.withStory && goalTown) {
+      // The map is loaded now, so its project is the open one: the names' texts and the renamed heroes go into it.
+      const dressed = dressInfo as PlanDressResult | null
+      if (dressed) {
+        const project = useScenarioStore.getState()
+        project.setLocalizationBatch(dressed.tokens)
+        for (const hero of dressed.customHeroes) project.setCustomHero(hero.heroSid, hero)
+      }
+      if (thePlan?.withStory && dressed?.goal) {
         try {
-          logInfo(await addPlanStory({ goal: goalTown, description: thePlan.description, title: thePlan.plan.title, mapName, seed: Math.floor(rng() * 1e9) }))
+          logInfo(await addPlanStory({ goal: dressed.goal, description: thePlan.description, title: thePlan.plan.title, mapName, seed: Math.floor(rng() * 1e9) }))
         } catch (e) {
           storyWarnings.push(t('common.generateRandomMapDialog.plan.storyFailed', { reason: e instanceof Error ? e.message : String(e) }))
         }

@@ -37,6 +37,9 @@ pub struct PlanZone {
     pub biomes: Vec<String>,
     pub size: String,
     pub danger: u8,
+    /** Start zones only: the player's hero. */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hero: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -116,6 +119,7 @@ fn validate(p: &mut ZonePlanDraft) -> Result<(), String> {
         z.biomes.retain(|b| seen.insert(b.clone()));
         let name = clean_name(&z.name, 30);
         z.name = if name.is_empty() { z.id.clone() } else { name };
+        z.hero = if z.role == "start" { z.hero.as_deref().map(|h| clean_name(h, 30)).filter(|h| !h.is_empty()) } else { None };
     }
     let players = p.zones.iter().filter(|z| z.role == "start").count();
     if players < 1 || players > MAX_PLAYERS {
@@ -212,6 +216,13 @@ mod tests {
         assert_eq!(p.links[0].b, "zone_3");
         assert_eq!(p.goal.zone, "zone_3");
         assert!(parse_and_validate(&GOOD.replace("\"id\":\"right\"", "\"id\":\"left\"")).is_err()); // two zones with one id
+    }
+
+    #[test]
+    fn hero_names_only_on_start_zones() {
+        let p = parse_and_validate(&GOOD.replace("\"id\":\"left\",", "\"id\":\"left\",\"hero\":\"Sir <b>Aldric</b>\",").replace("\"id\":\"mid\",", "\"id\":\"mid\",\"hero\":\"Nobody\",")).unwrap();
+        assert_eq!(p.zones[0].hero.as_deref(), Some("Sir bAldricb"));
+        assert_eq!(p.zones[2].hero, None);
     }
 
     #[test]

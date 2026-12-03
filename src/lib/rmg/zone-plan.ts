@@ -24,6 +24,8 @@ export interface PlanZone {
   size: (typeof PLAN_SIZES)[number]
   /** 1 (quiet) to 5 (deadly): scales the guards inside the zone and on its links. */
   danger: number
+  /** Start zones only: the name of that player's hero. */
+  hero?: string
 }
 
 export interface ZonePlan {
@@ -63,7 +65,7 @@ export function validateZonePlan(input: unknown): { plan: ZonePlan } | { error: 
     if (!Number.isInteger(danger) || danger < 1 || danger > 5) return { error: `zone "${id}": danger must be a whole number from 1 to 5` }
     const biomes = Array.isArray(raw.biomes) ? raw.biomes : []
     if (biomes.length < 1 || biomes.length > 3 || !biomes.every((b) => typeof b === 'string' && PLAN_BIOMES.includes(b))) return { error: `zone "${id}": biomes must hold 1 to 3 of ${PLAN_BIOMES.join(', ')}` }
-    zones.push({ id, name: cleanName(raw.name, 30) || id, role: raw.role as PlanRole, biomes: [...new Set(biomes as string[])], size: raw.size as PlanZone['size'], danger })
+    zones.push({ id, name: cleanName(raw.name, 30) || id, role: raw.role as PlanRole, biomes: [...new Set(biomes as string[])], size: raw.size as PlanZone['size'], danger, ...(raw.role === 'start' && cleanName(raw.hero, 30) ? { hero: cleanName(raw.hero, 30) } : {}) })
   }
   const players = zones.filter((z) => z.role === 'start').length
   if (players < 1 || players > MAX_PLAN_PLAYERS) return { error: `the plan needs 1 to ${MAX_PLAN_PLAYERS} zones with role start, one per player` }

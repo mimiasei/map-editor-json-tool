@@ -19,7 +19,7 @@ Type a few sentences about the places, who starts where and the goal, then click
 
 ## Names and goal quest {#plan-story}
 
-Each zone's first town gets the zone's name. With **Also add an intro and a quest to take the goal town** ticked, the map also gets an intro dialog and a quest that ends the map when you take the goal town. Texts are English; the text service writes them when it is set up. Heroes keep the game's names. Untested in the game.
+Each zone's first town gets the zone's name. With **Also add an intro and a quest to take the goal town** ticked, the map also gets an intro dialog and a quest that ends the map when you take the goal town. Texts are English; the text service writes them when it is set up. A start zone's hero gets the name in its **Hero name** box (a copy of the game's hero under a new name). Untested in the game.
 
 ## Game template {#template}
 
