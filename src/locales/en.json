@@ -428,6 +428,25 @@
       "scaleAllGuards": "Scale all guards",
       "scaleAllGuardsTitle": "Set every guard on the list to a typical value for its object (one undo step)"
     },
+    "mapFromImageDialog": {
+      "title": "Map from image",
+      "intro": "Pick a picture of a world and click its sea. The land and water become a new map, and the picture stays behind the map for you to paint over. The picture is only read on this computer.",
+      "choosePicture": "Choose picture…",
+      "changePicture": "Change picture…",
+      "clickTheSea": "Click the sea in the picture",
+      "result": "Result: {{size}} tiles, {{pct}}% water",
+      "aClickMarks": "A click marks:",
+      "theSea": "The sea",
+      "moreSea": "More sea",
+      "land": "Land",
+      "seaColours": "Sea colours:",
+      "landColours": "Land colours:",
+      "removeColour": "Remove this colour",
+      "tolerance": "Sea tolerance: {{value}}",
+      "toleranceHint": "Raise it when parts of the sea show up as land; lower it when land near the coast turns into sea.",
+      "landBiome": "Ground of the land",
+      "whatNext": "Afterwards, paint biomes, forests, mountains and cities with the Map Grid tools. The picture stays behind the map; its opacity is in the Map Grid settings."
+    },
     "newMapDialog": {
       "createNewMap": "Create New Map",
       "terrainBiome": "Terrain biome",
@@ -2554,6 +2573,7 @@
         "renderObjectImages": "Render Object Images…",
         "importScript": "Import script (.json)…",
         "importH3Map": "Import H3 Map…",
+        "mapFromImage": "Map from image…",
         "h3ObjectMapping": "H3 Object Mapping",
         "clearMap": "Clear map"
       },

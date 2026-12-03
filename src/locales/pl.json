@@ -446,6 +446,25 @@
       "scaleAllGuards": "Dopasuj wszystkie straże",
       "scaleAllGuardsTitle": "Ustawia każdą straż z listy na typową wartość dla jej obiektu (jeden krok cofania)"
     },
+    "mapFromImageDialog": {
+      "title": "Mapa z obrazu",
+      "intro": "Wybierz obraz świata i kliknij jego morze. Ląd i woda staną się nową mapą, a obraz zostanie za mapą, żebyś mógł po nim malować. Obraz jest czytany tylko na tym komputerze.",
+      "choosePicture": "Wybierz obraz…",
+      "changePicture": "Zmień obraz…",
+      "clickTheSea": "Kliknij morze na obrazie",
+      "result": "Wynik: {{size}} pól, {{pct}}% wody",
+      "aClickMarks": "Kliknięcie oznacza:",
+      "theSea": "Morze",
+      "moreSea": "Więcej morza",
+      "land": "Ląd",
+      "seaColours": "Kolory morza:",
+      "landColours": "Kolory lądu:",
+      "removeColour": "Usuń ten kolor",
+      "tolerance": "Tolerancja morza: {{value}}",
+      "toleranceHint": "Zwiększ, gdy części morza wychodzą jako ląd; zmniejsz, gdy ląd przy wybrzeżu zamienia się w morze.",
+      "landBiome": "Podłoże lądu",
+      "whatNext": "Potem maluj biomy, lasy, góry i miasta narzędziami Siatki mapy. Obraz zostaje za mapą; jego przezroczystość ustawisz w ustawieniach Siatki mapy."
+    },
     "newMapDialog": {
       "createNewMap": "Utwórz nową mapę",
       "terrainBiome": "Biom terenu",
@@ -2626,6 +2645,7 @@
         "renderObjectImages": "Renderuj obrazy obiektów…",
         "importScript": "Importuj skrypt (.json)…",
         "importH3Map": "Importuj mapę H3…",
+        "mapFromImage": "Mapa z obrazu…",
         "h3ObjectMapping": "Mapowanie obiektów H3",
         "clearMap": "Wyczyść mapę"
       },

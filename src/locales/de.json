@@ -420,6 +420,25 @@
       "scaleAllGuards": "Alle Wachen anpassen",
       "scaleAllGuardsTitle": "Setzt jede Wache der Liste auf einen für ihr Objekt typischen Wert (ein Rückgängig-Schritt)"
     },
+    "mapFromImageDialog": {
+      "title": "Karte aus Bild",
+      "intro": "Wählen Sie ein Bild einer Welt und klicken Sie auf das Meer. Land und Wasser werden zu einer neuen Karte, und das Bild bleibt hinter der Karte, damit Sie darüber malen können. Das Bild wird nur auf diesem Computer gelesen.",
+      "choosePicture": "Bild wählen…",
+      "changePicture": "Bild ändern…",
+      "clickTheSea": "Klicken Sie im Bild auf das Meer",
+      "result": "Ergebnis: {{size}} Felder, {{pct}} % Wasser",
+      "aClickMarks": "Ein Klick markiert:",
+      "theSea": "Das Meer",
+      "moreSea": "Mehr Meer",
+      "land": "Land",
+      "seaColours": "Meerfarben:",
+      "landColours": "Landfarben:",
+      "removeColour": "Diese Farbe entfernen",
+      "tolerance": "Meer-Toleranz: {{value}}",
+      "toleranceHint": "Erhöhen, wenn Teile des Meeres als Land erscheinen; verringern, wenn Land an der Küste zu Meer wird.",
+      "landBiome": "Boden des Landes",
+      "whatNext": "Danach malen Sie Biome, Wälder, Berge und Städte mit den Werkzeugen des Kartenrasters. Das Bild bleibt hinter der Karte; seine Deckkraft stellen Sie in den Einstellungen des Kartenrasters ein."
+    },
     "newMapDialog": {
       "createNewMap": "Neue Karte erstellen",
       "terrainBiome": "Geländebiom",
@@ -2546,6 +2565,7 @@
         "renderObjectImages": "Objektbilder rendern…",
         "importScript": "Skript importieren (.json)…",
         "importH3Map": "H3-Karte importieren…",
+        "mapFromImage": "Karte aus Bild…",
         "h3ObjectMapping": "H3-Objektzuordnung",
         "clearMap": "Karte leeren"
       },

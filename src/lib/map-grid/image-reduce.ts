@@ -21,8 +21,9 @@ export interface LandWaterOptions {
 }
 
 export interface LandWaterMask {
-  size: number
-  /** Per tile in node order (node = z * size + x, z from the bottom): 1 = water, 0 = land. */
+  sizeX: number
+  sizeZ: number
+  /** Per tile in node order (node = z * sizeX + x, z from the bottom): 1 = water, 0 = land. */
   water: Uint8Array
   stats: { waterPct: number; specksMerged: number; speckThresholdPx: number }
 }
@@ -55,7 +56,7 @@ export function suggestSeaColour(width: number, height: number, rgba: Uint8Clamp
   return [Math.round(s[0] / n), Math.round(s[1] / n), Math.round(s[2] / n)]
 }
 
-export function reduceToLandWater(width: number, height: number, rgba: Uint8ClampedArray, options: LandWaterOptions, size: number): LandWaterMask {
+export function reduceToLandWater(width: number, height: number, rgba: Uint8ClampedArray, options: LandWaterOptions, sizeX: number, sizeZ: number): LandWaterMask {
   if (options.seaColours.length === 0) throw new Error('Pick at least one sea colour')
   const tolerance = options.seaTolerance ?? DEFAULT_SEA_TOLERANCE
   const lands = options.landColours ?? []
@@ -71,10 +72,10 @@ export function reduceToLandWater(width: number, height: number, rgba: Uint8Clam
   }
   const threshold = speckThreshold(width, height)
   const specksMerged = mergeSpecks(cls, width, height, 2, threshold)
-  const water = downscaleMajority(cls, width, height, size, 2)
+  const water = downscaleMajority(cls, width, height, sizeX, sizeZ, 2)
   let waterTiles = 0
   for (let i = 0; i < water.length; i++) if (water[i] === WATER) waterTiles++
-  return { size, water, stats: { waterPct: +(100 * waterTiles / (size * size)).toFixed(1), specksMerged, speckThresholdPx: threshold } }
+  return { sizeX, sizeZ, water, stats: { waterPct: +(100 * waterTiles / (sizeX * sizeZ)).toFixed(1), specksMerged, speckThresholdPx: threshold } }
 }
 
 export { LAND, WATER }

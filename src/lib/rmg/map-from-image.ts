@@ -6,6 +6,7 @@
 
 import type { GameCatalog } from '@/lib/catalog/types'
 import type { DetailMap } from '@/lib/map-grid/image-legend'
+import type { LandWaterMask } from '@/lib/map-grid/image-reduce'
 import type { BiomeId } from '@/lib/map-grid/terrain-colors'
 import { BIOME_FACTION } from '@/lib/map-grid/squad-pool'
 import { computeFootprintTiles, entranceGroups } from '@/lib/map-grid/footprint'
@@ -20,6 +21,23 @@ import { buildIslandPortals } from './island-portals'
 import { assignStartFactionsAndHeroes } from './start-heroes'
 import { PORTAL_SIDS } from './zone-islands'
 import { waterChangesByBody } from './zone-water'
+
+/** Water below the surface (level -1) over `waterNodes`, each body with the water type of the land around it (a Snow coast has Snow water; Grass water where nothing borders it). */
+function paintWaterBodies(block2: Uint8Array, waterNodes: number[], width: number, height: number, biomeOf: number[]): Uint8Array {
+  const levelled = paintLevelTiles(block2, waterNodes.map((node) => ({ node, level: -1 })))
+  return paintWaterTiles(levelled, waterChangesByBody(waterNodes, width, height, biomeOf, 7))
+}
+
+/** A map with no objects whose land and water come from a reduced picture (image-reduce.ts): every land tile has `biomeId`, the rest is water. The user paints everything else. */
+export function blankMapFromMask(template: MapContainer, mask: LandWaterMask, biomeId: BiomeId): MapContainer {
+  const { sizeX, sizeZ } = mask
+  const container = buildBlankMap(template, { sizeX, sizeZ, biomeId, players: [] })
+  const waterNodes: number[] = []
+  const biomeOf = new Array<number>(sizeX * sizeZ).fill(biomeId)
+  mask.water.forEach((w, node) => { if (w) { waterNodes.push(node); biomeOf[node] = 0 } })
+  const block2 = paintWaterBodies(container.chunks[1], waterNodes, sizeX, sizeZ, biomeOf)
+  return { ...container, chunks: [container.chunks[0], block2, ...container.chunks.slice(2)] }
+}
 
 export interface MapFromImageReport {
   /** Per player city, in slot order: the player number it had in the image (slots are renumbered 1..n when numbers were skipped) and the slot. */
@@ -65,9 +83,7 @@ export function buildMapFromImage(options: {
   let [block1, block2] = [container.chunks[0], container.chunks[1]]
   const land = biomeOf.flatMap((b, node) => (b > 0 ? [{ node, biomeId: b }] : []))
   block2 = paintTerrainTiles(block2, land)
-  block2 = paintLevelTiles(block2, waterNodes.map((node) => ({ node, level: -1 })))
-  // Water gets the type of the land around each body (a Snow coast has Snow water), the Grass type where nothing borders it.
-  block2 = paintWaterTiles(block2, waterChangesByBody(waterNodes, S, S, biomeOf, 7))
+  block2 = paintWaterBodies(block2, waterNodes, S, S, biomeOf)
   block2 = paintZoneTiles(block2, [...zones.zoneOfNode].flatMap((zone, node) => (zone >= 0 ? [{ node, zoneId: zone + 1 }] : [])))
 
   // Faction and hero per player city, from the land of its zone (the most common biome there; a biome without a faction falls back to the default biome).

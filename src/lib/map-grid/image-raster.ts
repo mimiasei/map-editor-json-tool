@@ -86,21 +86,21 @@ export function mergeSpecks(entry: Uint8Array, width: number, height: number, cl
   return merged
 }
 
-/** Shrinks (or stretches) the class grid to `size` x `size` tiles in node order, each tile taking the class most of its pixels have (the lowest class wins a tie). */
-export function downscaleMajority(entry: Uint8Array, width: number, height: number, size: number, classes: number): Uint8Array {
-  const out = new Uint8Array(size * size)
+/** Shrinks (or stretches) the class grid to `sizeX` x `sizeZ` tiles in node order (node = z * sizeX + x), each tile taking the class most of its pixels have (the lowest class wins a tie). */
+export function downscaleMajority(entry: Uint8Array, width: number, height: number, sizeX: number, sizeZ: number, classes: number): Uint8Array {
+  const out = new Uint8Array(sizeX * sizeZ)
   const tally = new Uint16Array(classes)
-  for (let row = 0; row < size; row++) {
-    for (let x = 0; x < size; x++) {
-      const x0 = Math.floor(x * width / size)
-      const x1 = Math.max(x0 + 1, Math.floor((x + 1) * width / size))
-      const y0 = Math.floor(row * height / size)
-      const y1 = Math.max(y0 + 1, Math.floor((row + 1) * height / size))
+  for (let row = 0; row < sizeZ; row++) {
+    for (let x = 0; x < sizeX; x++) {
+      const x0 = Math.floor(x * width / sizeX)
+      const x1 = Math.max(x0 + 1, Math.floor((x + 1) * width / sizeX))
+      const y0 = Math.floor(row * height / sizeZ)
+      const y1 = Math.max(y0 + 1, Math.floor((row + 1) * height / sizeZ))
       tally.fill(0)
       for (let y = y0; y < y1; y++) for (let xx = x0; xx < x1; xx++) tally[entry[y * width + xx]]++
       let top = 0
       for (let e = 1; e < classes; e++) if (tally[e] > tally[top]) top = e
-      out[(size - 1 - row) * size + x] = top
+      out[(sizeZ - 1 - row) * sizeX + x] = top
     }
   }
   return out

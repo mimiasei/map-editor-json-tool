@@ -12,8 +12,11 @@
 // for the web build.
 
 import { isTauri, readBinaryFile } from '@/lib/native-fs'
-import { readMapContainer, buildMapContainer, gzipBytes, gunzipBytes, buildBlankMap, type BlankMapPlayer } from '@/lib/map-write'
+import { readMapContainer, buildMapContainer, gzipBytes, gunzipBytes, buildBlankMap, type BlankMapPlayer, type MapContainer } from '@/lib/map-write'
 import { loadParsedMapFile, type OpenMapResult } from '@/lib/map-file'
+import type { LandWaterMask } from '@/lib/map-grid/image-reduce'
+import type { BiomeId } from '@/lib/map-grid/terrain-colors'
+import { blankMapFromMask } from '@/lib/rmg/map-from-image'
 import { useMapDocumentStore } from '@/store/useMapDocumentStore'
 
 export interface CreateNewMapOptions {
@@ -25,16 +28,8 @@ export interface CreateNewMapOptions {
   players: BlankMapPlayer[]
 }
 
-/**
- * Build a brand-new blank .map document in memory and load it into the app
- * exactly like Import Map would — with no file path yet. Returns null only
- * when not running in Tauri (no write access at all in the web build, and
- * the template resource itself needs real filesystem read access even
- * though nothing is written here).
- */
-export async function createNewMap(options: CreateNewMapOptions): Promise<OpenMapResult | null> {
-  if (!isTauri()) return null
-
+/** Reads the bundled blank-map template, lets `build` make the container from it, and loads that as a new map with no file path (see the header). */
+async function loadNewMap(mapName: string, build: (template: MapContainer) => MapContainer): Promise<OpenMapResult> {
   const { resourceDir, join } = await import('@tauri-apps/api/path')
   // Tauri preserves the declared resource's original directory structure
   // under $RESOURCE (tauri.conf.json's "resources/template.map" entry ->
@@ -44,18 +39,11 @@ export async function createNewMap(options: CreateNewMapOptions): Promise<OpenMa
   const templateBuffer = await readBinaryFile(templatePath)
   if (!templateBuffer) throw new Error(`Could not read the blank-map template at "${templatePath}"`)
 
-  const templateContainer = readMapContainer(await gunzipBytes(new Uint8Array(templateBuffer)))
-
-  const container = buildBlankMap(templateContainer, {
-    sizeX: options.sizeX,
-    sizeZ: options.sizeZ,
-    biomeId: options.biomeId,
-    players: options.players,
-  })
+  const container = build(readMapContainer(await gunzipBytes(new Uint8Array(templateBuffer))))
   const gzipped = await gzipBytes(buildMapContainer(container))
   const buffer = gzipped.buffer.slice(gzipped.byteOffset, gzipped.byteOffset + gzipped.byteLength) as ArrayBuffer
 
-  const name = options.mapName.endsWith('.map') ? options.mapName : `${options.mapName}.map`
+  const name = mapName.endsWith('.map') ? mapName : `${mapName}.map`
   const result = await loadParsedMapFile(name, null, buffer)
   // A brand-new map has nowhere on disk yet — unlike opening a real file
   // (where loadParsedMapFile's own markClean() correctly means "nothing
@@ -64,4 +52,22 @@ export async function createNewMap(options: CreateNewMapOptions): Promise<OpenMa
   // user's first edit.
   useMapDocumentStore.setState({ mapIsDirty: true })
   return result
+}
+
+/**
+ * Build a brand-new blank .map document in memory and load it into the app
+ * exactly like Import Map would — with no file path yet. Returns null only
+ * when not running in Tauri (no write access at all in the web build, and
+ * the template resource itself needs real filesystem read access even
+ * though nothing is written here).
+ */
+export async function createNewMap(options: CreateNewMapOptions): Promise<OpenMapResult | null> {
+  if (!isTauri()) return null
+  return loadNewMap(options.mapName, (template) => buildBlankMap(template, { sizeX: options.sizeX, sizeZ: options.sizeZ, biomeId: options.biomeId, players: options.players }))
+}
+
+/** A new map whose land and water come from a reduced picture ("Map from image"); null in the web build, like `createNewMap`. */
+export async function createMapFromMask(mapName: string, mask: LandWaterMask, biomeId: BiomeId): Promise<OpenMapResult | null> {
+  if (!isTauri()) return null
+  return loadNewMap(mapName, (template) => blankMapFromMask(template, mask, biomeId))
 }

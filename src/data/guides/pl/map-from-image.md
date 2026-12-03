@@ -1,0 +1,27 @@
+---
+title: Mapa z obrazu
+category: generate
+order: 3
+---
+
+## Start {#start}
+
+Kliknij **Mapa z obrazu…** (aplikacja desktopowa, widok mapy) i **Wybierz obraz…**. Nadaje się każdy obraz świata: namalowana mapa, zrzut ekranu, atlas. Jest czytany tylko na tym komputerze.
+
+## Wskaż morze {#sea}
+
+Kliknij morze na obrazie. Podgląd po prawej pokazuje ląd i wodę przyszłej mapy.
+
+- **Morze**: następne kliknięcie zastępuje kolor morza.
+- **Więcej morza**: dodaje kolor, dla morza z bardzo innym pasem płycizn.
+- **Ląd**: oznacza kolor jako ląd, dla obrazu z niebieskawym lądem.
+
+Przesuwaj suwak tolerancji, aż wybrzeże będzie wyglądać dobrze.
+
+## Utwórz mapę {#create}
+
+Ustaw nazwę, rozmiar i podłoże lądu, potem kliknij **Utwórz**. Nowa mapa ma tylko ląd i wodę. Obraz zostaje za nią; jego przezroczystość ustawisz w ustawieniach Siatki mapy. Maluj biomy, jeziora i miasta narzędziami Siatki mapy. Nieprzetestowane w grze.
+
+## Ograniczenia {#limits}
+
+Z obrazu czytane są tylko ląd i woda. Obraz powyżej 16 megapikseli jest odrzucany. Tylko aplikacja desktopowa.

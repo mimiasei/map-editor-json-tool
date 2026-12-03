@@ -123,7 +123,7 @@ export function readDetailMap(width: number, height: number, rgba: Uint8ClampedA
   const threshold = speckThreshold(width, height)
   const specksMerged = mergeSpecks(entry, width, height, legend.length, threshold, isCity)
 
-  const entryOfNode = downscaleMajority(entry, width, height, size, legend.length)
+  const entryOfNode = downscaleMajority(entry, width, height, size, size, legend.length)
 
   const cities = found
     .map((c): Omit<DetailCity, 'owner'> => {

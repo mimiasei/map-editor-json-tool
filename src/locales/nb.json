@@ -420,6 +420,25 @@
       "scaleAllGuards": "Skaler alle vakter",
       "scaleAllGuardsTitle": "Setter hver vakt i listen til en typisk verdi for objektet (ett angre-steg)"
     },
+    "mapFromImageDialog": {
+      "title": "Kart fra bilde",
+      "intro": "Velg et bilde av en verden og klikk på havet. Land og vann blir til et nytt kart, og bildet blir liggende bak kartet så du kan male oppå det. Bildet leses bare på denne datamaskinen.",
+      "choosePicture": "Velg bilde…",
+      "changePicture": "Bytt bilde…",
+      "clickTheSea": "Klikk på havet i bildet",
+      "result": "Resultat: {{size}} ruter, {{pct}} % vann",
+      "aClickMarks": "Et klikk markerer:",
+      "theSea": "Havet",
+      "moreSea": "Mer hav",
+      "land": "Land",
+      "seaColours": "Havfarger:",
+      "landColours": "Landfarger:",
+      "removeColour": "Fjern denne fargen",
+      "tolerance": "Havtoleranse: {{value}}",
+      "toleranceHint": "Øk den når deler av havet vises som land; senk den når land ved kysten blir til hav.",
+      "landBiome": "Grunnen i landet",
+      "whatNext": "Etterpå maler du biomer, skoger, fjell og byer med verktøyene i Kartrutenettet. Bildet blir liggende bak kartet; gjennomsiktigheten stilles inn i innstillingene for Kartrutenettet."
+    },
     "newMapDialog": {
       "createNewMap": "Opprett nytt kart",
       "terrainBiome": "Terrengbiom",
@@ -2546,6 +2565,7 @@
         "renderObjectImages": "Tegn objektbilder…",
         "importScript": "Importer skript (.json)…",
         "importH3Map": "Importer H3-kart…",
+        "mapFromImage": "Kart fra bilde…",
         "h3ObjectMapping": "H3-objektkobling",
         "clearMap": "Tøm kartet"
       },

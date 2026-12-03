@@ -433,6 +433,25 @@
       "scaleAllGuards": "Ajuster toutes les gardes",
       "scaleAllGuardsTitle": "Règle chaque garde de la liste sur une valeur typique pour son objet (une seule étape d'annulation)"
     },
+    "mapFromImageDialog": {
+      "title": "Carte à partir d’une image",
+      "intro": "Choisissez une image d’un monde et cliquez sur sa mer. Les terres et l’eau deviennent une nouvelle carte, et l’image reste derrière la carte pour que vous puissiez peindre dessus. L’image n’est lue que sur cet ordinateur.",
+      "choosePicture": "Choisir une image…",
+      "changePicture": "Changer d’image…",
+      "clickTheSea": "Cliquez sur la mer dans l’image",
+      "result": "Résultat : {{size}} cases, {{pct}} % d’eau",
+      "aClickMarks": "Un clic marque :",
+      "theSea": "La mer",
+      "moreSea": "Plus de mer",
+      "land": "Terre",
+      "seaColours": "Couleurs de mer :",
+      "landColours": "Couleurs de terre :",
+      "removeColour": "Retirer cette couleur",
+      "tolerance": "Tolérance de la mer : {{value}}",
+      "toleranceHint": "Augmentez-la quand des parties de la mer apparaissent comme de la terre ; diminuez-la quand la terre près de la côte devient de la mer.",
+      "landBiome": "Sol des terres",
+      "whatNext": "Ensuite, peignez biomes, forêts, montagnes et villes avec les outils de la Grille de carte. L’image reste derrière la carte ; son opacité se règle dans les paramètres de la Grille de carte."
+    },
     "newMapDialog": {
       "createNewMap": "Créer une nouvelle carte",
       "terrainBiome": "Biome du terrain",
@@ -2586,6 +2605,7 @@
         "renderObjectImages": "Générer les images d'objets…",
         "importScript": "Importer un script (.json)…",
         "importH3Map": "Importer une carte H3…",
+        "mapFromImage": "Carte à partir d’une image…",
         "h3ObjectMapping": "Correspondance des objets H3",
         "clearMap": "Vider la carte"
       },

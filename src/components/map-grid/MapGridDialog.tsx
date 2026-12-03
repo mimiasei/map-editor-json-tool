@@ -13,6 +13,7 @@
 
 import { biomeName, waterTypeName, roadTypeName } from '@/lib/map-grid/terrain-names'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useBackgroundImageStore } from '@/store/useBackgroundImageStore'
 import { findMapObject } from '@/lib/catalog/map-object-lookup'
 import { localName } from '@/lib/catalog/local-name'
 import type { PointerEvent as ReactPointerEvent, WheelEvent as ReactWheelEvent, MouseEvent as ReactMouseEvent } from 'react'
@@ -543,40 +544,20 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     saveMapGridSettings(next)
   }
 
-  // Optional background reference image (session-only — see
-  // MapGridSettings.backgroundImageVisible's own doc comment for why the
-  // image bytes themselves are never persisted, only the toggle/opacity).
-  const [backgroundImageUrl, setBackgroundImageUrl] = useState<string | null>(null)
-  const backgroundImageUrlRef = useRef<string | null>(null)
-  useEffect(() => {
-    backgroundImageUrlRef.current = backgroundImageUrl
-  }, [backgroundImageUrl])
-  useEffect(() => () => {
-    if (backgroundImageUrlRef.current) URL.revokeObjectURL(backgroundImageUrlRef.current)
-  }, [])
+  // Optional background reference image (session-only — see MapGridSettings.backgroundImageVisible's own doc comment for why the image bytes themselves are never
+  // persisted, only the toggle/opacity). Lives in a store so "Map from image" can set it; it is dropped when another map is loaded.
+  const backgroundImageUrl = useBackgroundImageStore((st) => st.url)
   const handleLoadBackgroundImage = async () => {
     const picked = await openImageFile()
-    if (!picked) return
-    // A Blob with no `type` renders fine as an <img src="blob:..."> in
-    // Chromium (it sniffs the bytes regardless), but Tauri's desktop webview
-    // (WKWebView on macOS) does not — it silently shows nothing without the
-    // real MIME type, confirmed the hard way after this looked fine under a
-    // plain browser Playwright check.
-    const ext = picked.name.split('.').pop()?.toLowerCase()
-    const mime = ext === 'png' ? 'image/png'
-      : ext === 'jpg' || ext === 'jpeg' ? 'image/jpeg'
-      : ext === 'webp' ? 'image/webp'
-      : ext === 'gif' ? 'image/gif'
-      : ext === 'bmp' ? 'image/bmp'
-      : ''
-    const url = URL.createObjectURL(new Blob([picked.buffer], { type: mime }))
-    if (backgroundImageUrlRef.current) URL.revokeObjectURL(backgroundImageUrlRef.current)
-    setBackgroundImageUrl(url)
+    if (picked) useBackgroundImageStore.getState().setImage(picked.name, picked.buffer)
   }
-  const handleRemoveBackgroundImage = () => {
-    if (backgroundImageUrlRef.current) URL.revokeObjectURL(backgroundImageUrlRef.current)
-    setBackgroundImageUrl(null)
-  }
+  const handleRemoveBackgroundImage = () => useBackgroundImageStore.getState().clear()
+  // A picture that just arrived (loaded here or by Map from image) is shown, even if the toggle was left off.
+  useEffect(() => {
+    if (backgroundImageUrl && !settings.backgroundImageVisible) updateSettings({ ...settings, backgroundImageVisible: true })
+    // Only a new picture counts: switching the toggle off afterwards must stay off.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [backgroundImageUrl])
 
   const [imageMappingOpen, setImageMappingOpen] = useState(false)
   const [imageMappingSource, setImageMappingSource] = useState<ImportedImage | null>(null)

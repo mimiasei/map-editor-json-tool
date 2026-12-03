@@ -24,6 +24,7 @@ import { openAndLoadMapFile, openMapFromPath, commitMapWithPathPrompt } from '@/
 import { getRecentFiles, recordRecentFile, removeRecentFile, type RecentFile } from '@/lib/recent-files'
 import { DraggableDialogContent, DraggableDialogDragHandle } from '@/components/common/DraggableDialogContent'
 import NewMapDialog from '@/components/common/NewMapDialog'
+import MapFromImageDialog from '@/components/common/MapFromImageDialog'
 import GenerateOnMapDialog from '@/components/common/GenerateOnMapDialog'
 import { runHistory } from '@/lib/history-actions'
 import { useViewBridgeStore } from '@/store/useViewBridgeStore'
@@ -262,6 +263,7 @@ export default function Toolbar({
   const [aboutOpen,           setAboutOpen]           = useState(false)
   const [whatsNewOpen,        setWhatsNewOpen]        = useState(false)
   const [newMapOpen,          setNewMapOpen]          = useState(false)
+  const [mapFromImageOpen,    setMapFromImageOpen]    = useState(false)
   const [importH3mOpen,       setImportH3mOpen]       = useState(false)
 
   const selectNode = useMapGridStore((s) => s.selectNode)
@@ -422,6 +424,15 @@ export default function Toolbar({
       if (!ok) return
     }
     setNewMapOpen(true)
+  }
+
+  // ── Map from image — creates a new map like New Map, so the same guard.
+  const handleMapFromImageClick = async () => {
+    if (isDirty || mapIsDirty) {
+      const ok = await confirmDialog(t('layout.toolbar.confirmNewMap'), t('layout.toolbar.confirmNewMapTitle'))
+      if (!ok) return
+    }
+    setMapFromImageOpen(true)
   }
 
   // ── Import H3 Map — same unsaved-changes guard as New Map above, since a
@@ -808,7 +819,7 @@ export default function Toolbar({
   }
 
   // Any of these dialogs opening ends the Map Grid's active tool (and so its toaster); see the listener in MapGridDialog.
-  const anyDialogOpen = validateOpen || fairnessOpen || generateOnMapOpen || rebalanceOpen || publishOpen || aboutOpen || whatsNewOpen || newMapOpen || importH3mOpen || hotkeysOpen || themeEditorOpen || catalogDialogOpen || importFeedbackOpen || thumbnailDialogOpen || zipErrorOpen
+  const anyDialogOpen = validateOpen || fairnessOpen || generateOnMapOpen || rebalanceOpen || publishOpen || aboutOpen || whatsNewOpen || newMapOpen || mapFromImageOpen || importH3mOpen || hotkeysOpen || themeEditorOpen || catalogDialogOpen || importFeedbackOpen || thumbnailDialogOpen || zipErrorOpen
   useEffect(() => {
     if (anyDialogOpen) window.dispatchEvent(new Event('oe:close-tools'))
   }, [anyDialogOpen])
@@ -978,6 +989,13 @@ export default function Toolbar({
             data-tour="random-map"
             onClick={handleGenerateMapClick}
           />
+          {isTauri() && (
+            <ToolButton
+              icon={<ImageIcon className="h-3.5 w-3.5" />}
+              label={t('layout.toolbar.menu.mapFromImage')}
+              onClick={handleMapFromImageClick}
+            />
+          )}
           {isTauri() && (
             <ToolButton
               icon={<Import className="h-3.5 w-3.5" />}
@@ -1209,6 +1227,10 @@ export default function Toolbar({
                   <DropdownMenuItem onClick={() => setTimeout(() => window.dispatchEvent(new Event('oe:render-objects-open')), 0)}>
                     <ImageIcon className="h-4 w-4 mr-2" />
                     {t('layout.toolbar.menu.renderObjectImages')}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setTimeout(handleMapFromImageClick, 0)}>
+                    <ImageIcon className="h-4 w-4 mr-2" />
+                    {t('layout.toolbar.menu.mapFromImage')}
                   </DropdownMenuItem>
                   <DropdownMenuItem onClick={() => setTimeout(handleImportH3mClick, 0)}>
                     <FileInput className="h-4 w-4 mr-2" />
@@ -1689,6 +1711,19 @@ export default function Toolbar({
           onCreated={({ warnings }) => {
             // The tutorial shows the new map at 80%, so the user can see the tiles they are about to paint.
             if (useOnboardingStore.getState().activeTour === 'create') useOnboardingStore.getState().setPendingZoom(0.8)
+            if (warnings.length > 0) {
+              setImportWarnings(warnings)
+              setImportFeedbackOpen(true)
+            }
+          }}
+        />
+      )}
+
+      {isTauri() && (
+        <MapFromImageDialog
+          open={mapFromImageOpen}
+          onOpenChange={setMapFromImageOpen}
+          onCreated={({ warnings }) => {
             if (warnings.length > 0) {
               setImportWarnings(warnings)
               setImportFeedbackOpen(true)
