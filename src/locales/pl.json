@@ -1734,6 +1734,20 @@
       }
     },
     "mapGridDialog": {
+      "imageGuide": {
+        "title": "Mapa z obrazu",
+        "land": "Ląd i woda",
+        "landHint": "Gotowe: obraz dał ląd i morze",
+        "biomes": "Biomy",
+        "biomesHint": "Maluj podłoże narzędziem Teren (opcjonalnie: ląd zaczyna jako jeden biom)",
+        "regions": "Las i góry",
+        "regionsHint": "Zaznacz narzędziem Regiony, gdzie mają być lasy i góry",
+        "cities": "Miasta",
+        "citiesHint": "Postaw jedno miasto gracza na gracza i losowe miasta dla stref neutralnych",
+        "finish": "Dokończ mapę",
+        "finishHint": "Otwiera Generuj na mapie z zaznaczoną opcją Malowana mapa",
+        "close": "Ukryj ten przewodnik"
+      },
       "regions": {
         "title": "Regiony",
         "toolHint": "Zaznacz obszary lasu i gór, które wypełni „Generuj na mapie”, albo maluj arktyczne podłoże (teren Śnieg)",

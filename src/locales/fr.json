@@ -1700,6 +1700,20 @@
       }
     },
     "mapGridDialog": {
+      "imageGuide": {
+        "title": "Carte depuis une image",
+        "land": "Terre et eau",
+        "landHint": "Fait : l’image a donné la terre et la mer",
+        "biomes": "Biomes",
+        "biomesHint": "Peindre le sol avec l’outil Terrain (facultatif : la terre commence en un seul biome)",
+        "regions": "Forêt et montagnes",
+        "regionsHint": "Marquer avec l’outil Régions où vont les forêts et les montagnes",
+        "cities": "Villes",
+        "citiesHint": "Placer une ville de joueur par joueur et des villes aléatoires pour les zones neutres",
+        "finish": "Terminer la carte",
+        "finishHint": "Ouvre Générer sur la carte avec Carte peinte cochée",
+        "close": "Masquer ce guide"
+      },
       "regions": {
         "title": "Régions",
         "toolHint": "Marquer des zones de forêt et de montagne que « Générer sur la carte » remplira, ou peindre un sol arctique (terrain Neige)",

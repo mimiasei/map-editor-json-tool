@@ -704,6 +704,7 @@ export default function Toolbar({
     const onNewMap    = () => { void handlersRef.current.handleNewMapClick() }
     const onRandomMap = () => { void handlersRef.current.handleGenerateMapClick() }
     const onHotkeys    = () => { setHotkeysOpen(true) }
+    const onGenerateOnMap = () => { setGenerateOnMapOpen(true) }
     const onOpenRecentFile = (e: Event) => {
       const entry = getRecentFiles().find((f) => f.path === (e as CustomEvent<string>).detail)
       if (entry) void handlersRef.current.handleOpenRecentEntry(entry)
@@ -725,6 +726,7 @@ export default function Toolbar({
     window.addEventListener('oe:new-map',    onNewMap)
     window.addEventListener('oe:random-map', onRandomMap)
     window.addEventListener('oe:hotkeys',    onHotkeys)
+    window.addEventListener('oe:generate-on-map', onGenerateOnMap)
     window.addEventListener('oe:open-recent-file', onOpenRecentFile)
     window.addEventListener('oe:import-h3m', onImportH3m)
     window.addEventListener('oe:save',       onSave)
@@ -739,6 +741,7 @@ export default function Toolbar({
       window.removeEventListener('oe:new-map',    onNewMap)
       window.removeEventListener('oe:random-map', onRandomMap)
       window.removeEventListener('oe:hotkeys',    onHotkeys)
+      window.removeEventListener('oe:generate-on-map', onGenerateOnMap)
       window.removeEventListener('oe:open-recent-file', onOpenRecentFile)
       window.removeEventListener('oe:import-h3m', onImportH3m)
       window.removeEventListener('oe:save',       onSave)

@@ -1674,6 +1674,20 @@
       }
     },
     "mapGridDialog": {
+      "imageGuide": {
+        "title": "Map from image",
+        "land": "Land and water",
+        "landHint": "Done: the picture gave the land and the sea",
+        "biomes": "Biomes",
+        "biomesHint": "Paint the ground with the Terrain tool (optional: the land starts as one biome)",
+        "regions": "Forest and mountains",
+        "regionsHint": "Mark where forests and mountains go with the Regions tool",
+        "cities": "Cities",
+        "citiesHint": "Place a player city for each player and random cities for the neutral zones",
+        "finish": "Finish the map",
+        "finishHint": "Opens Generate on map with Painted map ticked",
+        "close": "Hide this guide"
+      },
       "regions": {
         "title": "Regions",
         "toolHint": "Mark forest and mountain areas for Generate on map to fill, or paint arctic ground (Snow terrain)",

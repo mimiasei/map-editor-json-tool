@@ -1666,6 +1666,20 @@
       }
     },
     "mapGridDialog": {
+      "imageGuide": {
+        "title": "Karte aus Bild",
+        "land": "Land und Wasser",
+        "landHint": "Erledigt: Das Bild hat Land und Meer geliefert",
+        "biomes": "Biome",
+        "biomesHint": "Den Boden mit dem Terrain-Werkzeug malen (optional: das Land beginnt als ein Biom)",
+        "regions": "Wald und Berge",
+        "regionsHint": "Mit dem Regionen-Werkzeug markieren, wo Wälder und Berge hinkommen",
+        "cities": "Städte",
+        "citiesHint": "Eine Spielerstadt pro Spieler und Zufallsstädte für die neutralen Zonen platzieren",
+        "finish": "Karte fertigstellen",
+        "finishHint": "Öffnet Auf Karte generieren mit gesetztem Gemalte Karte",
+        "close": "Diese Anleitung ausblenden"
+      },
       "regions": {
         "title": "Regionen",
         "toolHint": "Wald- und Berggebiete markieren, die „Auf Karte generieren“ füllt, oder arktischen Boden malen (Schnee-Gelände)",

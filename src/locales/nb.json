@@ -1666,6 +1666,20 @@
       }
     },
     "mapGridDialog": {
+      "imageGuide": {
+        "title": "Kart fra bilde",
+        "land": "Land og vann",
+        "landHint": "Ferdig: bildet ga land og hav",
+        "biomes": "Biomer",
+        "biomesHint": "Mal bakken med Terreng-verktøyet (valgfritt: landet starter som ett biom)",
+        "regions": "Skog og fjell",
+        "regionsHint": "Marker med Regioner-verktøyet hvor skog og fjell skal være",
+        "cities": "Byer",
+        "citiesHint": "Plasser én spillerby per spiller og tilfeldige byer for de nøytrale sonene",
+        "finish": "Fullfør kartet",
+        "finishHint": "Åpner Generer på kartet med Malt kart avkrysset",
+        "close": "Skjul denne veiledningen"
+      },
       "regions": {
         "title": "Regioner",
         "toolHint": "Marker skog- og fjellområder som «Generer på kartet» fyller, eller mal arktisk grunn (Snø-terreng)",

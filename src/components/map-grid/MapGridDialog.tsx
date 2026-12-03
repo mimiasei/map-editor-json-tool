@@ -16,6 +16,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useBackgroundImageStore } from '@/store/useBackgroundImageStore'
 import { useRegionHintsStore, REGION_FOREST, REGION_MOUNTAIN } from '@/store/useRegionHintsStore'
 import { useRegionTool, SNOW_BIOME, type RegionKind } from './useRegionTool'
+import ImageMapGuide from './ImageMapGuide'
 import { findMapObject } from '@/lib/catalog/map-object-lookup'
 import { localName } from '@/lib/catalog/local-name'
 import type { PointerEvent as ReactPointerEvent, WheelEvent as ReactWheelEvent, MouseEvent as ReactMouseEvent } from 'react'
@@ -1308,6 +1309,10 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     regions.stage(limitToArea(tilesInRadius(node % sizeX, Math.floor(node / sizeX), brushRadius, sizeX, sizeZ, brushDisperse)), armed)
   const regionHints = useRegionHintsStore((st) => st.hints)
   const regionHintsVisible = useRegionHintsStore((st) => st.visible)
+  const regionTileCount = useRegionHintsStore((st) => st.forestTiles + st.mountainTiles)
+  const [imageGuideClosed, setImageGuideClosed] = useState(false)
+  useEffect(() => { setImageGuideClosed(false) }, [backgroundImageUrl])
+  const cityCount = useMemo(() => placedObjects.filter((o) => o.sid === 'city-spawner' || o.sid === 'random-city').length, [placedObjects])
 
   // Bucket fill boundary (user-specified, 2026-09-14): flows through
   // unpainted tiles AND tiles already in the SAME zone id (so bucket-filling
@@ -5961,6 +5966,15 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
           </div>
           )}
         </div>
+        {backgroundImageUrl && !imageGuideClosed && canEditEntities && (
+          <ImageMapGuide
+            regionTiles={regionTileCount}
+            cities={cityCount}
+            onTool={(id) => { stopAllTools(); setGridMode('paint'); window.setTimeout(() => pressToolButton(id), 0) }}
+            onFinish={() => window.dispatchEvent(new Event('oe:generate-on-map'))}
+            onClose={() => setImageGuideClosed(true)}
+          />
+        )}
 
         <Group orientation="horizontal" className="flex-1 min-h-0">
         <Panel id="map-grid-viewport" defaultSize="100%" minSize="40%">
