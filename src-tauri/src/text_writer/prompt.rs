@@ -136,7 +136,7 @@ Meaning: a \"start\" zone is where one player begins (one per player, 1 to 8 pla
 \"neutral\" is ordinary land, \"treasure\" a rich zone worth fighting for, \"goal\" the place the story ends (never a start zone, exactly one). \
 \"danger\" is how strongly the zone and the roads into it are guarded (start zones: 1). Biomes: Grass is green land, Autumn forest and hills, Sand desert, Snow ice, Deathland undead wastes, Lava volcanic ground, Dirt barren plains. \
 A \"road\" link is an open way, \"guarded\" a way with strong guards, \"portal\" a magic gate for places that are far apart or cut off by sea or mountains.\n\n\
-Rules: 4 to 12 zones; every zone is connected to the rest by links; each pair is linked at most once; players should be several links apart, with treasure and goal zones between them; \
+Rules: 4 to 12 zones, and every place the description names is its own zone (6 to 10 zones when it names several places); every zone is connected to the rest by links; each pair is linked at most once; players should be several links apart, with treasure and goal zones between them; \
 mapSize S for 2 players with few zones, M for up to 4, L or XL for more zones. Use place names from the description for zone names; keep geography loose, the map has no real coordinates. \
 Dangerous places (a dark lord's land) get high danger and fitting biomes; homelands get danger 1 to 2.\n\n\
 Example of a valid reply:\n\
