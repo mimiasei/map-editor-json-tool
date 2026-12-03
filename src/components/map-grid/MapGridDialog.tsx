@@ -3512,8 +3512,8 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     const ctx = regionCanvasEl.getContext('2d')
     if (!ctx) return
     ctx.clearRect(0, 0, sizeX, sizeZ)
-    if (regions.kind === null && !regionHintsVisible) return
-    const own = regionHints.length === sizeX * sizeZ
+    // Hide hides the committed marks even while a brush is armed; the stroke being drawn always shows.
+    const own = regionHintsVisible && regionHints.length === sizeX * sizeZ
     for (let node = 0; node < sizeX * sizeZ; node++) {
       const armed = regions.staged.get(node)
       const color = armed ? REGION_STAGED_COLOR[armed] : own ? REGION_HINT_COLOR[regionHints[node]] : undefined
@@ -5058,7 +5058,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
             <Button variant="outline" size="sm" className="h-6 px-2 text-xs" onClick={() => useRegionHintsStore.getState().setVisible(!regionHintsVisible)}>
               {regionHintsVisible ? t('mapGrid.mapGridDialog.regions.hide') : t('mapGrid.mapGridDialog.regions.show')}
             </Button>
-            <Button variant="outline" size="sm" className="h-6 px-2 text-xs" title={t('mapGrid.mapGridDialog.regions.clearAllHint')} onClick={() => useRegionHintsStore.getState().clear()}>
+            <Button variant="outline" size="sm" className="h-6 px-2 text-xs" title={t('mapGrid.mapGridDialog.regions.clearAllHint')} onClick={() => { useRegionHintsStore.getState().clear(); regions.discard() }}>
               {t('mapGrid.mapGridDialog.regions.clearAll')}
             </Button>
           </div>

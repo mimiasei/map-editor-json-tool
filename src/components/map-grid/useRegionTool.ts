@@ -48,5 +48,8 @@ export function useRegionTool(options: { sizeX: number; sizeZ: number; paintArct
     for (const [k, nodes] of byKind) applyNodes(nodes, k)
   }, [staged, applyNodes])
 
-  return { kind, setKind, staged, paintingRef, stop, stage, applyNodes, commit }
+  /** Drops the stroke being drawn without committing it. */
+  const discard = useCallback(() => setStaged((prev) => (prev.size ? new Map() : prev)), [])
+
+  return { kind, setKind, staged, paintingRef, stop, stage, applyNodes, commit, discard }
 }
