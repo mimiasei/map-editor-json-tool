@@ -141,6 +141,8 @@ The top-level \"goal\" says how the story is won: \"capture\" = take the town of
 A \"road\" link is an open way, \"guarded\" a way with strong guards, \"portal\" a magic gate for places that are far apart or cut off by sea or mountains.\n\n\
 Rules: 4 to 12 zones, and every place the description names is its own zone (6 to 10 zones when it names several places); every zone is connected to the rest by links; each pair is linked at most once; players should be several links apart, with treasure and goal zones between them; \
 mapSize S for 2 players with few zones, M for up to 4, L or XL for more zones. Use place names from the description for zone names; keep geography loose, the map has no real coordinates. \
+Language: write the title, the zone names and the hero names in the language the description itself is written in (an English description gets English names, a Norwegian one Norwegian names); never switch language. \
+Every start zone gets a distinct character as \"hero\": a name from the description when it gives one, otherwise an invented name that fits the setting (never a placeholder such as \"Hero One\"). \
 Dangerous places (a dark lord's land) get high danger and fitting biomes; homelands get danger 1 to 2.\n\n\
 Example of a valid reply:\n\
 {\"title\":\"The Pass\",\"mapSize\":\"S\",\"zones\":[{\"id\":\"west_keep\",\"name\":\"West Keep\",\"role\":\"start\",\"biomes\":[\"Grass\"],\"size\":\"medium\",\"danger\":1,\"hero\":\"Sir Aldric\"},\
@@ -152,7 +154,7 @@ Example of a valid reply:\n\
 
 pub fn user_for_plan(idea: &str) -> String {
     format!(
-        "Write the title and zone names in the language the description is written in.\n<data>\n{}\n</data>",
+        "Write the title, zone names and hero names in the same language as the description below.\n<data>\n{}\n</data>",
         idea
     )
 }
