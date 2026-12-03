@@ -1341,6 +1341,29 @@
       "cityOption": "{{sid}} bei ({{x}}, {{z}})"
     },
     "generateOnMap": {
+      "regions": "Regionen",
+      "painted": {
+        "label": "Gemalte Karte",
+        "hint": "Die Zonen aus Städten und Landmassen ableiten, Landmassen mit Portalen verbinden, jeder Spielerstadt einen Helden geben und die mit dem Regionen-Werkzeug markierten Gebiete füllen.",
+        "replaceAreas": "Bereits gemalte Spielerbereiche ersetzen",
+        "blocked": "Die gemalte Karte hat ein Problem, das die Zonen nicht umgehen können: {{issues}}",
+        "zones": "{{count}} Zonen abgeleitet und als Spielerbereiche gemalt.",
+        "portals": "{{count}} Portalpaare verbinden Landmassen, die das Meer abtrennt.",
+        "portalsUnpaired": "{{count}} Landmassen fanden keinen Platz für ein Portal und bleiben abgeschnitten.",
+        "heroes": "{{count}} Spielerstädte haben eine Fraktion und einen Starthelden bekommen.",
+        "regions": "{{count}} Bäume und Berge in den markierten Regionen platziert.",
+        "issue": {
+          "cityInWater": "Eine Stadt steht im Wasser: auf Land verschieben.",
+          "twoCitiesOnOneTile": "Zwei Städte stehen auf demselben Feld.",
+          "tooManyPlayers": "Die Karte hat {{value}} Spielerstädte; höchstens {{need}} sind möglich.",
+          "playerZoneTooThin": "Die Zone von Spieler {{owner}} ist zu schmal für die Zonengrenzen (Platz {{value}}, {{need}} nötig): das Land um die Stadt verbreitern.",
+          "playerZoneCramped": "Die Zone von Spieler {{owner}} ist schmal (Platz {{value}}, {{need}} gewünscht); ihre Grenzen können eng wirken.",
+          "playerTookNeutrals": "Die Zone von Spieler {{owner}} ist allein zu dünn und hat {{value}} neutrale Nachbarn übernommen.",
+          "isletsUnpopulated": "{{value}} kleine Inseln haben keine Zone bekommen und bleiben leer.",
+          "sealedPair": "Zwei Zonen teilen eine Grenze von nur {{value}} Feldern, zu kurz für ein Tor.",
+          "zoneTouchesNothing": "{{value}} Zonen berühren keine andere Zone."
+        }
+      },
       "title": "Auf dieser Karte generieren",
       "description": "Fügt der geöffneten Karte generierte Inhalte hinzu.",
       "decorations": "Dekorationen",

@@ -9,17 +9,13 @@ import type { DetailMap } from '@/lib/map-grid/image-legend'
 import type { LandWaterMask } from '@/lib/map-grid/image-reduce'
 import type { BiomeId } from '@/lib/map-grid/terrain-colors'
 import { BIOME_FACTION } from '@/lib/map-grid/squad-pool'
-import { computeFootprintTiles, entranceGroups } from '@/lib/map-grid/footprint'
-import { extractMapContext } from '@/lib/map-extract'
 import {
-  addObjectInstances, buildBlankMap, linkPortalPair, paintLevelTiles, paintTerrainTiles, paintWaterTiles, paintZoneTiles, setSpawnerLocked, setSpawnerPlayerType,
+  addObjectInstances, buildBlankMap, paintLevelTiles, paintTerrainTiles, paintWaterTiles, paintZoneTiles, setSpawnerLocked, setSpawnerPlayerType,
   type MapContainer,
 } from '@/lib/map-write'
-import { containerToRawBlocks } from '@/store/useMapDocumentStore'
 import type { DerivedZones } from './image-zones'
-import { buildIslandPortals } from './island-portals'
+import { addPortalsBetweenLandmasses } from './portals-on-map'
 import { assignStartFactionsAndHeroes } from './start-heroes'
-import { PORTAL_SIDS } from './zone-islands'
 import { waterChangesByBody } from './zone-water'
 
 /** Water below the surface (level -1) over `waterNodes`, each body with the water type of the land around it (a Snow coast has Snow water; Grass water where nothing borders it). */
@@ -124,26 +120,8 @@ export function buildMapFromImage(options: {
   container = { ...container, chunks: [block1, block2, ...container.chunks.slice(2)] }
 
   // Portals between landmasses. Placed before Generate on Map so its layers see them: a lake or an obstacle can still close one in, which that pass reports.
-  const context = extractMapContext(containerToRawBlocks(container))
-  const solidClaimed = new Set<number>()
-  const entranceNodes = new Set<number>()
-  const avoidNodes = new Set<number>()
-  for (const o of context.placedObjects) {
-    const cells = computeFootprintTiles(catalogById.get(o.sid), o.x, o.z, o.rotation)
-    for (const c of cells) if (c.value >= 1) solidClaimed.add(c.z * S + c.x)
-    for (const g of entranceGroups(cells, S, S)) {
-      entranceNodes.add(g.entranceNode)
-      for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) avoidNodes.add(g.entranceNode + dz * S + dx)
-    }
-  }
-  let portalBlock = container.chunks[1]
-  const portals = buildIslandPortals({
-    width: S, height: S, catalogById, isLand: (n) => biomeOf[n] > 0, solidClaimed, entranceNodes, avoidNodes,
-    startNodes: playerCities.map((c) => c.node), portalSid: (i) => PORTAL_SIDS[i % PORTAL_SIDS.length],
-    place: (sid, node) => { const r = addObjectInstances(portalBlock, [{ sid, node }]); portalBlock = r.block2Chunk; return r.newIds[0] },
-  })
-  for (const [a, b] of portals.links) portalBlock = linkPortalPair(portalBlock, { entityType: 0, entityId: a }, { entityType: 0, entityId: b })
-  report.portals = { landmasses: portals.landmasses, pairs: portals.links.length, unpaired: portals.unpaired }
-  container = { ...container, chunks: [container.chunks[0], portalBlock, ...container.chunks.slice(2)] }
+  const portals = addPortalsBetweenLandmasses(container, catalogById, S, S, (n) => biomeOf[n] > 0, playerCities.map((c) => c.node))
+  container = portals.container
+  report.portals = portals.report
   return { container, report }
 }

@@ -22,6 +22,10 @@ Przesuwaj suwak tolerancji, aż wybrzeże będzie wyglądać dobrze.
 
 Ustaw nazwę, rozmiar i podłoże lądu, potem kliknij **Utwórz**. Nowa mapa ma tylko ląd i wodę. Obraz zostaje za nią; jego przezroczystość ustawisz w ustawieniach Siatki mapy. Maluj biomy, jeziora i miasta narzędziami Siatki mapy. Nieprzetestowane w grze.
 
+## Maluj i dokończ {#finish}
+
+Maluj biomy, jeziora, rzeki, drogi, miasta (jedno miasto gracza na gracza, obiekty **Losowe miasto** dla neutralnych) oraz obszary lasu i gór narzędziem **Regiony**. Potem otwórz **Generuj na mapie** i kliknij **Dokończ mapę** przy zaznaczonej opcji **Malowana mapa**. Wyprowadzi strefy z miast i mas lądu, połączy portalami masy lądu odcięte morzem, da każdemu miastu gracza bohatera i wypełni zaznaczone obszary. Nieprzetestowane w grze.
+
 ## Ograniczenia {#limits}
 
 Z obrazu czytane są tylko ląd i woda. Obraz powyżej 16 megapikseli jest odrzucany. Tylko aplikacja desktopowa.

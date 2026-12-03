@@ -1341,6 +1341,29 @@
       "cityOption": "{{sid}} ved ({{x}}, {{z}})"
     },
     "generateOnMap": {
+      "regions": "Regioner",
+      "painted": {
+        "label": "Malt kart",
+        "hint": "Utled sonene fra byene og landmassene, bind landmasser sammen med portaler, gi hver spillerby en helt og fyll områdene markert med Regioner-verktøyet.",
+        "replaceAreas": "Erstatt spillerområdene som allerede er malt",
+        "blocked": "Det malte kartet har et problem sonene ikke kan komme rundt: {{issues}}",
+        "zones": "{{count}} soner utledet og malt som spillerområder.",
+        "portals": "{{count}} portalpar binder sammen landmasser som havet skiller.",
+        "portalsUnpaired": "{{count}} landmasser fant ikke plass til en portal og forblir avskåret.",
+        "heroes": "{{count}} spillerbyer fikk en fraksjon og en starthelt.",
+        "regions": "{{count}} trær og fjell plassert i de markerte regionene.",
+        "issue": {
+          "cityInWater": "En by står i vannet: flytt den til land.",
+          "twoCitiesOnOneTile": "To byer står på samme rute.",
+          "tooManyPlayers": "Kartet har {{value}} spillerbyer; maks er {{need}}.",
+          "playerZoneTooThin": "Sonen til spiller {{owner}} er for smal for sonegrensene (plass {{value}}, {{need}} trengs): gjør landet rundt byen bredere.",
+          "playerZoneCramped": "Sonen til spiller {{owner}} er smal (plass {{value}}, {{need}} ønskes); grensene kan se trange ut.",
+          "playerTookNeutrals": "Sonen til spiller {{owner}} er for tynn alene og overtok {{value}} nøytrale naboer.",
+          "isletsUnpopulated": "{{value}} små øyer fikk ingen sone og blir tomme.",
+          "sealedPair": "To soner deler en grense på bare {{value}} ruter, for kort for en port.",
+          "zoneTouchesNothing": "{{value}} soner berører ingen annen sone."
+        }
+      },
       "title": "Generer på dette kartet",
       "description": "Legger generert innhold til kartet du har åpent.",
       "decorations": "Dekorasjoner",

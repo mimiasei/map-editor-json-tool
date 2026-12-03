@@ -1403,6 +1403,29 @@
       "cityOption": "{{sid}} w ({{x}}, {{z}})"
     },
     "generateOnMap": {
+      "regions": "Regiony",
+      "painted": {
+        "label": "Malowana mapa",
+        "hint": "Wyprowadź strefy z miast i mas lądu, połącz masy lądu portalami, daj każdemu miastu gracza bohatera i wypełnij obszary zaznaczone narzędziem Regiony.",
+        "replaceAreas": "Zastąp już namalowane obszary graczy",
+        "blocked": "Malowana mapa ma problem, którego strefy nie obejdą: {{issues}}",
+        "zones": "Wyprowadzono {{count}} stref i namalowano je jako obszary graczy.",
+        "portals": "{{count}} par portali łączy masy lądu odcięte morzem.",
+        "portalsUnpaired": "{{count}} mas lądu nie znalazło miejsca na portal i pozostaje odciętych.",
+        "heroes": "{{count}} miast graczy dostało frakcję i bohatera startowego.",
+        "regions": "W zaznaczonych regionach umieszczono {{count}} drzew i gór.",
+        "issue": {
+          "cityInWater": "Miasto stoi w wodzie: przenieś je na ląd.",
+          "twoCitiesOnOneTile": "Dwa miasta stoją na tym samym polu.",
+          "tooManyPlayers": "Mapa ma {{value}} miast graczy; maksimum to {{need}}.",
+          "playerZoneTooThin": "Strefa gracza {{owner}} jest za wąska na granice stref (miejsce {{value}}, potrzeba {{need}}): poszerz ląd wokół miasta.",
+          "playerZoneCramped": "Strefa gracza {{owner}} jest wąska (miejsce {{value}}, pożądane {{need}}); jej granice mogą wyglądać ciasno.",
+          "playerTookNeutrals": "Strefa gracza {{owner}} jest sama zbyt cienka i przejęła {{value}} sąsiednich stref neutralnych.",
+          "isletsUnpopulated": "{{value}} małych wysp nie dostało strefy i pozostaje pustych.",
+          "sealedPair": "Dwie strefy mają wspólną granicę tylko {{value}} pól, za krótką na bramę.",
+          "zoneTouchesNothing": "{{value}} stref nie styka się z żadną inną."
+        }
+      },
       "title": "Generuj na tej mapie",
       "description": "Dodaje wygenerowaną zawartość do otwartej mapy.",
       "decorations": "Dekoracje",

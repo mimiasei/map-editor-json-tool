@@ -102,6 +102,9 @@ export interface ScatterZoneElevationOptions {
    *  precedent and no correct single-tile ramp shape, so this generator
    *  simply never produces one. */
   reservedNodes?: Set<number>
+  /** Asked once per piece with the tiles that become walls if it is raised or lowered (the ring just outside a hill, the rim inside a valley, the ramp tiles left out): false drops the piece.
+   *  On a hand-made map a cliff ring can cut a thin landmass in two; the caller checks that against what a hero can reach. */
+  acceptWalls?: (walls: ReadonlySet<number>) => boolean
 }
 
 export interface ZoneElevationResult {
@@ -592,6 +595,28 @@ export function scatterZoneElevation(options: ScatterZoneElevationOptions): Zone
         continue
       }
 
+      if (options.acceptWalls) {
+        const walls = new Set<number>()
+        for (const node of comp) {
+          const x = node % sizeX
+          const z = Math.floor(node / sizeX)
+          for (let dz = -1; dz <= 1; dz++) {
+            for (let dx = -1; dx <= 1; dx++) {
+              const nx = x + dx
+              const nz = z + dz
+              if ((!dx && !dz) || nx < 0 || nx >= sizeX || nz < 0 || nz >= sizeZ) continue
+              const n = nz * sizeX + nx
+              // A hill blocks the lower tiles around it, a valley its own rim: the tile on the lower side of every step.
+              if (!compSet.has(n)) walls.add(kind === 'hill' ? n : node)
+            }
+          }
+        }
+        for (const ramp of chosenRampNodes) walls.delete(ramp)
+        if (!options.acceptWalls(walls)) {
+          for (const node of comp) elevatedNodes.delete(node)
+          continue
+        }
+      }
       for (const node of comp) levelChanges.push({ node, level })
       for (const rampNode of chosenRampNodes) {
         climbNodes.add(rampNode)

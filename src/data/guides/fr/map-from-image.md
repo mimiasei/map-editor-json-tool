@@ -22,6 +22,10 @@ Déplace le curseur de tolérance jusqu’à ce que la côte soit juste.
 
 Choisis le nom, la taille et le sol des terres, puis clique sur **Créer**. La nouvelle carte n’a que des terres et de l’eau. L’image reste derrière ; son opacité se règle dans les paramètres de la Grille de carte. Peins biomes, lacs et villes avec les outils de la Grille de carte. Non testé dans le jeu.
 
+## Peindre et terminer {#finish}
+
+Peins biomes, lacs, rivières, routes, villes (une ville de joueur par joueur, des objets **Ville aléatoire** pour les neutres) et zones de forêt et de montagne avec **Régions**. Ouvre ensuite **Générer sur la carte** et clique sur **Terminer la carte** avec **Carte peinte** cochée. Cela déduit les zones des villes et des masses de terre, relie par des portails les masses de terre coupées par la mer, donne un héros à chaque ville de joueur et remplit les zones marquées. Non testé dans le jeu.
+
 ## Limites {#limits}
 
 Seuls les terres et l’eau sont lues dans l’image. Une image de plus de 16 mégapixels est refusée. Application de bureau uniquement.

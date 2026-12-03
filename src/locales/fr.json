@@ -1372,6 +1372,29 @@
       "cityOption": "{{sid}} en ({{x}}, {{z}})"
     },
     "generateOnMap": {
+      "regions": "Régions",
+      "painted": {
+        "label": "Carte peinte",
+        "hint": "Déduire les zones des villes et des masses de terre, relier les masses de terre par des portails, donner un héros à chaque ville de joueur et remplir les zones marquées avec l’outil Régions.",
+        "replaceAreas": "Remplacer les zones de joueur déjà peintes",
+        "blocked": "La carte peinte a un problème que les zones ne peuvent pas contourner : {{issues}}",
+        "zones": "{{count}} zones déduites et peintes comme zones de joueur.",
+        "portals": "{{count}} paires de portails relient des masses de terre coupées par la mer.",
+        "portalsUnpaired": "{{count}} masses de terre n’ont pas trouvé de place pour un portail et restent isolées.",
+        "heroes": "{{count}} villes de joueur ont reçu une faction et un héros de départ.",
+        "regions": "{{count}} arbres et montagnes placés dans les régions marquées.",
+        "issue": {
+          "cityInWater": "Une ville est dans l’eau : déplacez-la sur la terre.",
+          "twoCitiesOnOneTile": "Deux villes sont sur la même case.",
+          "tooManyPlayers": "La carte a {{value}} villes de joueur ; le maximum est {{need}}.",
+          "playerZoneTooThin": "La zone du joueur {{owner}} est trop étroite pour les frontières de zone (place {{value}}, {{need}} nécessaires) : élargissez la terre autour de la ville.",
+          "playerZoneCramped": "La zone du joueur {{owner}} est étroite (place {{value}}, {{need}} souhaitées) ; ses frontières peuvent sembler serrées.",
+          "playerTookNeutrals": "La zone du joueur {{owner}} est trop fine seule et a absorbé {{value}} zones neutres voisines.",
+          "isletsUnpopulated": "{{value}} petites îles n’ont pas reçu de zone et restent vides.",
+          "sealedPair": "Deux zones partagent une frontière de {{value}} cases seulement, trop courte pour une porte.",
+          "zoneTouchesNothing": "{{value}} zones ne touchent aucune autre zone."
+        }
+      },
       "title": "Générer sur cette carte",
       "description": "Ajoute du contenu généré à la carte ouverte.",
       "decorations": "Décors",

@@ -18,7 +18,8 @@ export interface ZoneCity {
 }
 
 export interface ZoneInput {
-  size: number
+  sizeX: number
+  sizeZ: number
   /** 1 where there is land. */
   land: Uint8Array
   /** The biome id (1-7) of a land tile; 0 where the image only says "forest" or "mountain" (the ground under a hint is not known). */
@@ -39,7 +40,7 @@ export function zoneInputFromDetailMap(map: DetailMap): ZoneInput {
     if (meaning.kind === 'biome') biome[n] = meaning.biomeId
     if (meaning.kind === 'mountain') mountain[n] = 1
   }
-  return { size: map.size, land, biome, mountain, cities: map.cities.map((c) => ({ node: c.node, owner: c.owner })) }
+  return { sizeX: map.size, sizeZ: map.size, land, biome, mountain, cities: map.cities.map((c) => ({ node: c.node, owner: c.owner })) }
 }
 
 export type ZoneIssueCode =
@@ -141,10 +142,10 @@ class MinHeap {
 interface Seed { node: number; kind: 'player' | 'neutral'; owner?: number; landmass: number }
 
 export function deriveZones(input: ZoneInput): DerivedZones {
-  const { size: S, land, biome, mountain } = input
-  const tileCount = S * S
+  const { sizeX: W, sizeZ: H, land, biome, mountain } = input
+  const tileCount = W * H
   const issues: ZoneIssue[] = []
-  const wanted = gateReach(S, S) + INSCRIBED_MARGIN
+  const wanted = gateReach(W, H) + INSCRIBED_MARGIN
 
   // Landmasses, 4-connected (a land touch at a corner is not a crossing the zone borders can gate).
   const landmassOf = new Int32Array(tileCount).fill(-1)
@@ -158,13 +159,13 @@ export function deriveZones(input: ZoneInput): DerivedZones {
     while (stack.length > 0) {
       const a = stack.pop() as number
       count++
-      const x = a % S
-      const z = (a - x) / S
+      const x = a % W
+      const z = (a - x) / W
       for (const [dx, dz] of N4) {
         const nx = x + dx
         const nz = z + dz
-        if (nx < 0 || nz < 0 || nx >= S || nz >= S) continue
-        const m = nz * S + nx
+        if (nx < 0 || nz < 0 || nx >= W || nz >= H) continue
+        const m = nz * W + nx
         if (landmassOf[m] === -1 && land[m]) { landmassOf[m] = id; stack.push(m) }
       }
     }
@@ -197,12 +198,12 @@ export function deriveZones(input: ZoneInput): DerivedZones {
     if (have.length === 0) {
       // The tile nearest the landmass's centroid.
       let sx = 0, sz = 0, count = 0
-      for (let n = 0; n < tileCount; n++) if (landmassOf[n] === landmass) { sx += n % S; sz += Math.floor(n / S); count++ }
+      for (let n = 0; n < tileCount; n++) if (landmassOf[n] === landmass) { sx += n % W; sz += Math.floor(n / W); count++ }
       const cx = sx / count, cz = sz / count
       let pick = -1, pickDistance = Infinity
       for (let n = 0; n < tileCount; n++) {
         if (landmassOf[n] !== landmass) continue
-        const d = Math.hypot(n % S - cx, Math.floor(n / S) - cz)
+        const d = Math.hypot(n % W - cx, Math.floor(n / W) - cz)
         if (d < pickDistance) { pickDistance = d; pick = n }
       }
       seeds.push({ node: pick, kind: 'neutral', landmass })
@@ -216,13 +217,13 @@ export function deriveZones(input: ZoneInput): DerivedZones {
       const next: number[] = []
       for (const a of frontier) {
         last = a
-        const x = a % S
-        const z = (a - x) / S
+        const x = a % W
+        const z = (a - x) / W
         for (const [dx, dz] of N8) {
           const nx = x + dx
           const nz = z + dz
-          if (nx < 0 || nz < 0 || nx >= S || nz >= S) continue
-          const m = nz * S + nx
+          if (nx < 0 || nz < 0 || nx >= W || nz >= H) continue
+          const m = nz * W + nx
           if (distance[m] === -1 && landmassOf[m] === landmass) { distance[m] = distance[a] + 1; next.push(m) }
         }
       }
@@ -241,13 +242,13 @@ export function deriveZones(input: ZoneInput): DerivedZones {
     while (heap.size > 0) {
       const [cost, a] = heap.pop()
       if (cost > best[a]) continue
-      const x = a % S
-      const z = (a - x) / S
+      const x = a % W
+      const z = (a - x) / W
       for (const [dx, dz] of N8) {
         const nx = x + dx
         const nz = z + dz
-        if (nx < 0 || nz < 0 || nx >= S || nz >= S) continue
-        const m = nz * S + nx
+        if (nx < 0 || nz < 0 || nx >= W || nz >= H) continue
+        const m = nz * W + nx
         if (!land[m] || landmassOf[m] !== landmassOf[a]) continue
         const step = 1 + (biome[m] !== 0 && biome[a] !== 0 && biome[m] !== biome[a] ? BIOME_CHANGE_COST : 0) + (mountain[m] ? MOUNTAIN_COST : 0)
         const next = cost + step * multiplier[zoneOf[a]]
@@ -293,25 +294,25 @@ export function deriveZones(input: ZoneInput): DerivedZones {
       const r = rootOf(n)
       if (r < 0) continue
       sizes.set(r, (sizes.get(r) ?? 0) + 1)
-      const x = n % S
-      const z = (n - x) / S
+      const x = n % W
+      const z = (n - x) / W
       for (const [dx, dz] of N8) {
         const nx = x + dx
         const nz = z + dz
-        if (nx < 0 || nz < 0 || nx >= S || nz >= S || rootOf(nz * S + nx) !== r) { depth[n] = 1; frontier.push(n); break }
+        if (nx < 0 || nz < 0 || nx >= W || nz >= H || rootOf(nz * W + nx) !== r) { depth[n] = 1; frontier.push(n); break }
       }
     }
     while (frontier.length > 0) {
       const next: number[] = []
       for (const a of frontier) {
         const r = rootOf(a)
-        const x = a % S
-        const z = (a - x) / S
+        const x = a % W
+        const z = (a - x) / W
         for (const [dx, dz] of N8) {
           const nx = x + dx
           const nz = z + dz
-          if (nx < 0 || nz < 0 || nx >= S || nz >= S) continue
-          const m = nz * S + nx
+          if (nx < 0 || nz < 0 || nx >= W || nz >= H) continue
+          const m = nz * W + nx
           if (depth[m] === -1 && rootOf(m) === r) { depth[m] = depth[a] + 1; next.push(m) }
         }
       }
@@ -321,13 +322,13 @@ export function deriveZones(input: ZoneInput): DerivedZones {
       const r = rootOf(n)
       if (r < 0) continue
       inscribed.set(r, Math.max(inscribed.get(r) ?? 0, depth[n]))
-      const x = n % S
-      const z = (n - x) / S
+      const x = n % W
+      const z = (n - x) / W
       for (const [dx, dz] of [[1, 0], [0, 1]] as const) {
         const nx = x + dx
         const nz = z + dz
-        if (nx >= S || nz >= S) continue
-        const other = rootOf(nz * S + nx)
+        if (nx >= W || nz >= H) continue
+        const other = rootOf(nz * W + nx)
         if (other >= 0 && other !== r) { const key = r < other ? `${r}:${other}` : `${other}:${r}`; border.set(key, (border.get(key) ?? 0) + 1) }
       }
     }
@@ -379,13 +380,13 @@ export function deriveZones(input: ZoneInput): DerivedZones {
   while (frontier.length > 0) {
     const next: number[] = []
     for (const a of frontier) {
-      const x = a % S
-      const z = (a - x) / S
+      const x = a % W
+      const z = (a - x) / W
       for (const [dx, dz] of N4) {
         const nx = x + dx
         const nz = z + dz
-        if (nx < 0 || nz < 0 || nx >= S || nz >= S) continue
-        const m = nz * S + nx
+        if (nx < 0 || nz < 0 || nx >= W || nz >= H) continue
+        const m = nz * W + nx
         if (zoneOfNode[m] < 0) { zoneOfNode[m] = zoneOfNode[a]; next.push(m) }
       }
     }

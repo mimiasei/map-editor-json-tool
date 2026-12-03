@@ -11,6 +11,8 @@ export interface PlayerStart {
   spawnerId: number
   /** The biome whose faction the city gets. A biome without a faction (Sand) leaves the start unconfigured, so callers pass the biome of the land around it instead. */
   biome: BiomeId
+  /** A faction the user already chose for this city: it keeps it and only gets the hero. */
+  faction?: string
 }
 
 export function assignStartFactionsAndHeroes(options: {
@@ -38,9 +40,9 @@ export function assignStartFactionsAndHeroes(options: {
   // Assigning every player a real hero is also a deliberate design choice, not
   // just a crash workaround — a template-driven generation may override this.
   const usedHeroSids = new Set<string>()
-  for (const { spawnerId, biome } of starts) {
+  for (const { spawnerId, biome, faction: chosen } of starts) {
     // Random faction: the city (and its starting hero) stay "random" for the game to pick.
-    const faction = randomFaction ? '' : BIOME_FACTION[biome]
+    const faction = chosen ?? (randomFaction ? '' : BIOME_FACTION[biome])
     if (faction === undefined) continue
     const result = setCityFaction(block1, block2, 0, spawnerId, faction)
     block1 = result.block1Chunk

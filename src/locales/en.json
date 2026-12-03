@@ -1349,6 +1349,29 @@
       "cityOption": "{{sid}} at ({{x}}, {{z}})"
     },
     "generateOnMap": {
+      "regions": "Regions",
+      "painted": {
+        "label": "Painted map",
+        "hint": "Derive the zones from the cities and landmasses, join landmasses with portals, give every player city a hero, and fill the areas marked with the Regions tool.",
+        "replaceAreas": "Replace the player areas already painted",
+        "blocked": "The painted map has a problem the zones cannot work around: {{issues}}",
+        "zones": "{{count}} zones derived and painted as player areas.",
+        "portals": "{{count}} portal pairs join landmasses the sea cuts off.",
+        "portalsUnpaired": "{{count}} landmasses found no room for a portal and stay cut off.",
+        "heroes": "{{count}} player cities got a faction and a starting hero.",
+        "regions": "{{count}} trees and mountains placed in the marked regions.",
+        "issue": {
+          "cityInWater": "A city stands in the water: move it onto land.",
+          "twoCitiesOnOneTile": "Two cities stand on the same tile.",
+          "tooManyPlayers": "The map has {{value}} player cities; the most is {{need}}.",
+          "playerZoneTooThin": "Player {{owner}}’s zone is too narrow for the zone borders (room {{value}}, {{need}} needed): widen the land around the city.",
+          "playerZoneCramped": "Player {{owner}}’s zone is narrow (room {{value}}, {{need}} wanted); its borders may look cramped.",
+          "playerTookNeutrals": "Player {{owner}}’s zone is thin on its own and took over {{value}} neutral neighbours.",
+          "isletsUnpopulated": "{{value}} small islands got no zone and stay empty.",
+          "sealedPair": "Two zones share a border of only {{value}} tiles, too short for a gate.",
+          "zoneTouchesNothing": "{{value}} zones touch no other zone."
+        }
+      },
       "title": "Generate on this map",
       "description": "Adds generated content to the map you have open.",
       "decorations": "Decorations",
