@@ -1,0 +1,210 @@
+//! "Describe your map": the player's sentence goes in, a zone plan comes out (issue #332). The plan is parsed into fixed
+//! types and checked, so only picks from closed lists and sanitized names can pass. It mirrors `ZonePlan` in
+//! src/lib/rmg/zone-plan.ts, which validates again before building a template. Not played in the game.
+
+use std::collections::{HashMap, HashSet};
+
+use serde::{Deserialize, Serialize};
+
+use super::error::WriterError;
+use super::prompt::sanitize;
+
+pub const MAX_PROMPT_CHARS: usize = 400;
+const MAX_ZONES: usize = 14;
+const MAX_PLAYERS: usize = 8;
+pub const BIOMES: &[&str] = &["Grass", "Sand", "Deathland", "Snow", "Autumn", "Lava", "Dirt"];
+const MAP_SIZES: &[&str] = &["S", "M", "L", "XL"];
+const ROLES: &[&str] = &["start", "neutral", "treasure", "goal"];
+const SIZES: &[&str] = &["small", "medium", "large"];
+const LINKS: &[&str] = &["road", "guarded", "portal"];
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ZonePlanDraft {
+    pub title: String,
+    pub map_size: String,
+    pub zones: Vec<PlanZone>,
+    pub links: Vec<PlanLink>,
+    pub goal: PlanGoal,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct PlanZone {
+    pub id: String,
+    pub name: String,
+    pub role: String,
+    pub biomes: Vec<String>,
+    pub size: String,
+    pub danger: u8,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct PlanLink {
+    pub a: String,
+    pub b: String,
+    pub kind: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct PlanGoal {
+    pub zone: String,
+}
+
+/// Cleans the player's sentence and enforces the size limit.
+pub fn prepare_prompt(text: &str) -> Result<String, WriterError> {
+    let cleaned = sanitize(text, MAX_PROMPT_CHARS + 1);
+    if cleaned.chars().count() > MAX_PROMPT_CHARS {
+        return Err(WriterError::invalid(format!("The description is too long (at most {MAX_PROMPT_CHARS} characters).")));
+    }
+    if cleaned.chars().count() < 10 {
+        return Err(WriterError::invalid("Write a little more about the map.".into()));
+    }
+    Ok(cleaned)
+}
+
+fn id_ok(k: &str) -> bool {
+    let mut chars = k.chars();
+    matches!(chars.next(), Some(c) if c.is_ascii_lowercase())
+        && k.len() <= 24
+        && k.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_')
+}
+
+/// Letters, digits, spaces and a few marks; the rest is dropped.
+fn clean_name(s: &str, max: usize) -> String {
+    let kept: String = s.chars().filter(|c| c.is_alphanumeric() || matches!(c, ' ' | '\'' | '’' | '-' | '.' | ',')).collect();
+    kept.split_whitespace().collect::<Vec<_>>().join(" ").chars().take(max).collect()
+}
+
+pub fn parse_and_validate(raw: &str) -> Result<ZonePlanDraft, String> {
+    // A model sometimes wraps the object in a code fence.
+    let text = raw.trim().trim_start_matches("```json").trim_start_matches("```").trim_end_matches("```").trim();
+    let mut plan: ZonePlanDraft =
+        serde_json::from_str(text).map_err(|e| format!("the plan did not match the required shape ({e})"))?;
+    validate(&mut plan)?;
+    Ok(plan)
+}
+
+fn validate(p: &mut ZonePlanDraft) -> Result<(), String> {
+    if !MAP_SIZES.contains(&p.map_size.as_str()) {
+        return Err(format!("mapSize must be one of {}", MAP_SIZES.join(", ")));
+    }
+    if p.zones.len() < 2 || p.zones.len() > MAX_ZONES {
+        return Err(format!("zones must hold 2 to {MAX_ZONES} entries"));
+    }
+    let mut ids = HashSet::new();
+    for z in &mut p.zones {
+        if !id_ok(&z.id) {
+            return Err(format!("zone id \"{}\" must be snake_case, at most 24 characters", sanitize(&z.id, 30)));
+        }
+        if !ids.insert(z.id.clone()) {
+            return Err(format!("zone id \"{}\" is used twice", z.id));
+        }
+        if !ROLES.contains(&z.role.as_str()) {
+            return Err(format!("zone \"{}\": role must be one of {}", z.id, ROLES.join(", ")));
+        }
+        if !SIZES.contains(&z.size.as_str()) {
+            return Err(format!("zone \"{}\": size must be one of {}", z.id, SIZES.join(", ")));
+        }
+        if !(1..=5).contains(&z.danger) {
+            return Err(format!("zone \"{}\": danger must be a whole number from 1 to 5", z.id));
+        }
+        if z.biomes.is_empty() || z.biomes.len() > 3 || !z.biomes.iter().all(|b| BIOMES.contains(&b.as_str())) {
+            return Err(format!("zone \"{}\": biomes must hold 1 to 3 of {}", z.id, BIOMES.join(", ")));
+        }
+        let mut seen = HashSet::new();
+        z.biomes.retain(|b| seen.insert(b.clone()));
+        let name = clean_name(&z.name, 30);
+        z.name = if name.is_empty() { z.id.clone() } else { name };
+    }
+    let players = p.zones.iter().filter(|z| z.role == "start").count();
+    if players < 1 || players > MAX_PLAYERS {
+        return Err(format!("the plan needs 1 to {MAX_PLAYERS} zones with role start, one per player"));
+    }
+    if p.links.is_empty() || p.links.len() > 40 {
+        return Err("links must hold 1 to 40 entries".into());
+    }
+    let mut pairs = HashSet::new();
+    let mut adj: HashMap<&str, Vec<&str>> = p.zones.iter().map(|z| (z.id.as_str(), Vec::new())).collect();
+    for l in &p.links {
+        if !ids.contains(&l.a) || !ids.contains(&l.b) || l.a == l.b {
+            return Err(format!("a link joins \"{}\" and \"{}\": both must be different declared zones", sanitize(&l.a, 30), sanitize(&l.b, 30)));
+        }
+        if !LINKS.contains(&l.kind.as_str()) {
+            return Err(format!("link {}-{}: kind must be one of {}", l.a, l.b, LINKS.join(", ")));
+        }
+        let mut key = [l.a.as_str(), l.b.as_str()];
+        key.sort();
+        if !pairs.insert((key[0], key[1])) {
+            return Err(format!("zones {} and {} are linked twice", l.a, l.b));
+        }
+        adj.get_mut(l.a.as_str()).unwrap().push(l.b.as_str());
+        adj.get_mut(l.b.as_str()).unwrap().push(l.a.as_str());
+    }
+    let first = p.zones[0].id.as_str();
+    let mut reached: HashSet<&str> = HashSet::from([first]);
+    let mut stack = vec![first];
+    while let Some(n) = stack.pop() {
+        for &m in &adj[n] {
+            if reached.insert(m) {
+                stack.push(m);
+            }
+        }
+    }
+    if let Some(z) = p.zones.iter().find(|z| !reached.contains(z.id.as_str())) {
+        return Err(format!("zone \"{}\" is not connected to the rest", z.id));
+    }
+    match p.zones.iter().find(|z| z.id == p.goal.zone) {
+        None => return Err(format!("goal.zone \"{}\" is not a declared zone", sanitize(&p.goal.zone, 30))),
+        Some(z) if z.role == "start" => return Err("the goal cannot be a start zone".into()),
+        _ => {}
+    }
+    let title = clean_name(&p.title, 40);
+    p.title = if title.is_empty() { "Generated map".into() } else { title };
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const GOOD: &str = r#"{"title":"Duel","mapSize":"S","zones":[
+        {"id":"left","name":"West Keep","role":"start","biomes":["Grass"],"size":"medium","danger":1},
+        {"id":"right","name":"East Keep","role":"start","biomes":["Grass"],"size":"medium","danger":1},
+        {"id":"mid","name":"The Pass","role":"goal","biomes":["Dirt"],"size":"medium","danger":3}],
+        "links":[{"a":"left","b":"mid","kind":"guarded"},{"a":"right","b":"mid","kind":"guarded"}],"goal":{"zone":"mid"}}"#;
+
+    #[test]
+    fn accepts_a_good_plan_even_in_a_code_fence() {
+        assert!(parse_and_validate(GOOD).is_ok());
+        assert!(parse_and_validate(&format!("```json\n{GOOD}\n```")).is_ok());
+    }
+
+    #[test]
+    fn refuses_what_the_generator_cannot_use() {
+        let bad = |from: &str, to: &str| parse_and_validate(&GOOD.replace(from, to));
+        assert!(bad("\"Grass\"],\"size\":\"medium\",\"danger\":1},\n        {\"id\":\"right\"", "\"Marble\"],\"size\":\"medium\",\"danger\":1},\n        {\"id\":\"right\"").is_err());
+        assert!(bad("\"role\":\"goal\"", "\"role\":\"boss\"").is_err());
+        assert!(bad("\"danger\":3", "\"danger\":9").is_err());
+        assert!(bad("{\"a\":\"right\",\"b\":\"mid\",\"kind\":\"guarded\"}", "{\"a\":\"right\",\"b\":\"nowhere\",\"kind\":\"guarded\"}").is_err());
+        assert!(bad(",{\"a\":\"right\",\"b\":\"mid\",\"kind\":\"guarded\"}", "").is_err()); // right is cut off
+        assert!(bad("\"goal\":{\"zone\":\"mid\"}", "\"goal\":{\"zone\":\"left\"}").is_err());
+        assert!(bad("\"mapSize\":\"S\"", "\"mapSize\":\"HUGE\"").is_err());
+        assert!(bad("\"title\":\"Duel\"", "\"title\":\"Duel\",\"extra\":1").is_err());
+    }
+
+    #[test]
+    fn names_lose_markup() {
+        let p = parse_and_validate(&GOOD.replace("West Keep", "<b>West</b> `Keep`\\n")).unwrap();
+        assert_eq!(p.zones[0].name, "bWestb Keep");
+    }
+
+    #[test]
+    fn prompt_limits() {
+        assert!(prepare_prompt("short").is_err());
+        assert!(prepare_prompt(&"x".repeat(500)).is_err());
+        assert!(prepare_prompt("A map of Middle-Earth, start in the Shire").is_ok());
+    }
+}

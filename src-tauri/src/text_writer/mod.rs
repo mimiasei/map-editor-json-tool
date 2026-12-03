@@ -15,6 +15,7 @@
 mod error;
 mod import;
 mod keystore;
+mod plan;
 mod prompt;
 mod provider;
 mod types;
@@ -22,6 +23,7 @@ mod validate;
 
 pub use error::WriterError;
 pub use import::StoryDraft;
+pub use plan::ZonePlanDraft;
 pub use provider::{Provider, Status};
 pub use types::{GeneratedText, TextRequest};
 
@@ -118,6 +120,28 @@ pub async fn import_story(
     let raw = provider.complete(&client, &key, &system, &retry_user, status).await?;
     import::parse_and_validate(&raw).map_err(|reason| {
         log::info!("text writer: outline rejected again ({reason})");
+        WriterError::invalid(format!("The text service's reply could not be used ({reason}). Try again."))
+    })
+}
+
+/// The player's description of a map in, a validated zone plan out. Same single-retry rule as `import_story`.
+pub async fn plan_map(provider: Provider, text: &str, lang: &str, status: Status<'_>) -> Result<ZonePlanDraft, WriterError> {
+    let key = keystore::get(provider)?;
+    let text = plan::prepare_prompt(text)?;
+    types::check_lang(lang)?;
+    let system = prompt::system_for_plan();
+    let user = prompt::user_for_plan(&text, lang);
+    let client = client(WRITE_TIMEOUT)?;
+    let raw = provider.complete(&client, &key, &system, &user, status).await?;
+    let reason = match plan::parse_and_validate(&raw) {
+        Ok(plan) => return Ok(plan),
+        Err(reason) => reason,
+    };
+    log::info!("text writer: plan rejected ({reason}), asking once more");
+    let retry_user = prompt::user_for_import_retry(&user, &reason);
+    let raw = provider.complete(&client, &key, &system, &retry_user, status).await?;
+    plan::parse_and_validate(&raw).map_err(|reason| {
+        log::info!("text writer: plan rejected again ({reason})");
         WriterError::invalid(format!("The text service's reply could not be used ({reason}). Try again."))
     })
 }

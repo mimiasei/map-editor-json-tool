@@ -8,6 +8,7 @@
 import { isTauri } from '@/lib/native-fs'
 import type { TextSpec } from '@/types/story'
 import i18n from '@/lib/i18n'
+import { validateZonePlan, type ZonePlan } from '@/lib/rmg/zone-plan'
 
 export type Provider = 'gemini' | 'groq'
 
@@ -215,6 +216,18 @@ export const MAX_IDEA_CHARS = 3000
 
 export function importStoryDraft(text: string, lang: string): Promise<StoryDraft> {
   return call<StoryDraft>('story_import', { provider: getProvider(), text, lang })
+}
+
+// ─── Map plan (issue #332) ─────────────────────────────────────────────────────
+
+export const MAX_PLAN_PROMPT_CHARS = 400
+
+/** The description in, a zone plan out. Rust has validated it; `validateZonePlan` checks it again before a template is built. */
+export async function planMapFromPrompt(text: string, lang: string): Promise<ZonePlan> {
+  const draft = await call<unknown>('map_plan', { provider: getProvider(), text, lang })
+  const checked = validateZonePlan(draft)
+  if ('error' in checked) throw { code: 'invalid', message: checked.error } satisfies TextWriterError
+  return checked.plan
 }
 
 /** A short line for the user, or null when staying quiet is better. */

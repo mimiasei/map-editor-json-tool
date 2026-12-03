@@ -9,7 +9,7 @@ mod game_dir;
 mod h3_dir;
 mod text_writer;
 
-use text_writer::{GeneratedText, Provider, StoryDraft, TextRequest, WriterError};
+use text_writer::{GeneratedText, Provider, StoryDraft, TextRequest, WriterError, ZonePlanDraft};
 
 // ─── File > Open Recent ──────────────────────────────────────────────────────
 // The list itself lives in the frontend (recent-files.ts); this only draws it into the native submenu. Each entry's menu id is
@@ -229,6 +229,16 @@ async fn story_import(
     lang: String,
 ) -> Result<StoryDraft, WriterError> {
     text_writer::import_story(provider, &text, &lang, &writer_status(&app)).await
+}
+
+#[tauri::command]
+async fn map_plan(
+    app: tauri::AppHandle,
+    provider: Provider,
+    text: String,
+    lang: String,
+) -> Result<ZonePlanDraft, WriterError> {
+    text_writer::plan_map(provider, &text, &lang, &writer_status(&app)).await
 }
 
 /// The game's install folder (see game_dir.rs), or None when not found.
@@ -586,6 +596,7 @@ pub fn run() {
             text_writer_test,
             text_writer_generate,
             story_import,
+            map_plan,
             set_recent_files,
             set_menu_labels
         ])
