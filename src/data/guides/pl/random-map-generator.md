@@ -23,7 +23,7 @@ Pierwsze miasto każdej strefy dostaje jej nazwę. Przy zaznaczonej opcji **Doda
 
 ## Jak wygrywa się mapę {#goal-kinds}
 
-Rodzaj celu w planie wynika z twojego opisu i można go zmienić pod listą stref: zdobyć miasto-cel, pokonać strażników strefy celu (potwór lub boss) albo pokonać bohatera wroga (strefa celu to wtedy strefa startowa wroga, a mapa dostaje warunek zwycięstwa Zguba strażnika). Nieprzetestowane w grze.
+Rodzaj celu w planie wynika z twojego opisu i można go zmienić pod listą stref: zdobyć miasto-cel, pokonać strażników strefy celu (potwór lub boss) albo pokonać bohatera wroga (strefa celu to wtedy strefa startowa wroga). Każdy staje się zadaniem kończącym mapę; cel z bohaterem śledzi tego bohatera i uruchamia się, gdy zostanie usunięty, także przez odwrót lub poddanie się. Nieprzetestowane w grze.
 
 ## Szablon gry {#template}
 

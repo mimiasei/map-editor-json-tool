@@ -537,9 +537,9 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
         project.setLocalizationBatch(dressed.tokens)
         for (const hero of dressed.customHeroes) project.setCustomHero(hero.heroSid, hero)
       }
-      if (thePlan?.withStory && dressed?.goal) {
+      if (thePlan?.withStory && dressed?.goal?.sid) {
         try {
-          logInfo(await addPlanStory({ goal: dressed.goal, description: thePlan.description, title: thePlan.plan.title, mapName, seed: Math.floor(rng() * 1e9) }))
+          logInfo(await addPlanStory({ goal: { ...dressed.goal, sid: dressed.goal.sid }, description: thePlan.description, title: thePlan.plan.title, mapName, seed: Math.floor(rng() * 1e9) }))
         } catch (e) {
           storyWarnings.push(t('common.generateRandomMapDialog.plan.storyFailed', { reason: e instanceof Error ? e.message : String(e) }))
         }

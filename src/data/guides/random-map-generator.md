@@ -23,7 +23,7 @@ Each zone's first town gets the zone's name. With **Also add an intro and a ques
 
 ## How the map is won {#goal-kinds}
 
-The plan's goal kind comes from your wording and can be changed under the zone list: take the goal town (conquer, capture), defeat the goal zone's guards (slay a monster or boss), or defeat the enemy hero (the goal zone is then the enemy's start zone and the map gets the Guardian's Demise win condition). Untested in the game.
+The plan's goal kind comes from your wording and can be changed under the zone list: take the goal town (conquer, capture), defeat the goal zone's guards (slay a monster or boss), or defeat the enemy hero (the goal zone is then the enemy's start zone). Each becomes a quest that ends the map; the hero goal watches that hero and fires when the hero is removed, even by retreat or surrender. Untested in the game.
 
 ## Game template {#template}
 

@@ -23,7 +23,7 @@ Die erste Stadt jeder Zone erhält den Namen der Zone. Mit **Außerdem ein Intro
 
 ## Wie die Karte gewonnen wird {#goal-kinds}
 
-Die Zielart des Plans stammt aus deiner Formulierung und lässt sich unter der Zonenliste ändern: die Zielstadt einnehmen, die Wachen der Zielzone besiegen (Monster oder Boss) oder den feindlichen Helden besiegen (die Zielzone ist dann die Startzone des Feindes, und die Karte erhält die Siegbedingung Der Untergang des Wächters). Im Spiel ungetestet.
+Die Zielart des Plans stammt aus deiner Formulierung und lässt sich unter der Zonenliste ändern: die Zielstadt einnehmen, die Wachen der Zielzone besiegen (Monster oder Boss) oder den feindlichen Helden besiegen (die Zielzone ist dann die Startzone des Feindes). Jedes wird zu einer Quest, die die Karte beendet; das Heldenziel beobachtet diesen Helden und löst aus, wenn er entfernt wird, auch durch Rückzug oder Aufgabe. Im Spiel ungetestet.
 
 ## Spielvorlage {#template}
 

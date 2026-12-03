@@ -23,7 +23,7 @@ La première ville de chaque zone reçoit le nom de la zone. Avec **Ajouter auss
 
 ## Comment la carte est gagnée {#goal-kinds}
 
-Le type d’objectif du plan découle de votre formulation et se change sous la liste des zones : prendre la ville objectif, battre les gardes de la zone objectif (monstre ou boss) ou battre le héros ennemi (la zone objectif est alors la zone de départ de l’ennemi et la carte reçoit la condition de victoire Trépas du gardien). Non testé dans le jeu.
+Le type d’objectif du plan découle de votre formulation et se change sous la liste des zones : prendre la ville objectif, battre les gardes de la zone objectif (monstre ou boss) ou battre le héros ennemi (la zone objectif est alors la zone de départ de l’ennemi). Chacun devient une quête qui termine la carte ; l’objectif de héros surveille ce héros et se déclenche quand il est retiré, même par retraite ou reddition. Non testé dans le jeu.
 
 ## Modèle de jeu {#template}
 

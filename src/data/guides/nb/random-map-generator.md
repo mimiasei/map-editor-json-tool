@@ -23,7 +23,7 @@ Den første byen i hver sone får sonens navn. Med **Legg også til en intro og 
 
 ## Hvordan kartet vinnes {#goal-kinds}
 
-Målarten i planen kommer fra formuleringen din og kan endres under sonelisten: ta målbyen, beseire vaktene i målsonen (monster eller sjef) eller beseire fiendens helt (målsonen er da fiendens startsone, og kartet får seierskravet Vokterens fall). Ikke testet i spillet.
+Målarten i planen kommer fra formuleringen din og kan endres under sonelisten: ta målbyen, beseire vaktene i målsonen (monster eller sjef) eller beseire fiendens helt (målsonen er da fiendens startsone). Hver blir et oppdrag som avslutter kartet; heltemålet følger denne helten og utløses når helten fjernes, også ved retrett eller overgivelse. Ikke testet i spillet.
 
 ## Spillmal {#template}
 
