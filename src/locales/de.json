@@ -107,6 +107,31 @@
       "anUnexpectedErrorOccurredWhile": "Beim Darstellen des Editors ist ein unerwarteter Fehler aufgetreten."
     },
     "generateRandomMapDialog": {
+      "plan": {
+        "title": "Karte beschreiben (optional)",
+        "placeholder": "Orte, wer wo startet, was das Ziel ist …",
+        "plan": "Zonen planen",
+        "planning": "Plane …",
+        "setUp": "Textdienst einrichten",
+        "needsDesktop": "Eine Karte aus einer Beschreibung zu planen braucht die Desktop-App.",
+        "disclosure": "Die Beschreibung wird an den eingerichteten Textdienst (Gemini oder Groq) gesendet. Kostenlose Stufen haben Limits, und der Anbieter darf das Gesendete nutzen. Sonst verlässt nichts die App.",
+        "failed": "Der Textdienst konnte keinen Plan erstellen. Versuche es erneut oder beschreibe die Karte anders.",
+        "danger": "Gefahr (1 bis 5)",
+        "use": "Diesen Plan verwenden",
+        "useHint": "Setzt die Spielvorlage und die Kartengröße unten. Im Spiel ungetestet.",
+        "goal": "Ziel: {{zone}}",
+        "role": {
+          "start": "Start",
+          "neutral": "Neutral",
+          "treasure": "Schatz",
+          "goal": "Ziel"
+        },
+        "link": {
+          "road": "Weg",
+          "guarded": "bewacht",
+          "portal": "Portal"
+        }
+      },
       "closeGenerateRandomMap": "„Zufällige Karte generieren“ schließen",
       "generateRandomMap": "Zufällige Karte generieren",
       "mapGenerated": "Karte generiert",

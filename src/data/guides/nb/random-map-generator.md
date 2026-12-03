@@ -13,6 +13,10 @@ Klikk på **Generer tilfeldig kart** (Ctrl+Alt+R). Velg **Kartnavn**, **Størrel
 - **Klassisk**: bare hovedvalgene, som **Rikdom**, **Kompleksitet**, **Vanskelighetsgrad** og **Vann**.
 - **Avansert**: grupper med detaljerte innstillinger for terreng, veier og elver, skatter, vakter og mer.
 
+## Beskriv kartet {#describe}
+
+Skriv noen setninger om stedene, hvem som starter hvor og målet, og klikk **Planlegg sonene**. Teksttjenesten (nøkkelen fra Historiebyggeren, Gemini eller Groq) svarer med en plan: soner, biomer, fare og hvordan de henger sammen. Gi sonene nye navn eller endre faren, og velg **Bruk denne planen**: den blir spillmalen og setter kartstørrelsen. Beskrivelsen forlater appen; gratisnivåer har grenser. Ikke testet i spillet.
+
 ## Spillmal {#template}
 
 **Bruk en spillmal…** bygger kartet fra en av spillets egne maler. Malen bestemmer da spillere, helter, rikdom, objekter og vann, og disse valgene blir grå.

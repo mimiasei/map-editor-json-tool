@@ -107,6 +107,31 @@
       "anUnexpectedErrorOccurredWhile": "Det oppstod en uventet feil under visning av redigeren."
     },
     "generateRandomMapDialog": {
+      "plan": {
+        "title": "Beskriv kartet (valgfritt)",
+        "placeholder": "Steder, hvem som starter hvor, hva målet er …",
+        "plan": "Planlegg sonene",
+        "planning": "Planlegger …",
+        "setUp": "Sett opp teksttjenesten",
+        "needsDesktop": "Å planlegge et kart fra en beskrivelse krever skrivebordsappen.",
+        "disclosure": "Beskrivelsen sendes til teksttjenesten du har satt opp (Gemini eller Groq). Gratisnivåer har grenser, og leverandøren kan bruke det du sender. Ellers forlater ingenting appen.",
+        "failed": "Tekstjenesten klarte ikke å lage en plan. Prøv igjen eller beskriv kartet annerledes.",
+        "danger": "Fare (1 til 5)",
+        "use": "Bruk denne planen",
+        "useHint": "Setter spillmalen og kartstørrelsen under. Ikke testet i spillet.",
+        "goal": "Mål: {{zone}}",
+        "role": {
+          "start": "Start",
+          "neutral": "Nøytral",
+          "treasure": "Skatt",
+          "goal": "Mål"
+        },
+        "link": {
+          "road": "vei",
+          "guarded": "vokta",
+          "portal": "portal"
+        }
+      },
       "closeGenerateRandomMap": "Lukk Generer tilfeldig kart",
       "generateRandomMap": "Generer tilfeldig kart",
       "mapGenerated": "Kart generert",

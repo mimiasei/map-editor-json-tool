@@ -50,6 +50,7 @@ import { loadRmgDialogSettings, saveRmgDialogSettings } from '@/lib/rmg/dialog-p
 import { neutralZoneRange, availableArchetypes, type LayoutArchetype } from '@/lib/rmg/zone-archetypes'
 import { MAX_CITIES_PER_ZONE } from '@/lib/rmg/rmg-tuning'
 import MapSizeSelects from '@/components/common/MapSizeSelects'
+import MapPlanPanel from '@/components/common/MapPlanPanel'
 import { closestMapSize, DEFAULT_MAP_SIZE, MAP_SIZE_PRESETS, normalizeSizeKey, parseSizeKey, presetKey } from '@/lib/map-size'
 import { generateRandomMapFile, previewTerrain } from '@/lib/rmg/generate-map-file'
 import { previewRoads } from '@/lib/rmg/preview-roads'
@@ -857,6 +858,11 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
                       />
                     </div>
                   </div>
+
+                  <MapPlanPanel
+                    disabled={terrainLocked}
+                    onUse={({ name, json, sizeKey: plannedSize }) => { setGameTemplate({ fileName: 'ai-plan.rmg.json', name, json }); setSizeKey(plannedSize) }}
+                  />
 
                   <div className="space-y-1.5">
                     <div className="flex items-center gap-1">

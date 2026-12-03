@@ -13,6 +13,10 @@ Click **Generate Random Map** (Ctrl+Alt+R). Choose a **Map name**, **Size** and 
 - **Classic**: the main choices only, such as **Richness**, **Complexity**, **Difficulty** and **Water**.
 - **Advanced**: groups of detailed settings for terrain, roads and rivers, treasure, guards and more.
 
+## Describe the map {#describe}
+
+Type a few sentences about the places, who starts where and the goal, then click **Plan the zones**. The text service (the key from the Story Builder, Gemini or Groq) answers with a plan: zones, biomes, danger and how they connect. Rename zones or change their danger, then **Use this plan**: it becomes the game template and sets the map size. The description leaves the app; free tiers have limits. Untested in the game.
+
 ## Game template {#template}
 
 **Use a game template…** builds the map from one of the game's own templates. The template then sets players, heroes, richness, objects and water, and those controls turn grey.

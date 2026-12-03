@@ -107,6 +107,31 @@
       "anUnexpectedErrorOccurredWhile": "Wystąpił nieoczekiwany błąd podczas wyświetlania edytora."
     },
     "generateRandomMapDialog": {
+      "plan": {
+        "title": "Opisz mapę (opcjonalnie)",
+        "placeholder": "Miejsca, kto zaczyna gdzie, jaki jest cel…",
+        "plan": "Zaplanuj strefy",
+        "planning": "Planowanie…",
+        "setUp": "Skonfiguruj usługę tekstową",
+        "needsDesktop": "Planowanie mapy z opisu wymaga aplikacji na komputer.",
+        "disclosure": "Opis jest wysyłany do skonfigurowanej usługi tekstowej (Gemini lub Groq). Darmowe plany mają limity, a dostawca może wykorzystać to, co wysyłasz. Nic innego nie opuszcza aplikacji.",
+        "failed": "Usługa tekstowa nie mogła stworzyć planu. Spróbuj ponownie lub opisz mapę inaczej.",
+        "danger": "Zagrożenie (1 do 5)",
+        "use": "Użyj tego planu",
+        "useHint": "Ustawia szablon gry i rozmiar mapy poniżej. Nieprzetestowane w grze.",
+        "goal": "Cel: {{zone}}",
+        "role": {
+          "start": "Start",
+          "neutral": "Neutralna",
+          "treasure": "Skarb",
+          "goal": "Cel"
+        },
+        "link": {
+          "road": "droga",
+          "guarded": "strzeżone",
+          "portal": "portal"
+        }
+      },
       "closeGenerateRandomMap": "Zamknij generator losowej mapy",
       "generateRandomMap": "Generuj losową mapę",
       "mapGenerated": "Mapa wygenerowana",

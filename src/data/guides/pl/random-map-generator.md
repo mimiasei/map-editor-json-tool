@@ -13,6 +13,10 @@ Kliknij **Generuj losową mapę** (Ctrl+Alt+R). Wybierz **Nazwa mapy**, **Rozmia
 - **Klasyczny**: tylko główne wybory, takie jak **Bogactwo**, **Złożoność**, **Trudność** i **Woda**.
 - **Zaawansowany**: grupy szczegółowych ustawień terenu, dróg i rzek, skarbów, strażników i więcej.
 
+## Opisz mapę {#describe}
+
+Napisz kilka zdań o miejscach, kto zaczyna gdzie i jaki jest cel, i kliknij **Zaplanuj strefy**. Usługa tekstowa (klucz z Kreatora historii, Gemini lub Groq) odpowie planem: strefy, biomy, zagrożenie i połączenia. Zmień nazwy stref lub ich zagrożenie, potem **Użyj tego planu**: stanie się szablonem gry i ustawi rozmiar mapy. Opis opuszcza aplikację; darmowe plany mają limity. Nieprzetestowane w grze.
+
 ## Szablon gry {#template}
 
 **Użyj szablonu gry…** buduje mapę z jednego z szablonów gry. Szablon ustala wtedy graczy, bohaterów, bogactwo, obiekty i wodę, a te ustawienia robią się szare.

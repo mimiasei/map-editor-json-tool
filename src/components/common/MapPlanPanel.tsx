@@ -1,0 +1,135 @@
+// ─── Random map dialog — "describe the map", the AI plans the zones (issue #332) ────
+// The description goes to the text writer (Rust), which returns a validated zone plan. The plan is shown as a list the player can
+// rename and soften before it becomes the dialog's game template. Nothing the model wrote reaches the map except zone names in this
+// list and the picks from fixed lists the validator accepted.
+
+import { useCallback, useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Textarea } from '@/components/ui/textarea'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import TextWriterSettingsDialog from '@/components/story/TextWriterSettingsDialog'
+import { MAX_PLAN_PROMPT_CHARS, describeError, onWriterStatus, planMapFromPrompt, textWriterReady, textWriterSupported, type TextWriterError } from '@/lib/text-writer'
+import { PLAN_MAP_SIZES, validateZonePlan, zonePlanToGameTemplate, type ZonePlan } from '@/lib/rmg/zone-plan'
+import { readBundledGameTemplateJson } from '@/lib/rmg/rmg-template-catalog'
+import { presetKey } from '@/lib/map-size'
+
+export interface PlannedTemplate {
+  name: string
+  json: string
+  sizeKey: string
+}
+
+interface Props {
+  disabled?: boolean
+  onUse: (planned: PlannedTemplate) => void
+}
+
+export default function MapPlanPanel({ disabled, onUse }: Props) {
+  const { t } = useTranslation()
+  const [text, setText] = useState('')
+  const [ready, setReady] = useState(false)
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [status, setStatus] = useState('')
+  const [error, setError] = useState<string | null>(null)
+  const [plan, setPlan] = useState<ZonePlan | null>(null)
+
+  const refreshReady = useCallback(async () => setReady(await textWriterReady()), [])
+  useEffect(() => { void refreshReady() }, [refreshReady])
+  useEffect(() => {
+    if (!busy) return
+    let off: (() => void) | undefined
+    let cancelled = false
+    void onWriterStatus(setStatus).then((fn) => { if (cancelled) fn(); else off = fn })
+    return () => { cancelled = true; off?.() }
+  }, [busy])
+
+  if (!textWriterSupported()) return <p className="text-xs text-muted-foreground">{t('common.generateRandomMapDialog.plan.needsDesktop')}</p>
+
+  const runPlan = async () => {
+    setBusy(true)
+    setError(null)
+    setStatus('')
+    try {
+      setPlan(await planMapFromPrompt(text))
+    } catch (e) {
+      setError(describeError(e as TextWriterError) ?? t('common.generateRandomMapDialog.plan.failed'))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const applyPlan = async () => {
+    if (!plan) return
+    const checked = validateZonePlan(plan)
+    if ('error' in checked) { setError(checked.error); return }
+    const skeleton = await readBundledGameTemplateJson('Expanse.rmg.json')
+    if (!skeleton) { setError(t('common.generateRandomMapDialog.plan.failed')); return }
+    const size = PLAN_MAP_SIZES[checked.plan.mapSize]
+    onUse({ name: checked.plan.title, json: zonePlanToGameTemplate(checked.plan, JSON.parse(skeleton)), sizeKey: presetKey({ sizeX: size, sizeZ: size }) })
+  }
+
+  const setZone = (id: string, patch: Partial<ZonePlan['zones'][number]>) =>
+    setPlan((p) => (p ? { ...p, zones: p.zones.map((z) => (z.id === id ? { ...z, ...patch } : z)) } : p))
+  const nameOf = (id: string) => plan?.zones.find((z) => z.id === id)?.name ?? id
+
+  return (
+    <div className="space-y-1.5">
+      <Label className="text-xs">{t('common.generateRandomMapDialog.plan.title')}</Label>
+      <Textarea
+        value={text}
+        maxLength={MAX_PLAN_PROMPT_CHARS}
+        rows={3}
+        className="text-sm"
+        placeholder={t('common.generateRandomMapDialog.plan.placeholder')}
+        onChange={(e) => setText(e.target.value)}
+        disabled={disabled || busy}
+      />
+      <div className="flex items-center gap-2">
+        {ready ? (
+          <Button type="button" size="sm" className="h-8" onClick={() => void runPlan()} disabled={disabled || busy || text.trim().length < 10}>
+            {busy ? t('common.generateRandomMapDialog.plan.planning') : t('common.generateRandomMapDialog.plan.plan')}
+          </Button>
+        ) : (
+          <Button type="button" size="sm" variant="outline" className="h-8" onClick={() => setSettingsOpen(true)}>
+            {t('common.generateRandomMapDialog.plan.setUp')}
+          </Button>
+        )}
+        <span className="text-[11px] text-muted-foreground tabular-nums">{text.length}/{MAX_PLAN_PROMPT_CHARS}</span>
+        {busy && status && <span className="truncate text-[11px] text-muted-foreground">{status}</span>}
+      </div>
+      <p className="text-[11px] text-muted-foreground">{t('common.generateRandomMapDialog.plan.disclosure')}</p>
+      {error && <p className="text-xs text-destructive">{error}</p>}
+      {plan && (
+        <div className="space-y-1.5 rounded border border-border p-2">
+          <Input value={plan.title} maxLength={40} className="h-7 text-sm font-medium" onChange={(e) => setPlan({ ...plan, title: e.target.value })} />
+          <div className="space-y-1">
+            {plan.zones.map((z) => (
+              <div key={z.id} className="flex items-center gap-1.5 text-xs">
+                <Input value={z.name} maxLength={30} className="h-6 flex-1 text-xs" onChange={(e) => setZone(z.id, { name: e.target.value })} />
+                <span className="w-16 shrink-0 text-muted-foreground">{t(`common.generateRandomMapDialog.plan.role.${z.role}`)}</span>
+                <span className="w-24 shrink-0 truncate text-muted-foreground" title={z.biomes.join(', ')}>{z.biomes.join('/')}</span>
+                <Select value={String(z.danger)} onValueChange={(v) => setZone(z.id, { danger: Number(v) })} disabled={z.role === 'start'}>
+                  <SelectTrigger className="h-6 w-14 text-xs" title={t('common.generateRandomMapDialog.plan.danger')}><SelectValue /></SelectTrigger>
+                  <SelectContent>{[1, 2, 3, 4, 5].map((d) => <SelectItem key={d} value={String(d)}>{d}</SelectItem>)}</SelectContent>
+                </Select>
+              </div>
+            ))}
+          </div>
+          <p className="text-[11px] text-muted-foreground">
+            {plan.links.map((l) => `${nameOf(l.a)} – ${nameOf(l.b)} (${t(`common.generateRandomMapDialog.plan.link.${l.kind}`)})`).join('; ')}
+          </p>
+          <p className="text-[11px] text-muted-foreground">{t('common.generateRandomMapDialog.plan.goal', { zone: nameOf(plan.goal.zone) })}</p>
+          <div className="flex items-center gap-2">
+            <Button type="button" size="sm" className="h-8" onClick={() => void applyPlan()} disabled={disabled}>{t('common.generateRandomMapDialog.plan.use')}</Button>
+            <span className="text-[11px] text-muted-foreground">{t('common.generateRandomMapDialog.plan.useHint')}</span>
+          </div>
+        </div>
+      )}
+      <TextWriterSettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} onChanged={() => void refreshReady()} />
+    </div>
+  )
+}

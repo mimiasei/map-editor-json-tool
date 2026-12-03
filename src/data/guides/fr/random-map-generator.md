@@ -13,6 +13,10 @@ Cliquez sur **Générer une carte aléatoire** (Ctrl+Alt+R). Choisissez un **Nom
 - **Classique** : seulement les choix principaux, comme **Richesse**, **Complexité**, **Difficulté** et **Eau**.
 - **Avancé** : des groupes de réglages détaillés pour le terrain, les routes et rivières, les trésors, les gardes et plus.
 
+## Décrire la carte {#describe}
+
+Écrivez quelques phrases sur les lieux, qui commence où et l’objectif, puis cliquez sur **Planifier les zones**. Le service de texte (la clé du Créateur d’histoires, Gemini ou Groq) répond par un plan : zones, biomes, danger et liaisons. Renommez des zones ou changez leur danger, puis **Utiliser ce plan** : il devient le modèle de jeu et règle la taille de la carte. La description quitte l’application ; les offres gratuites ont des limites. Non testé dans le jeu.
+
 ## Modèle de jeu {#template}
 
 **Utiliser un modèle de jeu…** construit la carte à partir d'un des modèles du jeu. Le modèle fixe alors les joueurs, les héros, la richesse, les objets et l'eau, et ces réglages deviennent grisés.

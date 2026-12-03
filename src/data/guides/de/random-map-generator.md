@@ -13,6 +13,10 @@ Klicke auf **Zufällige Karte generieren** (Strg+Alt+R). Wähle **Kartenname**, 
 - **Klassisch**: nur die wichtigsten Auswahlen, etwa **Reichtum**, **Komplexität**, **Schwierigkeitsgrad** und **Wasser**.
 - **Fortgeschritten**: Gruppen detaillierter Einstellungen für Gelände, Straßen und Flüsse, Schätze, Wachen und mehr.
 
+## Karte beschreiben {#describe}
+
+Schreibe ein paar Sätze über Orte, wer wo startet und das Ziel, und klicke auf **Zonen planen**. Der Textdienst (der Schlüssel aus dem Story-Builder, Gemini oder Groq) antwortet mit einem Plan: Zonen, Biome, Gefahr und ihre Verbindungen. Benenne Zonen um oder ändere ihre Gefahr und wähle **Diesen Plan verwenden**: Er wird zur Spielvorlage und setzt die Kartengröße. Die Beschreibung verlässt die App; kostenlose Stufen haben Limits. Im Spiel ungetestet.
+
 ## Spielvorlage {#template}
 
 **Spielvorlage verwenden…** baut die Karte aus einer der Vorlagen des Spiels. Die Vorlage legt dann Spieler, Helden, Reichtum, Objekte und Wasser fest, und diese Regler werden grau.
