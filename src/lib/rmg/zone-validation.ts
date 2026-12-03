@@ -335,6 +335,9 @@ export interface IsolatedStartRepairOptions {
   portalAdjacency?: Map<number, number>
   /** Tiles that never get a ramp (the river tiles: a ramp there would cut the river). */
   noRampNodes?: ReadonlySet<number>
+  /** Decorative placements (trees, rocks, boundary walls) that may be removed. When a start is still cut off after the ramp tactic, the
+   *  cheapest corridor through these to another player's side is cleared (the walls between zones are made of them, not of elevation). */
+  decorativePlacements?: { tempId: number; node: number }[]
 }
 
 export interface IsolatedStartRepairResult {
@@ -346,6 +349,81 @@ export interface IsolatedStartRepairResult {
   stillIsolatedOwners: number[]
   /** Ramp tiles this repair added — feed to `paintClimbTiles`. */
   addedClimbChanges: { node: number; climb: 1 }[]
+  /** Decorative placements removed to clear a corridor (already removed from `objectGroups`). */
+  carvedPlacementCount: number
+}
+
+/** Cheapest way out of `pocket` into `goal` over free tiles (cost 1) and tiles held by a removable placement (cost 6). Returns the ids of the placements to remove, or null when no route exists. */
+function cheapestCorridor(options: {
+  pocket: Set<number>
+  goal: Set<number>
+  blocked: Set<number>
+  coverByTile: Map<number, number[]>
+  sizeX: number
+  sizeZ: number
+}): Set<number> | null {
+  const { pocket, goal, blocked, coverByTile, sizeX, sizeZ } = options
+  const REMOVE_COST = 6
+  const dist = new Map<number, number>()
+  const prev = new Map<number, number>()
+  // binary min-heap of [cost, node]
+  const heap: [number, number][] = []
+  const push = (item: [number, number]) => {
+    heap.push(item)
+    let i = heap.length - 1
+    while (i > 0) {
+      const p = (i - 1) >> 1
+      if (heap[p][0] <= heap[i][0]) break
+      ;[heap[p], heap[i]] = [heap[i], heap[p]]
+      i = p
+    }
+  }
+  const pop = (): [number, number] => {
+    const top = heap[0]
+    const last = heap.pop() as [number, number]
+    if (heap.length > 0) {
+      heap[0] = last
+      let i = 0
+      for (;;) {
+        const l = 2 * i + 1, r = l + 1
+        let m = i
+        if (l < heap.length && heap[l][0] < heap[m][0]) m = l
+        if (r < heap.length && heap[r][0] < heap[m][0]) m = r
+        if (m === i) break
+        ;[heap[m], heap[i]] = [heap[i], heap[m]]
+        i = m
+      }
+    }
+    return top
+  }
+  for (const n of pocket) { dist.set(n, 0); push([0, n]) }
+  let found = -1
+  while (heap.length > 0) {
+    const [d, node] = pop()
+    if (d > (dist.get(node) ?? Infinity)) continue
+    if (goal.has(node)) { found = node; break }
+    const x = node % sizeX
+    const z = Math.floor(node / sizeX)
+    for (const [dx, dz] of NEIGHBOR_OFFSETS) {
+      const nx = x + dx
+      const nz = z + dz
+      if (nx < 0 || nx >= sizeX || nz < 0 || nz >= sizeZ) continue
+      const n = nz * sizeX + nx
+      let step = 1
+      if (blocked.has(n)) {
+        if (!coverByTile.has(n)) continue // water, a wall of elevation or a placement that must stay
+        step = REMOVE_COST
+      }
+      const nd = d + step
+      if (nd < (dist.get(n) ?? Infinity)) { dist.set(n, nd); prev.set(n, node); push([nd, n]) }
+    }
+  }
+  if (found < 0) return null
+  const remove = new Set<number>()
+  for (let n: number | undefined = found; n !== undefined && !pocket.has(n); n = prev.get(n)) {
+    for (const id of coverByTile.get(n) ?? []) remove.add(id)
+  }
+  return remove
 }
 
 /**
@@ -369,8 +447,8 @@ export interface IsolatedStartRepairResult {
  * re-verifies, up to 3 rounds.
  */
 export function repairIsolatedPlayerStarts(options: IsolatedStartRepairOptions): IsolatedStartRepairResult {
-  const { sizeX, sizeZ, players, objectGroups, catalog, catalogById, levelsMap, climbsMap, waterMap, portalAdjacency, noRampNodes: noRamp } = options
-  if (players.length < 2) return { isolatedOwners: [], stillIsolatedOwners: [], addedClimbChanges: [] }
+  const { sizeX, sizeZ, players, objectGroups, catalog, catalogById, levelsMap, climbsMap, waterMap, portalAdjacency, noRampNodes: noRamp, decorativePlacements } = options
+  if (players.length < 2) return { isolatedOwners: [], stillIsolatedOwners: [], addedClimbChanges: [], carvedPlacementCount: 0 }
 
   const portalNodeAdjacency = resolvePortalNodeAdjacency(portalAdjacency, objectGroups, catalogById, sizeX, sizeZ)
 
@@ -401,7 +479,7 @@ export function repairIsolatedPlayerStarts(options: IsolatedStartRepairOptions):
   }
 
   const isolatedBefore = isolatedNow(computeBlocked())
-  if (isolatedBefore.size === 0) return { isolatedOwners: [], stillIsolatedOwners: [], addedClimbChanges: [] }
+  if (isolatedBefore.size === 0) return { isolatedOwners: [], stillIsolatedOwners: [], addedClimbChanges: [], carvedPlacementCount: 0 }
 
   const addedClimbChanges: { node: number; climb: 1 }[] = []
   for (let round = 0; round < 3; round++) {
@@ -442,7 +520,44 @@ export function repairIsolatedPlayerStarts(options: IsolatedStartRepairOptions):
     if (!addedAny) break // nothing left to open a ramp through — a real, disclosed dead end
   }
 
-  return { isolatedOwners: [...isolatedBefore], stillIsolatedOwners: [...isolatedNow(computeBlocked())], addedClimbChanges }
+  // Third tactic: the walls between zones are made of trees and rocks, not of elevation, so a start can stay cut off with no wall to ramp
+  // through. Clear the cheapest corridor of decorative placements to another player's side, one isolated start at a time.
+  let carvedPlacementCount = 0
+  if (decorativePlacements && decorativePlacements.length > 0) {
+    const removableIds = new Set(decorativePlacements.map((d) => d.tempId))
+    for (let round = 0; round < players.length; round++) {
+      const blocked = computeBlocked()
+      const isolated = [...isolatedNow(blocked)]
+      if (isolated.length === 0) break
+      const i = isolated[0]
+      // which removable placement holds which blocked tile
+      const coverByTile = new Map<number, number[]>()
+      for (const [sid, group] of objectGroups) {
+        const template = catalogById.get(sid)
+        for (let k = 0; k < group.ids.length; k++) {
+          if (!removableIds.has(group.ids[k])) continue
+          const node = group.nodes[k]
+          for (const cell of computeFootprintTiles(template, node % sizeX, Math.floor(node / sizeX), group.rotations[k] ?? 0)) {
+            if (cell.x < 0 || cell.x >= sizeX || cell.z < 0 || cell.z >= sizeZ) continue
+            const tile = cell.z * sizeX + cell.x
+            if (!blocked.has(tile)) continue
+            const list = coverByTile.get(tile)
+            if (list) list.push(group.ids[k])
+            else coverByTile.set(tile, [group.ids[k]])
+          }
+        }
+      }
+      const pocket = floodFillReachable([accessNodes[i]], blocked, sizeX, sizeZ, portalNodeAdjacency)
+      const goal = new Set<number>()
+      accessNodes.forEach((n, j) => { if (j !== i) for (const t of floodFillReachable([n], blocked, sizeX, sizeZ, portalNodeAdjacency)) goal.add(t) })
+      const corridor = cheapestCorridor({ pocket, goal, blocked, coverByTile, sizeX, sizeZ })
+      if (!corridor || corridor.size === 0) break // no route even through removable placements: a real dead end, reported
+      removeFromObjectGroups(objectGroups, corridor)
+      carvedPlacementCount += corridor.size
+    }
+  }
+
+  return { isolatedOwners: [...isolatedBefore], stillIsolatedOwners: [...isolatedNow(computeBlocked())], addedClimbChanges, carvedPlacementCount }
 }
 
 export interface ReclaimWaterCollisionsOptions {

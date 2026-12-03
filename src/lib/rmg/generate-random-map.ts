@@ -1872,7 +1872,7 @@ export async function generateRandomMap(template: MapContainer, catalog: GameCat
     logWarn(`Random map generation: ${isolatedStartResult.isolatedOwners.length} player start(s) were isolated by elevation from every other player — repaired by punching a ramp through the bordering wall`)
   }
   if (isolatedStartResult.stillIsolatedOwners.length > 0) {
-    logWarn(`Random map generation: ${isolatedStartResult.stillIsolatedOwners.length} player start(s) remained isolated (no legal, unoccupied ramp spot bordered their own local pocket) — a genuinely degenerate case`)
+    logWarn(`Random map generation: ${isolatedStartResult.stillIsolatedOwners.length} player start(s) remained isolated (no legal, unoccupied ramp spot bordered their own local pocket) — the last pass below tries a corridor through trees and rocks`)
   }
 
   const waterCollisionResult = reclaimWaterCollisions({
@@ -1917,6 +1917,29 @@ export async function generateRandomMap(template: MapContainer, catalog: GameCat
       // A plug may have shut in a pickup: move the pickup out, leave the plug and the walls standing.
       applyAccessibilityPass(...accessibilityArgs, new Set(), new Set([...wallIds, ...leaks.plugs.map((p) => p.tempId)]), squadAnchors())
       logInfo(`Random map generation: closed ${leaks.plugs.length} wall gap(s) and ${leaks.guards.length} unguarded crossing(s) between zones${leaks.unclosed > 0 ? `, ${leaks.unclosed} could not be closed` : ''}`)
+    }
+  }
+
+  // Last word on playability: the border closing above decides which ways between zones stay open, and on some graphs it leaves a start
+  // cut off (the walls are trees and rocks, so there is no elevation wall to ramp through). Such a start gets the cheapest corridor
+  // through removable trees or rocks to another player's side: an unguarded way beats a map nobody can finish. Not for a mirrored map.
+  if (!mirrored) {
+    const removable: { tempId: number; node: number }[] = []
+    for (const group of objectGroups.values()) group.ids.forEach((id, i) => { if (decorativeIds.has(id)) removable.push({ tempId: id, node: group.nodes[i] }) })
+    const lastResort = repairIsolatedPlayerStarts({
+      sizeX, sizeZ, players, objectGroups, catalog, catalogById,
+      levelsMap: levelsMapFinal, climbsMap: climbsMapFinal, waterMap: waterMapFinal,
+      portalAdjacency, noRampNodes: riverNodes, decorativePlacements: removable,
+    })
+    if (lastResort.addedClimbChanges.length > 0) {
+      block2 = paintClimbTiles(block2, lastResort.addedClimbChanges)
+      for (const { node } of lastResort.addedClimbChanges) climbsMapFinal[node] = 1
+    }
+    if (lastResort.carvedPlacementCount > 0) {
+      logWarn(`Random map generation: cleared ${lastResort.carvedPlacementCount} trees/rocks to open an unguarded way to a player start the zone borders had cut off`)
+    }
+    if (lastResort.stillIsolatedOwners.length > 0) {
+      logWarn(`Random map generation: ${lastResort.stillIsolatedOwners.length} player start(s) are still cut off from every other player (no route even through trees and rocks)`)
     }
   }
 

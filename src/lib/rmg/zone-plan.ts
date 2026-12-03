@@ -39,7 +39,8 @@ export interface ZonePlan {
   goal: { zone: string; kind: PlanGoalKind }
 }
 
-const ID = /^[a-z][a-z0-9_]{0,23}$/
+/** An id is only a label the links point at (a model writes "nord_øy"): any short text without control characters. */
+const idOk = (id: string): boolean => id.length >= 1 && id.length <= 40 && ![...id].some((c) => c.charCodeAt(0) < 32 || c.charCodeAt(0) === 127)
 
 /** Names become zone names in the template and show in the UI: plain letters, digits, spaces and a few marks. */
 export function cleanName(s: unknown, max: number): string {
@@ -59,7 +60,7 @@ export function validateZonePlan(input: unknown): { plan: ZonePlan } | { error: 
   for (const raw of p.zones as Record<string, unknown>[]) {
     if (!raw || typeof raw !== 'object') return { error: 'a zone is not an object' }
     const id = String(raw.id ?? '')
-    if (!ID.test(id)) return { error: `zone id "${id.slice(0, 30)}" must be snake_case, at most 24 characters` }
+    if (!idOk(id)) return { error: `zone id "${id.slice(0, 30)}" must be 1 to 40 characters` }
     if (ids.has(id)) return { error: `zone id "${id}" is used twice` }
     ids.add(id)
     if (!(PLAN_ROLES as readonly string[]).includes(raw.role as string)) return { error: `zone "${id}": role must be one of ${PLAN_ROLES.join(', ')}` }
