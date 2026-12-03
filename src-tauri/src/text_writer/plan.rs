@@ -65,11 +65,9 @@ pub fn prepare_prompt(text: &str) -> Result<String, WriterError> {
     Ok(cleaned)
 }
 
+/// The id is only a label the links and the goal point at (a model writes "nord_øy" for a Norwegian name), so any short text will do.
 fn id_ok(k: &str) -> bool {
-    let mut chars = k.chars();
-    matches!(chars.next(), Some(c) if c.is_ascii_lowercase())
-        && k.len() <= 24
-        && k.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_')
+    !k.trim().is_empty() && k.chars().count() <= 40 && !k.chars().any(|c| c.is_control())
 }
 
 /// Letters, digits, spaces and a few marks; the rest is dropped.
@@ -97,7 +95,7 @@ fn validate(p: &mut ZonePlanDraft) -> Result<(), String> {
     let mut ids = HashSet::new();
     for z in &mut p.zones {
         if !id_ok(&z.id) {
-            return Err(format!("zone id \"{}\" must be snake_case, at most 24 characters", sanitize(&z.id, 30)));
+            return Err(format!("zone id \"{}\" must be 1 to 40 characters", sanitize(&z.id, 30)));
         }
         if !ids.insert(z.id.clone()) {
             return Err(format!("zone id \"{}\" is used twice", z.id));
@@ -161,6 +159,16 @@ fn validate(p: &mut ZonePlanDraft) -> Result<(), String> {
         Some(z) if z.role == "start" => return Err("the goal cannot be a start zone".into()),
         _ => {}
     }
+    // From here on the ids are ours: ASCII, in order, so the template builder never sees model text as an identifier.
+    let rename: HashMap<String, String> = p.zones.iter().enumerate().map(|(i, z)| (z.id.clone(), format!("zone_{}", i + 1))).collect();
+    for z in &mut p.zones {
+        z.id = rename[&z.id].clone();
+    }
+    for l in &mut p.links {
+        l.a = rename[&l.a].clone();
+        l.b = rename[&l.b].clone();
+    }
+    p.goal.zone = rename[&p.goal.zone].clone();
     let title = clean_name(&p.title, 40);
     p.title = if title.is_empty() { "Generated map".into() } else { title };
     Ok(())
@@ -193,6 +201,17 @@ mod tests {
         assert!(bad("\"goal\":{\"zone\":\"mid\"}", "\"goal\":{\"zone\":\"left\"}").is_err());
         assert!(bad("\"mapSize\":\"S\"", "\"mapSize\":\"HUGE\"").is_err());
         assert!(bad("\"title\":\"Duel\"", "\"title\":\"Duel\",\"extra\":1").is_err());
+    }
+
+    #[test]
+    fn ids_are_labels_and_get_renamed() {
+        let p = parse_and_validate(&GOOD.replace("\"left\"", "\"vest_øy\"").replace("\"mid\"", "\"Midt Øya\"")).unwrap();
+        assert_eq!(p.zones[0].id, "zone_1");
+        assert_eq!(p.zones[2].id, "zone_3");
+        assert_eq!(p.links[0].a, "zone_1");
+        assert_eq!(p.links[0].b, "zone_3");
+        assert_eq!(p.goal.zone, "zone_3");
+        assert!(parse_and_validate(&GOOD.replace("\"id\":\"right\"", "\"id\":\"left\"")).is_err()); // two zones with one id
     }
 
     #[test]
