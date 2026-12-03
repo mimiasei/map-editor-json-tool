@@ -7,6 +7,7 @@ use std::collections::{HashMap, HashSet};
 use serde::{Deserialize, Serialize};
 
 use super::error::WriterError;
+use super::import::{clean_outline, StoryDraft};
 use super::prompt::sanitize;
 
 /** Only a guard against pasting a book (about 5000 tokens); a description can be as detailed as it needs. */
@@ -39,6 +40,15 @@ pub struct ZonePlanDraft {
     /** Wishes about the map the fields above could not express (shown to the player, not applied). */
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub ignored: Vec<String>,
+    /** The quests the description asks for (acts, steps), as a Story Builder outline whose slots name their zone. A broken outline is dropped, not the plan. */
+    #[serde(default, deserialize_with = "lenient_story", skip_serializing_if = "Option::is_none")]
+    pub story: Option<StoryDraft>,
+}
+
+/// An outline the Story Builder's types cannot read (an unknown beat, a wrong field) is left out; it must not sink the whole plan.
+fn lenient_story<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<StoryDraft>, D::Error> {
+    let value = Option::<serde_json::Value>::deserialize(d)?;
+    Ok(value.and_then(|v| serde_json::from_value(v).ok()))
 }
 
 /// Unknown keys are ignored and an unknown level is dropped: a stray key costs one wish, not the whole plan.
@@ -232,9 +242,19 @@ fn validate(p: &mut ZonePlanDraft) -> Result<(), String> {
         l.b = rename[&l.b].clone();
     }
     p.goal.zone = rename[&p.goal.zone].clone();
+    if let Some(story) = p.story.as_mut() {
+        for slot in &mut story.slots {
+            slot.zone = slot.zone.as_ref().and_then(|z| rename.get(z).cloned());
+        }
+    }
     if let Some(settings) = p.settings.as_mut() {
         if !clean_settings(settings) {
             p.settings = None;
+        }
+    }
+    if let Some(story) = p.story.as_mut() {
+        if clean_outline(story).is_err() {
+            p.story = None;
         }
     }
     p.ignored = p.ignored.iter().map(|i| sanitize(i, 120)).filter(|i| !i.is_empty()).take(8).collect();
@@ -293,6 +313,19 @@ mod tests {
         assert_eq!(s.exclude, vec!["creatureBanks"]); // mines is not offered, the duplicate goes
         assert_eq!(p.ignored, vec!["a river through the middle"]);
         assert!(parse_and_validate(&with("\"settings\":{\"trees\":\"lots\"}")).unwrap().settings.is_none());
+    }
+
+    #[test]
+    fn story_outline_rides_along_and_zones_follow_the_renaming() {
+        let story = r#","story":{"title":"Acts","tone":"heroic","slots":[{"id":"keep","label":"The keep","cardinality":"one","min":1,"entityKind":"town","zone":"mid"},{"id":"sites","label":"Sites","cardinality":"many","min":2,"entityKind":"object","zone":"nowhere"}],"variables":[{"key":"found","label":"Found","kind":"progress","min":0}],"beats":[{"kind":"intro","note":"Act 1: the road"},{"kind":"visit","slot":"sites","variable":"found"},{"kind":"capture","slot":"keep","note":"Act 2: the keep"},{"kind":"finale","victory":true,"endings":[{}]}]}"#;
+        let p = parse_and_validate(&GOOD.replace(",\"goal\"", &format!("{story},\"goal\""))).unwrap();
+        let s = p.story.unwrap();
+        assert_eq!(s.slots[0].zone.as_deref(), Some("zone_3")); // "mid" is the third zone
+        assert_eq!(s.slots[1].zone, None); // an unknown zone only loses the zone
+        // an outline the types cannot read is dropped and the plan stays
+        let bad = story.replace("\"kind\":\"intro\"", "\"kind\":\"dance\"");
+        let p = parse_and_validate(&GOOD.replace(",\"goal\"", &format!("{bad},\"goal\""))).unwrap();
+        assert!(p.story.is_none());
     }
 
     #[test]

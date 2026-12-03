@@ -26,6 +26,12 @@ export interface GoalTarget {
   name: string
 }
 
+/** The entities a story's slots point at, with the names the story uses for them. */
+export interface StoryBinding {
+  slots: Record<string, string[]>
+  names: Record<string, string>
+}
+
 export interface PlanDressResult {
   container: MapContainer
   /** Towns that got a zone name. */
@@ -37,6 +43,8 @@ export interface PlanDressResult {
   customHeroes: CustomHeroDefinition[]
   /** Things the plan asked for that the map could not give (for the log). */
   notes: string[]
+  /** The plan's story outline tied to entities on this map, or null when it has none or a slot found nothing to point at. */
+  storyBinding: StoryBinding | null
 }
 
 const CITY_SIDS = new Set(['city-spawner', 'random-city'])
@@ -60,6 +68,7 @@ export function dressPlannedMap(
   const ctx = extractMapContext(containerToRawBlocks(container))
   const named = new Set<number>()
   let result = container
+  const townByZone = new Map<number, { type: number; id: number; node: number }>()
   let captureGoal: GoalTarget | null = null
   let goalTown: { node: number } | null = null
   const goalZoneId = plan.zones.findIndex((z) => z.id === plan.goal.zone)
@@ -71,6 +80,7 @@ export function dressPlannedMap(
     const zone = plan.zones[zoneId]
     if (!zone || named.has(zoneId)) continue
     named.add(zoneId)
+    townByZone.set(zoneId, town)
     result = applyMapEdit(result, { kind: 'setCityName', entityType: town.type, entityId: town.id, customCityName: nameToken(zone.name) }).container
     if (zoneId === goalZoneId && plan.goal.kind !== 'hero') {
       const sid = `${snake}_goal_town`
@@ -117,5 +127,49 @@ export function dressPlannedMap(
     if (heroSid) goal = { kind: 'hero', sid: heroSid, name: goalZone.hero || goalZone.name }
     else notes.push(`The enemy start zone "${goalZone.name}" has no hero to defeat; the story has no goal quest.`)
   }
-  return { container: result, named: named.size, goal, tokens, customHeroes, notes }
+
+  // The story outline: every slot points at a town, a guard squad or some sites in its zone (a slot with no zone: the goal zone).
+  let storyBinding: StoryBinding | null = null
+  if (plan.story) {
+    const slots: Record<string, string[]> = {}
+    const names: Record<string, string> = {}
+    const used = new Set<number>()
+    const interactable = new Set((options.catalog?.mapObjects ?? []).filter((o) => o.category === 'interactables' || o.tag === 'Interact').map((o) => o.id))
+    let ok = true
+    for (const slot of plan.story.slots) {
+      const zoneId = slot.zone ? plan.zones.findIndex((z) => z.id === slot.zone) : goalZoneId
+      const zone = plan.zones[zoneId]
+      const anchor = townByZone.get(zoneId)?.node
+      const distance = (node: number): number => (anchor === undefined ? 0 : Math.hypot((node % ctx.sizeX) - (anchor % ctx.sizeX), Math.floor(node / ctx.sizeX) - Math.floor(anchor / ctx.sizeX)))
+      const want = slot.cardinality === 'one' ? 1 : Math.max(slot.min, 1)
+      let found: { type: number; id: number; node: number }[] = []
+      if (zone) {
+        if (slot.entityKind === 'town') {
+          const town = townByZone.get(zoneId)
+          if (town) found = [town]
+        } else if (slot.entityKind === 'squad') {
+          found = ctx.placedObjects.filter((o) => o.type === 2 && zoneIdByNode[o.node] === zoneId && !used.has(o.node)).sort((a, b) => distance(a.node) - distance(b.node))
+        } else {
+          found = ctx.placedObjects.filter((o) => o.type === 0 && interactable.has(o.sid) && !CITY_SIDS.has(o.sid) && zoneIdByNode[o.node] === zoneId && !used.has(o.node)).sort((a, b) => distance(a.node) - distance(b.node))
+        }
+      }
+      found = found.slice(0, want)
+      if (found.length < Math.min(want, slot.min || 1)) {
+        notes.push(`The story needs ${slot.entityKind === 'town' ? 'a town' : slot.entityKind === 'squad' ? 'guards' : 'sites'} in "${zone?.name ?? slot.zone ?? 'the goal zone'}" for "${slot.label}", and the map has none there.`)
+        ok = false
+        continue
+      }
+      slots[slot.id] = found.map((e, k) => {
+        used.add(e.node)
+        // a town the goal or the naming step already tagged keeps that sid
+        const existing = slot.entityKind === 'town' && captureGoal && zoneId === goalZoneId ? captureGoal.sid : undefined
+        const sid = existing ?? `${snake}_${slot.id}${found.length > 1 ? `_${k + 1}` : ''}`
+        if (!existing) result = applyMapEdit(result, { kind: 'assignEntitySid', entityType: e.type, entityId: e.id, sid }).container
+        names[sid] = zone.name
+        return sid
+      })
+    }
+    if (ok) storyBinding = { slots, names }
+  }
+  return { container: result, named: named.size, goal, tokens, customHeroes, notes, storyBinding }
 }

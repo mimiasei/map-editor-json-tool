@@ -132,7 +132,7 @@ Reply with only a JSON object of this shape:\n\
  \"zones\": [{\"id\": snake_case (max 24 chars), \"name\": string (max 30 chars, a place name from the description), \"role\": \"start\"|\"neutral\"|\"treasure\"|\"goal\", \"biomes\": [1 to 3 of \"Grass\",\"Sand\",\"Deathland\",\"Snow\",\"Autumn\",\"Lava\",\"Dirt\"], \"size\": \"small\"|\"medium\"|\"large\", \"danger\": integer 1 to 5, \"hero\": string (start zones only: the name of that player's hero, a character from the description, max 30 chars)}],\n\
  \"links\": [{\"a\": zone id, \"b\": zone id, \"kind\": \"road\"|\"guarded\"|\"portal\"}],\n\
  \"goal\": {\"zone\": zone id, \"kind\": \"capture\"|\"defeat\"|\"hero\"},\n\
- \"settings\": optional object, \"ignored\": optional array of strings}\n\n\
+ \"settings\": optional object, \"ignored\": optional array of strings, \"story\": optional outline}\n\n\
 Meaning: a \"start\" zone is where one player begins (one per player, 1 to 8 players; use 2 unless the description says otherwise). \
 \"neutral\" is ordinary land, \"treasure\" a rich zone worth fighting for, \"goal\" the place the story ends (exactly one goal zone). \
 The top-level \"goal\" says how the story is won: \"capture\" = take the town of the goal zone (when the description says to conquer, capture or take a city, fortress or capital; the default); \
@@ -146,6 +146,17 @@ The description may be long and detailed: map rules, what to include or leave ou
 \"settings\" sets only what the description asks for and nothing else (leave a key out to leave it to the app): \"trees\", \"mountains\", \"rocks\" (how much of that scenery), \"obstacles\" (scenery overall), \"treasure\" (treasure piles and rewards), \"interactables\" (sites such as banks and shrines), \"guards\": each one of \"none\", \"few\", \"normal\", \"many\"; \
 \"exclude\": site families to leave out entirely, from \"creatureBanks\", \"heroBoosts\", \"dwellings\", \"portals\", \"resourceStorage\", \"altarsOfMagic\", \"magicAmplifiers\", \"shrines\", \"unitTrade\", \"adventureSites\", \"treasureAwards\", \"marketsTrade\" (\"never any creature banks\" is \"exclude\": [\"creatureBanks\"]). \
 \"ignored\": short phrases (at most 8, in the description's language) for wishes about the MAP that no field above can express; never invent fields. Wishes about quests, acts or the story are handled elsewhere: do not put them in \"ignored\". \
+\"story\" is only for a description that says what the quests should be, or divides the play into acts or chapters, or has a goal that takes more steps than \"goal\" above; leave it out otherwise (the app then makes a plain goal quest). It is an outline of at most 10 ordered beats and 6 slots:\n\
+{\"title\": string (max 40 chars), \"tone\": \"heroic\"|\"grim\"|\"humorous\"|\"mysterious\",\n\
+ \"slots\": [{\"id\": snake_case, \"label\": string, \"cardinality\": \"one\"|\"many\", \"min\": integer, \"entityKind\": \"town\"|\"object\"|\"squad\", \"zone\": zone id}],\n\
+ \"variables\": [{\"key\": snake_case, \"label\": string, \"kind\": \"choice\"|\"score\"|\"progress\"|\"timer\"|\"random\", \"min\": integer?, \"max\": integer?}],\n\
+ \"beats\": [ordered steps]}\n\
+Each beat has a \"kind\" and an optional \"note\" (one sentence, at most 180 chars, from the description, for the writer of that scene). Beat kinds: {\"kind\":\"intro\"}; {\"kind\":\"visit\",\"slot\":<many/object slot>,\"variable\":<progress variable>}; {\"kind\":\"capture\",\"slot\":<one/town slot>}; \
+{\"kind\":\"defeat\",\"slot\":<one/squad slot>}; {\"kind\":\"resources\",\"resource\":\"gold\"|\"dust\"|\"wood\"|\"ore\"|\"crystals\"|\"mercury\"|\"gemstones\",\"amount\":integer}; {\"kind\":\"timer\",\"days\":integer}; {\"kind\":\"reward\",\"resource\":...,\"amount\":integer}; \
+{\"kind\":\"choice\",\"variable\":<choice variable>,\"answers\":[2 to 4 of {\"intent\":\"bold\"|\"cautious\"|\"diplomatic\"|\"greedy\"|\"merciful\"|\"cunning\",\"consequences\":[{\"kind\":\"score\",\"variable\":<score variable>,\"amount\":integer}|{\"kind\":\"resource\",\"resource\":...,\"amount\":integer}]}]}; \
+{\"kind\":\"finale\",\"victory\":true,\"endings\":[{}]} (exactly one, last). Every slot and variable used must be declared. A \"visit\" needs a \"many\"/\"object\" slot and a \"progress\" variable. \
+Each slot's \"zone\" is the zone its town, guards or sites are in (use zone ids from \"zones\"): a town slot is that zone's town, a squad slot its guards, an object slot sites in that zone. \
+Acts: beats run in order and a beat starts only when the one before is done, so an act 2 beat comes after all of act 1; begin each beat's note with its act (\"Act 2: ...\") when the description names acts. The last beat of the whole story is the finale with victory.\n\n\
 Language: write the title, the zone names and the hero names in the language the description itself is written in (an English description gets English names, a Norwegian one Norwegian names); never switch language. \
 Every start zone gets a distinct character as \"hero\": a name from the description when it gives one, otherwise an invented name that fits the setting (never a placeholder such as \"Hero One\"). \
 Dangerous places (a dark lord's land) get high danger and fitting biomes; homelands get danger 1 to 2.\n\n\

@@ -137,6 +137,7 @@ export default function MapPlanPanel({ disabled, onUse }: Props) {
             ))}
           </div>
           {settingsLine && <p className="text-[11px] text-muted-foreground">{t('common.generateRandomMapDialog.plan.settingsApplied', { list: settingsLine })}</p>}
+          {plan.story && <p className="text-[11px] text-muted-foreground">{t('common.generateRandomMapDialog.plan.story', { title: plan.story.title, count: plan.story.beats.length, steps: plan.story.beats.map((b) => b.kind).join(' → ') })}</p>}
           {plan.ignored && plan.ignored.length > 0 && <p className="text-[11px] text-amber-600">{t('common.generateRandomMapDialog.plan.ignored', { list: plan.ignored.join('; ') })}</p>}
           <p className="text-[11px] text-muted-foreground">
             {plan.links.map((l) => `${nameOf(l.a)} – ${nameOf(l.b)} (${t(`common.generateRandomMapDialog.plan.link.${l.kind}`)})`).join('; ')}

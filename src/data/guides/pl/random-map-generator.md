@@ -25,6 +25,10 @@ Pierwsze miasto każdej strefy dostaje jej nazwę. Przy zaznaczonej opcji **Doda
 
 Rodzaj celu w planie wynika z twojego opisu i można go zmienić pod listą stref: zdobyć miasto-cel, pokonać strażników strefy celu (potwór lub boss) albo pokonać bohatera wroga (strefa celu to wtedy strefa startowa wroga). Każdy staje się zadaniem kończącym mapę; cel z bohaterem śledzi tego bohatera i uruchamia się, gdy zostanie usunięty, także przez odwrót lub poddanie się. Nieprzetestowane w grze.
 
+## Zadania i akty {#story-acts}
+
+Jeśli opis mówi, jakie mają być zadania, albo dzieli grę na akty, plan zawiera historię: uporządkowane kroki (odwiedź miejsca, zdobądź miasto, pokonaj strażników, nagroda, wybór) powiązane z wymienionymi strefami. Każdy krok zaczyna się po zakończeniu poprzedniego. Bez takich wskazówek dostajesz proste zadanie celu. Nieprzetestowane w grze.
+
 ## Szablon gry {#template}
 
 **Użyj szablonu gry…** buduje mapę z jednego z szablonów gry. Szablon ustala wtedy graczy, bohaterów, bogactwo, obiekty i wodę, a te ustawienia robią się szare.

@@ -112,6 +112,7 @@
         "placeholder": "Describe the map as you like: the places, who starts where, the goal, what the map should have more or less of (trees, mountains, creature banks, ...), the quests, even acts…",
         "characters": "{{count}} characters",
         "settingsApplied": "Applied from your description: {{list}}",
+        "story": "Story from your description: “{{title}}”, {{count}} steps ({{steps}})",
         "ignored": "Not applied (no setting for it): {{list}}",
         "level": {
           "none": "none",

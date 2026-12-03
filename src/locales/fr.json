@@ -112,6 +112,7 @@
         "placeholder": "Décrivez la carte comme vous voulez : les lieux, qui commence où, l’objectif, ce que la carte doit avoir plus ou moins (arbres, montagnes, banques de créatures…), les quêtes, même des actes…",
         "characters": "{{count}} caractères",
         "settingsApplied": "Appliqué depuis votre description : {{list}}",
+        "story": "Histoire tirée de votre description : « {{title}} », {{count}} étapes ({{steps}})",
         "ignored": "Non appliqué (aucun réglage correspondant) : {{list}}",
         "level": {
           "none": "aucun",

@@ -25,6 +25,10 @@ La première ville de chaque zone reçoit le nom de la zone. Avec **Ajouter auss
 
 Le type d’objectif du plan découle de votre formulation et se change sous la liste des zones : prendre la ville objectif, battre les gardes de la zone objectif (monstre ou boss) ou battre le héros ennemi (la zone objectif est alors la zone de départ de l’ennemi). Chacun devient une quête qui termine la carte ; l’objectif de héros surveille ce héros et se déclenche quand il est retiré, même par retraite ou reddition. Non testé dans le jeu.
 
+## Quêtes et actes {#story-acts}
+
+Si votre description dit ce que doivent être les quêtes, ou divise le jeu en actes, le plan contient une histoire : des étapes ordonnées (visiter des sites, prendre une ville, battre des gardes, une récompense, un choix) liées aux zones citées. Chaque étape commence quand la précédente est finie. Sans ces précisions, vous obtenez la quête d’objectif simple. Non testé dans le jeu.
+
 ## Modèle de jeu {#template}
 
 **Utiliser un modèle de jeu…** construit la carte à partir d'un des modèles du jeu. Le modèle fixe alors les joueurs, les héros, la richesse, les objets et l'eau, et ces réglages deviennent grisés.

@@ -112,6 +112,7 @@
         "placeholder": "Beskriv kartet som du vil: stedene, hvem som starter hvor, målet, hva kartet skal ha mer eller mindre av (trær, fjell, skapningsbanker …), oppdragene, til og med akter …",
         "characters": "{{count}} tegn",
         "settingsApplied": "Brukt fra beskrivelsen din: {{list}}",
+        "story": "Historie fra beskrivelsen din: «{{title}}», {{count}} steg ({{steps}})",
         "ignored": "Ikke brukt (ingen innstilling for det): {{list}}",
         "level": {
           "none": "ingen",

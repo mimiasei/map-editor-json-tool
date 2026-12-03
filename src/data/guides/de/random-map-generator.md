@@ -25,6 +25,10 @@ Die erste Stadt jeder Zone erhält den Namen der Zone. Mit **Außerdem ein Intro
 
 Die Zielart des Plans stammt aus deiner Formulierung und lässt sich unter der Zonenliste ändern: die Zielstadt einnehmen, die Wachen der Zielzone besiegen (Monster oder Boss) oder den feindlichen Helden besiegen (die Zielzone ist dann die Startzone des Feindes). Jedes wird zu einer Quest, die die Karte beendet; das Heldenziel beobachtet diesen Helden und löst aus, wenn er entfernt wird, auch durch Rückzug oder Aufgabe. Im Spiel ungetestet.
 
+## Quests und Akte {#story-acts}
+
+Sagt deine Beschreibung, was die Quests sein sollen, oder teilt sie das Spiel in Akte, enthält der Plan eine Geschichte: geordnete Schritte (Stätten besuchen, eine Stadt einnehmen, Wachen besiegen, eine Belohnung, eine Entscheidung), gebunden an die genannten Zonen. Jeder Schritt beginnt, wenn der vorige erledigt ist. Ohne solche Angaben gibt es die einfache Zielquest. Im Spiel ungetestet.
+
 ## Spielvorlage {#template}
 
 **Spielvorlage verwenden…** baut die Karte aus einer der Vorlagen des Spiels. Die Vorlage legt dann Spieler, Helden, Reichtum, Objekte und Wasser fest, und diese Regler werden grau.

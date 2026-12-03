@@ -25,6 +25,10 @@ Each zone's first town gets the zone's name. With **Also add an intro and a ques
 
 The plan's goal kind comes from your wording and can be changed under the zone list: take the goal town (conquer, capture), defeat the goal zone's guards (slay a monster or boss), or defeat the enemy hero (the goal zone is then the enemy's start zone). Each becomes a quest that ends the map; the hero goal watches that hero and fires when the hero is removed, even by retreat or surrender. Untested in the game.
 
+## Quests and acts {#story-acts}
+
+If your description says what the quests should be, or divides the play into acts, the plan carries a story: ordered steps (visit sites, take a town, defeat guards, a reward, a choice) tied to the zones you named. Each step starts when the one before is done. Without such wording you get the plain goal quest. Untested in the game.
+
 ## Game template {#template}
 
 **Use a game template…** builds the map from one of the game's own templates. The template then sets players, heroes, richness, objects and water, and those controls turn grey.

@@ -112,6 +112,7 @@
         "placeholder": "Beschreibe die Karte, wie du möchtest: die Orte, wer wo startet, das Ziel, wovon die Karte mehr oder weniger haben soll (Bäume, Berge, Kreaturenbanken …), die Quests, sogar Akte …",
         "characters": "{{count}} Zeichen",
         "settingsApplied": "Aus deiner Beschreibung übernommen: {{list}}",
+        "story": "Geschichte aus deiner Beschreibung: „{{title}}“, {{count}} Schritte ({{steps}})",
         "ignored": "Nicht umgesetzt (keine Einstellung dafür): {{list}}",
         "level": {
           "none": "keine",

@@ -207,7 +207,7 @@ export async function generateTexts(requests: TextRequest[]): Promise<Record<str
 export interface StoryDraft {
   title: string
   tone: string
-  slots: { id: string; label: string; cardinality: 'one' | 'many'; min: number; entityKind: 'town' | 'object' | 'squad' }[]
+  slots: { id: string; label: string; cardinality: 'one' | 'many'; min: number; entityKind: 'town' | 'object' | 'squad'; zone?: string }[]
   variables: { key: string; label: string; kind: string; min?: number; max?: number }[]
   beats: Array<Record<string, unknown> & { kind: string; note?: string }>
 }

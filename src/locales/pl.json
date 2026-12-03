@@ -112,6 +112,7 @@
         "placeholder": "Opisz mapę jak chcesz: miejsca, kto zaczyna gdzie, cel, czego mapa ma mieć więcej lub mniej (drzew, gór, banków stworzeń…), zadania, nawet akty…",
         "characters": "Znaków: {{count}}",
         "settingsApplied": "Zastosowano z opisu: {{list}}",
+        "story": "Historia z twojego opisu: „{{title}}”, kroków: {{count}} ({{steps}})",
         "ignored": "Niezastosowano (brak ustawienia): {{list}}",
         "level": {
           "none": "brak",

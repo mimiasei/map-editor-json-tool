@@ -29,7 +29,8 @@ const GEMINI_MODEL: &str = "gemini-3.5-flash-lite";
 const GROQ_MODEL: &str = "openai/gpt-oss-120b";
 /// Groq models that are not text writers (speech, safety classifiers, ...).
 const GROQ_SKIP: &[&str] = &["whisper", "guard", "tts", "playai", "orpheus", "compound", "embed", "safeguard"];
-const MAX_OUTPUT_TOKENS: u32 = 4096;
+/** A map plan with a story outline is the longest reply there is. */
+const MAX_OUTPUT_TOKENS: u32 = 8192;
 
 fn chosen() -> &'static Mutex<HashMap<Provider, String>> {
     static CHOSEN: OnceLock<Mutex<HashMap<Provider, String>>> = OnceLock::new();
