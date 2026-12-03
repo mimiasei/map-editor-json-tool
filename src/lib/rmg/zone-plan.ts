@@ -1,0 +1,163 @@
+// ─── Zone plan: a small, closed description of a map's zones and how they connect ──
+// The AI (issue #332) never writes game template JSON. It returns this plan, picked from fixed lists; `zonePlanToGameTemplate`
+// turns it into a game `.rmg.json` that the generator already reads (`gameTemplateJson`), copying every pool, layout and mandatory
+// set from one bundled skeleton template so nothing is invented. Not played in the game.
+
+import { BIOME_NAMES } from '@/lib/map-grid/terrain-colors'
+
+export const PLAN_BIOMES = Object.values(BIOME_NAMES) as string[]
+export const PLAN_ROLES = ['start', 'neutral', 'treasure', 'goal'] as const
+export const PLAN_SIZES = ['small', 'medium', 'large'] as const
+export const PLAN_LINKS = ['road', 'guarded', 'portal'] as const
+export const PLAN_MAP_SIZES = { S: 96, M: 128, L: 160, XL: 192 } as const
+export const MAX_PLAN_ZONES = 14
+export const MAX_PLAN_PLAYERS = 8
+
+export type PlanRole = (typeof PLAN_ROLES)[number]
+export type PlanLink = (typeof PLAN_LINKS)[number]
+
+export interface PlanZone {
+  id: string
+  name: string
+  role: PlanRole
+  biomes: string[]
+  size: (typeof PLAN_SIZES)[number]
+  /** 1 (quiet) to 5 (deadly): scales the guards inside the zone and on its links. */
+  danger: number
+}
+
+export interface ZonePlan {
+  title: string
+  mapSize: keyof typeof PLAN_MAP_SIZES
+  zones: PlanZone[]
+  links: { a: string; b: string; kind: PlanLink }[]
+  goal: { zone: string }
+}
+
+const ID = /^[a-z][a-z0-9_]{0,23}$/
+
+/** Names become zone names in the template and show in the UI: plain letters, digits, spaces and a few marks. */
+export function cleanName(s: unknown, max: number): string {
+  const text = typeof s === 'string' ? s : ''
+  return text.replace(/[^\p{L}\p{N} '’\-.,]/gu, '').replace(/\s+/g, ' ').trim().slice(0, max)
+}
+
+/** Returns the plan with names cleaned, or the first problem found. Everything the converter relies on is checked here. */
+export function validateZonePlan(input: unknown): { plan: ZonePlan } | { error: string } {
+  if (!input || typeof input !== 'object') return { error: 'the plan is not an object' }
+  const p = input as Record<string, unknown>
+  const mapSize = p.mapSize as keyof typeof PLAN_MAP_SIZES
+  if (!(mapSize in PLAN_MAP_SIZES)) return { error: `mapSize must be one of ${Object.keys(PLAN_MAP_SIZES).join(', ')}` }
+  if (!Array.isArray(p.zones) || p.zones.length < 2 || p.zones.length > MAX_PLAN_ZONES) return { error: `zones must hold 2 to ${MAX_PLAN_ZONES} entries` }
+  const zones: PlanZone[] = []
+  const ids = new Set<string>()
+  for (const raw of p.zones as Record<string, unknown>[]) {
+    if (!raw || typeof raw !== 'object') return { error: 'a zone is not an object' }
+    const id = String(raw.id ?? '')
+    if (!ID.test(id)) return { error: `zone id "${id.slice(0, 30)}" must be snake_case, at most 24 characters` }
+    if (ids.has(id)) return { error: `zone id "${id}" is used twice` }
+    ids.add(id)
+    if (!(PLAN_ROLES as readonly string[]).includes(raw.role as string)) return { error: `zone "${id}": role must be one of ${PLAN_ROLES.join(', ')}` }
+    if (!(PLAN_SIZES as readonly string[]).includes(raw.size as string)) return { error: `zone "${id}": size must be one of ${PLAN_SIZES.join(', ')}` }
+    const danger = Number(raw.danger)
+    if (!Number.isInteger(danger) || danger < 1 || danger > 5) return { error: `zone "${id}": danger must be a whole number from 1 to 5` }
+    const biomes = Array.isArray(raw.biomes) ? raw.biomes : []
+    if (biomes.length < 1 || biomes.length > 3 || !biomes.every((b) => typeof b === 'string' && PLAN_BIOMES.includes(b))) return { error: `zone "${id}": biomes must hold 1 to 3 of ${PLAN_BIOMES.join(', ')}` }
+    zones.push({ id, name: cleanName(raw.name, 30) || id, role: raw.role as PlanRole, biomes: [...new Set(biomes as string[])], size: raw.size as PlanZone['size'], danger })
+  }
+  const players = zones.filter((z) => z.role === 'start').length
+  if (players < 1 || players > MAX_PLAN_PLAYERS) return { error: `the plan needs 1 to ${MAX_PLAN_PLAYERS} zones with role start, one per player` }
+  if (!Array.isArray(p.links) || p.links.length < 1 || p.links.length > 40) return { error: 'links must hold 1 to 40 entries' }
+  const links: ZonePlan['links'] = []
+  const seen = new Set<string>()
+  for (const raw of p.links as Record<string, unknown>[]) {
+    const a = String(raw?.a ?? ''), b = String(raw?.b ?? '')
+    if (!ids.has(a) || !ids.has(b) || a === b) return { error: `a link joins "${a.slice(0, 30)}" and "${b.slice(0, 30)}": both must be different declared zones` }
+    if (!(PLAN_LINKS as readonly string[]).includes(raw.kind as string)) return { error: `link ${a}-${b}: kind must be one of ${PLAN_LINKS.join(', ')}` }
+    const key = [a, b].sort().join('|')
+    if (seen.has(key)) return { error: `zones ${a} and ${b} are linked twice` }
+    seen.add(key)
+    links.push({ a, b, kind: raw.kind as PlanLink })
+  }
+  // Every zone must be reachable from the first one over any link (a portal counts as a way across).
+  const adj = new Map<string, string[]>(zones.map((z) => [z.id, []]))
+  for (const l of links) { adj.get(l.a)!.push(l.b); adj.get(l.b)!.push(l.a) }
+  const reached = new Set<string>([zones[0].id])
+  const queue = [zones[0].id]
+  while (queue.length) for (const n of adj.get(queue.pop()!)!) if (!reached.has(n)) { reached.add(n); queue.push(n) }
+  const lost = zones.filter((z) => !reached.has(z.id))
+  if (lost.length) return { error: `zone "${lost[0].id}" is not connected to the rest` }
+  // Players must be able to walk to each other without a portal only if no portal is needed: a start zone linked by portals alone is cut off at the start.
+  const goalZone = String((p.goal as Record<string, unknown> | undefined)?.zone ?? '')
+  if (!ids.has(goalZone)) return { error: `goal.zone "${goalZone.slice(0, 30)}" is not a declared zone` }
+  if (zones.find((z) => z.id === goalZone)!.role === 'start') return { error: 'the goal cannot be a start zone' }
+  return { plan: { title: cleanName(p.title, 40) || 'Generated map', mapSize, zones, links, goal: { zone: goalZone } } }
+}
+
+// ─── Converter ──────────────────────────────────────────────────────────────
+
+type Json = Record<string, unknown>
+
+const SIZE_FACTOR = { small: 0.6, medium: 0.9, large: 1.3 } as const
+const GUARD_BY_DANGER = [1500, 3000, 6000, 10000, 16000]
+const MULTIPLIER_BY_DANGER = [0.6, 0.8, 1, 1.3, 1.6]
+/** Which skeleton zone each role copies (by its own layout name and whether it is a start zone). */
+const PROTOTYPE_LAYOUT: Record<PlanRole, string> = {
+  start: 'zone_layout_spawns', neutral: 'zone_layout_sides', treasure: 'zone_layout_center', goal: 'zone_layout_center',
+}
+
+const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v)) as T
+
+function prototypeFor(zones: Json[], role: PlanRole): Json {
+  const layout = PROTOTYPE_LAYOUT[role]
+  const ofLayout = zones.filter((z) => z.layout === layout)
+  // the goal is the zone with the biggest content budget, a plain treasure zone the smallest one
+  const byBudget = [...ofLayout].sort((a, b) => Number(a.guardedContentValue ?? 0) - Number(b.guardedContentValue ?? 0))
+  const pick = role === 'goal' ? byBudget[byBudget.length - 1] : byBudget[0]
+  if (!pick) throw new Error(`the skeleton template has no ${layout} zone for role ${role}`)
+  return pick
+}
+
+/**
+ * Builds a game template (as JSON text) from a validated plan and a parsed skeleton template (`Expanse.rmg.json`).
+ * Top-level tables (pools, lists, layouts, mandatory sets, rules) stay the skeleton's own; only the zone graph is replaced.
+ */
+export function zonePlanToGameTemplate(plan: ZonePlan, skeleton: Json): string {
+  const variant = (skeleton.variants as Json[])[0]
+  const skeletonZones = variant.zones as Json[]
+  const nameOf = new Map<string, string>()
+  let player = 0
+  const zones: Json[] = plan.zones.map((pz, i) => {
+    const z = clone(prototypeFor(skeletonZones, pz.role))
+    // Template zone names are ids in the template's own tables: ASCII, unique, never the model's text.
+    const name = pz.role === 'start' ? `Spawn-${String.fromCharCode(65 + player)}` : `Zone-${i + 1}`
+    nameOf.set(pz.id, name)
+    z.name = name
+    z.size = pz.role === 'start' ? 1 : SIZE_FACTOR[pz.size]
+    if (pz.role === 'start') {
+      player++
+      for (const mo of (z.mainObjects as Json[]) ?? []) if (mo.type === 'Spawn') mo.spawn = `Player${player}`
+    } else {
+      z.zoneBiome = { type: 'FromList', args: pz.biomes }
+    }
+    const mult = MULTIPLIER_BY_DANGER[pz.danger - 1]
+    if (pz.role !== 'start') z.guardMultiplier = Number(z.guardMultiplier ?? 1) * mult
+    delete z.roads
+    return z
+  })
+  const connections: Json[] = plan.links.map((l) => {
+    const dangerA = plan.zones.find((z) => z.id === l.a)!.danger, dangerB = plan.zones.find((z) => z.id === l.b)!.danger
+    const danger = Math.max(dangerA, dangerB)
+    const name = `${nameOf.get(l.a)}-${nameOf.get(l.b)}`
+    if (l.kind === 'portal') return { name, from: nameOf.get(l.a), to: nameOf.get(l.b), connectionType: 'Portal', road: false, guardValue: GUARD_BY_DANGER[danger - 1], guardWeeklyIncrement: 0.2 }
+    return { name, from: nameOf.get(l.a), to: nameOf.get(l.b), connectionType: 'Default', road: true, guardValue: GUARD_BY_DANGER[Math.min(4, danger - 1 + (l.kind === 'guarded' ? 1 : 0))], guardWeeklyIncrement: 0.2 }
+  })
+  // a zone with a main object paints its road to each of its links, as the shipped templates do
+  zones.forEach((z) => {
+    if (!(z.mainObjects as Json[] | undefined)?.length) return
+    z.roads = connections.filter((c) => c.road && (c.from === z.name || c.to === z.name)).map((c) => ({ type: 'Stone', from: { type: 'MainObject', args: ['0'] }, to: { type: 'Connection', args: [c.name] } }))
+  })
+  const size = PLAN_MAP_SIZES[plan.mapSize]
+  const out: Json = { ...clone(skeleton), name: plan.title, sizeX: size, sizeZ: size, variants: [{ ...clone(variant), zones, connections }] }
+  return JSON.stringify(out)
+}
