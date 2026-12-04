@@ -64,6 +64,41 @@ const UNIVERSAL_ANIMAL_CHANCE = 0.15
 
 const ALL_BIOME_IDS: BiomeId[] = [1, 2, 3, 4, 5, 6, 7]
 
+/** Fog is placed as a patch, not on a single tile: within a rectangle of 2 to 7 tiles each way, with a ragged edge. */
+const FOG_MIN_SIDE = 2
+const FOG_MAX_SIDE = 7
+/** Share of the rectangle's outer ring that is filled (the patch thins out at its edge instead of ending in a straight line). */
+const FOG_EDGE_FILL = 0.7
+/** A fog roll becomes a patch (about 17 tiles) with this chance, not every time: the real maps' fog rate per tile times one in six gives about eight patches on a 128x128 map, three times the fog objects the single tiles gave. */
+const FOG_PATCH_CHANCE = 1 / 6
+
+/** The tiles of one fog patch around `center`: width and height each 2 to 7 (not necessarily equal), the inside always filled and the outer ring
+ *  of the rectangle partly. Tiles outside the map are left out. */
+export function fogPatchTiles(center: number, sizeX: number, sizeZ: number, rng: () => number): number[] {
+  const width = FOG_MIN_SIDE + Math.floor(rng() * (FOG_MAX_SIDE - FOG_MIN_SIDE + 1))
+  const height = FOG_MIN_SIDE + Math.floor(rng() * (FOG_MAX_SIDE - FOG_MIN_SIDE + 1))
+  const x0 = (center % sizeX) - Math.floor(width / 2)
+  const z0 = Math.floor(center / sizeX) - Math.floor(height / 2)
+  const tiles: number[] = []
+  const whole: number[] = []
+  for (let dz = 0; dz < height; dz++) {
+    for (let dx = 0; dx < width; dx++) {
+      const x = x0 + dx
+      const z = z0 + dz
+      if (x < 0 || x >= sizeX || z < 0 || z >= sizeZ) continue
+      const edge = dx === 0 || dx === width - 1 || dz === 0 || dz === height - 1
+      // a patch 2 wide or high is all edge: it stays whole
+      const keep = edge && width > 2 && height > 2 ? FOG_EDGE_FILL : 1
+      whole.push(z * sizeX + x)
+      if (keep >= 1 || rng() < keep) tiles.push(z * sizeX + x)
+    }
+  }
+  // a ragged edge must not thin the patch below 2 tiles each way
+  const span = (list: number[], of: (n: number) => number) => (list.length === 0 ? 0 : Math.max(...list.map(of)) - Math.min(...list.map(of)) + 1)
+  const tooThin = span(tiles, (n) => n % sizeX) < Math.min(2, span(whole, (n) => n % sizeX)) || span(tiles, (n) => Math.floor(n / sizeX)) < Math.min(2, span(whole, (n) => Math.floor(n / sizeX)))
+  return tooThin ? whole : tiles
+}
+
 /** Real relative frequency of each approved fx sid across this session's
  *  22-map survey — used as sampling weights so the generated mix matches
  *  what real maps actually favor (fog dominant, fireflies split most of
@@ -196,7 +231,14 @@ export function scatterZoneFauna(options: ScatterZoneFaunaOptions): ZonePlacemen
       }
 
       if (rng() < FX_PER_1000_TOTAL_TILES / 1000) {
-        placeOverlay(fxNodes, pickWeightedFxSid(rng, biome), node)
+        const sid = pickWeightedFxSid(rng, biome)
+        if (sid === 'fx_fog') {
+          if (rng() < FOG_PATCH_CHANCE) {
+            for (const tile of fogPatchTiles(node, sizeX, sizeZ, rng)) if (!excludedNodes.has(tile)) placeOverlay(fxNodes, sid, tile)
+          }
+        } else {
+          placeOverlay(fxNodes, sid, node)
+        }
       }
     }
   }
