@@ -257,6 +257,14 @@ export async function planMapFromPrompt(text: string): Promise<ZonePlan> {
   return checked.plan
 }
 
+/** The plan as it stands (with the player's edits) and a wish for changing it, in; the whole updated plan out, validated like a new one. */
+export async function refineMapPlan(description: string, plan: ZonePlan, change: string): Promise<ZonePlan> {
+  const draft = await call<unknown>('map_plan_refine', { provider: getProvider(), description, plan: JSON.stringify(plan), change })
+  const checked = validateZonePlan(draft)
+  if ('error' in checked) throw { code: 'invalid', message: checked.error } satisfies TextWriterError
+  return checked.plan
+}
+
 /** A short line for the user, or null when staying quiet is better. */
 export function describeError(e: TextWriterError): string | null {
   switch (e.code) {

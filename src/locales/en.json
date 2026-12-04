@@ -146,6 +146,41 @@
         "textLanguage": "Also write the texts in:",
         "englishOnly": "English only",
         "textLanguageHint": "The texts are always written in English first; this language is translated from them and added as a second language of the map.",
+        "refine": {
+          "label": "Change the plan",
+          "placeholder": "Say what to change: make Mordor harder, add a third player, fewer trees…",
+          "button": "Change",
+          "working": "Changing…",
+          "undo": "Undo the last change",
+          "nothing": "The plan stayed the same.",
+          "changes": "Changed: {{list}}",
+          "added": "added zone {{name}}",
+          "removed": "removed zone {{name}}",
+          "zoneField": "{{name}}: {{field}} {{from}} → {{to}}",
+          "partChanged": "{{part}} changed",
+          "field": {
+            "role": "role",
+            "biomes": "biomes",
+            "size": "size",
+            "danger": "danger",
+            "hero": "hero"
+          },
+          "part": {
+            "title": "title",
+            "mapSize": "map size",
+            "goal": "goal",
+            "links": "links",
+            "settings": "settings",
+            "ignored": "list of unapplied wishes",
+            "story": "story"
+          }
+        },
+        "size": {
+          "small": "small",
+          "medium": "medium",
+          "large": "large"
+        },
+        "sizeHint": "Zone size",
         "storyFailed": "The intro and quest could not be added: {{reason}}",
         "failed": "The text service could not make a plan. Try again or describe the map differently.",
         "danger": "Danger (1 to 5)",

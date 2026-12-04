@@ -246,6 +246,18 @@ async fn map_plan(
     text_writer::plan_map(provider, &text, &writer_status(&app)).await
 }
 
+/// The current plan and a wish for changing it, in; the updated plan out.
+#[tauri::command]
+async fn map_plan_refine(
+    app: tauri::AppHandle,
+    provider: Provider,
+    description: String,
+    plan: String,
+    change: String,
+) -> Result<ZonePlanDraft, WriterError> {
+    text_writer::refine_plan(provider, &description, &plan, &change, &writer_status(&app)).await
+}
+
 /// The game's install folder (see game_dir.rs), or None when not found.
 #[tauri::command]
 fn detect_game_dir() -> Option<String> {
@@ -603,6 +615,7 @@ pub fn run() {
             text_writer_generate,
             story_import,
             map_plan,
+            map_plan_refine,
             set_recent_files,
             set_menu_labels
         ])

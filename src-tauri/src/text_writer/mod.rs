@@ -132,10 +132,33 @@ pub async fn plan_map(provider: Provider, text: &str, status: Status<'_>) -> Res
     let text = plan::prepare_prompt(text)?;
     let system = prompt::system_for_plan();
     let user = prompt::user_for_plan(&text);
-    let client = client(WRITE_TIMEOUT)?;
     // The raw reply is logged (never the key) so the instructions in prompt.rs can be tuned from what the service really returns.
     log::info!("text writer: plan request, description ({} chars): {text}", text.chars().count());
-    let raw = provider.complete(&client, &key, &system, &user, status).await?;
+    plan_round(provider, &key, &system, &user, status).await
+}
+
+/// The plan as it stands plus a wish for changing it, in; the whole updated plan out. The description is sent again so names keep its language.
+pub async fn refine_plan(
+    provider: Provider,
+    description: &str,
+    plan_json: &str,
+    change: &str,
+    status: Status<'_>,
+) -> Result<ZonePlanDraft, WriterError> {
+    let key = keystore::get(provider)?;
+    let description = plan::prepare_prompt(description)?;
+    let plan_json = plan::prepare_plan_json(plan_json)?;
+    let change = plan::prepare_change(change)?;
+    let system = prompt::system_for_plan();
+    let user = prompt::user_for_plan_refine(&description, &plan_json, &change);
+    log::info!("text writer: plan change request: {change}");
+    plan_round(provider, &key, &system, &user, status).await
+}
+
+/// One request and, when the reply does not validate, one more that names the problem.
+async fn plan_round(provider: Provider, key: &str, system: &str, user: &str, status: Status<'_>) -> Result<ZonePlanDraft, WriterError> {
+    let client = client(WRITE_TIMEOUT)?;
+    let raw = provider.complete(&client, key, system, user, status).await?;
     log::info!("text writer: plan reply (raw): {raw}");
     let reason = match plan::parse_and_validate(&raw) {
         Ok(plan) => {
@@ -145,8 +168,8 @@ pub async fn plan_map(provider: Provider, text: &str, status: Status<'_>) -> Res
         Err(reason) => reason,
     };
     log::info!("text writer: plan rejected ({reason}), asking once more");
-    let retry_user = prompt::user_for_import_retry(&user, &reason);
-    let raw = provider.complete(&client, &key, &system, &retry_user, status).await?;
+    let retry_user = prompt::user_for_import_retry(user, &reason);
+    let raw = provider.complete(&client, key, system, &retry_user, status).await?;
     log::info!("text writer: plan reply to the retry (raw): {raw}");
     plan::parse_and_validate(&raw)
         .map(|plan| {

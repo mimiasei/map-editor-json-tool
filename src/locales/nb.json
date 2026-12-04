@@ -146,6 +146,41 @@
         "textLanguage": "Skriv tekstene også på:",
         "englishOnly": "Bare engelsk",
         "textLanguageHint": "Tekstene skrives alltid først på engelsk; dette språket oversettes fra dem og legges til som kartets andre språk.",
+        "refine": {
+          "label": "Endre planen",
+          "placeholder": "Si hva som skal endres: gjør Mordor vanskeligere, legg til en tredje spiller, færre trær…",
+          "button": "Endre",
+          "working": "Endrer…",
+          "undo": "Angre siste endring",
+          "nothing": "Planen ble som den var.",
+          "changes": "Endret: {{list}}",
+          "added": "la til sonen {{name}}",
+          "removed": "fjernet sonen {{name}}",
+          "zoneField": "{{name}}: {{field}} {{from}} → {{to}}",
+          "partChanged": "{{part}} endret",
+          "field": {
+            "role": "rolle",
+            "biomes": "biomer",
+            "size": "størrelse",
+            "danger": "fare",
+            "hero": "helt"
+          },
+          "part": {
+            "title": "tittel",
+            "mapSize": "kartstørrelse",
+            "goal": "mål",
+            "links": "lenker",
+            "settings": "innstillinger",
+            "ignored": "listen over ikke brukte ønsker",
+            "story": "historie"
+          }
+        },
+        "size": {
+          "small": "liten",
+          "medium": "middels",
+          "large": "stor"
+        },
+        "sizeHint": "Sonestørrelse",
         "storyFailed": "Introen og oppdraget kunne ikke legges til: {{reason}}",
         "failed": "Tekstjenesten klarte ikke å lage en plan. Prøv igjen eller beskriv kartet annerledes.",
         "danger": "Fare (1 til 5)",

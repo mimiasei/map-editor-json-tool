@@ -29,6 +29,10 @@ Die Zielart des Plans stammt aus deiner Formulierung und lässt sich unter der Z
 
 Sagt deine Beschreibung, was die Quests sein sollen, oder teilt sie das Spiel in Akte, enthält der Plan eine Geschichte: geordnete Schritte (Stätten besuchen, eine Stadt einnehmen, Wachen besiegen, eine Belohnung, eine Entscheidung), gebunden an die genannten Zonen. Jeder Schritt beginnt, wenn der vorige erledigt ist. Ohne solche Angaben gibt es die einfache Zielquest. Im Spiel ungetestet.
 
+## Plan ändern {#refine}
+
+Unter der Zonenliste nimmt **Plan ändern** einen Wunsch wie „Mordor schwerer machen“ oder „einen dritten Spieler hinzufügen“ entgegen. Der Dienst erhält deine Beschreibung, den aktuellen Plan (mit deinen Änderungen) und den Wunsch und liefert den ganzen Plan neu; das Fenster listet, was sich geändert hat. **Letzte Änderung rückgängig** holt den vorigen Plan zurück. Jede Zone zeigt auch Rolle, Biome (anklicken zum Ändern, 1 bis 3), Größe und Gefahr.
+
 ## Was eine Beschreibung festlegen kann {#describe-sets}
 
 | Teil | Was du verlangen kannst |

@@ -7,6 +7,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Settings2 } from '@/components/ui/icons'
+import { biomeName } from '@/lib/map-grid/terrain-names'
+import type { BiomeId } from '@/lib/map-grid/terrain-colors'
 import { TRANSLATABLE_LANGUAGES, languageLabel } from '@/lib/languages'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -15,8 +17,9 @@ import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import TextWriterSettingsDialog from '@/components/story/TextWriterSettingsDialog'
 import { interactableSubcategoryName } from '@/lib/map-grid/interactable-subcategories'
-import { MAX_PLAN_PROMPT_CHARS, describeError, onWriterStatus, planMapFromPrompt, textWriterReady, textWriterSupported, type TextWriterError } from '@/lib/text-writer'
-import { PLAN_GOALS, PLAN_MAP_SIZES, validateZonePlan, zonePlanToGameTemplate, type ZonePlan } from '@/lib/rmg/zone-plan'
+import { diffPlans, type PlanChange } from '@/lib/rmg/plan-diff'
+import { MAX_PLAN_PROMPT_CHARS, describeError, onWriterStatus, planMapFromPrompt, refineMapPlan, textWriterReady, textWriterSupported, type TextWriterError } from '@/lib/text-writer'
+import { PLAN_BIOMES, PLAN_GOALS, PLAN_MAP_SIZES, PLAN_SIZES, validateZonePlan, zonePlanToGameTemplate, type ZonePlan } from '@/lib/rmg/zone-plan'
 import { readBundledGameTemplateJson } from '@/lib/rmg/rmg-template-catalog'
 import { presetKey } from '@/lib/map-size'
 
@@ -60,6 +63,9 @@ export default function MapPlanPanel({ disabled, onUse }: Props) {
   const [plan, setPlan] = useState<ZonePlan | null>(null)
   const [withStory, setWithStory] = useState(true)
   const [textLang, setTextLang] = useState('english')
+  const [change, setChange] = useState('')
+  const [history, setHistory] = useState<ZonePlan[]>([])
+  const [changes, setChanges] = useState<PlanChange[] | null>(null)
 
   const refreshReady = useCallback(async () => setReady(await textWriterReady()), [])
   useEffect(() => { void refreshReady() }, [refreshReady])
@@ -79,11 +85,59 @@ export default function MapPlanPanel({ disabled, onUse }: Props) {
     setStatus('')
     try {
       setPlan(await planMapFromPrompt(text))
+      setHistory([])
+      setChanges(null)
     } catch (e) {
       setError(describeError(e as TextWriterError) ?? t('common.generateRandomMapDialog.plan.failed'))
     } finally {
       setBusy(false)
     }
+  }
+
+  // The whole plan as it stands, with the player's edits, goes back with the wish; the answer replaces it and the last plan is kept for Undo.
+  const runRefine = async () => {
+    if (!plan) return
+    setBusy(true)
+    setError(null)
+    setStatus('')
+    try {
+      const next = await refineMapPlan(text, plan, change)
+      setHistory((h) => [...h, plan])
+      setChanges(diffPlans(plan, next))
+      setPlan(next)
+      setChange('')
+    } catch (e) {
+      setError(describeError(e as TextWriterError) ?? t('common.generateRandomMapDialog.plan.failed'))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const undoRefine = () => {
+    const prev = history[history.length - 1]
+    if (!prev) return
+    setPlan(prev)
+    setHistory((h) => h.slice(0, -1))
+    setChanges(null)
+  }
+
+  const toggleBiome = (id: string, biome: string) =>
+    setPlan((p) => {
+      if (!p) return p
+      return { ...p, zones: p.zones.map((z) => {
+        if (z.id !== id) return z
+        if (z.biomes.includes(biome)) return z.biomes.length > 1 ? { ...z, biomes: z.biomes.filter((b) => b !== biome) } : z
+        return z.biomes.length < 3 ? { ...z, biomes: [...z.biomes, biome] } : z
+      }) }
+    })
+
+  const changeLine = (c: PlanChange): string => {
+    const k = 'common.generateRandomMapDialog.plan.refine'
+    if (c.kind === 'added' || c.kind === 'removed') return t(`${k}.${c.kind}`, { name: c.name })
+    if (c.kind === 'part') return t(`${k}.partChanged`, { part: t(`${k}.part.${c.part}`) })
+    const zc = c
+    const shown = (v: string) => (zc.field === 'role' ? t(`common.generateRandomMapDialog.plan.role.${v}`, { defaultValue: v }) : zc.field === 'size' ? t(`common.generateRandomMapDialog.plan.size.${v}`, { defaultValue: v }) : v)
+    return t(`${k}.zoneField`, { name: zc.name, field: t(`${k}.field.${zc.field}`), from: shown(zc.from), to: shown(zc.to) })
   }
 
   const applyPlan = async () => {
@@ -143,17 +197,32 @@ export default function MapPlanPanel({ disabled, onUse }: Props) {
           <Input value={plan.title} maxLength={40} className="h-7 text-sm font-medium" onChange={(e) => setPlan({ ...plan, title: e.target.value })} />
           <div className="space-y-1">
             {plan.zones.map((z) => (
-              <div key={z.id} className="flex items-center gap-1.5 text-xs">
-                <Input value={z.name} maxLength={30} className="h-6 flex-1 text-xs" onChange={(e) => setZone(z.id, { name: e.target.value })} />
-                {z.role === 'start' && (
-                  <Input value={z.hero ?? ''} maxLength={30} className="h-6 w-28 text-xs" placeholder={t('common.generateRandomMapDialog.plan.hero')} title={t('common.generateRandomMapDialog.plan.hero')} onChange={(e) => setZone(z.id, { hero: e.target.value })} />
-                )}
-                <span className="w-16 shrink-0 text-muted-foreground">{t(`common.generateRandomMapDialog.plan.role.${z.role}`)}</span>
-                <span className="w-24 shrink-0 truncate text-muted-foreground" title={z.biomes.join(', ')}>{z.biomes.join('/')}</span>
-                <Select value={String(z.danger)} onValueChange={(v) => setZone(z.id, { danger: Number(v) })} disabled={z.role === 'start'}>
-                  <SelectTrigger className="h-6 w-14 text-xs" title={t('common.generateRandomMapDialog.plan.danger')}><SelectValue /></SelectTrigger>
-                  <SelectContent>{[1, 2, 3, 4, 5].map((d) => <SelectItem key={d} value={String(d)}>{d}</SelectItem>)}</SelectContent>
-                </Select>
+              <div key={z.id} className="space-y-1 rounded bg-muted/30 p-1.5">
+                <div className="flex items-center gap-1.5 text-xs">
+                  <Input value={z.name} maxLength={30} className="h-6 flex-1 text-xs" onChange={(e) => setZone(z.id, { name: e.target.value })} />
+                  {z.role === 'start' && (
+                    <Input value={z.hero ?? ''} maxLength={30} className="h-6 w-28 text-xs" placeholder={t('common.generateRandomMapDialog.plan.hero')} title={t('common.generateRandomMapDialog.plan.hero')} onChange={(e) => setZone(z.id, { hero: e.target.value })} />
+                  )}
+                  <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-muted-foreground">{t(`common.generateRandomMapDialog.plan.role.${z.role}`)}</span>
+                </div>
+                <div className="flex flex-wrap items-center gap-1 text-xs">
+                  {PLAN_BIOMES.map((b, i) => {
+                    const on = z.biomes.includes(b)
+                    return (
+                      <button key={b} type="button" aria-pressed={on} onClick={() => toggleBiome(z.id, b)} className={`rounded border px-1.5 py-0.5 text-[10px] ${on ? 'border-primary bg-primary/20 text-foreground' : 'border-border text-muted-foreground'}`}>
+                        {biomeName((i + 1) as BiomeId)}
+                      </button>
+                    )
+                  })}
+                  <Select value={z.size} onValueChange={(v) => setZone(z.id, { size: v as ZonePlan['zones'][number]['size'] })}>
+                    <SelectTrigger className="ml-auto h-6 w-24 text-xs" title={t('common.generateRandomMapDialog.plan.sizeHint')}><SelectValue /></SelectTrigger>
+                    <SelectContent>{PLAN_SIZES.map((sz) => <SelectItem key={sz} value={sz}>{t(`common.generateRandomMapDialog.plan.size.${sz}`)}</SelectItem>)}</SelectContent>
+                  </Select>
+                  <Select value={String(z.danger)} onValueChange={(v) => setZone(z.id, { danger: Number(v) })} disabled={z.role === 'start'}>
+                    <SelectTrigger className="h-6 w-14 text-xs" title={t('common.generateRandomMapDialog.plan.danger')}><SelectValue /></SelectTrigger>
+                    <SelectContent>{[1, 2, 3, 4, 5].map((d) => <SelectItem key={d} value={String(d)}>{d}</SelectItem>)}</SelectContent>
+                  </Select>
+                </div>
               </div>
             ))}
           </div>
@@ -169,6 +238,17 @@ export default function MapPlanPanel({ disabled, onUse }: Props) {
               <SelectTrigger className="h-6 flex-1 text-xs" title={t('common.generateRandomMapDialog.plan.goalKindHint')}><SelectValue /></SelectTrigger>
               <SelectContent>{PLAN_GOALS.map((g) => <SelectItem key={g} value={g} disabled={g === 'hero' && plan.zones.filter((z) => z.role === 'start').length < 2}>{t(`common.generateRandomMapDialog.plan.goalKind.${g}`)}</SelectItem>)}</SelectContent>
             </Select>
+          </div>
+          <div className="space-y-1">
+            <Label className="text-xs">{t('common.generateRandomMapDialog.plan.refine.label')}</Label>
+            <Textarea value={change} rows={2} maxLength={2000} className="text-xs" placeholder={t('common.generateRandomMapDialog.plan.refine.placeholder')} onChange={(e) => setChange(e.target.value)} />
+            <div className="flex items-center gap-2">
+              <Button type="button" size="sm" variant="outline" className="h-7" onClick={() => void runRefine()} disabled={disabled || busy || change.trim().length < 3}>
+                {busy ? t('common.generateRandomMapDialog.plan.refine.working') : t('common.generateRandomMapDialog.plan.refine.button')}
+              </Button>
+              {history.length > 0 && <Button type="button" size="sm" variant="ghost" className="h-7" onClick={undoRefine} disabled={busy}>{t('common.generateRandomMapDialog.plan.refine.undo')}</Button>}
+            </div>
+            {changes && <p className="text-[11px] text-muted-foreground">{changes.length === 0 ? t('common.generateRandomMapDialog.plan.refine.nothing') : t('common.generateRandomMapDialog.plan.refine.changes', { list: changes.map(changeLine).join('; ') })}</p>}
           </div>
           <label className="flex items-center gap-2 text-xs">
             <Checkbox checked={withStory} onCheckedChange={(v) => setWithStory(v === true)} />

@@ -146,6 +146,41 @@
         "textLanguage": "Napisz teksty także po:",
         "englishOnly": "Tylko angielski",
         "textLanguageHint": "Teksty powstają zawsze najpierw po angielsku; ten język jest z nich tłumaczony i dodawany jako drugi język mapy.",
+        "refine": {
+          "label": "Zmień plan",
+          "placeholder": "Napisz, co zmienić: utrudnij Mordor, dodaj trzeciego gracza, mniej drzew…",
+          "button": "Zmień",
+          "working": "Zmieniam…",
+          "undo": "Cofnij ostatnią zmianę",
+          "nothing": "Plan pozostał bez zmian.",
+          "changes": "Zmieniono: {{list}}",
+          "added": "dodano strefę {{name}}",
+          "removed": "usunięto strefę {{name}}",
+          "zoneField": "{{name}}: {{field}} {{from}} → {{to}}",
+          "partChanged": "zmieniono: {{part}}",
+          "field": {
+            "role": "rola",
+            "biomes": "biomy",
+            "size": "rozmiar",
+            "danger": "zagrożenie",
+            "hero": "bohater"
+          },
+          "part": {
+            "title": "tytuł",
+            "mapSize": "rozmiar mapy",
+            "goal": "cel",
+            "links": "połączenia",
+            "settings": "ustawienia",
+            "ignored": "lista niezastosowanych życzeń",
+            "story": "historia"
+          }
+        },
+        "size": {
+          "small": "mała",
+          "medium": "średnia",
+          "large": "duża"
+        },
+        "sizeHint": "Rozmiar strefy",
         "storyFailed": "Nie udało się dodać intra i zadania: {{reason}}",
         "failed": "Usługa tekstowa nie mogła stworzyć planu. Spróbuj ponownie lub opisz mapę inaczej.",
         "danger": "Zagrożenie (1 do 5)",

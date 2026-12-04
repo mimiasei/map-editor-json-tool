@@ -29,6 +29,10 @@ The plan's goal kind comes from your wording and can be changed under the zone l
 
 If your description says what the quests should be, or divides the play into acts, the plan carries a story: ordered steps (visit sites, take a town, defeat guards, a reward, a choice) tied to the zones you named. Each step starts when the one before is done. Without such wording you get the plain goal quest. Untested in the game.
 
+## Change the plan {#refine}
+
+Under the zone list, **Change the plan** takes a wish such as "make Mordor harder" or "add a third player". The service gets your description, the plan as it stands (with your edits) and the wish, and returns the whole plan again; the panel lists what changed. **Undo the last change** brings the previous plan back. Each zone also shows its role, biomes (click to change, 1 to 3), size and danger.
+
 ## What a description can set {#describe-sets}
 
 | Part | What you can ask for |

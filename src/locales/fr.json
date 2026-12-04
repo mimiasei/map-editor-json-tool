@@ -146,6 +146,41 @@
         "textLanguage": "Écrire aussi les textes en :",
         "englishOnly": "Anglais seulement",
         "textLanguageHint": "Les textes sont toujours écrits d’abord en anglais ; cette langue en est traduite et ajoutée comme deuxième langue de la carte.",
+        "refine": {
+          "label": "Modifier le plan",
+          "placeholder": "Dites quoi changer : rendre le Mordor plus dur, ajouter un troisième joueur, moins d’arbres…",
+          "button": "Modifier",
+          "working": "Modification…",
+          "undo": "Annuler la dernière modification",
+          "nothing": "Le plan est resté le même.",
+          "changes": "Modifié : {{list}}",
+          "added": "zone {{name}} ajoutée",
+          "removed": "zone {{name}} retirée",
+          "zoneField": "{{name}} : {{field}} {{from}} → {{to}}",
+          "partChanged": "{{part}} modifié",
+          "field": {
+            "role": "rôle",
+            "biomes": "biomes",
+            "size": "taille",
+            "danger": "danger",
+            "hero": "héros"
+          },
+          "part": {
+            "title": "titre",
+            "mapSize": "taille de la carte",
+            "goal": "objectif",
+            "links": "liens",
+            "settings": "réglages",
+            "ignored": "liste des souhaits non appliqués",
+            "story": "histoire"
+          }
+        },
+        "size": {
+          "small": "petite",
+          "medium": "moyenne",
+          "large": "grande"
+        },
+        "sizeHint": "Taille de la zone",
         "storyFailed": "L’introduction et la quête n’ont pas pu être ajoutées : {{reason}}",
         "failed": "Le service de texte n’a pas pu faire de plan. Réessayez ou décrivez la carte autrement.",
         "danger": "Danger (1 à 5)",

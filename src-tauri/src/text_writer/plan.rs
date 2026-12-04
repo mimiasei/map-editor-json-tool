@@ -131,6 +131,30 @@ pub fn prepare_prompt(text: &str) -> Result<String, WriterError> {
     Ok(cleaned)
 }
 
+const MAX_PLAN_JSON_CHARS: usize = 40_000;
+const MAX_CHANGE_CHARS: usize = 2_000;
+
+/// The plan as the app holds it (it may carry the player's edits), as one line of sanitized text for the prompt.
+pub fn prepare_plan_json(json: &str) -> Result<String, WriterError> {
+    let cleaned = sanitize(json, MAX_PLAN_JSON_CHARS + 1);
+    if cleaned.chars().count() > MAX_PLAN_JSON_CHARS || !cleaned.starts_with('{') {
+        return Err(WriterError::invalid("The plan could not be sent.".into()));
+    }
+    Ok(cleaned)
+}
+
+/// What the player wants changed in the plan.
+pub fn prepare_change(text: &str) -> Result<String, WriterError> {
+    let cleaned = sanitize(text, MAX_CHANGE_CHARS + 1);
+    if cleaned.chars().count() > MAX_CHANGE_CHARS {
+        return Err(WriterError::invalid(format!("The change is too long (at most {MAX_CHANGE_CHARS} characters).")));
+    }
+    if cleaned.chars().count() < 3 {
+        return Err(WriterError::invalid("Say what to change in the plan.".into()));
+    }
+    Ok(cleaned)
+}
+
 /// The id is only a label the links and the goal point at (a model writes "nord_øy" for a Norwegian name), so any short text will do.
 fn id_ok(k: &str) -> bool {
     !k.trim().is_empty() && k.chars().count() <= 40 && !k.chars().any(|c| c.is_control())
@@ -335,6 +359,16 @@ mod tests {
         assert!(parse_and_validate(&GOOD.replace("\"goal\":{\"zone\":\"mid\"}", "\"goal\":{\"zone\":\"mid\",\"kind\":\"hero\"}")).is_err()); // not a start zone
         assert!(parse_and_validate(&GOOD.replace("\"goal\":{\"zone\":\"mid\"}", "\"goal\":{\"zone\":\"right\",\"kind\":\"hero\"}")).is_ok());
         assert!(parse_and_validate(&GOOD.replace("\"goal\":{\"zone\":\"mid\"}", "\"goal\":{\"zone\":\"mid\",\"kind\":\"win\"}")).is_err());
+    }
+
+    #[test]
+    fn a_change_and_a_plan_are_checked_before_they_are_sent() {
+        assert!(prepare_change("hi").is_err());
+        assert!(prepare_change("make Mordor harder").is_ok());
+        assert!(prepare_change(&"x".repeat(2001)).is_err());
+        assert!(prepare_plan_json("not a plan").is_err());
+        let ok = prepare_plan_json("{\"title\": \"A </plan> B\"}").unwrap();
+        assert!(!ok.contains('<') && !ok.contains('>'));
     }
 
     #[test]

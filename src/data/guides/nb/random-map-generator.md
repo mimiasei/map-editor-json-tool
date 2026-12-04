@@ -29,6 +29,10 @@ Målarten i planen kommer fra formuleringen din og kan endres under sonelisten: 
 
 Hvis beskrivelsen din sier hva oppdragene skal være, eller deler spillet i akter, får planen en historie: ordnede steg (besøk steder, ta en by, beseire vakter, en belønning, et valg) knyttet til sonene du nevnte. Hvert steg starter når det forrige er ferdig. Uten slik ordlyd får du det enkle målopppdraget. Ikke testet i spillet.
 
+## Endre planen {#refine}
+
+Under sonelisten tar **Endre planen** imot et ønske som «gjør Mordor vanskeligere» eller «legg til en tredje spiller». Tjenesten får beskrivelsen din, planen slik den er nå (med dine endringer) og ønsket, og sender hele planen tilbake; panelet viser hva som ble endret. **Angre siste endring** henter forrige plan tilbake. Hver sone viser også rolle, biomer (klikk for å endre, 1 til 3), størrelse og fare.
+
 ## Hva en beskrivelse kan sette {#describe-sets}
 
 | Del | Hva du kan be om |

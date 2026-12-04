@@ -29,6 +29,10 @@ Rodzaj celu w planie wynika z twojego opisu i można go zmienić pod listą stre
 
 Jeśli opis mówi, jakie mają być zadania, albo dzieli grę na akty, plan zawiera historię: uporządkowane kroki (odwiedź miejsca, zdobądź miasto, pokonaj strażników, nagroda, wybór) powiązane z wymienionymi strefami. Każdy krok zaczyna się po zakończeniu poprzedniego. Bez takich wskazówek dostajesz proste zadanie celu. Nieprzetestowane w grze.
 
+## Zmień plan {#refine}
+
+Pod listą stref **Zmień plan** przyjmuje życzenie, na przykład „utrudnij Mordor” lub „dodaj trzeciego gracza”. Usługa dostaje twój opis, obecny plan (z twoimi zmianami) i życzenie, a zwraca cały plan; panel wypisuje, co się zmieniło. **Cofnij ostatnią zmianę** przywraca poprzedni plan. Każda strefa pokazuje też rolę, biomy (kliknij, aby zmienić, od 1 do 3), rozmiar i zagrożenie.
+
 ## Co może ustawić opis {#describe-sets}
 
 | Część | O co możesz poprosić |

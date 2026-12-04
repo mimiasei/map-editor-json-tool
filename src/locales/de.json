@@ -146,6 +146,41 @@
         "textLanguage": "Texte zusätzlich schreiben in:",
         "englishOnly": "Nur Englisch",
         "textLanguageHint": "Die Texte entstehen immer zuerst auf Englisch; diese Sprache wird daraus übersetzt und als zweite Sprache der Karte hinzugefügt.",
+        "refine": {
+          "label": "Plan ändern",
+          "placeholder": "Sag, was sich ändern soll: Mordor schwerer machen, einen dritten Spieler hinzufügen, weniger Bäume…",
+          "button": "Ändern",
+          "working": "Ändere…",
+          "undo": "Letzte Änderung rückgängig",
+          "nothing": "Der Plan blieb gleich.",
+          "changes": "Geändert: {{list}}",
+          "added": "Zone {{name}} hinzugefügt",
+          "removed": "Zone {{name}} entfernt",
+          "zoneField": "{{name}}: {{field}} {{from}} → {{to}}",
+          "partChanged": "{{part}} geändert",
+          "field": {
+            "role": "Rolle",
+            "biomes": "Biome",
+            "size": "Größe",
+            "danger": "Gefahr",
+            "hero": "Held"
+          },
+          "part": {
+            "title": "Titel",
+            "mapSize": "Kartengröße",
+            "goal": "Ziel",
+            "links": "Verbindungen",
+            "settings": "Einstellungen",
+            "ignored": "Liste nicht umgesetzter Wünsche",
+            "story": "Geschichte"
+          }
+        },
+        "size": {
+          "small": "klein",
+          "medium": "mittel",
+          "large": "groß"
+        },
+        "sizeHint": "Zonengröße",
         "storyFailed": "Intro und Quest konnten nicht hinzugefügt werden: {{reason}}",
         "failed": "Der Textdienst konnte keinen Plan erstellen. Versuche es erneut oder beschreibe die Karte anders.",
         "danger": "Gefahr (1 bis 5)",

@@ -29,6 +29,10 @@ Le type d’objectif du plan découle de votre formulation et se change sous la 
 
 Si votre description dit ce que doivent être les quêtes, ou divise le jeu en actes, le plan contient une histoire : des étapes ordonnées (visiter des sites, prendre une ville, battre des gardes, une récompense, un choix) liées aux zones citées. Chaque étape commence quand la précédente est finie. Sans ces précisions, vous obtenez la quête d’objectif simple. Non testé dans le jeu.
 
+## Modifier le plan {#refine}
+
+Sous la liste des zones, **Modifier le plan** prend un souhait comme « rendre le Mordor plus dur » ou « ajouter un troisième joueur ». Le service reçoit votre description, le plan actuel (avec vos modifications) et le souhait, puis renvoie le plan complet ; le panneau liste ce qui a changé. **Annuler la dernière modification** rétablit le plan précédent. Chaque zone montre aussi son rôle, ses biomes (cliquez pour changer, de 1 à 3), sa taille et son danger.
+
 ## Ce qu'une description peut définir {#describe-sets}
 
 | Partie | Ce que vous pouvez demander |
