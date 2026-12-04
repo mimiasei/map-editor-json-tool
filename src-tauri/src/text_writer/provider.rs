@@ -168,10 +168,19 @@ impl Provider {
         system: &str,
         user: &str,
     ) -> Result<String, WriterError> {
-        match self {
+        // Every HTTP request is logged (never the key or the texts), so a log shows how many requests one action really sent and how each ended.
+        let started = std::time::Instant::now();
+        log::info!("text writer: request to {model} ({} chars of instructions, {} chars of text)", system.chars().count(), user.chars().count());
+        let result = match self {
             Provider::Gemini => gemini(client, key, model, system, user).await,
             Provider::Groq => groq(client, key, model, system, user).await,
+        };
+        let ms = started.elapsed().as_millis();
+        match &result {
+            Ok(raw) => log::info!("text writer: {model} answered after {ms} ms ({} chars)", raw.chars().count()),
+            Err(e) => log::warn!("text writer: request to {model} failed after {ms} ms: {e:?}"),
         }
+        result
     }
 }
 
