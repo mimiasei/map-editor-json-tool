@@ -3448,6 +3448,16 @@
     },
     "textWriterSettingsDialog": {
       "textWriter": "Textschreiber",
+      "level": {
+        "label": "Modellstufe",
+        "light": "Leicht",
+        "standard": "Standard",
+        "advanced": "Fortgeschritten",
+        "lightHelp": "Das günstigste Modell. Kostenlose Schlüssel decken es ab. Für die meisten Karten gut genug.",
+        "standardHelp": "Das neueste Flash-Modell: folgt langen Beschreibungen und Quest-Ideen genauer. Verbraucht mehr von deinem Kontingent.",
+        "advancedHelp": "Das neueste Pro-Modell: am besten bei langen, detaillierten Beschreibungen, aber langsamer. Braucht oft einen bezahlten Google-Tarif; ohne ihn wird die nächstniedrigere Stufe verwendet."
+      },
+      "levelModel": "Dieser Schlüssel verwendet das Modell {{model}}.",
       "optionalWithAFreeKey": "Optional. Mit einem kostenlosen Schlüssel erhalten Geschichten reichhaltigeren Text, können in anderen Sprachen geschrieben und aus Ihrer eigenen Idee gebaut werden. Ohne ihn wird der eingebaute Text verwendet.",
       "service": "Dienst",
       "key": "Schlüssel",

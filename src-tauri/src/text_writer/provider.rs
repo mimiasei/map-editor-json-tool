@@ -29,8 +29,40 @@ const GEMINI_MODEL: &str = "gemini-3.5-flash-lite";
 const GROQ_MODEL: &str = "openai/gpt-oss-120b";
 /// Groq models that are not text writers (speech, safety classifiers, ...).
 const GROQ_SKIP: &[&str] = &["whisper", "guard", "tts", "playai", "orpheus", "compound", "embed", "safeguard"];
-/** A map plan with a story outline is the longest reply there is. */
-const MAX_OUTPUT_TOKENS: u32 = 8192;
+/// A map plan with a story outline is the longest reply there is; the larger models also spend part of this on thinking.
+const MAX_OUTPUT_TOKENS: u32 = 16384;
+
+/// How capable (and how costly) a model the user wants. Only Gemini has levels: Groq always uses its one pick.
+/// A level the key cannot reach (Pro is often not in a free plan) falls back to the next lower one.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum ModelLevel {
+    /// The cheapest model, which the free tier covers.
+    Light,
+    /// The newest Flash model.
+    Standard,
+    /// The newest Pro model.
+    Advanced,
+}
+
+fn level() -> &'static Mutex<ModelLevel> {
+    static LEVEL: OnceLock<Mutex<ModelLevel>> = OnceLock::new();
+    LEVEL.get_or_init(|| Mutex::new(ModelLevel::Light))
+}
+
+/// Sets the level for the rest of this run (the app sends the saved choice at startup) and drops the remembered models.
+pub fn set_level(l: ModelLevel) {
+    if let Ok(mut cur) = level().lock() {
+        *cur = l;
+    }
+    if let Ok(mut m) = chosen().lock() {
+        m.clear();
+    }
+}
+
+fn current_level() -> ModelLevel {
+    level().lock().map(|l| *l).unwrap_or(ModelLevel::Light)
+}
 
 fn chosen() -> &'static Mutex<HashMap<Provider, String>> {
     static CHOSEN: OnceLock<Mutex<HashMap<Provider, String>>> = OnceLock::new();
@@ -82,7 +114,7 @@ impl Provider {
             Provider::Groq => list_groq(client, key).await?,
         };
         let pick = match self {
-            Provider::Gemini => pick_gemini(&ids, avoid),
+            Provider::Gemini => pick_gemini(&ids, avoid, current_level()),
             Provider::Groq => pick_groq(&ids, avoid),
         }
         .unwrap_or_else(|| self.default_model().to_owned());
@@ -156,19 +188,33 @@ fn gemini_version(id: &str, tail: &str) -> Option<(u32, u32)> {
     Some((major.parse().ok()?, minor.parse().ok()?))
 }
 
-fn pick_gemini(ids: &[String], avoid: Option<&str>) -> Option<String> {
+/// The newest `gemini-N[.M]-<tail>` for any of the tails.
+fn newest_gemini(ids: &[String], avoid: Option<&str>, tails: &[&str]) -> Option<String> {
+    ids.iter()
+        .filter(|id| Some(id.as_str()) != avoid)
+        .filter_map(|id| tails.iter().find_map(|t| gemini_version(id, t)).map(|v| (v, id)))
+        .max_by_key(|(v, _)| *v)
+        .map(|(_, id)| id.clone())
+}
+
+fn pick_gemini(ids: &[String], avoid: Option<&str>, level: ModelLevel) -> Option<String> {
     let ok = |id: &&String| Some(id.as_str()) != avoid;
+    if level == ModelLevel::Advanced {
+        if let Some(id) = newest_gemini(ids, avoid, &["pro"]) {
+            return Some(id);
+        }
+    }
+    if level != ModelLevel::Light {
+        if let Some(id) = newest_gemini(ids, avoid, &["flash"]) {
+            return Some(id);
+        }
+    }
     if let Some(id) = ids.iter().filter(ok).find(|id| id.as_str() == GEMINI_MODEL) {
         return Some(id.clone());
     }
     for tail in ["flash-lite", "flash"] {
-        let best = ids
-            .iter()
-            .filter(ok)
-            .filter_map(|id| gemini_version(id, tail).map(|v| (v, id)))
-            .max_by_key(|(v, _)| *v);
-        if let Some((_, id)) = best {
-            return Some(id.clone());
+        if let Some(id) = newest_gemini(ids, avoid, &[tail]) {
+            return Some(id);
         }
     }
     ids.iter().filter(ok).find(|id| id.as_str() == "gemini-flash-lite-latest").cloned()
@@ -389,11 +435,23 @@ mod tests {
 
     #[test]
     fn gemini_prefers_the_fixed_model_then_newest_lite_then_flash() {
-        assert_eq!(pick_gemini(&ids(&["gemini-3.5-flash-lite", "gemini-3.8-flash-lite"]), None).unwrap(), "gemini-3.5-flash-lite");
-        assert_eq!(pick_gemini(&ids(&["gemini-3.1-flash-lite", "gemini-3.8-flash-lite", "gemini-4-flash"]), None).unwrap(), "gemini-3.8-flash-lite");
-        assert_eq!(pick_gemini(&ids(&["gemini-3.5-pro", "gemini-3.8-flash", "gemini-2.5-flash"]), None).unwrap(), "gemini-3.8-flash");
-        assert_eq!(pick_gemini(&ids(&["gemini-3.5-flash-lite", "gemini-3.8-flash-lite"]), Some("gemini-3.5-flash-lite")).unwrap(), "gemini-3.8-flash-lite");
-        assert!(pick_gemini(&ids(&["gemini-3.5-pro"]), None).is_none());
+        assert_eq!(pick_gemini(&ids(&["gemini-3.5-flash-lite", "gemini-3.8-flash-lite"]), None, ModelLevel::Light).unwrap(), "gemini-3.5-flash-lite");
+        assert_eq!(pick_gemini(&ids(&["gemini-3.1-flash-lite", "gemini-3.8-flash-lite", "gemini-4-flash"]), None, ModelLevel::Light).unwrap(), "gemini-3.8-flash-lite");
+        assert_eq!(pick_gemini(&ids(&["gemini-3.5-pro", "gemini-3.8-flash", "gemini-2.5-flash"]), None, ModelLevel::Light).unwrap(), "gemini-3.8-flash");
+        assert_eq!(pick_gemini(&ids(&["gemini-3.5-flash-lite", "gemini-3.8-flash-lite"]), Some("gemini-3.5-flash-lite"), ModelLevel::Light).unwrap(), "gemini-3.8-flash-lite");
+        assert!(pick_gemini(&ids(&["gemini-3.5-pro"]), None, ModelLevel::Light).is_none());
+    }
+
+    #[test]
+    fn higher_levels_pick_flash_then_pro_and_fall_back_down() {
+        let all = ids(&["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3.5-pro", "gemini-2.5-pro"]);
+        assert_eq!(pick_gemini(&all, None, ModelLevel::Standard).unwrap(), "gemini-3.8-flash");
+        assert_eq!(pick_gemini(&all, None, ModelLevel::Advanced).unwrap(), "gemini-3.5-pro");
+        assert_eq!(pick_gemini(&all, Some("gemini-3.5-pro"), ModelLevel::Advanced).unwrap(), "gemini-2.5-pro");
+        let no_pro = ids(&["gemini-3.5-flash-lite", "gemini-3.8-flash"]);
+        assert_eq!(pick_gemini(&no_pro, None, ModelLevel::Advanced).unwrap(), "gemini-3.8-flash");
+        let only_lite = ids(&["gemini-3.5-flash-lite"]);
+        assert_eq!(pick_gemini(&only_lite, None, ModelLevel::Advanced).unwrap(), "gemini-3.5-flash-lite");
     }
 
     #[test]

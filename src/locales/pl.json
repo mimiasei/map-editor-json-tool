@@ -3551,6 +3551,16 @@
     },
     "textWriterSettingsDialog": {
       "textWriter": "Pisarz tekstów",
+      "level": {
+        "label": "Poziom modelu",
+        "light": "Lekki",
+        "standard": "Standardowy",
+        "advanced": "Zaawansowany",
+        "lightHelp": "Najtańszy model. Darmowe klucze go obejmują. Wystarcza do większości map.",
+        "standardHelp": "Najnowszy model Flash: dokładniej trzyma się długich opisów i pomysłów na zadania. Zużywa więcej limitu.",
+        "advancedHelp": "Najnowszy model Pro: najlepszy przy długich, szczegółowych opisach, ale wolniejszy. Często wymaga płatnego planu Google; bez niego użyty zostanie niższy poziom."
+      },
+      "levelModel": "Ten klucz użyje modelu {{model}}.",
       "optionalWithAFreeKey": "Opcjonalne. Z darmowym kluczem historie dostają bogatszy tekst, mogą być pisane w innych językach i budowane z Twojego własnego pomysłu. Bez niego używany jest tekst wbudowany.",
       "service": "Usługa",
       "key": "Klucz",

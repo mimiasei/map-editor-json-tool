@@ -3499,6 +3499,16 @@
     },
     "textWriterSettingsDialog": {
       "textWriter": "Rédacteur de texte",
+      "level": {
+        "label": "Niveau du modèle",
+        "light": "Léger",
+        "standard": "Standard",
+        "advanced": "Avancé",
+        "lightHelp": "Le modèle le moins cher. Les clés gratuites le couvrent. Suffisant pour la plupart des cartes.",
+        "standardHelp": "Le dernier modèle Flash : suit plus fidèlement les longues descriptions et les idées de quêtes. Consomme davantage de votre quota.",
+        "advancedHelp": "Le dernier modèle Pro : le meilleur pour les descriptions longues et détaillées, mais plus lent. Demande souvent un forfait Google payant ; sans lui, le niveau inférieur est utilisé."
+      },
+      "levelModel": "Cette clé utilisera le modèle {{model}}.",
       "optionalWithAFreeKey": "Facultatif. Avec une clé gratuite, les histoires reçoivent un texte plus riche, peuvent être écrites dans d'autres langues et être construites à partir de votre propre idée. Sans elle, le texte intégré est utilisé.",
       "service": "Service",
       "key": "Clé",

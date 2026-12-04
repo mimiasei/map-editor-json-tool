@@ -25,7 +25,7 @@ mod validate;
 pub use error::WriterError;
 pub use import::StoryDraft;
 pub use plan::ZonePlanDraft;
-pub use provider::{Provider, Status};
+pub use provider::{set_level, ModelLevel, Provider, Status};
 pub use types::{GeneratedText, TextRequest};
 
 use std::time::Duration;
@@ -34,7 +34,8 @@ use std::time::Duration;
 const BATCH_SIZE: usize = 10;
 /// A tiny test request should answer in a few seconds.
 const TEST_TIMEOUT: Duration = Duration::from_secs(15);
-const WRITE_TIMEOUT: Duration = Duration::from_secs(40);
+/// A plan or story from a larger model that thinks first can take over a minute.
+const WRITE_TIMEOUT: Duration = Duration::from_secs(120);
 
 fn client(timeout: Duration) -> Result<reqwest::Client, WriterError> {
     reqwest::Client::builder()

@@ -3456,6 +3456,16 @@
     },
     "textWriterSettingsDialog": {
       "textWriter": "Text writer",
+      "level": {
+        "label": "Model level",
+        "light": "Light",
+        "standard": "Standard",
+        "advanced": "Advanced",
+        "lightHelp": "The cheapest model. Free keys cover it. Good enough for most maps.",
+        "standardHelp": "The newest Flash model: follows long descriptions and quest ideas more closely. Uses more of your quota.",
+        "advancedHelp": "The newest Pro model: the best at long, detailed descriptions, but slower. Often needs a paid Google plan; without it the next lower level is used."
+      },
+      "levelModel": "This key will use the model {{model}}.",
       "optionalWithAFreeKey": "Optional. With a free key, stories get richer text, can be written in other languages and can be built from your own idea. Without it, the built-in text is used.",
       "service": "Service",
       "key": "Key",

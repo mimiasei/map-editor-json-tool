@@ -50,6 +50,10 @@ function toError(e: unknown): TextWriterError {
   return { code: 'unavailable', message: typeof e === 'string' ? e : 'The text writer is not available.' }
 }
 
+export type ModelLevel = 'light' | 'standard' | 'advanced'
+export const MODEL_LEVELS: ModelLevel[] = ['light', 'standard', 'advanced']
+
+const LEVEL_KEY = 'oe-text-writer-level'
 const PROVIDER_KEY = 'oe-text-writer-provider'
 const CONSENT_KEY = 'oe-text-writer-consent'
 
@@ -61,6 +65,27 @@ export function getProvider(): Provider {
     // storage unavailable: use the default
   }
   return 'gemini'
+}
+
+/** Which size of model to use (Gemini only): light is the cheap default, standard the newest Flash, advanced the newest Pro. */
+export function getModelLevel(): ModelLevel {
+  try {
+    const v = localStorage.getItem(LEVEL_KEY)
+    if (v === 'standard' || v === 'advanced') return v
+  } catch {
+    // storage unavailable: use the default
+  }
+  return 'light'
+}
+
+/** Remembers the level and tells the desktop app, which forgets the model it had picked. */
+export async function setModelLevel(level: ModelLevel): Promise<void> {
+  try {
+    localStorage.setItem(LEVEL_KEY, level)
+  } catch {
+    // storage unavailable: the choice just is not remembered
+  }
+  await call<void>('text_writer_set_level', { level })
 }
 
 export function setProvider(p: Provider): void {
@@ -141,6 +166,7 @@ export async function onWriterStatus(cb: (line: string) => void): Promise<() => 
 export async function checkModelAtStartup(): Promise<void> {
   if (!textWriterSupported() || !hasConsent()) return
   try {
+    await setModelLevel(getModelLevel())
     if (await hasKey()) await checkModel()
   } catch {
     // The details are in the app log; the settings dialog shows errors when the user tests.

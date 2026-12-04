@@ -9,7 +9,7 @@ mod game_dir;
 mod h3_dir;
 mod text_writer;
 
-use text_writer::{GeneratedText, Provider, StoryDraft, TextRequest, WriterError, ZonePlanDraft};
+use text_writer::{GeneratedText, ModelLevel, Provider, StoryDraft, TextRequest, WriterError, ZonePlanDraft};
 
 // ─── File > Open Recent ──────────────────────────────────────────────────────
 // The list itself lives in the frontend (recent-files.ts); this only draws it into the native submenu. Each entry's menu id is
@@ -182,6 +182,12 @@ fn set_menu_labels(
 #[tauri::command]
 fn text_writer_set_key(provider: Provider, key: String) -> Result<(), WriterError> {
     text_writer::set_key(provider, &key)
+}
+
+/// Light, standard or advanced model (Gemini only); sent at startup and when the user changes it.
+#[tauri::command]
+fn text_writer_set_level(level: ModelLevel) {
+    text_writer::set_level(level)
 }
 
 #[tauri::command]
@@ -590,6 +596,7 @@ pub fn run() {
             detect_h3_dir,
             text_writer_set_key,
             text_writer_has_key,
+            text_writer_set_level,
             text_writer_clear_key,
             text_writer_check,
             text_writer_test,

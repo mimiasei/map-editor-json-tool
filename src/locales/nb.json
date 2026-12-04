@@ -3448,6 +3448,16 @@
     },
     "textWriterSettingsDialog": {
       "textWriter": "Tekstskriver",
+      "level": {
+        "label": "Modellnivå",
+        "light": "Lett",
+        "standard": "Standard",
+        "advanced": "Avansert",
+        "lightHelp": "Den billigste modellen. Gratis nøkler dekker den. God nok for de fleste kart.",
+        "standardHelp": "Den nyeste Flash-modellen: følger lange beskrivelser og oppdragsideer tettere. Bruker mer av kvoten din.",
+        "advancedHelp": "Den nyeste Pro-modellen: best på lange, detaljerte beskrivelser, men tregere. Krever ofte et betalt Google-abonnement; uten det brukes nivået under."
+      },
+      "levelModel": "Denne nøkkelen bruker modellen {{model}}.",
       "optionalWithAFreeKey": "Valgfritt. Med en gratis nøkkel får historier rikere tekst, kan skrives på andre språk og kan bygges ut fra din egen idé. Uten den brukes den innebygde teksten.",
       "service": "Tjeneste",
       "key": "Nøkkel",
