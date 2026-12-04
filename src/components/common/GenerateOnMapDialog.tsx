@@ -30,6 +30,10 @@ import { DIFFICULTY_LEVELS, RICHNESS_LEVELS, WATER_LEVELS, type RmgDifficulty, t
 import TimingsPanel from '@/components/common/TimingsPanel'
 import { logInfo } from '@/lib/logger'
 import { formatDuration } from '@/lib/rmg/stage-timer'
+import MapPlanPanel, { type PlannedTemplate } from '@/components/common/MapPlanPanel'
+import { adjustLayersForPlan, applyPlanToMap } from '@/lib/rmg/plan-on-map'
+import { registerPlanResult } from '@/lib/rmg/plan-story'
+import { useScenarioStore } from '@/store/useScenarioStore'
 import { DECORATION_TYPES, TREASURE_TYPES, generateOnMap, OnMapCancelled, type DecorationType, type OnMapResult, type TreasureType } from '@/lib/rmg/generate-on-map'
 
 interface Props {
@@ -116,6 +120,9 @@ export default function GenerateOnMapDialog({ open, onOpenChange }: Props) {
   const markedTiles = useRegionHintsStore((st) => st.forestTiles + st.mountainTiles)
   const pictureBehind = useBackgroundImageStore((st) => st.url !== null)
   const [paintedChoice, setPaintedChoice] = useState<boolean | null>(null)
+  /** A plan from the description (and the picture): applied to the map after the run, see plan-on-map.ts. */
+  const [planned, setPlanned] = useState<PlannedTemplate | null>(null)
+  const backgroundUrl = useBackgroundImageStore((st) => st.url)
   const [replaceAreas, setReplaceAreas] = useState(false)
   const painted = paintedChoice ?? (markedTiles > 0 || pictureBehind)
   const abortRef = useRef<AbortController | null>(null)
@@ -126,7 +133,7 @@ export default function GenerateOnMapDialog({ open, onOpenChange }: Props) {
   const documentSerial = useMapDocumentStore((s) => s.documentSerial)
   useEffect(() => {
     abortRef.current?.abort()
-    setResult(null); setWarnings([]); setBalance(null); setTimings(null); setError(null); setProgress(null); setFinishMode(false); setPaintedChoice(null); setReplaceAreas(false)
+    setResult(null); setWarnings([]); setBalance(null); setTimings(null); setError(null); setProgress(null); setFinishMode(false); setPaintedChoice(null); setReplaceAreas(false); setPlanned(null)
   }, [documentSerial])
 
   // Borders need zones: the ones the terrain layer lays out in this run, or the map's own (a generated map keeps them as areas).
@@ -168,7 +175,7 @@ export default function GenerateOnMapDialog({ open, onOpenChange }: Props) {
         const terrainLayer = paintedMap ? undefined : finish ? (blank ? { mode: 'zones' as const, scope: 'unpainted' as const, biomes: new Set<BiomeId>(ALL_BIOMES) } : undefined) : terrainOn && terrainMode !== 'defined' ? { mode: terrainMode, scope: terrainScope, biomes: terrainBiomes } : undefined
         const template = terrainLayer?.mode === 'zones' ? (await readTemplateAndCatalog())?.template : undefined
         if (terrainLayer?.mode === 'zones' && !template) throw new Error(t('mapGrid.generateOnMap.needsDesktop'))
-        const out = await generateOnMap(current, catalog, {
+        const baseLayers = {
           settings: { richness, difficulty },
           terrain: terrainLayer ? { ...terrainLayer, template } : undefined,
           borders: paintedMap || (finish ? blank || paintedAreas || mapZoneCount > 1 : bordersChosen),
@@ -184,10 +191,20 @@ export default function GenerateOnMapDialog({ open, onOpenChange }: Props) {
           decorations: finish || decorationsOn ? { types: finish ? new Set(DECORATION_TYPES) : decorationTypes, density: decorationDensity, biomePurity, allowHighContrastBiomes: highContrast } : undefined,
           interactables: finish || interactablesOn ? { density: interactableDensity, disabledSids } : undefined,
           encounters: finish || encountersOn ? { density: encounterDensity, guardExisting } : undefined,
-        }, createSeededRng(Math.floor(Math.random() * 2 ** 31)), (label, pct) => setProgress({ label, pct }), abort.signal)
+        }
+        const out = await generateOnMap(current, catalog, planned ? adjustLayersForPlan(baseLayers, planned.plan, catalog) : baseLayers, createSeededRng(Math.floor(Math.random() * 2 ** 31)), (label, pct) => setProgress({ label, pct }), abort.signal)
+        // The plan's names, danger, goal, heroes and items go onto the finished map before it is written (still one undo step).
+        const applied = planned ? applyPlanToMap({ container: out.container, before: current, plan: planned.plan, catalog, mapName: useScenarioStore.getState().mapName || 'map', existingHeroSids: Object.keys(useScenarioStore.getState().customHeroes), existingArtifactIds: Object.keys(useScenarioStore.getState().customArtifacts) }) : null
+        if (applied) for (const note of applied.notes) out.warnings.push(note)
         // One store write = one undo step (applyEdit does the same per edit).
-        useMapDocumentStore.setState({ container: out.container, mapIsDirty: true })
-        useMapContextStore.getState().setContext(extractMapContext(containerToRawBlocks(out.container)))
+        useMapDocumentStore.setState({ container: applied?.container ?? out.container, mapIsDirty: true })
+        useMapContextStore.getState().setContext(extractMapContext(containerToRawBlocks(applied?.container ?? out.container)))
+        // The map is the open one now: the names' texts, heroes, items and the story go into its project.
+        if (applied && planned) {
+          const registered = await registerPlanResult({ dressed: applied.dressed, plan: planned.plan, description: planned.description, withStory: planned.withStory, textLang: planned.textLang, mapName: useScenarioStore.getState().mapName || 'map', seed: Math.floor(Math.random() * 1e9) })
+          for (const line of registered.logs) logInfo(line)
+          if (registered.storyError) out.warnings.push(registered.storyError)
+        }
         setResult(out.added)
         setWarnings(out.warnings)
         setBalance(out.balance)
@@ -217,6 +234,15 @@ export default function GenerateOnMapDialog({ open, onOpenChange }: Props) {
             <div className="flex items-center gap-3 rounded-md bg-secondary/40 px-3 py-2">
               <p className="flex-1 text-xs text-muted-foreground">{t('mapGrid.generateOnMap.finishHint')}</p>
               <Button size="sm" disabled={busy || !catalog} onClick={() => handleGenerate(true)}>{t('mapGrid.generateOnMap.finish')}</Button>
+            </div>
+            <div className="space-y-2 rounded-md border border-border px-3 py-2">
+              <MapPlanPanel disabled={busy} onMap={{ pictureUrl: backgroundUrl }} onUse={setPlanned} />
+              {planned && (
+                <div className="flex items-center gap-2 text-xs">
+                  <span className="text-muted-foreground">{t('mapGrid.generateOnMap.planSet', { title: planned.name })}</span>
+                  <Button type="button" size="sm" variant="ghost" className="h-6" onClick={() => setPlanned(null)}>{t('mapGrid.generateOnMap.planClear')}</Button>
+                </div>
+              )}
             </div>
             <div className="space-y-1.5 rounded-md border border-border px-3 py-2">
               <label className="flex items-start gap-2 text-xs">

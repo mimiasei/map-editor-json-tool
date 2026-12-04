@@ -6,7 +6,7 @@ order: 3
 
 ## Démarrer {#start}
 
-Clique sur **Carte à partir d’une image…** (application de bureau, vue carte) puis sur **Choisir une image…**. Toute image d’un monde convient : une carte peinte, une capture, un atlas. Elle n’est lue que sur cet ordinateur.
+Clique sur **Carte à partir d’une image…** (application de bureau, vue carte) puis sur **Choisir une image…**. Toute image d’un monde convient : une carte peinte, une capture, un atlas. Elle n’est lue que sur cet ordinateur, sauf si vous choisissez de l’envoyer avec une description (voir Décrire la carte).
 
 ## Choisir la mer {#sea}
 
@@ -25,6 +25,10 @@ Choisis le nom, la taille et le sol des terres, puis clique sur **Créer**. La n
 ## Peindre et terminer {#finish}
 
 Peins biomes, lacs, rivières, routes, villes (une ville de joueur par joueur, des objets **Ville aléatoire** pour les neutres) et zones de forêt et de montagne avec **Régions**. Ouvre ensuite **Générer sur la carte** et clique sur **Terminer la carte** avec **Carte peinte** cochée. Cela déduit les zones des villes et des masses de terre, relie par des portails les masses de terre coupées par la mer, donne un héros à chaque ville de joueur et remplit les zones marquées. Non testé dans le jeu.
+
+## Décrire la carte {#describe}
+
+Dans **Générer sur cette carte**, la zone **Décrire la carte (facultatif)** fonctionne comme pour une carte aléatoire, et avec une image derrière la carte, **Envoyer aussi l’image derrière la carte, pour que le plan la suive** laisse Gemini la lire aussi. Le plan donne alors à chaque zone une position sur l’image, associée aux régions de la carte. **Utiliser ce plan sur la carte** le garde jusqu’au clic sur **Terminer la carte** : les gardes suivent le danger de chaque zone, les villes et les héros reçoivent leurs noms, et l’objectif, la forteresse ennemie, les héros supplémentaires, les objets et l’histoire sont ajoutés ; les quantités (trésors, sites, gardes) suivent aussi le plan. Terre, eau et biomes viennent toujours de l’image elle-même. Seul Gemini lit les images ; l’image est réduite à 1024 px et non conservée. Non testé dans le jeu.
 
 ## Limites {#limits}
 

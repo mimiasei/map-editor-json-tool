@@ -6,7 +6,7 @@ order: 3
 
 ## Start {#start}
 
-Klikk på **Kart fra bilde…** (skrivebordsappen, kartvisning) og **Velg bilde…**. Alle bilder av en verden duger: et malt kart, et skjermbilde, et atlas. Det leses bare på denne datamaskinen.
+Klikk på **Kart fra bilde…** (skrivebordsappen, kartvisning) og **Velg bilde…**. Alle bilder av en verden duger: et malt kart, et skjermbilde, et atlas. Det leses bare på denne datamaskinen, med mindre du velger å sende det med en beskrivelse (se Beskriv kartet).
 
 ## Velg havet {#sea}
 
@@ -25,6 +25,10 @@ Velg navn, størrelse og grunn i landet, og klikk **Opprett**. Det nye kartet ha
 ## Mal og fullfør {#finish}
 
 Mal biomer, innsjøer, elver, veier, byer (én spillerby per spiller, **Tilfeldig by**-objekter for nøytrale) og skog- og fjellområder med **Regioner**. Åpne så **Generer på kartet** og klikk **Fullfør kartet** med **Malt kart** avkrysset. Det utleder sonene fra byene og landmassene, binder landmasser som havet skiller sammen med portaler, gir hver spillerby en helt og fyller de markerte områdene. Ikke testet i spillet.
+
+## Beskriv kartet {#describe}
+
+I **Generer på dette kartet** virker **Beskriv kartet (valgfritt)**-boksen som for et tilfeldig kart, og med et bilde bak kartet lar **Send også bildet bak kartet, så planen følger det** Gemini lese det også. Planen gir da hver sone en posisjon på bildet, som kobles til kartets regioner. **Bruk denne planen på kartet** beholder den til du klikker **Fullfør kartet**: vakter skaleres med faren i hver sone, byer og helter får navnene sine, og målet, fiendens festning, ekstra helter, gjenstander og historien legges til; mengdene (skatt, steder, vakter) følger også planen. Land, vann og biomer kommer alltid fra selve bildet. Bare Gemini leser bilder; bildet krympes til 1024 px og lagres ikke. Ikke testet i spillet.
 
 ## Begrensninger {#limits}
 

@@ -148,6 +148,12 @@
         "textLanguage": "Skriv tekstene også på:",
         "englishOnly": "Bare engelsk",
         "textLanguageHint": "Tekstene skrives alltid først på engelsk; dette språket oversettes fra dem og legges til som kartets andre språk.",
+        "picture": {
+          "send": "Send også bildet bak kartet, så planen følger det",
+          "disclosure": "Bildet krympes til 1024 px og sendes til Gemini sammen med beskrivelsen; det lagres ikke. Bare Gemini leser bilder.",
+          "use": "Bruk denne planen på kartet",
+          "useHint": "Brukes når du klikker Fullfør eller Generer: navn, fare, målet, helter, gjenstander og historien. Ikke testet i spillet."
+        },
         "refine": {
           "label": "Endre planen",
           "placeholder": "Si hva som skal endres: gjør Mordor vanskeligere, legg til en tredje spiller, færre trær…",
@@ -1498,6 +1504,8 @@
       "scopeAll": "Alle frie felt",
       "finish": "Fullfør kartet",
       "finishHint": "Alt under, med terrenget ditt beholdt (et tomt kart får soneterreng først).",
+      "planSet": "Plan satt: {{title}}. Den brukes ved neste kjøring.",
+      "planClear": "Fjern planen",
       "needsDesktop": "Terreng med soner krever skrivebordsappen.",
       "borders": "Sonegrenser",
       "bordersHint": "Hindringer langs grensene mellom soner, med porter (der en vei krysser, og minst én per grense).",

@@ -12,8 +12,10 @@ import { languageLabel } from '@/lib/languages'
 import { useScenarioStore } from '@/store/useScenarioStore'
 import type { StoryDef, StoryInput } from '@/types/story'
 import { draftToStoryDef } from '@/lib/stories/import'
-import type { GoalTarget, StoryBinding } from './plan-dress'
+import type { GoalTarget, PlanDressResult, StoryBinding } from './plan-dress'
 import type { StoryDraft } from '@/lib/text-writer'
+import type { ZonePlan } from './zone-plan'
+import { syncHeroItemsEverywhere } from '@/lib/hero-items-sync'
 
 const NOTE_MAX = 180
 
@@ -105,4 +107,38 @@ export async function addPlanStory(args: {
     ? `a story with ${def.beats.length} beats from your description`
     : goal.kind === 'hero' ? `an intro and a quest to defeat the enemy hero ${goal.name}` : goal.kind === 'defeat' ? `an intro and a quest to defeat the guards of ${goal.name}` : `an intro and a quest to take ${goal.name}`
   return `Added ${what} (texts from ${source}).${langNote}`
+}
+
+/**
+ * What a dressed plan adds to the open project, once its map is the open one: the towns' and heroes' name texts, the custom heroes, the custom items (and the quest that
+ * gives them) and, when asked for, the story. Returns the log lines, and the reason when the story could not be added.
+ */
+export async function registerPlanResult(args: {
+  dressed: PlanDressResult | null
+  plan: ZonePlan
+  description: string
+  withStory: boolean
+  textLang: string
+  mapName: string
+  seed: number
+}): Promise<{ logs: string[]; storyError?: string }> {
+  const { dressed, plan } = args
+  const logs: string[] = []
+  if (dressed) {
+    const project = useScenarioStore.getState()
+    project.setLocalizationBatch(dressed.tokens)
+    for (const hero of dressed.customHeroes) project.setCustomHero(hero.heroSid, hero)
+    for (const artifact of dressed.customArtifacts) project.setCustomArtifact(artifact.id, artifact)
+    // the starting items become the managed quest that gives them on the first turn
+    if (dressed.customArtifacts.length > 0) syncHeroItemsEverywhere()
+  }
+  const outline = plan.story && dressed?.storyBinding ? { draft: plan.story, binding: dressed.storyBinding } : undefined
+  if (args.withStory && (outline || dressed?.goal?.sid)) {
+    try {
+      logs.push(await addPlanStory({ goal: dressed?.goal?.sid ? { ...dressed.goal, sid: dressed.goal.sid } : undefined, story: outline, description: args.description, title: plan.title, mapName: args.mapName, seed: args.seed, textLang: args.textLang }))
+    } catch (e) {
+      return { logs, storyError: e instanceof Error ? e.message : String(e) }
+    }
+  }
+  return { logs }
 }

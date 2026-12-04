@@ -18,6 +18,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import TextWriterSettingsDialog from '@/components/story/TextWriterSettingsDialog'
 import { interactableSubcategoryName } from '@/lib/map-grid/interactable-subcategories'
 import { diffPlans, type PlanChange } from '@/lib/rmg/plan-diff'
+import { pictureFromUrl } from '@/lib/rmg/plan-picture'
 import { MAX_PLAN_PROMPT_CHARS, describeError, onWriterStatus, planMapFromPrompt, refineMapPlan, textWriterReady, textWriterSupported, type TextWriterError } from '@/lib/text-writer'
 import { isBossZone, PLAN_BIOMES, PLAN_GOALS, PLAN_MAP_SIZES, PLAN_SIZES, validateZonePlan, zonePlanToGameTemplate, type ZonePlan } from '@/lib/rmg/zone-plan'
 import { readBundledGameTemplateJson } from '@/lib/rmg/rmg-template-catalog'
@@ -39,6 +40,8 @@ export interface PlannedTemplate {
 interface Props {
   disabled?: boolean
   onUse: (planned: PlannedTemplate) => void
+  /** The panel sits in Generate on map: the plan is kept for the run (no template is built), and the picture behind the map can go to the service with the description. */
+  onMap?: { pictureUrl: string | null }
 }
 
 /** The goal zone has to fit the kind: the enemy start zone for a hero goal (the last start zone, the first is the player), a zone that is not a start zone otherwise. */
@@ -52,7 +55,7 @@ function goalFor(plan: ZonePlan, kind: ZonePlan['goal']['kind']): ZonePlan['goal
   return { kind, zone: (plan.zones.find((z) => z.role === 'goal') ?? plan.zones.find((z) => z.role !== 'start') ?? plan.zones[0]).id }
 }
 
-export default function MapPlanPanel({ disabled, onUse }: Props) {
+export default function MapPlanPanel({ disabled, onUse, onMap }: Props) {
   const { t } = useTranslation()
   const [text, setText] = useState('')
   const [ready, setReady] = useState(false)
@@ -64,6 +67,7 @@ export default function MapPlanPanel({ disabled, onUse }: Props) {
   const [withStory, setWithStory] = useState(true)
   const [textLang, setTextLang] = useState('english')
   const [change, setChange] = useState('')
+  const [sendPicture, setSendPicture] = useState(true)
   const [history, setHistory] = useState<ZonePlan[]>([])
   const [changes, setChanges] = useState<PlanChange[] | null>(null)
 
@@ -84,7 +88,8 @@ export default function MapPlanPanel({ disabled, onUse }: Props) {
     setError(null)
     setStatus('')
     try {
-      setPlan(await planMapFromPrompt(text))
+      const picture = onMap?.pictureUrl && sendPicture ? await pictureFromUrl(onMap.pictureUrl) : undefined
+      setPlan(await planMapFromPrompt(text, picture))
       setHistory([])
       setChanges(null)
     } catch (e) {
@@ -144,6 +149,10 @@ export default function MapPlanPanel({ disabled, onUse }: Props) {
     if (!plan) return
     const checked = validateZonePlan(plan)
     if ('error' in checked) { setError(checked.error); return }
+    if (onMap) {
+      onUse({ name: checked.plan.title, json: '', sizeKey: '', plan: checked.plan, description: text.trim(), withStory, textLang })
+      return
+    }
     const skeleton = await readBundledGameTemplateJson('Expanse.rmg.json')
     if (!skeleton) { setError(t('common.generateRandomMapDialog.plan.failed')); return }
     const size = PLAN_MAP_SIZES[checked.plan.mapSize]
@@ -190,7 +199,13 @@ export default function MapPlanPanel({ disabled, onUse }: Props) {
         <span className="text-[11px] text-muted-foreground tabular-nums">{t('common.generateRandomMapDialog.plan.characters', { count: text.length })}</span>
         {busy && status && <span className="truncate text-[11px] text-muted-foreground">{status}</span>}
       </div>
-      <p className="text-[11px] text-muted-foreground">{t('common.generateRandomMapDialog.plan.disclosure')}</p>
+      {onMap?.pictureUrl && (
+        <label className="flex items-start gap-2 text-xs">
+          <Checkbox checked={sendPicture} onCheckedChange={(v) => setSendPicture(v === true)} className="mt-0.5" />
+          <span>{t('common.generateRandomMapDialog.plan.picture.send')}</span>
+        </label>
+      )}
+      <p className="text-[11px] text-muted-foreground">{t('common.generateRandomMapDialog.plan.disclosure')}{onMap?.pictureUrl && sendPicture ? ` ${t('common.generateRandomMapDialog.plan.picture.disclosure')}` : ''}</p>
       {error && <p className="text-xs text-destructive">{error}</p>}
       {plan && (
         <div className="space-y-1.5 rounded border border-border p-2">
@@ -267,8 +282,8 @@ export default function MapPlanPanel({ disabled, onUse }: Props) {
             </Select>
           </div>
           <div className="flex items-center gap-2">
-            <Button type="button" size="sm" className="h-8" onClick={() => void applyPlan()} disabled={disabled}>{t('common.generateRandomMapDialog.plan.use')}</Button>
-            <span className="text-[11px] text-muted-foreground">{t('common.generateRandomMapDialog.plan.useHint')}</span>
+            <Button type="button" size="sm" className="h-8" onClick={() => void applyPlan()} disabled={disabled}>{onMap ? t('common.generateRandomMapDialog.plan.picture.use') : t('common.generateRandomMapDialog.plan.use')}</Button>
+            <span className="text-[11px] text-muted-foreground">{onMap ? t('common.generateRandomMapDialog.plan.picture.useHint') : t('common.generateRandomMapDialog.plan.useHint')}</span>
           </div>
         </div>
       )}

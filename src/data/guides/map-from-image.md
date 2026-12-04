@@ -6,7 +6,7 @@ order: 3
 
 ## Start {#start}
 
-Click **Map from image…** (desktop app, map view) and **Choose picture…**. Any picture of a world works: a painted map, a screenshot, an atlas. It is only read on this computer.
+Click **Map from image…** (desktop app, map view) and **Choose picture…**. Any picture of a world works: a painted map, a screenshot, an atlas. It is only read on this computer, unless you choose to send it with a description (see Describe the map).
 
 ## Pick the sea {#sea}
 
@@ -25,6 +25,10 @@ Set the name, the size and the ground of the land, then click **Create**. The ne
 ## Paint and finish {#finish}
 
 Paint biomes, lakes, rivers, roads, cities (a player city per player, **Random city** objects for neutral ones) and forest and mountain areas with **Regions**. Then open **Generate on map** and click **Finish the map** with **Painted map** ticked. It derives the zones from the cities and landmasses, joins landmasses the sea cuts off with portals, gives every player city a hero and fills the marked areas. Untested in the game.
+
+## Describe the map {#describe}
+
+In **Generate on this map**, the **Describe the map (optional)** box works as for a random map, and with a picture behind the map **Also send the picture behind the map, so the plan follows it** lets Gemini read it too. The plan then gives each zone a position on the picture, which is matched to the map's regions. **Use this plan on the map** keeps it until you click **Finish the map**: guards scale with each zone's danger, towns and heroes get their names, and the goal, the enemy stronghold, extra heroes, items and the story are added; the amounts (treasure, sites, guards) follow the plan too. The land, water and biomes always come from the picture itself. Only Gemini reads pictures; the picture is shrunk to 1024 px and not kept. Untested in the game.
 
 ## Limits {#limits}
 

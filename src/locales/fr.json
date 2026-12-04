@@ -148,6 +148,12 @@
         "textLanguage": "Écrire aussi les textes en :",
         "englishOnly": "Anglais seulement",
         "textLanguageHint": "Les textes sont toujours écrits d’abord en anglais ; cette langue en est traduite et ajoutée comme deuxième langue de la carte.",
+        "picture": {
+          "send": "Envoyer aussi l’image derrière la carte, pour que le plan la suive",
+          "disclosure": "L’image est réduite à 1024 px et envoyée à Gemini avec la description ; elle n’est pas conservée. Seul Gemini lit les images.",
+          "use": "Utiliser ce plan sur la carte",
+          "useHint": "Appliqué au clic sur Terminer ou Générer : noms, danger, objectif, héros, objets et histoire. Non testé dans le jeu."
+        },
         "refine": {
           "label": "Modifier le plan",
           "placeholder": "Dites quoi changer : rendre le Mordor plus dur, ajouter un troisième joueur, moins d’arbres…",
@@ -1529,6 +1535,8 @@
       "scopeAll": "Toutes les tuiles libres",
       "finish": "Terminer la carte",
       "finishHint": "Tout ce qui suit, en gardant votre terrain (une carte vierge reçoit d’abord un terrain à zones).",
+      "planSet": "Plan défini : {{title}}. Il sera appliqué à la prochaine génération.",
+      "planClear": "Effacer le plan",
       "needsDesktop": "Le terrain avec zones nécessite l’application de bureau.",
       "borders": "Frontières de zones",
       "bordersHint": "Obstacles le long des frontières entre zones, avec des passages (là où une route traverse, et au moins un par frontière).",

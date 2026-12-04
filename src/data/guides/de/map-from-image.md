@@ -6,7 +6,7 @@ order: 3
 
 ## Start {#start}
 
-Klicke auf **Karte aus Bild…** (Desktop-App, Kartenansicht) und **Bild wählen…**. Jedes Bild einer Welt geht: eine gemalte Karte, ein Screenshot, ein Atlas. Es wird nur auf diesem Computer gelesen.
+Klicke auf **Karte aus Bild…** (Desktop-App, Kartenansicht) und **Bild wählen…**. Jedes Bild einer Welt geht: eine gemalte Karte, ein Screenshot, ein Atlas. Es wird nur auf diesem Computer gelesen, es sei denn, du sendest es mit einer Beschreibung (siehe Die Karte beschreiben).
 
 ## Das Meer wählen {#sea}
 
@@ -25,6 +25,10 @@ Lege Namen, Größe und Boden des Landes fest und klicke auf **Erstellen**. Die 
 ## Malen und fertigstellen {#finish}
 
 Male Biome, Seen, Flüsse, Straßen, Städte (eine Spielerstadt pro Spieler, **Zufallsstadt**-Objekte für neutrale) sowie Wald- und Berggebiete mit **Regionen**. Öffne dann **Auf Karte generieren** und klicke bei gesetztem **Gemalte Karte** auf **Karte fertigstellen**. Das leitet die Zonen aus Städten und Landmassen ab, verbindet vom Meer getrennte Landmassen mit Portalen, gibt jeder Spielerstadt einen Helden und füllt die markierten Gebiete. Im Spiel ungetestet.
+
+## Die Karte beschreiben {#describe}
+
+In **Auf dieser Karte generieren** funktioniert das Feld **Karte beschreiben (optional)** wie bei einer Zufallskarte, und mit einem Bild hinter der Karte lässt **Auch das Bild hinter der Karte senden, damit der Plan ihm folgt** Gemini es ebenfalls lesen. Der Plan gibt dann jeder Zone eine Position auf dem Bild, die den Regionen der Karte zugeordnet wird. **Diesen Plan auf der Karte verwenden** behält ihn, bis du auf **Karte fertigstellen** klickst: Wachen skalieren mit der Gefahr jeder Zone, Städte und Helden bekommen ihre Namen, und das Ziel, die gegnerische Festung, zusätzliche Helden, Gegenstände und die Geschichte kommen hinzu; auch die Mengen (Schätze, Stätten, Wachen) folgen dem Plan. Land, Wasser und Biome kommen immer aus dem Bild selbst. Nur Gemini liest Bilder; das Bild wird auf 1024 px verkleinert und nicht gespeichert. Im Spiel ungetestet.
 
 ## Grenzen {#limits}
 

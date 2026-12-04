@@ -148,6 +148,12 @@
         "textLanguage": "Napisz teksty także po:",
         "englishOnly": "Tylko angielski",
         "textLanguageHint": "Teksty powstają zawsze najpierw po angielsku; ten język jest z nich tłumaczony i dodawany jako drugi język mapy.",
+        "picture": {
+          "send": "Wyślij także obraz za mapą, aby plan się do niego stosował",
+          "disclosure": "Obraz jest zmniejszany do 1024 px i wysyłany do Gemini razem z opisem; nie jest przechowywany. Tylko Gemini czyta obrazy.",
+          "use": "Użyj tego planu na mapie",
+          "useHint": "Zastosowany po kliknięciu Zakończ lub Generuj: nazwy, zagrożenie, cel, bohaterowie, przedmioty i historia. Nieprzetestowane w grze."
+        },
         "refine": {
           "label": "Zmień plan",
           "placeholder": "Napisz, co zmienić: utrudnij Mordor, dodaj trzeciego gracza, mniej drzew…",
@@ -1560,6 +1566,8 @@
       "scopeAll": "Wszystkie wolne pola",
       "finish": "Dokończ mapę",
       "finishHint": "Wszystko poniżej, z zachowaniem Twojego terenu (pusta mapa dostaje najpierw teren ze strefami).",
+      "planSet": "Plan ustawiony: {{title}}. Zostanie zastosowany przy następnym uruchomieniu.",
+      "planClear": "Wyczyść plan",
       "needsDesktop": "Teren ze strefami wymaga aplikacji desktopowej.",
       "borders": "Granice stref",
       "bordersHint": "Przeszkody wzdłuż granic między strefami, z przejściami (tam, gdzie krzyżuje się droga, i co najmniej jedno na granicę).",

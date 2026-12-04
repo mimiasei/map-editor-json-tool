@@ -148,6 +148,12 @@
         "textLanguage": "Texte zusätzlich schreiben in:",
         "englishOnly": "Nur Englisch",
         "textLanguageHint": "Die Texte entstehen immer zuerst auf Englisch; diese Sprache wird daraus übersetzt und als zweite Sprache der Karte hinzugefügt.",
+        "picture": {
+          "send": "Auch das Bild hinter der Karte senden, damit der Plan ihm folgt",
+          "disclosure": "Das Bild wird auf 1024 px verkleinert und mit der Beschreibung an Gemini gesendet; es wird nicht gespeichert. Nur Gemini liest Bilder.",
+          "use": "Diesen Plan auf der Karte verwenden",
+          "useHint": "Wird bei Fertigstellen oder Generieren angewendet: Namen, Gefahr, das Ziel, Helden, Gegenstände und die Geschichte. Im Spiel ungetestet."
+        },
         "refine": {
           "label": "Plan ändern",
           "placeholder": "Sag, was sich ändern soll: Mordor schwerer machen, einen dritten Spieler hinzufügen, weniger Bäume…",
@@ -1498,6 +1504,8 @@
       "scopeAll": "Alle freien Felder",
       "finish": "Karte fertigstellen",
       "finishHint": "Alles unten, Ihr Gelände bleibt erhalten (eine leere Karte erhält zuerst Zonengelände).",
+      "planSet": "Plan gesetzt: {{title}}. Er wird beim nächsten Durchlauf angewendet.",
+      "planClear": "Plan entfernen",
       "needsDesktop": "Gelände mit Zonen benötigt die Desktop-App.",
       "borders": "Zonengrenzen",
       "bordersHint": "Hindernisse entlang der Grenzen zwischen Zonen, mit Durchgängen (wo eine Straße kreuzt, und mindestens einer je Grenze).",

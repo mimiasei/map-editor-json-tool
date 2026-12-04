@@ -50,10 +50,9 @@ import { loadRmgDialogSettings, saveRmgDialogSettings } from '@/lib/rmg/dialog-p
 import { neutralZoneRange, availableArchetypes, type LayoutArchetype } from '@/lib/rmg/zone-archetypes'
 import { MAX_CITIES_PER_ZONE } from '@/lib/rmg/rmg-tuning'
 import MapSizeSelects from '@/components/common/MapSizeSelects'
-import { syncHeroItemsEverywhere } from '@/lib/hero-items-sync'
 import MapPlanPanel, { type PlannedTemplate } from '@/components/common/MapPlanPanel'
 import { dressPlannedMap, type PlanDressResult } from '@/lib/rmg/plan-dress'
-import { addPlanStory } from '@/lib/rmg/plan-story'
+import { registerPlanResult } from '@/lib/rmg/plan-story'
 import { planGuardScale } from '@/lib/rmg/zone-plan'
 import { settingsToOverrides } from '@/lib/rmg/plan-settings'
 import { useScenarioStore } from '@/store/useScenarioStore'
@@ -540,21 +539,10 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
       const storyWarnings: string[] = []
       // The map is loaded now, so its project is the open one: the names' texts and the renamed heroes go into it.
       const dressed = dressInfo as PlanDressResult | null
-      if (dressed) {
-        const project = useScenarioStore.getState()
-        project.setLocalizationBatch(dressed.tokens)
-        for (const hero of dressed.customHeroes) project.setCustomHero(hero.heroSid, hero)
-        for (const artifact of dressed.customArtifacts) project.setCustomArtifact(artifact.id, artifact)
-        // the starting items become the managed quest that gives them on the first turn
-        if (dressed.customArtifacts.length > 0) syncHeroItemsEverywhere()
-      }
-      const outline = thePlan?.plan.story && dressed?.storyBinding ? { draft: thePlan.plan.story, binding: dressed.storyBinding } : undefined
-      if (thePlan?.withStory && (outline || dressed?.goal?.sid)) {
-        try {
-          logInfo(await addPlanStory({ goal: dressed?.goal?.sid ? { ...dressed.goal, sid: dressed.goal.sid } : undefined, story: outline, description: thePlan.description, title: thePlan.plan.title, mapName, seed: Math.floor(rng() * 1e9), textLang: thePlan.textLang }))
-        } catch (e) {
-          storyWarnings.push(t('common.generateRandomMapDialog.plan.storyFailed', { reason: e instanceof Error ? e.message : String(e) }))
-        }
+      if (thePlan) {
+        const registered = await registerPlanResult({ dressed, plan: thePlan.plan, description: thePlan.description, withStory: thePlan.withStory, textLang: thePlan.textLang, mapName, seed: Math.floor(rng() * 1e9) })
+        for (const line of registered.logs) logInfo(line)
+        if (registered.storyError) storyWarnings.push(t('common.generateRandomMapDialog.plan.storyFailed', { reason: registered.storyError }))
       }
       setGenerated({ name: result.name, warnings: [...result.warnings, ...storyWarnings], balance: result.playerBalance, timings: result.timings })
       logInfo(`Generation time: ${formatDuration(result.timings.totalMs)} — ${result.timings.stages.map((s) => `${s.label} ${formatDuration(s.ms)}`).join(', ')}`)

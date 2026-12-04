@@ -148,6 +148,12 @@
         "textLanguage": "Also write the texts in:",
         "englishOnly": "English only",
         "textLanguageHint": "The texts are always written in English first; this language is translated from them and added as a second language of the map.",
+        "picture": {
+          "send": "Also send the picture behind the map, so the plan follows it",
+          "disclosure": "The picture is shrunk to 1024 px and sent to Gemini with the description; it is not kept. Only Gemini reads pictures.",
+          "use": "Use this plan on the map",
+          "useHint": "Applied when you click Finish or Generate: names, danger, the goal, heroes, items and the story. Untested in the game."
+        },
         "refine": {
           "label": "Change the plan",
           "placeholder": "Say what to change: make Mordor harder, add a third player, fewer trees…",
@@ -1506,6 +1512,8 @@
       "scopeAll": "All free tiles",
       "finish": "Finish the map",
       "finishHint": "Everything below, with your terrain kept (a blank map gets zone terrain first).",
+      "planSet": "Plan set: {{title}}. It is applied on the next run.",
+      "planClear": "Clear the plan",
       "needsDesktop": "Terrain with zones needs the desktop app.",
       "borders": "Zone borders",
       "bordersHint": "Obstacles along the borders between zones, with gates (wherever a road crosses, and at least one per border).",
