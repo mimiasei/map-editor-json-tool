@@ -43,7 +43,7 @@ Hvis beskrivelsen din sier hva oppdragene skal være, eller deler spillet i akte
 
 - Hvor en sone ligger på kartet (vest, midten, kyst), grenser, elver eller én bestemt fjellkjede. Disse står under **Ikke brukt (ingen innstilling for det)** i planen.
 - Et navngitt objekt eller en enhet, eller en gjenstand til en helt. En helt får bare et navn; fraksjonen er tilfeldig.
-- Tekster på andre språk: dialogtekstene er engelske.
+- Tekstene skrives alltid først på engelsk. **Skriv tekstene også på:** legger til ett språk til fra spillet, oversatt fra engelsk (for eksempel polsk, russisk eller kinesisk). Det krever tekstjenesten.
 - Skatt og vakter endrer seg lite med en spillmal. Alt dette er ikke testet i spillet.
 
 ## Modellnivå {#model-level}

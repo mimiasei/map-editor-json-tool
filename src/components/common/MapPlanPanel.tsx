@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Settings2 } from '@/components/ui/icons'
+import { TRANSLATABLE_LANGUAGES, languageLabel } from '@/lib/languages'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -28,6 +29,8 @@ export interface PlannedTemplate {
   description: string
   /** Add an intro dialog and a quest to take the goal town once the map is made. */
   withStory: boolean
+  /** A game language id for the story's texts besides English, or 'english' for English only. */
+  textLang: string
 }
 
 interface Props {
@@ -56,6 +59,7 @@ export default function MapPlanPanel({ disabled, onUse }: Props) {
   const [error, setError] = useState<string | null>(null)
   const [plan, setPlan] = useState<ZonePlan | null>(null)
   const [withStory, setWithStory] = useState(true)
+  const [textLang, setTextLang] = useState('english')
 
   const refreshReady = useCallback(async () => setReady(await textWriterReady()), [])
   useEffect(() => { void refreshReady() }, [refreshReady])
@@ -89,7 +93,7 @@ export default function MapPlanPanel({ disabled, onUse }: Props) {
     const skeleton = await readBundledGameTemplateJson('Expanse.rmg.json')
     if (!skeleton) { setError(t('common.generateRandomMapDialog.plan.failed')); return }
     const size = PLAN_MAP_SIZES[checked.plan.mapSize]
-    onUse({ name: checked.plan.title, json: zonePlanToGameTemplate(checked.plan, JSON.parse(skeleton)), sizeKey: presetKey({ sizeX: size, sizeZ: size }), plan: checked.plan, description: text.trim(), withStory })
+    onUse({ name: checked.plan.title, json: zonePlanToGameTemplate(checked.plan, JSON.parse(skeleton)), sizeKey: presetKey({ sizeX: size, sizeZ: size }), plan: checked.plan, description: text.trim(), withStory, textLang })
   }
 
   const setZone = (id: string, patch: Partial<ZonePlan['zones'][number]>) =>
@@ -170,6 +174,16 @@ export default function MapPlanPanel({ disabled, onUse }: Props) {
             <Checkbox checked={withStory} onCheckedChange={(v) => setWithStory(v === true)} />
             {t('common.generateRandomMapDialog.plan.withStory')}
           </label>
+          <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
+            <span className="shrink-0">{t('common.generateRandomMapDialog.plan.textLanguage')}</span>
+            <Select value={textLang} onValueChange={setTextLang}>
+              <SelectTrigger className="h-6 w-48 text-xs" title={t('common.generateRandomMapDialog.plan.textLanguageHint')}><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="english">{t('common.generateRandomMapDialog.plan.englishOnly')}</SelectItem>
+                {TRANSLATABLE_LANGUAGES.map((l) => <SelectItem key={l.id} value={l.id}>{languageLabel(l.id)}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
           <div className="flex items-center gap-2">
             <Button type="button" size="sm" className="h-8" onClick={() => void applyPlan()} disabled={disabled}>{t('common.generateRandomMapDialog.plan.use')}</Button>
             <span className="text-[11px] text-muted-foreground">{t('common.generateRandomMapDialog.plan.useHint')}</span>

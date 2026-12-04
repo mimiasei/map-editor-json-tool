@@ -43,7 +43,7 @@ If your description says what the quests should be, or divides the play into act
 
 - Where a zone lies on the map (west, middle, coast), borders, rivers, or one named mountain range. These are listed under **Not applied (no setting for it)** in the plan.
 - A named object or unit, or an item for a hero. A hero gets only a name; its faction is random.
-- Texts in other languages: dialog texts are English.
+- Texts are always written in English first. **Also write the texts in:** adds one more game language, translated from the English (any language the game has, Polish, Russian or Chinese for example). It needs the text service.
 - Treasure and guards change little under a game template. Everything here is untested in the game.
 
 ## Model level {#model-level}

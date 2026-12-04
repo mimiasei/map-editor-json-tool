@@ -43,7 +43,7 @@ Si votre description dit ce que doivent être les quêtes, ou divise le jeu en a
 
 - L'emplacement d'une zone sur la carte (ouest, milieu, côte), les frontières, les rivières ou une chaîne de montagnes précise. Ils sont listés sous **Non appliqué (aucun réglage correspondant)** dans le plan.
 - Un objet ou une unité nommés, ou un objet pour un héros. Un héros reçoit seulement un nom ; sa faction est aléatoire.
-- Les textes dans d'autres langues : les textes de dialogue sont en anglais.
+- Les textes sont toujours écrits d'abord en anglais. **Écrire aussi les textes en :** ajoute une langue du jeu, traduite de l'anglais (polonais, russe ou chinois par exemple). Il faut le service de texte.
 - Les trésors et les gardes changent peu avec un modèle de jeu. Tout ceci n'est pas testé dans le jeu.
 
 ## Niveau du modèle {#model-level}

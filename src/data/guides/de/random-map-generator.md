@@ -43,7 +43,7 @@ Sagt deine Beschreibung, was die Quests sein sollen, oder teilt sie das Spiel in
 
 - Wo eine Zone auf der Karte liegt (Westen, Mitte, Küste), Grenzen, Flüsse oder ein bestimmtes Gebirge. Diese stehen im Plan unter **Nicht umgesetzt (keine Einstellung dafür)**.
 - Ein benanntes Objekt oder eine Einheit, oder ein Gegenstand für einen Helden. Ein Held bekommt nur einen Namen; seine Fraktion ist zufällig.
-- Texte in anderen Sprachen: Dialogtexte sind englisch.
+- Texte entstehen immer zuerst auf Englisch. **Texte zusätzlich schreiben in:** fügt eine weitere Spielsprache hinzu, aus dem Englischen übersetzt (jede Sprache des Spiels, etwa Polnisch, Russisch oder Chinesisch). Dafür wird der Textdienst gebraucht.
 - Schätze und Wachen ändern sich mit einer Spielvorlage kaum. Alles hier ist im Spiel ungetestet.
 
 ## Modellstufe {#model-level}

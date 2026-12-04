@@ -43,7 +43,7 @@ Jeśli opis mówi, jakie mają być zadania, albo dzieli grę na akty, plan zawi
 
 - Gdzie leży strefa na mapie (zachód, środek, wybrzeże), granic, rzek ani jednego wskazanego pasma gór. Trafiają do listy **Niezastosowano (brak ustawienia)** w planie.
 - Nazwanego obiektu lub jednostki ani przedmiotu dla bohatera. Bohater dostaje tylko imię; jego frakcja jest losowa.
-- Tekstów w innych językach: teksty dialogów są po angielsku.
+- Teksty powstają zawsze najpierw po angielsku. **Napisz teksty także po:** dodaje jeden język gry, tłumaczony z angielskiego (na przykład polski, rosyjski lub chiński). Wymaga usługi tekstowej.
 - Skarby i strażnicy mało się zmieniają przy szablonie gry. Wszystko tutaj jest nieprzetestowane w grze.
 
 ## Poziom modelu {#model-level}

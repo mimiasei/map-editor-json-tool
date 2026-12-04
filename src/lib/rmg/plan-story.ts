@@ -7,7 +7,8 @@
 // Whether the finale's victory works in the game is one of the Story Builder's open assumptions (see CLAUDE.md). Not played in the game.
 
 import { buildStory, validateStoryDef, validateStoryInput } from '@/lib/stories/build'
-import { generateTexts, textWriterReady, writeRequest } from '@/lib/text-writer'
+import { generateTexts, textWriterReady, translateRequest, writeRequest } from '@/lib/text-writer'
+import { languageLabel } from '@/lib/languages'
 import { useScenarioStore } from '@/store/useScenarioStore'
 import type { StoryDef, StoryInput } from '@/types/story'
 import { draftToStoryDef } from '@/lib/stories/import'
@@ -47,6 +48,8 @@ export async function addPlanStory(args: {
   title: string
   mapName: string
   seed: number
+  /** A game language id to write the texts in besides English (the base language every text keeps), or undefined. */
+  textLang?: string
 }): Promise<string> {
   const fromOutline = args.story ? draftToStoryDef(args.story.draft) : null
   if (!args.goal && !(fromOutline && 'def' in fromOutline)) throw new Error('the story outline could not be built and the plan has no goal quest to fall back on')
@@ -84,10 +87,22 @@ export async function addPlanStory(args: {
     }
   }
   st.setLocalizationBatch(tokens)
+  // The other language is translated from the English base, as the Story Builder does; a failure leaves English only.
+  let langNote = ''
+  if (args.textLang && args.textLang !== 'english' && source === 'the text service') {
+    try {
+      st.setTranslationBatch(args.textLang, await generateTexts(built.textSpecs.map((s) => translateRequest(s, 'english', args.textLang!, tokens[s.id]))))
+      langNote = ` Also written in ${languageLabel(args.textLang)}.`
+    } catch {
+      langNote = ` The ${languageLabel(args.textLang)} texts could not be written; the story is in English.`
+    }
+  } else if (args.textLang && args.textLang !== 'english') {
+    langNote = ` The ${languageLabel(args.textLang)} texts need the text service; the story is in English.`
+  }
   for (const flow of built.dialogFlows) st.setDialogFlow(flow.id, flow)
   st.appendGeneratedStory({ quests: built.quests, counters: built.counters, interruptions: built.interruptions })
   const what = useOutline
     ? `a story with ${def.beats.length} beats from your description`
     : goal.kind === 'hero' ? `an intro and a quest to defeat the enemy hero ${goal.name}` : goal.kind === 'defeat' ? `an intro and a quest to defeat the guards of ${goal.name}` : `an intro and a quest to take ${goal.name}`
-  return `Added ${what} (texts from ${source}).`
+  return `Added ${what} (texts from ${source}).${langNote}`
 }

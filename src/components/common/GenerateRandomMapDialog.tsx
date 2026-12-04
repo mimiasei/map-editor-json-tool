@@ -545,7 +545,7 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
       const outline = thePlan?.plan.story && dressed?.storyBinding ? { draft: thePlan.plan.story, binding: dressed.storyBinding } : undefined
       if (thePlan?.withStory && (outline || dressed?.goal?.sid)) {
         try {
-          logInfo(await addPlanStory({ goal: dressed?.goal?.sid ? { ...dressed.goal, sid: dressed.goal.sid } : undefined, story: outline, description: thePlan.description, title: thePlan.plan.title, mapName, seed: Math.floor(rng() * 1e9) }))
+          logInfo(await addPlanStory({ goal: dressed?.goal?.sid ? { ...dressed.goal, sid: dressed.goal.sid } : undefined, story: outline, description: thePlan.description, title: thePlan.plan.title, mapName, seed: Math.floor(rng() * 1e9), textLang: thePlan.textLang }))
         } catch (e) {
           storyWarnings.push(t('common.generateRandomMapDialog.plan.storyFailed', { reason: e instanceof Error ? e.message : String(e) }))
         }
