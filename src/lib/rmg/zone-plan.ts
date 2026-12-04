@@ -13,6 +13,8 @@ export const PLAN_SIZES = ['small', 'medium', 'large'] as const
 export const PLAN_LINKS = ['road', 'guarded', 'portal'] as const
 export const PLAN_MAP_SIZES = { S: 96, M: 128, L: 160, XL: 192 } as const
 /** How the story is won: take the goal zone's town, defeat the guards of the goal zone, or defeat the enemy player's hero (the goal zone is then that player's start zone). */
+export const PLAN_ITEM_KINDS = ['weapon', 'offhand', 'helmet', 'armor', 'cloak', 'boots', 'ring', 'belt'] as const
+export const PLAN_ITEM_RARITIES = ['common', 'rare', 'epic', 'legendary'] as const
 export const PLAN_GOALS = ['capture', 'defeat', 'hero'] as const
 export type PlanGoalKind = (typeof PLAN_GOALS)[number]
 export const MAX_PLAN_ZONES = 14
@@ -45,6 +47,8 @@ export interface ZonePlan {
   ignored?: string[]
   /** Extra named heroes standing beside a start zone's city (a lackey); they belong to that zone's player. */
   heroes?: { name: string; zone: string }[]
+  /** Custom items (artifacts) a named hero carries from the start; the app copies a real item of that kind under the new name. */
+  items?: { hero: string; name: string; kind: (typeof PLAN_ITEM_KINDS)[number]; rarity?: (typeof PLAN_ITEM_RARITIES)[number]; description?: string }[]
   /** The quests the description asks for (acts, steps); each slot names the zone it lives in. */
   story?: StoryDraft
 }
@@ -121,11 +125,22 @@ export function validateZonePlan(input: unknown): { plan: ZonePlan } | { error: 
       return name && zones.some((z) => z.id === zone && z.role === 'start') ? [{ name, zone }] : []
     })
     .slice(0, 6)
+  const heroNames = [...zones.flatMap((z) => (z.hero ? [z.hero] : [])), ...heroes.map((h) => h.name)]
+  const items = (Array.isArray(p.items) ? (p.items as Record<string, unknown>[]) : [])
+    .flatMap((i) => {
+      const hero = heroNames.find((n) => n.toLowerCase() === cleanName(i?.hero, 30).toLowerCase())
+      const name = cleanName(i?.name, 40)
+      if (!hero || !name || !(PLAN_ITEM_KINDS as readonly string[]).includes(i.kind as string)) return []
+      const rarity = (PLAN_ITEM_RARITIES as readonly string[]).includes(i.rarity as string) ? (i.rarity as (typeof PLAN_ITEM_RARITIES)[number]) : undefined
+      const description = typeof i.description === 'string' ? i.description.replace(/\s+/g, ' ').trim().slice(0, 160) : ''
+      return [{ hero, name, kind: i.kind as (typeof PLAN_ITEM_KINDS)[number], ...(rarity ? { rarity } : {}), ...(description ? { description } : {}) }]
+    })
+    .slice(0, 6)
   const rawStory = p.story as StoryDraft | undefined
   const story = rawStory && Array.isArray(rawStory.beats) && Array.isArray(rawStory.slots) && rawStory.beats.length > 0
     ? { ...rawStory, slots: rawStory.slots.map((sl) => (sl.zone && !ids.has(sl.zone) ? { ...sl, zone: undefined } : sl)) }
     : undefined
-  return { plan: { title: cleanName(p.title, 40) || 'Generated map', mapSize, zones, links, goal: { zone: goalZone, kind: goalKind }, ...(settings ? { settings } : {}), ...(ignored.length > 0 ? { ignored } : {}), ...(heroes.length > 0 ? { heroes } : {}), ...(story ? { story } : {}) } }
+  return { plan: { title: cleanName(p.title, 40) || 'Generated map', mapSize, zones, links, goal: { zone: goalZone, kind: goalKind }, ...(settings ? { settings } : {}), ...(ignored.length > 0 ? { ignored } : {}), ...(heroes.length > 0 ? { heroes } : {}), ...(items.length > 0 ? { items } : {}), ...(story ? { story } : {}) } }
 }
 
 // ─── Converter ──────────────────────────────────────────────────────────────

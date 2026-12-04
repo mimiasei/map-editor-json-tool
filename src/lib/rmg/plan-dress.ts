@@ -17,6 +17,8 @@ import { dedupeSid, generateDisplayNameSid } from '@/lib/slugify'
 import { mapNameSnakeCase, mintCustomHeroSid } from '@/lib/zip-export'
 import { containerToRawBlocks } from '@/store/useMapDocumentStore'
 import type { CustomHeroDefinition } from '@/types/hero'
+import type { CustomArtifactDefinition } from '@/types/custom-artifact'
+import { mintCustomSid } from '@/lib/zip-export'
 import type { PlanGoalKind, ZonePlan } from './zone-plan'
 
 export interface GoalTarget {
@@ -42,6 +44,8 @@ export interface PlanDressResult {
   tokens: Record<string, string>
   /** Renamed heroes, to register with the project (they ship in the publish zip). */
   customHeroes: CustomHeroDefinition[]
+  /** Custom items the heroes carry (their ids are in the heroes' startArtifacts), to register with the project. */
+  customArtifacts: CustomArtifactDefinition[]
   /** Things the plan asked for that the map could not give (for the log). */
   notes: string[]
   /** The plan's story outline tied to entities on this map, or null when it has none or a slot found nothing to point at. */
@@ -54,7 +58,7 @@ export function dressPlannedMap(
   container: MapContainer,
   plan: ZonePlan,
   zoneIdByNode: ArrayLike<number>,
-  options: { mapName: string; catalog: GameCatalog | null; existingHeroSids?: string[] },
+  options: { mapName: string; catalog: GameCatalog | null; existingHeroSids?: string[]; existingArtifactIds?: string[] },
 ): PlanDressResult {
   const snake = mapNameSnakeCase(options.mapName)
   const tokens: Record<string, string> = {}
@@ -155,6 +159,40 @@ export function dressPlannedMap(
     }
   }
 
+  // Custom items: a copy of a real item of the wanted kind (same slot, strength and icon) under the plan's name and text, given to the hero
+  // on the first turn by the managed starting-items quest (hero-start-items.ts). Untested in the game.
+  const customArtifacts: CustomArtifactDefinition[] = []
+  const slotOfKind: Record<string, string> = { weapon: 'left_hand', offhand: 'right_hand', helmet: 'head', armor: 'armor', cloak: 'back', boots: 'boots', ring: 'ring', belt: 'belt' }
+  const heroSidByName = new Map<string, string>()
+  for (const h of customHeroes) {
+    const token = h.definition.name as string
+    const text = tokens[token]
+    if (text) heroSidByName.set(text.toLowerCase(), h.heroSid)
+  }
+  for (const item of plan.items ?? []) {
+    const heroSid = heroSidByName.get(item.hero.toLowerCase())
+    const hero = customHeroes.find((h) => h.heroSid === heroSid)
+    const pool = (options.catalog?.artifacts ?? []).filter((a) => a.raw && a.slot === slotOfKind[item.kind] && !/campaign|tutorial/.test(a.id))
+    const wanted = item.rarity ?? 'epic'
+    const swordLike = item.kind === 'weapon' ? (a: { name: string }) => /sword|blade|saber|sabre/i.test(a.name) : () => false
+    const base = pool.find((a) => a.rarity === wanted && swordLike(a)) ?? pool.find((a) => swordLike(a) && a.rarity !== 'common') ?? pool.find((a) => a.rarity === wanted) ?? pool[0]
+    if (!hero || !base?.raw) {
+      notes.push(`The item ${item.name} could not be made: ${!hero ? 'its hero has no custom hero on the map' : 'the game has no item of that kind to copy'}.`)
+      continue
+    }
+    const id = mintCustomSid(options.mapName, 'artifact', [...(options.existingArtifactIds ?? []), ...customArtifacts.map((a) => a.id)])
+    const nameSid = nameToken(item.name)
+    const descSid = nameToken(item.description ?? `${item.name}, carried by ${item.hero}.`)
+    const mapObject = options.catalog?.mapObjects.find((o) => o.category === 'artifacts' && o.id === base.id)?.raw
+    customArtifacts.push({
+      id,
+      sourceArtifactId: base.id,
+      template: { ...base.raw, id, name: nameSid, description: descSid, narrativeDescription: descSid },
+      ...(mapObject ? { mapObjectTemplate: { ...mapObject, id } } : {}),
+    })
+    hero.startArtifacts = [...(hero.startArtifacts ?? []), id]
+  }
+
   let goal: GoalTarget | null = captureGoal
   const goalZone = plan.zones[goalZoneId]
   if (plan.goal.kind === 'defeat' && goalZone) {
@@ -219,5 +257,5 @@ export function dressPlannedMap(
     }
     if (ok) storyBinding = { slots, names }
   }
-  return { container: result, named: named.size, goal, tokens, customHeroes, notes, storyBinding }
+  return { container: result, named: named.size, goal, tokens, customHeroes, customArtifacts, notes, storyBinding }
 }

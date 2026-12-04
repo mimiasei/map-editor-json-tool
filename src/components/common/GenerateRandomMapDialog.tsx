@@ -50,6 +50,7 @@ import { loadRmgDialogSettings, saveRmgDialogSettings } from '@/lib/rmg/dialog-p
 import { neutralZoneRange, availableArchetypes, type LayoutArchetype } from '@/lib/rmg/zone-archetypes'
 import { MAX_CITIES_PER_ZONE } from '@/lib/rmg/rmg-tuning'
 import MapSizeSelects from '@/components/common/MapSizeSelects'
+import { syncHeroItemsEverywhere } from '@/lib/hero-items-sync'
 import MapPlanPanel, { type PlannedTemplate } from '@/components/common/MapPlanPanel'
 import { dressPlannedMap, type PlanDressResult } from '@/lib/rmg/plan-dress'
 import { addPlanStory } from '@/lib/rmg/plan-story'
@@ -451,7 +452,7 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
         mapName,
         dress: thePlan
           ? (container, zoneIdByNode) => {
-              const dressed = dressPlannedMap(container, thePlan.plan, zoneIdByNode, { mapName, catalog: useCatalogStore.getState().catalog, existingHeroSids: Object.keys(useScenarioStore.getState().customHeroes) })
+              const dressed = dressPlannedMap(container, thePlan.plan, zoneIdByNode, { mapName, catalog: useCatalogStore.getState().catalog, existingHeroSids: Object.keys(useScenarioStore.getState().customHeroes), existingArtifactIds: Object.keys(useScenarioStore.getState().customArtifacts) })
               dressInfo = dressed
               logInfo(`Planned map: ${dressed.named} towns named after their zones, ${dressed.customHeroes.length} heroes renamed, goal: ${dressed.goal?.kind ?? 'none'}`)
               for (const n of dressed.notes) logWarn(n)
@@ -541,6 +542,9 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
         const project = useScenarioStore.getState()
         project.setLocalizationBatch(dressed.tokens)
         for (const hero of dressed.customHeroes) project.setCustomHero(hero.heroSid, hero)
+        for (const artifact of dressed.customArtifacts) project.setCustomArtifact(artifact.id, artifact)
+        // the starting items become the managed quest that gives them on the first turn
+        if (dressed.customArtifacts.length > 0) syncHeroItemsEverywhere()
       }
       const outline = thePlan?.plan.story && dressed?.storyBinding ? { draft: thePlan.plan.story, binding: dressed.storyBinding } : undefined
       if (thePlan?.withStory && (outline || dressed?.goal?.sid)) {

@@ -144,6 +144,7 @@
         "hero": "Heltenavn",
         "withStory": "Legg også til en intro og et oppdrag for å ta målbyen",
         "extraHeroes": "Ekstra helter ved siden av en by: {{list}}",
+        "items": "Gjenstander heltene bærer: {{list}}",
         "textLanguage": "Skriv tekstene også på:",
         "englishOnly": "Bare engelsk",
         "textLanguageHint": "Tekstene skrives alltid først på engelsk; dette språket oversettes fra dem og legges til som kartets andre språk.",
@@ -173,6 +174,7 @@
             "links": "lenker",
             "settings": "innstillinger",
             "heroes": "ekstra helter",
+            "items": "gjenstander",
             "ignored": "listen over ikke brukte ønsker",
             "story": "historie"
           }

@@ -144,6 +144,7 @@
         "hero": "Hero name",
         "withStory": "Also add an intro and a quest to take the goal town",
         "extraHeroes": "Extra heroes beside a city: {{list}}",
+        "items": "Items carried by heroes: {{list}}",
         "textLanguage": "Also write the texts in:",
         "englishOnly": "English only",
         "textLanguageHint": "The texts are always written in English first; this language is translated from them and added as a second language of the map.",
@@ -173,6 +174,7 @@
             "links": "links",
             "settings": "settings",
             "heroes": "extra heroes",
+            "items": "items",
             "ignored": "list of unapplied wishes",
             "story": "story"
           }

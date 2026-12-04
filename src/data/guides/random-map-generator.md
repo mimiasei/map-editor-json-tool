@@ -39,6 +39,7 @@ Under the zone list, **Change the plan** takes a wish such as "make Mordor harde
 | --- | --- |
 | Map | Size S to XL; 4 to 12 zones, each with a name, a role (start, neutral, treasure, goal), 1 to 3 biomes, a size and a danger from 1 to 5; links between zones: road, guarded or portal |
 | Players | 1 to 8 start zones, each with a named hero; "6 cities" means 6 players unless you say some are neutral; extra named heroes (a lackey) beside a start zone's city |
+| Items | A custom item a hero carries from the first turn (weapon, off-hand, helmet, armor, cloak, boots, ring or belt), such as a light saber made from a sword. It copies a real item of that kind, so its strength is that item's; only the name and text are new. Untested in the game |
 | Goal | Take a town, defeat the guards of a zone, or defeat the enemy hero |
 | Scenery and sites | Trees, mountains, rocks, scenery overall, treasure, sites and guards as none, few, normal or many; whole site families left out (creature banks, dwellings, shrines and more) |
 | Story | Quests and acts: up to 10 steps (intro, visit sites, take a town, defeat guards, resources, a timer, a reward, a choice, a finale), each tied to a zone |

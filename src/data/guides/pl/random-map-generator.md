@@ -39,6 +39,7 @@ Pod listą stref **Zmień plan** przyjmuje życzenie, na przykład „utrudnij M
 | --- | --- |
 | Mapa | Rozmiar od S do XL; 4 do 12 stref, każda z nazwą, rolą (start, neutralna, skarb, cel), 1 do 3 biomami, rozmiarem i zagrożeniem od 1 do 5; połączenia stref: droga, strzeżone lub portal |
 | Gracze | 1 do 8 stref startowych, każda z nazwanym bohaterem; „6 miast” oznacza 6 graczy, chyba że napiszesz, że część jest neutralna; dodatkowi nazwani bohaterowie (pomocnik) przy mieście strefy startowej |
+| Przedmioty | Własny przedmiot, który bohater nosi od pierwszej tury (broń, druga ręka, hełm, zbroja, płaszcz, buty, pierścień lub pas), na przykład miecz świetlny zrobiony z miecza. Kopiuje prawdziwy przedmiot tego rodzaju, więc jego siła jest siłą tego przedmiotu; nowe są tylko nazwa i tekst. Nieprzetestowane w grze |
 | Cel | Zdobyć miasto, pokonać strażników strefy albo pokonać wrogiego bohatera |
 | Krajobraz i miejsca | Drzewa, góry, skały, krajobraz ogółem, skarby, miejsca i strażnicy jako brak, mało, normalnie lub dużo; całe rodziny miejsc pominięte (banki stworzeń, siedliska, świątynie i inne) |
 | Historia | Zadania i akty: do 10 kroków (wstęp, odwiedzenie miejsc, zdobycie miasta, pokonanie strażników, surowce, licznik czasu, nagroda, wybór, finał), każdy powiązany ze strefą |

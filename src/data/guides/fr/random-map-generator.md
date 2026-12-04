@@ -39,6 +39,7 @@ Sous la liste des zones, **Modifier le plan** prend un souhait comme « rendre l
 | --- | --- |
 | Carte | Taille de S à XL ; 4 à 12 zones, chacune avec un nom, un rôle (départ, neutre, trésor, objectif), 1 à 3 biomes, une taille et un danger de 1 à 5 ; liens entre zones : route, gardé ou portail |
 | Joueurs | 1 à 8 zones de départ, chacune avec un héros nommé ; « 6 villes » signifie 6 joueurs, sauf si vous dites que certaines sont neutres; des héros supplémentaires nommés (un sbire) près de la ville d'une zone de départ |
+| Objets | Un objet personnalisé qu'un héros porte dès le premier tour (arme, main gauche, casque, armure, cape, bottes, anneau ou ceinture), comme un sabre laser fait d'une épée. Il copie un vrai objet de ce type : sa puissance est celle de cet objet, seuls le nom et le texte sont nouveaux. Non testé dans le jeu |
 | Objectif | Prendre une ville, vaincre les gardes d'une zone ou vaincre le héros ennemi |
 | Paysage et sites | Arbres, montagnes, rochers, paysage en général, trésors, sites et gardes en aucun, peu, normal ou beaucoup ; familles de sites exclues (banques de créatures, habitations, sanctuaires et plus) |
 | Histoire | Quêtes et actes : jusqu'à 10 étapes (intro, visiter des sites, prendre une ville, vaincre des gardes, ressources, un minuteur, une récompense, un choix, un final), chacune liée à une zone |

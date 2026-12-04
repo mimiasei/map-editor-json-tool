@@ -144,6 +144,7 @@
         "hero": "Heldenname",
         "withStory": "Außerdem ein Intro und eine Quest zum Einnehmen der Zielstadt hinzufügen",
         "extraHeroes": "Zusätzliche Helden neben einer Stadt: {{list}}",
+        "items": "Gegenstände von Helden: {{list}}",
         "textLanguage": "Texte zusätzlich schreiben in:",
         "englishOnly": "Nur Englisch",
         "textLanguageHint": "Die Texte entstehen immer zuerst auf Englisch; diese Sprache wird daraus übersetzt und als zweite Sprache der Karte hinzugefügt.",
@@ -173,6 +174,7 @@
             "links": "Verbindungen",
             "settings": "Einstellungen",
             "heroes": "zusätzliche Helden",
+            "items": "Gegenstände",
             "ignored": "Liste nicht umgesetzter Wünsche",
             "story": "Geschichte"
           }

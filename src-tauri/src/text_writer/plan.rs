@@ -20,6 +20,8 @@ const ROLES: &[&str] = &["start", "neutral", "treasure", "goal"];
 const SIZES: &[&str] = &["small", "medium", "large"];
 const LINKS: &[&str] = &["road", "guarded", "portal"];
 const GOALS: &[&str] = &["capture", "defeat", "hero"];
+const ITEM_KINDS: &[&str] = &["weapon", "offhand", "helmet", "armor", "cloak", "boots", "ring", "belt"];
+const ITEM_RARITIES: &[&str] = &["common", "rare", "epic", "legendary"];
 const LEVELS: &[&str] = &["none", "few", "normal", "many"];
 const EXCLUDABLE: &[&str] = &[
     "creatureBanks", "heroBoosts", "dwellings", "portals", "resourceStorage", "altarsOfMagic", "magicAmplifiers", "shrines", "unitTrade", "adventureSites",
@@ -32,6 +34,19 @@ const EXCLUDABLE: &[&str] = &[
 pub struct PlanHero {
     pub name: String,
     pub zone: String,
+}
+
+/** A custom item a named hero carries from the start: a copy of a real item of that kind under a new name and text. */
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct PlanItem {
+    pub hero: String,
+    pub name: String,
+    pub kind: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rarity: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -51,6 +66,9 @@ pub struct ZonePlanDraft {
     /** Extra heroes beside a start zone's city; only start zones can hold one (each has an owning player). */
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub heroes: Vec<PlanHero>,
+    /** Custom items named heroes carry from the start. */
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub items: Vec<PlanItem>,
     /** The quests the description asks for (acts, steps), as a Story Builder outline whose slots name their zone. A broken outline is dropped, not the plan. */
     #[serde(default, deserialize_with = "lenient_story", skip_serializing_if = "Option::is_none")]
     pub story: Option<StoryDraft>,
@@ -305,6 +323,27 @@ fn validate(p: &mut ZonePlanDraft) -> Result<(), String> {
         }
     }
     p.heroes = kept;
+    // An item goes to a hero the plan names (a start zone's or an extra one); anything else is reported, not guessed.
+    let known: Vec<String> = p.zones.iter().filter_map(|z| z.hero.clone()).chain(p.heroes.iter().map(|h| h.name.clone())).collect();
+    let mut items = Vec::new();
+    for mut i in std::mem::take(&mut p.items) {
+        i.name = clean_name(&i.name, 40);
+        i.hero = clean_name(&i.hero, 30);
+        i.rarity = i.rarity.filter(|r| ITEM_RARITIES.contains(&r.as_str()));
+        i.description = i.description.map(|d| sanitize(&d, 160)).filter(|d| !d.is_empty());
+        if i.name.is_empty() {
+            continue;
+        }
+        let owner = known.iter().find(|k| k.eq_ignore_ascii_case(&i.hero)).cloned();
+        match owner {
+            Some(o) if ITEM_KINDS.contains(&i.kind.as_str()) && items.len() < 6 => {
+                i.hero = o;
+                items.push(i)
+            }
+            _ => p.ignored.push(format!("{}: no hero of that name or no such kind of item", i.name)),
+        }
+    }
+    p.items = items;
     p.ignored = p.ignored.iter().map(|i| sanitize(i, 120)).filter(|i| !i.is_empty()).take(8).collect();
     let title = clean_name(&p.title, 40);
     p.title = if title.is_empty() { "Generated map".into() } else { title };
@@ -400,6 +439,16 @@ mod tests {
         let heroes = r#","heroes":[{"name":"Vader","zone":"left"},{"name":"Ghost","zone":"mid"},{"name":"Nowhere","zone":"zzz"}]"#;
         let p = parse_and_validate(&GOOD.replace(",\"goal\"", &format!("{heroes},\"goal\""))).unwrap();
         assert_eq!(p.heroes, vec![PlanHero { name: "Vader".into(), zone: "zone_1".into() }]);
+        assert_eq!(p.ignored.len(), 2);
+    }
+
+    #[test]
+    fn items_go_to_named_heroes_only() {
+        let extra = r#","heroes":[{"name":"Vader","zone":"left"}],"items":[{"hero":"vader","name":"Light Saber","kind":"weapon","rarity":"epic","description":"A blade of red light."},{"hero":"Nobody","name":"Hat","kind":"helmet"},{"hero":"Vader","name":"Odd","kind":"sword"}]"#;
+        let p = parse_and_validate(&GOOD.replace(",\"goal\"", &format!("{extra},\"goal\""))).unwrap();
+        assert_eq!(p.items.len(), 1);
+        assert_eq!(p.items[0].hero, "Vader");
+        assert_eq!(p.items[0].rarity.as_deref(), Some("epic"));
         assert_eq!(p.ignored.len(), 2);
     }
 
