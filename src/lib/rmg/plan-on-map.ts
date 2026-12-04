@@ -92,6 +92,12 @@ export function matchPlanToMap(plan: ZonePlan, ctx: MapContext): OnMapPlanMatch 
     cityOfZone.set(p.zone, p.city)
     usedCities.add(p.city.node)
   }
+  // A start zone with no position (a plan made without the picture) takes the next city nobody has.
+  plan.zones.forEach((z, i) => {
+    if (z.role !== 'start' || cityOfZone.has(i) || z.at) return
+    const free = cities.find((c) => !usedCities.has(c.node))
+    if (free) { cityOfZone.set(i, free); usedCities.add(free.node) }
+  })
   plan.zones.forEach((z, i) => { if (z.role === 'start' && !cityOfZone.has(i)) notes.push(`The start zone ${z.name} found no player city on the map.`) })
 
   const planZoneByNode = new Int32Array(sizeX * sizeZ).fill(-1)
