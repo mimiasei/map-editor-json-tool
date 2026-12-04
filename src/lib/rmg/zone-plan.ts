@@ -8,6 +8,9 @@ import { cleanSettings, type PlanSettings } from './plan-settings'
 import type { StoryDraft } from '@/lib/text-writer'
 
 export const PLAN_BIOMES = Object.values(BIOME_NAMES) as string[]
+/** The game's names for the factions and the ids the map files use. */
+export const PLAN_FACTIONS = { Temple: 'human', Necropolis: 'undead', Dungeon: 'dungeon', Grove: 'nature', Hive: 'demon', Schism: 'unfrozen' } as const
+export type PlanFaction = keyof typeof PLAN_FACTIONS
 export const PLAN_ROLES = ['start', 'neutral', 'treasure', 'goal'] as const
 export const PLAN_SIZES = ['small', 'medium', 'large'] as const
 export const PLAN_LINKS = ['road', 'guarded', 'portal'] as const
@@ -35,6 +38,8 @@ export interface PlanZone {
   hero?: string
   /** Only for a plan made from a picture: the zone's centre on it, 0 to 1000 from the left and from the top. */
   at?: { x: number; y: number }
+  /** Start zones only: the faction of the player's city and hero. */
+  faction?: PlanFaction
 }
 
 export interface ZonePlan {
@@ -93,7 +98,7 @@ export function validateZonePlan(input: unknown): { plan: ZonePlan } | { error: 
     if (!Number.isInteger(danger) || danger < 1 || danger > 5) return { error: `zone "${id}": danger must be a whole number from 1 to 5` }
     const biomes = Array.isArray(raw.biomes) ? raw.biomes : []
     if (biomes.length < 1 || biomes.length > 3 || !biomes.every((b) => typeof b === 'string' && PLAN_BIOMES.includes(b))) return { error: `zone "${id}": biomes must hold 1 to 3 of ${PLAN_BIOMES.join(', ')}` }
-    zones.push({ id, name: cleanName(raw.name, 30) || id, role: raw.role as PlanRole, biomes: [...new Set(biomes as string[])], size: raw.size as PlanZone['size'], danger, ...(raw.role === 'start' && cleanName(raw.hero, 30) ? { hero: cleanName(raw.hero, 30) } : {}), ...pointOf(raw.at) })
+    zones.push({ id, name: cleanName(raw.name, 30) || id, role: raw.role as PlanRole, biomes: [...new Set(biomes as string[])], size: raw.size as PlanZone['size'], danger, ...(raw.role === 'start' && cleanName(raw.hero, 30) ? { hero: cleanName(raw.hero, 30) } : {}), ...pointOf(raw.at), ...(raw.role === 'start' && typeof raw.faction === 'string' && raw.faction in PLAN_FACTIONS ? { faction: raw.faction as PlanFaction } : {}) })
   }
   const players = zones.filter((z) => z.role === 'start').length
   if (players < 1 || players > MAX_PLAN_PLAYERS) return { error: `the plan needs 1 to ${MAX_PLAN_PLAYERS} zones with role start, one per player` }

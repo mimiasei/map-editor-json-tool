@@ -19,7 +19,7 @@ import { containerToRawBlocks } from '@/store/useMapDocumentStore'
 import type { CustomHeroDefinition } from '@/types/hero'
 import type { CustomArtifactDefinition } from '@/types/custom-artifact'
 import { mintCustomSid } from '@/lib/zip-export'
-import { isBossZone, type PlanGoalKind, type ZonePlan } from './zone-plan'
+import { isBossZone, PLAN_FACTIONS, type PlanGoalKind, type ZonePlan } from './zone-plan'
 
 export interface GoalTarget {
   kind: PlanGoalKind
@@ -55,6 +55,8 @@ export interface PlanDressResult {
 /** The ring of guards around the enemy hero's city: how many, and each one's value by the zone's danger 1 to 5. */
 const BOSS_GUARD_COUNT = 6
 const BOSS_GUARD_VALUE = [15000, 25000, 40000, 70000, 110000]
+/** A faction's real roster heroes (not campaign or tutorial ones), as start-heroes.ts picks them. */
+const FACTION_HERO_ID = /^(human|necro|demon|dungeon|unfrozen|nature)_hero_\d+$/
 const CITY_SIDS = new Set(['city-spawner', 'random-city'])
 
 export function dressPlannedMap(
@@ -101,10 +103,25 @@ export function dressPlannedMap(
   // A start zone's hero: a clone of the hero the generator gave that player (same faction, skills and army) under the name the plan chose.
   const customHeroes: CustomHeroDefinition[] = []
   const heroSidByZone = new Map<number, string>()
+  const rosterUsed = new Set<string>()
   plan.zones.forEach((zone, zoneId) => {
     if (zone.role !== 'start') return
     const spawner = towns.find((t) => t.sid === 'city-spawner' && zoneIdByNode[t.node] === zoneId)
-    const sourceSid = spawner?.spawnerInfo?.heroSid
+    let sourceSid = spawner?.spawnerInfo?.heroSid
+    // A faction the plan names: the city takes it and the hero comes from that faction's own roster (the generator gave the city the faction of its land).
+    const wanted = zone.faction ? PLAN_FACTIONS[zone.faction] : undefined
+    if (spawner && wanted && spawner.spawnerInfo?.factionSid !== wanted) {
+      const roster = (options.catalog?.heroes ?? []).filter((h) => h.fraction === wanted && FACTION_HERO_ID.test(h.id))
+      const pick = roster.find((h) => !rosterUsed.has(h.id)) ?? roster[0]
+      result = applyMapEdit(result, { kind: 'setCityFaction', entityType: spawner.type, entityId: spawner.id, factionSid: wanted }).container
+      if (pick) {
+        rosterUsed.add(pick.id)
+        result = applyMapEdit(result, { kind: 'setHeroSid', entityType: spawner.type, entityId: spawner.id, heroSid: pick.id }).container
+        sourceSid = pick.id
+      } else {
+        notes.push(`The faction ${zone.faction} has no hero to give ${zone.name}.`)
+      }
+    }
     if (sourceSid && sourceSid !== 'random') heroSidByZone.set(zoneId, sourceSid)
     if (!zone.hero) return
     const base = sourceSid && sourceSid !== 'random' ? options.catalog?.heroes.find((h) => h.id === sourceSid)?.raw : undefined
@@ -125,7 +142,7 @@ export function dressPlannedMap(
       const spawner = towns.find((t) => t.sid === 'city-spawner' && zoneIdByNode[t.node] === zoneId)
       const owner = spawner?.spawnerInfo?.owner
       const ownHero = spawner?.spawnerInfo?.heroSid
-      const faction = options.catalog?.heroes.find((h) => h.id === ownHero)?.fraction
+      const faction = (plan.zones[zoneId].faction ? PLAN_FACTIONS[plan.zones[zoneId].faction!] : undefined) ?? options.catalog?.heroes.find((h) => h.id === ownHero)?.fraction
       const used = new Set(customHeroes.map((h) => h.sourceHeroSid))
       const base = options.catalog?.heroes.find((h) => h.raw && !h.id.startsWith('tutorial') && h.fraction === faction && h.id !== ownHero && !used.has(h.id)) ?? options.catalog?.heroes.find((h) => h.raw && !h.id.startsWith('tutorial') && h.id !== ownHero && !used.has(h.id))
       if (!spawner || owner === undefined || !base?.raw) {

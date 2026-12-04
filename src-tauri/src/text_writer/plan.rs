@@ -17,6 +17,8 @@ const MAX_PLAYERS: usize = 8;
 pub const BIOMES: &[&str] = &["Grass", "Sand", "Deathland", "Snow", "Autumn", "Lava", "Dirt"];
 const MAP_SIZES: &[&str] = &["S", "M", "L", "XL"];
 const ROLES: &[&str] = &["start", "neutral", "treasure", "goal"];
+/// The game's names for the six factions; the app maps them to its ids.
+const FACTIONS: &[&str] = &["Temple", "Necropolis", "Dungeon", "Grove", "Hive", "Schism"];
 const SIZES: &[&str] = &["small", "medium", "large"];
 const LINKS: &[&str] = &["road", "guarded", "portal"];
 const GOALS: &[&str] = &["capture", "defeat", "hero"];
@@ -136,6 +138,9 @@ pub struct PlanZone {
     /** Only for a plan made from a picture. */
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub at: Option<PlanPoint>,
+    /** Start zones only: the faction of the player's city and hero (the game's name for it). */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub faction: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -246,6 +251,7 @@ fn validate(p: &mut ZonePlanDraft) -> Result<(), String> {
         z.biomes.retain(|b| seen.insert(b.clone()));
         let name = clean_name(&z.name, 30);
         z.name = if name.is_empty() { z.id.clone() } else { name };
+        z.faction = z.faction.take().filter(|f| z.role == "start" && FACTIONS.contains(&f.as_str()));
         z.at = z.at.map(|a| PlanPoint { x: a.x.clamp(0, 1000), y: a.y.clamp(0, 1000) });
         z.hero = if z.role == "start" { z.hero.as_deref().map(|h| clean_name(h, 30)).filter(|h| !h.is_empty()) } else { None };
     }
@@ -470,6 +476,14 @@ mod tests {
         let p = parse_and_validate(&at).unwrap();
         assert_eq!(p.zones[0].at, Some(PlanPoint { x: 0, y: 1000 }));
         assert_eq!(p.zones[1].at, None);
+    }
+
+    #[test]
+    fn a_faction_is_kept_for_start_zones_with_a_known_name() {
+        let f = GOOD.replace("\"name\":\"West Keep\"", "\"name\":\"West Keep\",\"faction\":\"Hive\"").replace("\"name\":\"East Keep\"", "\"name\":\"East Keep\",\"faction\":\"Elves\"");
+        let p = parse_and_validate(&f).unwrap();
+        assert_eq!(p.zones[0].faction.as_deref(), Some("Hive"));
+        assert_eq!(p.zones[1].faction, None);
     }
 
     #[test]

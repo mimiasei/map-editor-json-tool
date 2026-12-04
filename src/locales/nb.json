@@ -148,6 +148,8 @@
         "textLanguage": "Skriv tekstene også på:",
         "englishOnly": "Bare engelsk",
         "textLanguageHint": "Tekstene skrives alltid først på engelsk; dette språket oversettes fra dem og legges til som kartets andre språk.",
+        "faction": "Fraksjon",
+        "factionAny": "Hvilken som helst fraksjon",
         "picture": {
           "send": "Send også bildet bak kartet, så planen følger det",
           "disclosure": "Bildet krympes til 1024 px og sendes til Gemini sammen med beskrivelsen; det lagres ikke. Bare Gemini leser bilder.",
@@ -171,7 +173,8 @@
             "biomes": "biomer",
             "size": "størrelse",
             "danger": "fare",
-            "hero": "helt"
+            "hero": "helt",
+            "faction": "fraksjon"
           },
           "part": {
             "title": "tittel",

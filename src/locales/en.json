@@ -148,6 +148,8 @@
         "textLanguage": "Also write the texts in:",
         "englishOnly": "English only",
         "textLanguageHint": "The texts are always written in English first; this language is translated from them and added as a second language of the map.",
+        "faction": "Faction",
+        "factionAny": "Any faction",
         "picture": {
           "send": "Also send the picture behind the map, so the plan follows it",
           "disclosure": "The picture is shrunk to 1024 px and sent to Gemini with the description; it is not kept. Only Gemini reads pictures.",
@@ -171,7 +173,8 @@
             "biomes": "biomes",
             "size": "size",
             "danger": "danger",
-            "hero": "hero"
+            "hero": "hero",
+            "faction": "faction"
           },
           "part": {
             "title": "title",

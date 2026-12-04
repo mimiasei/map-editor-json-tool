@@ -20,7 +20,9 @@ import { interactableSubcategoryName } from '@/lib/map-grid/interactable-subcate
 import { diffPlans, type PlanChange } from '@/lib/rmg/plan-diff'
 import { pictureFromUrl } from '@/lib/rmg/plan-picture'
 import { MAX_PLAN_PROMPT_CHARS, describeError, onWriterStatus, planMapFromPrompt, refineMapPlan, textWriterReady, textWriterSupported, type TextWriterError } from '@/lib/text-writer'
-import { isBossZone, PLAN_BIOMES, PLAN_GOALS, PLAN_MAP_SIZES, PLAN_SIZES, validateZonePlan, zonePlanToGameTemplate, type ZonePlan } from '@/lib/rmg/zone-plan'
+import { factionDisplayName } from '@/lib/factions'
+import { useCatalogStore } from '@/store/useCatalogStore'
+import { isBossZone, PLAN_BIOMES, PLAN_FACTIONS, type PlanFaction, PLAN_GOALS, PLAN_MAP_SIZES, PLAN_SIZES, validateZonePlan, zonePlanToGameTemplate, type ZonePlan } from '@/lib/rmg/zone-plan'
 import { readBundledGameTemplateJson } from '@/lib/rmg/rmg-template-catalog'
 import { presetKey } from '@/lib/map-size'
 
@@ -68,6 +70,7 @@ export default function MapPlanPanel({ disabled, onUse, onMap }: Props) {
   const [textLang, setTextLang] = useState('english')
   const [change, setChange] = useState('')
   const [sendPicture, setSendPicture] = useState(true)
+  const catalog = useCatalogStore((st) => st.catalog)
   const [history, setHistory] = useState<ZonePlan[]>([])
   const [changes, setChanges] = useState<PlanChange[] | null>(null)
 
@@ -217,6 +220,15 @@ export default function MapPlanPanel({ disabled, onUse, onMap }: Props) {
                   <Input value={z.name} maxLength={30} className="h-6 flex-1 text-xs" onChange={(e) => setZone(z.id, { name: e.target.value })} />
                   {z.role === 'start' && (
                     <Input value={z.hero ?? ''} maxLength={30} className="h-6 w-28 text-xs" placeholder={t('common.generateRandomMapDialog.plan.hero')} title={t('common.generateRandomMapDialog.plan.hero')} onChange={(e) => setZone(z.id, { hero: e.target.value })} />
+                  )}
+                  {z.role === 'start' && (
+                    <Select value={z.faction ?? 'any'} onValueChange={(v) => setZone(z.id, { faction: v === 'any' ? undefined : (v as PlanFaction) })}>
+                      <SelectTrigger className="h-6 w-28 text-xs" title={t('common.generateRandomMapDialog.plan.faction')}><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="any">{t('common.generateRandomMapDialog.plan.factionAny')}</SelectItem>
+                        {(Object.keys(PLAN_FACTIONS) as PlanFaction[]).map((f) => <SelectItem key={f} value={f}>{factionDisplayName(PLAN_FACTIONS[f], catalog?.factions)}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
                   )}
                   <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-muted-foreground">{t(`common.generateRandomMapDialog.plan.role.${z.role}`)}</span>
                 </div>

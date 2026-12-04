@@ -38,7 +38,7 @@ Under sonelisten tar **Endre planen** imot et ønske som «gjør Mordor vanskeli
 | Del | Hva du kan be om |
 | --- | --- |
 | Kart | Størrelse S til XL; 4 til 12 soner, hver med navn, rolle (start, nøytral, skatt, mål), 1 til 3 biomer, størrelse og fare fra 1 til 5; lenker mellom soner: vei, bevoktet eller portal |
-| Spillere | 1 til 8 startsoner, hver med en navngitt helt; «6 byer» betyr 6 spillere, med mindre du sier at noen er nøytrale; ekstra navngitte helter (en håndlanger) ved siden av byen i en startsone |
+| Spillere | 1 til 8 startsoner, hver med en navngitt helt og, hvis du nevner en, en fraksjon (Temple, Necropolis, Dungeon, Grove, Hive eller Schism); «6 byer» betyr 6 spillere, med mindre du sier at noen er nøytrale; ekstra navngitte helter (en håndlanger) ved siden av byen i en startsone |
 | Gjenstander | En egen gjenstand en helt bærer fra første runde (våpen, andrehånd, hjelm, rustning, kappe, støvler, ring eller belte), for eksempel et lyssverd laget av et sverd. Den kopierer en ekte gjenstand av den typen, så styrken er den gjenstandens; bare navn og tekst er nye. Ikke testet i spillet |
 | Vanskelighet | Faren til hver sone (1 til 5) bestemmer hvor sterke vaktene og inngangene er; en bevoktet lenke er enda hardere. Startsonen til fiendens helt er en festning: den får en fare og en ring av sterke vakter rundt byen. Sonene har halvannen gang så mye skatt og så mange steder per rute som spillets store mal. Be om mye skatt eller et kart fullt av ting å finne for omtrent det dobbelte, eller et tynt kart for omtrent det halve. Ikke testet i spillet |
 | Mål | Ta en by, beseire vaktene i en sone eller beseire fiendens helt |

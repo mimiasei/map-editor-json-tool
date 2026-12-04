@@ -148,6 +148,8 @@
         "textLanguage": "Texte zusätzlich schreiben in:",
         "englishOnly": "Nur Englisch",
         "textLanguageHint": "Die Texte entstehen immer zuerst auf Englisch; diese Sprache wird daraus übersetzt und als zweite Sprache der Karte hinzugefügt.",
+        "faction": "Fraktion",
+        "factionAny": "Beliebige Fraktion",
         "picture": {
           "send": "Auch das Bild hinter der Karte senden, damit der Plan ihm folgt",
           "disclosure": "Das Bild wird auf 1024 px verkleinert und mit der Beschreibung an Gemini gesendet; es wird nicht gespeichert. Nur Gemini liest Bilder.",
@@ -171,7 +173,8 @@
             "biomes": "Biome",
             "size": "Größe",
             "danger": "Gefahr",
-            "hero": "Held"
+            "hero": "Held",
+            "faction": "Fraktion"
           },
           "part": {
             "title": "Titel",

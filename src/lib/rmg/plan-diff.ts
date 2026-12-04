@@ -6,7 +6,7 @@ import type { ZonePlan } from './zone-plan'
 export type PlanChange =
   | { kind: 'added'; name: string }
   | { kind: 'removed'; name: string }
-  | { kind: 'zone'; name: string; field: 'role' | 'biomes' | 'size' | 'danger' | 'hero'; from: string; to: string }
+  | { kind: 'zone'; name: string; field: 'role' | 'biomes' | 'size' | 'danger' | 'hero' | 'faction'; from: string; to: string }
   | { kind: 'part'; part: 'title' | 'mapSize' | 'goal' | 'links' | 'settings' | 'ignored' | 'heroes' | 'items' | 'story' }
 
 const key = (name: string) => name.trim().toLowerCase()
@@ -18,7 +18,7 @@ export function diffPlans(before: ZonePlan, after: ZonePlan): PlanChange[] {
   for (const z of after.zones) {
     const old = was.get(key(z.name))
     if (!old) { out.push({ kind: 'added', name: z.name }); continue }
-    const fields = ['role', 'biomes', 'size', 'danger', 'hero'] as const
+    const fields = ['role', 'biomes', 'size', 'danger', 'hero', 'faction'] as const
     for (const field of fields) {
       const a = field === 'biomes' ? old.biomes.join(', ') : String(old[field] ?? '')
       const b = field === 'biomes' ? z.biomes.join(', ') : String(z[field] ?? '')

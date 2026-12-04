@@ -148,6 +148,8 @@
         "textLanguage": "Napisz teksty także po:",
         "englishOnly": "Tylko angielski",
         "textLanguageHint": "Teksty powstają zawsze najpierw po angielsku; ten język jest z nich tłumaczony i dodawany jako drugi język mapy.",
+        "faction": "Frakcja",
+        "factionAny": "Dowolna frakcja",
         "picture": {
           "send": "Wyślij także obraz za mapą, aby plan się do niego stosował",
           "disclosure": "Obraz jest zmniejszany do 1024 px i wysyłany do Gemini razem z opisem; nie jest przechowywany. Tylko Gemini czyta obrazy.",
@@ -171,7 +173,8 @@
             "biomes": "biomy",
             "size": "rozmiar",
             "danger": "zagrożenie",
-            "hero": "bohater"
+            "hero": "bohater",
+            "faction": "frakcja"
           },
           "part": {
             "title": "tytuł",
