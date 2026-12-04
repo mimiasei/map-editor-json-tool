@@ -35,6 +35,17 @@ interface Props {
   onUse: (planned: PlannedTemplate) => void
 }
 
+/** The goal zone has to fit the kind: the enemy start zone for a hero goal (the last start zone, the first is the player), a zone that is not a start zone otherwise. */
+function goalFor(plan: ZonePlan, kind: ZonePlan['goal']['kind']): ZonePlan['goal'] {
+  const isStart = (id: string) => plan.zones.find((z) => z.id === id)?.role === 'start'
+  if (kind === 'hero') {
+    const starts = plan.zones.filter((z) => z.role === 'start')
+    return { kind, zone: isStart(plan.goal.zone) ? plan.goal.zone : starts[starts.length - 1].id }
+  }
+  if (!isStart(plan.goal.zone)) return { kind, zone: plan.goal.zone }
+  return { kind, zone: (plan.zones.find((z) => z.role === 'goal') ?? plan.zones.find((z) => z.role !== 'start') ?? plan.zones[0]).id }
+}
+
 export default function MapPlanPanel({ disabled, onUse }: Props) {
   const { t } = useTranslation()
   const [text, setText] = useState('')
@@ -150,9 +161,9 @@ export default function MapPlanPanel({ disabled, onUse }: Props) {
           </p>
           <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
             <span className="shrink-0">{t('common.generateRandomMapDialog.plan.goal', { zone: nameOf(plan.goal.zone) })}</span>
-            <Select value={plan.goal.kind} onValueChange={(v) => setPlan({ ...plan, goal: { ...plan.goal, kind: v as ZonePlan['goal']['kind'] } })}>
+            <Select value={plan.goal.kind} onValueChange={(v) => setPlan({ ...plan, goal: goalFor(plan, v as ZonePlan['goal']['kind']) })}>
               <SelectTrigger className="h-6 flex-1 text-xs" title={t('common.generateRandomMapDialog.plan.goalKindHint')}><SelectValue /></SelectTrigger>
-              <SelectContent>{PLAN_GOALS.map((g) => <SelectItem key={g} value={g}>{t(`common.generateRandomMapDialog.plan.goalKind.${g}`)}</SelectItem>)}</SelectContent>
+              <SelectContent>{PLAN_GOALS.map((g) => <SelectItem key={g} value={g} disabled={g === 'hero' && plan.zones.filter((z) => z.role === 'start').length < 2}>{t(`common.generateRandomMapDialog.plan.goalKind.${g}`)}</SelectItem>)}</SelectContent>
             </Select>
           </div>
           <label className="flex items-center gap-2 text-xs">
