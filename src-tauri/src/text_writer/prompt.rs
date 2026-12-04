@@ -133,7 +133,7 @@ Reply with only a JSON object of this shape:\n\
  \"links\": [{\"a\": zone id, \"b\": zone id, \"kind\": \"road\"|\"guarded\"|\"portal\"}],\n\
  \"goal\": {\"zone\": zone id, \"kind\": \"capture\"|\"defeat\"|\"hero\"},\n\
  \"settings\": optional object, \"ignored\": optional array of strings, \"story\": optional outline}\n\n\
-Meaning: a \"start\" zone is where one player begins (one per player, 1 to 8 players; use 2 unless the description says otherwise). \
+Meaning: a \"start\" zone is where one player begins (one per player, 1 to 8 players; use 2 unless the description says otherwise). When the description gives a number of players, cities, towns, castles, factions or lords that each stand for a place or a side (for example 6 cities, each a major city), make that many start zones, one per such place, up to 8; make a named city a neutral zone only when the description says it is neutral, unowned or to be conquered. \
 \"neutral\" is ordinary land, \"treasure\" a rich zone worth fighting for, \"goal\" the place the story ends (exactly one goal zone). \
 The top-level \"goal\" says how the story is won: \"capture\" = take the town of the goal zone (when the description says to conquer, capture or take a city, fortress or capital; the default); \
 \"defeat\" = defeat the guards of the goal zone (when it says to kill, slay or defeat a monster, dragon, guardian or boss); \
@@ -141,7 +141,7 @@ The top-level \"goal\" says how the story is won: \"capture\" = take the town of
 \"danger\" is how strongly the zone and the roads into it are guarded (start zones: 1). Biomes: Grass is green land, Autumn forest and hills, Sand desert, Snow ice, Deathland undead wastes, Lava volcanic ground, Dirt barren plains. \
 A \"road\" link is an open way, \"guarded\" a way with strong guards, \"portal\" a magic gate for places that are far apart or cut off by sea or mountains.\n\n\
 Rules: 4 to 12 zones, and every place the description names is its own zone (6 to 10 zones when it names several places); every zone is connected to the rest by links; each pair is linked at most once; players should be several links apart, with treasure and goal zones between them; \
-mapSize S for 2 players with few zones, M for up to 4, L or XL for more zones. Use place names from the description for zone names; keep geography loose, the map has no real coordinates. \
+mapSize S for 2 players with few zones, M for up to 4, L or XL for more zones. Use place names from the description for zone names; keep geography loose, the map has no real coordinates: where a zone sits on the map (west side, in the middle, along a coast) cannot be set, so put such wishes in \"ignored\". \
 The description may be long and detailed: map rules, what to include or leave out, even the story. Use all of it for the map. \
 \"settings\" sets only what the description asks for and nothing else (leave a key out to leave it to the app): \"trees\", \"mountains\", \"rocks\" (how much of that scenery), \"obstacles\" (scenery overall), \"treasure\" (treasure piles and rewards), \"interactables\" (sites such as banks and shrines), \"guards\": each one of \"none\", \"few\", \"normal\", \"many\"; \
 \"exclude\": site families to leave out entirely, from \"creatureBanks\", \"heroBoosts\", \"dwellings\", \"portals\", \"resourceStorage\", \"altarsOfMagic\", \"magicAmplifiers\", \"shrines\", \"unitTrade\", \"adventureSites\", \"treasureAwards\", \"marketsTrade\" (\"never any creature banks\" is \"exclude\": [\"creatureBanks\"]). \
