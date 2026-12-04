@@ -174,7 +174,7 @@ export default function TextWriterSettingsDialog({ open, onOpenChange, onChanged
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md">
+      <DialogContent className="max-w-lg">
         <DialogHeader>
           <DialogTitle>{t('story.textWriterSettingsDialog.textWriter')}</DialogTitle>
         </DialogHeader>
@@ -258,7 +258,7 @@ export default function TextWriterSettingsDialog({ open, onOpenChange, onChanged
             </Alert>
           )}
         </div>
-        <DialogFooter>
+        <DialogFooter className="flex-wrap gap-2 sm:space-x-0">
           {stored && (
             <Button variant="outline" onClick={test} disabled={busy || !consent} title={consent ? undefined : t('story.textWriterSettingsDialog.tickTheBoxAboveFirst')}>
               {busy ? t('story.textWriterSettingsDialog.checking') : t('story.textWriterSettingsDialog.testConnection')}
