@@ -143,6 +143,7 @@
         "goalKindHint": "Comment l’histoire est gagnée. Pour « héros ennemi », la zone objectif doit être la zone de départ de l’ennemi.",
         "hero": "Nom du héros",
         "withStory": "Ajouter aussi une introduction et une quête pour prendre la ville objectif",
+        "extraHeroes": "Héros supplémentaires près d’une ville : {{list}}",
         "textLanguage": "Écrire aussi les textes en :",
         "englishOnly": "Anglais seulement",
         "textLanguageHint": "Les textes sont toujours écrits d’abord en anglais ; cette langue en est traduite et ajoutée comme deuxième langue de la carte.",
@@ -171,6 +172,7 @@
             "goal": "objectif",
             "links": "liens",
             "settings": "réglages",
+            "heroes": "héros supplémentaires",
             "ignored": "liste des souhaits non appliqués",
             "story": "histoire"
           }

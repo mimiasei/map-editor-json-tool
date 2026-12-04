@@ -43,6 +43,8 @@ export interface ZonePlan {
   settings?: PlanSettings
   /** Wishes about the map that no field could express, for the player to read. */
   ignored?: string[]
+  /** Extra named heroes standing beside a start zone's city (a lackey); they belong to that zone's player. */
+  heroes?: { name: string; zone: string }[]
   /** The quests the description asks for (acts, steps); each slot names the zone it lives in. */
   story?: StoryDraft
 }
@@ -112,11 +114,18 @@ export function validateZonePlan(input: unknown): { plan: ZonePlan } | { error: 
   if (goalKind !== 'hero' && goalIsStart) return { error: 'the goal cannot be a start zone' }
   const settings = cleanSettings(p.settings)
   const ignored = Array.isArray(p.ignored) ? p.ignored.filter((x): x is string => typeof x === 'string' && x.trim() !== '').slice(0, 8).map((x) => x.trim().slice(0, 120)) : []
+  const heroes = (Array.isArray(p.heroes) ? (p.heroes as Record<string, unknown>[]) : [])
+    .flatMap((h) => {
+      const name = cleanName(h?.name, 30)
+      const zone = String(h?.zone ?? '')
+      return name && zones.some((z) => z.id === zone && z.role === 'start') ? [{ name, zone }] : []
+    })
+    .slice(0, 6)
   const rawStory = p.story as StoryDraft | undefined
   const story = rawStory && Array.isArray(rawStory.beats) && Array.isArray(rawStory.slots) && rawStory.beats.length > 0
     ? { ...rawStory, slots: rawStory.slots.map((sl) => (sl.zone && !ids.has(sl.zone) ? { ...sl, zone: undefined } : sl)) }
     : undefined
-  return { plan: { title: cleanName(p.title, 40) || 'Generated map', mapSize, zones, links, goal: { zone: goalZone, kind: goalKind }, ...(settings ? { settings } : {}), ...(ignored.length > 0 ? { ignored } : {}), ...(story ? { story } : {}) } }
+  return { plan: { title: cleanName(p.title, 40) || 'Generated map', mapSize, zones, links, goal: { zone: goalZone, kind: goalKind }, ...(settings ? { settings } : {}), ...(ignored.length > 0 ? { ignored } : {}), ...(heroes.length > 0 ? { heroes } : {}), ...(story ? { story } : {}) } }
 }
 
 // ─── Converter ──────────────────────────────────────────────────────────────

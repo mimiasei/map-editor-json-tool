@@ -143,6 +143,7 @@
         "goalKindHint": "Wie die Geschichte gewonnen wird. Beim „feindlichen Helden“ muss die Zielzone die Startzone des Feindes sein.",
         "hero": "Heldenname",
         "withStory": "Außerdem ein Intro und eine Quest zum Einnehmen der Zielstadt hinzufügen",
+        "extraHeroes": "Zusätzliche Helden neben einer Stadt: {{list}}",
         "textLanguage": "Texte zusätzlich schreiben in:",
         "englishOnly": "Nur Englisch",
         "textLanguageHint": "Die Texte entstehen immer zuerst auf Englisch; diese Sprache wird daraus übersetzt und als zweite Sprache der Karte hinzugefügt.",
@@ -171,6 +172,7 @@
             "goal": "Ziel",
             "links": "Verbindungen",
             "settings": "Einstellungen",
+            "heroes": "zusätzliche Helden",
             "ignored": "Liste nicht umgesetzter Wünsche",
             "story": "Geschichte"
           }

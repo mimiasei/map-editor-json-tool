@@ -10,6 +10,7 @@
 
 import type { GameCatalog } from '@/lib/catalog/types'
 import { applyMapEdit } from '@/lib/map-save'
+import { buildBlockedTileSet } from '@/lib/map-grid/passability'
 import { extractMapContext } from '@/lib/map-extract'
 import type { MapContainer } from '@/lib/map-write'
 import { dedupeSid, generateDisplayNameSid } from '@/lib/slugify'
@@ -106,6 +107,53 @@ export function dressPlannedMap(
     customHeroes.push({ heroSid, sourceHeroSid: sourceSid, definition: { ...base, id: heroSid, name: nameToken(zone.hero) } })
     heroSidByZone.set(zoneId, heroSid)
   })
+
+  // Extra heroes beside a start zone's city: a free-standing random-hero owned by that zone's player, set to a custom hero (a clone of another
+  // catalog hero of the player's faction, under the plan's name), on a free tile near the city. Untested in the game.
+  if (plan.heroes?.length) {
+    const blocked = buildBlockedTileSet({ sizeX: ctx.sizeX, sizeZ: ctx.sizeZ, placedObjects: ctx.placedObjects, levelsMap: ctx.levelsMap, climbsMap: ctx.climbsMap, waterMap: ctx.waterMap }, options.catalog)
+    const occupied = new Set<number>(ctx.placedObjects.map((o) => o.node))
+    for (const extra of plan.heroes) {
+      const zoneId = plan.zones.findIndex((z) => z.id === extra.zone)
+      const spawner = towns.find((t) => t.sid === 'city-spawner' && zoneIdByNode[t.node] === zoneId)
+      const owner = spawner?.spawnerInfo?.owner
+      const ownHero = spawner?.spawnerInfo?.heroSid
+      const faction = options.catalog?.heroes.find((h) => h.id === ownHero)?.fraction
+      const used = new Set(customHeroes.map((h) => h.sourceHeroSid))
+      const base = options.catalog?.heroes.find((h) => h.raw && !h.id.startsWith('tutorial') && h.fraction === faction && h.id !== ownHero && !used.has(h.id)) ?? options.catalog?.heroes.find((h) => h.raw && !h.id.startsWith('tutorial') && h.id !== ownHero && !used.has(h.id))
+      if (!spawner || owner === undefined || !base?.raw) {
+        notes.push(`The extra hero ${extra.name} could not be made: the start zone has no player city or no hero to copy.`)
+        continue
+      }
+      // the nearest free tile at least 3 tiles from the city, in the same zone
+      const tx = spawner.node % ctx.sizeX
+      const tz = Math.floor(spawner.node / ctx.sizeX)
+      let spot = -1
+      let best = Infinity
+      for (let dz = -12; dz <= 12; dz++) {
+        for (let dx = -12; dx <= 12; dx++) {
+          const x = tx + dx
+          const z = tz + dz
+          if (x < 0 || z < 0 || x >= ctx.sizeX || z >= ctx.sizeZ) continue
+          const node = z * ctx.sizeX + x
+          const d = Math.hypot(dx, dz)
+          if (d < 3 || d >= best || zoneIdByNode[node] !== zoneId || blocked.has(node) || occupied.has(node)) continue
+          best = d
+          spot = node
+        }
+      }
+      if (spot < 0) {
+        notes.push(`The extra hero ${extra.name} found no free tile next to the city.`)
+        continue
+      }
+      occupied.add(spot)
+      const heroSid = mintCustomHeroSid(options.mapName, [...(options.existingHeroSids ?? []), ...customHeroes.map((h) => h.heroSid)])
+      const added = applyMapEdit(result, { kind: 'addObject', entityType: 0, sid: 'random-hero', node: spot })
+      result = applyMapEdit(added.container, { kind: 'setObjectOwner', entityType: 0, entityId: added.newId!, owner }).container
+      result = applyMapEdit(result, { kind: 'setObjectHero', entityType: 0, entityId: added.newId!, heroSid }).container
+      customHeroes.push({ heroSid, sourceHeroSid: base.id, definition: { ...base.raw, id: heroSid, name: nameToken(extra.name) } })
+    }
+  }
 
   let goal: GoalTarget | null = captureGoal
   const goalZone = plan.zones[goalZoneId]

@@ -38,7 +38,7 @@ Unter der Zonenliste nimmt **Plan ändern** einen Wunsch wie „Mordor schwerer 
 | Teil | Was du verlangen kannst |
 | --- | --- |
 | Karte | Größe S bis XL; 4 bis 12 Zonen mit Name, Rolle (Start, neutral, Schatz, Ziel), 1 bis 3 Biomen, Größe und Gefahr von 1 bis 5; Verbindungen zwischen Zonen: Straße, bewacht oder Portal |
-| Spieler | 1 bis 8 Startzonen, jede mit benanntem Helden; „6 Städte“ heißt 6 Spieler, außer du sagst, dass einige neutral sind |
+| Spieler | 1 bis 8 Startzonen, jede mit benanntem Helden; „6 Städte“ heißt 6 Spieler, außer du sagst, dass einige neutral sind; zusätzliche benannte Helden (ein Handlanger) neben der Stadt einer Startzone |
 | Ziel | Eine Stadt einnehmen, die Wachen einer Zone besiegen oder den gegnerischen Helden besiegen |
 | Landschaft und Stätten | Bäume, Berge, Felsen, Landschaft insgesamt, Schätze, Stätten und Wachen als keine, wenige, normal oder viele; ganze Stättenfamilien weglassen (Kreaturenbanken, Behausungen, Schreine und mehr) |
 | Geschichte | Quests und Akte: bis zu 10 Schritte (Intro, Stätten besuchen, eine Stadt einnehmen, Wachen besiegen, Ressourcen, ein Zeitlimit, eine Belohnung, eine Entscheidung, ein Finale), jeder an eine Zone gebunden |

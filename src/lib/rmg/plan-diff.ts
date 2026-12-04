@@ -7,7 +7,7 @@ export type PlanChange =
   | { kind: 'added'; name: string }
   | { kind: 'removed'; name: string }
   | { kind: 'zone'; name: string; field: 'role' | 'biomes' | 'size' | 'danger' | 'hero'; from: string; to: string }
-  | { kind: 'part'; part: 'title' | 'mapSize' | 'goal' | 'links' | 'settings' | 'ignored' | 'story' }
+  | { kind: 'part'; part: 'title' | 'mapSize' | 'goal' | 'links' | 'settings' | 'ignored' | 'heroes' | 'story' }
 
 const key = (name: string) => name.trim().toLowerCase()
 
@@ -34,6 +34,7 @@ export function diffPlans(before: ZonePlan, after: ZonePlan): PlanChange[] {
   if (links(before) !== links(after)) out.push({ kind: 'part', part: 'links' })
   if (JSON.stringify(before.settings ?? null) !== JSON.stringify(after.settings ?? null)) out.push({ kind: 'part', part: 'settings' })
   if (JSON.stringify(before.ignored ?? []) !== JSON.stringify(after.ignored ?? [])) out.push({ kind: 'part', part: 'ignored' })
+  if (JSON.stringify(before.heroes ?? []) !== JSON.stringify(after.heroes ?? [])) out.push({ kind: 'part', part: 'heroes' })
   if (JSON.stringify(before.story ?? null) !== JSON.stringify(after.story ?? null)) out.push({ kind: 'part', part: 'story' })
   return out
 }

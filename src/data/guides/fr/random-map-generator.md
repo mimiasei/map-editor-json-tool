@@ -38,7 +38,7 @@ Sous la liste des zones, **Modifier le plan** prend un souhait comme « rendre l
 | Partie | Ce que vous pouvez demander |
 | --- | --- |
 | Carte | Taille de S à XL ; 4 à 12 zones, chacune avec un nom, un rôle (départ, neutre, trésor, objectif), 1 à 3 biomes, une taille et un danger de 1 à 5 ; liens entre zones : route, gardé ou portail |
-| Joueurs | 1 à 8 zones de départ, chacune avec un héros nommé ; « 6 villes » signifie 6 joueurs, sauf si vous dites que certaines sont neutres |
+| Joueurs | 1 à 8 zones de départ, chacune avec un héros nommé ; « 6 villes » signifie 6 joueurs, sauf si vous dites que certaines sont neutres; des héros supplémentaires nommés (un sbire) près de la ville d'une zone de départ |
 | Objectif | Prendre une ville, vaincre les gardes d'une zone ou vaincre le héros ennemi |
 | Paysage et sites | Arbres, montagnes, rochers, paysage en général, trésors, sites et gardes en aucun, peu, normal ou beaucoup ; familles de sites exclues (banques de créatures, habitations, sanctuaires et plus) |
 | Histoire | Quêtes et actes : jusqu'à 10 étapes (intro, visiter des sites, prendre une ville, vaincre des gardes, ressources, un minuteur, une récompense, un choix, un final), chacune liée à une zone |

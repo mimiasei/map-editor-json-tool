@@ -143,6 +143,7 @@
         "goalKindHint": "Jak wygrywa się historię. Dla „bohatera wroga” strefa celu musi być strefą startową wroga.",
         "hero": "Imię bohatera",
         "withStory": "Dodaj też intro i zadanie zdobycia miasta-celu",
+        "extraHeroes": "Dodatkowi bohaterowie przy mieście: {{list}}",
         "textLanguage": "Napisz teksty także po:",
         "englishOnly": "Tylko angielski",
         "textLanguageHint": "Teksty powstają zawsze najpierw po angielsku; ten język jest z nich tłumaczony i dodawany jako drugi język mapy.",
@@ -171,6 +172,7 @@
             "goal": "cel",
             "links": "połączenia",
             "settings": "ustawienia",
+            "heroes": "dodatkowi bohaterowie",
             "ignored": "lista niezastosowanych życzeń",
             "story": "historia"
           }

@@ -26,6 +26,14 @@ const EXCLUDABLE: &[&str] = &[
     "treasureAwards", "marketsTrade",
 ];
 
+/** An extra named hero that stands beside a player's city (a lackey, a lieutenant); it belongs to the player of that start zone. */
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct PlanHero {
+    pub name: String,
+    pub zone: String,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ZonePlanDraft {
@@ -40,6 +48,9 @@ pub struct ZonePlanDraft {
     /** Wishes about the map the fields above could not express (shown to the player, not applied). */
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub ignored: Vec<String>,
+    /** Extra heroes beside a start zone's city; only start zones can hold one (each has an owning player). */
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub heroes: Vec<PlanHero>,
     /** The quests the description asks for (acts, steps), as a Story Builder outline whose slots name their zone. A broken outline is dropped, not the plan. */
     #[serde(default, deserialize_with = "lenient_story", skip_serializing_if = "Option::is_none")]
     pub story: Option<StoryDraft>,
@@ -281,6 +292,19 @@ fn validate(p: &mut ZonePlanDraft) -> Result<(), String> {
             p.story = None;
         }
     }
+    let starts: std::collections::HashSet<String> = p.zones.iter().filter(|z| z.role == "start").map(|z| z.id.clone()).collect();
+    let mut kept = Vec::new();
+    for h in std::mem::take(&mut p.heroes) {
+        let name = clean_name(&h.name, 30);
+        if name.is_empty() {
+            continue;
+        }
+        match rename.get(&h.zone) {
+            Some(zone) if starts.contains(zone) && kept.len() < 6 => kept.push(PlanHero { name, zone: zone.clone() }),
+            _ => p.ignored.push(format!("{name}: only a start zone can hold an extra hero")),
+        }
+    }
+    p.heroes = kept;
     p.ignored = p.ignored.iter().map(|i| sanitize(i, 120)).filter(|i| !i.is_empty()).take(8).collect();
     let title = clean_name(&p.title, 40);
     p.title = if title.is_empty() { "Generated map".into() } else { title };
@@ -369,6 +393,14 @@ mod tests {
         assert!(prepare_plan_json("not a plan").is_err());
         let ok = prepare_plan_json("{\"title\": \"A </plan> B\"}").unwrap();
         assert!(!ok.contains('<') && !ok.contains('>'));
+    }
+
+    #[test]
+    fn extra_heroes_stay_in_start_zones_and_the_rest_is_reported() {
+        let heroes = r#","heroes":[{"name":"Vader","zone":"left"},{"name":"Ghost","zone":"mid"},{"name":"Nowhere","zone":"zzz"}]"#;
+        let p = parse_and_validate(&GOOD.replace(",\"goal\"", &format!("{heroes},\"goal\""))).unwrap();
+        assert_eq!(p.heroes, vec![PlanHero { name: "Vader".into(), zone: "zone_1".into() }]);
+        assert_eq!(p.ignored.len(), 2);
     }
 
     #[test]

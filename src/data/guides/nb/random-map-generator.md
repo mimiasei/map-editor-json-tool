@@ -38,7 +38,7 @@ Under sonelisten tar **Endre planen** imot et ønske som «gjør Mordor vanskeli
 | Del | Hva du kan be om |
 | --- | --- |
 | Kart | Størrelse S til XL; 4 til 12 soner, hver med navn, rolle (start, nøytral, skatt, mål), 1 til 3 biomer, størrelse og fare fra 1 til 5; lenker mellom soner: vei, bevoktet eller portal |
-| Spillere | 1 til 8 startsoner, hver med en navngitt helt; «6 byer» betyr 6 spillere, med mindre du sier at noen er nøytrale |
+| Spillere | 1 til 8 startsoner, hver med en navngitt helt; «6 byer» betyr 6 spillere, med mindre du sier at noen er nøytrale; ekstra navngitte helter (en håndlanger) ved siden av byen i en startsone |
 | Mål | Ta en by, beseire vaktene i en sone eller beseire fiendens helt |
 | Landskap og steder | Trær, fjell, steiner, landskap totalt, skatt, steder og vakter som ingen, få, normal eller mange; hele stedsfamilier utelatt (skapningsbanker, boliger, helligdommer og mer) |
 | Historie | Oppdrag og akter: opptil 10 steg (intro, besøk steder, ta en by, beseire vakter, ressurser, en tidtaker, en belønning, et valg, en finale), hvert knyttet til en sone |
