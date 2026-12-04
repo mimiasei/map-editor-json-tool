@@ -9,7 +9,7 @@ mod game_dir;
 mod h3_dir;
 mod text_writer;
 
-use text_writer::{GeneratedText, ModelLevel, Provider, StoryDraft, TextRequest, WriterError, ZonePlanDraft};
+use text_writer::{GeneratedText, ModelLevel, Picture, Provider, StoryDraft, TextRequest, WriterError, ZonePlanDraft};
 
 // ─── File > Open Recent ──────────────────────────────────────────────────────
 // The list itself lives in the frontend (recent-files.ts); this only draws it into the native submenu. Each entry's menu id is
@@ -242,8 +242,9 @@ async fn map_plan(
     app: tauri::AppHandle,
     provider: Provider,
     text: String,
+    picture: Option<Picture>,
 ) -> Result<ZonePlanDraft, WriterError> {
-    text_writer::plan_map(provider, &text, &writer_status(&app)).await
+    text_writer::plan_map(provider, &text, picture, &writer_status(&app)).await
 }
 
 /// The current plan and a wish for changing it, in; the updated plan out.

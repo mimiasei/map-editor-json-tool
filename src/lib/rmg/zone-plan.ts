@@ -33,6 +33,8 @@ export interface PlanZone {
   danger: number
   /** Start zones only: the name of that player's hero. */
   hero?: string
+  /** Only for a plan made from a picture: the zone's centre on it, 0 to 1000 from the left and from the top. */
+  at?: { x: number; y: number }
 }
 
 export interface ZonePlan {
@@ -55,6 +57,14 @@ export interface ZonePlan {
 
 /** An id is only a label the links point at (a model writes "nord_øy"): any short text without control characters. */
 const idOk = (id: string): boolean => id.length >= 1 && id.length <= 40 && ![...id].some((c) => c.charCodeAt(0) < 32 || c.charCodeAt(0) === 127)
+
+/** A position on the picture, kept inside it. */
+function pointOf(v: unknown): { at?: { x: number; y: number } } {
+  const p = v as { x?: unknown; y?: unknown } | undefined
+  if (!p || typeof p.x !== 'number' || typeof p.y !== 'number') return {}
+  const clamp = (n: number) => Math.min(1000, Math.max(0, Math.round(n)))
+  return { at: { x: clamp(p.x), y: clamp(p.y) } }
+}
 
 /** Names become zone names in the template and show in the UI: plain letters, digits, spaces and a few marks. */
 export function cleanName(s: unknown, max: number): string {
@@ -83,7 +93,7 @@ export function validateZonePlan(input: unknown): { plan: ZonePlan } | { error: 
     if (!Number.isInteger(danger) || danger < 1 || danger > 5) return { error: `zone "${id}": danger must be a whole number from 1 to 5` }
     const biomes = Array.isArray(raw.biomes) ? raw.biomes : []
     if (biomes.length < 1 || biomes.length > 3 || !biomes.every((b) => typeof b === 'string' && PLAN_BIOMES.includes(b))) return { error: `zone "${id}": biomes must hold 1 to 3 of ${PLAN_BIOMES.join(', ')}` }
-    zones.push({ id, name: cleanName(raw.name, 30) || id, role: raw.role as PlanRole, biomes: [...new Set(biomes as string[])], size: raw.size as PlanZone['size'], danger, ...(raw.role === 'start' && cleanName(raw.hero, 30) ? { hero: cleanName(raw.hero, 30) } : {}) })
+    zones.push({ id, name: cleanName(raw.name, 30) || id, role: raw.role as PlanRole, biomes: [...new Set(biomes as string[])], size: raw.size as PlanZone['size'], danger, ...(raw.role === 'start' && cleanName(raw.hero, 30) ? { hero: cleanName(raw.hero, 30) } : {}), ...pointOf(raw.at) })
   }
   const players = zones.filter((z) => z.role === 'start').length
   if (players < 1 || players > MAX_PLAN_PLAYERS) return { error: `the plan needs 1 to ${MAX_PLAN_PLAYERS} zones with role start, one per player` }

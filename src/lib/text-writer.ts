@@ -249,9 +249,12 @@ export function importStoryDraft(text: string, lang: string): Promise<StoryDraft
 /** Only a guard against pasting a book; the same number as the Rust side. */
 export const MAX_PLAN_PROMPT_CHARS = 20000
 
-/** The description in, a zone plan out. Rust has validated it; `validateZonePlan` checks it again before a template is built. */
-export async function planMapFromPrompt(text: string): Promise<ZonePlan> {
-  const draft = await call<unknown>('map_plan', { provider: getProvider(), text })
+/** A picture sent with the description (Gemini only): a downscaled JPEG or PNG as base64. */
+export interface PlanPicture { mime: string; data: string }
+
+/** The description (and a picture of the map) in, a zone plan out. Rust has validated it; `validateZonePlan` checks it again before a template is built. */
+export async function planMapFromPrompt(text: string, picture?: PlanPicture): Promise<ZonePlan> {
+  const draft = await call<unknown>('map_plan', { provider: getProvider(), text, picture: picture ?? null })
   const checked = validateZonePlan(draft)
   if ('error' in checked) throw { code: 'invalid', message: checked.error } satisfies TextWriterError
   return checked.plan

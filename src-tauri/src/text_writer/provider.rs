@@ -12,6 +12,7 @@ use serde::Deserialize;
 use serde_json::{json, Value};
 
 use super::error::WriterError;
+use super::types::Picture;
 
 /// Progress lines for the UI ("Asking gemini-3.5-flash-lite…").
 pub type Status<'a> = &'a (dyn Fn(&str) + Sync);
@@ -141,9 +142,25 @@ impl Provider {
         user: &str,
         status: Status<'_>,
     ) -> Result<String, WriterError> {
+        self.complete_with_picture(client, key, system, user, None, status).await
+    }
+
+    /// Like `complete`, with a picture the model looks at too. Only Gemini reads pictures here.
+    pub async fn complete_with_picture(
+        self,
+        client: &reqwest::Client,
+        key: &str,
+        system: &str,
+        user: &str,
+        picture: Option<&Picture>,
+        status: Status<'_>,
+    ) -> Result<String, WriterError> {
+        if picture.is_some() && self != Provider::Gemini {
+            return Err(WriterError::invalid("A picture can only be read by Gemini. Choose Gemini in the text writer settings.".into()));
+        }
         let model = self.model(client, key, status).await;
         status(&format!("Asking {model}…"));
-        match self.call(client, key, &model, system, user).await {
+        match self.call(client, key, &model, system, user, picture).await {
             // The model is gone: look again and try one different model, once.
             Err(WriterError::BadResponse(m)) if m.starts_with("404") => {
                 forget(self);
@@ -151,7 +168,7 @@ impl Provider {
                 match self.refresh_model(client, key, Some(&model)).await {
                     Ok(next) if next != model => {
                         status(&format!("Asking {next}…"));
-                        self.call(client, key, &next, system, user).await
+                        self.call(client, key, &next, system, user, picture).await
                     }
                     _ => Err(WriterError::BadResponse(m)),
                 }
@@ -167,12 +184,18 @@ impl Provider {
         model: &str,
         system: &str,
         user: &str,
+        picture: Option<&Picture>,
     ) -> Result<String, WriterError> {
         // Every HTTP request is logged (never the key or the texts), so a log shows how many requests one action really sent and how each ended.
         let started = std::time::Instant::now();
-        log::info!("text writer: request to {model} ({} chars of instructions, {} chars of text)", system.chars().count(), user.chars().count());
+        log::info!(
+            "text writer: request to {model} ({} chars of instructions, {} chars of text{})",
+            system.chars().count(),
+            user.chars().count(),
+            picture.map(|p| format!(", a picture of {} KB", p.data.len() / 1024)).unwrap_or_default()
+        );
         let result = match self {
-            Provider::Gemini => gemini(client, key, model, system, user).await,
+            Provider::Gemini => gemini(client, key, model, system, user, picture).await,
             Provider::Groq => groq(client, key, model, system, user).await,
         };
         let ms = started.elapsed().as_millis();
@@ -357,17 +380,28 @@ async fn list_gemini(client: &reqwest::Client, key: &str) -> Result<Vec<String>,
         .collect())
 }
 
+/// The picture (when there is one) comes before the text, as Gemini's own guidance recommends for a request about an image.
+fn user_parts(user: &str, picture: Option<&Picture>) -> Value {
+    let mut parts = Vec::new();
+    if let Some(p) = picture {
+        parts.push(json!({ "inlineData": { "mimeType": p.mime, "data": p.data } }));
+    }
+    parts.push(json!({ "text": user }));
+    Value::Array(parts)
+}
+
 async fn gemini(
     client: &reqwest::Client,
     key: &str,
     model: &str,
     system: &str,
     user: &str,
+    picture: Option<&Picture>,
 ) -> Result<String, WriterError> {
     let url = format!("https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent");
     let body = json!({
         "systemInstruction": { "parts": [{ "text": system }] },
-        "contents": [{ "role": "user", "parts": [{ "text": user }] }],
+        "contents": [{ "role": "user", "parts": user_parts(user, picture) }],
         "generationConfig": {
             "responseMimeType": "application/json",
             "temperature": 0.9,
@@ -461,6 +495,15 @@ mod tests {
         assert_eq!(pick_gemini(&no_pro, None, ModelLevel::Advanced).unwrap(), "gemini-3.8-flash");
         let only_lite = ids(&["gemini-3.5-flash-lite"]);
         assert_eq!(pick_gemini(&only_lite, None, ModelLevel::Advanced).unwrap(), "gemini-3.5-flash-lite");
+    }
+
+    #[test]
+    fn a_picture_goes_before_the_text() {
+        let p = Picture { mime: "image/png".into(), data: "QUJD".into() };
+        let parts = user_parts("hello", Some(&p));
+        assert_eq!(parts[0]["inlineData"]["mimeType"], "image/png");
+        assert_eq!(parts[1]["text"], "hello");
+        assert_eq!(user_parts("hello", None).as_array().unwrap().len(), 1);
     }
 
     #[test]

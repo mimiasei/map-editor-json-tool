@@ -51,6 +51,29 @@ pub fn check_lang(id: &str) -> Result<(), WriterError> {
         .ok_or_else(|| WriterError::invalid(format!("Unknown language \"{id}\".")))
 }
 
+/// A picture sent along with a request, as base64 (the frontend shrinks it first).
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct Picture {
+    pub mime: String,
+    pub data: String,
+}
+
+/// About 3 MB of picture; the frontend sends a downscaled copy far below this.
+const MAX_PICTURE_BASE64: usize = 4_000_000;
+
+impl Picture {
+    pub fn check(&self) -> Result<(), WriterError> {
+        if !matches!(self.mime.as_str(), "image/png" | "image/jpeg" | "image/webp") {
+            return Err(WriterError::invalid("The picture must be a PNG, JPEG or WebP.".into()));
+        }
+        if self.data.is_empty() || self.data.len() > MAX_PICTURE_BASE64 || !self.data.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'+' | b'/' | b'=')) {
+            return Err(WriterError::invalid("The picture could not be sent.".into()));
+        }
+        Ok(())
+    }
+}
+
 /// One piece of text to produce. Mirrors the frontend's `TextSpec`, plus the
 /// output language and, for translate/polish, the text to work from.
 #[derive(Debug, Clone, Deserialize, Serialize)]

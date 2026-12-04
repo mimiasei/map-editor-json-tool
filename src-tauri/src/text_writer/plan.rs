@@ -113,6 +113,14 @@ fn clean_settings(s: &mut PlanSettings) -> bool {
     s != &PlanSettings::default()
 }
 
+/** Where a zone's centre is on the picture the plan was made from: 0 to 1000 from the left and from the top, whatever the picture's size. */
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct PlanPoint {
+    pub x: i32,
+    pub y: i32,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct PlanZone {
@@ -125,6 +133,9 @@ pub struct PlanZone {
     /** Start zones only: the player's hero. */
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub hero: Option<String>,
+    /** Only for a plan made from a picture. */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub at: Option<PlanPoint>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -235,6 +246,7 @@ fn validate(p: &mut ZonePlanDraft) -> Result<(), String> {
         z.biomes.retain(|b| seen.insert(b.clone()));
         let name = clean_name(&z.name, 30);
         z.name = if name.is_empty() { z.id.clone() } else { name };
+        z.at = z.at.map(|a| PlanPoint { x: a.x.clamp(0, 1000), y: a.y.clamp(0, 1000) });
         z.hero = if z.role == "start" { z.hero.as_deref().map(|h| clean_name(h, 30)).filter(|h| !h.is_empty()) } else { None };
     }
     let players = p.zones.iter().filter(|z| z.role == "start").count();
@@ -450,6 +462,14 @@ mod tests {
         assert_eq!(p.items[0].hero, "Vader");
         assert_eq!(p.items[0].rarity.as_deref(), Some("epic"));
         assert_eq!(p.ignored.len(), 2);
+    }
+
+    #[test]
+    fn a_zone_position_is_clamped_to_the_picture() {
+        let at = GOOD.replacen("\"role\":\"start\"", "\"role\":\"start\",\"at\":{\"x\":-5,\"y\":1200}", 1);
+        let p = parse_and_validate(&at).unwrap();
+        assert_eq!(p.zones[0].at, Some(PlanPoint { x: 0, y: 1000 }));
+        assert_eq!(p.zones[1].at, None);
     }
 
     #[test]

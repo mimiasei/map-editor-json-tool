@@ -26,7 +26,7 @@ pub use error::WriterError;
 pub use import::StoryDraft;
 pub use plan::ZonePlanDraft;
 pub use provider::{set_level, ModelLevel, Provider, Status};
-pub use types::{GeneratedText, TextRequest};
+pub use types::{GeneratedText, Picture, TextRequest};
 
 use std::time::Duration;
 
@@ -127,14 +127,17 @@ pub async fn import_story(
 }
 
 /// The player's description of a map in, a validated zone plan out. Same single-retry rule as `import_story`.
-pub async fn plan_map(provider: Provider, text: &str, status: Status<'_>) -> Result<ZonePlanDraft, WriterError> {
+pub async fn plan_map(provider: Provider, text: &str, picture: Option<Picture>, status: Status<'_>) -> Result<ZonePlanDraft, WriterError> {
     let key = keystore::get(provider)?;
     let text = plan::prepare_prompt(text)?;
+    if let Some(p) = &picture {
+        p.check()?;
+    }
     let system = prompt::system_for_plan();
-    let user = prompt::user_for_plan(&text);
+    let user = prompt::user_for_plan(&text, picture.is_some());
     // The raw reply is logged (never the key) so the instructions in prompt.rs can be tuned from what the service really returns.
     log::info!("text writer: plan request, description ({} chars): {text}", text.chars().count());
-    plan_round(provider, &key, &system, &user, status).await
+    plan_round(provider, &key, &system, &user, picture.as_ref(), status).await
 }
 
 /// The plan as it stands plus a wish for changing it, in; the whole updated plan out. The description is sent again so names keep its language.
@@ -152,13 +155,13 @@ pub async fn refine_plan(
     let system = prompt::system_for_plan();
     let user = prompt::user_for_plan_refine(&description, &plan_json, &change);
     log::info!("text writer: plan change request: {change}");
-    plan_round(provider, &key, &system, &user, status).await
+    plan_round(provider, &key, &system, &user, None, status).await
 }
 
 /// One request and, when the reply does not validate, one more that names the problem.
-async fn plan_round(provider: Provider, key: &str, system: &str, user: &str, status: Status<'_>) -> Result<ZonePlanDraft, WriterError> {
+async fn plan_round(provider: Provider, key: &str, system: &str, user: &str, picture: Option<&Picture>, status: Status<'_>) -> Result<ZonePlanDraft, WriterError> {
     let client = client(WRITE_TIMEOUT)?;
-    let raw = provider.complete(&client, key, system, user, status).await?;
+    let raw = provider.complete_with_picture(&client, key, system, user, picture, status).await?;
     log::info!("text writer: plan reply (raw): {raw}");
     let reason = match plan::parse_and_validate(&raw) {
         Ok(plan) => {
@@ -169,7 +172,7 @@ async fn plan_round(provider: Provider, key: &str, system: &str, user: &str, sta
     };
     log::info!("text writer: plan rejected ({reason}), asking once more");
     let retry_user = prompt::user_for_import_retry(user, &reason);
-    let raw = provider.complete(&client, key, system, &retry_user, status).await?;
+    let raw = provider.complete_with_picture(&client, key, system, &retry_user, picture, status).await?;
     log::info!("text writer: plan reply to the retry (raw): {raw}");
     plan::parse_and_validate(&raw)
         .map(|plan| {
