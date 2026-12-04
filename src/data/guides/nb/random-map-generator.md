@@ -29,6 +29,31 @@ Målarten i planen kommer fra formuleringen din og kan endres under sonelisten: 
 
 Hvis beskrivelsen din sier hva oppdragene skal være, eller deler spillet i akter, får planen en historie: ordnede steg (besøk steder, ta en by, beseire vakter, en belønning, et valg) knyttet til sonene du nevnte. Hvert steg starter når det forrige er ferdig. Uten slik ordlyd får du det enkle målopppdraget. Ikke testet i spillet.
 
+## Hva en beskrivelse kan sette {#describe-sets}
+
+| Del | Hva du kan be om |
+| --- | --- |
+| Kart | Størrelse S til XL; 4 til 12 soner, hver med navn, rolle (start, nøytral, skatt, mål), 1 til 3 biomer, størrelse og fare fra 1 til 5; lenker mellom soner: vei, bevoktet eller portal |
+| Spillere | 1 til 8 startsoner, hver med en navngitt helt; «6 byer» betyr 6 spillere, med mindre du sier at noen er nøytrale |
+| Mål | Ta en by, beseire vaktene i en sone eller beseire fiendens helt |
+| Landskap og steder | Trær, fjell, steiner, landskap totalt, skatt, steder og vakter som ingen, få, normal eller mange; hele stedsfamilier utelatt (skapningsbanker, boliger, helligdommer og mer) |
+| Historie | Oppdrag og akter: opptil 10 steg (intro, besøk steder, ta en by, beseire vakter, ressurser, en tidtaker, en belønning, et valg, en finale), hvert knyttet til en sone |
+
+## Hva den ikke kan sette {#describe-limits}
+
+- Hvor en sone ligger på kartet (vest, midten, kyst), grenser, elver eller én bestemt fjellkjede. Disse står under **Ikke brukt (ingen innstilling for det)** i planen.
+- Et navngitt objekt eller en enhet, eller en gjenstand til en helt. En helt får bare et navn; fraksjonen er tilfeldig.
+- Tekster på andre språk: dialogtekstene er engelske.
+- Skatt og vakter endrer seg lite med en spillmal. Alt dette er ikke testet i spillet.
+
+## Modellnivå {#model-level}
+
+I innstillingene for **Tekstskriver** velger **Modellnivå** Gemini-modellen. **Lett** er den billigste, og gratis nøkler dekker den. **Standard** er den nyeste Flash-modellen og **Avansert** den nyeste Pro-modellen: de følger lange beskrivelser bedre, men koster mer kvote. Et nivå nøkkelen din ikke kan bruke, faller tilbake til nivået under.
+
+## Svaret fra tjenesten {#describe-log}
+
+For å se hvordan tjenesten leste beskrivelsen din, åpne applogg-mappen (`%LOCALAPPDATA%\com.oe.map-editor\logs`). Hver plan skriver beskrivelsen din, det rå svaret og planen appen beholdt. Nøkkelen logges aldri.
+
 ## Spillmal {#template}
 
 **Bruk en spillmal…** bygger kartet fra en av spillets egne maler. Malen bestemmer da spillere, helter, rikdom, objekter og vann, og disse valgene blir grå.

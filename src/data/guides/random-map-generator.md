@@ -29,6 +29,31 @@ The plan's goal kind comes from your wording and can be changed under the zone l
 
 If your description says what the quests should be, or divides the play into acts, the plan carries a story: ordered steps (visit sites, take a town, defeat guards, a reward, a choice) tied to the zones you named. Each step starts when the one before is done. Without such wording you get the plain goal quest. Untested in the game.
 
+## What a description can set {#describe-sets}
+
+| Part | What you can ask for |
+| --- | --- |
+| Map | Size S to XL; 4 to 12 zones, each with a name, a role (start, neutral, treasure, goal), 1 to 3 biomes, a size and a danger from 1 to 5; links between zones: road, guarded or portal |
+| Players | 1 to 8 start zones, each with a named hero; "6 cities" means 6 players unless you say some are neutral |
+| Goal | Take a town, defeat the guards of a zone, or defeat the enemy hero |
+| Scenery and sites | Trees, mountains, rocks, scenery overall, treasure, sites and guards as none, few, normal or many; whole site families left out (creature banks, dwellings, shrines and more) |
+| Story | Quests and acts: up to 10 steps (intro, visit sites, take a town, defeat guards, resources, a timer, a reward, a choice, a finale), each tied to a zone |
+
+## What it cannot set {#describe-limits}
+
+- Where a zone lies on the map (west, middle, coast), borders, rivers, or one named mountain range. These are listed under **Not applied (no setting for it)** in the plan.
+- A named object or unit, or an item for a hero. A hero gets only a name; its faction is random.
+- Texts in other languages: dialog texts are English.
+- Treasure and guards change little under a game template. Everything here is untested in the game.
+
+## Model level {#model-level}
+
+In **Text writer** settings, **Model level** picks the Gemini model. **Light** is the cheapest and free keys cover it. **Standard** is the newest Flash model and **Advanced** the newest Pro model: they follow long descriptions better but cost more quota. A level your key cannot use falls back to the one below.
+
+## The service's answer {#describe-log}
+
+To see how the service read your description, open the app log (`%LOCALAPPDATA%\com.oe.map-editor\logs`). Each plan writes your description, the raw reply and the plan the app kept. The key is never logged.
+
 ## Game template {#template}
 
 **Use a game template…** builds the map from one of the game's own templates. The template then sets players, heroes, richness, objects and water, and those controls turn grey.

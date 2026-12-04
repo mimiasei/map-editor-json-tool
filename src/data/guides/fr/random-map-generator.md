@@ -29,6 +29,31 @@ Le type d’objectif du plan découle de votre formulation et se change sous la 
 
 Si votre description dit ce que doivent être les quêtes, ou divise le jeu en actes, le plan contient une histoire : des étapes ordonnées (visiter des sites, prendre une ville, battre des gardes, une récompense, un choix) liées aux zones citées. Chaque étape commence quand la précédente est finie. Sans ces précisions, vous obtenez la quête d’objectif simple. Non testé dans le jeu.
 
+## Ce qu'une description peut définir {#describe-sets}
+
+| Partie | Ce que vous pouvez demander |
+| --- | --- |
+| Carte | Taille de S à XL ; 4 à 12 zones, chacune avec un nom, un rôle (départ, neutre, trésor, objectif), 1 à 3 biomes, une taille et un danger de 1 à 5 ; liens entre zones : route, gardé ou portail |
+| Joueurs | 1 à 8 zones de départ, chacune avec un héros nommé ; « 6 villes » signifie 6 joueurs, sauf si vous dites que certaines sont neutres |
+| Objectif | Prendre une ville, vaincre les gardes d'une zone ou vaincre le héros ennemi |
+| Paysage et sites | Arbres, montagnes, rochers, paysage en général, trésors, sites et gardes en aucun, peu, normal ou beaucoup ; familles de sites exclues (banques de créatures, habitations, sanctuaires et plus) |
+| Histoire | Quêtes et actes : jusqu'à 10 étapes (intro, visiter des sites, prendre une ville, vaincre des gardes, ressources, un minuteur, une récompense, un choix, un final), chacune liée à une zone |
+
+## Ce qu'elle ne peut pas définir {#describe-limits}
+
+- L'emplacement d'une zone sur la carte (ouest, milieu, côte), les frontières, les rivières ou une chaîne de montagnes précise. Ils sont listés sous **Non appliqué (aucun réglage correspondant)** dans le plan.
+- Un objet ou une unité nommés, ou un objet pour un héros. Un héros reçoit seulement un nom ; sa faction est aléatoire.
+- Les textes dans d'autres langues : les textes de dialogue sont en anglais.
+- Les trésors et les gardes changent peu avec un modèle de jeu. Tout ceci n'est pas testé dans le jeu.
+
+## Niveau du modèle {#model-level}
+
+Dans les réglages de **Rédacteur de texte**, **Niveau du modèle** choisit le modèle Gemini. **Léger** est le moins cher et les clés gratuites le couvrent. **Standard** est le dernier modèle Flash et **Avancé** le dernier modèle Pro : ils suivent mieux les longues descriptions mais consomment plus de quota. Un niveau que votre clé ne peut pas utiliser retombe sur le niveau inférieur.
+
+## La réponse du service {#describe-log}
+
+Pour voir comment le service a lu votre description, ouvrez le journal de l'application (`%LOCALAPPDATA%\com.oe.map-editor\logs`). Chaque plan y écrit votre description, la réponse brute et le plan retenu par l'application. La clé n'est jamais journalisée.
+
 ## Modèle de jeu {#template}
 
 **Utiliser un modèle de jeu…** construit la carte à partir d'un des modèles du jeu. Le modèle fixe alors les joueurs, les héros, la richesse, les objets et l'eau, et ces réglages deviennent grisés.

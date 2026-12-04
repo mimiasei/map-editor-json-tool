@@ -29,6 +29,31 @@ Rodzaj celu w planie wynika z twojego opisu i można go zmienić pod listą stre
 
 Jeśli opis mówi, jakie mają być zadania, albo dzieli grę na akty, plan zawiera historię: uporządkowane kroki (odwiedź miejsca, zdobądź miasto, pokonaj strażników, nagroda, wybór) powiązane z wymienionymi strefami. Każdy krok zaczyna się po zakończeniu poprzedniego. Bez takich wskazówek dostajesz proste zadanie celu. Nieprzetestowane w grze.
 
+## Co może ustawić opis {#describe-sets}
+
+| Część | O co możesz poprosić |
+| --- | --- |
+| Mapa | Rozmiar od S do XL; 4 do 12 stref, każda z nazwą, rolą (start, neutralna, skarb, cel), 1 do 3 biomami, rozmiarem i zagrożeniem od 1 do 5; połączenia stref: droga, strzeżone lub portal |
+| Gracze | 1 do 8 stref startowych, każda z nazwanym bohaterem; „6 miast” oznacza 6 graczy, chyba że napiszesz, że część jest neutralna |
+| Cel | Zdobyć miasto, pokonać strażników strefy albo pokonać wrogiego bohatera |
+| Krajobraz i miejsca | Drzewa, góry, skały, krajobraz ogółem, skarby, miejsca i strażnicy jako brak, mało, normalnie lub dużo; całe rodziny miejsc pominięte (banki stworzeń, siedliska, świątynie i inne) |
+| Historia | Zadania i akty: do 10 kroków (wstęp, odwiedzenie miejsc, zdobycie miasta, pokonanie strażników, surowce, licznik czasu, nagroda, wybór, finał), każdy powiązany ze strefą |
+
+## Czego nie może ustawić {#describe-limits}
+
+- Gdzie leży strefa na mapie (zachód, środek, wybrzeże), granic, rzek ani jednego wskazanego pasma gór. Trafiają do listy **Niezastosowano (brak ustawienia)** w planie.
+- Nazwanego obiektu lub jednostki ani przedmiotu dla bohatera. Bohater dostaje tylko imię; jego frakcja jest losowa.
+- Tekstów w innych językach: teksty dialogów są po angielsku.
+- Skarby i strażnicy mało się zmieniają przy szablonie gry. Wszystko tutaj jest nieprzetestowane w grze.
+
+## Poziom modelu {#model-level}
+
+W ustawieniach **Pisarz tekstów** **Poziom modelu** wybiera model Gemini. **Lekki** jest najtańszy i darmowe klucze go obejmują. **Standardowy** to najnowszy model Flash, a **Zaawansowany** najnowszy model Pro: lepiej trzymają się długich opisów, ale zużywają więcej limitu. Poziom, którego twój klucz nie może użyć, cofa się o jeden niżej.
+
+## Odpowiedź usługi {#describe-log}
+
+Aby zobaczyć, jak usługa odczytała opis, otwórz dziennik aplikacji (`%LOCALAPPDATA%\com.oe.map-editor\logs`). Każdy plan zapisuje twój opis, surową odpowiedź i plan zachowany przez aplikację. Klucz nigdy nie jest zapisywany.
+
 ## Szablon gry {#template}
 
 **Użyj szablonu gry…** buduje mapę z jednego z szablonów gry. Szablon ustala wtedy graczy, bohaterów, bogactwo, obiekty i wodę, a te ustawienia robią się szare.

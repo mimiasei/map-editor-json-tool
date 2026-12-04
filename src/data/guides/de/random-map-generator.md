@@ -29,6 +29,31 @@ Die Zielart des Plans stammt aus deiner Formulierung und lässt sich unter der Z
 
 Sagt deine Beschreibung, was die Quests sein sollen, oder teilt sie das Spiel in Akte, enthält der Plan eine Geschichte: geordnete Schritte (Stätten besuchen, eine Stadt einnehmen, Wachen besiegen, eine Belohnung, eine Entscheidung), gebunden an die genannten Zonen. Jeder Schritt beginnt, wenn der vorige erledigt ist. Ohne solche Angaben gibt es die einfache Zielquest. Im Spiel ungetestet.
 
+## Was eine Beschreibung festlegen kann {#describe-sets}
+
+| Teil | Was du verlangen kannst |
+| --- | --- |
+| Karte | Größe S bis XL; 4 bis 12 Zonen mit Name, Rolle (Start, neutral, Schatz, Ziel), 1 bis 3 Biomen, Größe und Gefahr von 1 bis 5; Verbindungen zwischen Zonen: Straße, bewacht oder Portal |
+| Spieler | 1 bis 8 Startzonen, jede mit benanntem Helden; „6 Städte“ heißt 6 Spieler, außer du sagst, dass einige neutral sind |
+| Ziel | Eine Stadt einnehmen, die Wachen einer Zone besiegen oder den gegnerischen Helden besiegen |
+| Landschaft und Stätten | Bäume, Berge, Felsen, Landschaft insgesamt, Schätze, Stätten und Wachen als keine, wenige, normal oder viele; ganze Stättenfamilien weglassen (Kreaturenbanken, Behausungen, Schreine und mehr) |
+| Geschichte | Quests und Akte: bis zu 10 Schritte (Intro, Stätten besuchen, eine Stadt einnehmen, Wachen besiegen, Ressourcen, ein Zeitlimit, eine Belohnung, eine Entscheidung, ein Finale), jeder an eine Zone gebunden |
+
+## Was sie nicht festlegen kann {#describe-limits}
+
+- Wo eine Zone auf der Karte liegt (Westen, Mitte, Küste), Grenzen, Flüsse oder ein bestimmtes Gebirge. Diese stehen im Plan unter **Nicht umgesetzt (keine Einstellung dafür)**.
+- Ein benanntes Objekt oder eine Einheit, oder ein Gegenstand für einen Helden. Ein Held bekommt nur einen Namen; seine Fraktion ist zufällig.
+- Texte in anderen Sprachen: Dialogtexte sind englisch.
+- Schätze und Wachen ändern sich mit einer Spielvorlage kaum. Alles hier ist im Spiel ungetestet.
+
+## Modellstufe {#model-level}
+
+In den Einstellungen von **Textschreiber** wählt **Modellstufe** das Gemini-Modell. **Leicht** ist das günstigste und kostenlose Schlüssel decken es ab. **Standard** ist das neueste Flash-Modell und **Fortgeschritten** das neueste Pro-Modell: sie folgen langen Beschreibungen besser, kosten aber mehr Kontingent. Eine Stufe, die dein Schlüssel nicht nutzen kann, fällt auf die darunter zurück.
+
+## Die Antwort des Dienstes {#describe-log}
+
+Um zu sehen, wie der Dienst deine Beschreibung gelesen hat, öffne das App-Log (`%LOCALAPPDATA%\com.oe.map-editor\logs`). Jeder Plan schreibt deine Beschreibung, die Rohantwort und den Plan, den die App behalten hat. Der Schlüssel wird nie protokolliert.
+
 ## Spielvorlage {#template}
 
 **Spielvorlage verwenden…** baut die Karte aus einer der Vorlagen des Spiels. Die Vorlage legt dann Spieler, Helden, Reichtum, Objekte und Wasser fest, und diese Regler werden grau.
