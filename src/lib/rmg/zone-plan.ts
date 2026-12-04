@@ -158,7 +158,8 @@ const GUARDED_LINK_SCALE = 1.5
 export const isBossZone = (plan: ZonePlan, z: PlanZone): boolean => plan.goal.kind === 'hero' && plan.goal.zone === z.id
 /** Guard strengths the generator applies on top of its own: by the zone entered (zone order = plan order) and by link (key `min:max` of the zone indices). */
 export function planGuardScale(plan: ZonePlan): { byZone: number[]; byEdge: Record<string, number> } {
-  const byZone = plan.zones.map((z) => (z.role === 'start' && !isBossZone(plan, z) ? GATE_SCALE_BY_DANGER[0] : GATE_SCALE_BY_DANGER[z.danger - 1]))
+  const guards = LEVEL_FACTOR[plan.settings?.guards ?? 'normal']
+  const byZone = plan.zones.map((z) => (z.role === 'start' && !isBossZone(plan, z) ? GATE_SCALE_BY_DANGER[0] : GATE_SCALE_BY_DANGER[z.danger - 1]) * guards)
   const byEdge: Record<string, number> = {}
   for (const l of plan.links) {
     const a = plan.zones.findIndex((z) => z.id === l.a)
@@ -167,6 +168,11 @@ export function planGuardScale(plan: ZonePlan): { byZone: number[]; byEdge: Reco
   }
   return { byZone, byEdge }
 }
+/** What the description's levels for treasure, sites and guards multiply (none keeps a little, so a zone is never bare). */
+const LEVEL_FACTOR = { none: 0.1, few: 0.5, normal: 1, many: 2.2 } as const
+/** How full a zone is when the description says nothing: the skeleton's own density per tile, and then half as much again (a plan with the
+ *  skeleton's own density still read as sparse when played). */
+const DEFAULT_RICHNESS = 1.5
 const BUDGET_FIELDS = ['guardedContentValue', 'guardedContentValuePerArea', 'unguardedContentValue', 'unguardedContentValuePerArea', 'resourcesValue', 'resourcesValuePerArea'] as const
 /** Which skeleton zone each role copies (by its own layout name and whether it is a start zone). */
 const PROTOTYPE_LAYOUT: Record<PlanRole, string> = {
@@ -213,15 +219,21 @@ export function zonePlanToGameTemplate(plan: ZonePlan, skeleton: Json): string {
       z.zoneBiome = { type: 'FromList', args: pz.biomes }
     }
     const mult = MULTIPLIER_BY_DANGER[pz.danger - 1]
-    if (pz.role !== 'start' || isBossZone(plan, pz)) z.guardMultiplier = Number(z.guardMultiplier ?? 1) * mult
+    if (pz.role !== 'start' || isBossZone(plan, pz)) z.guardMultiplier = Number(z.guardMultiplier ?? 1) * mult * LEVEL_FACTOR[plan.settings?.guards ?? 'normal']
     // The skeleton's budgets are per zone, for the zones of its own 25-zone, 192x192 map (and the generator does not rescale a template that
     // declares the map's own size): a plan's few, large zones would get a quarter of the skeleton's content per tile. Scale each zone's budgets
     // by its share of the plan's map relative to the prototype's share of the skeleton's map, and the area relative to the skeleton's.
     const share = (pz.role === 'start' ? 1 : SIZE_FACTOR[pz.size]) / planWeight
     const protoShare = Number(prototype.size ?? 1) / skeletonWeight
     const areaRatio = (PLAN_MAP_SIZES[plan.mapSize] ** 2) / (Number(skeleton.sizeX) * Number(skeleton.sizeZ))
-    const budgetScale = Math.min(6, Math.max(0.5, (share / protoShare) * areaRatio))
-    for (const f of BUDGET_FIELDS) if (typeof z[f] === 'number') z[f] = Math.round((z[f] as number) * budgetScale)
+    const budgetScale = Math.min(6, Math.max(0.5, (share / protoShare) * areaRatio)) * DEFAULT_RICHNESS
+    // treasure: resource piles and the guarded loot; interactables: the sites that stand free
+    const factor = { resources: LEVEL_FACTOR[plan.settings?.treasure ?? 'normal'], guarded: LEVEL_FACTOR[plan.settings?.treasure ?? 'normal'], unguarded: LEVEL_FACTOR[plan.settings?.interactables ?? 'normal'] }
+    for (const f of BUDGET_FIELDS) {
+      if (typeof z[f] !== 'number') continue
+      const kind = f.startsWith('resources') ? factor.resources : f.startsWith('guarded') ? factor.guarded : factor.unguarded
+      z[f] = Math.round((z[f] as number) * budgetScale * kind)
+    }
     // every named place gets a town to carry its name (a shipped treasure zone's own town entry, copied whole)
     if (pz.role !== 'start' && !((z.mainObjects as Json[] | undefined) ?? []).some((mo) => mo.type === 'City')) z.mainObjects = [...((z.mainObjects as Json[] | undefined) ?? []), clone(cityEntry)]
     delete z.roads
