@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
+import { Settings2 } from '@/components/ui/icons'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -110,6 +111,11 @@ export default function MapPlanPanel({ disabled, onUse }: Props) {
         ) : (
           <Button type="button" size="sm" variant="outline" className="h-8" onClick={() => setSettingsOpen(true)}>
             {t('common.generateRandomMapDialog.plan.setUp')}
+          </Button>
+        )}
+        {ready && (
+          <Button type="button" size="icon" variant="ghost" className="h-8 w-8" title={t('story.textWriterSettingsDialog.textWriter')} aria-label={t('story.textWriterSettingsDialog.textWriter')} onClick={() => setSettingsOpen(true)}>
+            <Settings2 className="h-4 w-4" />
           </Button>
         )}
         <span className="text-[11px] text-muted-foreground tabular-nums">{t('common.generateRandomMapDialog.plan.characters', { count: text.length })}</span>
