@@ -200,9 +200,9 @@ export function applyPlanToMap(args: {
   const scaledResult = scaleNewGuards(container, beforeCtx, plan, match)
   container = scaledResult.container
 
-  // The goal zone of a "take the town" goal needs a town to take; the run only places the players' cities.
+  // The goal zone of a "take the town" or "defeat the guards" goal (which falls back to the town on a map with no fixed guard squads) needs a town; the run only places the players' cities.
   const goalIdx = plan.zones.findIndex((z) => z.id === plan.goal.zone)
-  if (goalIdx >= 0 && plan.goal.kind === 'capture' && plan.zones[goalIdx].role !== 'start') {
+  if (goalIdx >= 0 && plan.goal.kind !== 'hero' && plan.zones[goalIdx].role !== 'start') {
     const hasTown = ctx.placedObjects.some((o) => o.type === 0 && (o.sid === 'city-spawner' || o.sid === 'random-city') && match.planZoneByNode[o.node] === goalIdx)
     const region = match.regionOfZone[goalIdx]
     if (!hasTown && region >= 0) {

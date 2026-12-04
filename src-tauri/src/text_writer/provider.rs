@@ -404,7 +404,8 @@ async fn gemini(
         "contents": [{ "role": "user", "parts": user_parts(user, picture) }],
         "generationConfig": {
             "responseMimeType": "application/json",
-            "temperature": 0.9,
+            // a picture is read for positions, which should not wander from one request to the next
+            "temperature": if picture.is_some() { 0.3 } else { 0.9 },
             "maxOutputTokens": MAX_OUTPUT_TOKENS,
         },
     });

@@ -195,7 +195,10 @@ export default function GenerateOnMapDialog({ open, onOpenChange }: Props) {
         const out = await generateOnMap(current, catalog, planned ? adjustLayersForPlan(baseLayers, planned.plan, catalog) : baseLayers, createSeededRng(Math.floor(Math.random() * 2 ** 31)), (label, pct) => setProgress({ label, pct }), abort.signal)
         // The plan's names, danger, goal, heroes and items go onto the finished map before it is written (still one undo step).
         const applied = planned ? applyPlanToMap({ container: out.container, before: current, plan: planned.plan, catalog, mapName: useScenarioStore.getState().mapName || 'map', existingHeroSids: Object.keys(useScenarioStore.getState().customHeroes), existingArtifactIds: Object.keys(useScenarioStore.getState().customArtifacts) }) : null
-        if (applied) for (const note of applied.notes) out.warnings.push(note)
+        if (applied) {
+          for (const note of applied.notes) out.warnings.push(note)
+          logInfo(`Plan on the map: ${applied.guardsScaled} guards scaled, ${applied.dressed.named} towns named, goal ${applied.dressed.goal ? `${applied.dressed.goal.kind} ${applied.dressed.goal.name}` : 'none'}${applied.notes.length > 0 ? `; ${applied.notes.join(' ')}` : ''}`)
+        }
         // One store write = one undo step (applyEdit does the same per edit).
         useMapDocumentStore.setState({ container: applied?.container ?? out.container, mapIsDirty: true })
         useMapContextStore.getState().setContext(extractMapContext(containerToRawBlocks(applied?.container ?? out.container)))
