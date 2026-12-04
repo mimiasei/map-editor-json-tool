@@ -150,6 +150,8 @@ export interface GenerateRandomMapOptions {
   obstacleDensity?: number
   /** Multiplies the scenery density of every zone, a game template's own per-zone values included (1 = unchanged). */
   obstacleScale?: number
+  /** Multiplies the value of the guards at zone entrances: by the zone entered (zone order of the template) and by link (key `min:max` of the zone ids). */
+  guardScale?: { byZone: number[]; byEdge: Record<string, number> }
   /** Share of each scenery family (trees, mountains, rocks and hills) that stays (1 = all, 0 = none), applied to every decorative placement, the zone walls' rings included. */
   sceneryKeep?: { trees?: number; mountains?: number; rocks?: number }
   /** 0-1 per-tile roll chance for a dedicated interactable scatter pass
@@ -1591,6 +1593,8 @@ export async function generateRandomMap(template: MapContainer, catalog: GameCat
   const boundaryResult = fortifyZoneBoundaries({
     sizeX, sizeZ, zones: graph.zones, zoneIdByNode, zoneBiome,
     roadPaths: [...roadPathsByEdge.values(), ...gatePaths, ...riverPaths],
+    pathScale: [...roadPathsByEdge.keys()].map((k) => options.guardScale?.byEdge[k] ?? 1),
+    zoneScale: options.guardScale?.byZone,
     zoneDistances, catalogById, mapObjects: catalog.mapObjects,
     catalog, objectVariety, strength: boundaryGuardStrength, state, rng,
     islandZoneIds, waterNodes: waterNodesAll, symmetricZones: !gameTemplateJson,

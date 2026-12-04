@@ -19,7 +19,7 @@ import TextWriterSettingsDialog from '@/components/story/TextWriterSettingsDialo
 import { interactableSubcategoryName } from '@/lib/map-grid/interactable-subcategories'
 import { diffPlans, type PlanChange } from '@/lib/rmg/plan-diff'
 import { MAX_PLAN_PROMPT_CHARS, describeError, onWriterStatus, planMapFromPrompt, refineMapPlan, textWriterReady, textWriterSupported, type TextWriterError } from '@/lib/text-writer'
-import { PLAN_BIOMES, PLAN_GOALS, PLAN_MAP_SIZES, PLAN_SIZES, validateZonePlan, zonePlanToGameTemplate, type ZonePlan } from '@/lib/rmg/zone-plan'
+import { isBossZone, PLAN_BIOMES, PLAN_GOALS, PLAN_MAP_SIZES, PLAN_SIZES, validateZonePlan, zonePlanToGameTemplate, type ZonePlan } from '@/lib/rmg/zone-plan'
 import { readBundledGameTemplateJson } from '@/lib/rmg/rmg-template-catalog'
 import { presetKey } from '@/lib/map-size'
 
@@ -218,7 +218,7 @@ export default function MapPlanPanel({ disabled, onUse }: Props) {
                     <SelectTrigger className="ml-auto h-6 w-24 text-xs" title={t('common.generateRandomMapDialog.plan.sizeHint')}><SelectValue /></SelectTrigger>
                     <SelectContent>{PLAN_SIZES.map((sz) => <SelectItem key={sz} value={sz}>{t(`common.generateRandomMapDialog.plan.size.${sz}`)}</SelectItem>)}</SelectContent>
                   </Select>
-                  <Select value={String(z.danger)} onValueChange={(v) => setZone(z.id, { danger: Number(v) })} disabled={z.role === 'start'}>
+                  <Select value={String(z.danger)} onValueChange={(v) => setZone(z.id, { danger: Number(v) })} disabled={z.role === 'start' && !isBossZone(plan, z)}>
                     <SelectTrigger className="h-6 w-14 text-xs" title={t('common.generateRandomMapDialog.plan.danger')}><SelectValue /></SelectTrigger>
                     <SelectContent>{[1, 2, 3, 4, 5].map((d) => <SelectItem key={d} value={String(d)}>{d}</SelectItem>)}</SelectContent>
                   </Select>

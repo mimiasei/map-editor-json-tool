@@ -19,7 +19,7 @@ import { containerToRawBlocks } from '@/store/useMapDocumentStore'
 import type { CustomHeroDefinition } from '@/types/hero'
 import type { CustomArtifactDefinition } from '@/types/custom-artifact'
 import { mintCustomSid } from '@/lib/zip-export'
-import type { PlanGoalKind, ZonePlan } from './zone-plan'
+import { isBossZone, type PlanGoalKind, type ZonePlan } from './zone-plan'
 
 export interface GoalTarget {
   kind: PlanGoalKind
@@ -52,6 +52,9 @@ export interface PlanDressResult {
   storyBinding: StoryBinding | null
 }
 
+/** The ring of guards around the enemy hero's city: how many, and each one's value by the zone's danger 1 to 5. */
+const BOSS_GUARD_COUNT = 6
+const BOSS_GUARD_VALUE = [15000, 25000, 40000, 70000, 110000]
 const CITY_SIDS = new Set(['city-spawner', 'random-city'])
 
 export function dressPlannedMap(
@@ -156,6 +159,38 @@ export function dressPlannedMap(
       result = applyMapEdit(added.container, { kind: 'setObjectOwner', entityType: 0, entityId: added.newId!, owner }).container
       result = applyMapEdit(result, { kind: 'setObjectHero', entityType: 0, entityId: added.newId!, heroSid }).container
       customHeroes.push({ heroSid, sourceHeroSid: base.id, definition: { ...base.raw, id: heroSid, name: nameToken(extra.name) } })
+    }
+  }
+
+  // The boss's stronghold: the generator guards the way into a zone only where a road crosses its border, which a zone can lack, so the enemy
+  // hero's city also gets a ring of strong guards of its own faction (by the zone's danger). Untested in the game.
+  const boss = plan.zones.find((z) => isBossZone(plan, z))
+  if (boss) {
+    const zoneId = plan.zones.indexOf(boss)
+    const spawner = towns.find((t) => t.sid === 'city-spawner' && zoneIdByNode[t.node] === zoneId)
+    if (spawner) {
+      const blocked = buildBlockedTileSet({ sizeX: ctx.sizeX, sizeZ: ctx.sizeZ, placedObjects: ctx.placedObjects, levelsMap: ctx.levelsMap, climbsMap: ctx.climbsMap, waterMap: ctx.waterMap }, options.catalog)
+      const taken = new Set<number>(ctx.placedObjects.map((o) => o.node))
+      const tx = spawner.node % ctx.sizeX
+      const tz = Math.floor(spawner.node / ctx.sizeX)
+      const value = BOSS_GUARD_VALUE[Math.min(4, Math.max(0, boss.danger - 1))]
+      const additions: { node: number; sid: string; randomSquadOverrides: { requestedValue: number; fraction: string } }[] = []
+      const chosen: number[] = []
+      for (let r = 5; r <= 12 && chosen.length < BOSS_GUARD_COUNT; r++) {
+        for (let k = 0; k < 24 && chosen.length < BOSS_GUARD_COUNT; k++) {
+          const a = (k / 24) * Math.PI * 2
+          const x = Math.round(tx + Math.cos(a) * r)
+          const z = Math.round(tz + Math.sin(a) * r)
+          if (x < 0 || z < 0 || x >= ctx.sizeX || z >= ctx.sizeZ) continue
+          const node = z * ctx.sizeX + x
+          if (zoneIdByNode[node] !== zoneId || blocked.has(node) || taken.has(node)) continue
+          if (chosen.some((c) => Math.hypot((c % ctx.sizeX) - x, Math.floor(c / ctx.sizeX) - z) < 4)) continue
+          chosen.push(node)
+          additions.push({ node, sid: 'random-squad', randomSquadOverrides: { requestedValue: value, fraction: spawner.spawnerInfo?.factionSid ?? '' } })
+        }
+      }
+      if (additions.length > 0) result = applyMapEdit(result, { kind: 'paintObjects', additions, deletions: [] }).container
+      else notes.push(`The enemy stronghold ${boss.name} found no free tile for its guards.`)
     }
   }
 

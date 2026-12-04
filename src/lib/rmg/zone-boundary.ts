@@ -184,6 +184,9 @@ export interface FortifyZoneBoundariesOptions {
    *  of these paths makes, not from the abstract zone-graph edge list (see
    *  this file's own header comment on why). */
   roadPaths: number[][]
+  /** A multiplier per path (same order as `roadPaths`; paths past the end count 1) and per entered zone, for the guard value. */
+  pathScale?: number[]
+  zoneScale?: number[]
   /** All-pairs zone-graph hop distance (`zoneDistanceMatrix`'s own output)
    *  — used to compute each entered zone's own "depth" (how far from the
    *  nearest player zone) for guard-strength scaling. */
@@ -384,7 +387,7 @@ export function fortifyZoneBoundaries(options: FortifyZoneBoundariesOptions): Fo
   const multiplier = DIFFICULTY_MULTIPLIER[strength]
   const guardedNodes = new Set<number>()
 
-  for (const path of roadPaths) {
+  for (const [pathIndex, path] of roadPaths.entries()) {
     for (const crossing of findCrossings(path, zoneIdByNode)) {
       for (const n of gateBuffer([crossing.enteringNode, crossing.exitingNode], sizeX, sizeZ, GATE_BUFFER_RADIUS)) gateBufferAll.add(n)
       gateNodes.add(crossing.enteringNode)
@@ -404,7 +407,7 @@ export function fortifyZoneBoundaries(options: FortifyZoneBoundariesOptions): Fo
       const depth = depthByZone.get(crossing.enteringZone) ?? 0
       const difficultyLabel = depthToDifficultyLabel(depth)
       const range = pickSquadRange([difficultyLabel], RMG_GUARD_DIFFICULTY_RANGES, RMG_GUARD_RANDOM_WEIGHTS, roll)
-      const requestedValue = Math.round(randomInRange(range.min, range.max, roll) * multiplier * (difficulty?.borderGuardMultiplier ?? 1))
+      const requestedValue = Math.round(randomInRange(range.min, range.max, roll) * multiplier * (difficulty?.borderGuardMultiplier ?? 1) * (options.pathScale?.[pathIndex] ?? 1) * (options.zoneScale?.[crossing.enteringZone] ?? 1))
 
       const biome = zoneBiome.get(crossing.enteringZone) ?? ZONE_BIOMES[0]
       const fraction = sampleFraction(biome, 0.7, roll)

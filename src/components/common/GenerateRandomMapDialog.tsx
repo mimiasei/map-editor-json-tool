@@ -54,6 +54,7 @@ import { syncHeroItemsEverywhere } from '@/lib/hero-items-sync'
 import MapPlanPanel, { type PlannedTemplate } from '@/components/common/MapPlanPanel'
 import { dressPlannedMap, type PlanDressResult } from '@/lib/rmg/plan-dress'
 import { addPlanStory } from '@/lib/rmg/plan-story'
+import { planGuardScale } from '@/lib/rmg/zone-plan'
 import { settingsToOverrides } from '@/lib/rmg/plan-settings'
 import { useScenarioStore } from '@/store/useScenarioStore'
 import { closestMapSize, DEFAULT_MAP_SIZE, MAP_SIZE_PRESETS, normalizeSizeKey, parseSizeKey, presetKey } from '@/lib/map-size'
@@ -473,6 +474,7 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
         obstacleDensity: opts.obstacleDensity,
         obstacleScale: planOver.obstacleScale,
         sceneryKeep: planOver.sceneryKeep,
+        guardScale: thePlan ? planGuardScale(thePlan.plan) : undefined,
         interactableDensity: planOver.interactableDensity ?? opts.interactableDensity,
         mountainDensity: opts.mountainDensity,
         treasureDensity: planOver.treasureDensity ?? opts.treasureDensity,

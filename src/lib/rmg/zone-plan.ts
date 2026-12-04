@@ -150,6 +150,24 @@ type Json = Record<string, unknown>
 const SIZE_FACTOR = { small: 0.6, medium: 0.9, large: 1.3 } as const
 const GUARD_BY_DANGER = [1500, 3000, 6000, 10000, 16000]
 const MULTIPLIER_BY_DANGER = [0.6, 0.8, 1, 1.3, 1.6]
+/** How strong the guards at the entrances of a zone are, by its danger: the generator's own gate guards are 20 000 to 50 000 before this. */
+const GATE_SCALE_BY_DANGER = [0.15, 0.3, 0.6, 1, 1.6]
+/** A guarded link is a way with strong guards: its gate guards are this much stronger. */
+const GUARDED_LINK_SCALE = 1.5
+/** The zone that holds the enemy hero the story is won by: a stronghold, so its danger counts although it is a start zone. */
+export const isBossZone = (plan: ZonePlan, z: PlanZone): boolean => plan.goal.kind === 'hero' && plan.goal.zone === z.id
+/** Guard strengths the generator applies on top of its own: by the zone entered (zone order = plan order) and by link (key `min:max` of the zone indices). */
+export function planGuardScale(plan: ZonePlan): { byZone: number[]; byEdge: Record<string, number> } {
+  const byZone = plan.zones.map((z) => (z.role === 'start' && !isBossZone(plan, z) ? GATE_SCALE_BY_DANGER[0] : GATE_SCALE_BY_DANGER[z.danger - 1]))
+  const byEdge: Record<string, number> = {}
+  for (const l of plan.links) {
+    const a = plan.zones.findIndex((z) => z.id === l.a)
+    const b = plan.zones.findIndex((z) => z.id === l.b)
+    if (l.kind === 'guarded') byEdge[`${Math.min(a, b)}:${Math.max(a, b)}`] = GUARDED_LINK_SCALE
+  }
+  return { byZone, byEdge }
+}
+const BUDGET_FIELDS = ['guardedContentValue', 'guardedContentValuePerArea', 'unguardedContentValue', 'unguardedContentValuePerArea', 'resourcesValue', 'resourcesValuePerArea'] as const
 /** Which skeleton zone each role copies (by its own layout name and whether it is a start zone). */
 const PROTOTYPE_LAYOUT: Record<PlanRole, string> = {
   start: 'zone_layout_spawns', neutral: 'zone_layout_sides', treasure: 'zone_layout_center', goal: 'zone_layout_center',
@@ -178,8 +196,11 @@ export function zonePlanToGameTemplate(plan: ZonePlan, skeleton: Json): string {
   const cityEntry = skeletonZones.flatMap((z) => (z.mainObjects as Json[] | undefined) ?? []).find((mo) => mo.type === 'City')
   if (!cityEntry) throw new Error('the skeleton template has no City main object to copy')
   let player = 0
+  const planWeight = plan.zones.reduce((sum, z) => sum + (z.role === 'start' ? 1 : SIZE_FACTOR[z.size]), 0)
+  const skeletonWeight = skeletonZones.reduce((sum, z) => sum + Number(z.size ?? 1), 0)
   const zones: Json[] = plan.zones.map((pz, i) => {
-    const z = clone(prototypeFor(skeletonZones, pz.role))
+    const prototype = prototypeFor(skeletonZones, pz.role)
+    const z = clone(prototype)
     // Template zone names are ids in the template's own tables: ASCII, unique, never the model's text.
     const name = pz.role === 'start' ? `Spawn-${String.fromCharCode(65 + player)}` : `Zone-${i + 1}`
     nameOf.set(pz.id, name)
@@ -192,7 +213,15 @@ export function zonePlanToGameTemplate(plan: ZonePlan, skeleton: Json): string {
       z.zoneBiome = { type: 'FromList', args: pz.biomes }
     }
     const mult = MULTIPLIER_BY_DANGER[pz.danger - 1]
-    if (pz.role !== 'start') z.guardMultiplier = Number(z.guardMultiplier ?? 1) * mult
+    if (pz.role !== 'start' || isBossZone(plan, pz)) z.guardMultiplier = Number(z.guardMultiplier ?? 1) * mult
+    // The skeleton's budgets are per zone, for the zones of its own 25-zone, 192x192 map (and the generator does not rescale a template that
+    // declares the map's own size): a plan's few, large zones would get a quarter of the skeleton's content per tile. Scale each zone's budgets
+    // by its share of the plan's map relative to the prototype's share of the skeleton's map, and the area relative to the skeleton's.
+    const share = (pz.role === 'start' ? 1 : SIZE_FACTOR[pz.size]) / planWeight
+    const protoShare = Number(prototype.size ?? 1) / skeletonWeight
+    const areaRatio = (PLAN_MAP_SIZES[plan.mapSize] ** 2) / (Number(skeleton.sizeX) * Number(skeleton.sizeZ))
+    const budgetScale = Math.min(6, Math.max(0.5, (share / protoShare) * areaRatio))
+    for (const f of BUDGET_FIELDS) if (typeof z[f] === 'number') z[f] = Math.round((z[f] as number) * budgetScale)
     // every named place gets a town to carry its name (a shipped treasure zone's own town entry, copied whole)
     if (pz.role !== 'start' && !((z.mainObjects as Json[] | undefined) ?? []).some((mo) => mo.type === 'City')) z.mainObjects = [...((z.mainObjects as Json[] | undefined) ?? []), clone(cityEntry)]
     delete z.roads
@@ -203,7 +232,8 @@ export function zonePlanToGameTemplate(plan: ZonePlan, skeleton: Json): string {
     const danger = Math.max(dangerA, dangerB)
     const name = `${nameOf.get(l.a)}-${nameOf.get(l.b)}`
     if (l.kind === 'portal') return { name, from: nameOf.get(l.a), to: nameOf.get(l.b), connectionType: 'Portal', road: false, guardValue: GUARD_BY_DANGER[danger - 1], guardWeeklyIncrement: 0.2 }
-    return { name, from: nameOf.get(l.a), to: nameOf.get(l.b), connectionType: 'Default', road: true, guardValue: GUARD_BY_DANGER[Math.min(4, danger - 1 + (l.kind === 'guarded' ? 1 : 0))], guardWeeklyIncrement: 0.2 }
+    // 'Direct' with a road is the kind the generator paints and guards at every zone crossing; 'Default' edges are left unpainted.
+    return { name, from: nameOf.get(l.a), to: nameOf.get(l.b), connectionType: 'Direct', road: true, guardValue: GUARD_BY_DANGER[Math.min(4, danger - 1 + (l.kind === 'guarded' ? 1 : 0))], guardWeeklyIncrement: 0.2 }
   })
   // a zone with a main object paints its road to each of its links, as the shipped templates do
   zones.forEach((z) => {
