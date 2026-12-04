@@ -6,6 +6,7 @@
 //!   prompts live in `prompt.rs` and never reach the UI.
 //! * Everything the service returns is validated (`validate.rs`) before it is
 //!   handed back; anything that does not fit the expected shape is rejected.
+//! * `plan_map` logs the description and the raw reply (not the key) for tuning the prompts.
 //! * The key lives in the OS credential store (`keystore.rs`) and is only read
 //!   here, in Rust. It is never returned to the webview or logged.
 //! * Nothing is retried automatically, with one exception: an idea whose outline
@@ -131,18 +132,38 @@ pub async fn plan_map(provider: Provider, text: &str, status: Status<'_>) -> Res
     let system = prompt::system_for_plan();
     let user = prompt::user_for_plan(&text);
     let client = client(WRITE_TIMEOUT)?;
+    // The raw reply is logged (never the key) so the instructions in prompt.rs can be tuned from what the service really returns.
+    log::info!("text writer: plan request, description ({} chars): {text}", text.chars().count());
     let raw = provider.complete(&client, &key, &system, &user, status).await?;
+    log::info!("text writer: plan reply (raw): {raw}");
     let reason = match plan::parse_and_validate(&raw) {
-        Ok(plan) => return Ok(plan),
+        Ok(plan) => {
+            log_plan("accepted", &plan);
+            return Ok(plan);
+        }
         Err(reason) => reason,
     };
     log::info!("text writer: plan rejected ({reason}), asking once more");
     let retry_user = prompt::user_for_import_retry(&user, &reason);
     let raw = provider.complete(&client, &key, &system, &retry_user, status).await?;
-    plan::parse_and_validate(&raw).map_err(|reason| {
-        log::info!("text writer: plan rejected again ({reason})");
-        WriterError::invalid(format!("The text service's reply could not be used ({reason}). Try again."))
-    })
+    log::info!("text writer: plan reply to the retry (raw): {raw}");
+    plan::parse_and_validate(&raw)
+        .map(|plan| {
+            log_plan("accepted after one retry", &plan);
+            plan
+        })
+        .map_err(|reason| {
+            log::info!("text writer: plan rejected again ({reason})");
+            WriterError::invalid(format!("The text service's reply could not be used ({reason}). Try again."))
+        })
+}
+
+/// What TSE kept of the reply after validation: the interpretation of the description, as the generator will see it.
+fn log_plan(how: &str, plan: &ZonePlanDraft) {
+    match serde_json::to_string(plan) {
+        Ok(json) => log::info!("text writer: plan {how}, as TSE reads it: {json}"),
+        Err(e) => log::info!("text writer: plan {how} (could not print it: {e})"),
+    }
 }
 
 pub fn set_key(provider: Provider, key: &str) -> Result<(), WriterError> {
