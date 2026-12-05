@@ -698,8 +698,8 @@ export default function Toolbar({
   // Dispatching through a ref that is refreshed on every render removes the dependency
   // array as a correctness requirement, rather than listing four more names that the next
   // new field would miss again.
-  const handlersRef = useRef({ handleNewMapClick, handleGenerateMapClick, handleImport, handleOpenMap, handleLoad, handleImportH3mClick, handleSave, handleExport, handleCheckForUpdates, handleOpenRecentEntry })
-  handlersRef.current = { handleNewMapClick, handleGenerateMapClick, handleImport, handleOpenMap, handleLoad, handleImportH3mClick, handleSave, handleExport, handleCheckForUpdates, handleOpenRecentEntry }
+  const handlersRef = useRef({ handleNewMapClick, handleGenerateMapClick, handleImport, handleOpenMap, handleLoad, handleImportH3mClick, handleMapFromImageClick, handleSave, handleExport, handleCheckForUpdates, handleOpenRecentEntry })
+  handlersRef.current = { handleNewMapClick, handleGenerateMapClick, handleImport, handleOpenMap, handleLoad, handleImportH3mClick, handleMapFromImageClick, handleSave, handleExport, handleCheckForUpdates, handleOpenRecentEntry }
 
   useEffect(() => {
     // Desktop has one Open for maps and scripts; the web build keeps its two (a .json import and a .map import).
@@ -715,6 +715,7 @@ export default function Toolbar({
       if (entry) void handlersRef.current.handleOpenRecentEntry(entry)
     }
     const onImportH3m = () => { void handlersRef.current.handleImportH3mClick() }
+    const onAiMapSetup = () => { void handlersRef.current.handleMapFromImageClick() }
     const onSave      = () => { handlersRef.current.handleSave() }
     const onSaveAs    = () => { handlersRef.current.handleExport() }
 
@@ -734,6 +735,7 @@ export default function Toolbar({
     window.addEventListener('oe:generate-on-map', onGenerateOnMap)
     window.addEventListener('oe:open-recent-file', onOpenRecentFile)
     window.addEventListener('oe:import-h3m', onImportH3m)
+    window.addEventListener('oe:ai-map-setup', onAiMapSetup)
     window.addEventListener('oe:save',       onSave)
     window.addEventListener('oe:save-as',    onSaveAs)
     return () => {
@@ -749,6 +751,7 @@ export default function Toolbar({
       window.removeEventListener('oe:generate-on-map', onGenerateOnMap)
       window.removeEventListener('oe:open-recent-file', onOpenRecentFile)
       window.removeEventListener('oe:import-h3m', onImportH3m)
+      window.removeEventListener('oe:ai-map-setup', onAiMapSetup)
       window.removeEventListener('oe:save',       onSave)
       window.removeEventListener('oe:save-as',    onSaveAs)
     }

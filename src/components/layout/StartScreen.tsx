@@ -5,7 +5,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
-import { ArrowLeft, BookOpen, Clock, Dices, FilePlus, FolderOpen, GraduationCap, Import, Keyboard, Upload, X } from '@/components/ui/icons'
+import { AiMagic, ArrowLeft, BookOpen, Clock, Dices, FilePlus, FolderOpen, GraduationCap, Import, Keyboard, Upload, X } from '@/components/ui/icons'
 import { isTauri } from '@/lib/native-fs'
 import { getRecentFiles, removeRecentFile, type RecentFile } from '@/lib/recent-files'
 import { cn } from '@/lib/utils'
@@ -92,8 +92,29 @@ export default function StartScreen() {
             onClick={() => fire('oe:open-map')}
           />
           <Cell icon={<Dices />} label={t('common.generateRandomMapDialog.generateRandomMap')} tour="random-map" onClick={() => fire('oe:random-map')} />
+          {desktop && <Cell icon={<AiMagic />} label={t('layout.toolbar.menu.mapFromImage')} onClick={() => fire('oe:ai-map-setup')} />}
           {desktop && <Cell icon={<Import />} label={t('startScreen.importH3')} onClick={() => fire('oe:import-h3m')} />}
-          {desktop && <Cell icon={<Clock />} label={t('startScreen.recent')} active={recentOpen} onClick={() => { setRecent(getRecentFiles()); setRecentOpen((v) => !v) }} />}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => fire('oe:manual')}>
+            <BookOpen className="h-3.5 w-3.5" />
+            {t('startScreen.manual')}
+          </Button>
+          <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => fire('oe:welcome')}>
+            <GraduationCap className="h-3.5 w-3.5" />
+            {t('onboarding.tutorials')}
+          </Button>
+          <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => fire('oe:hotkeys')}>
+            <Keyboard className="h-3.5 w-3.5" />
+            {t('hotkeys.title')}
+          </Button>
+          {desktop && (
+            <Button variant="ghost" size="sm" className="gap-1.5" aria-pressed={recentOpen} onClick={() => { setRecent(getRecentFiles()); setRecentOpen((v) => !v) }}>
+              <Clock className="h-3.5 w-3.5" />
+              {t('startScreen.recent')}
+            </Button>
+          )}
         </div>
 
         {desktop && recentOpen && (
@@ -126,21 +147,6 @@ export default function StartScreen() {
             </div>
           )
         )}
-
-        <div className="flex flex-wrap items-center gap-2">
-          <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => fire('oe:manual')}>
-            <BookOpen className="h-3.5 w-3.5" />
-            {t('startScreen.manual')}
-          </Button>
-          <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => fire('oe:welcome')}>
-            <GraduationCap className="h-3.5 w-3.5" />
-            {t('onboarding.tutorials')}
-          </Button>
-          <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => fire('oe:hotkeys')}>
-            <Keyboard className="h-3.5 w-3.5" />
-            {t('hotkeys.title')}
-          </Button>
-        </div>
       </div>
     </div>
   )
