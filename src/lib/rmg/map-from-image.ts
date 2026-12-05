@@ -58,8 +58,8 @@ export function buildMapFromImage(options: {
   const { template, catalog, detail, zones, rng } = options
   if (!zones.ok) throw new Error('The zones have errors; fix them before building the map')
   const defaultBiome = options.defaultBiome ?? 1
-  const S = detail.size
-  const tileCount = S * S
+  const { sizeX, sizeZ } = detail
+  const tileCount = sizeX * sizeZ
   const catalogById = new Map(catalog.mapObjects.map((o) => [o.id, o]))
 
   const meaningAt = (n: number) => detail.legend[detail.entryOfNode[n]].meaning
@@ -74,12 +74,12 @@ export function buildMapFromImage(options: {
   // Player cities in player-number order become the slots 1..n of the blank map; neutral cities are placed afterwards.
   const playerCities = detail.cities.flatMap((c) => (c.owner === 'neutral' ? [] : [{ ...c, owner: c.owner }])).sort((a, b) => a.owner - b.owner)
   const neutralCities = detail.cities.filter((c) => c.owner === 'neutral')
-  let container = buildBlankMap(template, { sizeX: S, sizeZ: S, biomeId: defaultBiome, players: playerCities.map((c) => ({ sid: 'city-spawner' as const, node: c.node })) })
+  let container = buildBlankMap(template, { sizeX, sizeZ, biomeId: defaultBiome, players: playerCities.map((c) => ({ sid: 'city-spawner' as const, node: c.node })) })
 
   let [block1, block2] = [container.chunks[0], container.chunks[1]]
   const land = biomeOf.flatMap((b, node) => (b > 0 ? [{ node, biomeId: b }] : []))
   block2 = paintTerrainTiles(block2, land)
-  block2 = paintWaterBodies(block2, waterNodes, S, S, biomeOf)
+  block2 = paintWaterBodies(block2, waterNodes, sizeX, sizeZ, biomeOf)
   block2 = paintZoneTiles(block2, [...zones.zoneOfNode].flatMap((zone, node) => (zone >= 0 ? [{ node, zoneId: zone + 1 }] : [])))
 
   // Faction and hero per player city, from the land of its zone (the most common biome there; a biome without a faction falls back to the default biome).
@@ -120,7 +120,7 @@ export function buildMapFromImage(options: {
   container = { ...container, chunks: [block1, block2, ...container.chunks.slice(2)] }
 
   // Portals between landmasses. Placed before Generate on Map so its layers see them: a lake or an obstacle can still close one in, which that pass reports.
-  const portals = addPortalsBetweenLandmasses(container, catalogById, S, S, (n) => biomeOf[n] > 0, playerCities.map((c) => c.node))
+  const portals = addPortalsBetweenLandmasses(container, catalogById, sizeX, sizeZ, (n) => biomeOf[n] > 0, playerCities.map((c) => c.node))
   container = portals.container
   report.portals = portals.report
   return { container, report }

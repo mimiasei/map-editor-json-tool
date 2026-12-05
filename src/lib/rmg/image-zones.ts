@@ -30,7 +30,7 @@ export interface ZoneInput {
 }
 
 export function zoneInputFromDetailMap(map: DetailMap): ZoneInput {
-  const tiles = map.size * map.size
+  const tiles = map.sizeX * map.sizeZ
   const land = new Uint8Array(tiles)
   const biome = new Uint8Array(tiles)
   const mountain = new Uint8Array(tiles)
@@ -40,7 +40,7 @@ export function zoneInputFromDetailMap(map: DetailMap): ZoneInput {
     if (meaning.kind === 'biome') biome[n] = meaning.biomeId
     if (meaning.kind === 'mountain') mountain[n] = 1
   }
-  return { sizeX: map.size, sizeZ: map.size, land, biome, mountain, cities: map.cities.map((c) => ({ node: c.node, owner: c.owner })) }
+  return { sizeX: map.sizeX, sizeZ: map.sizeZ, land, biome, mountain, cities: map.cities.map((c) => ({ node: c.node, owner: c.owner })) }
 }
 
 export type ZoneIssueCode =

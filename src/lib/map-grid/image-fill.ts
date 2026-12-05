@@ -169,28 +169,29 @@ export function applyMask(layer: Uint8Array, mask: Uint8Array, category: number)
 }
 
 /**
- * The picture as flat colours for the legend reader, at `size` x `size`: land and water from the reduced picture (`water`, one per tile, row 0 at the top), the biome under everything
+ * The picture as flat colours for the legend reader, at `sizeX` x `sizeZ` tiles: land and water from the reduced picture (`water`, one per tile, row 0 at the top), the biome under everything
  * unpainted, and the painted layer on top (majority per tile; a city blob keeps any pixel of it so a small one survives the shrinking).
  */
 export function paintedRaster(options: {
   layer: Uint8Array
   layerWidth: number
   layerHeight: number
-  /** 1 where the reduced picture is water, size x size, row 0 at the top. */
+  /** 1 where the reduced picture is water, sizeX x sizeZ, row 0 at the top. */
   water: Uint8Array
-  size: number
+  sizeX: number
+  sizeZ: number
   /** The ground under land nobody painted. */
   baseBiome: BiomeId
 }): Uint8ClampedArray {
-  const { layer, layerWidth, layerHeight, water, size } = options
+  const { layer, layerWidth, layerHeight, water, sizeX, sizeZ } = options
   const base = PAINT_CATEGORIES.find((c) => c.meaning.kind === 'biome' && c.meaning.biomeId === options.baseBiome)!
   const waterCat = PAINT_CATEGORIES[0]
   const cityIds = new Set(PAINT_CATEGORIES.filter((c) => c.meaning.kind === 'city').map((c) => c.id))
-  const rgba = new Uint8ClampedArray(size * size * 4)
-  for (let ty = 0; ty < size; ty++) {
-    for (let tx = 0; tx < size; tx++) {
-      const x0 = Math.floor((tx * layerWidth) / size), x1 = Math.max(x0 + 1, Math.floor(((tx + 1) * layerWidth) / size))
-      const y0 = Math.floor((ty * layerHeight) / size), y1 = Math.max(y0 + 1, Math.floor(((ty + 1) * layerHeight) / size))
+  const rgba = new Uint8ClampedArray(sizeX * sizeZ * 4)
+  for (let ty = 0; ty < sizeZ; ty++) {
+    for (let tx = 0; tx < sizeX; tx++) {
+      const x0 = Math.floor((tx * layerWidth) / sizeX), x1 = Math.max(x0 + 1, Math.floor(((tx + 1) * layerWidth) / sizeX))
+      const y0 = Math.floor((ty * layerHeight) / sizeZ), y1 = Math.max(y0 + 1, Math.floor(((ty + 1) * layerHeight) / sizeZ))
       const counts = new Map<number, number>()
       let city = 0
       for (let y = y0; y < y1 && y < layerHeight; y++) {
@@ -207,8 +208,8 @@ export function paintedRaster(options: {
       // painted more than half of the tile (or a city touching it) decides; the rest is the reduced picture's land or water
       const area = (x1 - x0) * (y1 - y0)
       const pick = city || (topCount * 2 > area ? top : 0)
-      const cat = pick ? PAINT_CATEGORIES.find((c) => c.id === pick)! : water[ty * size + tx] ? waterCat : base
-      const o = (ty * size + tx) * 4
+      const cat = pick ? PAINT_CATEGORIES.find((c) => c.id === pick)! : water[ty * sizeX + tx] ? waterCat : base
+      const o = (ty * sizeX + tx) * 4
       rgba[o] = cat.legend[0]; rgba[o + 1] = cat.legend[1]; rgba[o + 2] = cat.legend[2]; rgba[o + 3] = 255
     }
   }

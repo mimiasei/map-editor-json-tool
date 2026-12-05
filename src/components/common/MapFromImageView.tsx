@@ -81,25 +81,24 @@ export default function MapFromImageView({ onClose, onCreated }: Props) {
       const sizeKey = parseSizeKey(p.sizeKey)
       if (!sizeKey) return
       let result: Awaited<ReturnType<typeof createMapFromMask>>
-      let hints: { forest: number[]; mountain: number[]; size: number } | null = null
+      let hints: { forest: number[]; mountain: number[]; sizeX: number; sizeZ: number } | null = null
       if (p.blank && !p.painted) { setError(t(`${K}.nothingPainted`)); return }
       if (!p.painted) {
         result = await createMapFromMask(p.mapName, p.mask, p.baseBiome)
       } else {
-        if (sizeKey.sizeX !== sizeKey.sizeZ) { setError(t(`${K}.squareOnly`)); return }
         if (!catalog) { setError(t(`${K}.noCatalog`)); return }
-        const S = sizeKey.sizeX
+        const { sizeX, sizeZ } = sizeKey
         // map order has row 0 at the bottom, the raster at the top
-        const water = new Uint8Array(S * S)
-        for (let z = 0; z < S; z++) for (let x = 0; x < S; x++) water[(S - 1 - z) * S + x] = p.mask.water[z * S + x] ? 1 : 0
-        const raster = paintedRaster({ layer: p.layer, layerWidth: p.image.width, layerHeight: p.image.height, water, size: S, baseBiome: p.baseBiome })
-        const detail = readDetailMap(S, S, raster, paintLegend(), S)
+        const water = new Uint8Array(sizeX * sizeZ)
+        for (let z = 0; z < sizeZ; z++) for (let x = 0; x < sizeX; x++) water[(sizeZ - 1 - z) * sizeX + x] = p.mask.water[z * sizeX + x] ? 1 : 0
+        const raster = paintedRaster({ layer: p.layer, layerWidth: p.image.width, layerHeight: p.image.height, water, sizeX, sizeZ, baseBiome: p.baseBiome })
+        const detail = readDetailMap(sizeX, sizeZ, raster, paintLegend(), { sizeX, sizeZ })
         const zones = deriveZones(zoneInputFromDetailMap(detail))
         if (!zones.ok) { setError(t(`${K}.issues`, { list: zones.issues.filter((i) => i.severity === 'error').map((i) => i.code).join(', ') })); return }
         const forest: number[] = []
         const mountain: number[] = []
         detail.entryOfNode.forEach((e, node) => { const m = detail.legend[e].meaning.kind; if (m === 'forest') forest.push(node); else if (m === 'mountain') mountain.push(node) })
-        hints = { forest, mountain, size: S }
+        hints = { forest, mountain, sizeX, sizeZ }
         const rng = createSeededRng(Math.floor(Math.random() * 1e9) + 1)
         result = await createMapWith(p.mapName, (template) => buildMapFromImage({ template, catalog, detail, zones, defaultBiome: p.baseBiome, rng }).container)
       }
@@ -108,8 +107,8 @@ export default function MapFromImageView({ onClose, onCreated }: Props) {
       if (p.file) useBackgroundImageStore.getState().setImage(p.file.name, p.file.buffer)
       if (hints) {
         const store = useRegionHintsStore.getState()
-        if (hints.forest.length > 0) store.paint(hints.forest, REGION_FOREST, hints.size, hints.size)
-        if (hints.mountain.length > 0) store.paint(hints.mountain, REGION_MOUNTAIN, hints.size, hints.size)
+        if (hints.forest.length > 0) store.paint(hints.forest, REGION_FOREST, hints.sizeX, hints.sizeZ)
+        if (hints.mountain.length > 0) store.paint(hints.mountain, REGION_MOUNTAIN, hints.sizeX, hints.sizeZ)
       }
       if (planned.current) usePendingPlanStore.getState().set(planned.current, useMapDocumentStore.getState().documentSerial, true)
       logInfo(`Created map from image: ${result.name} (${p.size.sizeX}x${p.size.sizeZ}, ${p.mask.stats.waterPct}% water${p.painted ? ', with fills' : ''}${planned.current ? ', plan sent to Generate on map to finish' : ''})`)

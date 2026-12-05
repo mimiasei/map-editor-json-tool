@@ -38,6 +38,10 @@ function displayColour(id: number): Rgb {
 
 /** The blank canvas: an empty sea this many pixels square; land is whatever is painted on it. */
 const BLANK_PX = 512
+/** The canvas of a blank map: its longer side is BLANK_PX and its shape is the map's. */
+function blankDims(sizeX: number, sizeZ: number): { w: number; h: number } {
+  return sizeX >= sizeZ ? { w: BLANK_PX, h: Math.max(8, Math.round((BLANK_PX * sizeZ) / sizeX)) } : { w: Math.max(8, Math.round((BLANK_PX * sizeX) / sizeZ)), h: BLANK_PX }
+}
 const BLANK_SEA: Rgb = [30, 110, 230]
 
 /** A blank canvas drawn from its layer: the sea colour where nothing is painted, each category's own colour elsewhere, so the shape finder works on what was painted. */
@@ -80,6 +84,8 @@ export function usePictureSession() {
   const [error, setError] = useState<string | null>(null)
   const [mask, setMask] = useState<LandWaterMask | null>(null)
   const size = parseSizeKey(sizeKey) ?? DEFAULT_MAP_SIZE
+  const sizeRef = useRef(size)
+  sizeRef.current = size
   // A blank canvas shows what was painted on it; a picture stays as it is.
   const image = useMemo(() => (blank && baseImage && layer ? composite(baseImage.width, baseImage.height, layer) : baseImage), [blank, baseImage, layer])
 
@@ -107,20 +113,34 @@ export function usePictureSession() {
     }
   }, [])
 
+  useEffect(() => {
+    if (!blank || !baseImage || !layerRef.current) return
+    const { w, h } = blankDims(size.sizeX, size.sizeZ)
+    if (w === baseImage.width && h === baseImage.height) return
+    const old = layerRef.current
+    const next = new Uint8Array(w * h)
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) next[y * w + x] = old[Math.min(baseImage.height - 1, Math.floor((y * baseImage.height) / h)) * baseImage.width + Math.min(baseImage.width - 1, Math.floor((x * baseImage.width) / w))]
+    undoRef.current = []
+    setUndo([])
+    layerRef.current = next
+    setBaseImage({ width: w, height: h, rgba: new Uint8ClampedArray(w * h * 4) })
+    setLayer(next)
+  }, [blank, baseImage, size.sizeX, size.sizeZ])
+
   /** No picture: an empty sea to paint land on (a square map size, as fills need). */
   const startBlank = useCallback(() => {
     setError(null)
     setFile(null)
     setPictureUrl((old) => { if (old) URL.revokeObjectURL(old); return null })
-    setBaseImage({ width: BLANK_PX, height: BLANK_PX, rgba: new Uint8ClampedArray(BLANK_PX * BLANK_PX * 4) })
+    const { w, h } = blankDims(sizeRef.current.sizeX, sizeRef.current.sizeZ)
+    setBaseImage({ width: w, height: h, rgba: new Uint8ClampedArray(w * h * 4) })
     setBlank(true)
     setSeaColours([BLANK_SEA])
     setLandColours([])
-    setLayer(new Uint8Array(BLANK_PX * BLANK_PX))
+    setLayer(new Uint8Array(w * h))
     undoRef.current = []
     setUndo([])
     setAutoInfo(null)
-    setSizeKey((k) => { const s = parseSizeKey(k); return s && s.sizeX === s.sizeZ ? k : presetKey(closestMapSize(128, 128)) })
     setTool('brush')
     setCategory(2)
   }, [])

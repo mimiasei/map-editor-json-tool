@@ -30,11 +30,11 @@ Mal biomer, innsjøer, elver, veier, byer (én spillerby per spiller, **Tilfeldi
 
 På fanen **Bilde** gir **Fyll en form** en form betydningen du velger under **Mal som**: en grunntype, **Hav eller innsjø**, **Skog**, **Fjell** eller en by. Den hvite omrisslinjen viser hva et klikk fyller. Farger innenfor toleransen teller, og hull i omrisset opp til hullinnstillingen lukkes, så en brutt kystlinje ikke lar fyllingen lekke.
 
-- **Start med et tomt kart** gir et tomt hav å male på, så du trenger ikke bilde: lag land med **Pensel**, **Rektangel**, **Ellipse** og **Fyll en form**, og sett så byer. Krever kvadratisk kartstørrelse.
+- **Start med et tomt kart** gir et tomt hav å male på, så du trenger ikke bilde: lag land med **Pensel**, **Rektangel**, **Ellipse** og **Fyll en form**, og sett så byer.
 - **Pensel** maler der en form ikke har omriss; **By** setter en spillers by eller en nøytral by.
 - **Angre** går tilbake (20 steg); **Fjern alle fyllinger** tømmer laget.
 - **Fyll automatisk** gjetter grunntyper, skoger, fjell og byer ut fra fargene i bildet (nøyaktig hvis det bruker fargene i tegnforklaringen); rediger resultatet, eller **Angre**. Musehjulet zoomer bildet.
-- **Opprett** leser så fyllingene: grunntyper, innsjøer og byer, med soner og portaler mellom landmasser. Skog- og fjellfyllinger blir Regioner-hint. Krever kvadratisk kartstørrelse. Ikke testet i spillet.
+- **Opprett** leser så fyllingene: grunntyper, innsjøer og byer, med soner og portaler mellom landmasser. Skog- og fjellfyllinger blir Regioner-hint. Ikke testet i spillet.
 
 ## Planen i samme vindu {#plan-here}
 

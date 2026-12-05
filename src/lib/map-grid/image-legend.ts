@@ -39,7 +39,9 @@ export interface DetailCity {
 }
 
 export interface DetailMap {
-  size: number
+  /** The map size in tiles (a map need not be square). */
+  sizeX: number
+  sizeZ: number
   legend: LegendEntry[]
   /** Per tile: the index of its legend entry. City entries never appear (the city's own pixels take the ground around them). */
   entryOfNode: Uint8Array
@@ -89,7 +91,9 @@ export function suggestLegend(width: number, height: number, rgba: Uint8ClampedA
   return out
 }
 
-export function readDetailMap(width: number, height: number, rgba: Uint8ClampedArray, legend: LegendEntry[], size: number): DetailMap {
+export function readDetailMap(width: number, height: number, rgba: Uint8ClampedArray, legend: LegendEntry[], size: number | { sizeX: number; sizeZ: number }): DetailMap {
+  const sizeX = typeof size === 'number' ? size : size.sizeX
+  const sizeZ = typeof size === 'number' ? size : size.sizeZ
   if (legend.length === 0 || legend.length >= UNSET) throw new Error('The legend needs between 1 and 254 colours')
   const isCity = (e: number) => legend[e].meaning.kind === 'city'
   const entry = new Uint8Array(width * height).fill(UNSET)
@@ -123,19 +127,19 @@ export function readDetailMap(width: number, height: number, rgba: Uint8ClampedA
   const threshold = speckThreshold(width, height)
   const specksMerged = mergeSpecks(entry, width, height, legend.length, threshold, isCity)
 
-  const entryOfNode = downscaleMajority(entry, width, height, size, size, legend.length)
+  const entryOfNode = downscaleMajority(entry, width, height, sizeX, sizeZ, legend.length)
 
   const cities = found
     .map((c): Omit<DetailCity, 'owner'> => {
-      const x = Math.min(size - 1, Math.floor(c.x * size / width))
-      const z = size - 1 - Math.min(size - 1, Math.floor(c.y * size / height))
-      return { node: z * size + x, x, z, pixels: c.pixels, entry: c.entry }
+      const x = Math.min(sizeX - 1, Math.floor(c.x * sizeX / width))
+      const z = sizeZ - 1 - Math.min(sizeZ - 1, Math.floor(c.y * sizeZ / height))
+      return { node: z * sizeX + x, x, z, pixels: c.pixels, entry: c.entry }
     })
     .sort((a, b) => a.x - b.x || a.z - b.z)
   const waterTiles = entryOfNode.filter((e) => legend[e].meaning.kind === 'water').length
   return {
-    size, legend, entryOfNode, cities: assignOwners(cities, legend),
-    stats: { unmatchedPct: +(100 * unmatched / (width * height)).toFixed(2), speckThresholdPx: threshold, specksMerged, waterPct: +(100 * waterTiles / (size * size)).toFixed(1) },
+    sizeX, sizeZ, legend, entryOfNode, cities: assignOwners(cities, legend),
+    stats: { unmatchedPct: +(100 * unmatched / (width * height)).toFixed(2), speckThresholdPx: threshold, specksMerged, waterPct: +(100 * waterTiles / (sizeX * sizeZ)).toFixed(1) },
   }
 }
 
