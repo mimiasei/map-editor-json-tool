@@ -892,7 +892,7 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
 
                   <MapPlanPanel
                     disabled={terrainLocked}
-                    onUse={(p) => { setPlanned(p); setGameTemplate({ fileName: 'ai-plan.rmg.json', name: p.name, json: p.json }); setSizeKey(p.sizeKey) }}
+                    onUse={(p) => { setMapName(p.plan.title); setPlanned(p); setGameTemplate({ fileName: 'ai-plan.rmg.json', name: p.name, json: p.json }); setSizeKey(p.sizeKey) }}
                   />
 
                   <div className="space-y-1.5">

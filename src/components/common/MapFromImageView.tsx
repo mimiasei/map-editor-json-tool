@@ -46,6 +46,11 @@ export default function MapFromImageView({ onClose, onCreated }: Props) {
   const [error, setError] = useState<string | null>(null)
   const s = usePlanSession({ onMap: { pictureUrl: p.pictureUrl }, onUse: (x) => { planned.current = x } })
 
+  // The plan's title (the name the description gives the world, or one made up for it) is the project's name; the name box shows it and can still be changed.
+  const planTitle = s.plan?.title ?? null
+  const { setMapName } = p
+  useEffect(() => { if (planTitle) setMapName(planTitle) }, [planTitle, setMapName])
+
   // The plan appears on its own tab the first time the service answers.
   const hasPlan = s.plan !== null
   useEffect(() => { if (hasPlan) setTab('plan') }, [hasPlan])

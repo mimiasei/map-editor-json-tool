@@ -164,6 +164,7 @@ Each beat has a \"kind\" and an optional \"note\" (one sentence, at most 180 cha
 Each slot's \"zone\" is the zone its town, guards or sites are in (use zone ids from \"zones\"): a town slot is that zone's town, a squad slot its guards, an object slot sites in that zone. \
 Acts: beats run in order and a beat starts only when the one before is done, so an act 2 beat comes after all of act 1; begin each beat's note with its act (\"Act 2: ...\") when the description names acts. The last beat of the whole story is the finale with victory.\n\n\
 Language: write the title, the zone names and the hero names in the language the description itself is written in (an English description gets English names, a Norwegian one Norwegian names); never switch language. \
+\"title\" is the name the description gives to the map, the world, the land or the country, exactly as written; when it names none, invent a short fitting name of your own (2 to 4 words, never a generic one such as \"Generated map\"). The app uses the title as the name of the project. \
 Every start zone gets a distinct character as \"hero\": a name from the description when it gives one, otherwise an invented name that fits the setting (never a placeholder such as \"Hero One\"). \
 Dangerous places (a dark lord's land) get high danger and fitting biomes; homelands get danger 1 to 2.\n\n\
 Example of a valid reply:\n\

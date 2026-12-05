@@ -207,7 +207,7 @@ export default function GenerateOnMapDialog({ open, onOpenChange }: Props) {
         }
         const out = await generateOnMap(current, catalog, plannedNow ? adjustLayersForPlan(baseLayers, plannedNow.plan, catalog) : baseLayers, createSeededRng(Math.floor(Math.random() * 2 ** 31)), (label, pct) => setProgress({ label, pct }), abort.signal)
         // The plan's names, danger, goal, heroes and items go onto the finished map before it is written (still one undo step).
-        const applied = plannedNow ? applyPlanToMap({ container: out.container, before: current, plan: plannedNow.plan, catalog, mapName: useScenarioStore.getState().mapName || 'map', existingHeroSids: Object.keys(useScenarioStore.getState().customHeroes), existingArtifactIds: Object.keys(useScenarioStore.getState().customArtifacts) }) : null
+        const applied = plannedNow ? applyPlanToMap({ container: out.container, before: current, plan: plannedNow.plan, catalog, mapName: plannedNow?.plan.title || useScenarioStore.getState().mapName || 'map', existingHeroSids: Object.keys(useScenarioStore.getState().customHeroes), existingArtifactIds: Object.keys(useScenarioStore.getState().customArtifacts) }) : null
         if (applied) {
           for (const note of applied.notes) out.warnings.push(note)
           logInfo(`Plan on the map: ${applied.guardsScaled} guards scaled, ${applied.dressed.named} towns named, goal ${applied.dressed.goal ? `${applied.dressed.goal.kind} ${applied.dressed.goal.name}` : 'none'}${applied.notes.length > 0 ? `; ${applied.notes.join(' ')}` : ''}`)
@@ -217,7 +217,7 @@ export default function GenerateOnMapDialog({ open, onOpenChange }: Props) {
         useMapContextStore.getState().setContext(extractMapContext(containerToRawBlocks(applied?.container ?? out.container)))
         // The map is the open one now: the names' texts, heroes, items and the story go into its project.
         if (applied && plannedNow) {
-          const registered = await registerPlanResult({ dressed: applied.dressed, plan: plannedNow.plan, description: plannedNow.description, withStory: plannedNow.withStory, textLang: plannedNow.textLang, mapName: useScenarioStore.getState().mapName || 'map', seed: Math.floor(Math.random() * 1e9) })
+          const registered = await registerPlanResult({ dressed: applied.dressed, plan: plannedNow.plan, description: plannedNow.description, withStory: plannedNow.withStory, textLang: plannedNow.textLang, mapName: plannedNow?.plan.title || useScenarioStore.getState().mapName || 'map', seed: Math.floor(Math.random() * 1e9) })
           for (const line of registered.logs) logInfo(line)
           if (registered.storyError) out.warnings.push(registered.storyError)
         }
