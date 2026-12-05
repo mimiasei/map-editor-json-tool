@@ -32,11 +32,12 @@ Na karcie **Obraz** **Wypełnij kształt** nadaje kształtowi znaczenie wybrane 
 
 - **Pędzel** maluje tam, gdzie kształt nie ma konturu; **Miasto** stawia miasto gracza albo neutralne.
 - **Cofnij** wraca (20 kroków); **Usuń wszystkie wypełnienia** czyści warstwę.
+- **Wypełnij automatycznie** zgaduje rodzaje terenu, lasy, góry i miasta z kolorów obrazu (dokładnie, gdy używa kolorów legendy); popraw wynik albo **Cofnij**. Ctrl + kółko myszy powiększa obraz.
 - **Utwórz** odczytuje wypełnienia: rodzaje terenu, jeziora i miasta, ze strefami i portalami między lądami. Wypełnienia lasu i gór stają się podpowiedziami Regionów. Wymaga kwadratowego rozmiaru mapy. Niesprawdzone w grze.
 
 ## Plan w tym samym oknie {#plan-here}
 
-Pole opisu po lewej i karta **Plan** działają jak przy losowej mapie. Plan zostaje po kliknięciu **Utwórz** i jest ustawiany, gdy otworzysz Generuj na mapie dla nowej mapy.
+Pole opisu po lewej i karta **Plan** działają jak przy losowej mapie. Z planem **Utwórz** robi mapę z obrazu i kończy ją przez Generuj na mapie z planem; bez planu malujesz dalej i kończysz sam.
 
 ## Opisz mapę {#describe}
 

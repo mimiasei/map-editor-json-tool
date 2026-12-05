@@ -14,7 +14,7 @@ import { biomeName } from '@/lib/map-grid/terrain-names'
 import { BIOME_BASE_COLORS, type BiomeId } from '@/lib/map-grid/terrain-colors'
 import { decodeImageToRgba, imageMimeType } from '@/lib/map-grid/image-decode'
 import { DEFAULT_SEA_TOLERANCE, reduceToLandWater, suggestSeaColour, type LandWaterMask, type Rgb } from '@/lib/map-grid/image-reduce'
-import { PAINT_CATEGORIES, applyMask, contourPixels, discAt, regionAt, shrinkRgba } from '@/lib/map-grid/image-fill'
+import { PAINT_CATEGORIES, applyMask, autoFillLayer, cityRadius, contourPixels, discAt, regionAt, shrinkRgba } from '@/lib/map-grid/image-fill'
 import { closestMapSize, DEFAULT_MAP_SIZE, parseSizeKey, presetKey } from '@/lib/map-size'
 import { openImageFile } from '@/lib/native-fs'
 
@@ -119,11 +119,25 @@ export function usePictureSession() {
     setLayer(prev)
   }, [])
   const clearFills = useCallback(() => edit((n) => n.fill(0)), [edit])
+  const [autoInfo, setAutoInfo] = useState<{ mode: 'legend' | 'guess'; cities: number } | null>(null)
+  /** A first guess for the whole picture, one undo step; land and water stay the sea picks'. */
+  const autoFill = useCallback(() => {
+    if (!image || !mask) return
+    const { sizeX, sizeZ } = mask
+    const isWater = (i: number): boolean => {
+      const x = i % image.width
+      const y = Math.floor(i / image.width)
+      return mask.water[(sizeZ - 1 - Math.floor((y * sizeZ) / image.height)) * sizeX + Math.floor((x * sizeX) / image.width)] === 1
+    }
+    const result = autoFillLayer({ width: image.width, height: image.height, rgba: image.rgba, isWater, mapSizeX: sizeX })
+    edit((next) => next.set(result.layer))
+    setAutoInfo({ mode: result.mode, cities: result.cities })
+  }, [image, mask, edit])
   const painted = useMemo(() => !!layer && layer.some((v) => v !== 0), [layer])
 
   return {
     file, image, pictureUrl, mapName, setMapName, sizeKey, setSizeKey, size, baseBiome, setBaseBiome, seaColours, setSeaColours, landColours, setLandColours, tolerance, setTolerance,
-    tool, setTool, category, setCategory, fillTolerance, setFillTolerance, gap, setGap, brush, setBrush, layer, edit, undo, undoLast, clearFills, painted, error, setError, mask, pick,
+    tool, setTool, category, setCategory, fillTolerance, setFillTolerance, gap, setGap, brush, setBrush, layer, edit, undo, undoLast, clearFills, autoFill, autoInfo, painted, error, setError, mask, pick,
   }
 }
 
@@ -172,6 +186,34 @@ export function PictureEditor({ p }: { p: PictureSession }) {
   const [hover, setHover] = useState<{ x: number; y: number } | null>(null)
   const [outline, setOutline] = useState<number[]>([])
   const stroke = useRef(false)
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const pan = useRef<{ x: number; y: number; left: number; top: number } | null>(null)
+  const [zoom, setZoom] = useState(1)
+  const clampZoom = (z: number) => Math.min(8, Math.max(1, z))
+  // Zoom keeps the point under the pointer (or the middle of the view) where it is.
+  const zoomTo = useCallback((next: number, clientX?: number, clientY?: number) => {
+    const el = scrollRef.current
+    if (!el) { setZoom(clampZoom(next)); return }
+    const rect = el.getBoundingClientRect()
+    const px = (clientX ?? rect.left + rect.width / 2) - rect.left
+    const py = (clientY ?? rect.top + rect.height / 2) - rect.top
+    const fx = (el.scrollLeft + px) / el.scrollWidth
+    const fy = (el.scrollTop + py) / el.scrollHeight
+    setZoom(clampZoom(next))
+    requestAnimationFrame(() => { el.scrollLeft = fx * el.scrollWidth - px; el.scrollTop = fy * el.scrollHeight - py })
+  }, [])
+  // Ctrl + wheel zooms (a plain wheel keeps scrolling the window); the listener is not passive so the page does not zoom too.
+  useEffect(() => {
+    const el = scrollRef.current
+    if (!el) return
+    const onWheel = (e: WheelEvent) => {
+      if (!e.ctrlKey && !e.metaKey) return
+      e.preventDefault()
+      zoomTo(zoom * (e.deltaY < 0 ? 1.2 : 1 / 1.2), e.clientX, e.clientY)
+    }
+    el.addEventListener('wheel', onWheel, { passive: false })
+    return () => el.removeEventListener('wheel', onWheel)
+  }, [image, zoom, zoomTo])
 
   // The picture itself, drawn once per image into a canvas of its own.
   useEffect(() => {
@@ -267,7 +309,14 @@ export function PictureEditor({ p }: { p: PictureSession }) {
     p.edit((next) => applyMask(next, discAt(image!.width, image!.height, Math.floor(x), Math.floor(y), radius), cat), step)
 
   const handleDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    if (!image || e.button !== 0) return
+    if (!image) return
+    if (e.button === 1 && scrollRef.current) {
+      e.preventDefault()
+      pan.current = { x: e.clientX, y: e.clientY, left: scrollRef.current.scrollLeft, top: scrollRef.current.scrollTop }
+      e.currentTarget.setPointerCapture(e.pointerId)
+      return
+    }
+    if (e.button !== 0) return
     const { x, y } = at(e)
     if (tool === 'sea' || tool === 'addSea' || tool === 'land') {
       const picked = meanColour(image.width, image.height, image.rgba, Math.floor(x), Math.floor(y))
@@ -287,11 +336,16 @@ export function PictureEditor({ p }: { p: PictureSession }) {
   }
   const handleMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (!image) return
+    if (pan.current && scrollRef.current) {
+      scrollRef.current.scrollLeft = pan.current.left - (e.clientX - pan.current.x)
+      scrollRef.current.scrollTop = pan.current.top - (e.clientY - pan.current.y)
+      return
+    }
     const pt = at(e)
     setHover(pt)
     if (stroke.current && tool === 'brush') stamp(pt.x, pt.y, brush, category, false)
   }
-  const stopStroke = () => { stroke.current = false }
+  const stopStroke = () => { stroke.current = false; pan.current = null }
 
   if (!image) return <p className="flex h-full min-h-48 items-center justify-center rounded border border-dashed border-border p-6 text-center text-sm text-muted-foreground">{t('common.mapFromImageDialog.noPicture')}</p>
 
@@ -326,6 +380,7 @@ export function PictureEditor({ p }: { p: PictureSession }) {
         {toolButton('brush', t('common.mapFromImageDialog.toolBrush'))}
         {toolButton('city', t('common.mapFromImageDialog.toolCity'))}
         <span className="ml-auto flex items-center gap-1">
+          <Button type="button" size="sm" variant="outline" className="h-7" onClick={p.autoFill} disabled={!p.mask} title={t('common.mapFromImageDialog.autoFillHint')}>{t('common.mapFromImageDialog.autoFill')}</Button>
           <Button type="button" size="sm" variant="ghost" className="h-7" onClick={p.undoLast} disabled={p.undo.length === 0}>{t('common.mapFromImageDialog.undo')}</Button>
           <Button type="button" size="sm" variant="ghost" className="h-7" onClick={p.clearFills} disabled={!p.painted}>{t('common.mapFromImageDialog.clearFills')}</Button>
         </span>
@@ -374,16 +429,27 @@ export function PictureEditor({ p }: { p: PictureSession }) {
         </div>
       )}
 
+      {p.autoInfo && <p className="text-[11px] text-muted-foreground">{t(p.autoInfo.mode === 'legend' ? 'common.mapFromImageDialog.autoDoneLegend' : 'common.mapFromImageDialog.autoDoneGuess', { cities: p.autoInfo.cities })}</p>}
+      <div className="flex flex-wrap items-center gap-2 text-xs">
+        <Button type="button" size="sm" variant="outline" className="h-7 w-7 p-0" onClick={() => zoomTo(zoom / 1.25)} disabled={zoom <= 1} aria-label={t('common.mapFromImageDialog.zoomOut')}>-</Button>
+        <Slider className="w-40" min={1} max={8} step={0.25} value={[zoom]} onValueChange={([v]) => zoomTo(v)} />
+        <Button type="button" size="sm" variant="outline" className="h-7 w-7 p-0" onClick={() => zoomTo(zoom * 1.25)} disabled={zoom >= 8} aria-label={t('common.mapFromImageDialog.zoomIn')}>+</Button>
+        <Button type="button" size="sm" variant="ghost" className="h-7" onClick={() => zoomTo(1)} disabled={zoom === 1}>{t('common.mapFromImageDialog.zoomFit')}</Button>
+        <span className="tabular-nums text-muted-foreground">{t('common.mapFromImageDialog.zoomLabel', { value: zoom.toFixed(2).replace(/\.?0+$/, '') })}</span>
+        <span className="text-[11px] text-muted-foreground">{t('common.mapFromImageDialog.zoomHint')}</span>
+      </div>
       <div className="flex flex-wrap items-start gap-3">
-        <canvas
-          ref={viewRef}
-          onPointerDown={handleDown}
-          onPointerMove={handleMove}
-          onPointerUp={stopStroke}
-          onPointerLeave={() => { stopStroke(); setHover(null) }}
-          className="min-w-0 max-w-full flex-1 cursor-crosshair rounded border border-border"
-          style={{ aspectRatio: `${image.width} / ${image.height}`, maxHeight: '52vh', objectFit: 'contain' }}
-        />
+        <div ref={scrollRef} className="min-w-0 flex-1 overflow-auto rounded border border-border" style={{ maxHeight: '56vh' }}>
+          <canvas
+            ref={viewRef}
+            onPointerDown={handleDown}
+            onPointerMove={handleMove}
+            onPointerUp={stopStroke}
+            onPointerLeave={() => { stopStroke(); setHover(null) }}
+            className="block cursor-crosshair"
+            style={{ width: `${zoom * 100}%`, aspectRatio: `${image.width} / ${image.height}` }}
+          />
+        </div>
         <div className="space-y-1">
           <Label className="text-xs">{p.mask ? t('common.mapFromImageDialog.result', { size: `${p.mask.sizeX}×${p.mask.sizeZ}`, pct: p.mask.stats.waterPct }) : ' '}</Label>
           <canvas ref={previewRef} className="rounded border border-border" style={{ width: 160, height: Math.round((160 * p.size.sizeZ) / p.size.sizeX), imageRendering: 'pixelated' }} />
@@ -391,11 +457,6 @@ export function PictureEditor({ p }: { p: PictureSession }) {
       </div>
     </div>
   )
-}
-
-/** A city blob about 2.5 tiles across at the map's size, as the legend reader needs (it drops blobs under 9 tiles' worth of pixels). */
-function cityRadius(imageWidth: number, mapSizeX: number): number {
-  return Math.max(3, Math.ceil((2.5 * imageWidth) / mapSizeX))
 }
 
 /** The mean of the 3x3 pixels round a click, so a noisy or anti-aliased pixel does not become the colour. */

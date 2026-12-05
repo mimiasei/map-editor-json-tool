@@ -7,13 +7,16 @@ import type { PlannedTemplate } from '@/components/common/MapPlanPanel'
 interface PendingPlanState {
   planned: PlannedTemplate | null
   serial: number
-  set: (planned: PlannedTemplate, serial: number) => void
+  /** Generate on map finishes the map by itself as soon as it opens (the plan is the description of a finished map). */
+  autoFinish: boolean
+  set: (planned: PlannedTemplate, serial: number, autoFinish?: boolean) => void
   clear: () => void
 }
 
 export const usePendingPlanStore = create<PendingPlanState>((set) => ({
   planned: null,
   serial: -1,
-  set: (planned, serial) => set({ planned, serial }),
-  clear: () => set({ planned: null, serial: -1 }),
+  autoFinish: false,
+  set: (planned, serial, autoFinish = false) => set({ planned, serial, autoFinish }),
+  clear: () => set({ planned: null, serial: -1, autoFinish: false }),
 }))

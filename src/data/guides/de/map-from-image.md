@@ -32,11 +32,12 @@ Auf dem Reiter **Bild** gibt **Fläche füllen** einer Fläche die Bedeutung, di
 
 - **Pinsel** malt dort, wo eine Fläche keinen Umriss hat; **Stadt** setzt die Stadt eines Spielers oder eine neutrale.
 - **Rückgängig** geht zurück (20 Schritte); **Alle Füllungen löschen** leert die Ebene.
+- **Automatisch füllen** schätzt Bodenarten, Wälder, Berge und Städte aus den Farben des Bildes (genau, wenn es die Farben der Legende nutzt); bearbeite das Ergebnis oder nutze **Rückgängig**. Strg + Mausrad zoomt das Bild.
 - **Erstellen** liest dann die Füllungen: Bodenarten, Seen und Städte, mit Zonen und Portalen zwischen Landmassen. Wald- und Berg-Füllungen werden zu Regionen-Hinweisen. Braucht eine quadratische Kartengröße. Im Spiel ungetestet.
 
 ## Plan im selben Fenster {#plan-here}
 
-Das Beschreibungsfeld links und der Reiter **Plan** funktionieren wie bei einer Zufallskarte. Der Plan bleibt beim Klick auf **Erstellen** erhalten und wird gesetzt, wenn du Auf der Karte generieren für die neue Karte öffnest.
+Das Beschreibungsfeld links und der Reiter **Plan** funktionieren wie bei einer Zufallskarte. Mit Plan erstellt **Erstellen** die Karte aus dem Bild und schließt sie dann mit Auf der Karte generieren und dem Plan ab; ohne Plan malst du weiter und schließt sie selbst ab.
 
 ## Die Karte beschreiben {#describe}
 

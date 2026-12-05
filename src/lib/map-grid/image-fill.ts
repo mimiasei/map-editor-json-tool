@@ -236,3 +236,129 @@ export function shrinkRgba(width: number, height: number, rgba: Uint8ClampedArra
   }
   return { width: w, height: h, rgba: out }
 }
+
+// ─── A first guess ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+// Fills the whole picture at once so the user starts from something to correct. A picture painted in the legend's flat colours (a sample of the design, or one made by hand with them) is read
+// exactly. Any other picture is guessed from the colour of each land pixel (green is grass or, when dark, forest; grey is mountain; white is snow; yellow is sand; dark red-brown is dirt or
+// autumn; black is lava; purple is deathland) and small round dots of a saturated colour are taken for cities. Land and water are the caller's (the sea picks), so water is never painted here.
+
+import { blobs, mergeSpecks, speckThreshold } from './image-raster'
+
+const CLASSES = 20
+const CITY_FIRST = 11
+const CITY_NEUTRAL = 19
+/** Share of the land pixels that must sit on a legend colour for the picture to count as painted in the legend. */
+const LEGEND_SHARE = 0.7
+const LEGEND_TOLERANCE = 48
+
+const categoryOf = (key: string): number => PAINT_CATEGORIES.find((c) => c.key === key)!.id
+
+function hsv(r: number, g: number, b: number): [number, number, number] {
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min
+  let h = 0
+  if (d > 0) h = max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4
+  return [h * 60, max === 0 ? 0 : d / max, max / 255]
+}
+
+/** The category a colour most likely means as ground, forest or mountain, or 0 when it is none of them. */
+export function guessCategory(r: number, g: number, b: number): number {
+  const [h, s, v] = hsv(r, g, b)
+  if (v < 0.2) return categoryOf('biome6')
+  if (s < 0.12) return v > 0.85 ? categoryOf('biome4') : categoryOf('mountain')
+  if (h >= 70 && h < 170) return v < 0.42 ? categoryOf('forest') : categoryOf('biome1')
+  if (h >= 35 && h < 70) return s >= 0.35 && v >= 0.6 ? categoryOf('biome2') : v < 0.55 ? categoryOf('biome7') : categoryOf('biome2')
+  if (h >= 10 && h < 35) return v < 0.5 ? categoryOf('biome7') : categoryOf('biome5')
+  if (h >= 170 && h < 250) return s < 0.35 && v > 0.8 ? categoryOf('biome4') : 0
+  if (h >= 250 && h < 340) return categoryOf('biome3')
+  return categoryOf('biome5')
+}
+
+export interface AutoFillResult {
+  layer: Uint8Array
+  /** `legend`: read exactly from the legend's colours; `guess`: from the colours' look. */
+  mode: 'legend' | 'guess'
+  cities: number
+}
+
+export function autoFillLayer(options: {
+  width: number
+  height: number
+  rgba: Uint8ClampedArray
+  isWater: (pixel: number) => boolean
+  /** The map's width in tiles, for the size of a city blob. */
+  mapSizeX: number
+}): AutoFillResult {
+  const { width, height, rgba, isWater, mapSizeX } = options
+  const total = width * height
+  const px = (i: number): Rgb => [rgba[i * 4], rgba[i * 4 + 1], rgba[i * 4 + 2]]
+
+  // 1. the legend's own colours
+  const legendEntry = new Uint8Array(total)
+  let land = 0
+  let onLegend = 0
+  for (let i = 0; i < total; i++) {
+    if (isWater(i)) continue
+    land++
+    const c = px(i)
+    for (const cat of PAINT_CATEGORIES) {
+      if (cat.meaning.kind === 'water') continue
+      if (distance(c, cat.legend) <= LEGEND_TOLERANCE) { legendEntry[i] = cat.id; onLegend++; break }
+    }
+  }
+  if (land > 0 && onLegend / land >= LEGEND_SHARE) {
+    const entry = legendEntry
+    for (let i = 0; i < total; i++) if (isWater(i)) entry[i] = 1
+    mergeSpecks(entry, width, height, CLASSES, speckThreshold(width, height), (e) => PAINT_CATEGORIES.find((c) => c.id === e)?.meaning.kind === 'city')
+    const layer = new Uint8Array(total)
+    for (let i = 0; i < total; i++) layer[i] = entry[i] === 1 ? 0 : entry[i]
+    const cityIds = new Set(PAINT_CATEGORIES.filter((c) => c.meaning.kind === 'city').map((c) => c.id))
+    // a city dot of the legend is a few pixels: widen it so it survives the shrinking to tiles
+    const cities = blobs(width, height, (i) => cityIds.has(layer[i]))
+    const radius = cityRadius(width, mapSizeX)
+    let count = 0
+    for (const pixels of cities) {
+      if (pixels.length < 9) continue
+      count++
+      const id = layer[pixels[0]]
+      const cx = Math.round(pixels.reduce((a, n) => a + (n % width), 0) / pixels.length)
+      const cy = Math.round(pixels.reduce((a, n) => a + Math.floor(n / width), 0) / pixels.length)
+      applyMask(layer, discAt(width, height, cx, cy, radius), id)
+    }
+    return { layer, mode: 'legend', cities: count }
+  }
+
+  // 2. a guess from the look of each colour
+  const entry = new Uint8Array(total)
+  for (let i = 0; i < total; i++) {
+    if (isWater(i)) { entry[i] = 1; continue }
+    const [r, g, b] = px(i)
+    entry[i] = guessCategory(r, g, b)
+  }
+  // dots of a saturated colour that are small, compact and not water: cities
+  const marker = (i: number): boolean => {
+    if (isWater(i)) return false
+    const [, s, v] = hsv(...px(i))
+    return s > 0.7 && v > 0.6
+  }
+  const dots: { x: number; y: number }[] = []
+  for (const pixels of blobs(width, height, marker)) {
+    if (pixels.length < total * 0.00004 || pixels.length > total * 0.004) continue
+    let x0 = width, x1 = 0, y0 = height, y1 = 0, sx = 0, sy = 0
+    for (const n of pixels) { const x = n % width, y = Math.floor(n / width); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); sx += x; sy += y }
+    const bw = x1 - x0 + 1, bh = y1 - y0 + 1
+    if (pixels.length / (bw * bh) < 0.5 || Math.max(bw, bh) / Math.min(bw, bh) > 2.5) continue
+    dots.push({ x: Math.round(sx / pixels.length), y: Math.round(sy / pixels.length) })
+    for (const n of pixels) entry[n] = 0
+  }
+  mergeSpecks(entry, width, height, CLASSES, speckThreshold(width, height))
+  const layer = new Uint8Array(total)
+  for (let i = 0; i < total; i++) layer[i] = entry[i] === 1 ? 0 : entry[i]
+  // the first two dots (left to right) are the players' cities, the rest neutral
+  dots.sort((a, b) => a.x - b.x).slice(0, 8).forEach((d, k) => applyMask(layer, discAt(width, height, d.x, d.y, cityRadius(width, mapSizeX)), k < 2 ? CITY_FIRST + k : CITY_NEUTRAL))
+  return { layer, mode: 'guess', cities: Math.min(dots.length, 8) }
+}
+
+/** A city blob about 2.5 tiles across at the map's size, as the legend reader needs (it drops blobs under 9 tiles' worth of pixels). */
+export function cityRadius(imageWidth: number, mapSizeX: number): number {
+  return Math.max(3, Math.ceil((2.5 * imageWidth) / mapSizeX))
+}

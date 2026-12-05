@@ -139,11 +139,15 @@ export default function GenerateOnMapDialog({ open, onOpenChange }: Props) {
   // A plan made in the map-from-image window for this very map is set when the dialog opens.
   const pendingPlan = usePendingPlanStore((st) => st.planned)
   const pendingSerial = usePendingPlanStore((st) => st.serial)
+  const pendingFinish = usePendingPlanStore((st) => st.autoFinish)
   useEffect(() => {
     if (!open || !pendingPlan) return
-    if (pendingSerial === documentSerial) setPlanned(pendingPlan)
     usePendingPlanStore.getState().clear()
-  }, [open, pendingPlan, pendingSerial, documentSerial])
+    if (pendingSerial !== documentSerial) return
+    setPlanned(pendingPlan)
+    if (pendingFinish && catalog) handleGenerate(true, pendingPlan)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, pendingPlan, pendingSerial, pendingFinish, documentSerial])
 
   // Borders need zones: the ones the terrain layer lays out in this run, or the map's own (a generated map keeps them as areas).
   const mapZoneCount = useMapContextStore((s) => s.context?.zoneAreas?.length ?? 0)
@@ -161,7 +165,7 @@ export default function GenerateOnMapDialog({ open, onOpenChange }: Props) {
   const nothingChosen = (!terrainOn || definedZones || terrainBiomes.size === 0) && !bordersChosen && !waterOn && !elevationOn && !minesOn && !roadsOn && !riversOn && (!treasuresOn || treasureTypes.size === 0) && (!decorationsOn || decorationTypes.size === 0) && !interactablesOn && !encountersOn
 
   /** `finish`: every layer on with every kind, and the terrain laid out with zones when the map is still a blank one-biome map (otherwise the terrain stays). */
-  const handleGenerate = (finish = false) => {
+  const handleGenerate = (finish = false, plannedNow: PlannedTemplate | null = planned) => {
     const current = useMapDocumentStore.getState().container
     if (!current || !catalog) return
     setBusy(true)
@@ -201,9 +205,9 @@ export default function GenerateOnMapDialog({ open, onOpenChange }: Props) {
           interactables: finish || interactablesOn ? { density: interactableDensity, disabledSids } : undefined,
           encounters: finish || encountersOn ? { density: encounterDensity, guardExisting } : undefined,
         }
-        const out = await generateOnMap(current, catalog, planned ? adjustLayersForPlan(baseLayers, planned.plan, catalog) : baseLayers, createSeededRng(Math.floor(Math.random() * 2 ** 31)), (label, pct) => setProgress({ label, pct }), abort.signal)
+        const out = await generateOnMap(current, catalog, plannedNow ? adjustLayersForPlan(baseLayers, plannedNow.plan, catalog) : baseLayers, createSeededRng(Math.floor(Math.random() * 2 ** 31)), (label, pct) => setProgress({ label, pct }), abort.signal)
         // The plan's names, danger, goal, heroes and items go onto the finished map before it is written (still one undo step).
-        const applied = planned ? applyPlanToMap({ container: out.container, before: current, plan: planned.plan, catalog, mapName: useScenarioStore.getState().mapName || 'map', existingHeroSids: Object.keys(useScenarioStore.getState().customHeroes), existingArtifactIds: Object.keys(useScenarioStore.getState().customArtifacts) }) : null
+        const applied = plannedNow ? applyPlanToMap({ container: out.container, before: current, plan: plannedNow.plan, catalog, mapName: useScenarioStore.getState().mapName || 'map', existingHeroSids: Object.keys(useScenarioStore.getState().customHeroes), existingArtifactIds: Object.keys(useScenarioStore.getState().customArtifacts) }) : null
         if (applied) {
           for (const note of applied.notes) out.warnings.push(note)
           logInfo(`Plan on the map: ${applied.guardsScaled} guards scaled, ${applied.dressed.named} towns named, goal ${applied.dressed.goal ? `${applied.dressed.goal.kind} ${applied.dressed.goal.name}` : 'none'}${applied.notes.length > 0 ? `; ${applied.notes.join(' ')}` : ''}`)
@@ -212,8 +216,8 @@ export default function GenerateOnMapDialog({ open, onOpenChange }: Props) {
         useMapDocumentStore.setState({ container: applied?.container ?? out.container, mapIsDirty: true })
         useMapContextStore.getState().setContext(extractMapContext(containerToRawBlocks(applied?.container ?? out.container)))
         // The map is the open one now: the names' texts, heroes, items and the story go into its project.
-        if (applied && planned) {
-          const registered = await registerPlanResult({ dressed: applied.dressed, plan: planned.plan, description: planned.description, withStory: planned.withStory, textLang: planned.textLang, mapName: useScenarioStore.getState().mapName || 'map', seed: Math.floor(Math.random() * 1e9) })
+        if (applied && plannedNow) {
+          const registered = await registerPlanResult({ dressed: applied.dressed, plan: plannedNow.plan, description: plannedNow.description, withStory: plannedNow.withStory, textLang: plannedNow.textLang, mapName: useScenarioStore.getState().mapName || 'map', seed: Math.floor(Math.random() * 1e9) })
           for (const line of registered.logs) logInfo(line)
           if (registered.storyError) out.warnings.push(registered.storyError)
         }

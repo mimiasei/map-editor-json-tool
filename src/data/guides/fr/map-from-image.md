@@ -32,11 +32,12 @@ Sous l’onglet **Image**, **Remplir une forme** donne à une forme le sens choi
 
 - **Pinceau** peint là où une forme n’a pas de contour ; **Ville** place la ville d’un joueur ou une ville neutre.
 - **Annuler** revient en arrière (20 étapes) ; **Effacer tous les remplissages** vide le calque.
+- **Remplir automatiquement** devine types de sol, forêts, montagnes et villes d’après les couleurs de l’image (exactement, si elle utilise les couleurs de la légende) ; corrigez le résultat ou **Annuler**. Ctrl + molette zoome l’image.
 - **Créer** lit ensuite les remplissages : types de sol, lacs et villes, avec zones et portails entre masses de terre. Les remplissages de forêt et de montagne deviennent des indications Régions. Demande une taille de carte carrée. Non testé dans le jeu.
 
 ## Le plan dans la même fenêtre {#plan-here}
 
-La zone de description à gauche et l’onglet **Plan** fonctionnent comme pour une carte aléatoire. Le plan est gardé au clic sur **Créer** et appliqué quand vous ouvrez Générer sur la carte pour la nouvelle carte.
+La zone de description à gauche et l’onglet **Plan** fonctionnent comme pour une carte aléatoire. Avec un plan, **Créer** fait la carte depuis l’image puis la termine avec Générer sur la carte et le plan ; sans plan, vous peignez et terminez vous-même.
 
 ## Décrire la carte {#describe}
 

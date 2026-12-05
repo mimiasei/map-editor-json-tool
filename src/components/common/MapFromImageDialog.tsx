@@ -28,7 +28,8 @@ interface Props {
   open: boolean
   onOpenChange: (open: boolean) => void
   /** Called after the map is created and loaded, same shape as opening one. */
-  onCreated: (result: { name: string; warnings: string[] }) => void
+  /** `finish`: the map has a plan, so Generate on map should open and finish it. */
+  onCreated: (result: { name: string; warnings: string[]; finish: boolean }) => void
 }
 
 const K = 'common.mapFromImageDialog'
@@ -86,9 +87,9 @@ export default function MapFromImageDialog({ open, onOpenChange, onCreated }: Pr
         if (hints.forest.length > 0) store.paint(hints.forest, REGION_FOREST, hints.size, hints.size)
         if (hints.mountain.length > 0) store.paint(hints.mountain, REGION_MOUNTAIN, hints.size, hints.size)
       }
-      if (planned.current) usePendingPlanStore.getState().set(planned.current, useMapDocumentStore.getState().documentSerial)
-      logInfo(`Created map from image: ${result.name} (${p.size.sizeX}x${p.size.sizeZ}, ${p.mask.stats.waterPct}% water${p.painted ? ', with fills' : ''}${planned.current ? ', plan kept for Generate on map' : ''})`)
-      onCreated({ name: result.name, warnings: result.warnings })
+      if (planned.current) usePendingPlanStore.getState().set(planned.current, useMapDocumentStore.getState().documentSerial, true)
+      logInfo(`Created map from image: ${result.name} (${p.size.sizeX}x${p.size.sizeZ}, ${p.mask.stats.waterPct}% water${p.painted ? ', with fills' : ''}${planned.current ? ', plan sent to Generate on map to finish' : ''})`)
+      onCreated({ name: result.name, warnings: result.warnings, finish: planned.current !== null })
       onOpenChange(false)
     } catch (e) {
       logError(`Failed to create a map from an image: ${e instanceof Error ? e.message : String(e)}`)

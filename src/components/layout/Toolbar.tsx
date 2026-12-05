@@ -1726,11 +1726,13 @@ export default function Toolbar({
         <MapFromImageDialog
           open={mapFromImageOpen}
           onOpenChange={setMapFromImageOpen}
-          onCreated={({ warnings }) => {
+          onCreated={({ warnings, finish }) => {
             if (warnings.length > 0) {
               setImportWarnings(warnings)
               setImportFeedbackOpen(true)
             }
+            // a plan came with the picture: Generate on map opens and finishes the map with it
+            if (finish) setGenerateOnMapOpen(true)
           }}
         />
       )}

@@ -32,11 +32,12 @@ På fanen **Bilde** gir **Fyll en form** en form betydningen du velger under **M
 
 - **Pensel** maler der en form ikke har omriss; **By** setter en spillers by eller en nøytral by.
 - **Angre** går tilbake (20 steg); **Fjern alle fyllinger** tømmer laget.
+- **Fyll automatisk** gjetter grunntyper, skoger, fjell og byer ut fra fargene i bildet (nøyaktig hvis det bruker fargene i tegnforklaringen); rediger resultatet, eller **Angre**. Ctrl + musehjul zoomer bildet.
 - **Opprett** leser så fyllingene: grunntyper, innsjøer og byer, med soner og portaler mellom landmasser. Skog- og fjellfyllinger blir Regioner-hint. Krever kvadratisk kartstørrelse. Ikke testet i spillet.
 
 ## Planen i samme vindu {#plan-here}
 
-Beskrivelsesfeltet til venstre og fanen **Plan** virker som for et tilfeldig kart. Planen beholdes når du klikker **Opprett**, og settes når du åpner Generer på kartet for det nye kartet.
+Beskrivelsesfeltet til venstre og fanen **Plan** virker som for et tilfeldig kart. Med en plan lager **Opprett** kartet fra bildet og fullfører det så med Generer på kartet og planen; uten plan maler du videre og fullfører selv.
 
 ## Beskriv kartet {#describe}
 
