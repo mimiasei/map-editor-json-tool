@@ -30,6 +30,7 @@ Maluj biomy, jeziora, rzeki, drogi, miasta (jedno miasto gracza na gracza, obiek
 
 Na karcie **Obraz** **Wypełnij kształt** nadaje kształtowi znaczenie wybrane w **Maluj jako**: rodzaj terenu, **Morze lub jezioro**, **Las**, **Góry** albo miasto. Biały kontur pokazuje, co wypełni kliknięcie. Liczą się kolory w granicach tolerancji, a luki w konturze do wartości ustawienia luk są zamykane, więc przerwana linia brzegowa nie pozwoli wypełnieniu wyciec.
 
+- **Zacznij od pustej mapy** daje puste morze do malowania, więc obraz nie jest potrzebny: twórz ląd przez **Pędzel**, **Prostokąt**, **Elipsa** i **Wypełnij kształt**, potem stawiaj miasta. Wymaga kwadratowego rozmiaru mapy.
 - **Pędzel** maluje tam, gdzie kształt nie ma konturu; **Miasto** stawia miasto gracza albo neutralne.
 - **Cofnij** wraca (20 kroków); **Usuń wszystkie wypełnienia** czyści warstwę.
 - **Wypełnij automatycznie** zgaduje rodzaje terenu, lasy, góry i miasta z kolorów obrazu (dokładnie, gdy używa kolorów legendy); popraw wynik albo **Cofnij**. Ctrl + kółko myszy powiększa obraz.

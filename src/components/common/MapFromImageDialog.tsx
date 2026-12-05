@@ -49,7 +49,7 @@ export default function MapFromImageDialog({ open, onOpenChange, onCreated }: Pr
   useEffect(() => { if (hasPlan) setTab('plan') }, [hasPlan])
 
   const handleCreate = async () => {
-    if (!p.mask || !p.image || !p.file || !p.layer) return
+    if (!p.mask || !p.image || !p.layer) return
     setCreating(true)
     setError(null)
     planned.current = null
@@ -59,6 +59,7 @@ export default function MapFromImageDialog({ open, onOpenChange, onCreated }: Pr
       if (!sizeKey) return
       let result: Awaited<ReturnType<typeof createMapFromMask>>
       let hints: { forest: number[]; mountain: number[]; size: number } | null = null
+      if (p.blank && !p.painted) { setError(t(`${K}.nothingPainted`)); return }
       if (!p.painted) {
         result = await createMapFromMask(p.mapName, p.mask, p.baseBiome)
       } else {
@@ -81,7 +82,7 @@ export default function MapFromImageDialog({ open, onOpenChange, onCreated }: Pr
       }
       if (!result) return // not Tauri: no filesystem access to read the template
       // After the load: loading a map drops the picture, the hints and the pending plan of the one before it.
-      useBackgroundImageStore.getState().setImage(p.file.name, p.file.buffer)
+      if (p.file) useBackgroundImageStore.getState().setImage(p.file.name, p.file.buffer)
       if (hints) {
         const store = useRegionHintsStore.getState()
         if (hints.forest.length > 0) store.paint(hints.forest, REGION_FOREST, hints.size, hints.size)

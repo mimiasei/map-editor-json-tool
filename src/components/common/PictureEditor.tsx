@@ -18,7 +18,7 @@ import { PAINT_CATEGORIES, applyMask, autoFillLayer, cityRadius, contourPixels, 
 import { closestMapSize, DEFAULT_MAP_SIZE, parseSizeKey, presetKey } from '@/lib/map-size'
 import { openImageFile } from '@/lib/native-fs'
 
-export type PickTool = 'sea' | 'addSea' | 'land' | 'fill' | 'brush' | 'city'
+export type PickTool = 'sea' | 'addSea' | 'land' | 'fill' | 'brush' | 'city' | 'rect' | 'ellipse'
 const BIOME_ORDER: BiomeId[] = [1, 2, 3, 4, 5, 6, 7]
 const WORKING_PX = 1024
 const REDUCE_DEBOUNCE_MS = 150
@@ -36,6 +36,24 @@ function displayColour(id: number): Rgb {
   return c.legend
 }
 
+/** The blank canvas: an empty sea this many pixels square; land is whatever is painted on it. */
+const BLANK_PX = 512
+const BLANK_SEA: Rgb = [30, 110, 230]
+
+/** A blank canvas drawn from its layer: the sea colour where nothing is painted, each category's own colour elsewhere, so the shape finder works on what was painted. */
+function composite(width: number, height: number, layer: Uint8Array): { width: number; height: number; rgba: Uint8ClampedArray } {
+  const table = new Map<number, Rgb>()
+  const rgba = new Uint8ClampedArray(width * height * 4)
+  for (let i = 0; i < layer.length; i++) {
+    const id = layer[i]
+    let c: Rgb = BLANK_SEA
+    if (id) { c = table.get(id) ?? displayColour(id); table.set(id, c) }
+    const o = i * 4
+    rgba[o] = c[0]; rgba[o + 1] = c[1]; rgba[o + 2] = c[2]; rgba[o + 3] = 255
+  }
+  return { width, height, rgba }
+}
+
 /** The size that fits the picture: 128 wide, and half as high for a picture twice as wide as it is high. */
 function sizeKeyFor(width: number, height: number): string {
   return presetKey(closestMapSize(128, width >= height * 1.6 ? 64 : 128))
@@ -43,7 +61,8 @@ function sizeKeyFor(width: number, height: number): string {
 
 export function usePictureSession() {
   const [file, setFile] = useState<{ name: string; buffer: ArrayBuffer } | null>(null)
-  const [image, setImage] = useState<{ width: number; height: number; rgba: Uint8ClampedArray } | null>(null)
+  const [baseImage, setBaseImage] = useState<{ width: number; height: number; rgba: Uint8ClampedArray } | null>(null)
+  const [blank, setBlank] = useState(false)
   const [pictureUrl, setPictureUrl] = useState<string | null>(null)
   const [mapName, setMapName] = useState('New Map')
   const [sizeKey, setSizeKey] = useState(presetKey(DEFAULT_MAP_SIZE))
@@ -61,6 +80,8 @@ export function usePictureSession() {
   const [error, setError] = useState<string | null>(null)
   const [mask, setMask] = useState<LandWaterMask | null>(null)
   const size = parseSizeKey(sizeKey) ?? DEFAULT_MAP_SIZE
+  // A blank canvas shows what was painted on it; a picture stays as it is.
+  const image = useMemo(() => (blank && baseImage && layer ? composite(baseImage.width, baseImage.height, layer) : baseImage), [blank, baseImage, layer])
 
   const pick = useCallback(async () => {
     setError(null)
@@ -70,7 +91,8 @@ export function usePictureSession() {
       const decoded = await decodeImageToRgba(picked.buffer)
       const working = shrinkRgba(decoded.width, decoded.height, decoded.rgba, WORKING_PX)
       setFile({ name: picked.name, buffer: picked.buffer })
-      setImage(working)
+      setBaseImage(working)
+      setBlank(false)
       setPictureUrl((old) => { if (old) URL.revokeObjectURL(old); return URL.createObjectURL(new Blob([picked.buffer], { type: imageMimeType(picked.name) })) })
       setSeaColours([suggestSeaColour(working.width, working.height, working.rgba)])
       setLandColours([])
@@ -83,6 +105,24 @@ export function usePictureSession() {
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))
     }
+  }, [])
+
+  /** No picture: an empty sea to paint land on (a square map size, as fills need). */
+  const startBlank = useCallback(() => {
+    setError(null)
+    setFile(null)
+    setPictureUrl((old) => { if (old) URL.revokeObjectURL(old); return null })
+    setBaseImage({ width: BLANK_PX, height: BLANK_PX, rgba: new Uint8ClampedArray(BLANK_PX * BLANK_PX * 4) })
+    setBlank(true)
+    setSeaColours([BLANK_SEA])
+    setLandColours([])
+    setLayer(new Uint8Array(BLANK_PX * BLANK_PX))
+    undoRef.current = []
+    setUndo([])
+    setAutoInfo(null)
+    setSizeKey((k) => { const s = parseSizeKey(k); return s && s.sizeX === s.sizeZ ? k : presetKey(closestMapSize(128, 128)) })
+    setTool('brush')
+    setCategory(2)
   }, [])
 
   useEffect(() => () => { if (pictureUrl) URL.revokeObjectURL(pictureUrl) }, [pictureUrl])
@@ -136,7 +176,7 @@ export function usePictureSession() {
   const painted = useMemo(() => !!layer && layer.some((v) => v !== 0), [layer])
 
   return {
-    file, image, pictureUrl, mapName, setMapName, sizeKey, setSizeKey, size, baseBiome, setBaseBiome, seaColours, setSeaColours, landColours, setLandColours, tolerance, setTolerance,
+    file, image, blank, startBlank, pictureUrl, mapName, setMapName, sizeKey, setSizeKey, size, baseBiome, setBaseBiome, seaColours, setSeaColours, landColours, setLandColours, tolerance, setTolerance,
     tool, setTool, category, setCategory, fillTolerance, setFillTolerance, gap, setGap, brush, setBrush, layer, edit, undo, undoLast, clearFills, autoFill, autoInfo, painted, error, setError, mask, pick,
   }
 }
@@ -150,8 +190,9 @@ export function PictureSetup({ p, disabled }: { p: PictureSession; disabled?: bo
     <div className="space-y-2">
       <div className="flex items-center gap-2">
         <Button size="sm" variant="outline" className="h-8" onClick={() => void p.pick()} disabled={disabled}>
-          {p.image ? t('common.mapFromImageDialog.changePicture') : t('common.mapFromImageDialog.choosePicture')}
+          {p.image && !p.blank ? t('common.mapFromImageDialog.changePicture') : t('common.mapFromImageDialog.choosePicture')}
         </Button>
+        <Button size="sm" variant="outline" className="h-8" onClick={p.startBlank} disabled={disabled}>{t('common.mapFromImageDialog.startBlank')}</Button>
         {p.file && <span className="truncate text-xs text-muted-foreground">{p.file.name} · {p.image?.width}×{p.image?.height}</span>}
       </div>
       <div className="space-y-1.5">
@@ -186,6 +227,8 @@ export function PictureEditor({ p }: { p: PictureSession }) {
   const [hover, setHover] = useState<{ x: number; y: number } | null>(null)
   const [outline, setOutline] = useState<number[]>([])
   const stroke = useRef(false)
+  const shapeStart = useRef<{ x: number; y: number } | null>(null)
+  const [shape, setShape] = useState<{ x0: number; y0: number; x1: number; y1: number } | null>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
   const pan = useRef<{ x: number; y: number; left: number; top: number } | null>(null)
   const [zoom, setZoom] = useState(1)
@@ -254,7 +297,7 @@ export function PictureEditor({ p }: { p: PictureSession }) {
     const ctx = view.getContext('2d')
     if (!ctx) return
     ctx.drawImage(baseRef.current, 0, 0)
-    if (overlayRef.current) ctx.drawImage(overlayRef.current, 0, 0)
+    if (overlayRef.current && !p.blank) ctx.drawImage(overlayRef.current, 0, 0)
     if (outline.length > 0) {
       ctx.fillStyle = 'rgba(255,255,255,0.95)'
       for (const i of outline) ctx.fillRect(i % image.width, Math.floor(i / image.width), 1, 1)
@@ -266,7 +309,15 @@ export function PictureEditor({ p }: { p: PictureSession }) {
       ctx.arc(hover.x, hover.y, tool === 'brush' ? brush : cityRadius(image.width, p.size.sizeX), 0, Math.PI * 2)
       ctx.stroke()
     }
-  }, [image, layer, outline, hover, tool, brush, p.size.sizeX])
+    if (shape) {
+      ctx.strokeStyle = 'rgba(255,255,255,0.95)'
+      ctx.lineWidth = Math.max(1, image.width / 400)
+      ctx.beginPath()
+      if (tool === 'rect') ctx.rect(shape.x0, shape.y0, shape.x1 - shape.x0, shape.y1 - shape.y0)
+      else ctx.ellipse((shape.x0 + shape.x1) / 2, (shape.y0 + shape.y1) / 2, Math.abs(shape.x1 - shape.x0) / 2, Math.abs(shape.y1 - shape.y0) / 2, 0, 0, Math.PI * 2)
+      ctx.stroke()
+    }
+  }, [image, layer, outline, hover, tool, brush, shape, p.blank, p.size.sizeX])
 
   // The shape under the pointer, found a moment after it stops (a 1024 px picture takes a few tens of ms).
   useEffect(() => {
@@ -332,6 +383,10 @@ export function PictureEditor({ p }: { p: PictureSession }) {
       stamp(x, y, brush, category, true)
     } else if (tool === 'city') {
       stamp(x, y, cityRadius(image.width, p.size.sizeX), category, true)
+    } else if (tool === 'rect' || tool === 'ellipse') {
+      shapeStart.current = { x, y }
+      setShape({ x0: x, y0: y, x1: x, y1: y })
+      e.currentTarget.setPointerCapture(e.pointerId)
     }
   }
   const handleMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
@@ -344,8 +399,26 @@ export function PictureEditor({ p }: { p: PictureSession }) {
     const pt = at(e)
     setHover(pt)
     if (stroke.current && tool === 'brush') stamp(pt.x, pt.y, brush, category, false)
+    if (shapeStart.current) setShape({ x0: shapeStart.current.x, y0: shapeStart.current.y, x1: pt.x, y1: pt.y })
   }
-  const stopStroke = () => { stroke.current = false; pan.current = null }
+  const stopStroke = () => { stroke.current = false; pan.current = null; shapeStart.current = null; setShape(null) }
+  /** A dragged rectangle or ellipse is painted when the button is let go. */
+  const handleUp = () => {
+    if (shape && image && (tool === 'rect' || tool === 'ellipse')) {
+      const x0 = Math.floor(Math.min(shape.x0, shape.x1)), x1 = Math.ceil(Math.max(shape.x0, shape.x1))
+      const y0 = Math.floor(Math.min(shape.y0, shape.y1)), y1 = Math.ceil(Math.max(shape.y0, shape.y1))
+      const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, rx = Math.max(0.5, (x1 - x0) / 2), ry = Math.max(0.5, (y1 - y0) / 2)
+      const w = image.width
+      p.edit((next) => {
+        for (let y = Math.max(0, y0); y <= Math.min(image.height - 1, y1); y++) {
+          for (let x = Math.max(0, x0); x <= Math.min(w - 1, x1); x++) {
+            if (tool === 'rect' || ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1) next[y * w + x] = category
+          }
+        }
+      })
+    }
+    stopStroke()
+  }
 
   if (!image) return <p className="flex h-full min-h-48 items-center justify-center rounded border border-dashed border-border p-6 text-center text-sm text-muted-foreground">{t('common.mapFromImageDialog.noPicture')}</p>
 
@@ -366,21 +439,23 @@ export function PictureEditor({ p }: { p: PictureSession }) {
   }
   const landCats = PAINT_CATEGORIES.filter((c) => c.meaning.kind !== 'city')
   const cityCats = PAINT_CATEGORIES.filter((c) => c.meaning.kind === 'city')
-  const paintTool = tool === 'fill' || tool === 'brush' || tool === 'city'
+  const paintTool = tool === 'fill' || tool === 'brush' || tool === 'city' || tool === 'rect' || tool === 'ellipse'
 
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-1.5">
         <span className="mr-1 text-xs text-muted-foreground">{t('common.mapFromImageDialog.aClickMarks')}</span>
-        {toolButton('sea', t('common.mapFromImageDialog.theSea'))}
-        {toolButton('addSea', t('common.mapFromImageDialog.moreSea'))}
-        {toolButton('land', t('common.mapFromImageDialog.land'))}
-        <span className="mx-1 h-4 w-px bg-border" />
+        {!p.blank && toolButton('sea', t('common.mapFromImageDialog.theSea'))}
+        {!p.blank && toolButton('addSea', t('common.mapFromImageDialog.moreSea'))}
+        {!p.blank && toolButton('land', t('common.mapFromImageDialog.land'))}
+        {!p.blank && <span className="mx-1 h-4 w-px bg-border" />}
         {toolButton('fill', t('common.mapFromImageDialog.toolFill'))}
         {toolButton('brush', t('common.mapFromImageDialog.toolBrush'))}
         {toolButton('city', t('common.mapFromImageDialog.toolCity'))}
+        {toolButton('rect', t('common.mapFromImageDialog.toolRect'))}
+        {toolButton('ellipse', t('common.mapFromImageDialog.toolEllipse'))}
         <span className="ml-auto flex items-center gap-1">
-          <Button type="button" size="sm" variant="outline" className="h-7" onClick={p.autoFill} disabled={!p.mask} title={t('common.mapFromImageDialog.autoFillHint')}>{t('common.mapFromImageDialog.autoFill')}</Button>
+          {!p.blank && <Button type="button" size="sm" variant="outline" className="h-7" onClick={p.autoFill} disabled={!p.mask} title={t('common.mapFromImageDialog.autoFillHint')}>{t('common.mapFromImageDialog.autoFill')}</Button>}
           <Button type="button" size="sm" variant="ghost" className="h-7" onClick={p.undoLast} disabled={p.undo.length === 0}>{t('common.mapFromImageDialog.undo')}</Button>
           <Button type="button" size="sm" variant="ghost" className="h-7" onClick={p.clearFills} disabled={!p.painted}>{t('common.mapFromImageDialog.clearFills')}</Button>
         </span>
@@ -444,7 +519,7 @@ export function PictureEditor({ p }: { p: PictureSession }) {
             ref={viewRef}
             onPointerDown={handleDown}
             onPointerMove={handleMove}
-            onPointerUp={stopStroke}
+            onPointerUp={handleUp}
             onPointerLeave={() => { stopStroke(); setHover(null) }}
             className="block cursor-crosshair"
             style={{ width: `${zoom * 100}%`, aspectRatio: `${image.width} / ${image.height}` }}

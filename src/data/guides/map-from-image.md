@@ -30,6 +30,7 @@ Paint biomes, lakes, rivers, roads, cities (a player city per player, **Random c
 
 On the **Picture** tab, **Fill a shape** gives a shape the meaning you pick under **Paint as**: a ground type, **Sea or lake**, **Forest**, **Mountains** or a city. The white outline shows what a click will fill. Colours within the tolerance count, and gaps in an outline up to the gap setting are closed, so a broken coast line does not let the fill leak.
 
+- **Start from a blank map** gives an empty sea to paint on, so no picture is needed: make land with **Brush**, **Rectangle**, **Ellipse** and **Fill a shape**, then place cities. Needs a square map size.
 - **Brush** paints where a shape has no outline; **City** places a player's or a neutral city.
 - **Undo** steps back (20 steps); **Clear all fills** empties the layer.
 - **Fill automatically** guesses ground types, forests, mountains and cities from the picture’s colours (exactly, when it uses the legend’s colours); edit the result, or **Undo**. Ctrl + mouse wheel zooms the picture.
