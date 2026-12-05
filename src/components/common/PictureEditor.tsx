@@ -245,12 +245,11 @@ export function PictureEditor({ p }: { p: PictureSession }) {
     setZoom(clampZoom(next))
     requestAnimationFrame(() => { el.scrollLeft = fx * el.scrollWidth - px; el.scrollTop = fy * el.scrollHeight - py })
   }, [])
-  // Ctrl + wheel zooms (a plain wheel keeps scrolling the window); the listener is not passive so the page does not zoom too.
+  // The wheel zooms the picture; the listener is not passive so the page does not scroll or zoom too.
   useEffect(() => {
     const el = scrollRef.current
     if (!el) return
     const onWheel = (e: WheelEvent) => {
-      if (!e.ctrlKey && !e.metaKey) return
       e.preventDefault()
       zoomTo(zoom * (e.deltaY < 0 ? 1.2 : 1 / 1.2), e.clientX, e.clientY)
     }

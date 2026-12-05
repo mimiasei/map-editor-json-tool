@@ -33,7 +33,7 @@ Auf dem Reiter **Bild** gibt **Fläche füllen** einer Fläche die Bedeutung, di
 - **Mit leerer Karte beginnen** gibt ein leeres Meer zum Bemalen, ein Bild ist also nicht nötig: mache Land mit **Pinsel**, **Rechteck**, **Ellipse** und **Fläche füllen**, setze dann Städte. Braucht eine quadratische Kartengröße.
 - **Pinsel** malt dort, wo eine Fläche keinen Umriss hat; **Stadt** setzt die Stadt eines Spielers oder eine neutrale.
 - **Rückgängig** geht zurück (20 Schritte); **Alle Füllungen löschen** leert die Ebene.
-- **Automatisch füllen** schätzt Bodenarten, Wälder, Berge und Städte aus den Farben des Bildes (genau, wenn es die Farben der Legende nutzt); bearbeite das Ergebnis oder nutze **Rückgängig**. Strg + Mausrad zoomt das Bild.
+- **Automatisch füllen** schätzt Bodenarten, Wälder, Berge und Städte aus den Farben des Bildes (genau, wenn es die Farben der Legende nutzt); bearbeite das Ergebnis oder nutze **Rückgängig**. Das Mausrad zoomt das Bild.
 - **Erstellen** liest dann die Füllungen: Bodenarten, Seen und Städte, mit Zonen und Portalen zwischen Landmassen. Wald- und Berg-Füllungen werden zu Regionen-Hinweisen. Braucht eine quadratische Kartengröße. Im Spiel ungetestet.
 
 ## Plan im selben Fenster {#plan-here}

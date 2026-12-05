@@ -33,7 +33,7 @@ On the **Picture** tab, **Fill a shape** gives a shape the meaning you pick unde
 - **Start from a blank map** gives an empty sea to paint on, so no picture is needed: make land with **Brush**, **Rectangle**, **Ellipse** and **Fill a shape**, then place cities. Needs a square map size.
 - **Brush** paints where a shape has no outline; **City** places a player's or a neutral city.
 - **Undo** steps back (20 steps); **Clear all fills** empties the layer.
-- **Fill automatically** guesses ground types, forests, mountains and cities from the picture’s colours (exactly, when it uses the legend’s colours); edit the result, or **Undo**. Ctrl + mouse wheel zooms the picture.
+- **Fill automatically** guesses ground types, forests, mountains and cities from the picture’s colours (exactly, when it uses the legend’s colours); edit the result, or **Undo**. The mouse wheel zooms the picture.
 - **Create** then reads the fills: ground types, lakes and cities, with zones and portals between landmasses. Forest and mountain fills become Regions hints. Needs a square map size. Untested in the game.
 
 ## Plan in the same window {#plan-here}

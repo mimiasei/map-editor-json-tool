@@ -55,6 +55,7 @@ import StoryBuilderDialog from '@/components/story/StoryBuilderDialog'
 import DialogBrowser from '@/components/catalog/DialogBrowser'
 import GameDatabaseDialog from '@/components/catalog/GameDatabaseDialog'
 import MapGridDialog from '@/components/map-grid/MapGridDialog'
+import MapFromImageView from '@/components/common/MapFromImageView'
 import H3MappingView from '@/components/h3-mapping/H3MappingView'
 import GenerateRandomMapDialog from '@/components/common/GenerateRandomMapDialog'
 import ThumbnailExtractDialog from '@/components/common/ThumbnailExtractDialog'
@@ -158,6 +159,9 @@ export default function AppShell() {
   const closeH3Mapping = useViewBridgeStore((s) => s.closeH3Mapping)
   const openRmg = useViewBridgeStore((s) => s.openRmg)
   const closeRmg = useViewBridgeStore((s) => s.closeRmg)
+  const mapFromImageOpen = useViewBridgeStore((s) => s.mapFromImageOpen)
+  const closeMapFromImage = useViewBridgeStore((s) => s.closeMapFromImage)
+  const reportGeneratedWarnings = useViewBridgeStore((s) => s.reportGeneratedWarnings)
   const pendingDatabaseFocus = useViewBridgeStore((s) => s.pendingDatabaseFocus)
   const clearDatabaseFocus = useViewBridgeStore((s) => s.clearDatabaseFocus)
   useEffect(() => {
@@ -893,6 +897,14 @@ export default function AppShell() {
             onGenerated={() => {
               openMapGrid()
             }}
+          />
+        </div>
+      ) : mapFromImageOpen ? (
+        // Same inline-view pattern: Map from image or description is a full pane, with its own Close button.
+        <div className="flex-1 overflow-hidden p-3">
+          <MapFromImageView
+            onClose={closeMapFromImage}
+            onCreated={({ warnings }) => { if (warnings.length > 0) reportGeneratedWarnings(warnings) }}
           />
         </div>
       ) : (

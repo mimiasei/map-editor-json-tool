@@ -24,7 +24,7 @@ import { openAndLoadMapFile, openMapFromPath, commitMapWithPathPrompt } from '@/
 import { getRecentFiles, recordRecentFile, removeRecentFile, type RecentFile } from '@/lib/recent-files'
 import { DraggableDialogContent, DraggableDialogDragHandle } from '@/components/common/DraggableDialogContent'
 import NewMapDialog from '@/components/common/NewMapDialog'
-import MapFromImageDialog from '@/components/common/MapFromImageDialog'
+import { usePendingPlanStore } from '@/store/usePendingPlanStore'
 import GenerateOnMapDialog from '@/components/common/GenerateOnMapDialog'
 import { runHistory } from '@/lib/history-actions'
 import { useViewBridgeStore } from '@/store/useViewBridgeStore'
@@ -224,6 +224,7 @@ export default function Toolbar({
   // A boolean selector, so map edits don't re-render the toolbar.
   const hasMap = useMapContextStore((s) => !!s.context)
   const rmgOpen = useViewBridgeStore((s) => s.rmgOpen)
+  const mapFromImageOpen = useViewBridgeStore((s) => s.mapFromImageOpen)
   // The X of the Map Grid shows the start screen with the map still loaded; the map's own tools wait until it is shown again.
   const startScreenOpen = useViewBridgeStore((s) => s.startScreenOpen)
   const goToQuests = useViewBridgeStore((s) => s.goToQuests)
@@ -232,7 +233,7 @@ export default function Toolbar({
   const [hotkeysOpen, setHotkeysOpen] = useState(false)
   // A pick started from the quests editor owns the view switch until it resolves or is cancelled.
   const pickPending = useViewBridgeStore((s) => s.pendingPick !== null)
-  const mapView = !!mapGridOpen || rmgOpen
+  const mapView = !!mapGridOpen || rmgOpen || mapFromImageOpen
   const [fairness, setFairness] = useState<PlayerBalance | null>(null)
   const [decorationBalance, setDecorationBalance] = useState<DecorationBalance | null>(null)
   const [zoneEconomy, setZoneEconomy] = useState<ZoneEconomy | null>(null)
@@ -263,7 +264,7 @@ export default function Toolbar({
   const [aboutOpen,           setAboutOpen]           = useState(false)
   const [whatsNewOpen,        setWhatsNewOpen]        = useState(false)
   const [newMapOpen,          setNewMapOpen]          = useState(false)
-  const [mapFromImageOpen,    setMapFromImageOpen]    = useState(false)
+  const openMapFromImage = useViewBridgeStore((s) => s.openMapFromImage)
   const [importH3mOpen,       setImportH3mOpen]       = useState(false)
 
   const selectNode = useMapGridStore((s) => s.selectNode)
@@ -287,6 +288,10 @@ export default function Toolbar({
     setImportFeedbackOpen(true)
     clearGeneratedWarnings()
   }, [pendingGeneratedWarnings, clearGeneratedWarnings])
+
+  // A plan came with the picture (Map from image or description): Generate on map opens, picks it up and finishes the map.
+  const planWaiting = usePendingPlanStore((st) => st.planned !== null && st.autoFinish)
+  useEffect(() => { if (planWaiting) setGenerateOnMapOpen(true) }, [planWaiting])
 
   // ── Manual update check ──────────────────────────────────────────────────────
   // The startup check is silent by design, so this is the only way to learn that
@@ -432,7 +437,7 @@ export default function Toolbar({
       const ok = await confirmDialog(t('layout.toolbar.confirmNewMap'), t('layout.toolbar.confirmNewMapTitle'))
       if (!ok) return
     }
-    setMapFromImageOpen(true)
+    openMapFromImage()
   }
 
   // ── Import H3 Map — same unsaved-changes guard as New Map above, since a
@@ -1718,21 +1723,6 @@ export default function Toolbar({
               setImportWarnings(warnings)
               setImportFeedbackOpen(true)
             }
-          }}
-        />
-      )}
-
-      {isTauri() && (
-        <MapFromImageDialog
-          open={mapFromImageOpen}
-          onOpenChange={setMapFromImageOpen}
-          onCreated={({ warnings, finish }) => {
-            if (warnings.length > 0) {
-              setImportWarnings(warnings)
-              setImportFeedbackOpen(true)
-            }
-            // a plan came with the picture: Generate on map opens and finishes the map with it
-            if (finish) setGenerateOnMapOpen(true)
           }}
         />
       )}

@@ -33,7 +33,7 @@ På fanen **Bilde** gir **Fyll en form** en form betydningen du velger under **M
 - **Start med et tomt kart** gir et tomt hav å male på, så du trenger ikke bilde: lag land med **Pensel**, **Rektangel**, **Ellipse** og **Fyll en form**, og sett så byer. Krever kvadratisk kartstørrelse.
 - **Pensel** maler der en form ikke har omriss; **By** setter en spillers by eller en nøytral by.
 - **Angre** går tilbake (20 steg); **Fjern alle fyllinger** tømmer laget.
-- **Fyll automatisk** gjetter grunntyper, skoger, fjell og byer ut fra fargene i bildet (nøyaktig hvis det bruker fargene i tegnforklaringen); rediger resultatet, eller **Angre**. Ctrl + musehjul zoomer bildet.
+- **Fyll automatisk** gjetter grunntyper, skoger, fjell og byer ut fra fargene i bildet (nøyaktig hvis det bruker fargene i tegnforklaringen); rediger resultatet, eller **Angre**. Musehjulet zoomer bildet.
 - **Opprett** leser så fyllingene: grunntyper, innsjøer og byer, med soner og portaler mellom landmasser. Skog- og fjellfyllinger blir Regioner-hint. Krever kvadratisk kartstørrelse. Ikke testet i spillet.
 
 ## Planen i samme vindu {#plan-here}
