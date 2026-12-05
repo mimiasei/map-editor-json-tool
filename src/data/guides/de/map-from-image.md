@@ -26,6 +26,18 @@ Lege Namen, Größe und Boden des Landes fest und klicke auf **Erstellen**. Die 
 
 Male Biome, Seen, Flüsse, Straßen, Städte (eine Spielerstadt pro Spieler, **Zufallsstadt**-Objekte für neutrale) sowie Wald- und Berggebiete mit **Regionen**. Öffne dann **Auf Karte generieren** und klicke bei gesetztem **Gemalte Karte** auf **Karte fertigstellen**. Das leitet die Zonen aus Städten und Landmassen ab, verbindet vom Meer getrennte Landmassen mit Portalen, gibt jeder Spielerstadt einen Helden und füllt die markierten Gebiete. Im Spiel ungetestet.
 
+## Flächen füllen {#fills}
+
+Auf dem Reiter **Bild** gibt **Fläche füllen** einer Fläche die Bedeutung, die du unter **Malen als** wählst: eine Bodenart, **Meer oder See**, **Wald**, **Berge** oder eine Stadt. Der weiße Umriss zeigt, was ein Klick füllt. Farben innerhalb der Toleranz zählen, und Lücken im Umriss bis zur Lückeneinstellung werden geschlossen, damit eine unterbrochene Küstenlinie die Füllung nicht auslaufen lässt.
+
+- **Pinsel** malt dort, wo eine Fläche keinen Umriss hat; **Stadt** setzt die Stadt eines Spielers oder eine neutrale.
+- **Rückgängig** geht zurück (20 Schritte); **Alle Füllungen löschen** leert die Ebene.
+- **Erstellen** liest dann die Füllungen: Bodenarten, Seen und Städte, mit Zonen und Portalen zwischen Landmassen. Wald- und Berg-Füllungen werden zu Regionen-Hinweisen. Braucht eine quadratische Kartengröße. Im Spiel ungetestet.
+
+## Plan im selben Fenster {#plan-here}
+
+Das Beschreibungsfeld links und der Reiter **Plan** funktionieren wie bei einer Zufallskarte. Der Plan bleibt beim Klick auf **Erstellen** erhalten und wird gesetzt, wenn du Auf der Karte generieren für die neue Karte öffnest.
+
 ## Die Karte beschreiben {#describe}
 
 In **Auf dieser Karte generieren** funktioniert das Feld **Karte beschreiben (optional)** wie bei einer Zufallskarte, und mit einem Bild hinter der Karte lässt **Auch das Bild hinter der Karte senden, damit der Plan ihm folgt** Gemini es ebenfalls lesen. Der Plan gibt dann jeder Zone eine Position auf dem Bild, die den Regionen der Karte zugeordnet wird. **Diesen Plan auf der Karte verwenden** behält ihn, bis du auf **Karte fertigstellen** klickst: Wachen skalieren mit der Gefahr jeder Zone, Städte und Helden bekommen ihre Namen, und das Ziel, die gegnerische Festung, zusätzliche Helden, Gegenstände und die Geschichte kommen hinzu; auch die Mengen (Schätze, Stätten, Wachen) folgen dem Plan. Land, Wasser und Biome kommen immer aus dem Bild selbst. Nur Gemini liest Bilder; das Bild wird auf 1024 px verkleinert und nicht gespeichert. Im Spiel ungetestet.

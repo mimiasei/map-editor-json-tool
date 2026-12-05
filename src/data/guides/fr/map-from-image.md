@@ -26,6 +26,18 @@ Choisis le nom, la taille et le sol des terres, puis clique sur **Créer**. La n
 
 Peins biomes, lacs, rivières, routes, villes (une ville de joueur par joueur, des objets **Ville aléatoire** pour les neutres) et zones de forêt et de montagne avec **Régions**. Ouvre ensuite **Générer sur la carte** et clique sur **Terminer la carte** avec **Carte peinte** cochée. Cela déduit les zones des villes et des masses de terre, relie par des portails les masses de terre coupées par la mer, donne un héros à chaque ville de joueur et remplit les zones marquées. Non testé dans le jeu.
 
+## Remplir des formes {#fills}
+
+Sous l’onglet **Image**, **Remplir une forme** donne à une forme le sens choisi sous **Peindre comme** : un type de sol, **Mer ou lac**, **Forêt**, **Montagnes** ou une ville. Le contour blanc montre ce qu’un clic remplira. Les couleurs dans la tolérance comptent, et les trous d’un contour jusqu’au réglage de trou sont fermés, si bien qu’une côte interrompue ne laisse pas déborder le remplissage.
+
+- **Pinceau** peint là où une forme n’a pas de contour ; **Ville** place la ville d’un joueur ou une ville neutre.
+- **Annuler** revient en arrière (20 étapes) ; **Effacer tous les remplissages** vide le calque.
+- **Créer** lit ensuite les remplissages : types de sol, lacs et villes, avec zones et portails entre masses de terre. Les remplissages de forêt et de montagne deviennent des indications Régions. Demande une taille de carte carrée. Non testé dans le jeu.
+
+## Le plan dans la même fenêtre {#plan-here}
+
+La zone de description à gauche et l’onglet **Plan** fonctionnent comme pour une carte aléatoire. Le plan est gardé au clic sur **Créer** et appliqué quand vous ouvrez Générer sur la carte pour la nouvelle carte.
+
 ## Décrire la carte {#describe}
 
 Dans **Générer sur cette carte**, la zone **Décrire la carte (facultatif)** fonctionne comme pour une carte aléatoire, et avec une image derrière la carte, **Envoyer aussi l’image derrière la carte, pour que le plan la suive** laisse Gemini la lire aussi. Le plan donne alors à chaque zone une position sur l’image, associée aux régions de la carte. **Utiliser ce plan sur la carte** le garde jusqu’au clic sur **Terminer la carte** : les gardes suivent le danger de chaque zone, les villes et les héros reçoivent leurs noms, et l’objectif, la forteresse ennemie, les héros supplémentaires, les objets et l’histoire sont ajoutés ; les quantités (trésors, sites, gardes) suivent aussi le plan. Terre, eau et biomes viennent toujours de l’image elle-même. Seul Gemini lit les images ; l’image est réduite à 1024 px et non conservée. Non testé dans le jeu.

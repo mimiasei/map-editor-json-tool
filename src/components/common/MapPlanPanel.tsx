@@ -157,19 +157,20 @@ export function usePlanSession({ onMap, onUse, onApplied }: { onMap?: Props['onM
     return t(`${k}.zoneField`, { name: zc.name, field: t(`${k}.field.${zc.field}`), from: shown(zc.from), to: shown(zc.to) })
   }
 
-  const applyPlan = async () => {
-    if (!plan) return
+  const applyPlan = async (): Promise<boolean> => {
+    if (!plan) return false
     const checked = validateZonePlan(plan)
-    if ('error' in checked) { setError(checked.error); return }
+    if ('error' in checked) { setError(checked.error); return false }
     const done = (p: PlannedTemplate) => { onUse(p); onApplied?.(p) }
     if (onMap) {
       done({ name: checked.plan.title, json: '', sizeKey: '', plan: checked.plan, description: text.trim(), withStory, textLang })
-      return
+      return true
     }
     const skeleton = await readBundledGameTemplateJson('Expanse.rmg.json')
-    if (!skeleton) { setError(t('common.generateRandomMapDialog.plan.failed')); return }
+    if (!skeleton) { setError(t('common.generateRandomMapDialog.plan.failed')); return false }
     const size = PLAN_MAP_SIZES[checked.plan.mapSize]
     done({ name: checked.plan.title, json: zonePlanToGameTemplate(checked.plan, JSON.parse(skeleton)), sizeKey: presetKey({ sizeX: size, sizeZ: size }), plan: checked.plan, description: text.trim(), withStory, textLang })
+    return true
   }
 
   const setZone = (id: string, patch: Partial<ZonePlan['zones'][number]>) =>

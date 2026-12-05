@@ -214,3 +214,25 @@ export function paintedRaster(options: {
   }
   return rgba
 }
+
+/** The picture shrunk (box average) so its longer side is at most `maxPx`; returned as it is when it already fits. Keeps the shape finder quick on a big picture. */
+export function shrinkRgba(width: number, height: number, rgba: Uint8ClampedArray, maxPx: number): { width: number; height: number; rgba: Uint8ClampedArray } {
+  const scale = Math.max(width, height) / maxPx
+  if (scale <= 1) return { width, height, rgba }
+  const w = Math.max(1, Math.floor(width / scale))
+  const h = Math.max(1, Math.floor(height / scale))
+  const out = new Uint8ClampedArray(w * h * 4)
+  for (let y = 0; y < h; y++) {
+    const y0 = Math.floor(y * scale), y1 = Math.max(y0 + 1, Math.min(height, Math.floor((y + 1) * scale)))
+    for (let x = 0; x < w; x++) {
+      const x0 = Math.floor(x * scale), x1 = Math.max(x0 + 1, Math.min(width, Math.floor((x + 1) * scale)))
+      let r = 0, g = 0, b = 0, a = 0, n = 0
+      for (let yy = y0; yy < y1; yy++) {
+        for (let xx = x0; xx < x1; xx++) { const o = (yy * width + xx) * 4; r += rgba[o]; g += rgba[o + 1]; b += rgba[o + 2]; a += rgba[o + 3]; n++ }
+      }
+      const o = (y * w + x) * 4
+      out[o] = r / n; out[o + 1] = g / n; out[o + 2] = b / n; out[o + 3] = a / n
+    }
+  }
+  return { width: w, height: h, rgba: out }
+}

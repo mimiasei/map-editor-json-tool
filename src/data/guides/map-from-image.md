@@ -26,6 +26,18 @@ Set the name, the size and the ground of the land, then click **Create**. The ne
 
 Paint biomes, lakes, rivers, roads, cities (a player city per player, **Random city** objects for neutral ones) and forest and mountain areas with **Regions**. Then open **Generate on map** and click **Finish the map** with **Painted map** ticked. It derives the zones from the cities and landmasses, joins landmasses the sea cuts off with portals, gives every player city a hero and fills the marked areas. Untested in the game.
 
+## Fill shapes {#fills}
+
+On the **Picture** tab, **Fill a shape** gives a shape the meaning you pick under **Paint as**: a ground type, **Sea or lake**, **Forest**, **Mountains** or a city. The white outline shows what a click will fill. Colours within the tolerance count, and gaps in an outline up to the gap setting are closed, so a broken coast line does not let the fill leak.
+
+- **Brush** paints where a shape has no outline; **City** places a player's or a neutral city.
+- **Undo** steps back (20 steps); **Clear all fills** empties the layer.
+- **Create** then reads the fills: ground types, lakes and cities, with zones and portals between landmasses. Forest and mountain fills become Regions hints. Needs a square map size. Untested in the game.
+
+## Plan in the same window {#plan-here}
+
+The description box on the left and the **Plan** tab work as for a random map. The plan is kept when you click **Create** and is set when you open Generate on map for the new map.
+
 ## Describe the map {#describe}
 
 In **Generate on this map**, the **Describe the map (optional)** box works as for a random map, and with a picture behind the map **Also send the picture behind the map, so the plan follows it** lets Gemini read it too. The plan then gives each zone a position on the picture, which is matched to the map's regions. **Use this plan on the map** keeps it until you click **Finish the map**: guards scale with each zone's danger, towns and heroes get their names, and the goal, the enemy stronghold, extra heroes, items and the story are added; the amounts (treasure, sites, guards) follow the plan too. The land, water and biomes always come from the picture itself. Only Gemini reads pictures; the picture is shrunk to 1024 px and not kept. Untested in the game.

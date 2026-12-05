@@ -31,6 +31,7 @@ import TimingsPanel from '@/components/common/TimingsPanel'
 import { logInfo } from '@/lib/logger'
 import { formatDuration } from '@/lib/rmg/stage-timer'
 import MapPlanPanel, { type PlannedTemplate } from '@/components/common/MapPlanPanel'
+import { usePendingPlanStore } from '@/store/usePendingPlanStore'
 import { adjustLayersForPlan, applyPlanToMap } from '@/lib/rmg/plan-on-map'
 import { registerPlanResult } from '@/lib/rmg/plan-story'
 import { useScenarioStore } from '@/store/useScenarioStore'
@@ -135,6 +136,14 @@ export default function GenerateOnMapDialog({ open, onOpenChange }: Props) {
     abortRef.current?.abort()
     setResult(null); setWarnings([]); setBalance(null); setTimings(null); setError(null); setProgress(null); setFinishMode(false); setPaintedChoice(null); setReplaceAreas(false); setPlanned(null)
   }, [documentSerial])
+  // A plan made in the map-from-image window for this very map is set when the dialog opens.
+  const pendingPlan = usePendingPlanStore((st) => st.planned)
+  const pendingSerial = usePendingPlanStore((st) => st.serial)
+  useEffect(() => {
+    if (!open || !pendingPlan) return
+    if (pendingSerial === documentSerial) setPlanned(pendingPlan)
+    usePendingPlanStore.getState().clear()
+  }, [open, pendingPlan, pendingSerial, documentSerial])
 
   // Borders need zones: the ones the terrain layer lays out in this run, or the map's own (a generated map keeps them as areas).
   const mapZoneCount = useMapContextStore((s) => s.context?.zoneAreas?.length ?? 0)

@@ -26,6 +26,18 @@ Velg navn, størrelse og grunn i landet, og klikk **Opprett**. Det nye kartet ha
 
 Mal biomer, innsjøer, elver, veier, byer (én spillerby per spiller, **Tilfeldig by**-objekter for nøytrale) og skog- og fjellområder med **Regioner**. Åpne så **Generer på kartet** og klikk **Fullfør kartet** med **Malt kart** avkrysset. Det utleder sonene fra byene og landmassene, binder landmasser som havet skiller sammen med portaler, gir hver spillerby en helt og fyller de markerte områdene. Ikke testet i spillet.
 
+## Fyll former {#fills}
+
+På fanen **Bilde** gir **Fyll en form** en form betydningen du velger under **Mal som**: en grunntype, **Hav eller innsjø**, **Skog**, **Fjell** eller en by. Den hvite omrisslinjen viser hva et klikk fyller. Farger innenfor toleransen teller, og hull i omrisset opp til hullinnstillingen lukkes, så en brutt kystlinje ikke lar fyllingen lekke.
+
+- **Pensel** maler der en form ikke har omriss; **By** setter en spillers by eller en nøytral by.
+- **Angre** går tilbake (20 steg); **Fjern alle fyllinger** tømmer laget.
+- **Opprett** leser så fyllingene: grunntyper, innsjøer og byer, med soner og portaler mellom landmasser. Skog- og fjellfyllinger blir Regioner-hint. Krever kvadratisk kartstørrelse. Ikke testet i spillet.
+
+## Planen i samme vindu {#plan-here}
+
+Beskrivelsesfeltet til venstre og fanen **Plan** virker som for et tilfeldig kart. Planen beholdes når du klikker **Opprett**, og settes når du åpner Generer på kartet for det nye kartet.
+
 ## Beskriv kartet {#describe}
 
 I **Generer på dette kartet** virker **Beskriv kartet (valgfritt)**-boksen som for et tilfeldig kart, og med et bilde bak kartet lar **Send også bildet bak kartet, så planen følger det** Gemini lese det også. Planen gir da hver sone en posisjon på bildet, som kobles til kartets regioner. **Bruk denne planen på kartet** beholder den til du klikker **Fullfør kartet**: vakter skaleres med faren i hver sone, byer og helter får navnene sine, og målet, fiendens festning, ekstra helter, gjenstander og historien legges til; mengdene (skatt, steder, vakter) følger også planen. Land, vann og biomer kommer alltid fra selve bildet. Bare Gemini leser bilder; bildet krympes til 1024 px og lagres ikke. Ikke testet i spillet.

@@ -1,26 +1,28 @@
-// ─── Map from image ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-// Step one of building a map from a picture of a world: the user picks any picture, clicks the sea in it, and gets a new map with that land and water. The picture stays behind the
-// map (the Map Grid's background reference image) while they paint biomes, regions, cities and the rest with the usual tools. Nothing is read from the picture but land and water, and it
-// never leaves the computer. Tauri-only, like New Map (it reads the bundled template). Untested in the game.
+// ─── Map from image, with the description ─────────────────────────────────────────────────────────────────────────────────────────────────
+// One window for building a map from a picture: choose the picture, mark the sea, fill the shapes (biomes, forest, mountains, lakes) and place cities on the left-hand tab, describe the map
+// and let the text service plan the zones on the other, then Create. The new map has the picture's land and water (and the fills, with their cities, zones and portals between landmasses when
+// there are any); the picture stays behind it, forest and mountain fills become Regions hints, and the plan waits for Generate on map, which applies it. Tauri-only, like New Map. Untested in the game.
 
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Dialog, DialogTitle } from '@/components/ui/dialog'
-import { DraggableDialogContent, DraggableDialogDragHandle } from '@/components/common/DraggableDialogContent'
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Slider } from '@/components/ui/slider'
-import MapSizeSelects from '@/components/common/MapSizeSelects'
-import { biomeName } from '@/lib/map-grid/terrain-names'
-import { BIOME_BASE_COLORS, type BiomeId } from '@/lib/map-grid/terrain-colors'
-import { decodeImageToRgba, type DecodedImage } from '@/lib/map-grid/image-decode'
-import { DEFAULT_SEA_TOLERANCE, reduceToLandWater, suggestSeaColour, type Rgb } from '@/lib/map-grid/image-reduce'
-import { closestMapSize, DEFAULT_MAP_SIZE, parseSizeKey, presetKey } from '@/lib/map-size'
-import { createMapFromMask } from '@/lib/create-map'
-import { openImageFile } from '@/lib/native-fs'
+import TextWriterSettingsDialog from '@/components/story/TextWriterSettingsDialog'
+import { PlanLeft, PlanRight, usePlanSession, type PlannedTemplate } from '@/components/common/MapPlanPanel'
+import { PictureEditor, PictureSetup, usePictureSession } from '@/components/common/PictureEditor'
+import { createMapFromMask, createMapWith } from '@/lib/create-map'
+import { readDetailMap } from '@/lib/map-grid/image-legend'
+import { paintLegend, paintedRaster } from '@/lib/map-grid/image-fill'
+import { deriveZones, zoneInputFromDetailMap } from '@/lib/rmg/image-zones'
+import { buildMapFromImage } from '@/lib/rmg/map-from-image'
+import { createSeededRng } from '@/lib/rmg/seeded-rng'
+import { parseSizeKey } from '@/lib/map-size'
 import { logError, logInfo } from '@/lib/logger'
 import { useBackgroundImageStore } from '@/store/useBackgroundImageStore'
+import { useCatalogStore } from '@/store/useCatalogStore'
+import { useMapDocumentStore } from '@/store/useMapDocumentStore'
+import { usePendingPlanStore } from '@/store/usePendingPlanStore'
+import { useRegionHintsStore, REGION_FOREST, REGION_MOUNTAIN } from '@/store/useRegionHintsStore'
 
 interface Props {
   open: boolean
@@ -29,121 +31,63 @@ interface Props {
   onCreated: (result: { name: string; warnings: string[] }) => void
 }
 
-type PickMode = 'sea' | 'addSea' | 'land'
-const BIOME_ORDER: BiomeId[] = [1, 2, 3, 4, 5, 6, 7]
-const VIEW_PX = 300
-const REDUCE_DEBOUNCE_MS = 150
-const css = (c: Rgb) => `rgb(${c[0]},${c[1]},${c[2]})`
-
-/** The size that fits the picture: 128 wide, and half as high for a picture twice as wide as it is high. */
-function sizeKeyFor(image: DecodedImage): string {
-  const wide = image.width >= image.height * 1.6
-  return presetKey(closestMapSize(128, wide ? 64 : 128))
-}
+const K = 'common.mapFromImageDialog'
 
 export default function MapFromImageDialog({ open, onOpenChange, onCreated }: Props) {
   const { t } = useTranslation()
-  const [file, setFile] = useState<{ name: string; buffer: ArrayBuffer } | null>(null)
-  const [image, setImage] = useState<DecodedImage | null>(null)
-  const [mapName, setMapName] = useState('New Map')
-  const [sizeKey, setSizeKey] = useState(presetKey(DEFAULT_MAP_SIZE))
-  const [seaColours, setSeaColours] = useState<Rgb[]>([])
-  const [landColours, setLandColours] = useState<Rgb[]>([])
-  const [tolerance, setTolerance] = useState(DEFAULT_SEA_TOLERANCE)
-  const [mode, setMode] = useState<PickMode>('sea')
-  const [biomeId, setBiomeId] = useState<BiomeId>(1)
+  const p = usePictureSession()
+  const catalog = useCatalogStore((st) => st.catalog)
+  const planned = useRef<PlannedTemplate | null>(null)
+  const [tab, setTab] = useState<'picture' | 'plan'>('picture')
   const [creating, setCreating] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const sourceRef = useRef<HTMLCanvasElement>(null)
-  const previewRef = useRef<HTMLCanvasElement>(null)
+  const s = usePlanSession({ onMap: { pictureUrl: p.pictureUrl }, onUse: (x) => { planned.current = x } })
 
-  const size = parseSizeKey(sizeKey) ?? DEFAULT_MAP_SIZE
-
-  const handlePick = async () => {
-    setError(null)
-    try {
-      const picked = await openImageFile()
-      if (!picked) return
-      const decoded = await decodeImageToRgba(picked.buffer)
-      setFile({ name: picked.name, buffer: picked.buffer })
-      setImage(decoded)
-      setSeaColours([suggestSeaColour(decoded.width, decoded.height, decoded.rgba)])
-      setLandColours([])
-      setSizeKey(sizeKeyFor(decoded))
-      setMode('sea')
-      setMapName((n) => (n === 'New Map' ? picked.name.replace(/\.[^.]+$/, '') || n : n))
-    } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
-    }
-  }
-
-  // The picture, drawn once per image.
-  useEffect(() => {
-    const canvas = sourceRef.current
-    if (!canvas || !image) return
-    canvas.width = image.width
-    canvas.height = image.height
-    canvas.getContext('2d')?.putImageData(new ImageData(new Uint8ClampedArray(image.rgba), image.width, image.height), 0, 0)
-  }, [image])
-
-  // The reduced result follows the picks after a short pause, so dragging the slider stays smooth on a big picture.
-  const [mask, setMask] = useState<ReturnType<typeof reduceToLandWater> | null>(null)
-  useEffect(() => {
-    if (!image || seaColours.length === 0) { setMask(null); return }
-    const id = window.setTimeout(() => {
-      setMask(reduceToLandWater(image.width, image.height, image.rgba, { seaColours, landColours, seaTolerance: tolerance }, size.sizeX, size.sizeZ))
-    }, REDUCE_DEBOUNCE_MS)
-    return () => window.clearTimeout(id)
-  }, [image, seaColours, landColours, tolerance, size.sizeX, size.sizeZ])
-
-  useEffect(() => {
-    const canvas = previewRef.current
-    if (!canvas || !mask) return
-    canvas.width = mask.sizeX
-    canvas.height = mask.sizeZ
-    const data = new ImageData(mask.sizeX, mask.sizeZ)
-    const [land, sea] = [[196, 170, 110], [24, 90, 170]]
-    for (let z = 0; z < mask.sizeZ; z++) {
-      for (let x = 0; x < mask.sizeX; x++) {
-        const c = mask.water[z * mask.sizeX + x] ? sea : land
-        const o = ((mask.sizeZ - 1 - z) * mask.sizeX + x) * 4
-        data.data[o] = c[0]; data.data[o + 1] = c[1]; data.data[o + 2] = c[2]; data.data[o + 3] = 255
-      }
-    }
-    canvas.getContext('2d')?.putImageData(data, 0, 0)
-  }, [mask])
-
-  const handleSourceClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
-    if (!image) return
-    const rect = e.currentTarget.getBoundingClientRect()
-    const cx = Math.min(image.width - 1, Math.max(0, Math.floor((e.clientX - rect.left) / rect.width * image.width)))
-    const cy = Math.min(image.height - 1, Math.max(0, Math.floor((e.clientY - rect.top) / rect.height * image.height)))
-    // The mean of the 3x3 pixels around the click, so a noisy or anti-aliased pixel does not become the colour.
-    let r = 0, g = 0, b = 0, n = 0
-    for (let dy = -1; dy <= 1; dy++) {
-      for (let dx = -1; dx <= 1; dx++) {
-        const x = cx + dx, y = cy + dy
-        if (x < 0 || y < 0 || x >= image.width || y >= image.height) continue
-        const o = (y * image.width + x) * 4
-        r += image.rgba[o]; g += image.rgba[o + 1]; b += image.rgba[o + 2]; n++
-      }
-    }
-    const picked: Rgb = [Math.round(r / n), Math.round(g / n), Math.round(b / n)]
-    if (mode === 'sea') setSeaColours([picked])
-    else if (mode === 'addSea') setSeaColours((list) => [...list, picked])
-    else setLandColours((list) => [...list, picked])
-  }
+  // The plan appears on its own tab the first time the service answers.
+  const hasPlan = s.plan !== null
+  useEffect(() => { if (hasPlan) setTab('plan') }, [hasPlan])
 
   const handleCreate = async () => {
-    if (!mask || !file) return
+    if (!p.mask || !p.image || !p.file || !p.layer) return
     setCreating(true)
     setError(null)
+    planned.current = null
     try {
-      const result = await createMapFromMask(mapName, mask, biomeId)
+      if (s.plan && !(await s.applyPlan())) return
+      const sizeKey = parseSizeKey(p.sizeKey)
+      if (!sizeKey) return
+      let result: Awaited<ReturnType<typeof createMapFromMask>>
+      let hints: { forest: number[]; mountain: number[]; size: number } | null = null
+      if (!p.painted) {
+        result = await createMapFromMask(p.mapName, p.mask, p.baseBiome)
+      } else {
+        if (sizeKey.sizeX !== sizeKey.sizeZ) { setError(t(`${K}.squareOnly`)); return }
+        if (!catalog) { setError(t(`${K}.noCatalog`)); return }
+        const S = sizeKey.sizeX
+        // map order has row 0 at the bottom, the raster at the top
+        const water = new Uint8Array(S * S)
+        for (let z = 0; z < S; z++) for (let x = 0; x < S; x++) water[(S - 1 - z) * S + x] = p.mask.water[z * S + x] ? 1 : 0
+        const raster = paintedRaster({ layer: p.layer, layerWidth: p.image.width, layerHeight: p.image.height, water, size: S, baseBiome: p.baseBiome })
+        const detail = readDetailMap(S, S, raster, paintLegend(), S)
+        const zones = deriveZones(zoneInputFromDetailMap(detail))
+        if (!zones.ok) { setError(t(`${K}.issues`, { list: zones.issues.filter((i) => i.severity === 'error').map((i) => i.code).join(', ') })); return }
+        const forest: number[] = []
+        const mountain: number[] = []
+        detail.entryOfNode.forEach((e, node) => { const m = detail.legend[e].meaning.kind; if (m === 'forest') forest.push(node); else if (m === 'mountain') mountain.push(node) })
+        hints = { forest, mountain, size: S }
+        const rng = createSeededRng(Math.floor(Math.random() * 1e9) + 1)
+        result = await createMapWith(p.mapName, (template) => buildMapFromImage({ template, catalog, detail, zones, defaultBiome: p.baseBiome, rng }).container)
+      }
       if (!result) return // not Tauri: no filesystem access to read the template
-      // After the load: loading a map drops the picture of the one before it.
-      useBackgroundImageStore.getState().setImage(file.name, file.buffer)
-      logInfo(`Created map from image: ${result.name} (${mask.sizeX}x${mask.sizeZ}, ${mask.stats.waterPct}% water)`)
+      // After the load: loading a map drops the picture, the hints and the pending plan of the one before it.
+      useBackgroundImageStore.getState().setImage(p.file.name, p.file.buffer)
+      if (hints) {
+        const store = useRegionHintsStore.getState()
+        if (hints.forest.length > 0) store.paint(hints.forest, REGION_FOREST, hints.size, hints.size)
+        if (hints.mountain.length > 0) store.paint(hints.mountain, REGION_MOUNTAIN, hints.size, hints.size)
+      }
+      if (planned.current) usePendingPlanStore.getState().set(planned.current, useMapDocumentStore.getState().documentSerial)
+      logInfo(`Created map from image: ${result.name} (${p.size.sizeX}x${p.size.sizeZ}, ${p.mask.stats.waterPct}% water${p.painted ? ', with fills' : ''}${planned.current ? ', plan kept for Generate on map' : ''})`)
       onCreated({ name: result.name, warnings: result.warnings })
       onOpenChange(false)
     } catch (e) {
@@ -154,114 +98,50 @@ export default function MapFromImageDialog({ open, onOpenChange, onCreated }: Pr
     }
   }
 
-  const modeButton = (value: PickMode, label: string) => (
-    <button
-      key={value}
-      onClick={() => setMode(value)}
-      className={`px-2 py-1 text-xs rounded border transition-colors ${mode === value ? 'border-foreground bg-accent' : 'border-border hover:bg-accent/50'}`}
-    >
+  const tabButton = (value: 'picture' | 'plan', label: string) => (
+    <button key={value} type="button" onClick={() => setTab(value)} className={`rounded-t border-b-2 px-3 py-1.5 text-sm transition-colors ${tab === value ? 'border-primary font-medium' : 'border-transparent text-muted-foreground hover:text-foreground'}`}>
       {label}
     </button>
   )
-  const swatches = (colours: Rgb[], remove: (i: number) => void) => colours.map((c, i) => (
-    <button key={i} title={t('common.mapFromImageDialog.removeColour')} onClick={() => remove(i)} className="h-4 w-4 rounded border border-border" style={{ backgroundColor: css(c) }} />
-  ))
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DraggableDialogContent className="p-0 gap-0 overflow-hidden" defaultWidth={760} defaultHeight={620} minWidth={560} minHeight={480} storageKey="map-from-image">
-        <DraggableDialogDragHandle className="flex items-center px-4 py-2.5 pr-10 border-b border-border shrink-0">
-          <DialogTitle className="text-sm font-semibold">{t('common.mapFromImageDialog.title')}</DialogTitle>
-        </DraggableDialogDragHandle>
+      <DialogContent className="flex h-[90vh] w-[96vw] max-w-6xl flex-col gap-0 overflow-hidden p-0">
+        <DialogHeader className="border-b border-border px-4 py-3">
+          <DialogTitle>{t(`${K}.windowTitle`)}</DialogTitle>
+        </DialogHeader>
 
-        <div className="p-4 space-y-4 overflow-y-auto">
-          <p className="text-xs text-muted-foreground">{t('common.mapFromImageDialog.intro')}</p>
-
-          <div className="flex items-center gap-2">
-            <Button size="sm" variant="outline" data-skin-large onClick={() => { void handlePick() }}>
-              {image ? t('common.mapFromImageDialog.changePicture') : t('common.mapFromImageDialog.choosePicture')}
-            </Button>
-            {file && <span className="text-xs text-muted-foreground truncate">{file.name} · {image?.width}×{image?.height}</span>}
+        <div className="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto md:grid-cols-[minmax(300px,380px)_1fr] md:overflow-hidden">
+          <div className="space-y-3 border-b border-border p-4 md:min-h-0 md:overflow-y-auto md:border-b-0 md:border-r">
+            <p className="text-xs text-muted-foreground">{t(`${K}.intro`)}</p>
+            <PictureSetup p={p} disabled={creating} />
+            <div className="space-y-2 border-t border-border pt-3">
+              <PlanLeft s={s} disabled={creating} onMap={{ pictureUrl: p.pictureUrl }} />
+            </div>
           </div>
 
-          {image && (
-            <>
-              <div className="flex flex-wrap gap-4">
-                <div className="space-y-1.5">
-                  <Label className="text-xs">{t('common.mapFromImageDialog.clickTheSea')}</Label>
-                  <canvas
-                    ref={sourceRef}
-                    onClick={handleSourceClick}
-                    className="border border-border cursor-crosshair"
-                    style={{ width: VIEW_PX, height: Math.round(VIEW_PX * image.height / image.width), maxHeight: VIEW_PX * 1.5 }}
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <Label className="text-xs">{mask ? t('common.mapFromImageDialog.result', { size: `${mask.sizeX}×${mask.sizeZ}`, pct: mask.stats.waterPct }) : ' '}</Label>
-                  <canvas
-                    ref={previewRef}
-                    className="border border-border"
-                    style={{ width: VIEW_PX, height: Math.round(VIEW_PX * size.sizeZ / size.sizeX), imageRendering: 'pixelated' }}
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="text-xs text-muted-foreground mr-1">{t('common.mapFromImageDialog.aClickMarks')}</span>
-                  {modeButton('sea', t('common.mapFromImageDialog.theSea'))}
-                  {modeButton('addSea', t('common.mapFromImageDialog.moreSea'))}
-                  {modeButton('land', t('common.mapFromImageDialog.land'))}
-                </div>
-                <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                  <span className="text-muted-foreground">{t('common.mapFromImageDialog.seaColours')}</span>
-                  {swatches(seaColours, (i) => setSeaColours((l) => (l.length > 1 ? l.filter((_, j) => j !== i) : l)))}
-                  {landColours.length > 0 && <span className="text-muted-foreground ml-3">{t('common.mapFromImageDialog.landColours')}</span>}
-                  {swatches(landColours, (i) => setLandColours((l) => l.filter((_, j) => j !== i)))}
-                </div>
-                <div className="space-y-1">
-                  <Label className="text-xs">{t('common.mapFromImageDialog.tolerance', { value: tolerance })}</Label>
-                  <Slider min={10} max={200} step={5} value={[tolerance]} onValueChange={([v]) => setTolerance(v)} />
-                  <p className="text-[11px] text-muted-foreground">{t('common.mapFromImageDialog.toleranceHint')}</p>
-                </div>
-              </div>
-
-              <div className="space-y-1.5">
-                <Label htmlFor="map-from-image-name" className="text-xs">{t('shared.mapName')}</Label>
-                <Input id="map-from-image-name" value={mapName} onChange={(e) => setMapName(e.target.value)} className="h-8 text-sm" />
-              </div>
-              <MapSizeSelects sizeKey={sizeKey} onChange={setSizeKey} />
-              <div className="space-y-1.5">
-                <Label className="text-xs">{t('common.mapFromImageDialog.landBiome')}</Label>
-                <div className="flex flex-wrap gap-1.5">
-                  {BIOME_ORDER.map((b) => (
-                    <button
-                      key={b}
-                      onClick={() => setBiomeId(b)}
-                      className={`flex items-center gap-1.5 px-2 py-1 text-xs rounded border transition-colors ${biomeId === b ? 'border-foreground bg-accent' : 'border-border hover:bg-accent/50'}`}
-                    >
-                      <span className="inline-block w-2.5 h-2.5 rounded-full border border-border/50" style={{ backgroundColor: BIOME_BASE_COLORS[b] }} />
-                      {biomeName(b)}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <p className="text-xs text-muted-foreground">{t('common.mapFromImageDialog.whatNext')}</p>
-            </>
-          )}
-          {error && <p className="text-xs text-destructive">{error}</p>}
+          <div className="flex min-h-0 flex-col">
+            <div className="flex items-center gap-1 border-b border-border px-4 pt-2">
+              {tabButton('picture', t(`${K}.tabPicture`))}
+              {tabButton('plan', t(`${K}.tabPlan`))}
+            </div>
+            <div className="space-y-2 p-4 md:min-h-0 md:flex-1 md:overflow-y-auto">
+              {tab === 'picture' ? <PictureEditor p={p} /> : <PlanRight s={s} />}
+            </div>
+          </div>
         </div>
 
-        <div className="flex items-center gap-2 border-t border-border px-4 py-3 shrink-0">
-          <div className="flex-1" />
-          <Button variant="ghost" size="sm" data-skin-large onClick={() => onOpenChange(false)} disabled={creating}>
-            {t('shared.cancel')}
-          </Button>
-          <Button size="sm" data-skin-large onClick={() => { void handleCreate() }} disabled={creating || !mask || !mapName.trim() || !parseSizeKey(sizeKey)}>
-            {creating ? t('common.newMapDialog.creating') : t('shared.create')}
-          </Button>
-        </div>
-      </DraggableDialogContent>
+        <DialogFooter className="flex-wrap items-center gap-2 border-t border-border px-4 py-3 sm:justify-between">
+          <span className="text-[11px] text-muted-foreground">{error ? <span className="text-destructive">{error}</span> : s.plan ? t(`${K}.planKept`) : t(`${K}.whatNext`)}</span>
+          <div className="flex items-center gap-2">
+            <Button variant="ghost" size="sm" onClick={() => onOpenChange(false)} disabled={creating}>{t('shared.cancel')}</Button>
+            <Button size="sm" onClick={() => { void handleCreate() }} disabled={creating || !p.mask || !p.mapName.trim() || !parseSizeKey(p.sizeKey)}>
+              {creating ? t('common.newMapDialog.creating') : t('shared.create')}
+            </Button>
+          </div>
+        </DialogFooter>
+      </DialogContent>
+      <TextWriterSettingsDialog open={s.settingsOpen} onOpenChange={s.setSettingsOpen} onChanged={() => void s.refreshReady()} />
     </Dialog>
   )
 }

@@ -71,3 +71,9 @@ export async function createMapFromMask(mapName: string, mask: LandWaterMask, bi
   if (!isTauri()) return null
   return loadNewMap(mapName, (template) => blankMapFromMask(template, mask, biomeId))
 }
+
+/** A new map made from the blank template by `build` (the picture's fills and cities, see map-from-image.ts); null in the web build. */
+export async function createMapWith(mapName: string, build: (template: MapContainer) => MapContainer): Promise<OpenMapResult | null> {
+  if (!isTauri()) return null
+  return loadNewMap(mapName, build)
+}
