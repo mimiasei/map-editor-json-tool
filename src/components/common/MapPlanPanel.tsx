@@ -28,6 +28,8 @@ import { isBossZone, PLAN_BIOMES, PLAN_FACTIONS, type PlanFaction, PLAN_GOALS, P
 import { readBundledGameTemplateJson } from '@/lib/rmg/rmg-template-catalog'
 import { presetKey } from '@/lib/map-size'
 
+const PLAN_KEY = 'common.generateRandomMapDialog.plan' as const
+
 export interface PlannedTemplate {
   name: string
   json: string
@@ -60,7 +62,9 @@ function goalFor(plan: ZonePlan, kind: ZonePlan['goal']['kind']): ZonePlan['goal
   return { kind, zone: (plan.zones.find((z) => z.role === 'goal') ?? plan.zones.find((z) => z.role !== 'start') ?? plan.zones[0]).id }
 }
 
-export default function MapPlanPanel({ disabled, onUse, onMap }: Props) {
+
+/** Everything the plan windows share: the description, the service's plan, the edits, the refine round trips and the final "use". */
+export function usePlanSession({ onMap, onUse, onApplied }: { onMap?: Props['onMap']; onUse: (planned: PlannedTemplate) => void; onApplied?: (planned: PlannedTemplate) => void }) {
   const { t } = useTranslation()
   const [text, setText] = useState('')
   const [ready, setReady] = useState(false)
@@ -76,8 +80,6 @@ export default function MapPlanPanel({ disabled, onUse, onMap }: Props) {
   const catalog = useCatalogStore((st) => st.catalog)
   const [history, setHistory] = useState<ZonePlan[]>([])
   const [changes, setChanges] = useState<PlanChange[] | null>(null)
-  const [open, setOpen] = useState(false)
-  const [used, setUsed] = useState<string | null>(null)
   const [selected, setSelected] = useState<string | null>(null)
 
   const refreshReady = useCallback(async () => setReady(await textWriterReady()), [])
@@ -92,8 +94,6 @@ export default function MapPlanPanel({ disabled, onUse, onMap }: Props) {
 
   // a zone picked on the schematic scrolls its card into view
   useEffect(() => { if (selected) document.getElementById(`plan-zone-${selected}`)?.scrollIntoView({ block: 'nearest' }) }, [selected])
-
-  if (!textWriterSupported()) return <p className="text-xs text-muted-foreground">{t('common.generateRandomMapDialog.plan.needsDesktop')}</p>
 
   const runPlan = async () => {
     setBusy(true)
@@ -161,7 +161,7 @@ export default function MapPlanPanel({ disabled, onUse, onMap }: Props) {
     if (!plan) return
     const checked = validateZonePlan(plan)
     if ('error' in checked) { setError(checked.error); return }
-    const done = (p: PlannedTemplate) => { onUse(p); setUsed(p.name); setOpen(false) }
+    const done = (p: PlannedTemplate) => { onUse(p); onApplied?.(p) }
     if (onMap) {
       done({ name: checked.plan.title, json: '', sizeKey: '', plan: checked.plan, description: text.trim(), withStory, textLang })
       return
@@ -185,29 +185,25 @@ export default function MapPlanPanel({ disabled, onUse, onMap }: Props) {
   const k = 'common.generateRandomMapDialog.plan'
   const starts = plan ? plan.zones.filter((z) => z.role === 'start').length : 0
   const linkCounts = plan ? (['road', 'guarded', 'portal'] as const).flatMap((kind) => { const n = plan.links.filter((l) => l.kind === kind).length; return n > 0 ? [`${n} ${t(`${k}.link.${kind}`)}`] : [] }) : []
+  const supported = textWriterSupported()
+  return { text, setText, ready, settingsOpen, setSettingsOpen, busy, status, error, plan, setPlan, withStory, setWithStory, textLang, setTextLang, change, setChange, sendPicture, setSendPicture, catalog, history, changes, selected, setSelected, refreshReady, runPlan, runRefine, undoRefine, toggleBiome, changeLine, applyPlan, setZone, nameOf, settingsLine, starts, linkCounts, supported }
+}
+
+export type PlanSession = ReturnType<typeof usePlanSession>
+
+/** The left side: the description, the picture choice, what the plan says, the refine box and the story options. */
+export function PlanLeft({ s, disabled, onMap }: { s: PlanSession; disabled?: boolean; onMap?: Props['onMap'] }) {
+  const { t } = useTranslation()
+  const k = PLAN_KEY
+  const { text, setText, ready, setSettingsOpen, busy, status, error, plan, setPlan, withStory, setWithStory, textLang, setTextLang, change, setChange, sendPicture, setSendPicture, history, changes, runPlan, runRefine, undoRefine, changeLine, nameOf, settingsLine, starts, linkCounts } = s
   const row = (label: string, value: string) => (
     <div className="flex items-baseline justify-between gap-3 text-xs">
       <span className="text-muted-foreground">{label}</span>
       <span className="text-right font-medium">{value}</span>
     </div>
   )
-
   return (
-    <div className="space-y-1.5">
-      <Button type="button" variant="outline" size="sm" className="h-8 w-full justify-start text-sm font-normal" onClick={() => setOpen(true)} disabled={disabled}>
-        {t(`${k}.open`)}
-      </Button>
-      {!onMap && used && <p className="text-[11px] text-muted-foreground">{t(`${k}.planSet`, { title: used })}</p>}
-
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="flex h-[88vh] w-[96vw] max-w-6xl flex-col gap-0 overflow-hidden p-0">
-          <DialogHeader className="border-b border-border px-4 py-3">
-            <DialogTitle>{t(`${k}.workspace.title`)}</DialogTitle>
-          </DialogHeader>
-
-          <div className="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto md:grid-cols-[minmax(300px,380px)_1fr] md:overflow-hidden">
-            {/* the inputs and what the service read */}
-            <div className="space-y-2 border-b border-border p-4 md:min-h-0 md:overflow-y-auto md:border-b-0 md:border-r">
+    <>
               <Label className="text-xs">{t(`${k}.title`)}</Label>
               <Textarea
                 value={text}
@@ -298,10 +294,17 @@ export default function MapPlanPanel({ disabled, onUse, onMap }: Props) {
                   </div>
                 </>
               )}
-            </div>
+    </>
+  )
+}
 
-            {/* the plan as a map, then the zones */}
-            <div className="space-y-2 p-4 md:min-h-0 md:overflow-y-auto">
+/** The right side: the plan as a schematic, then the zones. */
+export function PlanRight({ s }: { s: PlanSession }) {
+  const { t } = useTranslation()
+  const k = PLAN_KEY
+  const { plan, setPlan, selected, setSelected, setZone, toggleBiome, catalog } = s
+  return (
+    <>
               {plan ? (
                 <>
                   <Input value={plan.title} maxLength={40} className="h-8 text-base font-medium" onChange={(e) => setPlan({ ...plan, title: e.target.value })} />
@@ -360,6 +363,37 @@ export default function MapPlanPanel({ disabled, onUse, onMap }: Props) {
               ) : (
                 <p className="flex h-full min-h-48 items-center justify-center rounded border border-dashed border-border p-6 text-center text-sm text-muted-foreground">{t(`${k}.workspace.empty`)}</p>
               )}
+    </>
+  )
+}
+
+export default function MapPlanPanel({ disabled, onUse, onMap }: Props) {
+  const { t } = useTranslation()
+  const [open, setOpen] = useState(false)
+  const [used, setUsed] = useState<string | null>(null)
+  const s = usePlanSession({ onMap, onUse, onApplied: (p) => { setUsed(p.name); setOpen(false) } })
+  const k = PLAN_KEY
+  if (!s.supported) return <p className="text-xs text-muted-foreground">{t('common.generateRandomMapDialog.plan.needsDesktop')}</p>
+
+  return (
+    <div className="space-y-1.5">
+      <Button type="button" variant="outline" size="sm" className="h-8 w-full justify-start text-sm font-normal" onClick={() => setOpen(true)} disabled={disabled}>
+        {t(`${k}.open`)}
+      </Button>
+      {!onMap && used && <p className="text-[11px] text-muted-foreground">{t(`${k}.planSet`, { title: used })}</p>}
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="flex h-[88vh] w-[96vw] max-w-6xl flex-col gap-0 overflow-hidden p-0">
+          <DialogHeader className="border-b border-border px-4 py-3">
+            <DialogTitle>{t(`${k}.workspace.title`)}</DialogTitle>
+          </DialogHeader>
+
+          <div className="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto md:grid-cols-[minmax(300px,380px)_1fr] md:overflow-hidden">
+            <div className="space-y-2 border-b border-border p-4 md:min-h-0 md:overflow-y-auto md:border-b-0 md:border-r">
+              <PlanLeft s={s} disabled={disabled} onMap={onMap} />
+            </div>
+            <div className="space-y-2 p-4 md:min-h-0 md:overflow-y-auto">
+              <PlanRight s={s} />
             </div>
           </div>
 
@@ -367,12 +401,12 @@ export default function MapPlanPanel({ disabled, onUse, onMap }: Props) {
             <span className="text-[11px] text-muted-foreground">{onMap ? t(`${k}.picture.useHint`) : t(`${k}.useHint`)}</span>
             <div className="flex items-center gap-2">
               <Button type="button" size="sm" variant="outline" className="h-8" onClick={() => setOpen(false)}>{t(`${k}.workspace.close`)}</Button>
-              <Button type="button" size="sm" className="h-8" onClick={() => void applyPlan()} disabled={disabled || !plan || busy}>{onMap ? t(`${k}.picture.use`) : t(`${k}.use`)}</Button>
+              <Button type="button" size="sm" className="h-8" onClick={() => void s.applyPlan()} disabled={disabled || !s.plan || s.busy}>{onMap ? t(`${k}.picture.use`) : t(`${k}.use`)}</Button>
             </div>
           </DialogFooter>
         </DialogContent>
       </Dialog>
-      <TextWriterSettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} onChanged={() => void refreshReady()} />
+      <TextWriterSettingsDialog open={s.settingsOpen} onOpenChange={s.setSettingsOpen} onChanged={() => void s.refreshReady()} />
     </div>
   )
 }
