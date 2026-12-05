@@ -47,6 +47,17 @@ pub struct PlanBoss {
     pub faction: Option<String>,
 }
 
+/** Monsters that appear on the map at the start of every week: how strong (tiers 1 weakest to 7 strongest), how many a week, and optionally one faction's. The app turns it into a hidden quest. */
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct PlanWeeklyMonsters {
+    pub tier_min: u8,
+    pub tier_max: u8,
+    pub count: u8,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub faction: Option<String>,
+}
+
 /** An extra named hero that stands beside a player's city (a lackey, a lieutenant); it belongs to the player of that start zone. */
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]
@@ -85,6 +96,9 @@ pub struct ZonePlanDraft {
     /** A boss with a city is read once by the validator and not passed on (it becomes a start zone, its hero and the goal); a lone boss is passed on. */
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub boss: Option<PlanBoss>,
+    /** A weekly arrival of monsters (an event of its own, neither a quest nor a story beat). A malformed one is left out, not the plan. */
+    #[serde(default, deserialize_with = "lenient_weekly", skip_serializing_if = "Option::is_none")]
+    pub weekly_monsters: Option<PlanWeeklyMonsters>,
     /** Extra heroes beside a start zone's city; only start zones can hold one (each has an owning player). */
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub heroes: Vec<PlanHero>,
@@ -94,6 +108,11 @@ pub struct ZonePlanDraft {
     /** The quests the description asks for (acts, steps), as a Story Builder outline whose slots name their zone. A broken outline is dropped, not the plan. */
     #[serde(default, deserialize_with = "lenient_story", skip_serializing_if = "Option::is_none")]
     pub story: Option<StoryDraft>,
+}
+
+fn lenient_weekly<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<PlanWeeklyMonsters>, D::Error> {
+    let value = Option::<serde_json::Value>::deserialize(d)?;
+    Ok(value.and_then(|v| serde_json::from_value(v).ok()))
 }
 
 /// An outline the Story Builder's types cannot read (an unknown beat, a wrong field) is left out; it must not sink the whole plan.
@@ -386,6 +405,12 @@ fn validate(p: &mut ZonePlanDraft) -> Result<(), String> {
             p.story = None;
         }
     }
+    if let Some(w) = p.weekly_monsters.as_mut() {
+        w.tier_min = w.tier_min.clamp(1, 7);
+        w.tier_max = w.tier_max.clamp(w.tier_min, 7);
+        w.count = w.count.clamp(1, 40);
+        w.faction = w.faction.take().filter(|f| FACTIONS.contains(&f.as_str()));
+    }
     let starts: std::collections::HashSet<String> = p.zones.iter().filter(|z| z.role == "start").map(|z| z.id.clone()).collect();
     let mut kept = Vec::new();
     for h in std::mem::take(&mut p.heroes) {
@@ -568,6 +593,16 @@ mod tests {
         let b = p.boss.as_ref().unwrap();
         assert_eq!((b.zone.as_str(), b.faction.as_deref(), b.at), ("zone_3", Some("Hive"), Some(PlanPoint { x: 1000, y: 0 })));
         assert!(p.links.iter().all(|l| l.kind == "portal"));
+    }
+
+    #[test]
+    fn weekly_monsters_are_kept_and_clamped_and_a_bad_one_is_dropped() {
+        let w = r#","weeklyMonsters":{"tierMin":0,"tierMax":9,"count":99,"faction":"Hive"}"#;
+        let p = parse_and_validate(&GOOD.replace(",\"goal\"", &format!("{w},\"goal\""))).unwrap();
+        let m = p.weekly_monsters.unwrap();
+        assert_eq!((m.tier_min, m.tier_max, m.count, m.faction.as_deref()), (1, 7, 40, Some("Hive")));
+        let bad = r#","weeklyMonsters":{"tierMin":"weak"}"#;
+        assert!(parse_and_validate(&GOOD.replace(",\"goal\"", &format!("{bad},\"goal\""))).unwrap().weekly_monsters.is_none());
     }
 
     #[test]

@@ -160,10 +160,12 @@
           "schematic": "Schemat, nie ostateczny teren",
           "close": "Zamknij",
           "bossAlone": "{{name}}, sam za portalem jednokierunkowym",
+          "weeklyValue": "{{count}} tygodniowo, poziom {{from}} do {{to}}",
           "row": {
             "players": "Gracze",
             "zones": "Strefy",
             "mapSize": "Rozmiar mapy",
+            "weekly": "Cotygodniowe potwory",
             "goal": "Cel",
             "links": "Połączenia",
             "boss": "Boss"

@@ -160,10 +160,12 @@
           "schematic": "Schema, nicht das endgültige Gelände",
           "close": "Schließen",
           "bossAlone": "{{name}}, allein hinter einem Einweg-Portal",
+          "weeklyValue": "{{count}} pro Woche, Stufe {{from}} bis {{to}}",
           "row": {
             "players": "Spieler",
             "zones": "Zonen",
             "mapSize": "Kartengröße",
+            "weekly": "Wöchentliche Monster",
             "goal": "Ziel",
             "links": "Verbindungen",
             "boss": "Boss"

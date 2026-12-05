@@ -160,10 +160,12 @@
           "schematic": "Schematic, not final terrain",
           "close": "Close",
           "bossAlone": "{{name}}, alone behind a one-way portal",
+          "weeklyValue": "{{count}} a week, tier {{from}} to {{to}}",
           "row": {
             "players": "Players",
             "zones": "Zones",
             "mapSize": "Map size",
+            "weekly": "Weekly monsters",
             "goal": "Goal",
             "links": "Links",
             "boss": "Boss"

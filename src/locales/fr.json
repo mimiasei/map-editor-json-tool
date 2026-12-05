@@ -160,10 +160,12 @@
           "schematic": "Schéma, pas le terrain final",
           "close": "Fermer",
           "bossAlone": "{{name}}, seul derrière un portail à sens unique",
+          "weeklyValue": "{{count}} par semaine, niveau {{from}} à {{to}}",
           "row": {
             "players": "Joueurs",
             "zones": "Zones",
             "mapSize": "Taille de la carte",
+            "weekly": "Monstres hebdomadaires",
             "goal": "Objectif",
             "links": "Liens",
             "boss": "Boss"

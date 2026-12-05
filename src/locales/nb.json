@@ -160,10 +160,12 @@
           "schematic": "Skisse, ikke det endelige terrenget",
           "close": "Lukk",
           "bossAlone": "{{name}}, alene bak en enveisportal",
+          "weeklyValue": "{{count}} per uke, nivå {{from}} til {{to}}",
           "row": {
             "players": "Spillere",
             "zones": "Soner",
             "mapSize": "Kartstørrelse",
+            "weekly": "Ukentlige monstre",
             "goal": "Mål",
             "links": "Lenker",
             "boss": "Boss"

@@ -52,6 +52,8 @@ export interface ZonePlan {
   settings?: PlanSettings
   /** Wishes about the map that no field could express, for the player to read. */
   ignored?: string[]
+  /** Monsters that arrive on the map every week: tiers 1 (weakest) to 7, how many a week, and optionally one faction's. */
+  weeklyMonsters?: { tierMin: number; tierMax: number; count: number; faction?: PlanFaction }
   /** A boss with no city of its own: it stands alone in its zone, which is walled in and entered by a one-way portal. A boss with a city is a start zone's hero instead. */
   boss?: { name: string; zone: string; at?: { x: number; y: number }; faction?: PlanFaction }
   /** Extra named heroes standing beside a start zone's city (a lackey); they belong to that zone's player. */
@@ -161,11 +163,18 @@ export function validateZonePlan(input: unknown): { plan: ZonePlan } | { error: 
       return [{ hero, name, kind: i.kind as (typeof PLAN_ITEM_KINDS)[number], ...(rarity ? { rarity } : {}), ...(description ? { description } : {}) }]
     })
     .slice(0, 6)
+  const rawWeekly = p.weeklyMonsters as Record<string, unknown> | undefined
+  const weekly = rawWeekly && Number.isFinite(Number(rawWeekly.tierMin)) && Number.isFinite(Number(rawWeekly.tierMax)) && Number.isFinite(Number(rawWeekly.count))
+    ? (() => {
+        const tierMin = Math.min(7, Math.max(1, Math.round(Number(rawWeekly.tierMin))))
+        return { tierMin, tierMax: Math.min(7, Math.max(tierMin, Math.round(Number(rawWeekly.tierMax)))), count: Math.min(40, Math.max(1, Math.round(Number(rawWeekly.count)))), ...(typeof rawWeekly.faction === 'string' && rawWeekly.faction in PLAN_FACTIONS ? { faction: rawWeekly.faction as PlanFaction } : {}) }
+      })()
+    : undefined
   const rawStory = p.story as StoryDraft | undefined
   const story = rawStory && Array.isArray(rawStory.beats) && Array.isArray(rawStory.slots) && rawStory.beats.length > 0
     ? { ...rawStory, slots: rawStory.slots.map((sl) => (sl.zone && !ids.has(sl.zone) ? { ...sl, zone: undefined } : sl)) }
     : undefined
-  return { plan: { title: cleanName(p.title, 40) || 'Generated map', mapSize, zones, links, goal: { zone: goalZone, kind: goalKind }, ...(settings ? { settings } : {}), ...(ignored.length > 0 ? { ignored } : {}), ...(boss ? { boss } : {}), ...(heroes.length > 0 ? { heroes } : {}), ...(items.length > 0 ? { items } : {}), ...(story ? { story } : {}) } }
+  return { plan: { title: cleanName(p.title, 40) || 'Generated map', mapSize, zones, links, goal: { zone: goalZone, kind: goalKind }, ...(settings ? { settings } : {}), ...(ignored.length > 0 ? { ignored } : {}), ...(boss ? { boss } : {}), ...(weekly ? { weeklyMonsters: weekly } : {}), ...(heroes.length > 0 ? { heroes } : {}), ...(items.length > 0 ? { items } : {}), ...(story ? { story } : {}) } }
 }
 
 // ─── Converter ──────────────────────────────────────────────────────────────

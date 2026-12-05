@@ -16,6 +16,7 @@ import type { GoalTarget, PlanDressResult, StoryBinding } from './plan-dress'
 import type { StoryDraft } from '@/lib/text-writer'
 import type { ZonePlan } from './zone-plan'
 import { syncHeroItemsEverywhere } from '@/lib/hero-items-sync'
+import { mapNameSnakeCase } from '@/lib/zip-export'
 
 const NOTE_MAX = 180
 
@@ -131,6 +132,35 @@ export async function registerPlanResult(args: {
     for (const artifact of dressed.customArtifacts) project.setCustomArtifact(artifact.id, artifact)
     // the starting items become the managed quest that gives them on the first turn
     if (dressed.customArtifacts.length > 0) syncHeroItemsEverywhere()
+    // monsters that arrive every week: one hidden quest, a trigger per week that spawns that week's squads (StartWeek with a count, SpawnSquad)
+    if (dressed.weeklyMonsters && dressed.weeklyMonsters.length > 0) {
+      const taken = new Set(useScenarioStore.getState().scenario.quests.map((q) => q.sid))
+      const base = `${mapNameSnakeCase(args.mapName)}_weekly_monsters`
+      let sid = base
+      for (let i = 2; taken.has(sid); i++) sid = `${base}_${i}`
+      const count = dressed.weeklyMonsters.reduce((n, w) => n + w.length, 0)
+      useScenarioStore.getState().appendGeneratedStory({
+        quests: [{
+          sid,
+          activeOnStart: true,
+          hidden: true,
+          comment: 'Generated from the description: monsters that arrive every week.',
+          subQuests: [{
+            sid: `${sid}_spawn`,
+            activeOnStart: true,
+            triggers: dressed.weeklyMonsters.map((squads, week) => ({
+              conditionsLogic: 'And' as const,
+              repeat: false,
+              conditions: [{ c: 'StartWeek', p: [], counter: week + 1 }],
+              actions: squads.map((s) => ({ a: 'SpawnSquad', p: [s.squad, String(s.node), String(s.value), 'true'] })),
+            })),
+          }],
+        }],
+        counters: [],
+        interruptions: [],
+      })
+      logs.push(`Added a quest that spawns ${count} monster squads over ${dressed.weeklyMonsters.length} weeks.`)
+    }
   }
   const outline = plan.story && dressed?.storyBinding ? { draft: plan.story, binding: dressed.storyBinding } : undefined
   if (args.withStory && (outline || dressed?.goal?.sid)) {

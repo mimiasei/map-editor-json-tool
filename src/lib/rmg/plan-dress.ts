@@ -21,6 +21,7 @@ import { containerToRawBlocks } from '@/store/useMapDocumentStore'
 import type { CustomHeroDefinition } from '@/types/hero'
 import type { CustomArtifactDefinition } from '@/types/custom-artifact'
 import { mintCustomSid } from '@/lib/zip-export'
+import { createSeededRng } from './seeded-rng'
 import { isBossZone, PLAN_FACTIONS, type PlanGoalKind, type ZonePlan } from './zone-plan'
 
 export interface GoalTarget {
@@ -50,6 +51,8 @@ export interface PlanDressResult {
   customArtifacts: CustomArtifactDefinition[]
   /** Things the plan asked for that the map could not give (for the log). */
   notes: string[]
+  /** The weekly monsters: for every week a list of squads (a squad template sid, a tile, a strength), to become one hidden quest. */
+  weeklyMonsters: { squad: string; node: number; value: number }[][] | null
   /** The plan's story outline tied to entities on this map, or null when it has none or a slot found nothing to point at. */
   storyBinding: StoryBinding | null
 }
@@ -61,6 +64,10 @@ const PORTAL_MOAT = 3
 const BOSS_GUARD_VALUE = [15000, 25000, 40000, 70000, 110000]
 /** A faction's real roster heroes (not campaign or tutorial ones), as start-heroes.ts picks them. */
 const FACTION_HERO_ID = /^(human|necro|demon|dungeon|unfrozen|nature)_hero_\d+$/
+/** Squad templates for the factions' own monsters by unit tier (campaign and hand-made ones, squad_c_*, squad_cm_*, squad_m*, *_custom_*, are left out). */
+const WEEKLY_SQUAD_ID = /^squad_(human|undead|demon|dungeon|nature|unfrozen)_(one_unit|two_unit|three_units?|td)/
+/** How strong a weekly squad is by its unit tier 1 to 7: my own numbers, set against the templates' required values (tier 2 starts at about 2500, tier 4 at about 4300). Untested in the game. */
+const WEEKLY_SQUAD_VALUE = [1500, 3000, 5000, 8000, 12000, 18000, 30000]
 const CITY_SIDS = new Set(['city-spawner', 'random-city'])
 
 export function dressPlannedMap(
@@ -369,6 +376,61 @@ export function dressPlannedMap(
     hero.startArtifacts = [...(hero.startArtifacts ?? []), id]
   }
 
+  // Monsters that arrive every week: one batch of squads per week, each at a free tile of its own (a quest spawns them at the same tiles every time it runs,
+  // so there is a trigger per week). Tiles are free land next to no object (decorations stand all over a map, so only one tile of room is kept) and far from the players' cities. The squad is a real template of the wanted
+  // unit tier (1 to 7) of a faction's own monsters, at a strength by tier within what the template allows. Untested in the game.
+  const WEEKS = 12
+  let weeklyMonsters: PlanDressResult['weeklyMonsters'] = null
+  if (plan.weeklyMonsters && options.catalog) {
+    const w = plan.weeklyMonsters
+    const wanted = w.faction ? PLAN_FACTIONS[w.faction] : undefined
+    const factions = wanted ? [wanted] : ['human', 'undead', 'demon', 'dungeon', 'nature', 'unfrozen']
+    const templates = new Map<string, { id: string; requiredValue: number; maxValue: number }[]>()
+    for (const t of options.catalog.squadTemplates) {
+      if (t.tier < w.tierMin || t.tier > w.tierMax || !factions.includes(t.fraction) || !WEEKLY_SQUAD_ID.test(t.id) || t.id.includes('_custom_')) continue
+      const key = `${t.fraction}|${t.tier}`
+      templates.set(key, [...(templates.get(key) ?? []), t])
+    }
+    if (templates.size === 0) {
+      notes.push('The weekly monsters found no squad of those tiers in the game data.')
+    } else {
+      const rng = createSeededRng((Array.from(`${options.mapName}|${plan.title}`).reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 7) % 0x7fffffff) || 1)
+      const blocked = buildBlockedTileSet({ sizeX: ctx.sizeX, sizeZ: ctx.sizeZ, placedObjects: ctx.placedObjects, levelsMap: ctx.levelsMap, climbsMap: ctx.climbsMap, waterMap: ctx.waterMap }, options.catalog)
+      const taken = new Uint8Array(ctx.sizeX * ctx.sizeZ)
+      const mark = (node: number, r: number) => {
+        const x0 = node % ctx.sizeX
+        const z0 = Math.floor(node / ctx.sizeX)
+        for (let dz = -r; dz <= r; dz++) for (let dx = -r; dx <= r; dx++) {
+          const x = x0 + dx
+          const z = z0 + dz
+          if (x >= 0 && z >= 0 && x < ctx.sizeX && z < ctx.sizeZ) taken[z * ctx.sizeX + x] = 1
+        }
+      }
+      for (const o of ctx.placedObjects) mark(o.node, 1)
+      for (const t of towns.filter((x) => x.sid === 'city-spawner')) mark(t.node, 12)
+      const free: number[] = []
+      for (let n = 0; n < taken.length; n++) if (!taken[n] && !blocked.has(n) && ctx.waterMap[n] === 0 && !ctx.roadsMap[n]) free.push(n)
+      for (let i = free.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [free[i], free[j]] = [free[j], free[i]] }
+      const weeks: { squad: string; node: number; value: number }[][] = Array.from({ length: WEEKS }, () => [])
+      const keys = [...templates.keys()]
+      let w0 = 0
+      for (const node of free) {
+        if (w0 >= WEEKS * w.count) break
+        if (taken[node]) continue
+        const key = keys[Math.floor(rng() * keys.length)]
+        const list = templates.get(key)!
+        const t = list[Math.floor(rng() * list.length)]
+        const tier = Number(key.split('|')[1])
+        const value = Math.min(t.maxValue, Math.max(t.requiredValue, Math.round(WEEKLY_SQUAD_VALUE[tier - 1] * (0.85 + rng() * 0.45))))
+        weeks[w0 % WEEKS].push({ squad: t.id, node, value })
+        mark(node, 2)
+        w0++
+      }
+      if (w0 < WEEKS * w.count) notes.push(`The weekly monsters found room for ${w0} of the ${WEEKS * w.count} squads wanted.`)
+      weeklyMonsters = weeks.filter((x) => x.length > 0)
+    }
+  }
+
   let goal: GoalTarget | null = captureGoal
   const goalZone = plan.zones[goalZoneId]
   if (plan.goal.kind === 'defeat' && goalZone) {
@@ -433,5 +495,5 @@ export function dressPlannedMap(
     }
     if (ok) storyBinding = { slots, names }
   }
-  return { container: result, named: named.size, goal, tokens, customHeroes, customArtifacts, notes, storyBinding }
+  return { container: result, named: named.size, goal, tokens, customHeroes, customArtifacts, notes, weeklyMonsters, storyBinding }
 }

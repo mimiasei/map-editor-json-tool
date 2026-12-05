@@ -252,6 +252,7 @@ export function PlanLeft({ s, disabled, onMap }: { s: PlanSession; disabled?: bo
                     {row(t(`${k}.workspace.row.mapSize`), `${plan.mapSize} (${PLAN_MAP_SIZES[plan.mapSize]}²)`)}
                     {row(t(`${k}.workspace.row.goal`), `${t(`${k}.goalKind.${plan.goal.kind}`)}: ${nameOf(plan.goal.zone)}`)}
                     {row(t(`${k}.workspace.row.links`), linkCounts.join(' · '))}
+                    {plan.weeklyMonsters && row(t(`${k}.workspace.row.weekly`), t(`${k}.workspace.weeklyValue`, { count: plan.weeklyMonsters.count, from: plan.weeklyMonsters.tierMin, to: plan.weeklyMonsters.tierMax }))}
                     {plan.boss && row(t(`${k}.workspace.row.boss`), t(`${k}.workspace.bossAlone`, { name: plan.boss.name }))}
                     <div className="flex items-center gap-2 pt-1 text-[11px] text-muted-foreground">
                       <Select value={plan.goal.kind} onValueChange={(v) => setPlan({ ...plan, goal: goalFor(plan, v as ZonePlan['goal']['kind']) })}>
