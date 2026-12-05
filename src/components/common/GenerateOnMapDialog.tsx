@@ -221,8 +221,8 @@ export default function GenerateOnMapDialog({ open, onOpenChange }: Props) {
           for (const line of registered.logs) logInfo(line)
           if (registered.storyError) out.warnings.push(registered.storyError)
         }
-        // A finished map does not keep the picture it was made from behind it.
-        if (finish) useBackgroundImageStore.getState().clear()
+        // A finished map keeps neither the picture it was made from nor the forest and mountain marks it was filled from.
+        if (finish) { useBackgroundImageStore.getState().clear(); useRegionHintsStore.getState().clear() }
         setResult(out.added)
         setWarnings(out.warnings)
         setBalance(out.balance)
