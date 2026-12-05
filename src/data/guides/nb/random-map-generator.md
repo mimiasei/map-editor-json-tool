@@ -25,6 +25,15 @@ Den første byen i hver sone får sonens navn. Med **Legg også til en intro og 
 
 Målarten i planen kommer fra formuleringen din og kan endres under sonelisten: ta målbyen, beseire vaktene i målsonen (monster eller sjef) eller beseire fiendens helt (målsonen er da fiendens startsone). Hver blir et oppdrag som avslutter kartet; heltemålet følger denne helten og utløses når helten fjernes, også ved retrett eller overgivelse. Ikke testet i spillet.
 
+## En boss alene i en innmurt sone {#lone-boss}
+
+Navngi en figur som skal beseires og et sted for den som ikke er en by (ødeland, hule, ruin), og si at den ikke har noen by. Kartet murer da inn sonen og fører en enveisportal inn i den; bossen kan ikke komme ut.
+
+- Si det tydelig: «hun har ingen by», «hulen hennes er forseglet». Nevn fraksjonen hennes; med bilde, si hvor hun står.
+- Hvis bossen styrer en by («Vespira styrer Suncinder»), er hun heller byens helt: ingen mur, ingen portal.
+- Hvis planen valgte bybanen, bruk **Endre planen**: «gjør Vespira til en ensom boss uten by».
+- Bossen tilhører spilleren med fraksjonen hennes. Ikke testet i spillet.
+
 ## Oppdrag og akter {#story-acts}
 
 Hvis beskrivelsen din sier hva oppdragene skal være, eller deler spillet i akter, får planen en historie: ordnede steg (besøk steder, ta en by, beseire vakter, en belønning, et valg) knyttet til sonene du nevnte. Hvert steg starter når det forrige er ferdig. Uten slik ordlyd får du det enkle målopppdraget. Ikke testet i spillet.

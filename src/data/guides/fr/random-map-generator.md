@@ -25,6 +25,15 @@ La première ville de chaque zone reçoit le nom de la zone. Avec **Ajouter auss
 
 Le type d’objectif du plan découle de votre formulation et se change sous la liste des zones : prendre la ville objectif, battre les gardes de la zone objectif (monstre ou boss) ou battre le héros ennemi (la zone objectif est alors la zone de départ de l’ennemi). Chacun devient une quête qui termine la carte ; l’objectif de héros surveille ce héros et se déclenche quand il est retiré, même par retraite ou reddition. Non testé dans le jeu.
 
+## Un boss seul dans une zone murée {#lone-boss}
+
+Nommez un personnage à vaincre et un lieu pour lui qui n’est pas une ville (friche, repaire, ruine), et dites qu’il n’a pas de ville. La carte mure alors cette zone et y mène un portail à sens unique ; le boss ne peut pas en sortir.
+
+- Dites-le clairement : « elle n’a pas de ville », « son repaire est scellé ». Nommez sa faction ; avec une image, dites où elle se tient.
+- Si le boss dirige une ville (« Vespira dirige Suncinder »), elle est plutôt le héros de cette ville : ni mur ni portail.
+- Si le plan a pris la voie de la ville, utilisez **Modifier le plan** : « faire de Vespira un boss isolé sans ville ».
+- Le boss appartient au joueur de sa faction. Non testé dans le jeu.
+
 ## Quêtes et actes {#story-acts}
 
 Si votre description dit ce que doivent être les quêtes, ou divise le jeu en actes, le plan contient une histoire : des étapes ordonnées (visiter des sites, prendre une ville, battre des gardes, une récompense, un choix) liées aux zones citées. Chaque étape commence quand la précédente est finie. Sans ces précisions, vous obtenez la quête d’objectif simple. Non testé dans le jeu.

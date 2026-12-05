@@ -25,6 +25,15 @@ Die erste Stadt jeder Zone erhält den Namen der Zone. Mit **Außerdem ein Intro
 
 Die Zielart des Plans stammt aus deiner Formulierung und lässt sich unter der Zonenliste ändern: die Zielstadt einnehmen, die Wachen der Zielzone besiegen (Monster oder Boss) oder den feindlichen Helden besiegen (die Zielzone ist dann die Startzone des Feindes). Jedes wird zu einer Quest, die die Karte beendet; das Heldenziel beobachtet diesen Helden und löst aus, wenn er entfernt wird, auch durch Rückzug oder Aufgabe. Im Spiel ungetestet.
 
+## Ein Boss allein in einer ummauerten Zone {#lone-boss}
+
+Nenne eine Figur, die besiegt werden soll, und einen Ort für sie, der keine Stadt ist (Einöde, Versteck, Ruine), und sage, dass sie keine Stadt hat. Die Karte mauert diese Zone dann ein und führt ein Einweg-Portal hinein; der Boss kann nicht heraus.
+
+- Sage es deutlich: „sie hat keine Stadt“, „ihr Versteck ist abgeriegelt“. Nenne ihre Fraktion; mit Bild sage, wo sie steht.
+- Herrscht der Boss über eine Stadt („Vespira herrscht über Suncinder“), ist sie stattdessen der Held dieser Stadt: keine Mauer, kein Portal.
+- Hat der Plan den Stadtweg gewählt, nutze **Plan ändern**: „Vespira zum einsamen Boss ohne Stadt machen“.
+- Der Boss gehört dem Spieler ihrer Fraktion. Im Spiel ungetestet.
+
 ## Quests und Akte {#story-acts}
 
 Sagt deine Beschreibung, was die Quests sein sollen, oder teilt sie das Spiel in Akte, enthält der Plan eine Geschichte: geordnete Schritte (Stätten besuchen, eine Stadt einnehmen, Wachen besiegen, eine Belohnung, eine Entscheidung), gebunden an die genannten Zonen. Jeder Schritt beginnt, wenn der vorige erledigt ist. Ohne solche Angaben gibt es die einfache Zielquest. Im Spiel ungetestet.

@@ -25,6 +25,15 @@ Each zone's first town gets the zone's name. With **Also add an intro and a ques
 
 The plan's goal kind comes from your wording and can be changed under the zone list: take the goal town (conquer, capture), defeat the goal zone's guards (slay a monster or boss), or defeat the enemy hero (the goal zone is then the enemy's start zone). Each becomes a quest that ends the map; the hero goal watches that hero and fires when the hero is removed, even by retreat or surrender. Untested in the game.
 
+## A boss alone in a walled zone {#lone-boss}
+
+Name a character to defeat and a place for it that is not a city (a wasteland, a lair, a ruin), and say it has no city. The map then walls that zone in and leads a one-way portal into it; the boss cannot leave.
+
+- Say it plainly: "she has no city", "her lair is sealed off". Name her faction; with a picture, say where she stands.
+- If the boss rules a city ("Vespira rules Suncinder"), she is that city's hero instead: no wall, no portal.
+- If the plan took the city route, use **Change the plan**: "make Vespira a lone boss with no city".
+- The boss belongs to the player of her faction. Untested in the game.
+
 ## Quests and acts {#story-acts}
 
 If your description says what the quests should be, or divides the play into acts, the plan carries a story: ordered steps (visit sites, take a town, defeat guards, a reward, a choice) tied to the zones you named. Each step starts when the one before is done. Without such wording you get the plain goal quest. Untested in the game.

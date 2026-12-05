@@ -25,6 +25,15 @@ Pierwsze miasto każdej strefy dostaje jej nazwę. Przy zaznaczonej opcji **Doda
 
 Rodzaj celu w planie wynika z twojego opisu i można go zmienić pod listą stref: zdobyć miasto-cel, pokonać strażników strefy celu (potwór lub boss) albo pokonać bohatera wroga (strefa celu to wtedy strefa startowa wroga). Każdy staje się zadaniem kończącym mapę; cel z bohaterem śledzi tego bohatera i uruchamia się, gdy zostanie usunięty, także przez odwrót lub poddanie się. Nieprzetestowane w grze.
 
+## Boss sam w zamurowanej strefie {#lone-boss}
+
+Podaj postać do pokonania i miejsce dla niej, które nie jest miastem (pustkowie, legowisko, ruiny), i napisz, że nie ma miasta. Mapa zamuruje wtedy tę strefę i poprowadzi do niej portal jednokierunkowy; boss nie może wyjść.
+
+- Napisz to wprost: „nie ma miasta”, „jej legowisko jest zamknięte”. Podaj frakcję; z obrazem napisz, gdzie stoi.
+- Jeśli boss włada miastem („Vespira włada Suncinder”), jest za to bohaterem tego miasta: bez muru i portalu.
+- Jeśli plan poszedł drogą miasta, użyj **Zmień plan**: „zrób z Vespiry samotnego bossa bez miasta”.
+- Boss należy do gracza jej frakcji. Niesprawdzone w grze.
+
 ## Zadania i akty {#story-acts}
 
 Jeśli opis mówi, jakie mają być zadania, albo dzieli grę na akty, plan zawiera historię: uporządkowane kroki (odwiedź miejsca, zdobądź miasto, pokonaj strażników, nagroda, wybór) powiązane z wymienionymi strefami. Każdy krok zaczyna się po zakończeniu poprzedniego. Bez takich wskazówek dostajesz proste zadanie celu. Nieprzetestowane w grze.
