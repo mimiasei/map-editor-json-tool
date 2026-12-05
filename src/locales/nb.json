@@ -150,6 +150,25 @@
         "textLanguageHint": "Tekstene skrives alltid først på engelsk; dette språket oversettes fra dem og legges til som kartets andre språk.",
         "faction": "Fraksjon",
         "factionAny": "Hvilken som helst fraksjon",
+        "open": "Beskriv kartet med KI …",
+        "planSet": "Plan klar: {{title}}",
+        "workspace": {
+          "title": "Beskriv kartet",
+          "read": "Hva planen sier",
+          "zones": "Soner",
+          "empty": "Planen tegnes her når teksttjenesten har lest beskrivelsen din.",
+          "schematic": "Skisse, ikke det endelige terrenget",
+          "close": "Lukk",
+          "bossAlone": "{{name}}, alene bak en enveisportal",
+          "row": {
+            "players": "Spillere",
+            "zones": "Soner",
+            "mapSize": "Kartstørrelse",
+            "goal": "Mål",
+            "links": "Lenker",
+            "boss": "Boss"
+          }
+        },
         "picture": {
           "send": "Send også bildet bak kartet, så planen følger det",
           "disclosure": "Bildet krympes til 1024 px og sendes til Gemini sammen med beskrivelsen; det lagres ikke. Bare Gemini leser bilder.",

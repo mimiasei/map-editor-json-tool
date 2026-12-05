@@ -150,6 +150,25 @@
         "textLanguageHint": "Die Texte entstehen immer zuerst auf Englisch; diese Sprache wird daraus übersetzt und als zweite Sprache der Karte hinzugefügt.",
         "faction": "Fraktion",
         "factionAny": "Beliebige Fraktion",
+        "open": "Karte mit KI beschreiben …",
+        "planSet": "Plan fertig: {{title}}",
+        "workspace": {
+          "title": "Karte beschreiben",
+          "read": "Was der Plan sagt",
+          "zones": "Zonen",
+          "empty": "Der Plan wird hier gezeichnet, sobald der Textdienst deine Beschreibung gelesen hat.",
+          "schematic": "Schema, nicht das endgültige Gelände",
+          "close": "Schließen",
+          "bossAlone": "{{name}}, allein hinter einem Einweg-Portal",
+          "row": {
+            "players": "Spieler",
+            "zones": "Zonen",
+            "mapSize": "Kartengröße",
+            "goal": "Ziel",
+            "links": "Verbindungen",
+            "boss": "Boss"
+          }
+        },
         "picture": {
           "send": "Auch das Bild hinter der Karte senden, damit der Plan ihm folgt",
           "disclosure": "Das Bild wird auf 1024 px verkleinert und mit der Beschreibung an Gemini gesendet; es wird nicht gespeichert. Nur Gemini liest Bilder.",

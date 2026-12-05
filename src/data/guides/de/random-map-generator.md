@@ -15,7 +15,7 @@ Klicke auf **Zufällige Karte generieren** (Strg+Alt+R). Wähle **Kartenname**, 
 
 ## Karte beschreiben {#describe}
 
-Beschreibe die Karte in eigenen Worten, so lang du willst: Orte, wer wo startet, das Ziel und wovon die Karte mehr oder weniger haben soll (Bäume, Berge, Kreaturenbanken). Klicke dann auf **Zonen planen**. Der Textdienst (der Schlüssel aus dem Story-Builder, Gemini oder Groq) antwortet mit einem Plan: Zonen, Biome, Gefahr und ihre Verbindungen. Benenne Zonen um oder ändere ihre Gefahr und wähle **Diesen Plan verwenden**: Er wird zur Spielvorlage und setzt die Kartengröße. Die Beschreibung verlässt die App; kostenlose Stufen haben Limits. Im Spiel ungetestet.
+Klicke **Karte mit KI beschreiben …**, um ein Fenster zu öffnen: links deine Beschreibung und was der Plan sagt, rechts der Plan als Schema (ein Diagramm, nicht das endgültige Gelände) mit der Zonenliste. Beschreibe die Karte in eigenen Worten, so lang du willst: Orte, wer wo startet, das Ziel und wovon die Karte mehr oder weniger haben soll (Bäume, Berge, Kreaturenbanken). Klicke dann auf **Zonen planen**. Der Textdienst (der Schlüssel aus dem Story-Builder, Gemini oder Groq) antwortet mit einem Plan: Zonen, Biome, Gefahr und ihre Verbindungen. Benenne Zonen um oder ändere ihre Gefahr und wähle **Diesen Plan verwenden**: Er wird zur Spielvorlage und setzt die Kartengröße. Die Beschreibung verlässt die App; kostenlose Stufen haben Limits. Im Spiel ungetestet.
 
 ## Namen und Zielquest {#plan-story}
 

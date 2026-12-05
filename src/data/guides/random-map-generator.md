@@ -15,7 +15,7 @@ Click **Generate Random Map** (Ctrl+Alt+R). Choose a **Map name**, **Size** and 
 
 ## Describe the map {#describe}
 
-Describe the map in your own words, as long as you like: places, who starts where, the goal, and what the map should have more or less of (trees, mountains, creature banks). Then click **Plan the zones**. The text service (the key from the Story Builder, Gemini or Groq) answers with a plan: zones, biomes, danger and how they connect. Rename zones or change their danger, then **Use this plan**: it becomes the game template and sets the map size. The description leaves the app; free tiers have limits. Untested in the game.
+Click **Describe the map with AI…** to open a window: your description and what the plan says on the left, the plan drawn as a schematic map (a diagram, not the final terrain) with the zone list on the right. Describe the map in your own words, as long as you like: places, who starts where, the goal, and what the map should have more or less of (trees, mountains, creature banks). Then click **Plan the zones**. The text service (the key from the Story Builder, Gemini or Groq) answers with a plan: zones, biomes, danger and how they connect. Rename zones or change their danger, then **Use this plan**: it becomes the game template and sets the map size. The description leaves the app; free tiers have limits. Untested in the game.
 
 ## Names and goal quest {#plan-story}
 

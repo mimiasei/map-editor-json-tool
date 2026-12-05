@@ -150,6 +150,25 @@
         "textLanguageHint": "Teksty powstają zawsze najpierw po angielsku; ten język jest z nich tłumaczony i dodawany jako drugi język mapy.",
         "faction": "Frakcja",
         "factionAny": "Dowolna frakcja",
+        "open": "Opisz mapę z pomocą AI…",
+        "planSet": "Plan gotowy: {{title}}",
+        "workspace": {
+          "title": "Opisz mapę",
+          "read": "Co mówi plan",
+          "zones": "Strefy",
+          "empty": "Plan zostanie tu narysowany, gdy usługa tekstowa przeczyta twój opis.",
+          "schematic": "Schemat, nie ostateczny teren",
+          "close": "Zamknij",
+          "bossAlone": "{{name}}, sam za portalem jednokierunkowym",
+          "row": {
+            "players": "Gracze",
+            "zones": "Strefy",
+            "mapSize": "Rozmiar mapy",
+            "goal": "Cel",
+            "links": "Połączenia",
+            "boss": "Boss"
+          }
+        },
         "picture": {
           "send": "Wyślij także obraz za mapą, aby plan się do niego stosował",
           "disclosure": "Obraz jest zmniejszany do 1024 px i wysyłany do Gemini razem z opisem; nie jest przechowywany. Tylko Gemini czyta obrazy.",

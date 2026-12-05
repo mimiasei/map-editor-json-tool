@@ -150,6 +150,25 @@
         "textLanguageHint": "Les textes sont toujours écrits d’abord en anglais ; cette langue en est traduite et ajoutée comme deuxième langue de la carte.",
         "faction": "Faction",
         "factionAny": "Toute faction",
+        "open": "Décrire la carte avec l’IA…",
+        "planSet": "Plan prêt : {{title}}",
+        "workspace": {
+          "title": "Décrire la carte",
+          "read": "Ce que dit le plan",
+          "zones": "Zones",
+          "empty": "Le plan est dessiné ici dès que le service de texte a lu votre description.",
+          "schematic": "Schéma, pas le terrain final",
+          "close": "Fermer",
+          "bossAlone": "{{name}}, seul derrière un portail à sens unique",
+          "row": {
+            "players": "Joueurs",
+            "zones": "Zones",
+            "mapSize": "Taille de la carte",
+            "goal": "Objectif",
+            "links": "Liens",
+            "boss": "Boss"
+          }
+        },
         "picture": {
           "send": "Envoyer aussi l’image derrière la carte, pour que le plan la suive",
           "disclosure": "L’image est réduite à 1024 px et envoyée à Gemini avec la description ; elle n’est pas conservée. Seul Gemini lit les images.",

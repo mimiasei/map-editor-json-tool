@@ -1,0 +1,132 @@
+// ─── A schematic of a zone plan (issue #332) ──────────────────────────────────────
+// Zones are blobs, links are lines. A plan made from a picture has a position for every zone (`at`, 0 to 1000 from the left and from the top) and is drawn there;
+// a plan from a description alone is laid out by springs along its links. Only a diagram of the plan: the generator decides the real terrain.
+
+import { useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
+import { BIOME_BASE_COLORS, type BiomeId } from '@/lib/map-grid/terrain-colors'
+import { PLAN_BIOMES, type ZonePlan } from '@/lib/rmg/zone-plan'
+
+const RADIUS = { small: 62, medium: 84, large: 108 } as const
+const BOX = 1000
+const SKULL = String.fromCharCode(0x2620)
+const PAD = 150
+
+type Point = { x: number; y: number }
+
+/** Positions for a plan with none: zones start on a circle, links pull their ends to a rest length, every pair pushes apart. Deterministic. */
+function autoLayout(plan: ZonePlan): Map<string, Point> {
+  const n = plan.zones.length
+  const pos = plan.zones.map((_, i) => ({ x: BOX / 2 + 300 * Math.cos((i / n) * Math.PI * 2), y: BOX / 2 + 300 * Math.sin((i / n) * Math.PI * 2) }))
+  const index = new Map(plan.zones.map((z, i) => [z.id, i]))
+  const rest = 300
+  for (let step = 0; step < 300; step++) {
+    const force = pos.map(() => ({ x: 0, y: 0 }))
+    for (let i = 0; i < n; i++) {
+      for (let j = i + 1; j < n; j++) {
+        const dx = pos[i].x - pos[j].x
+        const dy = pos[i].y - pos[j].y
+        const d = Math.max(20, Math.hypot(dx, dy))
+        const push = 60000 / (d * d)
+        force[i].x += (dx / d) * push; force[i].y += (dy / d) * push
+        force[j].x -= (dx / d) * push; force[j].y -= (dy / d) * push
+      }
+    }
+    for (const l of plan.links) {
+      const a = index.get(l.a)!
+      const b = index.get(l.b)!
+      const dx = pos[b].x - pos[a].x
+      const dy = pos[b].y - pos[a].y
+      const d = Math.max(20, Math.hypot(dx, dy))
+      const pull = (d - rest) * 0.05
+      force[a].x += (dx / d) * pull; force[a].y += (dy / d) * pull
+      force[b].x -= (dx / d) * pull; force[b].y -= (dy / d) * pull
+    }
+    for (let i = 0; i < n; i++) { pos[i].x += force[i].x; pos[i].y += force[i].y }
+  }
+  const minX = Math.min(...pos.map((p) => p.x)), maxX = Math.max(...pos.map((p) => p.x))
+  const minY = Math.min(...pos.map((p) => p.y)), maxY = Math.max(...pos.map((p) => p.y))
+  const scale = Math.min((BOX - 2 * PAD) / Math.max(1, maxX - minX), (BOX - 2 * PAD) / Math.max(1, maxY - minY))
+  return new Map(plan.zones.map((z, i) => [z.id, { x: BOX / 2 + (pos[i].x - (minX + maxX) / 2) * scale, y: BOX / 2 + (pos[i].y - (minY + maxY) / 2) * scale }]))
+}
+
+/** An irregular outline round a centre, the same for the same zone id. */
+function blobPath(id: string, c: Point, r: number): string {
+  let h = 2166136261
+  for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 16777619)
+  const rand = () => { h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296 }
+  const points = 14
+  const pts: Point[] = []
+  for (let i = 0; i < points; i++) {
+    const a = (i / points) * Math.PI * 2
+    const k = r * (0.84 + rand() * 0.3)
+    pts.push({ x: c.x + Math.cos(a) * k, y: c.y + Math.sin(a) * k })
+  }
+  return pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ') + ' Z'
+}
+
+interface Props {
+  plan: ZonePlan
+  selectedId?: string | null
+  onSelect?: (id: string) => void
+}
+
+export default function PlanSchematic({ plan, selectedId, onSelect }: Props) {
+  const { t } = useTranslation()
+  const positions = useMemo(() => {
+    if (plan.zones.every((z) => z.at)) return new Map(plan.zones.map((z) => [z.id, { x: z.at!.x, y: z.at!.y }]))
+    return autoLayout(plan)
+  }, [plan])
+  const starts = plan.zones.filter((z) => z.role === 'start')
+  const linkStyle = {
+    road: { stroke: '#b99b52', width: 6, dash: undefined },
+    guarded: { stroke: '#b5533c', width: 9, dash: '18 10' },
+    portal: { stroke: '#8d6fd1', width: 6, dash: '4 14' },
+  } as const
+
+  return (
+    <svg viewBox={`0 0 ${BOX} ${BOX}`} className="mx-auto block max-h-[46vh] w-full rounded border border-border bg-muted/30" role="img" aria-label={plan.title}>
+      {plan.links.map((l) => {
+        const a = positions.get(l.a)
+        const b = positions.get(l.b)
+        if (!a || !b) return null
+        const s = linkStyle[l.kind]
+        return <line key={`${l.a}-${l.b}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={s.stroke} strokeWidth={s.width} strokeDasharray={s.dash} strokeLinecap="round" />
+      })}
+      {plan.zones.map((z) => {
+        const c = positions.get(z.id)!
+        const r = RADIUS[z.size]
+        const biome = Math.max(0, PLAN_BIOMES.indexOf(z.biomes[0])) + 1
+        const color = BIOME_BASE_COLORS[biome as BiomeId]
+        const isGoal = plan.goal.zone === z.id
+        const lone = plan.boss?.zone === z.id
+        const selected = selectedId === z.id
+        const player = starts.indexOf(z)
+        return (
+          <g key={z.id} onClick={() => onSelect?.(z.id)} className="cursor-pointer">
+            <path d={blobPath(z.id, c, r * 1.18)} fill="hsl(var(--background))" />
+            <path d={blobPath(z.id, c, r * 1.18)} fill={color} fillOpacity={0.22} stroke={color} strokeOpacity={0.5} strokeWidth={3} />
+            <path d={blobPath(z.id, c, r)} fill={color} fillOpacity={0.7} stroke={selected ? '#e6c35c' : color} strokeWidth={selected ? 8 : 4} />
+            {isGoal && <circle cx={c.x} cy={c.y} r={r * 1.3} fill="none" stroke={lone || plan.goal.kind === 'hero' ? '#c0392b' : '#e6c35c'} strokeWidth={6} strokeDasharray="10 8" />}
+            {z.role === 'start' && (
+              <>
+                <circle cx={c.x} cy={c.y - 6} r={26} fill="#f4e7c3" stroke="#6b4a1f" strokeWidth={4} />
+                <text x={c.x} y={c.y + 4} textAnchor="middle" fontSize={26} fontWeight={700} fill="#6b4a1f">{player + 1}</text>
+              </>
+            )}
+            {lone && <text x={c.x} y={c.y + 10} textAnchor="middle" fontSize={44}>{SKULL}</text>}
+            <text x={c.x} y={c.y + r + 34} textAnchor="middle" fontSize={34} fontWeight={600} className="fill-foreground" stroke="hsl(var(--background))" strokeWidth={8} paintOrder="stroke">
+              {z.name}
+            </text>
+            {(z.hero || (lone && plan.boss)) && (
+              <text x={c.x} y={c.y + r + 68} textAnchor="middle" fontSize={26} className="fill-muted-foreground" stroke="hsl(var(--background))" strokeWidth={6} paintOrder="stroke">
+                {lone ? plan.boss!.name : z.hero}
+              </text>
+            )}
+          </g>
+        )
+      })}
+      <title>{t('common.generateRandomMapDialog.plan.workspace.schematic')}</title>
+    </svg>
+  )
+}

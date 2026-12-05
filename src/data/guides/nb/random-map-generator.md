@@ -15,7 +15,7 @@ Klikk på **Generer tilfeldig kart** (Ctrl+Alt+R). Velg **Kartnavn**, **Størrel
 
 ## Beskriv kartet {#describe}
 
-Beskriv kartet med egne ord, så langt du vil: stedene, hvem som starter hvor, målet og hva kartet skal ha mer eller mindre av (trær, fjell, skapningsbanker). Klikk så **Planlegg sonene**. Teksttjenesten (nøkkelen fra Historiebyggeren, Gemini eller Groq) svarer med en plan: soner, biomer, fare og hvordan de henger sammen. Gi sonene nye navn eller endre faren, og velg **Bruk denne planen**: den blir spillmalen og setter kartstørrelsen. Beskrivelsen forlater appen; gratisnivåer har grenser. Ikke testet i spillet.
+Klikk **Beskriv kartet med KI …** for å åpne et vindu: til venstre beskrivelsen din og hva planen sier, til høyre planen tegnet som en skisse (et diagram, ikke det endelige terrenget) med soneliste. Beskriv kartet med egne ord, så langt du vil: stedene, hvem som starter hvor, målet og hva kartet skal ha mer eller mindre av (trær, fjell, skapningsbanker). Klikk så **Planlegg sonene**. Teksttjenesten (nøkkelen fra Historiebyggeren, Gemini eller Groq) svarer med en plan: soner, biomer, fare og hvordan de henger sammen. Gi sonene nye navn eller endre faren, og velg **Bruk denne planen**: den blir spillmalen og setter kartstørrelsen. Beskrivelsen forlater appen; gratisnivåer har grenser. Ikke testet i spillet.
 
 ## Navn og målkvest {#plan-story}
 

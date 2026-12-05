@@ -150,6 +150,25 @@
         "textLanguageHint": "The texts are always written in English first; this language is translated from them and added as a second language of the map.",
         "faction": "Faction",
         "factionAny": "Any faction",
+        "open": "Describe the map with AI…",
+        "planSet": "Plan ready: {{title}}",
+        "workspace": {
+          "title": "Describe the map",
+          "read": "What the plan says",
+          "zones": "Zones",
+          "empty": "The plan is drawn here once the text service has read your description.",
+          "schematic": "Schematic, not final terrain",
+          "close": "Close",
+          "bossAlone": "{{name}}, alone behind a one-way portal",
+          "row": {
+            "players": "Players",
+            "zones": "Zones",
+            "mapSize": "Map size",
+            "goal": "Goal",
+            "links": "Links",
+            "boss": "Boss"
+          }
+        },
         "picture": {
           "send": "Also send the picture behind the map, so the plan follows it",
           "disclosure": "The picture is shrunk to 1024 px and sent to Gemini with the description; it is not kept. Only Gemini reads pictures.",

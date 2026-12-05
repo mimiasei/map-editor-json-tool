@@ -15,7 +15,7 @@ Cliquez sur **Générer une carte aléatoire** (Ctrl+Alt+R). Choisissez un **Nom
 
 ## Décrire la carte {#describe}
 
-Décrivez la carte avec vos mots, aussi longuement que vous voulez : lieux, qui commence où, objectif, et ce que la carte doit avoir plus ou moins (arbres, montagnes, banques de créatures). Cliquez ensuite sur **Planifier les zones**. Le service de texte (la clé du Créateur d’histoires, Gemini ou Groq) répond par un plan : zones, biomes, danger et liaisons. Renommez des zones ou changez leur danger, puis **Utiliser ce plan** : il devient le modèle de jeu et règle la taille de la carte. La description quitte l’application ; les offres gratuites ont des limites. Non testé dans le jeu.
+Cliquez sur **Décrire la carte avec l’IA…** pour ouvrir une fenêtre : à gauche votre description et ce que dit le plan, à droite le plan dessiné en schéma (un diagramme, pas le terrain final) avec la liste des zones. Décrivez la carte avec vos mots, aussi longuement que vous voulez : lieux, qui commence où, objectif, et ce que la carte doit avoir plus ou moins (arbres, montagnes, banques de créatures). Cliquez ensuite sur **Planifier les zones**. Le service de texte (la clé du Créateur d’histoires, Gemini ou Groq) répond par un plan : zones, biomes, danger et liaisons. Renommez des zones ou changez leur danger, puis **Utiliser ce plan** : il devient le modèle de jeu et règle la taille de la carte. La description quitte l’application ; les offres gratuites ont des limites. Non testé dans le jeu.
 
 ## Noms et quête d’objectif {#plan-story}
 
