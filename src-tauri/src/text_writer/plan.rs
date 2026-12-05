@@ -30,12 +30,21 @@ const EXCLUDABLE: &[&str] = &[
     "treasureAwards", "marketsTrade",
 ];
 
-/** The character the story is won by defeating, and the zone of its city. The validator turns it into a start zone with that hero and a "hero" goal. */
+/** The character the story is won by defeating, and the zone it is found in. With a city of its own the validator turns the zone into a start zone with that hero and a "hero" goal.
+ *  A `lone` boss has no city (it stands in the wild): the zone stays a goal zone, every link into it becomes a portal, and the boss is passed on. */
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]
 pub struct PlanBoss {
     pub name: String,
     pub zone: String,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub lone: bool,
+    /** Where the boss stands on the picture (0 to 1000), only for a plan made from a picture. */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub at: Option<PlanPoint>,
+    /** A lone boss's faction (the game's name for it): its hero comes from that faction. */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub faction: Option<String>,
 }
 
 /** An extra named hero that stands beside a player's city (a lackey, a lieutenant); it belongs to the player of that start zone. */
@@ -73,8 +82,8 @@ pub struct ZonePlanDraft {
     /** Wishes about the map the fields above could not express (shown to the player, not applied). */
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub ignored: Vec<String>,
-    /** Read once by the validator and not passed on: it becomes a start zone, its hero and the goal. */
-    #[serde(default, skip_serializing)]
+    /** A boss with a city is read once by the validator and not passed on (it becomes a start zone, its hero and the goal); a lone boss is passed on. */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub boss: Option<PlanBoss>,
     /** Extra heroes beside a start zone's city; only start zones can hold one (each has an owning player). */
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -239,12 +248,31 @@ fn validate(p: &mut ZonePlanDraft) -> Result<(), String> {
         return Err(format!("zones must hold 2 to {MAX_ZONES} entries"));
     }
     // A named boss to defeat holds a city of its own: that zone is its start zone, the boss its hero, and the goal is to defeat it.
+    // A boss with no city (`lone`) stands in a zone that stays a goal zone; it is kept, cleaned, for the app to place.
     if let Some(boss) = p.boss.take() {
-        if let Some(z) = p.zones.iter_mut().find(|z| z.id == boss.zone) {
-            z.role = "start".into();
-            z.hero = Some(boss.name);
-            z.danger = z.danger.max(4);
-            p.goal = PlanGoal { zone: z.id.clone(), kind: "hero".into() };
+        match p.zones.iter_mut().find(|z| z.id == boss.zone) {
+            Some(z) if boss.lone && z.role != "start" => {
+                z.role = "goal".into();
+                z.danger = z.danger.max(4);
+                p.goal = PlanGoal { zone: z.id.clone(), kind: "hero".into() };
+                let name = clean_name(&boss.name, 30);
+                if !name.is_empty() {
+                    p.boss = Some(PlanBoss {
+                        name,
+                        zone: z.id.clone(),
+                        lone: true,
+                        at: boss.at.map(|a| PlanPoint { x: a.x.clamp(0, 1000), y: a.y.clamp(0, 1000) }),
+                        faction: boss.faction.filter(|f| FACTIONS.contains(&f.as_str())),
+                    });
+                }
+            }
+            Some(z) => {
+                z.role = "start".into();
+                z.hero = Some(boss.name);
+                z.danger = z.danger.max(4);
+                p.goal = PlanGoal { zone: z.id.clone(), kind: "hero".into() };
+            }
+            None => {}
         }
     }
     let mut ids = HashSet::new();
@@ -317,6 +345,7 @@ fn validate(p: &mut ZonePlanDraft) -> Result<(), String> {
     }
     match p.zones.iter().find(|z| z.id == p.goal.zone) {
         None => return Err(format!("goal.zone \"{}\" is not a declared zone", sanitize(&p.goal.zone, 30))),
+        Some(z) if p.goal.kind == "hero" && p.boss.as_ref().is_some_and(|b| b.zone == z.id) => {}
         Some(z) if p.goal.kind == "hero" && (z.role != "start" || players < 2) => {
             return Err("a goal of kind hero needs two start zones and the goal zone must be the enemy start zone".into())
         }
@@ -333,6 +362,15 @@ fn validate(p: &mut ZonePlanDraft) -> Result<(), String> {
         l.b = rename[&l.b].clone();
     }
     p.goal.zone = rename[&p.goal.zone].clone();
+    // A lone boss is walled in: the only way into its zone is a portal, which the app makes one-way (the boss's end is switched off).
+    if let Some(boss) = p.boss.as_mut() {
+        boss.zone = rename[&boss.zone].clone();
+        for l in &mut p.links {
+            if l.a == boss.zone || l.b == boss.zone {
+                l.kind = "portal".into();
+            }
+        }
+    }
     if let Some(story) = p.story.as_mut() {
         for slot in &mut story.slots {
             slot.zone = slot.zone.as_ref().and_then(|z| rename.get(z).cloned());
@@ -362,7 +400,7 @@ fn validate(p: &mut ZonePlanDraft) -> Result<(), String> {
     }
     p.heroes = kept;
     // An item goes to a hero the plan names (a start zone's or an extra one); anything else is reported, not guessed.
-    let known: Vec<String> = p.zones.iter().filter_map(|z| z.hero.clone()).chain(p.heroes.iter().map(|h| h.name.clone())).collect();
+    let known: Vec<String> = p.zones.iter().filter_map(|z| z.hero.clone()).chain(p.heroes.iter().map(|h| h.name.clone())).chain(p.boss.iter().map(|b| b.name.clone())).collect();
     let mut items = Vec::new();
     for mut i in std::mem::take(&mut p.items) {
         i.name = clean_name(&i.name, 40);
@@ -516,6 +554,20 @@ mod tests {
         assert!(mid.danger >= 4);
         assert_eq!(p.goal.kind, "hero");
         assert_eq!(p.goal.zone, mid.id);
+    }
+
+    #[test]
+    fn a_lone_boss_keeps_its_zone_and_walls_it_in_with_portals() {
+        let boss = r#","boss":{"name":"Vespira","zone":"mid","lone":true,"at":{"x":1200,"y":-5},"faction":"Hive"}"#;
+        let p = parse_and_validate(&GOOD.replace(",\"goal\"", &format!("{boss},\"goal\""))).unwrap();
+        let mid = p.zones.iter().find(|z| z.id == "zone_3").unwrap();
+        assert_eq!(mid.role, "goal");
+        assert!(mid.danger >= 4);
+        assert_eq!(p.goal.kind, "hero");
+        assert_eq!(p.goal.zone, "zone_3");
+        let b = p.boss.as_ref().unwrap();
+        assert_eq!((b.zone.as_str(), b.faction.as_deref(), b.at), ("zone_3", Some("Hive"), Some(PlanPoint { x: 1000, y: 0 })));
+        assert!(p.links.iter().all(|l| l.kind == "portal"));
     }
 
     #[test]

@@ -52,6 +52,8 @@ export interface ZonePlan {
   settings?: PlanSettings
   /** Wishes about the map that no field could express, for the player to read. */
   ignored?: string[]
+  /** A boss with no city of its own: it stands alone in its zone, which is walled in and entered by a one-way portal. A boss with a city is a start zone's hero instead. */
+  boss?: { name: string; zone: string; at?: { x: number; y: number }; faction?: PlanFaction }
   /** Extra named heroes standing beside a start zone's city (a lackey); they belong to that zone's player. */
   heroes?: { name: string; zone: string }[]
   /** Custom items (artifacts) a named hero carries from the start; the app copies a real item of that kind under the new name. */
@@ -129,7 +131,15 @@ export function validateZonePlan(input: unknown): { plan: ZonePlan } | { error: 
   if (!ids.has(goalZone)) return { error: `goal.zone "${goalZone.slice(0, 30)}" is not a declared zone` }
   if (!(PLAN_GOALS as readonly string[]).includes(goalKind)) return { error: `goal.kind must be one of ${PLAN_GOALS.join(', ')}` }
   const goalIsStart = zones.find((z) => z.id === goalZone)!.role === 'start'
-  if (goalKind === 'hero' && (!goalIsStart || players < 2)) return { error: 'a goal of kind hero needs two start zones and the goal zone must be the enemy start zone' }
+  const rawBoss = p.boss as Record<string, unknown> | undefined
+  const bossName = cleanName(rawBoss?.name, 30)
+  const bossZone = String(rawBoss?.zone ?? '')
+  const boss: ZonePlan['boss'] = bossName && bossZone === goalZone && goalKind === 'hero' && !goalIsStart
+    ? { name: bossName, zone: bossZone, ...pointOf(rawBoss?.at), ...(typeof rawBoss?.faction === 'string' && rawBoss.faction in PLAN_FACTIONS ? { faction: rawBoss.faction as PlanFaction } : {}) }
+    : undefined
+  // A boss with no city is walled in: every way into its zone is a portal (one-way, the dress step switches off the boss's end).
+  if (boss) for (const l of links) if (l.a === boss.zone || l.b === boss.zone) l.kind = 'portal'
+  if (goalKind === 'hero' && !boss && (!goalIsStart || players < 2)) return { error: 'a goal of kind hero needs two start zones and the goal zone must be the enemy start zone' }
   if (goalKind !== 'hero' && goalIsStart) return { error: 'the goal cannot be a start zone' }
   const settings = cleanSettings(p.settings)
   const ignored = Array.isArray(p.ignored) ? p.ignored.filter((x): x is string => typeof x === 'string' && x.trim() !== '').slice(0, 8).map((x) => x.trim().slice(0, 120)) : []
@@ -140,7 +150,7 @@ export function validateZonePlan(input: unknown): { plan: ZonePlan } | { error: 
       return name && zones.some((z) => z.id === zone && z.role === 'start') ? [{ name, zone }] : []
     })
     .slice(0, 6)
-  const heroNames = [...zones.flatMap((z) => (z.hero ? [z.hero] : [])), ...heroes.map((h) => h.name)]
+  const heroNames = [...zones.flatMap((z) => (z.hero ? [z.hero] : [])), ...heroes.map((h) => h.name), ...(boss ? [boss.name] : [])]
   const items = (Array.isArray(p.items) ? (p.items as Record<string, unknown>[]) : [])
     .flatMap((i) => {
       const hero = heroNames.find((n) => n.toLowerCase() === cleanName(i?.hero, 30).toLowerCase())
@@ -155,7 +165,7 @@ export function validateZonePlan(input: unknown): { plan: ZonePlan } | { error: 
   const story = rawStory && Array.isArray(rawStory.beats) && Array.isArray(rawStory.slots) && rawStory.beats.length > 0
     ? { ...rawStory, slots: rawStory.slots.map((sl) => (sl.zone && !ids.has(sl.zone) ? { ...sl, zone: undefined } : sl)) }
     : undefined
-  return { plan: { title: cleanName(p.title, 40) || 'Generated map', mapSize, zones, links, goal: { zone: goalZone, kind: goalKind }, ...(settings ? { settings } : {}), ...(ignored.length > 0 ? { ignored } : {}), ...(heroes.length > 0 ? { heroes } : {}), ...(items.length > 0 ? { items } : {}), ...(story ? { story } : {}) } }
+  return { plan: { title: cleanName(p.title, 40) || 'Generated map', mapSize, zones, links, goal: { zone: goalZone, kind: goalKind }, ...(settings ? { settings } : {}), ...(ignored.length > 0 ? { ignored } : {}), ...(boss ? { boss } : {}), ...(heroes.length > 0 ? { heroes } : {}), ...(items.length > 0 ? { items } : {}), ...(story ? { story } : {}) } }
 }
 
 // ─── Converter ──────────────────────────────────────────────────────────────

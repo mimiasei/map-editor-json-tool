@@ -50,6 +50,7 @@ interface Props {
 function goalFor(plan: ZonePlan, kind: ZonePlan['goal']['kind']): ZonePlan['goal'] {
   const isStart = (id: string) => plan.zones.find((z) => z.id === id)?.role === 'start'
   if (kind === 'hero') {
+    if (plan.boss) return { kind, zone: plan.boss.zone }
     const starts = plan.zones.filter((z) => z.role === 'start')
     return { kind, zone: isStart(plan.goal.zone) ? plan.goal.zone : starts[starts.length - 1].id }
   }

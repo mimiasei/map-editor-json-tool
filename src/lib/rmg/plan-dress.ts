@@ -10,6 +10,8 @@
 
 import type { GameCatalog } from '@/lib/catalog/types'
 import { applyMapEdit } from '@/lib/map-save'
+import { buildBorderBands } from './zone-border-bands'
+import { addPortalsBetweenLandmasses } from './portals-on-map'
 import { buildBlockedTileSet } from '@/lib/map-grid/passability'
 import { extractMapContext } from '@/lib/map-extract'
 import type { MapContainer } from '@/lib/map-write'
@@ -54,6 +56,8 @@ export interface PlanDressResult {
 
 /** The ring of guards around the enemy hero's city: how many, and each one's value by the zone's danger 1 to 5. */
 const BOSS_GUARD_COUNT = 6
+/** Tiles on each side of the border kept free of the portals a lone boss's zone gets. */
+const PORTAL_MOAT = 3
 const BOSS_GUARD_VALUE = [15000, 25000, 40000, 70000, 110000]
 /** A faction's real roster heroes (not campaign or tutorial ones), as start-heroes.ts picks them. */
 const FACTION_HERO_ID = /^(human|necro|demon|dungeon|unfrozen|nature)_hero_\d+$/
@@ -181,33 +185,153 @@ export function dressPlannedMap(
 
   // The boss's stronghold: the generator guards the way into a zone only where a road crosses its border, which a zone can lack, so the enemy
   // hero's city also gets a ring of strong guards of its own faction (by the zone's danger). Untested in the game.
-  const boss = plan.zones.find((z) => isBossZone(plan, z))
+  const blockedTiles = buildBlockedTileSet({ sizeX: ctx.sizeX, sizeZ: ctx.sizeZ, placedObjects: ctx.placedObjects, levelsMap: ctx.levelsMap, climbsMap: ctx.climbsMap, waterMap: ctx.waterMap }, options.catalog)
+  const guardRing = (center: number, zoneId: number, danger: number, fraction: string, from: number, label: string): void => {
+    const taken = new Set<number>(ctx.placedObjects.map((o) => o.node))
+    const tx = center % ctx.sizeX
+    const tz = Math.floor(center / ctx.sizeX)
+    const value = BOSS_GUARD_VALUE[Math.min(4, Math.max(0, danger - 1))]
+    const additions: { node: number; sid: string; randomSquadOverrides: { requestedValue: number; fraction: string } }[] = []
+    const chosen: number[] = []
+    for (let r = from; r <= from + 7 && chosen.length < BOSS_GUARD_COUNT; r++) {
+      for (let k = 0; k < 24 && chosen.length < BOSS_GUARD_COUNT; k++) {
+        const a = (k / 24) * Math.PI * 2
+        const x = Math.round(tx + Math.cos(a) * r)
+        const z = Math.round(tz + Math.sin(a) * r)
+        if (x < 0 || z < 0 || x >= ctx.sizeX || z >= ctx.sizeZ) continue
+        const node = z * ctx.sizeX + x
+        if (zoneIdByNode[node] !== zoneId || blockedTiles.has(node) || taken.has(node)) continue
+        if (chosen.some((c) => Math.hypot((c % ctx.sizeX) - x, Math.floor(c / ctx.sizeX) - z) < 4)) continue
+        chosen.push(node)
+        additions.push({ node, sid: 'random-squad', randomSquadOverrides: { requestedValue: value, fraction } })
+      }
+    }
+    if (additions.length > 0) result = applyMapEdit(result, { kind: 'paintObjects', additions, deletions: [] }).container
+    else notes.push(`The enemy stronghold ${label} found no free tile for its guards.`)
+  }
+  const boss = plan.zones.find((z) => isBossZone(plan, z) && z.role === 'start')
   if (boss) {
     const zoneId = plan.zones.indexOf(boss)
     const spawner = towns.find((t) => t.sid === 'city-spawner' && zoneIdByNode[t.node] === zoneId)
-    if (spawner) {
-      const blocked = buildBlockedTileSet({ sizeX: ctx.sizeX, sizeZ: ctx.sizeZ, placedObjects: ctx.placedObjects, levelsMap: ctx.levelsMap, climbsMap: ctx.climbsMap, waterMap: ctx.waterMap }, options.catalog)
-      const taken = new Set<number>(ctx.placedObjects.map((o) => o.node))
-      const tx = spawner.node % ctx.sizeX
-      const tz = Math.floor(spawner.node / ctx.sizeX)
-      const value = BOSS_GUARD_VALUE[Math.min(4, Math.max(0, boss.danger - 1))]
-      const additions: { node: number; sid: string; randomSquadOverrides: { requestedValue: number; fraction: string } }[] = []
-      const chosen: number[] = []
-      for (let r = 5; r <= 12 && chosen.length < BOSS_GUARD_COUNT; r++) {
-        for (let k = 0; k < 24 && chosen.length < BOSS_GUARD_COUNT; k++) {
-          const a = (k / 24) * Math.PI * 2
-          const x = Math.round(tx + Math.cos(a) * r)
-          const z = Math.round(tz + Math.sin(a) * r)
-          if (x < 0 || z < 0 || x >= ctx.sizeX || z >= ctx.sizeZ) continue
-          const node = z * ctx.sizeX + x
-          if (zoneIdByNode[node] !== zoneId || blocked.has(node) || taken.has(node)) continue
-          if (chosen.some((c) => Math.hypot((c % ctx.sizeX) - x, Math.floor(c / ctx.sizeX) - z) < 4)) continue
-          chosen.push(node)
-          additions.push({ node, sid: 'random-squad', randomSquadOverrides: { requestedValue: value, fraction: spawner.spawnerInfo?.factionSid ?? '' } })
+    if (spawner) guardRing(spawner.node, zoneId, boss.danger, spawner.spawnerInfo?.factionSid ?? '', 5, boss.name)
+  }
+
+  // A boss with no city: a lone hero of one player (a hero needs an owner: the player of the boss's faction, else the last player) standing in its walled-in zone,
+  // with a ring of guards. The zone's links are portals; the portal ends inside the zone are switched off, so the way in is one-way and the boss cannot leave.
+  // Untested in the game (an inactive portal is the official guide's "exit portal").
+  let loneBossSid: string | null = null
+  if (plan.boss) {
+    const lone = plan.boss
+    const zoneId = plan.zones.findIndex((z) => z.id === lone.zone)
+    const zone = plan.zones[zoneId]
+    const cities = towns.filter((t) => t.sid === 'city-spawner')
+    const factionOf = (t: (typeof cities)[number]): string | undefined => {
+      const z = plan.zones[zoneIdByNode[t.node]]
+      return (z?.faction ? PLAN_FACTIONS[z.faction] : undefined) ?? t.spawnerInfo?.factionSid
+    }
+    const wanted = lone.faction ? PLAN_FACTIONS[lone.faction] : undefined
+    const ownerCity = (wanted ? cities.find((t) => factionOf(t) === wanted) : undefined) ?? cities[cities.length - 1]
+    const owner = ownerCity?.spawnerInfo?.owner
+    const faction = wanted ?? (ownerCity ? factionOf(ownerCity) : undefined)
+    const taken = new Set([...heroSidByZone.values(), ...customHeroes.map((h) => h.sourceHeroSid)])
+    const heroes = (options.catalog?.heroes ?? []).filter((h) => h.raw && !h.id.startsWith('tutorial') && !taken.has(h.id))
+    const base = heroes.find((h) => h.fraction === faction && FACTION_HERO_ID.test(h.id)) ?? heroes.find((h) => h.fraction === faction) ?? heroes[0]
+    const zoneNodes: number[] = []
+    for (let n = 0; n < ctx.sizeX * ctx.sizeZ; n++) if (zoneIdByNode[n] === zoneId) zoneNodes.push(n)
+
+    // The way in: a portal pair from the zone next to it by the plan's link. A map that already has a portal into the zone keeps it; otherwise the pair is made
+    // here, between the two zones' land with a moat of PORTAL_MOAT tiles left out of it, so no portal stands where the zone is walled.
+    const endsOf = (c: typeof ctx) => c.placedObjects.filter((o) => o.portalInfo && zoneIdByNode[o.node] === zoneId && o.portalInfo.targetNode !== undefined && zoneIdByNode[o.portalInfo.targetNode] !== zoneId)
+    let live = ctx
+    let portalEnds = endsOf(live)
+    const link = plan.links.find((l) => l.a === lone.zone || l.b === lone.zone)
+    const partner = link ? plan.zones.findIndex((z) => z.id === (link.a === lone.zone ? link.b : link.a)) : -1
+    if (portalEnds.length === 0 && options.catalog && partner >= 0) {
+      const sizeX = ctx.sizeX
+      const sizeZ = ctx.sizeZ
+      const touches = (n: number, other: number): boolean => {
+        for (let dz = -PORTAL_MOAT; dz <= PORTAL_MOAT; dz++) for (let dx = -PORTAL_MOAT; dx <= PORTAL_MOAT; dx++) {
+          const x = (n % sizeX) + dx
+          const z = Math.floor(n / sizeX) + dz
+          if (x >= 0 && z >= 0 && x < sizeX && z < sizeZ && zoneIdByNode[z * sizeX + x] === other) return true
         }
+        return false
       }
-      if (additions.length > 0) result = applyMapEdit(result, { kind: 'paintObjects', additions, deletions: [] }).container
-      else notes.push(`The enemy stronghold ${boss.name} found no free tile for its guards.`)
+      const isLand = (n: number): boolean => ctx.waterMap[n] === 0 && ((zoneIdByNode[n] === zoneId && !touches(n, partner)) || (zoneIdByNode[n] === partner && !touches(n, zoneId)))
+      const catalogById = new Map(options.catalog.mapObjects.map((o) => [o.id, o]))
+      const starts = cities.filter((t) => zoneIdByNode[t.node] === partner).map((t) => t.node)
+      const placed = addPortalsBetweenLandmasses(result, catalogById, sizeX, sizeZ, isLand, starts)
+      if (placed.report.pairs > 0) {
+        result = placed.container
+        live = extractMapContext(containerToRawBlocks(result))
+        for (const n of buildBlockedTileSet({ sizeX, sizeZ, placedObjects: live.placedObjects, levelsMap: live.levelsMap, climbsMap: live.climbsMap, waterMap: live.waterMap }, options.catalog)) blockedTiles.add(n)
+        portalEnds = endsOf(live)
+      }
+    }
+
+    // The zone's wall: the generator leaves gaps in it (the accessibility pass opens them), so every walkable tile of the zone that touches a walkable tile of another zone
+    // gets a one-tile obstacle, but only when a portal leads in (a sealed zone with no portal could not be entered at all). The surroundings of a portal inside the zone stay open.
+    if (portalEnds.length > 0 && options.catalog) {
+      const catalogById = new Map(options.catalog.mapObjects.map((o) => [o.id, o]))
+      const bands = buildBorderBands(options.catalog.mapObjects, catalogById)
+      const portalNear = live.placedObjects.filter((o) => o.portalInfo && zoneIdByNode[o.node] === zoneId).map((o) => o.node)
+      const plugs: { node: number; sid: string }[] = []
+      for (const n of zoneNodes) {
+        if (blockedTiles.has(n)) continue
+        const x = n % ctx.sizeX
+        const z = Math.floor(n / ctx.sizeX)
+        let leaks = false
+        for (let dz = -1; dz <= 1 && !leaks; dz++) {
+          for (let dx = -1; dx <= 1 && !leaks; dx++) {
+            const nx = x + dx
+            const nz = z + dz
+            if (nx < 0 || nz < 0 || nx >= ctx.sizeX || nz >= ctx.sizeZ) continue
+            const m = nz * ctx.sizeX + nx
+            if (zoneIdByNode[m] !== zoneId && !blockedTiles.has(m)) leaks = true
+          }
+        }
+        if (!leaks || portalNear.some((p) => Math.hypot((p % ctx.sizeX) - x, Math.floor(p / ctx.sizeX) - z) < 2)) continue
+        const pools = bands.pools[(ctx.tilesMap[n] >= 1 && ctx.tilesMap[n] <= 7 ? ctx.tilesMap[n] : 1) as 1]
+        const pool = pools.tiny.length > 0 ? pools.tiny : pools.smallMountains.length > 0 ? pools.smallMountains : pools.rocks
+        if (pool.length === 0) continue
+        plugs.push({ node: n, sid: pool[plugs.length % pool.length] })
+      }
+      if (plugs.length > 0) {
+        result = applyMapEdit(result, { kind: 'paintObjects', additions: plugs, deletions: [] }).container
+        for (const p of plugs) blockedTiles.add(p.node)
+      }
+    } else {
+      notes.push(`The boss zone ${zone.name} could not get a portal into it, so it is not walled in.`)
+    }
+
+    // the free tile of the zone nearest to where the boss stands (the plan's position on the picture, else the zone's middle)
+    const portalNodes = live.placedObjects.filter((o) => o.portalInfo).map((o) => o.node)
+    let tx = zoneNodes.reduce((sum, n) => sum + (n % ctx.sizeX), 0) / Math.max(1, zoneNodes.length)
+    let tz = zoneNodes.reduce((sum, n) => sum + Math.floor(n / ctx.sizeX), 0) / Math.max(1, zoneNodes.length)
+    if (lone.at) {
+      tx = Math.min(ctx.sizeX - 1, Math.max(0, Math.floor((lone.at.x / 1000) * ctx.sizeX)))
+      tz = ctx.sizeZ - 1 - Math.min(ctx.sizeZ - 1, Math.max(0, Math.floor((lone.at.y / 1000) * ctx.sizeZ)))
+    }
+    const occupied = new Set<number>(live.placedObjects.map((o) => o.node))
+    let spot = -1
+    let best = Infinity
+    for (const n of zoneNodes) {
+      if (blockedTiles.has(n) || occupied.has(n) || portalNodes.some((p) => Math.hypot((p % ctx.sizeX) - (n % ctx.sizeX), Math.floor(p / ctx.sizeX) - Math.floor(n / ctx.sizeX)) < 3)) continue
+      const d = Math.hypot((n % ctx.sizeX) - tx, Math.floor(n / ctx.sizeX) - tz)
+      if (d < best) { best = d; spot = n }
+    }
+    if (owner === undefined || !base?.raw || spot < 0) {
+      notes.push(`The boss ${lone.name} could not be placed: ${owner === undefined ? 'there is no player city to own it' : !base?.raw ? 'the game has no hero to copy' : 'its zone has no free tile'}.`)
+    } else {
+      const heroSid = mintCustomHeroSid(options.mapName, [...(options.existingHeroSids ?? []), ...customHeroes.map((h) => h.heroSid)])
+      const added = applyMapEdit(result, { kind: 'addObject', entityType: 0, sid: 'random-hero', node: spot })
+      result = applyMapEdit(added.container, { kind: 'setObjectOwner', entityType: 0, entityId: added.newId!, owner }).container
+      result = applyMapEdit(result, { kind: 'setObjectHero', entityType: 0, entityId: added.newId!, heroSid }).container
+      customHeroes.push({ heroSid, sourceHeroSid: base.id, definition: { ...base.raw, id: heroSid, name: nameToken(lone.name) } })
+      loneBossSid = heroSid
+      guardRing(spot, zoneId, zone.danger, faction ?? '', 3, lone.name)
+      // the way in is one-way: the portal ends inside the zone only receive
+      for (const o of portalEnds) result = applyMapEdit(result, { kind: 'setPortalTarget', entityType: 0, entityId: o.id, isActive: false }).container
     }
   }
 
@@ -261,8 +385,8 @@ export function dressPlannedMap(
       notes.push(`The goal zone "${goalZone.name}" has no guard squad to defeat; the goal is its town instead.`)
     }
   } else if (plan.goal.kind === 'hero' && goalZone) {
-    const heroSid = heroSidByZone.get(goalZoneId)
-    if (heroSid) goal = { kind: 'hero', sid: heroSid, name: goalZone.hero || goalZone.name }
+    const heroSid = loneBossSid ?? heroSidByZone.get(goalZoneId)
+    if (heroSid) goal = { kind: 'hero', sid: heroSid, name: plan.boss?.name ?? (goalZone.hero || goalZone.name) }
     else notes.push(`The enemy start zone "${goalZone.name}" has no hero to defeat; the story has no goal quest.`)
   }
 
