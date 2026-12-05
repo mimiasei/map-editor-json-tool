@@ -573,7 +573,7 @@
       "seaColours": "Couleurs de mer :",
       "landColours": "Couleurs de terre :",
       "removeColour": "Retirer cette couleur",
-      "windowTitle": "Carte à partir d’une image ou d’une description",
+      "windowTitle": "AI Map Setup",
       "tabPicture": "Image",
       "tabPlan": "Plan",
       "toolFill": "Remplir une forme",
@@ -2825,7 +2825,7 @@
         "renderObjectImages": "Générer les images d'objets…",
         "importScript": "Importer un script (.json)…",
         "importH3Map": "Importer une carte H3…",
-        "mapFromImage": "Carte à partir d’une image…",
+        "mapFromImage": "AI Map Setup",
         "h3ObjectMapping": "Correspondance des objets H3",
         "clearMap": "Vider la carte"
       },

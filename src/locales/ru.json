@@ -586,7 +586,7 @@
       "seaColours": "Цвета моря:",
       "landColours": "Цвета суши:",
       "removeColour": "Убрать этот цвет",
-      "windowTitle": "Карта из изображения или описания",
+      "windowTitle": "AI Map Setup",
       "tabPicture": "Изображение",
       "tabPlan": "План",
       "toolFill": "Залить фигуру",
@@ -2865,7 +2865,7 @@
         "renderObjectImages": "Отрисовать изображения объектов…",
         "importScript": "Импортировать скрипт (.json)…",
         "importH3Map": "Импорт карты H3…",
-        "mapFromImage": "Карта из изображения…",
+        "mapFromImage": "AI Map Setup",
         "h3ObjectMapping": "Соответствие объектов H3",
         "clearMap": "Очистить карту"
       },

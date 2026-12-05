@@ -6,7 +6,7 @@ order: 3
 
 ## Démarrer {#start}
 
-Clique sur **Carte à partir d’une image…** (application de bureau, vue carte) puis sur **Choisir une image…**. Toute image d’un monde convient : une carte peinte, une capture, un atlas. Elle n’est lue que sur cet ordinateur, sauf si vous choisissez de l’envoyer avec une description (voir Décrire la carte).
+Clique sur **AI Map Setup** (application de bureau, vue carte) puis sur **Choisir une image…**. Toute image d’un monde convient : une carte peinte, une capture, un atlas. Elle n’est lue que sur cet ordinateur, sauf si vous choisissez de l’envoyer avec une description (voir Décrire la carte).
 
 ## Choisir la mer {#sea}
 

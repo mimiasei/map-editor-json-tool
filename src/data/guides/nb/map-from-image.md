@@ -6,7 +6,7 @@ order: 3
 
 ## Start {#start}
 
-Klikk på **Kart fra bilde…** (skrivebordsappen, kartvisning) og **Velg bilde…**. Alle bilder av en verden duger: et malt kart, et skjermbilde, et atlas. Det leses bare på denne datamaskinen, med mindre du velger å sende det med en beskrivelse (se Beskriv kartet).
+Klikk på **AI Map Setup** (skrivebordsappen, kartvisning) og **Velg bilde…**. Alle bilder av en verden duger: et malt kart, et skjermbilde, et atlas. Det leses bare på denne datamaskinen, med mindre du velger å sende det med en beskrivelse (se Beskriv kartet).
 
 ## Velg havet {#sea}
 

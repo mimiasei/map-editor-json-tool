@@ -6,7 +6,7 @@ order: 3
 
 ## Start {#start}
 
-Klicke auf **Karte aus Bild…** (Desktop-App, Kartenansicht) und **Bild wählen…**. Jedes Bild einer Welt geht: eine gemalte Karte, ein Screenshot, ein Atlas. Es wird nur auf diesem Computer gelesen, es sei denn, du sendest es mit einer Beschreibung (siehe Die Karte beschreiben).
+Klicke auf **AI Map Setup** (Desktop-App, Kartenansicht) und **Bild wählen…**. Jedes Bild einer Welt geht: eine gemalte Karte, ein Screenshot, ein Atlas. Es wird nur auf diesem Computer gelesen, es sei denn, du sendest es mit einer Beschreibung (siehe Die Karte beschreiben).
 
 ## Das Meer wählen {#sea}
 

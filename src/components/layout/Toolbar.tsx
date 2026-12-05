@@ -49,7 +49,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import {
+import { AiMagic,
   FilePlus,
   Upload,
   Info,
@@ -999,7 +999,7 @@ export default function Toolbar({
           />
           {isTauri() && (
             <ToolButton
-              icon={<ImageIcon className="h-3.5 w-3.5" />}
+              icon={<AiMagic className="h-3.5 w-3.5" />}
               label={t('layout.toolbar.menu.mapFromImage')}
               onClick={handleMapFromImageClick}
             />
@@ -1237,7 +1237,7 @@ export default function Toolbar({
                     {t('layout.toolbar.menu.renderObjectImages')}
                   </DropdownMenuItem>
                   <DropdownMenuItem onClick={() => setTimeout(handleMapFromImageClick, 0)}>
-                    <ImageIcon className="h-4 w-4 mr-2" />
+                    <AiMagic className="h-4 w-4 mr-2" />
                     {t('layout.toolbar.menu.mapFromImage')}
                   </DropdownMenuItem>
                   <DropdownMenuItem onClick={() => setTimeout(handleImportH3mClick, 0)}>

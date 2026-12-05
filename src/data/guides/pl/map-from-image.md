@@ -6,7 +6,7 @@ order: 3
 
 ## Start {#start}
 
-Kliknij **Mapa z obrazu…** (aplikacja desktopowa, widok mapy) i **Wybierz obraz…**. Nadaje się każdy obraz świata: namalowana mapa, zrzut ekranu, atlas. Jest czytany tylko na tym komputerze, chyba że zdecydujesz się wysłać go z opisem (zob. Opisz mapę).
+Kliknij **AI Map Setup** (aplikacja desktopowa, widok mapy) i **Wybierz obraz…**. Nadaje się każdy obraz świata: namalowana mapa, zrzut ekranu, atlas. Jest czytany tylko na tym komputerze, chyba że zdecydujesz się wysłać go z opisem (zob. Opisz mapę).
 
 ## Wskaż morze {#sea}
 

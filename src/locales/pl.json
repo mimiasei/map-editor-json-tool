@@ -586,7 +586,7 @@
       "seaColours": "Kolory morza:",
       "landColours": "Kolory lądu:",
       "removeColour": "Usuń ten kolor",
-      "windowTitle": "Mapa z obrazu lub opisu",
+      "windowTitle": "AI Map Setup",
       "tabPicture": "Obraz",
       "tabPlan": "Plan",
       "toolFill": "Wypełnij kształt",
@@ -2865,7 +2865,7 @@
         "renderObjectImages": "Renderuj obrazy obiektów…",
         "importScript": "Importuj skrypt (.json)…",
         "importH3Map": "Importuj mapę H3…",
-        "mapFromImage": "Mapa z obrazu…",
+        "mapFromImage": "AI Map Setup",
         "h3ObjectMapping": "Mapowanie obiektów H3",
         "clearMap": "Wyczyść mapę"
       },

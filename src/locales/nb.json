@@ -560,7 +560,7 @@
       "seaColours": "Havfarger:",
       "landColours": "Landfarger:",
       "removeColour": "Fjern denne fargen",
-      "windowTitle": "Kart fra bilde eller beskrivelse",
+      "windowTitle": "AI Map Setup",
       "tabPicture": "Bilde",
       "tabPlan": "Plan",
       "toolFill": "Fyll en form",
@@ -2785,7 +2785,7 @@
         "renderObjectImages": "Tegn objektbilder…",
         "importScript": "Importer skript (.json)…",
         "importH3Map": "Importer H3-kart…",
-        "mapFromImage": "Kart fra bilde…",
+        "mapFromImage": "AI Map Setup",
         "h3ObjectMapping": "H3-objektkobling",
         "clearMap": "Tøm kartet"
       },

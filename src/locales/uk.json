@@ -586,7 +586,7 @@
       "seaColours": "Кольори моря:",
       "landColours": "Кольори суходолу:",
       "removeColour": "Прибрати цей колір",
-      "windowTitle": "Мапа із зображення або опису",
+      "windowTitle": "AI Map Setup",
       "tabPicture": "Зображення",
       "tabPlan": "План",
       "toolFill": "Залити фігуру",
@@ -2865,7 +2865,7 @@
         "renderObjectImages": "Створити зображення об'єктів…",
         "importScript": "Імпортувати скрипт (.json)…",
         "importH3Map": "Імпорт мапи H3…",
-        "mapFromImage": "Мапа із зображення…",
+        "mapFromImage": "AI Map Setup",
         "h3ObjectMapping": "Відповідність об’єктів H3",
         "clearMap": "Очистити мапу"
       },

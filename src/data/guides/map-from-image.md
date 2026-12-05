@@ -6,7 +6,7 @@ order: 3
 
 ## Start {#start}
 
-Click **Map from image…** (desktop app, map view) and **Choose picture…**. Any picture of a world works: a painted map, a screenshot, an atlas. It is only read on this computer, unless you choose to send it with a description (see Describe the map).
+Click **AI Map Setup** (desktop app, map view) and **Choose picture…**. Any picture of a world works: a painted map, a screenshot, an atlas. It is only read on this computer, unless you choose to send it with a description (see Describe the map).
 
 ## Pick the sea {#sea}
 
