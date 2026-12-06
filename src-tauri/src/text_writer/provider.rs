@@ -199,11 +199,16 @@ impl Provider {
             Provider::Groq => groq(client, key, model, system, user).await,
         };
         let ms = started.elapsed().as_millis();
-        match &result {
-            Ok(raw) => log::info!("text writer: {model} answered after {ms} ms ({} chars)", raw.chars().count()),
-            Err(e) => log::warn!("text writer: request to {model} failed after {ms} ms: {e:?}"),
+        match result {
+            Ok((raw, tokens)) => {
+                log::info!("text writer: {model} answered after {ms} ms ({} chars{tokens})", raw.chars().count());
+                Ok(raw)
+            }
+            Err(e) => {
+                log::warn!("text writer: request to {model} failed after {ms} ms: {e:?}");
+                Err(e)
+            }
         }
-        result
     }
 }
 
@@ -390,6 +395,22 @@ fn user_parts(user: &str, picture: Option<&Picture>) -> Value {
     Value::Array(parts)
 }
 
+/** What the service says it counted, as text for the log line (", tokens: 3200 in (2800 cached), 700 out"), or empty when the reply has no counts. */
+fn token_line(prompt: Option<u64>, cached: Option<u64>, out: Option<u64>, thinking: Option<u64>) -> String {
+    let Some(prompt) = prompt else { return String::new() };
+    let mut line = format!(", tokens: {prompt} in");
+    if let Some(c) = cached.filter(|c| *c > 0) {
+        line.push_str(&format!(" ({c} cached)"));
+    }
+    if let Some(o) = out {
+        line.push_str(&format!(", {o} out"));
+    }
+    if let Some(t) = thinking.filter(|t| *t > 0) {
+        line.push_str(&format!(" (+{t} thinking)"));
+    }
+    line
+}
+
 async fn gemini(
     client: &reqwest::Client,
     key: &str,
@@ -397,7 +418,7 @@ async fn gemini(
     system: &str,
     user: &str,
     picture: Option<&Picture>,
-) -> Result<String, WriterError> {
+) -> Result<(String, String), WriterError> {
     let url = format!("https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent");
     let body = json!({
         "systemInstruction": { "parts": [{ "text": system }] },
@@ -410,9 +431,11 @@ async fn gemini(
         },
     });
     let v = send(client.post(url).header("x-goog-api-key", key).json(&body)).await?;
+    let u = &v["usageMetadata"];
+    let tokens = token_line(u["promptTokenCount"].as_u64(), u["cachedContentTokenCount"].as_u64(), u["candidatesTokenCount"].as_u64(), u["thoughtsTokenCount"].as_u64());
     v["candidates"][0]["content"]["parts"][0]["text"]
         .as_str()
-        .map(str::to_owned)
+        .map(|t| (t.to_owned(), tokens))
         .ok_or_else(|| {
             let reason = v["candidates"][0]["finishReason"]
                 .as_str()
@@ -441,7 +464,7 @@ async fn groq(
     model: &str,
     system: &str,
     user: &str,
-) -> Result<String, WriterError> {
+) -> Result<(String, String), WriterError> {
     let mut body = json!({
         "model": model,
         "messages": [
@@ -463,9 +486,11 @@ async fn groq(
             .json(&body),
     )
     .await?;
+    let u = &v["usage"];
+    let tokens = token_line(u["prompt_tokens"].as_u64(), u["prompt_tokens_details"]["cached_tokens"].as_u64(), u["completion_tokens"].as_u64(), None);
     v["choices"][0]["message"]["content"]
         .as_str()
-        .map(str::to_owned)
+        .map(|t| (t.to_owned(), tokens))
         .ok_or_else(|| WriterError::BadResponse("The service reply had no text.".into()))
 }
 
