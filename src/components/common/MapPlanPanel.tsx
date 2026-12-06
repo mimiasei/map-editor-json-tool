@@ -25,7 +25,7 @@ import { MAX_PLAN_PROMPT_CHARS, describeError, onWriterStatus, planMapFromPrompt
 import { factionDisplayName } from '@/lib/factions'
 import { useCatalogStore } from '@/store/useCatalogStore'
 import DurationField from '@/components/common/DurationField'
-import { isBossZone, PLAN_BIOMES, PLAN_FACTIONS, type PlanFaction, PLAN_GOALS, PLAN_MAP_SIZES, PLAN_SIZES, validateZonePlan, zonePlanToGameTemplate, type ZonePlan } from '@/lib/rmg/zone-plan'
+import { isBossZone, PLAN_AMOUNTS, PLAN_BIOMES, PLAN_FACTIONS, type PlanFaction, PLAN_GOALS, PLAN_MAP_SIZES, PLAN_SIZES, validateZonePlan, zonePlanToGameTemplate, type ZonePlan } from '@/lib/rmg/zone-plan'
 import { readBundledGameTemplateJson } from '@/lib/rmg/rmg-template-catalog'
 import { presetKey } from '@/lib/map-size'
 
@@ -360,6 +360,12 @@ export function PlanRight({ s }: { s: PlanSession }) {
                             <SelectTrigger className="ml-auto h-6 w-24 text-xs" title={t(`${k}.sizeHint`)}><SelectValue /></SelectTrigger>
                             <SelectContent>{PLAN_SIZES.map((sz) => <SelectItem key={sz} value={sz}>{t(`${k}.size.${sz}`)}</SelectItem>)}</SelectContent>
                           </Select>
+                          {z.role !== 'start' && (['richness', 'resources'] as const).map((f) => (
+                            <Select key={f} value={z[f] ?? 'normal'} onValueChange={(v) => setZone(z.id, { [f]: v === 'normal' ? undefined : (v as 'few' | 'many') })}>
+                              <SelectTrigger className="h-6 w-[4.5rem] text-xs" title={t(`${k}.${f}Hint`)}><SelectValue /></SelectTrigger>
+                              <SelectContent>{PLAN_AMOUNTS.map((a) => <SelectItem key={a} value={a}>{t(`${k}.${f}Short`)}: {t(`${k}.level.${a}`)}</SelectItem>)}</SelectContent>
+                            </Select>
+                          ))}
                           <Select value={String(z.danger)} onValueChange={(v) => setZone(z.id, { danger: Number(v) })} disabled={z.role === 'start' && !isBossZone(plan, z)}>
                             <SelectTrigger className="h-6 w-14 text-xs" title={t(`${k}.danger`)}><SelectValue /></SelectTrigger>
                             <SelectContent>{[1, 2, 3, 4, 5].map((d) => <SelectItem key={d} value={String(d)}>{d}</SelectItem>)}</SelectContent>

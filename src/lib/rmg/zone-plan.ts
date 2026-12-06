@@ -18,6 +18,9 @@ export const PLAN_MAP_SIZES = { S: 96, M: 128, L: 160, XL: 192 } as const
 /** How the map is won: take the goal zone's town, defeat the guards of the goal zone, defeat the enemy player's hero (the goal zone is then that player's start zone), or defeat every enemy (the game's Classic rule; no goal quest). */
 export const PLAN_ITEM_KINDS = ['weapon', 'offhand', 'helmet', 'armor', 'cloak', 'boots', 'ring', 'belt'] as const
 export const PLAN_ITEM_RARITIES = ['common', 'rare', 'epic', 'legendary'] as const
+/** How full a zone is compared with others of its role (richness: guarded loot and sites) or how many free resource piles, chests and campfires it holds (resources); "normal" is left out of a plan. */
+export const PLAN_AMOUNTS = ['few', 'normal', 'many'] as const
+export type PlanAmount = (typeof PLAN_AMOUNTS)[number]
 export const PLAN_GOALS = ['capture', 'defeat', 'hero', 'enemies'] as const
 export type PlanGoalKind = (typeof PLAN_GOALS)[number]
 export const MAX_PLAN_ZONES = 14
@@ -40,6 +43,10 @@ export interface PlanZone {
   at?: { x: number; y: number }
   /** Start zones only: the faction of the player's city and hero. */
   faction?: PlanFaction
+  /** Not for start zones: more or less guarded loot and sites than the role's usual (absent = the usual). */
+  richness?: Exclude<PlanAmount, 'normal'>
+  /** Not for start zones: more or fewer free resource piles, chests and campfires (absent = the role's usual). */
+  resources?: Exclude<PlanAmount, 'normal'>
 }
 
 export interface ZonePlan {
@@ -102,7 +109,7 @@ export function validateZonePlan(input: unknown): { plan: ZonePlan } | { error: 
     if (!Number.isInteger(danger) || danger < 1 || danger > 5) return { error: `zone "${id}": danger must be a whole number from 1 to 5` }
     const biomes = Array.isArray(raw.biomes) ? raw.biomes : []
     if (biomes.length < 1 || biomes.length > 3 || !biomes.every((b) => typeof b === 'string' && PLAN_BIOMES.includes(b))) return { error: `zone "${id}": biomes must hold 1 to 3 of ${PLAN_BIOMES.join(', ')}` }
-    zones.push({ id, name: cleanName(raw.name, 30) || id, role: raw.role as PlanRole, biomes: [...new Set(biomes as string[])], size: raw.size as PlanZone['size'], danger, ...(raw.role === 'start' && cleanName(raw.hero, 30) ? { hero: cleanName(raw.hero, 30) } : {}), ...pointOf(raw.at), ...(raw.role === 'start' && typeof raw.faction === 'string' && raw.faction in PLAN_FACTIONS ? { faction: raw.faction as PlanFaction } : {}) })
+    zones.push({ id, name: cleanName(raw.name, 30) || id, role: raw.role as PlanRole, biomes: [...new Set(biomes as string[])], size: raw.size as PlanZone['size'], danger, ...(raw.role === 'start' && cleanName(raw.hero, 30) ? { hero: cleanName(raw.hero, 30) } : {}), ...pointOf(raw.at), ...(raw.role === 'start' && typeof raw.faction === 'string' && raw.faction in PLAN_FACTIONS ? { faction: raw.faction as PlanFaction } : {}), ...(raw.role !== 'start' && (raw.richness === 'few' || raw.richness === 'many') ? { richness: raw.richness } : {}), ...(raw.role !== 'start' && (raw.resources === 'few' || raw.resources === 'many') ? { resources: raw.resources } : {}) })
   }
   const players = zones.filter((z) => z.role === 'start').length
   if (players < 1 || players > MAX_PLAN_PLAYERS) return { error: `the plan needs 1 to ${MAX_PLAN_PLAYERS} zones with role start, one per player` }
@@ -263,9 +270,17 @@ export function zonePlanToGameTemplate(plan: ZonePlan, skeleton: Json): string {
     const budgetScale = Math.min(6, Math.max(0.5, (share / protoShare) * areaRatio)) * DEFAULT_RICHNESS
     // treasure: resource piles and the guarded loot; interactables: the sites that stand free
     const factor = { resources: LEVEL_FACTOR[plan.settings?.treasure ?? 'normal'], guarded: LEVEL_FACTOR[plan.settings?.treasure ?? 'normal'], unguarded: LEVEL_FACTOR[plan.settings?.interactables ?? 'normal'] }
+    // The zone's own wishes. Resources: a treasure zone has none by default, so a wish swaps in a resource pool and budget that a shipped template really pairs
+    // (treasure_zone_poor @10000 in 8 templates, treasure_zone_rich_no_scrolls @50000 in 12); the pool is where the piles, chests and campfires come from.
+    const rich = pz.richness ? LEVEL_FACTOR[pz.richness] : 1
+    if (pz.resources) {
+      z.resourcesContentPool = [pz.resources === 'many' ? 'content_pool_general_resources_treasure_zone_rich_no_scrolls' : 'content_pool_general_resources_treasure_zone_poor']
+      z.resourcesValue = pz.resources === 'many' ? 50000 : 10000
+      delete z.resourcesValuePerArea
+    }
     for (const f of BUDGET_FIELDS) {
       if (typeof z[f] !== 'number') continue
-      const kind = f.startsWith('resources') ? factor.resources : f.startsWith('guarded') ? factor.guarded : factor.unguarded
+      const kind = (f.startsWith('resources') ? factor.resources : f.startsWith('guarded') ? factor.guarded : factor.unguarded) * (f.startsWith('resources') ? 1 : rich)
       z[f] = Math.round((z[f] as number) * budgetScale * kind)
     }
     // every named place gets a town to carry its name (a shipped treasure zone's own town entry, copied whole)

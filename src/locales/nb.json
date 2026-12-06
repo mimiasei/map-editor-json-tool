@@ -142,6 +142,10 @@
           "enemies": "Vinn ved å beseire alle fiender"
         },
         "goalKindHint": "Hvordan historien vinnes. For «fiendens helt» må målsonen være fiendens startsone.",
+        "richnessHint": "Bevoktet bytte og steder i denne sonen (gjenstander, banker, skriftrullkister): færre eller flere enn vanlig for rollen",
+        "resourcesHint": "Frie ressurshauger, kister og bål i denne sonen: færre eller flere enn vanlig",
+        "richnessShort": "Bytte",
+        "resourcesShort": "Ress.",
         "holdHint": "Byen må holdes i {{days}} dager for å vinne (spillets City Hold-regel); det holder ikke å ta den.",
         "hero": "Heltenavn",
         "withStory": "Legg også til en intro og et oppdrag for å ta målbyen",
@@ -197,7 +201,9 @@
             "size": "størrelse",
             "danger": "fare",
             "hero": "helt",
-            "faction": "fraksjon"
+            "faction": "fraksjon",
+            "richness": "skatter",
+            "resources": "ressurser"
           },
           "part": {
             "title": "tittel",

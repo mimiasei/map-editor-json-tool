@@ -142,6 +142,10 @@
           "enemies": "Gagner en battant tous les ennemis"
         },
         "goalKindHint": "Comment l’histoire est gagnée. Pour « héros ennemi », la zone objectif doit être la zone de départ de l’ennemi.",
+        "richnessHint": "Butin gardé et sites de cette zone (objets, banques, boîtes de parchemins) : moins ou plus que d'habitude pour son rôle",
+        "resourcesHint": "Tas de ressources, coffres et feux de camp libres dans cette zone : moins ou plus que d'habitude",
+        "richnessShort": "Butin",
+        "resourcesShort": "Ress.",
         "holdHint": "La ville doit être tenue {{days}} jours pour gagner (règle Tenue de la ville du jeu) ; la prendre ne suffit pas.",
         "hero": "Nom du héros",
         "withStory": "Ajouter aussi une introduction et une quête pour prendre la ville objectif",
@@ -197,7 +201,9 @@
             "size": "taille",
             "danger": "danger",
             "hero": "héros",
-            "faction": "faction"
+            "faction": "faction",
+            "richness": "trésors",
+            "resources": "ressources"
           },
           "part": {
             "title": "titre",

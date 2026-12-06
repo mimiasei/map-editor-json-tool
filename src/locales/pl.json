@@ -142,6 +142,10 @@
           "enemies": "Wygrana przez pokonanie wszystkich wrogów"
         },
         "goalKindHint": "Jak wygrywa się historię. Dla „bohatera wroga” strefa celu musi być strefą startową wroga.",
+        "richnessHint": "Strzeżone łupy i miejsca w tej strefie (przedmioty, banki, skrzynie ze zwojami): mniej lub więcej niż zwykle dla jej roli",
+        "resourcesHint": "Wolne stosy zasobów, skrzynie i ogniska w tej strefie: mniej lub więcej niż zwykle",
+        "richnessShort": "Łupy",
+        "resourcesShort": "Zas.",
         "holdHint": "Aby wygrać, trzeba utrzymać miasto przez {{days}} dni (reguła City Hold gry); samo zdobycie nie wystarczy.",
         "hero": "Imię bohatera",
         "withStory": "Dodaj też intro i zadanie zdobycia miasta-celu",
@@ -197,7 +201,9 @@
             "size": "rozmiar",
             "danger": "zagrożenie",
             "hero": "bohater",
-            "faction": "frakcja"
+            "faction": "frakcja",
+            "richness": "skarby",
+            "resources": "zasoby"
           },
           "part": {
             "title": "tytuł",

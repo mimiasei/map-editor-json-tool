@@ -142,6 +142,10 @@
           "enemies": "Sieg durch Besiegen aller Gegner"
         },
         "goalKindHint": "Wie die Geschichte gewonnen wird. Beim „feindlichen Helden“ muss die Zielzone die Startzone des Feindes sein.",
+        "richnessHint": "Bewachte Beute und Orte in dieser Zone (Gegenstände, Banken, Schriftrollenkisten): weniger oder mehr als sonst für ihre Rolle",
+        "resourcesHint": "Freie Ressourcenhaufen, Truhen und Lagerfeuer in dieser Zone: weniger oder mehr als sonst",
+        "richnessShort": "Beute",
+        "resourcesShort": "Ress.",
         "holdHint": "Die Stadt muss {{days}} Tage gehalten werden, um zu gewinnen (die Regel „City Hold“ des Spiels); sie einzunehmen reicht nicht.",
         "hero": "Heldenname",
         "withStory": "Außerdem ein Intro und eine Quest zum Einnehmen der Zielstadt hinzufügen",
@@ -197,7 +201,9 @@
             "size": "Größe",
             "danger": "Gefahr",
             "hero": "Held",
-            "faction": "Fraktion"
+            "faction": "Fraktion",
+            "richness": "Schätze",
+            "resources": "Ressourcen"
           },
           "part": {
             "title": "Titel",

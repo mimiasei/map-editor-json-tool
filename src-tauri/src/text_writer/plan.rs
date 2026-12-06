@@ -180,6 +180,12 @@ pub struct PlanZone {
     /** Start zones only: the faction of the player's city and hero (the game's name for it). */
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub faction: Option<String>,
+    /** Not for start zones: "few" or "many" guarded loot and sites compared with the role's usual. */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub richness: Option<String>,
+    /** Not for start zones: "few" or "many" free resource piles, chests and campfires. */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub resources: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -319,6 +325,8 @@ fn validate(p: &mut ZonePlanDraft) -> Result<(), String> {
         let name = clean_name(&z.name, 30);
         z.name = if name.is_empty() { z.id.clone() } else { name };
         z.faction = z.faction.take().filter(|f| z.role == "start" && FACTIONS.contains(&f.as_str()));
+        z.richness = z.richness.take().filter(|r| z.role != "start" && (r == "few" || r == "many"));
+        z.resources = z.resources.take().filter(|r| z.role != "start" && (r == "few" || r == "many"));
         z.at = z.at.map(|a| PlanPoint { x: a.x.clamp(0, 1000), y: a.y.clamp(0, 1000) });
         z.hero = if z.role == "start" { z.hero.as_deref().map(|h| clean_name(h, 30)).filter(|h| !h.is_empty()) } else { None };
     }

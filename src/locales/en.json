@@ -142,6 +142,10 @@
           "enemies": "Win by defeating every enemy"
         },
         "goalKindHint": "How the story is won. For \"enemy hero\" the goal zone must be the enemy's start zone.",
+        "richnessHint": "Guarded loot and sites in this zone (items, banks, scroll boxes): fewer or more than usual for its role",
+        "resourcesHint": "Free resource piles, chests and campfires in this zone: fewer or more than usual",
+        "richnessShort": "Loot",
+        "resourcesShort": "Res.",
         "holdHint": "The town must be held for {{days}} days to win (the game's City Hold rule); taking it is not enough.",
         "hero": "Hero name",
         "withStory": "Also add an intro and a quest to take the goal town",
@@ -197,7 +201,9 @@
             "size": "size",
             "danger": "danger",
             "hero": "hero",
-            "faction": "faction"
+            "faction": "faction",
+            "richness": "treasure",
+            "resources": "resources"
           },
           "part": {
             "title": "title",
