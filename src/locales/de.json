@@ -143,6 +143,7 @@
         "goalKindHint": "Wie die Geschichte gewonnen wird. Beim „feindlichen Helden“ muss die Zielzone die Startzone des Feindes sein.",
         "hero": "Heldenname",
         "withStory": "Außerdem ein Intro und eine Quest zum Einnehmen der Zielstadt hinzufügen",
+        "capitalNeedsTwo": "Braucht mindestens 2 Startzonen: es geht darum, die Startstadt eines Gegners einzunehmen",
         "extraHeroes": "Zusätzliche Helden neben einer Stadt: {{list}}",
         "items": "Gegenstände von Helden: {{list}}",
         "textLanguage": "Texte zusätzlich schreiben in:",

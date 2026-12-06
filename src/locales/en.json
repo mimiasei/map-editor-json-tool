@@ -143,6 +143,7 @@
         "goalKindHint": "How the story is won. For \"enemy hero\" the goal zone must be the enemy's start zone.",
         "hero": "Hero name",
         "withStory": "Also add an intro and a quest to take the goal town",
+        "capitalNeedsTwo": "Needs at least 2 start zones: it is about taking an opponent's starting city",
         "extraHeroes": "Extra heroes beside a city: {{list}}",
         "items": "Items carried by heroes: {{list}}",
         "textLanguage": "Also write the texts in:",

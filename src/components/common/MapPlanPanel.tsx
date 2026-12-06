@@ -24,6 +24,8 @@ import { pictureFromUrl } from '@/lib/rmg/plan-picture'
 import { MAX_PLAN_PROMPT_CHARS, describeError, onWriterStatus, planMapFromPrompt, refineMapPlan, textWriterReady, textWriterSupported, type TextWriterError } from '@/lib/text-writer'
 import { factionDisplayName } from '@/lib/factions'
 import { useCatalogStore } from '@/store/useCatalogStore'
+import { DEFAULT_WIN_OPTIONS, PLAN_WIN_CONDITION_IDS, type WinConditionId } from '@/lib/rmg/win-conditions'
+import DurationField from '@/components/common/DurationField'
 import { isBossZone, PLAN_BIOMES, PLAN_FACTIONS, type PlanFaction, PLAN_GOALS, PLAN_MAP_SIZES, PLAN_SIZES, validateZonePlan, zonePlanToGameTemplate, type ZonePlan } from '@/lib/rmg/zone-plan'
 import { readBundledGameTemplateJson } from '@/lib/rmg/rmg-template-catalog'
 import { presetKey } from '@/lib/map-size'
@@ -41,6 +43,9 @@ export interface PlannedTemplate {
   withStory: boolean
   /** A game language id for the story's texts besides English, or 'english' for English only. */
   textLang: string
+  /** The game win conditions the plan asked for (Classic, Capital Hold) and the days to hold the capital. */
+  winConditions: WinConditionId[]
+  capitalHoldDays: number
 }
 
 interface Props {
@@ -75,6 +80,8 @@ export function usePlanSession({ onMap, onUse, onApplied }: { onMap?: Props['onM
   const [plan, setPlan] = useState<ZonePlan | null>(null)
   const [withStory, setWithStory] = useState(true)
   const [textLang, setTextLang] = useState('english')
+  const [winConditions, setWinConditions] = useState<WinConditionId[]>(['classic'])
+  const [capitalHoldDays, setCapitalHoldDays] = useState(DEFAULT_WIN_OPTIONS.capitalHoldDays)
   const [change, setChange] = useState('')
   const [sendPicture, setSendPicture] = useState(true)
   const catalog = useCatalogStore((st) => st.catalog)
@@ -161,15 +168,18 @@ export function usePlanSession({ onMap, onUse, onApplied }: { onMap?: Props['onM
     if (!plan) return false
     const checked = validateZonePlan(plan)
     if ('error' in checked) { setError(checked.error); return false }
-    const done = (p: PlannedTemplate) => { onUse(p); onApplied?.(p) }
+    // Capital Hold needs an opponent's start city: with fewer than 2 start zones it is left out, whatever was ticked.
+    const wins = winConditions.filter((c) => c !== 'capital-hold' || checked.plan.zones.filter((z) => z.role === 'start').length >= 2)
+    const winConditionsNow: WinConditionId[] = wins.length > 0 ? wins : ['classic']
+    const done = (p: PlannedTemplate) => { onUse({ ...p, winConditions: winConditionsNow }); onApplied?.(p) }
     if (onMap) {
-      done({ name: checked.plan.title, json: '', sizeKey: '', plan: checked.plan, description: text.trim(), withStory, textLang })
+      done({ name: checked.plan.title, json: '', sizeKey: '', plan: checked.plan, description: text.trim(), withStory, textLang, winConditions, capitalHoldDays })
       return true
     }
     const skeleton = await readBundledGameTemplateJson('Expanse.rmg.json')
     if (!skeleton) { setError(t('common.generateRandomMapDialog.plan.failed')); return false }
     const size = PLAN_MAP_SIZES[checked.plan.mapSize]
-    done({ name: checked.plan.title, json: zonePlanToGameTemplate(checked.plan, JSON.parse(skeleton)), sizeKey: presetKey({ sizeX: size, sizeZ: size }), plan: checked.plan, description: text.trim(), withStory, textLang })
+    done({ name: checked.plan.title, json: zonePlanToGameTemplate(checked.plan, JSON.parse(skeleton)), sizeKey: presetKey({ sizeX: size, sizeZ: size }), plan: checked.plan, description: text.trim(), withStory, textLang, winConditions, capitalHoldDays })
     return true
   }
 
@@ -187,7 +197,7 @@ export function usePlanSession({ onMap, onUse, onApplied }: { onMap?: Props['onM
   const starts = plan ? plan.zones.filter((z) => z.role === 'start').length : 0
   const linkCounts = plan ? (['road', 'guarded', 'portal'] as const).flatMap((kind) => { const n = plan.links.filter((l) => l.kind === kind).length; return n > 0 ? [`${n} ${t(`${k}.link.${kind}`)}`] : [] }) : []
   const supported = textWriterSupported()
-  return { text, setText, ready, settingsOpen, setSettingsOpen, busy, status, error, plan, setPlan, withStory, setWithStory, textLang, setTextLang, change, setChange, sendPicture, setSendPicture, catalog, history, changes, selected, setSelected, refreshReady, runPlan, runRefine, undoRefine, toggleBiome, changeLine, applyPlan, setZone, nameOf, settingsLine, starts, linkCounts, supported }
+  return { text, setText, ready, settingsOpen, setSettingsOpen, busy, status, error, plan, setPlan, withStory, setWithStory, textLang, setTextLang, winConditions, setWinConditions, capitalHoldDays, setCapitalHoldDays, change, setChange, sendPicture, setSendPicture, catalog, history, changes, selected, setSelected, refreshReady, runPlan, runRefine, undoRefine, toggleBiome, changeLine, applyPlan, setZone, nameOf, settingsLine, starts, linkCounts, supported }
 }
 
 export type PlanSession = ReturnType<typeof usePlanSession>
@@ -196,7 +206,7 @@ export type PlanSession = ReturnType<typeof usePlanSession>
 export function PlanLeft({ s, disabled, onMap }: { s: PlanSession; disabled?: boolean; onMap?: Props['onMap'] }) {
   const { t } = useTranslation()
   const k = PLAN_KEY
-  const { text, setText, ready, setSettingsOpen, busy, status, error, plan, setPlan, withStory, setWithStory, textLang, setTextLang, change, setChange, sendPicture, setSendPicture, history, changes, runPlan, runRefine, undoRefine, changeLine, nameOf, settingsLine, starts, linkCounts } = s
+  const { text, setText, ready, setSettingsOpen, busy, status, error, plan, setPlan, withStory, setWithStory, textLang, setTextLang, winConditions, setWinConditions, capitalHoldDays, setCapitalHoldDays, change, setChange, sendPicture, setSendPicture, history, changes, runPlan, runRefine, undoRefine, changeLine, nameOf, settingsLine, starts, linkCounts } = s
   const row = (label: string, value: string) => (
     <div className="flex items-baseline justify-between gap-3 text-xs">
       <span className="text-muted-foreground">{label}</span>
@@ -276,6 +286,28 @@ export function PlanLeft({ s, disabled, onMap }: { s: PlanSession; disabled?: bo
                       {history.length > 0 && <Button type="button" size="sm" variant="ghost" className="h-7" onClick={undoRefine} disabled={busy}>{t(`${k}.refine.undo`)}</Button>}
                     </div>
                     {changes && <p className="text-[11px] text-muted-foreground">{changes.length === 0 ? t(`${k}.refine.nothing`) : t(`${k}.refine.changes`, { list: changes.map(changeLine).join('; ') })}</p>}
+                  </div>
+
+                  <div className="space-y-1.5 border-t border-border pt-2">
+                    <Label className="text-xs">{t('common.winConditionsPanel.winConditions')}</Label>
+                    {PLAN_WIN_CONDITION_IDS.map((id) => {
+                      const on = winConditions.includes(id)
+                      const needsTwo = id === 'capital-hold' && starts < 2
+                      return (
+                        <div key={id} className="space-y-1">
+                          <label className="flex items-start gap-2 text-xs" title={needsTwo ? t(`${k}.capitalNeedsTwo`) : undefined}>
+                            <Checkbox className="mt-0.5" checked={on && !needsTwo} disabled={disabled || needsTwo || (on && winConditions.length === 1)} onCheckedChange={(v) => setWinConditions(v === true ? [...winConditions, id] : winConditions.filter((c) => c !== id))} />
+                            <span>
+                              <span className="font-medium">{t(`common.winConditionsPanel.conditions.${id}.label`)}</span>
+                              <span className="block text-[11px] text-muted-foreground">{t(`common.winConditionsPanel.conditions.${id}.description`)}</span>
+                            </span>
+                          </label>
+                          {id === 'capital-hold' && on && !needsTwo && (
+                            <div className="pl-6"><DurationField label={t('common.winConditionsPanel.timeToRetake')} value={capitalHoldDays} onChange={setCapitalHoldDays} disabled={disabled} /></div>
+                          )}
+                        </div>
+                      )
+                    })}
                   </div>
 
                   <div className="space-y-1.5 border-t border-border pt-2">

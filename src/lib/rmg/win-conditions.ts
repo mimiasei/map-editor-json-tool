@@ -130,3 +130,12 @@ export function readWinState(entries: Record<string, unknown>[]): { active: WinC
   }
   return { active: WIN_CONDITION_IDS.filter((id) => entry(id) !== undefined), options }
 }
+
+/** The win conditions the AI plan offers: only the ones confirmed to work in the game (Classic and Capital Hold). */
+export const PLAN_WIN_CONDITION_IDS = ['classic', 'capital-hold'] as const satisfies readonly WinConditionId[]
+
+/** What a plan's choice means for the generator: undefined while it is just Classic, so the map keeps the rule it already has. */
+export function planWinSettings(active: WinConditionId[], capitalHoldDays: number): { winConditions: WinConditionId[]; winOptions: WinOptions } | undefined {
+  if (active.length === 0 || (active.length === 1 && active[0] === 'classic')) return undefined
+  return { winConditions: active, winOptions: { ...DEFAULT_WIN_OPTIONS, capitalHoldDays } }
+}

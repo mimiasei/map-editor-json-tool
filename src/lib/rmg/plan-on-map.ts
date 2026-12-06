@@ -11,6 +11,7 @@ import type { GameCatalog } from '@/lib/catalog/types'
 import { extractMapContext } from '@/lib/map-extract'
 import { buildBlockedTileSet } from '@/lib/map-grid/passability'
 import { applyMapEdit } from '@/lib/map-save'
+import type { WinConditionId, WinOptions } from '@/lib/rmg/win-conditions'
 import type { MapContainer } from '@/lib/map-write'
 import type { OnMapLayers } from './generate-on-map'
 import { cleanSettings, settingsToOverrides } from './plan-settings'
@@ -188,6 +189,8 @@ export function applyPlanToMap(args: {
   mapName: string
   existingHeroSids?: string[]
   existingArtifactIds?: string[]
+  /** The game win conditions the plan asked for; left out while it is just Classic. */
+  win?: { winConditions: WinConditionId[]; winOptions: WinOptions }
 }): AppliedOnMapPlan {
   const { plan, catalog } = args
   const beforeCtx = extractMapContext(containerToRawBlocks(args.before))
@@ -221,7 +224,9 @@ export function applyPlanToMap(args: {
 
   const dressed = dressPlannedMap(container, plan, match.planZoneByNode, { mapName: args.mapName, catalog, existingHeroSids: args.existingHeroSids, existingArtifactIds: args.existingArtifactIds })
   notes.push(...dressed.notes)
-  return { container: dressed.container, dressed, notes, guardsScaled: scaledResult.scaled }
+  if (args.win) container = applyMapEdit(dressed.container, { kind: 'setWinConditions', active: args.win.winConditions, options: args.win.winOptions, cityHoldId: null }).container
+  else container = dressed.container
+  return { container, dressed, notes, guardsScaled: scaledResult.scaled }
 }
 
 /** The plan's wishes for amounts, applied to the layers the dialog chose: treasure, sites, encounters (guards beside new objects) and scenery, and the site families left out. */

@@ -143,6 +143,7 @@
         "goalKindHint": "Hvordan historien vinnes. For «fiendens helt» må målsonen være fiendens startsone.",
         "hero": "Heltenavn",
         "withStory": "Legg også til en intro og et oppdrag for å ta målbyen",
+        "capitalNeedsTwo": "Krever minst 2 startsoner: det handler om å ta en motstanders startby",
         "extraHeroes": "Ekstra helter ved siden av en by: {{list}}",
         "items": "Gjenstander heltene bærer: {{list}}",
         "textLanguage": "Skriv tekstene også på:",
