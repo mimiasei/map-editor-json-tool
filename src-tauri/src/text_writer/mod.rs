@@ -152,7 +152,7 @@ pub async fn refine_plan(
     let description = plan::prepare_prompt(description)?;
     let plan_json = plan::prepare_plan_json(plan_json)?;
     let change = plan::prepare_change(change)?;
-    let system = prompt::system_for_plan();
+    let system = prompt::system_for_plan_refine(&plan_json, &change);
     let user = prompt::user_for_plan_refine(&description, &plan_json, &change);
     log::info!("text writer: plan change request: {change}");
     plan_round(provider, &key, &system, &user, None, status).await
