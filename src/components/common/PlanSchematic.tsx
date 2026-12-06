@@ -1,6 +1,6 @@
 // ─── A schematic of a zone plan (issue #332) ──────────────────────────────────────
 // Zones are blobs, links are lines. A plan made from a picture has a position for every zone (`at`, 0 to 1000 from the left and from the top) and is drawn there;
-// a plan from a description alone is laid out by springs along its links. Only a diagram of the plan: the generator decides the real terrain.
+// a plan from a description alone is laid out by springs along its links. Either way the zones are then spread over the whole drawing (`spread`). Only a diagram of the plan: the generator decides the real terrain.
 
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -9,6 +9,11 @@ import { PLAN_BIOMES, type ZonePlan } from '@/lib/rmg/zone-plan'
 
 const RADIUS = { small: 62, medium: 84, large: 108 } as const
 const BOX = 1000
+/** The drawing is wider than tall, like the pane it sits in, so the zones can use the whole width. */
+const W = 1500
+const H = 1100
+/** Room kept round the zone centres: a blob and its ring, and the name and hero under it. */
+const MARGIN = { left: 210, right: 210, top: 170, bottom: 250 }
 const SKULL = String.fromCharCode(0x2620)
 const PAD = 150
 
@@ -50,6 +55,36 @@ function autoLayout(plan: ZonePlan): Map<string, Point> {
   return new Map(plan.zones.map((z, i) => [z.id, { x: BOX / 2 + (pos[i].x - (minX + maxX) / 2) * scale, y: BOX / 2 + (pos[i].y - (minY + maxY) / 2) * scale }]))
 }
 
+/** Spreads the zones over the whole drawing: each axis is stretched to fill its room (an axis the zones hardly vary along is centred instead), then overlapping zones are pushed apart. */
+function spread(plan: ZonePlan, raw: Map<string, Point>): Map<string, Point> {
+  const ids = plan.zones.map((z) => z.id)
+  const xs = ids.map((id) => raw.get(id)!.x)
+  const ys = ids.map((id) => raw.get(id)!.y)
+  const place = (v: number[], lo: number, hi: number): number[] => {
+    const min = Math.min(...v), max = Math.max(...v)
+    return max - min < BOX * 0.12 ? v.map(() => (lo + hi) / 2) : v.map((x) => lo + ((x - min) / (max - min)) * (hi - lo))
+  }
+  const px = place(xs, MARGIN.left, W - MARGIN.right)
+  const py = place(ys, MARGIN.top, H - MARGIN.bottom)
+  const pos = ids.map((_, i) => ({ x: px[i], y: py[i] }))
+  const radius = plan.zones.map((z) => RADIUS[z.size] * 1.3)
+  for (let step = 0; step < 40; step++) {
+    for (let i = 0; i < pos.length; i++) {
+      for (let j = i + 1; j < pos.length; j++) {
+        const dx = pos[j].x - pos[i].x
+        const dy = pos[j].y - pos[i].y
+        const d = Math.max(1, Math.hypot(dx, dy))
+        const want = radius[i] + radius[j] + 40
+        if (d >= want) continue
+        const move = (want - d) / 2
+        pos[i].x -= (dx / d) * move; pos[i].y -= (dy / d) * move
+        pos[j].x += (dx / d) * move; pos[j].y += (dy / d) * move
+      }
+    }
+  }
+  return new Map(ids.map((id, i) => [id, pos[i]]))
+}
+
 /** An irregular outline round a centre, the same for the same zone id. */
 function blobPath(id: string, c: Point, r: number): string {
   let h = 2166136261
@@ -74,8 +109,8 @@ interface Props {
 export default function PlanSchematic({ plan, selectedId, onSelect }: Props) {
   const { t } = useTranslation()
   const positions = useMemo(() => {
-    if (plan.zones.every((z) => z.at)) return new Map(plan.zones.map((z) => [z.id, { x: z.at!.x, y: z.at!.y }]))
-    return autoLayout(plan)
+    if (plan.zones.every((z) => z.at)) return spread(plan, new Map(plan.zones.map((z) => [z.id, { x: z.at!.x, y: z.at!.y }])))
+    return spread(plan, autoLayout(plan))
   }, [plan])
   const starts = plan.zones.filter((z) => z.role === 'start')
   const linkStyle = {
@@ -85,7 +120,7 @@ export default function PlanSchematic({ plan, selectedId, onSelect }: Props) {
   } as const
 
   return (
-    <svg viewBox={`0 0 ${BOX} ${BOX}`} className="mx-auto block max-h-[46vh] w-full rounded border border-border bg-muted/30" role="img" aria-label={plan.title}>
+    <svg viewBox={`0 0 ${W} ${H}`} className="mx-auto block max-h-[46vh] w-full rounded border border-border bg-muted/30" role="img" aria-label={plan.title}>
       {plan.links.map((l) => {
         const a = positions.get(l.a)
         const b = positions.get(l.b)
