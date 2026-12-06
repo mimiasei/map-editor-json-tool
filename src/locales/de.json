@@ -138,12 +138,13 @@
         "goalKind": {
           "capture": "Sieg durch Einnahme der Zielstadt",
           "defeat": "Sieg durch Besiegen der Wachen der Zielzone",
-          "hero": "Sieg durch Besiegen des feindlichen Helden"
+          "hero": "Sieg durch Besiegen des feindlichen Helden",
+          "enemies": "Sieg durch Besiegen aller Gegner"
         },
         "goalKindHint": "Wie die Geschichte gewonnen wird. Beim „feindlichen Helden“ muss die Zielzone die Startzone des Feindes sein.",
+        "holdHint": "Die Stadt muss {{days}} Tage gehalten werden, um zu gewinnen (die Regel „City Hold“ des Spiels); sie einzunehmen reicht nicht.",
         "hero": "Heldenname",
         "withStory": "Außerdem ein Intro und eine Quest zum Einnehmen der Zielstadt hinzufügen",
-        "capitalNeedsTwo": "Braucht mindestens 2 Startzonen: es geht darum, die Startstadt eines Gegners einzunehmen",
         "extraHeroes": "Zusätzliche Helden neben einer Stadt: {{list}}",
         "items": "Gegenstände von Helden: {{list}}",
         "textLanguage": "Texte zusätzlich schreiben in:",

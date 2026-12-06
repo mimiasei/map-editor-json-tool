@@ -33,7 +33,8 @@ export function planStoryDef(goal: GoalTarget, description: string, title: strin
     ...base,
     slots: [{ id: 'goal', label: goal.kind === 'capture' ? 'Goal town' : goal.kind === 'defeat' ? 'Goal guards' : 'Enemy hero', cardinality: 'one', min: 1, entityKind: slotKind }],
     variables: [],
-    beats: [{ kind: 'intro' }, { kind: goal.kind === 'capture' ? 'capture' : 'defeat', slot: 'goal' }, { kind: 'finale', victory: true, endings: [{}] }],
+    // With a hold time the game's City Hold rule gives the win, so the finale must not.
+    beats: [{ kind: 'intro' }, { kind: goal.kind === 'capture' ? 'capture' : 'defeat', slot: 'goal' }, { kind: 'finale', victory: !(goal.holdDays && goal.holdDays > 0), endings: [{}] }],
     notes: [
       note(description),
       note(goal.kind === 'defeat' ? `The goal is to defeat the guards of ${goal.name}.` : goal.kind === 'hero' ? `The goal is to defeat the enemy hero ${goal.name}.` : `The goal is to take ${goal.name}.`),

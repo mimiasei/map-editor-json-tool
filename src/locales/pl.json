@@ -138,12 +138,13 @@
         "goalKind": {
           "capture": "Wygrana przez zdobycie miasta-celu",
           "defeat": "Wygrana przez pokonanie strażników strefy celu",
-          "hero": "Wygrana przez pokonanie bohatera wroga"
+          "hero": "Wygrana przez pokonanie bohatera wroga",
+          "enemies": "Wygrana przez pokonanie wszystkich wrogów"
         },
         "goalKindHint": "Jak wygrywa się historię. Dla „bohatera wroga” strefa celu musi być strefą startową wroga.",
+        "holdHint": "Aby wygrać, trzeba utrzymać miasto przez {{days}} dni (reguła City Hold gry); samo zdobycie nie wystarczy.",
         "hero": "Imię bohatera",
         "withStory": "Dodaj też intro i zadanie zdobycia miasta-celu",
-        "capitalNeedsTwo": "Wymaga co najmniej 2 stref startowych: chodzi o zdobycie miasta startowego przeciwnika",
         "extraHeroes": "Dodatkowi bohaterowie przy mieście: {{list}}",
         "items": "Przedmioty noszone przez bohaterów: {{list}}",
         "textLanguage": "Napisz teksty także po:",

@@ -33,7 +33,6 @@ import { formatDuration } from '@/lib/rmg/stage-timer'
 import MapPlanPanel, { type PlannedTemplate } from '@/components/common/MapPlanPanel'
 import { usePendingPlanStore } from '@/store/usePendingPlanStore'
 import { adjustLayersForPlan, applyPlanToMap } from '@/lib/rmg/plan-on-map'
-import { planWinSettings } from '@/lib/rmg/win-conditions'
 import { registerPlanResult } from '@/lib/rmg/plan-story'
 import { useScenarioStore } from '@/store/useScenarioStore'
 import { DECORATION_TYPES, TREASURE_TYPES, generateOnMap, OnMapCancelled, type DecorationType, type OnMapResult, type TreasureType } from '@/lib/rmg/generate-on-map'
@@ -208,7 +207,7 @@ export default function GenerateOnMapDialog({ open, onOpenChange }: Props) {
         }
         const out = await generateOnMap(current, catalog, plannedNow ? adjustLayersForPlan(baseLayers, plannedNow.plan, catalog) : baseLayers, createSeededRng(Math.floor(Math.random() * 2 ** 31)), (label, pct) => setProgress({ label, pct }), abort.signal)
         // The plan's names, danger, goal, heroes and items go onto the finished map before it is written (still one undo step).
-        const applied = plannedNow ? applyPlanToMap({ container: out.container, before: current, plan: plannedNow.plan, catalog, mapName: plannedNow?.plan.title || useScenarioStore.getState().mapName || 'map', existingHeroSids: Object.keys(useScenarioStore.getState().customHeroes), existingArtifactIds: Object.keys(useScenarioStore.getState().customArtifacts), win: planWinSettings(plannedNow.winConditions, plannedNow.capitalHoldDays) }) : null
+        const applied = plannedNow ? applyPlanToMap({ container: out.container, before: current, plan: plannedNow.plan, catalog, mapName: plannedNow?.plan.title || useScenarioStore.getState().mapName || 'map', existingHeroSids: Object.keys(useScenarioStore.getState().customHeroes), existingArtifactIds: Object.keys(useScenarioStore.getState().customArtifacts), holdDays: plannedNow.holdDays }) : null
         if (applied) {
           for (const note of applied.notes) out.warnings.push(note)
           logInfo(`Plan on the map: ${applied.guardsScaled} guards scaled, ${applied.dressed.named} towns named, goal ${applied.dressed.goal ? `${applied.dressed.goal.kind} ${applied.dressed.goal.name}` : 'none'}${applied.notes.length > 0 ? `; ${applied.notes.join(' ')}` : ''}`)

@@ -10,6 +10,7 @@
 
 import type { GameCatalog } from '@/lib/catalog/types'
 import { applyMapEdit } from '@/lib/map-save'
+import { DEFAULT_WIN_OPTIONS } from './win-conditions'
 import { buildBorderBands } from './zone-border-bands'
 import { addPortalsBetweenLandmasses } from './portals-on-map'
 import { buildBlockedTileSet } from '@/lib/map-grid/passability'
@@ -30,6 +31,8 @@ export interface GoalTarget {
   sid?: string
   /** The name the story uses: the goal zone's name, or the enemy hero's name for kind hero. */
   name: string
+  /** Capture only: days the town must be held for the win (the game's City Hold rule marks the town); the story then gives no victory itself. */
+  holdDays?: number
 }
 
 /** The entities a story's slots point at, with the names the story uses for them. */
@@ -74,7 +77,7 @@ export function dressPlannedMap(
   container: MapContainer,
   plan: ZonePlan,
   zoneIdByNode: ArrayLike<number>,
-  options: { mapName: string; catalog: GameCatalog | null; existingHeroSids?: string[]; existingArtifactIds?: string[] },
+  options: { mapName: string; catalog: GameCatalog | null; existingHeroSids?: string[]; existingArtifactIds?: string[]; holdDays?: number },
 ): PlanDressResult {
   const snake = mapNameSnakeCase(options.mapName)
   const tokens: Record<string, string> = {}
@@ -92,6 +95,7 @@ export function dressPlannedMap(
   const townByZone = new Map<number, { type: number; id: number; node: number }>()
   let captureGoal: GoalTarget | null = null
   let goalTown: { node: number } | null = null
+  let goalTownId: number | null = null
   const goalZoneId = plan.zones.findIndex((z) => z.id === plan.goal.zone)
   const towns = ctx.placedObjects.filter((o) => CITY_SIDS.has(o.sid) && o.type === 0)
   // player towns first, so a start zone's own city is the one that carries its name
@@ -103,11 +107,12 @@ export function dressPlannedMap(
     named.add(zoneId)
     townByZone.set(zoneId, town)
     result = applyMapEdit(result, { kind: 'setCityName', entityType: town.type, entityId: town.id, customCityName: nameToken(zone.name) }).container
-    if (zoneId === goalZoneId && plan.goal.kind !== 'hero') {
+    if (zoneId === goalZoneId && (plan.goal.kind === 'capture' || plan.goal.kind === 'defeat')) {
       const sid = `${snake}_goal_town`
       result = applyMapEdit(result, { kind: 'assignEntitySid', entityType: town.type, entityId: town.id, sid }).container
       captureGoal = { kind: 'capture', sid, name: zone.name }
       goalTown = { node: town.node }
+      if (plan.goal.kind === 'capture') goalTownId = town.id
     }
   }
 
@@ -494,6 +499,12 @@ export function dressPlannedMap(
       })
     }
     if (ok) storyBinding = { slots, names }
+  }
+  // Holding the goal town is the game's City Hold win rule (Classic stays on beside it); it marks the town itself, so the quest must not give the victory.
+  const holdDays = options.holdDays ?? 0
+  if (goal?.kind === 'capture' && goalTownId !== null && holdDays > 0) {
+    result = applyMapEdit(result, { kind: 'setWinConditions', active: ['classic', 'city-hold'], options: { ...DEFAULT_WIN_OPTIONS, cityHoldDays: holdDays }, cityHoldId: goalTownId }).container
+    goal.holdDays = holdDays
   }
   return { container: result, named: named.size, goal, tokens, customHeroes, customArtifacts, notes, weeklyMonsters, storyBinding }
 }

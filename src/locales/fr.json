@@ -138,12 +138,13 @@
         "goalKind": {
           "capture": "Gagner en prenant la ville objectif",
           "defeat": "Gagner en battant les gardes de la zone objectif",
-          "hero": "Gagner en battant le héros ennemi"
+          "hero": "Gagner en battant le héros ennemi",
+          "enemies": "Gagner en battant tous les ennemis"
         },
         "goalKindHint": "Comment l’histoire est gagnée. Pour « héros ennemi », la zone objectif doit être la zone de départ de l’ennemi.",
+        "holdHint": "La ville doit être tenue {{days}} jours pour gagner (règle Tenue de la ville du jeu) ; la prendre ne suffit pas.",
         "hero": "Nom du héros",
         "withStory": "Ajouter aussi une introduction et une quête pour prendre la ville objectif",
-        "capitalNeedsTwo": "Demande au moins 2 zones de départ : il s'agit de prendre la ville de départ d'un adversaire",
         "extraHeroes": "Héros supplémentaires près d’une ville : {{list}}",
         "items": "Objets portés par les héros : {{list}}",
         "textLanguage": "Écrire aussi les textes en :",

@@ -58,7 +58,6 @@ import { settingsToOverrides } from '@/lib/rmg/plan-settings'
 import { useScenarioStore } from '@/store/useScenarioStore'
 import { closestMapSize, DEFAULT_MAP_SIZE, MAP_SIZE_PRESETS, normalizeSizeKey, parseSizeKey, presetKey } from '@/lib/map-size'
 import { generateRandomMapFile, previewTerrain } from '@/lib/rmg/generate-map-file'
-import { planWinSettings } from '@/lib/rmg/win-conditions'
 import { previewRoads } from '@/lib/rmg/preview-roads'
 import type { TerrainResult } from '@/lib/rmg/generate-terrain'
 import { paintTerrainCanvas } from '@/lib/map-grid/terrain-canvas'
@@ -446,7 +445,6 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
         ? buildClassicOptions(classic, rng, await loadClassicTuning(useCatalogStore.getState().catalog))
         : { waterContent, waterChance, islandsIncludePlayerZones, islandLandRatio, hillChance, valleyChance, obstacleDensity, interactableDensity, mountainDensity, treasureDensity, objectVariety, usePortals, zoneJaggedness, zoneSpread, boundaryGuardStrength, squadDensity, roadWindingAmplitude, roadWindingWavelength, organicTerrainBlending, decorationRoadDecayStrength, decorationCoOccurrenceStrength, decorationElevationDecayStrength, mineGoldBiomeBiasStrength, disabledInteractableSids: [...disabledInteractableSids], enabledBiomes: enabledBiomesList, randomCityCount: DEFAULT_TEMPLATE_OVERRIDES.randomCityCount, richness: undefined, difficulty: undefined, gameElevationLayouts: false, tuning: undefined }
       const thePlan = planned && gameTemplate?.fileName === 'ai-plan.rmg.json' ? planned : null
-      const thePlanWin = thePlan ? planWinSettings(thePlan.winConditions, thePlan.capitalHoldDays) : undefined
       let dressInfo: PlanDressResult | null = null
       // What the description asked of the generator (few trees, no creature banks, ...) replaces the dialog's own values for those settings only.
       const planOver = thePlan ? settingsToOverrides(thePlan.plan.settings, useCatalogStore.getState().catalog, opts.disabledInteractableSids ?? []) : {}
@@ -454,7 +452,7 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
         mapName,
         dress: thePlan
           ? (container, zoneIdByNode) => {
-              const dressed = dressPlannedMap(container, thePlan.plan, zoneIdByNode, { mapName, catalog: useCatalogStore.getState().catalog, existingHeroSids: Object.keys(useScenarioStore.getState().customHeroes), existingArtifactIds: Object.keys(useScenarioStore.getState().customArtifacts) })
+              const dressed = dressPlannedMap(container, thePlan.plan, zoneIdByNode, { mapName, catalog: useCatalogStore.getState().catalog, existingHeroSids: Object.keys(useScenarioStore.getState().customHeroes), existingArtifactIds: Object.keys(useScenarioStore.getState().customArtifacts), holdDays: thePlan.holdDays })
               dressInfo = dressed
               logInfo(`Planned map: ${dressed.named} towns named after their zones, ${dressed.customHeroes.length} heroes renamed, goal: ${dressed.goal?.kind ?? 'none'}`)
               for (const n of dressed.notes) logWarn(n)
@@ -484,8 +482,8 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
         zoneJaggedness: opts.zoneJaggedness,
         zoneSpread: opts.zoneSpread,
         layoutArchetype: classicMode && !gameTemplate ? classic.layout : undefined,
-        winConditions: classicMode && !gameTemplate ? classic.winConditions : thePlanWin?.winConditions,
-        winOptions: classicMode && !gameTemplate ? classic.winOptions : thePlanWin?.winOptions,
+        winConditions: classicMode && !gameTemplate ? classic.winConditions : undefined,
+        winOptions: classicMode && !gameTemplate ? classic.winOptions : undefined,
         randomPlayerFaction: classicMode ? classic.randomPlayerFaction : undefined,
         mirrored: mirroredMap,
         quality: classic.quality,

@@ -11,7 +11,6 @@ import type { GameCatalog } from '@/lib/catalog/types'
 import { extractMapContext } from '@/lib/map-extract'
 import { buildBlockedTileSet } from '@/lib/map-grid/passability'
 import { applyMapEdit } from '@/lib/map-save'
-import type { WinConditionId, WinOptions } from '@/lib/rmg/win-conditions'
 import type { MapContainer } from '@/lib/map-write'
 import type { OnMapLayers } from './generate-on-map'
 import { cleanSettings, settingsToOverrides } from './plan-settings'
@@ -189,8 +188,7 @@ export function applyPlanToMap(args: {
   mapName: string
   existingHeroSids?: string[]
   existingArtifactIds?: string[]
-  /** The game win conditions the plan asked for; left out while it is just Classic. */
-  win?: { winConditions: WinConditionId[]; winOptions: WinOptions }
+  holdDays?: number
 }): AppliedOnMapPlan {
   const { plan, catalog } = args
   const beforeCtx = extractMapContext(containerToRawBlocks(args.before))
@@ -205,7 +203,7 @@ export function applyPlanToMap(args: {
 
   // The goal zone of a "take the town" or "defeat the guards" goal (which falls back to the town on a map with no fixed guard squads) needs a town; the run only places the players' cities.
   const goalIdx = plan.zones.findIndex((z) => z.id === plan.goal.zone)
-  if (goalIdx >= 0 && plan.goal.kind !== 'hero' && plan.zones[goalIdx].role !== 'start') {
+  if (goalIdx >= 0 && (plan.goal.kind === 'capture' || plan.goal.kind === 'defeat') && plan.zones[goalIdx].role !== 'start') {
     const hasTown = ctx.placedObjects.some((o) => o.type === 0 && (o.sid === 'city-spawner' || o.sid === 'random-city') && match.planZoneByNode[o.node] === goalIdx)
     const region = match.regionOfZone[goalIdx]
     if (!hasTown && region >= 0) {
@@ -222,11 +220,9 @@ export function applyPlanToMap(args: {
     }
   }
 
-  const dressed = dressPlannedMap(container, plan, match.planZoneByNode, { mapName: args.mapName, catalog, existingHeroSids: args.existingHeroSids, existingArtifactIds: args.existingArtifactIds })
+  const dressed = dressPlannedMap(container, plan, match.planZoneByNode, { mapName: args.mapName, catalog, existingHeroSids: args.existingHeroSids, existingArtifactIds: args.existingArtifactIds, holdDays: args.holdDays })
   notes.push(...dressed.notes)
-  if (args.win) container = applyMapEdit(dressed.container, { kind: 'setWinConditions', active: args.win.winConditions, options: args.win.winOptions, cityHoldId: null }).container
-  else container = dressed.container
-  return { container, dressed, notes, guardsScaled: scaledResult.scaled }
+  return { container: dressed.container, dressed, notes, guardsScaled: scaledResult.scaled }
 }
 
 /** The plan's wishes for amounts, applied to the layers the dialog chose: treasure, sites, encounters (guards beside new objects) and scenery, and the site families left out. */

@@ -15,10 +15,10 @@ export const PLAN_ROLES = ['start', 'neutral', 'treasure', 'goal'] as const
 export const PLAN_SIZES = ['small', 'medium', 'large'] as const
 export const PLAN_LINKS = ['road', 'guarded', 'portal'] as const
 export const PLAN_MAP_SIZES = { S: 96, M: 128, L: 160, XL: 192 } as const
-/** How the story is won: take the goal zone's town, defeat the guards of the goal zone, or defeat the enemy player's hero (the goal zone is then that player's start zone). */
+/** How the map is won: take the goal zone's town, defeat the guards of the goal zone, defeat the enemy player's hero (the goal zone is then that player's start zone), or defeat every enemy (the game's Classic rule; no goal quest). */
 export const PLAN_ITEM_KINDS = ['weapon', 'offhand', 'helmet', 'armor', 'cloak', 'boots', 'ring', 'belt'] as const
 export const PLAN_ITEM_RARITIES = ['common', 'rare', 'epic', 'legendary'] as const
-export const PLAN_GOALS = ['capture', 'defeat', 'hero'] as const
+export const PLAN_GOALS = ['capture', 'defeat', 'hero', 'enemies'] as const
 export type PlanGoalKind = (typeof PLAN_GOALS)[number]
 export const MAX_PLAN_ZONES = 14
 export const MAX_PLAN_PLAYERS = 8

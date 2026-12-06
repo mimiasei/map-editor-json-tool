@@ -21,7 +21,7 @@ const ROLES: &[&str] = &["start", "neutral", "treasure", "goal"];
 const FACTIONS: &[&str] = &["Temple", "Necropolis", "Dungeon", "Grove", "Hive", "Schism"];
 const SIZES: &[&str] = &["small", "medium", "large"];
 const LINKS: &[&str] = &["road", "guarded", "portal"];
-const GOALS: &[&str] = &["capture", "defeat", "hero"];
+const GOALS: &[&str] = &["capture", "defeat", "hero", "enemies"];
 const ITEM_KINDS: &[&str] = &["weapon", "offhand", "helmet", "armor", "cloak", "boots", "ring", "belt"];
 const ITEM_RARITIES: &[&str] = &["common", "rare", "epic", "legendary"];
 const LEVELS: &[&str] = &["none", "few", "normal", "many"];
@@ -194,7 +194,7 @@ pub struct PlanLink {
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct PlanGoal {
     pub zone: String,
-    /** "capture" (default), "defeat" or "hero". */
+    /** "capture" (default), "defeat", "hero" or "enemies" (defeat every other player). */
     #[serde(default = "default_goal_kind")]
     pub kind: String,
 }

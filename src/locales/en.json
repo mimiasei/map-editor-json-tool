@@ -138,12 +138,13 @@
         "goalKind": {
           "capture": "Win by taking the goal town",
           "defeat": "Win by defeating the goal zone's guards",
-          "hero": "Win by defeating the enemy hero"
+          "hero": "Win by defeating the enemy hero",
+          "enemies": "Win by defeating every enemy"
         },
         "goalKindHint": "How the story is won. For \"enemy hero\" the goal zone must be the enemy's start zone.",
+        "holdHint": "The town must be held for {{days}} days to win (the game's City Hold rule); taking it is not enough.",
         "hero": "Hero name",
         "withStory": "Also add an intro and a quest to take the goal town",
-        "capitalNeedsTwo": "Needs at least 2 start zones: it is about taking an opponent's starting city",
         "extraHeroes": "Extra heroes beside a city: {{list}}",
         "items": "Items carried by heroes: {{list}}",
         "textLanguage": "Also write the texts in:",
