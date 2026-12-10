@@ -4129,7 +4129,6 @@
     "heading": "Scenario & Map Editor",
     "tagline": "A 2D alternative for both creating and generating maps for Olden Era",
     "createTitle": "Create a map",
-    "createIntro": "Choose how you want to start.",
     "newMapText": "Build by hand on a blank map.",
     "startBlank": "Start blank",
     "randomText": "Set the rules and let the generator build a layout.",

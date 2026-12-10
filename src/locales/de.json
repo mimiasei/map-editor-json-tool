@@ -4121,7 +4121,6 @@
     "heading": "Szenario- und Karteneditor",
     "tagline": "Eine 2D-Alternative zum Erstellen und Generieren von Karten für Olden Era",
     "createTitle": "Karte erstellen",
-    "createIntro": "Wähle, wie du anfangen möchtest.",
     "newMapText": "Baue von Hand auf einer leeren Karte.",
     "startBlank": "Leer beginnen",
     "randomText": "Lege die Regeln fest und lass den Generator ein Layout bauen.",

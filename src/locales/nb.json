@@ -4121,7 +4121,6 @@
     "heading": "Scenario- og kartredigerer",
     "tagline": "Et 2D-alternativ for både å lage og generere kart til Olden Era",
     "createTitle": "Lag et kart",
-    "createIntro": "Velg hvordan du vil starte.",
     "newMapText": "Bygg for hånd på et tomt kart.",
     "startBlank": "Start blankt",
     "randomText": "Sett reglene og la generatoren bygge en layout.",

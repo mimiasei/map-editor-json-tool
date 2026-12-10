@@ -130,10 +130,7 @@ export default function StartScreen() {
           </header>
 
           <section className="space-y-4">
-            <div>
-              <h2 className={H2}>{t('startScreen.createTitle')}</h2>
-              <p className="mt-1 text-sm text-muted-foreground">{t('startScreen.createIntro')}</p>
-            </div>
+            <h2 className={H2}>{t('startScreen.createTitle')}</h2>
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {desktop && <CreateCard highlight icon={<FilePlus />} title={t('layout.toolbar.newMap')} text={t('startScreen.newMapText')} action={t('startScreen.startBlank')} tour="new-map" onClick={() => fire('oe:new-map')} />}
               <CreateCard icon={<Dices />} title={t('common.generateRandomMapDialog.generateRandomMap')} text={t('startScreen.randomText')} action={t('startScreen.openGenerator')} tour="random-map" onClick={() => fire('oe:random-map')} />
