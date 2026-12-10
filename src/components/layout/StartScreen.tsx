@@ -35,17 +35,14 @@ function ago(ms: number, locale: string): string {
 }
 
 // A way to start a map: icon tile, title, one line, and the action in the accent colour.
-function CreateCard({ icon, title, text, action, highlight, tour, onClick }: { icon: ReactNode; title: string; text: string; action: string; highlight?: boolean; tour?: string; onClick: () => void }) {
+function CreateCard({ icon, title, text, action, tour, onClick }: { icon: ReactNode; title: string; text: string; action: string; tour?: string; onClick: () => void }) {
   return (
     <button
       type="button"
       data-start-cell
       data-tour={tour}
       onClick={onClick}
-      className={cn(
-        'flex min-h-44 flex-col items-start gap-1 rounded-2xl border p-5 text-left transition-colors hover:bg-accent/40',
-        highlight ? 'border-primary/25 bg-accent/60' : 'border-border bg-card',
-      )}
+      className="flex min-h-44 flex-col items-start gap-1 rounded-2xl border p-5 text-left transition-colors hover:bg-accent/40 border-border bg-card"
     >
       <span className="mb-auto flex h-10 w-10 items-center justify-center rounded-lg bg-accent text-primary [&_svg]:h-5 [&_svg]:w-5">{icon}</span>
       <span className="mt-4 text-xl font-bold text-foreground">{title}</span>
@@ -132,7 +129,7 @@ export default function StartScreen() {
           <section className="space-y-4">
             <h2 className={H2}>{t('startScreen.createTitle')}</h2>
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {desktop && <CreateCard highlight icon={<FilePlus />} title={t('layout.toolbar.newMap')} text={t('startScreen.newMapText')} action={t('startScreen.startBlank')} tour="new-map" onClick={() => fire('oe:new-map')} />}
+              {desktop && <CreateCard icon={<FilePlus />} title={t('layout.toolbar.newMap')} text={t('startScreen.newMapText')} action={t('startScreen.startBlank')} tour="new-map" onClick={() => fire('oe:new-map')} />}
               <CreateCard icon={<Dices />} title={t('common.generateRandomMapDialog.generateRandomMap')} text={t('startScreen.randomText')} action={t('startScreen.openGenerator')} tour="random-map" onClick={() => fire('oe:random-map')} />
               {desktop && <CreateCard icon={<AiMagic />} title={t('layout.toolbar.menu.mapFromImage')} text={t('startScreen.aiText')} action={t('startScreen.openAiSetup')} onClick={() => fire('oe:ai-map-setup')} />}
             </div>
