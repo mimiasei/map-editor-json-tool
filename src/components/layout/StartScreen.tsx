@@ -9,11 +9,13 @@ import { Button } from '@/components/ui/button'
 import { AiMagic, ArrowLeft, ArrowRight, BookOpen, Clock, Dices, FilePlus, FolderOpen, GraduationCap, Import, Keyboard, Sparkles, Upload, X } from '@/components/ui/icons'
 import { isTauri } from '@/lib/native-fs'
 import { getRecentFiles, removeRecentFile, type RecentFile } from '@/lib/recent-files'
+import { backfillRecentPreview } from '@/lib/recent-preview'
 import { cn } from '@/lib/utils'
 import { useMapContextStore } from '@/store/useMapContextStore'
 import { useViewBridgeStore } from '@/store/useViewBridgeStore'
 
 const AUTHOR = 'Mikkel Syse Grøsland'
+const RECENT_SHOWN = 3
 const H2 = 'text-3xl font-bold tracking-tight text-foreground'
 
 function fire(name: string, detail?: string) {
@@ -78,6 +80,20 @@ export default function StartScreen() {
     void import('@tauri-apps/api/app').then((m) => m.getVersion()).then(setVersion).catch(() => setVersion(null))
   }, [desktop])
 
+  // Entries from before pictures were kept get theirs from the file, one at a time, for the few that are shown.
+  useEffect(() => {
+    if (!desktop) return
+    let cancelled = false
+    void (async () => {
+      for (const f of getRecentFiles().slice(0, RECENT_SHOWN)) {
+        if (cancelled) return
+        if (f.kind !== 'map' || f.thumb) continue
+        if (await backfillRecentPreview(f.path) && !cancelled) setRecent(getRecentFiles())
+      }
+    })()
+    return () => { cancelled = true }
+  }, [desktop])
+
   const folderOf = (path: string) => { const parts = path.replace(/\\/g, '/').split('/'); return parts.length > 1 ? parts[parts.length - 2] : '' }
 
   return (
@@ -125,7 +141,7 @@ export default function StartScreen() {
                   <p className="text-sm text-muted-foreground">{t('startScreen.noRecent')}</p>
                 ) : (
                   <div className="space-y-2">
-                    {recent.slice(0, 4).map((f) => (
+                    {recent.slice(0, RECENT_SHOWN).map((f) => (
                       <div key={f.path} className="flex items-center rounded-xl border border-border bg-card pr-1.5 transition-colors hover:bg-accent/40">
                         <button type="button" onClick={() => fire('oe:open-recent-file', f.path)} title={f.path} className="flex min-w-0 flex-1 items-center gap-3 p-2 text-left">
                           {f.thumb ? (
