@@ -6,7 +6,8 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
-import { AiMagic, ArrowLeft, ArrowRight02, BookOpen, Clock, Dices, FilePlus, FolderOpen, GraduationCap, Import, Keyboard, Moon, Sparkles, Sun, Upload } from '@/components/ui/icons'
+import ThemeEditorDialog from '@/components/common/ThemeEditorDialog'
+import { AiMagic, ArrowLeft, ArrowRight02, BookOpen, Clock, Dices, FilePlus, FolderOpen, GraduationCap, Import, Keyboard, Moon, Palette, Sparkles, Sun, Upload } from '@/components/ui/icons'
 import { isTauri } from '@/lib/native-fs'
 import { getRecentFiles, type RecentFile } from '@/lib/recent-files'
 import { backfillRecentPreview } from '@/lib/recent-preview'
@@ -71,6 +72,7 @@ export default function StartScreen() {
   const { t, i18n } = useTranslation()
   const desktop = isTauri()
   const { theme, toggleTheme, skinLocked } = useTheme()
+  const [themeEditorOpen, setThemeEditorOpen] = useState(false)
   const [version, setVersion] = useState<string | null>(null)
   const [recent, setRecent] = useState<RecentFile[]>(() => (desktop ? getRecentFiles() : []))
   // A loaded map is still there when the Map Grid's X brought us here.
@@ -100,11 +102,17 @@ export default function StartScreen() {
 
   return (
     <div data-start-screen className="relative flex h-full flex-col overflow-hidden rounded-lg bg-background">
-      {!skinLocked && (
-        <Button variant="ghost" size="sm" className="absolute right-6 top-5 z-10 h-9 w-9 p-0 sm:right-10 lg:right-16" onClick={toggleTheme} title={theme === 'dark' ? t('layout.toolbar.switchToLightTheme') : t('layout.toolbar.switchToDarkTheme')} aria-label={theme === 'dark' ? t('layout.toolbar.switchToLightTheme') : t('layout.toolbar.switchToDarkTheme')}>
-          {theme === 'dark' ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+      <div className="absolute right-6 top-5 z-10 flex items-center gap-1 sm:right-10 lg:right-16">
+        <Button variant="ghost" size="sm" className="h-9 w-9 p-0" onClick={() => setThemeEditorOpen(true)} title={t('layout.toolbar.themeEditor')} aria-label={t('layout.toolbar.themeEditor')}>
+          <Palette className="h-5 w-5" />
         </Button>
-      )}
+        {!skinLocked && (
+          <Button variant="ghost" size="sm" className="h-9 w-9 p-0" onClick={toggleTheme} title={theme === 'dark' ? t('layout.toolbar.switchToLightTheme') : t('layout.toolbar.switchToDarkTheme')} aria-label={theme === 'dark' ? t('layout.toolbar.switchToLightTheme') : t('layout.toolbar.switchToDarkTheme')}>
+            {theme === 'dark' ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+          </Button>
+        )}
+      </div>
+
       <div className="min-h-0 flex-1 overflow-auto px-8 py-14 sm:px-14 lg:px-24">
         <div className="mx-auto max-w-[1280px] space-y-12">
           {mapLoaded && (
@@ -184,6 +192,7 @@ export default function StartScreen() {
           {version && <span className="rounded-md bg-accent px-2 py-1 text-sm font-semibold text-accent-foreground">{`v${version}`}</span>}
         </span>
       </footer>
+      <ThemeEditorDialog open={themeEditorOpen} onOpenChange={setThemeEditorOpen} />
     </div>
   )
 }
