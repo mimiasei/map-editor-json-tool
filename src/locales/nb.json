@@ -4118,7 +4118,22 @@
     "byAuthor": "Av {{author}}",
     "backToMap": "Tilbake til kartet",
     "manual": "Håndbok",
-    "whatsNew": "Hva er nytt"
+    "whatsNew": "Hva er nytt",
+    "heading": "Scenario- og kartredigerer",
+    "tagline": "Lag kart og oppdrag for Olden Era, eller fortsett på et kart du allerede har begynt på.",
+    "createTitle": "Lag et kart",
+    "createIntro": "Velg hvordan du vil starte.",
+    "newMapText": "Bygg for hånd på et tomt kart.",
+    "startBlank": "Start blankt",
+    "randomText": "Sett reglene og la generatoren bygge en layout.",
+    "openGenerator": "Åpne generatoren",
+    "aiText": "Bruk et referansebilde, eller mal en form og planlegg eventuelt soner.",
+    "openAiSetup": "Åpne kartoppsett",
+    "openTitle": "Åpne et eksisterende kart",
+    "openMapText": "Bla etter et eksisterende redigeringskart.",
+    "importH3Text": "Hent et Heroes III-kart inn i redigeringsprogrammet.",
+    "recentHint": "Åpne et nylig kart igjen uten å lete etter det.",
+    "sizeLine": "{{x}} × {{z}}"
   },
   "h3Mapping": {
     "title": "H3-objektkobling",

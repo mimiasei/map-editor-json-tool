@@ -10,7 +10,7 @@ La barre d'outils a deux onglets. **Carte** est l'éditeur de carte. **Quêtes**
 
 ## Écran d'accueil {#start-screen}
 
-L'onglet Carte affiche l'écran d'accueil tant qu'aucune carte n'est ouverte : **Nouvelle carte**, **Ouvrir une carte**, **Générer une carte aléatoire**, **Importer une carte H3** et **Fichiers récents**. Seule l'application de bureau ouvre et enregistre les fichiers .map.
+L'onglet Carte affiche l'écran d'accueil tant qu'aucune carte n'est ouverte : **Nouvelle carte**, **Ouvrir une carte**, **Générer une carte aléatoire**, **AI Map Setup**, **Importer une carte H3** et **Fichiers récents**. Seule l'application de bureau ouvre et enregistre les fichiers .map. Chaque fichier récent montre une petite image de sa carte, prise à sa dernière ouverture ou son dernier enregistrement.
 
 Si vous fermez la carte avec son X, **Retour à la carte** la rouvre. La carte reste ouverte et les modifications non enregistrées sont conservées.
 

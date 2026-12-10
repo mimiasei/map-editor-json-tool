@@ -4118,7 +4118,22 @@
     "byAuthor": "Von {{author}}",
     "backToMap": "Zurück zur Karte",
     "manual": "Handbuch",
-    "whatsNew": "Neuigkeiten"
+    "whatsNew": "Neuigkeiten",
+    "heading": "Szenario- und Karteneditor",
+    "tagline": "Erstelle Karten und Quests für Olden Era oder mach mit einer begonnenen Karte weiter.",
+    "createTitle": "Karte erstellen",
+    "createIntro": "Wähle, wie du anfangen möchtest.",
+    "newMapText": "Baue von Hand auf einer leeren Karte.",
+    "startBlank": "Leer beginnen",
+    "randomText": "Lege die Regeln fest und lass den Generator ein Layout bauen.",
+    "openGenerator": "Generator öffnen",
+    "aiText": "Nutze ein Referenzbild oder male eine Form und plane optional Zonen.",
+    "openAiSetup": "Einrichtung öffnen",
+    "openTitle": "Vorhandene Karte öffnen",
+    "openMapText": "Suche nach einer vorhandenen Editor-Karte.",
+    "importH3Text": "Hole eine Heroes-III-Karte in den Editor.",
+    "recentHint": "Öffne eine zuletzt benutzte Karte, ohne danach zu suchen.",
+    "sizeLine": "{{x}} × {{z}}"
   },
   "h3Mapping": {
     "title": "H3-Objektzuordnung",

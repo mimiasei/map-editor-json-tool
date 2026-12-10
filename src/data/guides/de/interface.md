@@ -10,7 +10,7 @@ Die Symbolleiste hat zwei Reiter. **Karte** ist der Karteneditor. **Aufgaben** i
 
 ## Startseite {#start-screen}
 
-Der Reiter Karte zeigt die Startseite, solange keine Karte offen ist: **Neue Karte**, **Karte öffnen**, **Zufällige Karte generieren**, **H3-Karte importieren** und **Zuletzt geöffnet**. Nur die Desktop-App öffnet und speichert .map-Dateien.
+Der Reiter Karte zeigt die Startseite, solange keine Karte offen ist: **Neue Karte**, **Karte öffnen**, **Zufällige Karte generieren**, **AI Map Setup**, **H3-Karte importieren** und **Zuletzt geöffnet**. Nur die Desktop-App öffnet und speichert .map-Dateien. Jede zuletzt geöffnete Datei zeigt ein kleines Bild ihrer Karte, aufgenommen beim letzten Öffnen oder Speichern.
 
 Wenn du die Karte mit ihrem X schließt, bringt **Zurück zur Karte** sie zurück. Die Karte bleibt offen, ungespeicherte Änderungen bleiben erhalten.
 

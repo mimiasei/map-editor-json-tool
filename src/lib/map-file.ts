@@ -5,6 +5,7 @@
 import { openMapFile, checkFileExists, readTextFileAt, readBinaryFile, pickSavePath } from '@/lib/native-fs'
 import { getMyMapsDir, myMapsPath } from '@/lib/game-dir'
 import { recordRecentFile } from '@/lib/recent-files'
+import { captureRecentPreview } from '@/lib/recent-preview'
 import { parseMapFile } from '@/lib/map-parser'
 import { extractMapContext, extractScenario } from '@/lib/map-extract'
 import { importScenario } from '@/lib/import'
@@ -54,7 +55,7 @@ export async function openAndLoadMapFile(): Promise<OpenMapResult | null> {
   const file = await openMapFile()
   if (!file) return null
   const result = await loadParsedMapFile(file.name, file.path || null, file.buffer)
-  if (file.path) recordRecentFile(file.path, 'map')
+  if (file.path) { recordRecentFile(file.path, 'map'); captureRecentPreview(file.path) }
   return result
 }
 
@@ -65,6 +66,7 @@ export async function openMapFromPath(path: string): Promise<OpenMapResult> {
   const name = path.replace(/\\/g, '/').split('/').pop() ?? path
   const result = await loadParsedMapFile(name, path, buffer)
   recordRecentFile(path, 'map')
+  captureRecentPreview(path)
   return result
 }
 
@@ -280,6 +282,7 @@ export async function commitMapWithPathPrompt(options?: { forceNewPath?: boolean
     if (!mapPath) return 'cancelled' // user cancelled — leave the in-memory edits dirty
   }
   await commitToDisk(mapPath, scenarioState.scenario)
+  captureRecentPreview(mapPath)
   if (mapPath !== scenarioState.mapFilePath) {
     const name = mapPath.replace(/\\/g, '/').split('/').pop() ?? mapPath
     const sidecarPath = sidecarPathFor(mapPath, name)

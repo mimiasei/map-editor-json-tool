@@ -4231,7 +4231,22 @@
     "byAuthor": "Autor: {{author}}",
     "backToMap": "Wróć do mapy",
     "manual": "Podręcznik",
-    "whatsNew": "Co nowego"
+    "whatsNew": "Co nowego",
+    "heading": "Edytor scenariuszy i map",
+    "tagline": "Twórz mapy i zadania do Olden Era albo wróć do rozpoczętej mapy.",
+    "createTitle": "Utwórz mapę",
+    "createIntro": "Wybierz, jak zacząć.",
+    "newMapText": "Buduj ręcznie na pustej mapie.",
+    "startBlank": "Zacznij od zera",
+    "randomText": "Ustaw zasady, a generator zbuduje układ.",
+    "openGenerator": "Otwórz generator",
+    "aiText": "Użyj obrazu referencyjnego albo namaluj kształt i opcjonalnie zaplanuj strefy.",
+    "openAiSetup": "Otwórz konfigurację",
+    "openTitle": "Otwórz istniejącą mapę",
+    "openMapText": "Wskaż istniejącą mapę edytora.",
+    "importH3Text": "Przenieś mapę Heroes III do edytora.",
+    "recentHint": "Otwórz ostatnią mapę bez szukania jej w folderach.",
+    "sizeLine": "{{x}} × {{z}}"
   },
   "h3Mapping": {
     "title": "Mapowanie obiektów H3",

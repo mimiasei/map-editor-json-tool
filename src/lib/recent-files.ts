@@ -13,6 +13,10 @@ export interface RecentFile {
   kind: RecentFileKind
   /** ms since epoch of the last time it was opened here. */
   openedAt: number
+  /** Map size and a small picture of the terrain (a PNG data URL), taken from the map when it was opened or saved. Absent for older entries and for json files. */
+  sizeX?: number
+  sizeZ?: number
+  thumb?: string
 }
 
 const STORAGE_KEY = 'oe:recent-files'
@@ -24,6 +28,7 @@ function read(): RecentFile[] {
     if (!Array.isArray(parsed)) return []
     return parsed.filter((e): e is RecentFile =>
       !!e && typeof e.path === 'string' && typeof e.name === 'string' && (e.kind === 'map' || e.kind === 'json') && typeof e.openedAt === 'number')
+      .map((e) => (typeof e.thumb === 'string' && typeof e.sizeX === 'number' && typeof e.sizeZ === 'number' ? e : { path: e.path, name: e.name, kind: e.kind, openedAt: e.openedAt }))
   } catch {
     return []
   }
@@ -61,8 +66,16 @@ export function getRecentFiles(): RecentFile[] {
 export function recordRecentFile(path: string, kind: RecentFileKind): void {
   if (!path) return
   const name = path.replace(/\\/g, '/').split('/').pop() ?? path
+  const old = read().find((e) => e.path === path)
   const rest = read().filter((e) => e.path !== path)
-  write([{ path, name, kind, openedAt: Date.now() }, ...rest].sort((a, b) => b.openedAt - a.openedAt).slice(0, MAX_RECENT))
+  write([{ ...old, path, name, kind, openedAt: Date.now() }, ...rest].sort((a, b) => b.openedAt - a.openedAt).slice(0, MAX_RECENT))
+}
+
+/** Keeps the picture and size of a file already in the list (a file that is not listed is ignored). */
+export function setRecentPreview(path: string, preview: { sizeX: number; sizeZ: number; thumb: string }): void {
+  const list = read()
+  if (!list.some((e) => e.path === path)) return
+  write(list.map((e) => (e.path === path ? { ...e, ...preview } : e)))
 }
 
 export function removeRecentFile(path: string): void {

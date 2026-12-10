@@ -4174,7 +4174,22 @@
     "byAuthor": "Par {{author}}",
     "backToMap": "Retour à la carte",
     "manual": "Manuel",
-    "whatsNew": "Nouveautés"
+    "whatsNew": "Nouveautés",
+    "heading": "Éditeur de scénarios et de cartes",
+    "tagline": "Créez des cartes et des quêtes pour Olden Era, ou reprenez une carte déjà commencée.",
+    "createTitle": "Créer une carte",
+    "createIntro": "Choisissez comment commencer.",
+    "newMapText": "Construisez à la main sur une carte vide.",
+    "startBlank": "Partir de zéro",
+    "randomText": "Fixez les règles et laissez le générateur bâtir une disposition.",
+    "openGenerator": "Ouvrir le générateur",
+    "aiText": "Utilisez une image de référence, ou peignez une forme et planifiez éventuellement les zones.",
+    "openAiSetup": "Ouvrir la configuration",
+    "openTitle": "Ouvrir une carte existante",
+    "openMapText": "Parcourez vos fichiers pour trouver une carte de l’éditeur.",
+    "importH3Text": "Importez une carte Heroes III dans l’éditeur.",
+    "recentHint": "Rouvrez une carte récente sans la chercher dans les dossiers.",
+    "sizeLine": "{{x}} × {{z}}"
   },
   "h3Mapping": {
     "title": "Correspondance des objets H3",

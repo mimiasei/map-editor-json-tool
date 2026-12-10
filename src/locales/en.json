@@ -4126,7 +4126,22 @@
     "byAuthor": "By {{author}}",
     "backToMap": "Back to map",
     "manual": "Manual",
-    "whatsNew": "What's new"
+    "whatsNew": "What's new",
+    "heading": "Scenario & Map Editor",
+    "tagline": "Build maps and quests for Olden Era, or pick up a map you’ve already started.",
+    "createTitle": "Create a map",
+    "createIntro": "Choose how you want to start.",
+    "newMapText": "Build by hand on a blank map.",
+    "startBlank": "Start blank",
+    "randomText": "Set the rules and let the generator build a layout.",
+    "openGenerator": "Open generator",
+    "aiText": "Use a reference image, or paint a shape and optionally plan zones.",
+    "openAiSetup": "Open map setup",
+    "openTitle": "Open an existing map",
+    "openMapText": "Browse for an existing editor map.",
+    "importH3Text": "Bring a Heroes III map into the editor.",
+    "recentHint": "Reopen a recent map without browsing for it.",
+    "sizeLine": "{{x}} × {{z}}"
   },
   "h3Mapping": {
     "title": "H3 Object Mapping",
