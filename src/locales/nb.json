@@ -107,6 +107,7 @@
       "anUnexpectedErrorOccurredWhile": "Det oppstod en uventet feil under visning av redigeren."
     },
     "generateRandomMapDialog": {
+      "footerContinue": "Fortsett",
       "crumbTitle": "Tilfeldig kartgenerator",
       "eyebrow": "Kartgenerering",
       "subtitleClassic": "Sett opp kartet, juster verdenen og velg hvordan spillerne kan vinne.",
@@ -115,12 +116,9 @@
       "navTitle": "Avanserte innstillinger",
       "previewOffTitle": "Direkteforhåndsvisning er av",
       "badgeTerrain": "Terrengforhåndsvisning",
-      "badgeConfirmed": "Terreng bekreftet",
       "previewNote": "Forhåndsvisningen viser terrenget, ikke det ferdige kartet.",
       "configTitle": "Gjeldende oppsett",
       "outputLabel": "Utdata",
-      "confirmFirstTitle": "Bekreft terrenget før du justerer verdenen",
-      "confirmFirstText": "Bruk forhåndsvisningen til å sjekke land og kystlinjer, og bekreft for å gå videre.",
       "useAGameTemplateTitle": "Bruk en spillmal",
       "useAGameTemplateText": "Velg en spillmal.",
       "cardBasics": "Kartgrunnlag",
@@ -158,8 +156,8 @@
       },
       "tip": {
         "start": { "title": "Start med det grunnleggende", "text": "Sett kartstørrelse og antall spillere, og finjuster deretter terreng og verden." },
-        "terrain": { "title": "Bekreft terrenget", "text": "Sjekk oppsettforhåndsvisningen, og bekreft terrenget for å gå videre til verdensinnstillingene." },
-        "confirmed": { "title": "Terreng bekreftet", "text": "Landskap, møter og ruter kan nå justeres før genereringen." }
+        "terrain": { "title": "Form terrenget", "text": "Juster vann, høyde og biomer; forhåndsvisningen oppdateres underveis." },
+        "world": { "title": "Juster verdenen", "text": "Landskap, møter og portaler brukes når du genererer kartet." }
       },
       "plan": {
         "flow": {
@@ -449,7 +447,6 @@
       "starting": "Starter…",
       "footerGenerating": "Genererer…",
       "footerGenerate": "Generer",
-      "footerConfirmTerrain": "Bekreft terreng",
       "richness": "Rikdom",
       "complexity": "Kompleksitet",
       "difficulty": "Vanskelighetsgrad",

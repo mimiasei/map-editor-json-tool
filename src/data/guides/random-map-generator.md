@@ -81,7 +81,7 @@ The same **Seed** gives the same map. **Reroll seed** picks a new one. You can t
 
 ## Preview {#preview}
 
-**Live preview** (on the **Map preview** card, on every page) shows the terrain before the objects. Tune the terrain, then **Confirm terrain** to move on to **World & routes**. **Terrain only** stops after the terrain.
+**Live preview** (on the **Map preview** card, on every page) shows the terrain before the objects and updates as you change the terrain settings. **Terrain only** stops after the terrain.
 
 ## Result {#result}
 

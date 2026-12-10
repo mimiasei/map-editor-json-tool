@@ -107,6 +107,7 @@
       "anUnexpectedErrorOccurredWhile": "Une erreur inattendue s'est produite lors de l'affichage de l'éditeur."
     },
     "generateRandomMapDialog": {
+      "footerContinue": "Continuer",
       "crumbTitle": "Générateur de carte aléatoire",
       "eyebrow": "Génération de carte",
       "subtitleClassic": "Préparez la carte, réglez son monde et choisissez comment les joueurs peuvent gagner.",
@@ -115,12 +116,9 @@
       "navTitle": "Paramètres avancés",
       "previewOffTitle": "L’aperçu en direct est désactivé",
       "badgeTerrain": "Aperçu du terrain",
-      "badgeConfirmed": "Terrain confirmé",
       "previewNote": "L’aperçu montre le terrain, pas la carte terminée.",
       "configTitle": "Configuration actuelle",
       "outputLabel": "Sortie",
-      "confirmFirstTitle": "Confirmez le terrain avant de régler le monde",
-      "confirmFirstText": "Servez-vous de l’aperçu pour vérifier les terres et les côtes, puis confirmez pour continuer.",
       "useAGameTemplateTitle": "Utiliser un modèle du jeu",
       "useAGameTemplateText": "Choisir un modèle du jeu.",
       "cardBasics": "Bases de la carte",
@@ -158,8 +156,8 @@
       },
       "tip": {
         "start": { "title": "Commencez par les bases", "text": "Fixez la taille de la carte et le nombre de joueurs, puis affinez le terrain et le monde." },
-        "terrain": { "title": "Confirmez le terrain", "text": "Vérifiez l’aperçu de la disposition, puis confirmez le terrain pour passer aux réglages du monde." },
-        "confirmed": { "title": "Terrain confirmé", "text": "Vous pouvez maintenant régler le décor, les rencontres et les routes avant la génération." }
+        "terrain": { "title": "Façonnez le terrain", "text": "Réglez l’eau, le relief et les biomes ; l’aperçu se met à jour au fur et à mesure." },
+        "world": { "title": "Réglez le monde", "text": "Le décor, les rencontres et les portails sont appliqués à la génération de la carte." }
       },
       "plan": {
         "flow": {
@@ -454,7 +452,6 @@
       "starting": "Démarrage…",
       "footerGenerating": "Génération…",
       "footerGenerate": "Générer",
-      "footerConfirmTerrain": "Confirmer le terrain",
       "richness": "Richesse",
       "complexity": "Complexité",
       "difficulty": "Difficulté",

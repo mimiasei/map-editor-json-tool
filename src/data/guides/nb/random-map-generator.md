@@ -81,7 +81,7 @@ Samme **Seed** gir samme kart. **Trekk ny seed** velger en ny. Du kan skrive inn
 
 ## Forhåndsvisning {#preview}
 
-**Direkteforhåndsvisning** (på kortet **Kartforhåndsvisning**, på hver side) viser terrenget før objektene. Juster terrenget, og klikk **Bekreft terreng** for å gå videre til **Verden og ruter**. **Bare terreng** stopper etter terrenget.
+**Direkteforhåndsvisning** (på kortet **Kartforhåndsvisning**, på hver side) viser terrenget før objektene og oppdateres når du endrer terreninnstillingene. **Bare terreng** stopper etter terrenget.
 
 ## Resultat {#result}
 

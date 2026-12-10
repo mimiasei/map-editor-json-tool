@@ -81,7 +81,7 @@ Derselbe **Seed** ergibt dieselbe Karte. **Seed neu würfeln** wählt einen neue
 
 ## Vorschau {#preview}
 
-**Live-Vorschau** (auf der Karte **Kartenvorschau**, auf jeder Seite) zeigt das Gelände vor den Objekten. Stelle das Gelände ein und klicke auf **Gelände bestätigen**, um zu **Welt und Routen** zu wechseln. **Nur Gelände** hört nach dem Gelände auf.
+**Live-Vorschau** (auf der Karte **Kartenvorschau**, auf jeder Seite) zeigt das Gelände vor den Objekten und aktualisiert sich, wenn du die Geländeeinstellungen änderst. **Nur Gelände** hört nach dem Gelände auf.
 
 ## Ergebnis {#result}
 

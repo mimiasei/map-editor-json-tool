@@ -107,6 +107,7 @@
       "anUnexpectedErrorOccurredWhile": "An unexpected error occurred while rendering the editor."
     },
     "generateRandomMapDialog": {
+      "footerContinue": "Continue",
       "crumbTitle": "Random map generator",
       "eyebrow": "Map generation",
       "subtitleClassic": "Set up the map, tune its world, and choose how players can win.",
@@ -115,12 +116,9 @@
       "navTitle": "Advanced settings",
       "previewOffTitle": "Live preview is off",
       "badgeTerrain": "Terrain preview",
-      "badgeConfirmed": "Confirmed terrain",
       "previewNote": "Preview shows terrain, not the finished map.",
       "configTitle": "Current configuration",
       "outputLabel": "Output",
-      "confirmFirstTitle": "Confirm terrain before tuning the world",
-      "confirmFirstText": "Use the preview to check land coverage and coastlines, then confirm to continue.",
       "useAGameTemplateTitle": "Use a game template",
       "useAGameTemplateText": "Choose a game template.",
       "cardBasics": "Map basics",
@@ -158,8 +156,8 @@
       },
       "tip": {
         "start": { "title": "Start with the basics", "text": "Set the map size and player count, then refine the terrain and world." },
-        "terrain": { "title": "Confirm the terrain", "text": "Check the layout preview, then confirm terrain to move on to world settings." },
-        "confirmed": { "title": "Terrain confirmed", "text": "Scenery, encounters, and routes can now be tuned before generation." }
+        "terrain": { "title": "Shape the terrain", "text": "Tune water, elevation, and biomes; the preview updates as you go." },
+        "world": { "title": "Tune the world", "text": "Scenery, encounters, and portals are applied when you generate the map." }
       },
       "plan": {
         "flow": {
@@ -452,7 +450,6 @@
       "starting": "Starting…",
       "footerGenerating": "Generating…",
       "footerGenerate": "Generate",
-      "footerConfirmTerrain": "Confirm terrain",
       "richness": "Richness",
       "complexity": "Complexity",
       "difficulty": "Difficulty",

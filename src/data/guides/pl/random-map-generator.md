@@ -81,7 +81,7 @@ To samo **Ziarno** daje tę samą mapę. **Wylosuj ziarno ponownie** wybiera now
 
 ## Podgląd {#preview}
 
-**Podgląd na żywo** (na karcie **Podgląd mapy**, na każdej stronie) pokazuje teren przed obiektami. Dostrój teren, potem kliknij **Zatwierdź teren**, aby przejść do **Świat i trasy**. **Tylko teren** kończy po terenie.
+**Podgląd na żywo** (na karcie **Podgląd mapy**, na każdej stronie) pokazuje teren przed obiektami i odświeża się, gdy zmieniasz ustawienia terenu. **Tylko teren** kończy po terenie.
 
 ## Wynik {#result}
 

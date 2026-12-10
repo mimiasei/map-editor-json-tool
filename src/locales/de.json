@@ -107,6 +107,7 @@
       "anUnexpectedErrorOccurredWhile": "Beim Darstellen des Editors ist ein unerwarteter Fehler aufgetreten."
     },
     "generateRandomMapDialog": {
+      "footerContinue": "Weiter",
       "crumbTitle": "Zufallskarten-Generator",
       "eyebrow": "Kartengenerierung",
       "subtitleClassic": "Richte die Karte ein, stimme ihre Welt ab und lege fest, wie Spieler gewinnen können.",
@@ -115,12 +116,9 @@
       "navTitle": "Erweiterte Einstellungen",
       "previewOffTitle": "Live-Vorschau ist aus",
       "badgeTerrain": "Geländevorschau",
-      "badgeConfirmed": "Gelände bestätigt",
       "previewNote": "Die Vorschau zeigt das Gelände, nicht die fertige Karte.",
       "configTitle": "Aktuelle Konfiguration",
       "outputLabel": "Ausgabe",
-      "confirmFirstTitle": "Gelände bestätigen, bevor du die Welt einstellst",
-      "confirmFirstText": "Prüfe mit der Vorschau Landfläche und Küsten und bestätige dann, um fortzufahren.",
       "useAGameTemplateTitle": "Spielvorlage verwenden",
       "useAGameTemplateText": "Wähle eine Spielvorlage.",
       "cardBasics": "Kartengrundlagen",
@@ -158,8 +156,8 @@
       },
       "tip": {
         "start": { "title": "Beginne mit den Grundlagen", "text": "Lege Kartengröße und Spielerzahl fest und verfeinere dann Gelände und Welt." },
-        "terrain": { "title": "Gelände bestätigen", "text": "Prüfe die Layout-Vorschau und bestätige dann das Gelände, um zu den Welteinstellungen zu wechseln." },
-        "confirmed": { "title": "Gelände bestätigt", "text": "Landschaft, Begegnungen und Routen lassen sich jetzt vor der Generierung einstellen." }
+        "terrain": { "title": "Gelände formen", "text": "Stelle Wasser, Höhe und Biome ein; die Vorschau wird laufend aktualisiert." },
+        "world": { "title": "Die Welt einstellen", "text": "Landschaft, Begegnungen und Portale werden beim Generieren der Karte angewendet." }
       },
       "plan": {
         "flow": {
@@ -449,7 +447,6 @@
       "starting": "Wird gestartet…",
       "footerGenerating": "Wird generiert…",
       "footerGenerate": "Generieren",
-      "footerConfirmTerrain": "Gelände bestätigen",
       "richness": "Reichtum",
       "complexity": "Komplexität",
       "difficulty": "Schwierigkeitsgrad",

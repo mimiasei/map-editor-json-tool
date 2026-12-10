@@ -81,7 +81,7 @@ La même **Graine** donne la même carte. **Retirer la graine** en choisit une n
 
 ## Aperçu {#preview}
 
-**Aperçu en direct** (sur la carte **Aperçu de la carte**, sur chaque page) montre le terrain avant les objets. Réglez le terrain, puis **Confirmer le terrain** pour passer à **Monde et routes**. **Terrain uniquement** s'arrête après le terrain.
+**Aperçu en direct** (sur la carte **Aperçu de la carte**, sur chaque page) montre le terrain avant les objets et se met à jour quand vous changez les réglages du terrain. **Terrain uniquement** s'arrête après le terrain.
 
 ## Résultat {#result}
 

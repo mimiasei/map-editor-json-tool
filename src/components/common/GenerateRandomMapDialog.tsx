@@ -3,38 +3,17 @@
 // access to the bundled template.map resource (plus a loaded GameCatalog —
 // see generate-map-file.ts). Terrain is zone-driven (each zone gets its own
 // biome, see zone-population.ts) so there's no single map-wide biome to
-// pick. Outside live preview, every tunable beyond Core Configuration lives
-// behind a left-nav category picker (issue #232 — Terrain & Elevation /
-// Biomes / Roads & Rivers / Scenery & Decoration / Economy & Encounters /
-// Connectivity & Portals / Advanced), one category's fields visible at a
-// time instead of one long flat "Advanced" accordion. These map straight
+// pick. Advanced mode has three pages (Map setup, Terrain & biomes, World & routes) picked in a left nav (issue #232). The settings map straight
 // onto template.ts's own RandomMapTemplate format, with Save/Load Template
 // buttons (footer) reusing native-fs.ts's generic JSON open/save (works in
 // both builds, even though generation itself is Tauri-only) — deliberately
 // scoped down from VCMI's own per-zone template authoring (no zone-graph
 // topology editor exists yet; see issue #210's Milestone 4/5 notes).
 //
-// Two real user-requested additions (issue #210): "Terrain only" (Generate
-// produces just the tile arrays — no spawners, no roads, no objects — for a
-// map maker who wants the random fractal terrain shape but places
-// everything else themselves), and a three-stage live preview:
-//   1. 'terrain' — a fixed-size canvas shows live biome/water/elevation;
-//      only water/zone/biome controls are visible (everything else would be
-//      inert at this point anyway). The Seed reroll die (Core Configuration,
-//      always visible regardless of stage) picks a fresh random one.
-//   2. 'roads' — the canvas adds roads/rivers on top of the now-locked
-//      terrain; only the winding sliders are visible, plus their OWN
-//      independent "road seed" + reroll (deliberately separate from the
-//      terrain seed — rerolling road shape must never silently change the
-//      terrain the user already confirmed).
-//   3. 'all' — every remaining category's fields (scenery, economy,
-//      connectivity) are all visible at once, for one last adjustment
-//      pass — the same fields the left-nav shows one at a time outside
-//      live preview.
-// See generate-terrain.ts's own header comment for why the roads preview is
-// NOT pixel-guaranteed identical to the eventual real roads (it's a
-// cosmetic tuning aid, not a forecast) while the terrain phase IS
-// guaranteed identical for the same seed (one shared implementation).
+// Two real user-requested additions (issue #210): "Terrain only" (Generate produces just the tile arrays: no spawners, no roads, no objects, for a
+// map maker who wants the random fractal terrain shape but places everything else themselves), and a live preview. The preview (Advanced mode, on
+// every page) draws the terrain for the current seed and settings and redraws when they change; it is the same implementation as the real terrain
+// step (generate-terrain.ts), so the same seed gives the same terrain. Nothing is locked while it runs.
 
 import { biomeName } from '@/lib/map-grid/terrain-names'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -103,18 +82,12 @@ interface Props {
 const DEFAULT_SIZE_KEY = presetKey(DEFAULT_MAP_SIZE)
 const PLAYER_COUNT_OPTIONS = [2, 3, 4, 5, 6, 7, 8]
 const PREVIEW_DEBOUNCE_MS = 250
+// The sand water colour (#16877f), about 20% lighter
+const PREVIEW_WATER_COLOR = '#459f99'
 const RANDOM_LAYOUT = 'random'
-type PreviewPhase = 'off' | 'terrain' | 'all'
-
-/** The three pages of Advanced mode. During live preview only the pages that still have something to tune are open: Terrain & biomes until the
- *  terrain is confirmed, then World & routes (the Map setup page stays open, its terrain fields locked). */
+/** The three pages of Advanced mode. */
 type Category = 'core' | 'terrain' | 'world'
 const CATEGORIES: Category[] = ['core', 'terrain', 'world']
-const NAV_STAGE_ALLOWED: Record<PreviewPhase, Category[] | null> = {
-  off: null,
-  terrain: ['core', 'terrain'],
-  all: ['core', 'world'],
-}
 
 function randomSeedValue(): number {
   return Math.floor(Math.random() * 1_000_000_000)
@@ -246,7 +219,7 @@ export default function GenerateRandomMapDialog({ open, onOpenChange, onGenerate
   const [genProgress, setGenProgress] = useState<{ pct: number; label: string } | null>(null)
 
   const [terrainOnly, setTerrainOnly] = useState(false)
-  const [previewPhase, setPreviewPhase] = useState<PreviewPhase>('off')
+  const [previewActive, setPreviewActive] = useState(false)
   const [previewError, setPreviewError] = useState<string | null>(null)
   const [previewBusy, setPreviewBusy] = useState(false)
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
@@ -263,15 +236,6 @@ export default function GenerateRandomMapDialog({ open, onOpenChange, onGenerate
   }, [mode, classic, mapName, sizeKey, limitCities, usePortals, waterContent, boundaryGuardStrength, playerCount, cityTotal, maxHeroes, waterChance, islandLandRatio, hillChance, valleyChance, obstacleDensity, interactableDensity, mountainDensity, treasureDensity, objectVariety, zoneJaggedness, zoneSpread, squadDensity, roadWindingAmplitude, roadWindingWavelength, organicTerrainBlending, decorationRoadDecayStrength, decorationCoOccurrenceStrength, decorationElevationDecayStrength, mineGoldBiomeBiasStrength, enabledBiomes, disabledInteractableSids, bannedSpellSids, bannedArtifactSids])
   const selectedSize = parseSizeKey(sizeKey) ?? DEFAULT_MAP_SIZE
 const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.sizeZ, playerCount)
-  const previewActive = previewPhase !== 'off'
-  // Terrain-defining controls (Size/Players/water/zone/seed) are only ever
-  // editable during the 'terrain' stage itself — once confirmed (moving to
-  // 'roads' or 'all'), they stay locked for the rest of the flow (a real
-  // user request: no reason to keep adjusting something already
-  // confirmed), matching those same controls' own sliders being hidden
-  // rather than just disabled from that point on (see `showTerrainSliders`
-  // below).
-  const terrainLocked = previewPhase === 'all'
   const classicMode = mode === 'classic'
   // A mirrored map needs an even player count and map width, and the built-in zone layout (no game template).
   const mirrorPossible = classicMode && !gameTemplate && playerCount % 2 === 0 && selectedSize.sizeX % 2 === 0
@@ -292,6 +256,11 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
     // this preview has nothing else drawn over it, so a pale fill just
     // reads as washed-out/transparent-looking rather than helping anything.
     paintTerrainCanvas(ctx, sizeX, sizeZ, tilesMap, waterMap, 1)
+    // One colour for every water type: a water type follows the biome of the land around it (green, teal, violet), so the sea would change colour with the islands.
+    ctx.fillStyle = PREVIEW_WATER_COLOR
+    for (let node = 0; node < waterMap.length; node++) {
+      if (waterMap[node]) ctx.fillRect(node % sizeX, sizeZ - 1 - Math.floor(node / sizeX), 1, 1)
+    }
     // Elevation tint (same darker/lighter overlay Map Grid itself uses,
     // elevation-shading.ts) — a real user request: hills/valleys previously
     // had no visual representation at all in this canvas.
@@ -305,16 +274,16 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
     }
   }
 
-  // Live preview of the terrain, debounced on every field that shapes it. Once the terrain is confirmed ('all') the canvas just stays as it was.
+  // Live preview of the terrain, debounced on every field that shapes it. 
   useEffect(() => {
-    if (previewPhase !== 'terrain') return
+    if (!previewActive) return
     const timer = setTimeout(() => {
       void (async () => {
         setPreviewBusy(true)
         setPreviewError(null)
         try {
           const seed = seedText.trim() && Number.isFinite(Number(seedText)) ? Number(seedText) : undefined
-          if (seed === undefined) return // handleTogglePreview always fills a seed in before entering 'terrain'
+          if (seed === undefined) return // handleTogglePreview always fills a seed in before switching the preview on
           const result = await previewTerrain({
             sizeX: selectedSize.sizeX, sizeZ: selectedSize.sizeZ, playerCount,
             waterContent, waterChance, islandsIncludePlayerZones, islandLandRatio, hillChance, valleyChance, zoneJaggedness, zoneSpread,
@@ -334,17 +303,16 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
     }, PREVIEW_DEBOUNCE_MS)
     return () => clearTimeout(timer)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [previewPhase, sizeKey, playerCount, waterContent, waterChance, islandsIncludePlayerZones, islandLandRatio, hillChance, valleyChance, zoneJaggedness, zoneSpread, mirroredMap, enabledBiomesList.join(','), gameTemplate?.json, seedText, organicTerrainBlending])
+  }, [previewActive, sizeKey, playerCount, waterContent, waterChance, islandsIncludePlayerZones, islandLandRatio, hillChance, valleyChance, zoneJaggedness, zoneSpread, mirroredMap, enabledBiomesList.join(','), gameTemplate?.json, seedText, organicTerrainBlending])
 
   const handleTogglePreview = (checked: boolean) => {
     if (checked) {
       // A live preview only reproduces exactly what it showed if the final Generate call reuses the SAME seed: auto-fill one now (visibly, still editable).
       if (!seedText.trim()) setSeedText(String(randomSeedValue()))
       setPreviewError(null)
-      setPreviewPhase('terrain')
-      if (activeCategory === 'world') setActiveCategory('terrain')
+      setPreviewActive(true)
     } else {
-      setPreviewPhase('off')
+      setPreviewActive(false)
     }
   }
 
@@ -470,15 +438,6 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
     }
   }
 
-  const handleConfirmTerrain = () => {
-    if (terrainOnly) {
-      void handleGenerate()
-      return
-    }
-    setPreviewPhase('all')
-    setActiveCategory('world')
-  }
-
   const handleSaveTemplate = async () => {
     const template: RandomMapTemplate = {
       version: RMG_TEMPLATE_VERSION,
@@ -570,12 +529,11 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
     }
   }
 
-  const footerLabel = generating
-    ? t('common.generateRandomMapDialog.footerGenerating')
-    : previewPhase === 'terrain' && !terrainOnly
-      ? t('common.generateRandomMapDialog.footerConfirmTerrain')
-      : t('common.generateRandomMapDialog.footerGenerate')
-  const footerAction = previewPhase === 'terrain' && !terrainOnly ? handleConfirmTerrain : () => void handleGenerate()
+  // Continue walks through the Advanced pages; the last page (or Terrain only, which has nothing after the terrain) generates.
+  const nextCategory = CATEGORIES[CATEGORIES.indexOf(activeCategory) + 1]
+  const goesOn = !classicMode && !terrainOnly && nextCategory !== undefined
+  const footerLabel = generating ? t('common.generateRandomMapDialog.footerGenerating') : goesOn ? t('common.generateRandomMapDialog.footerContinue') : t('common.generateRandomMapDialog.footerGenerate')
+  const footerAction = goesOn ? () => setActiveCategory(nextCategory) : () => void handleGenerate()
 
   const handleResetAll= () => {
       setLimitCities(false)
@@ -609,7 +567,6 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
   if (!open) return null
 
   const T = 'common.generateRandomMapDialog' as const
-  const pageDisabled = (c: Category) => { const a = NAV_STAGE_ALLOWED[previewPhase]; return a !== null && !a.includes(c) }
   const sizeText = `${selectedSize.sizeX} × ${selectedSize.sizeZ}`
   const shownPlayers = templateSummary?.playerCount ?? playerCount
   const shownHeroes = templateSummary?.heroCountMax ?? maxHeroes
@@ -625,17 +582,17 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
   const sizeRow = (
     <div className="space-y-1.5" data-tour="rmg-size-players">
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <MapSizeSelects sizeKey={sizeKey} onChange={setSizeKey} disabled={terrainLocked} className="contents" />
+        <MapSizeSelects sizeKey={sizeKey} onChange={setSizeKey} className="contents" />
         <div className="space-y-1.5">
           <Label className="text-xs">{t('shared.players')}</Label>
-          <Select value={String(shownPlayers)} onValueChange={(v) => setPlayerCount(Number(v))} disabled={terrainLocked || !!gameTemplate}>
+          <Select value={String(shownPlayers)} onValueChange={(v) => setPlayerCount(Number(v))} disabled={!!gameTemplate}>
             <SelectTrigger className="h-9 text-sm"><SelectValue /></SelectTrigger>
             <SelectContent>{PLAYER_COUNT_OPTIONS.map((n) => <SelectItem key={n} value={String(n)}>{n}</SelectItem>)}</SelectContent>
           </Select>
         </div>
         <div className="space-y-1.5">
           <Label className="text-xs">{t(`${T}.maxHeroes`)}</Label>
-          <Select value={String(shownHeroes)} onValueChange={(v) => setMaxHeroes(Number(v))} disabled={terrainLocked || !!gameTemplate}>
+          <Select value={String(shownHeroes)} onValueChange={(v) => setMaxHeroes(Number(v))} disabled={!!gameTemplate}>
             <SelectTrigger className="h-9 text-sm"><SelectValue /></SelectTrigger>
             <SelectContent>{Array.from({ length: 10 }, (_, i) => i + 1).map((n) => <SelectItem key={n} value={String(n)}>{n}</SelectItem>)}</SelectContent>
           </Select>
@@ -646,27 +603,27 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
   )
   const limitCitiesRows = (
     <>
-      <RmgSwitchRow id="rmg-limit-cities" label={t(`${T}.setNumberOfRandomCities`)} info={t(`${T}.randomCitiesInfo`, { perZone: MAX_CITIES_PER_ZONE, players: playerCount, zones: neutralRange, maxCities })} checked={limitCities} onChange={setLimitCities} disabled={terrainLocked} />
+      <RmgSwitchRow id="rmg-limit-cities" label={t(`${T}.setNumberOfRandomCities`)} info={t(`${T}.randomCitiesInfo`, { perZone: MAX_CITIES_PER_ZONE, players: playerCount, zones: neutralRange, maxCities })} checked={limitCities} onChange={setLimitCities} />
       {limitCities && (
         <div className="space-y-1.5 px-1">
           <div className="flex items-center justify-between">
             <span className="text-xs text-muted-foreground">{t(`${T}.neutralZones`, { zones: neutralRange, players: playerCount })}</span>
             <span className="text-xs font-medium tabular-nums">{cityTotalShown} {cityTotalShown === 1 ? 'city' : 'cities'}</span>
           </div>
-          <Slider min={0} max={maxCities} step={1} value={[cityTotalShown]} onValueChange={([v]) => setCityTotal(v)} disabled={terrainLocked} />
+          <Slider min={0} max={maxCities} step={1} value={[cityTotalShown]} onValueChange={([v]) => setCityTotal(v)} />
           <div className="flex justify-between text-[10px] text-muted-foreground tabular-nums"><span>0</span><span>{maxCities}</span></div>
         </div>
       )}
     </>
   )
-  const pandoraRow = <RmgSwitchRow id="rmg-pandora" label={t(`${T}.includePandorasBox`)} info={t(`${T}.letsANeutralZoneHold`)} checked={!!classic.includePandoraBox} onChange={(v) => setClassic((prev) => ({ ...prev, includePandoraBox: v || undefined }))} disabled={terrainLocked} />
+  const pandoraRow = <RmgSwitchRow id="rmg-pandora" label={t(`${T}.includePandorasBox`)} info={t(`${T}.letsANeutralZoneHold`)} checked={!!classic.includePandoraBox} onChange={(v) => setClassic((prev) => ({ ...prev, includePandoraBox: v || undefined }))} />
   const banButton = (label: string, info: string, count: number, onClick: () => void) => (
     <div className="space-y-1.5">
       <div className="flex items-center gap-1.5">
         <Label className="text-xs">{label}</Label>
         <FieldInfo text={info} />
       </div>
-      <Button type="button" variant="outline" className="h-9 w-full justify-between bg-background/60 text-sm font-normal" onClick={onClick} disabled={terrainLocked}>
+      <Button type="button" variant="outline" className="h-9 w-full justify-between bg-background/60 text-sm font-normal" onClick={onClick}>
         {count > 0 ? `${count} banned` : t(`${T}.noneBanned`)}
         <ChevronDown className="h-4 w-4 text-muted-foreground" />
       </Button>
@@ -687,26 +644,26 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
       {classicMode ? (
         <div className="flex items-center gap-2 rounded-lg border border-border bg-background/60 py-1 pl-3 pr-1">
           <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground">{seedText || t(`${T}.random`)}</span>
-          <RerollButton onClick={() => setSeedText(String(randomSeedValue()))} disabled={terrainLocked} title={t(`${T}.rerollSeed`)} />
+          <RerollButton onClick={() => setSeedText(String(randomSeedValue()))} title={t(`${T}.rerollSeed`)} />
         </div>
       ) : (
         <div className="flex items-center gap-2">
-          <Input value={seedText} onChange={(e) => setSeedText(e.target.value.replace(/[^0-9]/g, ''))} placeholder={t(`${T}.random`)} className="h-9 text-sm" disabled={terrainLocked} />
-          <RerollButton onClick={() => setSeedText(String(randomSeedValue()))} disabled={terrainLocked} title={t(`${T}.rerollSeed`)} />
+          <Input value={seedText} onChange={(e) => setSeedText(e.target.value.replace(/[^0-9]/g, ''))} placeholder={t(`${T}.random`)} className="h-9 text-sm" />
+          <RerollButton onClick={() => setSeedText(String(randomSeedValue()))} title={t(`${T}.rerollSeed`)} />
         </div>
       )}
     </div>
   )
-  const terrainOnlyRow = <RmgSwitchRow id="rmg-terrain-only" label={t(`${T}.terrainOnly`)} info={t(`${T}.producesJustTheTileArrays`)} checked={terrainOnly} onChange={setTerrainOnly} disabled={previewActive} />
-  const planRow = <MapPlanPanel disabled={terrainLocked} onUse={(p) => { setMapName(p.plan.title); setPlanned(p); setGameTemplate({ fileName: 'ai-plan.rmg.json', name: p.name, json: p.json }); setSizeKey(p.sizeKey) }} />
+  const terrainOnlyRow = <RmgSwitchRow id="rmg-terrain-only" label={t(`${T}.terrainOnly`)} info={t(`${T}.producesJustTheTileArrays`)} checked={terrainOnly} onChange={setTerrainOnly} />
+  const planRow = <MapPlanPanel onUse={(p) => { setMapName(p.plan.title); setPlanned(p); setGameTemplate({ fileName: 'ai-plan.rmg.json', name: p.name, json: p.json }); setSizeKey(p.sizeKey) }} />
   const templateRow = gameTemplate ? (
     <div className="flex items-center gap-2 rounded-lg border border-border bg-background/60 px-3 py-2">
       <FolderOpen className="h-4 w-4 shrink-0 text-primary" />
       <span className="min-w-0 flex-1 truncate text-sm font-semibold" title={gameTemplate.name}>{gameTemplate.name}</span>
-      <Button type="button" variant="outline" size="sm" className="h-8" onClick={() => setGameTemplate(null)} disabled={terrainLocked}>{t('shared.clear')}</Button>
+      <Button type="button" variant="outline" size="sm" className="h-8" onClick={() => setGameTemplate(null)}>{t('shared.clear')}</Button>
     </div>
   ) : (
-    <RmgLinkRow icon={<FolderOpen />} title={t(`${T}.useAGameTemplateTitle`)} text={t(`${T}.useAGameTemplateText`)} onClick={() => setTemplatePickerOpen(true)} disabled={terrainLocked} />
+    <RmgLinkRow icon={<FolderOpen />} title={t(`${T}.useAGameTemplateTitle`)} text={t(`${T}.useAGameTemplateText`)} onClick={() => setTemplatePickerOpen(true)} />
   )
 
   const modeSwitch = (
@@ -745,7 +702,7 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
               <Label className="text-xs">{label}</Label>
               <FieldInfo text={fromTemplate && templateNumber !== undefined ? t(`${T}.closestToTemplate`, { value: templateNumber.toFixed(2) }) : info} />
             </div>
-            <Select value={shown} onValueChange={(v) => setClassic((prev) => ({ ...prev, [key]: v }))} disabled={terrainLocked || fromTemplate}>
+            <Select value={shown} onValueChange={(v) => setClassic((prev) => ({ ...prev, [key]: v }))} disabled={fromTemplate}>
               <SelectTrigger className="h-9 text-sm"><SelectValue placeholder={t(`${T}.setByTemplate`)} /></SelectTrigger>
               <SelectContent>
                 {/* A mirrored map has no islands (they are joined by portals that are not mirrored). */}
@@ -767,7 +724,7 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
           <Select
             value={classic.layout && availableLayouts.includes(classic.layout) ? classic.layout : RANDOM_LAYOUT}
             onValueChange={(v) => setClassic((prev) => ({ ...prev, layout: v === RANDOM_LAYOUT ? undefined : (v as LayoutArchetype) }))}
-            disabled={terrainLocked}
+           
           >
             <SelectTrigger className="h-9 text-sm"><SelectValue /></SelectTrigger>
             <SelectContent>
@@ -790,10 +747,10 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
         <RmgCard title={t(`${T}.cardBasics`)} hint={t(`${T}.cardBasicsHint`)}>{nameField}{sizeRow}</RmgCard>
         <RmgCard title={t(`${T}.cardRules`)} hint={t(`${T}.cardRulesHint`)}>
           <div className="space-y-2">
-            <RmgSwitchRow id="rmg-random-faction" label={t(`${T}.randomStartingTowns`)} info={t(`${T}.everyPlayerStartsWithA`)} checked={!!classic.randomPlayerFaction} onChange={(v) => setClassic((prev) => ({ ...prev, randomPlayerFaction: v || undefined }))} disabled={terrainLocked} />
+            <RmgSwitchRow id="rmg-random-faction" label={t(`${T}.randomStartingTowns`)} info={t(`${T}.everyPlayerStartsWithA`)} checked={!!classic.randomPlayerFaction} onChange={(v) => setClassic((prev) => ({ ...prev, randomPlayerFaction: v || undefined }))} />
             {limitCitiesRows}
             {pandoraRow}
-            <RmgSwitchRow id="rmg-mirrored" label={t(`${T}.mirroredMap`)} info={t(`${T}.theRightHalfOfThe`)} checked={mirroredMap} onChange={(v) => setClassic((prev) => ({ ...prev, mirrored: v || undefined, water: v && prev.water === 'islands' ? 'some' : prev.water }))} disabled={terrainLocked || !mirrorPossible} />
+            <RmgSwitchRow id="rmg-mirrored" label={t(`${T}.mirroredMap`)} info={t(`${T}.theRightHalfOfThe`)} checked={mirroredMap} onChange={(v) => setClassic((prev) => ({ ...prev, mirrored: v || undefined, water: v && prev.water === 'islands' ? 'some' : prev.water }))} disabled={!mirrorPossible} />
           </div>
         </RmgCard>
         <RmgCard title={t(`${T}.cardHelpers`)} hint={t(`${T}.cardHelpersHint`)}><div className="space-y-2">{planRow}{templateRow}</div></RmgCard>
@@ -805,7 +762,7 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
       <div className="space-y-6">
         {!gameTemplate && (
           <RmgCard title={t('common.winConditionsPanel.winConditions')} hint={t(`${T}.cardWinHint`)}>
-            <WinConditionsPanel settings={classic} onChange={setClassic} disabled={terrainLocked} card />
+            <WinConditionsPanel settings={classic} onChange={setClassic} card />
           </RmgCard>
         )}
         <section className="rounded-2xl border border-border bg-accent/40 p-5">
@@ -825,13 +782,13 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
   // ── Advanced ──
   const biomeCount = enabledBiomesList.length
   const waterV = waterSliderValue(waterContent, waterChance)
-  const tipKey = previewPhase === 'off' ? 'start' : previewPhase === 'terrain' ? 'terrain' : 'confirmed'
+  const tipKey = activeCategory === 'core' ? 'start' : activeCategory
   const nav = (
     <div className="space-y-4">
       <nav className="space-y-1 rounded-2xl border border-border bg-card p-3">
         <p className="px-2 pb-1 pt-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">{t(`${T}.navTitle`)}</p>
         {CATEGORIES.map((c) => (
-          <button key={c} type="button" aria-pressed={activeCategory === c} disabled={pageDisabled(c)} onClick={() => setActiveCategory(c)} className="w-full rounded-lg border border-transparent px-3 py-2.5 text-left transition-colors hover:bg-accent/40 disabled:cursor-not-allowed disabled:opacity-40">
+          <button key={c} type="button" aria-pressed={activeCategory === c} onClick={() => setActiveCategory(c)} className="w-full rounded-lg border border-transparent px-3 py-2.5 text-left transition-colors hover:bg-accent/40">
             <span className="block text-sm font-semibold">{t(`${T}.categories.${c}`)}</span>
             <span className="block text-xs font-normal text-muted-foreground">{t(`${T}.navHint.${c}`)}</span>
           </button>
@@ -861,7 +818,7 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
       <RmgCard title={t(`${T}.cardTerrain`)} hint={t(`${T}.cardTerrainHint`)}>
         <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
           <RmgSliderField label={t('shared.water')} info={t(`${T}.0NoWaterAtAll`)} chip={waterSliderLabel(waterV)}>
-            <Slider min={0} max={100} step={1} value={[waterV]} disabled={terrainLocked} onValueChange={([v]) => {
+            <Slider min={0} max={100} step={1} value={[waterV]} onValueChange={([v]) => {
               if (v <= 0) { setWaterContent('none'); setWaterChance(0) }
               else if (v <= 50) { setWaterContent('normal'); setWaterChance(v / 50) }
               else { setWaterContent('islands'); setWaterChance((v - 50) / 50) }
@@ -869,20 +826,20 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
           </RmgSliderField>
           {waterContent === 'islands' ? (
             <RmgSliderField label={t(`${T}.landWaterRatio`)} info={t(`${T}.independentFromTheWaterSlider`)} chip={t(`${T}.landPercent`, { percent: Math.round(islandLandRatio * 100) })}>
-              <Slider min={0} max={1} step={0.01} value={[islandLandRatio]} onValueChange={([v]) => setIslandLandRatio(v)} disabled={terrainLocked} />
+              <Slider min={0} max={1} step={0.01} value={[islandLandRatio]} onValueChange={([v]) => setIslandLandRatio(v)} />
             </RmgSliderField>
           ) : <div />}
           <RmgSliderField label={t(`${T}.elevationVariation`)} info={t(`${T}.howMuchOfEachZones`)} chip={pctLabel(elevationSliderValue(hillChance, valleyChance) / 100)}>
-            <Slider min={0} max={100} step={1} value={[elevationSliderValue(hillChance, valleyChance)]} onValueChange={([v]) => { setHillChance(v / 100); setValleyChance(v / 100) }} disabled={terrainLocked} />
+            <Slider min={0} max={100} step={1} value={[elevationSliderValue(hillChance, valleyChance)]} onValueChange={([v]) => { setHillChance(v / 100); setValleyChance(v / 100) }} />
           </RmgSliderField>
           <RmgSliderField label={t(`${T}.zoneJaggedness`)} info={t(`${T}.controlsThePenroseTilingZone`)} chip={pctLabel(zoneJaggedness)}>
-            <Slider min={0} max={1} step={0.01} value={[zoneJaggedness]} onValueChange={([v]) => setZoneJaggedness(v)} disabled={terrainLocked} />
+            <Slider min={0} max={1} step={0.01} value={[zoneJaggedness]} onValueChange={([v]) => setZoneJaggedness(v)} />
           </RmgSliderField>
           <RmgSliderField label={t(`${T}.zoneSpread`)} info={t(`${T}.howTightlyZonesPackTogether`)} chip={`${zoneSpread.toFixed(2)}×`}>
-            <Slider min={0.5} max={1.8} step={0.01} value={[zoneSpread]} onValueChange={([v]) => setZoneSpread(v)} disabled={terrainLocked} />
+            <Slider min={0.5} max={1.8} step={0.01} value={[zoneSpread]} onValueChange={([v]) => setZoneSpread(v)} />
           </RmgSliderField>
           <RmgSliderField label={t(`${T}.organicTerrainBlending`)} info={t(`${T}.blendsTerrainBiomesOrganicallyAcross`)} chip={pctLabel(organicTerrainBlending)}>
-            <Slider min={0} max={1} step={0.05} value={[organicTerrainBlending]} onValueChange={([v]) => setOrganicTerrainBlending(v)} disabled={terrainLocked} />
+            <Slider min={0} max={1} step={0.05} value={[organicTerrainBlending]} onValueChange={([v]) => setOrganicTerrainBlending(v)} />
           </RmgSliderField>
         </div>
       </RmgCard>
@@ -893,7 +850,7 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
               key={biomeId}
               type="button"
               aria-pressed={enabledBiomes[biomeId]}
-              disabled={terrainLocked}
+             
               onClick={() => setEnabledBiomes((prev) => {
                 // At least one biome must always stay enabled: generation needs one usable biome.
                 if (prev[biomeId] && Object.values(prev).filter(Boolean).length <= 1) return prev
@@ -908,12 +865,6 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
           ))}
         </div>
       </RmgCard>
-      {previewActive && (
-        <div className="rounded-2xl border border-border bg-accent/40 p-4">
-          <p className="text-sm font-semibold text-primary">{t(`${T}.confirmFirstTitle`)}</p>
-          <p className="mt-0.5 text-sm text-muted-foreground">{t(`${T}.confirmFirstText`)}</p>
-        </div>
-      )}
     </div>
   )
   const worldPage = (
@@ -997,7 +948,7 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
             <div className="overflow-hidden rounded-lg border border-border bg-muted/30">
               <canvas ref={canvasRef} className="aspect-square w-full [image-rendering:pixelated]" />
             </div>
-            <span className="inline-block rounded-md bg-accent px-2 py-0.5 text-xs font-semibold text-primary">{t(previewPhase === 'terrain' ? `${T}.badgeTerrain` : `${T}.badgeConfirmed`)}</span>
+            <span className="inline-block rounded-md bg-accent px-2 py-0.5 text-xs font-semibold text-primary">{t(`${T}.badgeTerrain`)}</span>
             {previewBusy && <p className="text-xs text-muted-foreground">{t(`${T}.renderingPreview`)}</p>}
             {previewError && <p className="text-xs text-destructive">{previewError}</p>}
             <p className="text-sm text-muted-foreground">{t(`${T}.previewNote`)}</p>

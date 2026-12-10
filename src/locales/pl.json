@@ -107,6 +107,7 @@
       "anUnexpectedErrorOccurredWhile": "Wystąpił nieoczekiwany błąd podczas wyświetlania edytora."
     },
     "generateRandomMapDialog": {
+      "footerContinue": "Dalej",
       "crumbTitle": "Generator losowej mapy",
       "eyebrow": "Generowanie mapy",
       "subtitleClassic": "Przygotuj mapę, dostosuj jej świat i wybierz, jak gracze mogą wygrać.",
@@ -115,12 +116,9 @@
       "navTitle": "Ustawienia zaawansowane",
       "previewOffTitle": "Podgląd na żywo jest wyłączony",
       "badgeTerrain": "Podgląd terenu",
-      "badgeConfirmed": "Teren potwierdzony",
       "previewNote": "Podgląd pokazuje teren, a nie gotową mapę.",
       "configTitle": "Bieżąca konfiguracja",
       "outputLabel": "Wynik",
-      "confirmFirstTitle": "Potwierdź teren przed dostosowaniem świata",
-      "confirmFirstText": "Sprawdź w podglądzie ląd i linie brzegowe, a następnie potwierdź, aby przejść dalej.",
       "useAGameTemplateTitle": "Użyj szablonu gry",
       "useAGameTemplateText": "Wybierz szablon gry.",
       "cardBasics": "Podstawy mapy",
@@ -158,8 +156,8 @@
       },
       "tip": {
         "start": { "title": "Zacznij od podstaw", "text": "Ustaw rozmiar mapy i liczbę graczy, a potem dopracuj teren i świat." },
-        "terrain": { "title": "Potwierdź teren", "text": "Sprawdź podgląd układu, a następnie potwierdź teren, aby przejść do ustawień świata." },
-        "confirmed": { "title": "Teren potwierdzony", "text": "Krajobraz, spotkania i trasy można teraz dostroić przed generowaniem." }
+        "terrain": { "title": "Ukształtuj teren", "text": "Dostosuj wodę, wysokość i biomy; podgląd aktualizuje się na bieżąco." },
+        "world": { "title": "Dostosuj świat", "text": "Krajobraz, spotkania i portale są stosowane podczas generowania mapy." }
       },
       "plan": {
         "flow": {
@@ -459,7 +457,6 @@
       "starting": "Uruchamianie…",
       "footerGenerating": "Generowanie…",
       "footerGenerate": "Generuj",
-      "footerConfirmTerrain": "Zatwierdź teren",
       "richness": "Bogactwo",
       "complexity": "Złożoność",
       "difficulty": "Trudność",
