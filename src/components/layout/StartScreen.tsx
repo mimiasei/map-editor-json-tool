@@ -102,17 +102,6 @@ export default function StartScreen() {
 
   return (
     <div data-start-screen className="relative flex h-full flex-col overflow-hidden rounded-lg bg-background">
-      <div className="absolute right-6 top-5 z-10 flex items-center gap-1 sm:right-10 lg:right-16">
-        <Button variant="ghost" size="sm" className="h-9 w-9 p-0" onClick={() => setThemeEditorOpen(true)} title={t('layout.toolbar.themeEditor')} aria-label={t('layout.toolbar.themeEditor')}>
-          <Palette className="h-5 w-5" />
-        </Button>
-        {!skinLocked && (
-          <Button variant="ghost" size="sm" className="h-9 w-9 p-0" onClick={toggleTheme} title={theme === 'dark' ? t('layout.toolbar.switchToLightTheme') : t('layout.toolbar.switchToDarkTheme')} aria-label={theme === 'dark' ? t('layout.toolbar.switchToLightTheme') : t('layout.toolbar.switchToDarkTheme')}>
-            {theme === 'dark' ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
-          </Button>
-        )}
-      </div>
-
       <div className="min-h-0 flex-1 overflow-auto px-8 py-14 sm:px-14 lg:px-24">
         <div className="mx-auto max-w-[1280px] space-y-12">
           {mapLoaded && (
@@ -123,7 +112,19 @@ export default function StartScreen() {
           )}
 
           <header className="space-y-3">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">{t('startScreen.title')}</p>
+            <div className="flex items-center justify-between gap-4">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">{t('startScreen.title')}</p>
+              <div className="-my-3 flex items-center gap-1">
+                <Button variant="ghost" size="sm" className="h-9 w-9 p-0" onClick={() => setThemeEditorOpen(true)} title={t('layout.toolbar.themeEditor')} aria-label={t('layout.toolbar.themeEditor')}>
+                  <Palette className="h-5 w-5" />
+                </Button>
+                {!skinLocked && (
+                  <Button variant="ghost" size="sm" className="h-9 w-9 p-0" onClick={toggleTheme} title={theme === 'dark' ? t('layout.toolbar.switchToLightTheme') : t('layout.toolbar.switchToDarkTheme')} aria-label={theme === 'dark' ? t('layout.toolbar.switchToLightTheme') : t('layout.toolbar.switchToDarkTheme')}>
+                    {theme === 'dark' ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+                  </Button>
+                )}
+              </div>
+            </div>
             <h1 data-skin-display className="text-5xl font-bold tracking-tight text-foreground">{t('startScreen.heading')}</h1>
             <p className="max-w-2xl text-lg text-muted-foreground">{t('startScreen.tagline')}</p>
           </header>
