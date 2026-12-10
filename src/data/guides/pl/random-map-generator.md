@@ -11,7 +11,7 @@ Kliknij **Generuj losową mapę** (Ctrl+Alt+R). Wybierz **Nazwa mapy**, **Rozmia
 ## Klasyczny czy Zaawansowany {#modes}
 
 - **Klasyczny**: tylko główne wybory, takie jak **Bogactwo**, **Złożoność**, **Trudność** i **Woda**.
-- **Zaawansowany**: grupy szczegółowych ustawień terenu, dróg i rzek, skarbów, strażników i więcej.
+- **Zaawansowany**: trzy strony szczegółowych ustawień: **Konfiguracja mapy**, **Teren i biomy** i **Świat i trasy**.
 
 ## Opisz mapę {#describe}
 
@@ -77,11 +77,11 @@ Aby zobaczyć, jak usługa odczytała opis, otwórz dziennik aplikacji (`%LOCALA
 
 ## Ziarno {#seed}
 
-To samo **Ziarno** daje tę samą mapę. **Wylosuj ziarno ponownie** wybiera nowe. Dokładne ziarno możesz wpisać w **Zaawansowany**.
+To samo **Ziarno** daje tę samą mapę. **Wylosuj ziarno ponownie** wybiera nowe. Dokładne ziarno możesz wpisać na stronie **Konfiguracja mapy** w trybie **Zaawansowany**.
 
 ## Podgląd {#preview}
 
-**Podgląd na żywo** pokazuje teren, potem drogi i rzeki, przed obiektami. Dostrój ustawienia, potem kliknij **Zatwierdź teren** i **Zatwierdź drogi**. **Tylko teren** kończy po terenie.
+**Podgląd na żywo** (na karcie **Podgląd mapy**, na każdej stronie) pokazuje teren przed obiektami. Dostrój teren, potem kliknij **Zatwierdź teren**, aby przejść do **Świat i trasy**. **Tylko teren** kończy po terenie.
 
 ## Wynik {#result}
 

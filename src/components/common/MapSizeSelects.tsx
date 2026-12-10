@@ -11,14 +11,16 @@ interface Props {
   sizeKey: string
   onChange: (sizeKey: string) => void
   disabled?: boolean
+  /** Replaces the two-column grid around the selects; 'contents' lets the caller's own grid place them. */
+  className?: string
 }
 
-export default function MapSizeSelects({ sizeKey, onChange, disabled }: Props) {
+export default function MapSizeSelects({ sizeKey, onChange, disabled, className }: Props) {
   const { t } = useTranslation()
   const size = parseSizeKey(sizeKey)
   const heights = size ? mapHeightsFor(size.sizeX) : []
   return (
-    <div className="grid grid-cols-2 gap-2">
+    <div className={className ?? "grid grid-cols-2 gap-2"}>
       <div className="space-y-1.5">
         <Label className="text-xs">{t('shared.width')}</Label>
         <Select

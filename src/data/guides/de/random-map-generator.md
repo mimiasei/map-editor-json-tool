@@ -11,7 +11,7 @@ Klicke auf **Zufällige Karte generieren** (Strg+Alt+R). Wähle **Kartenname**, 
 ## Klassisch oder Fortgeschritten {#modes}
 
 - **Klassisch**: nur die wichtigsten Auswahlen, etwa **Reichtum**, **Komplexität**, **Schwierigkeitsgrad** und **Wasser**.
-- **Fortgeschritten**: Gruppen detaillierter Einstellungen für Gelände, Straßen und Flüsse, Schätze, Wachen und mehr.
+- **Fortgeschritten**: drei Seiten mit detaillierten Einstellungen: **Karteneinrichtung**, **Gelände und Biome** und **Welt und Routen**.
 
 ## Karte beschreiben {#describe}
 
@@ -77,11 +77,11 @@ Um zu sehen, wie der Dienst deine Beschreibung gelesen hat, öffne das App-Log (
 
 ## Seed {#seed}
 
-Derselbe **Seed** ergibt dieselbe Karte. **Seed neu würfeln** wählt einen neuen. Einen genauen Seed kannst du unter **Fortgeschritten** eintippen.
+Derselbe **Seed** ergibt dieselbe Karte. **Seed neu würfeln** wählt einen neuen. Einen genauen Seed kannst du auf der Seite **Karteneinrichtung** von **Fortgeschritten** eintippen.
 
 ## Vorschau {#preview}
 
-**Live-Vorschau** zeigt Gelände, dann Straßen und Flüsse, vor den Objekten. Stelle die Einstellungen ein und klicke auf **Gelände bestätigen** und **Straßen bestätigen**. **Nur Gelände** hört nach dem Gelände auf.
+**Live-Vorschau** (auf der Karte **Kartenvorschau**, auf jeder Seite) zeigt das Gelände vor den Objekten. Stelle das Gelände ein und klicke auf **Gelände bestätigen**, um zu **Welt und Routen** zu wechseln. **Nur Gelände** hört nach dem Gelände auf.
 
 ## Ergebnis {#result}
 

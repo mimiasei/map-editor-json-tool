@@ -44,7 +44,7 @@ import { Label } from '@/components/ui/label'
 import { Slider } from '@/components/ui/slider'
 import { Switch } from '@/components/ui/switch'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Dices, LayoutGrid, X } from '@/components/ui/icons'
+import { ArrowRight02, Check, ChevronDown, ChevronRight, Dices, FilterReset, FolderOpen, LayoutGrid, Map as MapIcon, Save } from '@/components/ui/icons'
 import FieldInfo from '@/components/common/FieldInfo'
 import { loadRmgDialogSettings, saveRmgDialogSettings } from '@/lib/rmg/dialog-persist'
 import { neutralZoneRange, availableArchetypes, type LayoutArchetype } from '@/lib/rmg/zone-archetypes'
@@ -58,15 +58,14 @@ import { settingsToOverrides } from '@/lib/rmg/plan-settings'
 import { useScenarioStore } from '@/store/useScenarioStore'
 import { closestMapSize, DEFAULT_MAP_SIZE, MAP_SIZE_PRESETS, normalizeSizeKey, parseSizeKey, presetKey } from '@/lib/map-size'
 import { generateRandomMapFile, previewTerrain } from '@/lib/rmg/generate-map-file'
-import { previewRoads } from '@/lib/rmg/preview-roads'
-import type { TerrainResult } from '@/lib/rmg/generate-terrain'
 import { paintTerrainCanvas } from '@/lib/map-grid/terrain-canvas'
 import { buildElevationTintMap } from '@/lib/map-grid/elevation-shading'
 import { summarizeGameTemplate } from '@/lib/rmg/template-summary'
 import { ALL_TEMPLATE_BIOMES, DEFAULT_TEMPLATE_OVERRIDES, RMG_TEMPLATE_VERSION, parseRandomMapTemplate, stringifyRandomMapTemplate, type RandomMapTemplate } from '@/lib/rmg/template'
-import { Checkbox } from '@/components/ui/checkbox'
+import { RmgCard, RmgLinkRow, RmgSliderField, RmgSwitchRow } from '@/components/common/rmg-ui'
+import { cn } from '@/lib/utils'
 import WinConditionsPanel from '@/components/common/WinConditionsPanel'
-import { type BiomeId } from '@/lib/map-grid/terrain-colors'
+import { BIOME_BASE_COLORS, type BiomeId } from '@/lib/map-grid/terrain-colors'
 import SelectGameTemplateDialog from '@/components/common/SelectGameTemplateDialog'
 import InteractableSelectorDialog from '@/components/common/InteractableSelectorDialog'
 import SpellBanDialog from '@/components/common/SpellBanDialog'
@@ -105,37 +104,16 @@ const DEFAULT_SIZE_KEY = presetKey(DEFAULT_MAP_SIZE)
 const PLAYER_COUNT_OPTIONS = [2, 3, 4, 5, 6, 7, 8]
 const PREVIEW_DEBOUNCE_MS = 250
 const RANDOM_LAYOUT = 'random'
-/** The live-preview canvas is always this many CSS pixels square,
- *  regardless of the chosen map size — a real user request, so the preview
- *  never changes footprint as sliders/size change. Every map size preset
- *  this dialog offers is square, so a fixed square box never has to
- *  letterbox anything. */
-const PREVIEW_CANVAS_SIZE = 300
+type PreviewPhase = 'off' | 'terrain' | 'all'
 
-type PreviewPhase = 'off' | 'terrain' | 'roads' | 'all'
-
-/** Left-nav categories (issue #232) — a real sidebar column (not just an
- *  inline nav within the scrolling content), same 3-column shape as the
- *  design mockup: nav | content | live-preview. 'core' ("Start") holds Map
- *  name/Size/Players/Game template/Seed/Terrain only/Live preview — the
- *  same fields that used to sit permanently above the old flat "Advanced"
- *  accordion, now just another nav destination, and the one always
- *  reachable regardless of live-preview stage (see NAV_STAGE_ALLOWED)
- *  since that's where the Live preview off-switch lives. */
-type Category = 'core' | 'terrain' | 'biomes' | 'roads' | 'scenery' | 'economy' | 'connectivity' | 'advanced'
-const CATEGORIES: { id: Category }[] = [
-  { id: 'core' }, { id: 'terrain' }, { id: 'biomes' }, { id: 'roads' },
-  { id: 'scenery' }, { id: 'economy' }, { id: 'connectivity' }, { id: 'advanced' },
-]
-/** During live preview, only these categories have anything to show (see
- *  the showXFields derivations below) — everything else's nav button is
- *  disabled rather than clickable-but-blank. 'core' is always included:
- *  the Live preview switch (to turn it back off) lives there. */
+/** The three pages of Advanced mode. During live preview only the pages that still have something to tune are open: Terrain & biomes until the
+ *  terrain is confirmed, then World & routes (the Map setup page stays open, its terrain fields locked). */
+type Category = 'core' | 'terrain' | 'world'
+const CATEGORIES: Category[] = ['core', 'terrain', 'world']
 const NAV_STAGE_ALLOWED: Record<PreviewPhase, Category[] | null> = {
   off: null,
-  terrain: ['core', 'terrain', 'biomes'],
-  roads: ['core', 'roads'],
-  all: ['core', 'scenery', 'economy', 'connectivity'],
+  terrain: ['core', 'terrain'],
+  all: ['core', 'world'],
 }
 
 function randomSeedValue(): number {
@@ -171,19 +149,7 @@ function elevationSliderValue(hillChance: number, valleyChance: number): number 
   return Math.round(((hillChance + valleyChance) / 2) * 100)
 }
 
-/** Consolidated "Road windiness" slider — drives `roadWindingAmplitude`
- *  (0-6) and `roadWindingWavelength` (100-20, inversely) together. Display
- *  value derives from amplitude alone (same "pick one direction of truth"
- *  approach as the elevation slider above). */
-function roadWindinessValue(amplitude: number): number {
-  return Math.round((amplitude / 6) * 100)
-}
-function roadWindinessToState(v: number): { roadWindingAmplitude: number; roadWindingWavelength: number } {
-  return { roadWindingAmplitude: (v / 100) * 6, roadWindingWavelength: 100 - (v / 100) * 80 }
-}
-
-/** A small icon-only reroll button — reused for both the terrain seed and
- *  the independent road seed below. */
+/** A small icon-only reroll button for the seed. */
 function RerollButton({ onClick, disabled, title }: { onClick: () => void; disabled?: boolean; title: string }) {
   return (
     <Button type="button" variant="outline" size="icon" className="h-8 w-8 shrink-0" onClick={onClick} disabled={disabled} title={title}>
@@ -263,8 +229,7 @@ export default function GenerateRandomMapDialog({ open, onOpenChange, onGenerate
   // connection topology (and playerCount, derived from its own Spawn zones)
   // replaces this dialog's own Size-independent player-count selector and
   // this generator's fixed ring entirely. Deliberately session-only, not
-  // part of RandomMapTemplate/Save-Load (same reasoning as `roadSeed`
-  // above — a separate, orthogonal choice from this generator's own
+  // part of RandomMapTemplate/Save-Load (a separate, orthogonal choice from this generator's own
   // slider-driven template format).
   const [gameTemplate, setGameTemplate] = useState<{ fileName: string; name: string; json: string } | null>(null)
   /** The zone plan behind an "ai-plan.rmg.json" template: its names and goal go onto the map after generation. */
@@ -284,14 +249,7 @@ export default function GenerateRandomMapDialog({ open, onOpenChange, onGenerate
   const [previewPhase, setPreviewPhase] = useState<PreviewPhase>('off')
   const [previewError, setPreviewError] = useState<string | null>(null)
   const [previewBusy, setPreviewBusy] = useState(false)
-  // The roads preview's own randomness, deliberately independent from the
-  // terrain seed above — rerolling it must never change the terrain the
-  // user already confirmed. Not part of RandomMapTemplate/Save-Load: it
-  // only ever affects this preview's own rendering (see preview-roads.ts's
-  // own header comment on why it isn't reused by the real generator).
-  const [roadSeed, setRoadSeed] = useState(randomSeedValue)
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
-  const lockedTerrainRef = useRef<TerrainResult | null>(null)
 
   const enabledBiomesList = ALL_TEMPLATE_BIOMES.filter((b) => enabledBiomes[b])
 
@@ -313,35 +271,13 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
   // confirmed), matching those same controls' own sliders being hidden
   // rather than just disabled from that point on (see `showTerrainSliders`
   // below).
-  const terrainLocked = previewPhase === 'roads' || previewPhase === 'all'
-  // Visibility (not just enablement) — a real user request: while live
-  // preview is running, only show sliders relevant to the CURRENT stage;
-  // outside live preview, the left-nav category picker reveals one group
-  // at a time instead (issue #232 — replaces the old single flat
-  // "Advanced" accordion that showed everything at once).
-  // Each stage shows ONLY its own relevant sliders, strictly — once
-  // terrain (or roads) is confirmed, there's no reason to keep adjusting
-  // it, so the 'all' stage (a real user request) only ever shows the
-  // object/guard/decoration categories, not a "one more pass" reopening of
-  // the earlier stages' own controls.
+  const terrainLocked = previewPhase === 'all'
   const classicMode = mode === 'classic'
   // A mirrored map needs an even player count and map width, and the built-in zone layout (no game template).
   const mirrorPossible = classicMode && !gameTemplate && playerCount % 2 === 0 && selectedSize.sizeX % 2 === 0
   const mirroredMap = mirrorPossible && !!classic.mirrored
-  const shownCategory: Category = classicMode ? 'core' : activeCategory
-  const showCore = shownCategory === 'core'
-  const showTerrainSliders = shownCategory === 'terrain' && (previewPhase === 'off' || previewPhase === 'terrain')
-  const showBiomesFields = shownCategory === 'biomes' && (previewPhase === 'off' || previewPhase === 'terrain')
-  const showRoadSliders = shownCategory === 'roads' && (previewPhase === 'off' || previewPhase === 'roads')
-  // The 'all' stage is a real user request: every remaining category shown
-  // at once for one last adjustment pass, not gated by nav selection (see
-  // this file's own header comment, stage 3) — so these three ignore
-  // activeCategory entirely once previewPhase reaches 'all'.
-  const showSceneryFields = (!classicMode && previewPhase === 'all') || (previewPhase === 'off' && shownCategory === 'scenery')
-  const showEconomyFields = (!classicMode && previewPhase === 'all') || (previewPhase === 'off' && shownCategory === 'economy')
-  const showConnectivityFields = (!classicMode && previewPhase === 'all') || (previewPhase === 'off' && shownCategory === 'connectivity')
 
-  const drawTerrainCanvas = (tilesMap: number[], waterMap: number[], levelsMap?: number[], roadNodes?: Set<number>) => {
+  const drawTerrainCanvas = (tilesMap: number[], waterMap: number[], levelsMap?: number[]) => {
     const canvas = canvasRef.current
     if (!canvas) return
     const sizeX = selectedSize.sizeX
@@ -355,7 +291,7 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
     // canvas, where a pale backdrop keeps icons/overlays legible on top;
     // this preview has nothing else drawn over it, so a pale fill just
     // reads as washed-out/transparent-looking rather than helping anything.
-    paintTerrainCanvas(ctx, sizeX, sizeZ, tilesMap, waterMap, 1, roadNodes)
+    paintTerrainCanvas(ctx, sizeX, sizeZ, tilesMap, waterMap, 1)
     // Elevation tint (same darker/lighter overlay Map Grid itself uses,
     // elevation-shading.ts) — a real user request: hills/valleys previously
     // had no visual representation at all in this canvas.
@@ -369,41 +305,26 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
     }
   }
 
-  // Live preview — debounced on every field relevant to whatever's
-  // currently editable. Recomputes terrain in 'terrain'/'all' (still
-  // editable there), then layers a roads preview on top in 'roads'/'all'.
+  // Live preview of the terrain, debounced on every field that shapes it. Once the terrain is confirmed ('all') the canvas just stays as it was.
   useEffect(() => {
-    if (previewPhase === 'off') return
+    if (previewPhase !== 'terrain') return
     const timer = setTimeout(() => {
       void (async () => {
         setPreviewBusy(true)
         setPreviewError(null)
         try {
-          let terrain = lockedTerrainRef.current
-          if (previewPhase === 'terrain' || previewPhase === 'all') {
-            const seed = seedText.trim() && Number.isFinite(Number(seedText)) ? Number(seedText) : undefined
-            if (seed === undefined) return // handleTogglePreview always fills a seed in before entering 'terrain'
-            const result = await previewTerrain({
-              sizeX: selectedSize.sizeX, sizeZ: selectedSize.sizeZ, playerCount,
-              waterContent, waterChance, islandsIncludePlayerZones, islandLandRatio, hillChance, valleyChance, zoneJaggedness, zoneSpread,
-              layoutArchetype: classicMode && !gameTemplate ? classic.layout : undefined,
-              randomPlayerFaction: classicMode ? classic.randomPlayerFaction : undefined,
-              mirrored: mirroredMap,
-              enabledBiomes: enabledBiomesList, gameTemplateJson: gameTemplate?.json, organicTerrainBlending,
-              rng: createSeededRng(seed), includeSpawners: true, playerSpawnerSid: 'city-spawner', computeWater: true, computeElevation: true,
-            })
-            if (!result) return // not Tauri
-            terrain = result
-            lockedTerrainRef.current = result
-          }
-          if (!terrain) return
-          const b2 = JSON.parse(new TextDecoder().decode(terrain.container.chunks[1])) as { tilesMap: number[]; waterMap: number[]; levelsMap?: number[] }
-          if (previewPhase === 'roads' || previewPhase === 'all') {
-            const { roadNodes, riverNodes } = previewRoads(terrain, { roadWindingAmplitude, roadWindingWavelength, rng: createSeededRng(roadSeed) })
-            drawTerrainCanvas(b2.tilesMap, b2.waterMap, b2.levelsMap, new Set([...roadNodes, ...riverNodes]))
-          } else {
-            drawTerrainCanvas(b2.tilesMap, b2.waterMap, b2.levelsMap)
-          }
+          const seed = seedText.trim() && Number.isFinite(Number(seedText)) ? Number(seedText) : undefined
+          if (seed === undefined) return // handleTogglePreview always fills a seed in before entering 'terrain'
+          const result = await previewTerrain({
+            sizeX: selectedSize.sizeX, sizeZ: selectedSize.sizeZ, playerCount,
+            waterContent, waterChance, islandsIncludePlayerZones, islandLandRatio, hillChance, valleyChance, zoneJaggedness, zoneSpread,
+            mirrored: mirroredMap,
+            enabledBiomes: enabledBiomesList, gameTemplateJson: gameTemplate?.json, organicTerrainBlending,
+            rng: createSeededRng(seed), includeSpawners: true, playerSpawnerSid: 'city-spawner', computeWater: true, computeElevation: true,
+          })
+          if (!result) return // not Tauri
+          const b2 = JSON.parse(new TextDecoder().decode(result.container.chunks[1])) as { tilesMap: number[]; waterMap: number[]; levelsMap?: number[] }
+          drawTerrainCanvas(b2.tilesMap, b2.waterMap, b2.levelsMap)
         } catch (e) {
           setPreviewError(e instanceof Error ? e.message : String(e))
         } finally {
@@ -413,24 +334,19 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
     }, PREVIEW_DEBOUNCE_MS)
     return () => clearTimeout(timer)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [previewPhase, sizeKey, playerCount, waterContent, waterChance, islandsIncludePlayerZones, islandLandRatio, hillChance, valleyChance, zoneJaggedness, zoneSpread, classicMode, classic.layout, classic.randomPlayerFaction, mirroredMap, enabledBiomesList.join(','), gameTemplate?.json, seedText, roadWindingAmplitude, roadWindingWavelength, roadSeed, organicTerrainBlending])
+  }, [previewPhase, sizeKey, playerCount, waterContent, waterChance, islandsIncludePlayerZones, islandLandRatio, hillChance, valleyChance, zoneJaggedness, zoneSpread, mirroredMap, enabledBiomesList.join(','), gameTemplate?.json, seedText, organicTerrainBlending])
 
   const handleTogglePreview = (checked: boolean) => {
     if (checked) {
-      // A live preview only reproduces exactly what it showed if the final
-      // Generate call reuses the SAME seed — auto-fill one now (visibly,
-      // still editable) rather than leaving it blank.
+      // A live preview only reproduces exactly what it showed if the final Generate call reuses the SAME seed: auto-fill one now (visibly, still editable).
       if (!seedText.trim()) setSeedText(String(randomSeedValue()))
       setPreviewError(null)
       setPreviewPhase('terrain')
-      setActiveCategory('terrain')
+      if (activeCategory === 'world') setActiveCategory('terrain')
     } else {
       setPreviewPhase('off')
-      lockedTerrainRef.current = null
-      setActiveCategory('core')
     }
   }
-
 
   const handleGenerate = async (freshSeed = false) => {
     setGenerating(true)
@@ -559,13 +475,8 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
       void handleGenerate()
       return
     }
-    setPreviewPhase('roads')
-    setActiveCategory('roads')
-  }
-
-  const handleConfirmRoads = () => {
     setPreviewPhase('all')
-    setActiveCategory('scenery')
+    setActiveCategory('world')
   }
 
   const handleSaveTemplate = async () => {
@@ -661,12 +572,10 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
 
   const footerLabel = generating
     ? t('common.generateRandomMapDialog.footerGenerating')
-    : previewPhase === 'terrain'
-      ? (terrainOnly ? t('common.generateRandomMapDialog.footerGenerate') : t('common.generateRandomMapDialog.footerConfirmTerrain'))
-      : previewPhase === 'roads'
-        ? t('common.generateRandomMapDialog.footerConfirmRoads')
-        : t('common.generateRandomMapDialog.footerGenerate')
-  const footerAction = previewPhase === 'terrain' ? handleConfirmTerrain : previewPhase === 'roads' ? handleConfirmRoads : () => void handleGenerate()
+    : previewPhase === 'terrain' && !terrainOnly
+      ? t('common.generateRandomMapDialog.footerConfirmTerrain')
+      : t('common.generateRandomMapDialog.footerGenerate')
+  const footerAction = previewPhase === 'terrain' && !terrainOnly ? handleConfirmTerrain : () => void handleGenerate()
 
   const handleResetAll= () => {
       setLimitCities(false)
@@ -699,710 +608,526 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
 
   if (!open) return null
 
-  return (
-    <>
-    {/* Inline view (issue #232), not a modal Dialog — same reasoning/pattern
-        as Map Grid (issue #195 follow-up): replaces the main editor's layout
-        slot in AppShell instead of layering on top, so it fills the whole
-        window and needs no resize/drag chrome of its own. AppShell only
-        mounts this component while `open` is true, so the `open`-gated
-        state/effects throughout this file still behave correctly. */}
-    <div data-skin-font="montserrat" className="h-full flex flex-col overflow-hidden rounded-lg bg-[var(--column-center)] dark:bg-background">
-        <div className="relative flex items-center px-4 py-2.5 pr-10 border-b border-border shrink-0 bg-[var(--column-left)] dark:bg-card">
-          <Button
-            variant="ghost"
-            size="icon"
-            className="absolute right-2 top-2 h-7 w-7"
-            title={t('common.generateRandomMapDialog.closeGenerateRandomMap')}
-            onClick={() => onOpenChange(false)}
-          >
-            <X className="h-4 w-4" />
-          </Button>
-            <div className="flex gap-1.5">
-                <span data-skin-title className="text-sm font-semibold">{t('common.generateRandomMapDialog.generateRandomMap')}</span>
-                <FieldInfo text={t('common.generateRandomMapDialog.oneZonePerPlayerPlus')} />
-            </div>
-        </div>
+  const T = 'common.generateRandomMapDialog' as const
+  const pageDisabled = (c: Category) => { const a = NAV_STAGE_ALLOWED[previewPhase]; return a !== null && !a.includes(c) }
+  const sizeText = `${selectedSize.sizeX} × ${selectedSize.sizeZ}`
+  const shownPlayers = templateSummary?.playerCount ?? playerCount
+  const shownHeroes = templateSummary?.heroCountMax ?? maxHeroes
+  const neutralRange = neutralZones.min === neutralZones.max ? String(neutralZones.min) : `${neutralZones.min}-${neutralZones.max}`
 
-        {generated ? (
-          <div className="flex-1 overflow-y-auto p-6 bg-[var(--column-center)] dark:bg-background">
-            <div className="mx-auto max-w-2xl space-y-5">
-              <div>
-                <h2 className="text-base font-semibold">{t('common.generateRandomMapDialog.mapGenerated')}</h2>
-                <p className="text-xs text-muted-foreground">{t('common.generateRandomMapDialog.isLoadedOpenItOr', { name: generated.name })}</p>
-              </div>
-              <div>
-                <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">{t('shared.playerBalance')}</h3>
-                <PlayerBalancePanel balance={generated.balance} />
-              </div>
-              <TimingsPanel timings={generated.timings} />
-              {generated.warnings.length > 0 && (
-                <div>
-                  <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">{t('common.generateRandomMapDialog.notes')}</h3>
-                  <ul className="text-xs text-muted-foreground list-disc pl-4 space-y-0.5">
-                    {generated.warnings.map((w) => <li key={w}>{w}</li>)}
-                  </ul>
-                </div>
-              )}
-              <p className="text-xs text-muted-foreground">{t('common.generateRandomMapDialog.theFullReportStaysAvailable')}</p>
+  // The map's setting pieces, placed by the Classic and the Advanced layout below.
+  const nameField = (
+    <div className="space-y-1.5">
+      <Label htmlFor="rmg-map-name" className="text-xs">{t('shared.mapName')}</Label>
+      <Input id="rmg-map-name" value={mapName} onChange={(e) => setMapName(e.target.value)} className="h-9 text-sm" />
+    </div>
+  )
+  const sizeRow = (
+    <div className="space-y-1.5" data-tour="rmg-size-players">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <MapSizeSelects sizeKey={sizeKey} onChange={setSizeKey} disabled={terrainLocked} className="contents" />
+        <div className="space-y-1.5">
+          <Label className="text-xs">{t('shared.players')}</Label>
+          <Select value={String(shownPlayers)} onValueChange={(v) => setPlayerCount(Number(v))} disabled={terrainLocked || !!gameTemplate}>
+            <SelectTrigger className="h-9 text-sm"><SelectValue /></SelectTrigger>
+            <SelectContent>{PLAYER_COUNT_OPTIONS.map((n) => <SelectItem key={n} value={String(n)}>{n}</SelectItem>)}</SelectContent>
+          </Select>
+        </div>
+        <div className="space-y-1.5">
+          <Label className="text-xs">{t(`${T}.maxHeroes`)}</Label>
+          <Select value={String(shownHeroes)} onValueChange={(v) => setMaxHeroes(Number(v))} disabled={terrainLocked || !!gameTemplate}>
+            <SelectTrigger className="h-9 text-sm"><SelectValue /></SelectTrigger>
+            <SelectContent>{Array.from({ length: 10 }, (_, i) => i + 1).map((n) => <SelectItem key={n} value={String(n)}>{n}</SelectItem>)}</SelectContent>
+          </Select>
+        </div>
+      </div>
+      {gameTemplate && <p className="text-xs text-muted-foreground">{t(`${T}.templateControlsThese`)}</p>}
+    </div>
+  )
+  const limitCitiesRows = (
+    <>
+      <RmgSwitchRow id="rmg-limit-cities" label={t(`${T}.setNumberOfRandomCities`)} info={t(`${T}.randomCitiesInfo`, { perZone: MAX_CITIES_PER_ZONE, players: playerCount, zones: neutralRange, maxCities })} checked={limitCities} onChange={setLimitCities} disabled={terrainLocked} />
+      {limitCities && (
+        <div className="space-y-1.5 px-1">
+          <div className="flex items-center justify-between">
+            <span className="text-xs text-muted-foreground">{t(`${T}.neutralZones`, { zones: neutralRange, players: playerCount })}</span>
+            <span className="text-xs font-medium tabular-nums">{cityTotalShown} {cityTotalShown === 1 ? 'city' : 'cities'}</span>
+          </div>
+          <Slider min={0} max={maxCities} step={1} value={[cityTotalShown]} onValueChange={([v]) => setCityTotal(v)} disabled={terrainLocked} />
+          <div className="flex justify-between text-[10px] text-muted-foreground tabular-nums"><span>0</span><span>{maxCities}</span></div>
+        </div>
+      )}
+    </>
+  )
+  const pandoraRow = <RmgSwitchRow id="rmg-pandora" label={t(`${T}.includePandorasBox`)} info={t(`${T}.letsANeutralZoneHold`)} checked={!!classic.includePandoraBox} onChange={(v) => setClassic((prev) => ({ ...prev, includePandoraBox: v || undefined }))} disabled={terrainLocked} />
+  const banButton = (label: string, info: string, count: number, onClick: () => void) => (
+    <div className="space-y-1.5">
+      <div className="flex items-center gap-1.5">
+        <Label className="text-xs">{label}</Label>
+        <FieldInfo text={info} />
+      </div>
+      <Button type="button" variant="outline" className="h-9 w-full justify-between bg-background/60 text-sm font-normal" onClick={onClick} disabled={terrainLocked}>
+        {count > 0 ? `${count} banned` : t(`${T}.noneBanned`)}
+        <ChevronDown className="h-4 w-4 text-muted-foreground" />
+      </Button>
+    </div>
+  )
+  const bansRow = (
+    <div className="grid gap-3 sm:grid-cols-2">
+      {banButton(t('shared.bannedSpells'), t(`${T}.spellsNobodyCanLearnOr`), bannedSpellSids.size, () => setSpellPickerOpen(true))}
+      {banButton(t('shared.bannedArtifacts'), t(`${T}.artifactsThatWillNotAppear`), bannedArtifactSids.size, () => setArtifactPickerOpen(true))}
+    </div>
+  )
+  const seedRow = (
+    <div className="space-y-1.5">
+      <div className="flex items-center gap-1.5">
+        <Label className="text-xs">{t(`${T}.seed`)}</Label>
+        <FieldInfo text={t(`${T}.sameSeedSameMapThe`)} />
+      </div>
+      {classicMode ? (
+        <div className="flex items-center gap-2 rounded-lg border border-border bg-background/60 py-1 pl-3 pr-1">
+          <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground">{seedText || t(`${T}.random`)}</span>
+          <RerollButton onClick={() => setSeedText(String(randomSeedValue()))} disabled={terrainLocked} title={t(`${T}.rerollSeed`)} />
+        </div>
+      ) : (
+        <div className="flex items-center gap-2">
+          <Input value={seedText} onChange={(e) => setSeedText(e.target.value.replace(/[^0-9]/g, ''))} placeholder={t(`${T}.random`)} className="h-9 text-sm" disabled={terrainLocked} />
+          <RerollButton onClick={() => setSeedText(String(randomSeedValue()))} disabled={terrainLocked} title={t(`${T}.rerollSeed`)} />
+        </div>
+      )}
+    </div>
+  )
+  const terrainOnlyRow = <RmgSwitchRow id="rmg-terrain-only" label={t(`${T}.terrainOnly`)} info={t(`${T}.producesJustTheTileArrays`)} checked={terrainOnly} onChange={setTerrainOnly} disabled={previewActive} />
+  const planRow = <MapPlanPanel disabled={terrainLocked} onUse={(p) => { setMapName(p.plan.title); setPlanned(p); setGameTemplate({ fileName: 'ai-plan.rmg.json', name: p.name, json: p.json }); setSizeKey(p.sizeKey) }} />
+  const templateRow = gameTemplate ? (
+    <div className="flex items-center gap-2 rounded-lg border border-border bg-background/60 px-3 py-2">
+      <FolderOpen className="h-4 w-4 shrink-0 text-primary" />
+      <span className="min-w-0 flex-1 truncate text-sm font-semibold" title={gameTemplate.name}>{gameTemplate.name}</span>
+      <Button type="button" variant="outline" size="sm" className="h-8" onClick={() => setGameTemplate(null)} disabled={terrainLocked}>{t('shared.clear')}</Button>
+    </div>
+  ) : (
+    <RmgLinkRow icon={<FolderOpen />} title={t(`${T}.useAGameTemplateTitle`)} text={t(`${T}.useAGameTemplateText`)} onClick={() => setTemplatePickerOpen(true)} disabled={terrainLocked} />
+  )
+
+  const modeSwitch = (
+    <div>
+      <p className="mb-1 text-xs text-muted-foreground">{t(`${T}.settingsMode`)}</p>
+      <div className="inline-flex gap-1 rounded-xl border border-border bg-muted/50 p-1">
+        {(['classic', 'advanced'] as const).map((m) => (
+          <button key={m} type="button" aria-pressed={mode === m} disabled={previewActive} onClick={() => setMode(m)} className={cn('rounded-lg px-3.5 py-1.5 text-sm font-medium transition-colors disabled:opacity-50', mode === m ? 'bg-card text-primary shadow-sm' : 'text-muted-foreground hover:text-foreground')}>
+            {m === 'classic' ? t(`${T}.classic`) : t(`${T}.advanced`)}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+
+  // ── Classic ──
+  const levelLabel = (key: string, id: string | undefined) => (id ? t(`${T}.levels.${key}.${id}` as never) : '')
+  const worldSelects = (
+    <div className="grid gap-3 sm:grid-cols-2">
+      {([
+        [t(`${T}.richness`), t(`${T}.richnessInfo`), classic.richness, 'richness', RICHNESS_LEVELS],
+        [t(`${T}.complexity`), t(`${T}.complexityInfo`), classic.complexity, 'complexity', COMPLEXITY_LEVELS],
+        [t(`${T}.difficulty`), t(`${T}.difficultyInfo`), classic.difficulty, 'difficulty', DIFFICULTY_LEVELS],
+        [t(`${T}.water`), t(`${T}.waterInfo`), classic.water, 'water', WATER_LEVELS],
+        [t(`${T}.quality`), t(`${T}.qualityInfo`), classic.quality ?? 'normal', 'quality', QUALITY_LEVELS],
+      ] as const).map(([label, info, value, key, options]) => {
+        // The template sets richness, objects and water itself (the game has no override): shown greyed out. Richness has no
+        // honest one-step equivalent, so it only says so. Difficulty is the player's own setting in the game and stays free.
+        const fromTemplate = !!gameTemplate && key !== 'difficulty' && key !== 'quality'
+        const templateLevel = key === 'complexity' ? templateSummary?.complexity?.level : key === 'water' ? templateSummary?.water?.level : undefined
+        const templateNumber = key === 'complexity' ? templateSummary?.complexity?.obstaclesFill : key === 'water' ? templateSummary?.water?.lakesFill : undefined
+        const shown = fromTemplate ? templateLevel ?? '' : value
+        return (
+          <div key={key} className="space-y-1.5">
+            <div className="flex items-center gap-1.5">
+              <Label className="text-xs">{label}</Label>
+              <FieldInfo text={fromTemplate && templateNumber !== undefined ? t(`${T}.closestToTemplate`, { value: templateNumber.toFixed(2) }) : info} />
             </div>
+            <Select value={shown} onValueChange={(v) => setClassic((prev) => ({ ...prev, [key]: v }))} disabled={terrainLocked || fromTemplate}>
+              <SelectTrigger className="h-9 text-sm"><SelectValue placeholder={t(`${T}.setByTemplate`)} /></SelectTrigger>
+              <SelectContent>
+                {/* A mirrored map has no islands (they are joined by portals that are not mirrored). */}
+                {(options as readonly { id: string; label: string }[]).filter((o) => !(mirroredMap && o.id === 'islands')).map((o) => <SelectItem key={o.id} value={o.id}>{t(`${T}.levels.${key}.${o.id}` as never)}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
+        )
+      })}
+      {!gameTemplate && (
+        <div className="space-y-1.5">
+          <div className="flex items-center gap-1.5">
+            <Label className="text-xs">{t('shared.layout')}</Label>
+            <FieldInfo text={t(`${T}.howTheZonesAreArranged`)} />
+            {classic.layout && availableLayouts.includes(classic.layout) && (
+              <FieldInfo icon={LayoutGrid} text={`${t(`${T}.layouts.${classic.layout}.label`)}: ${t(`${T}.layouts.${classic.layout}.details`)}`} />
+            )}
+          </div>
+          <Select
+            value={classic.layout && availableLayouts.includes(classic.layout) ? classic.layout : RANDOM_LAYOUT}
+            onValueChange={(v) => setClassic((prev) => ({ ...prev, layout: v === RANDOM_LAYOUT ? undefined : (v as LayoutArchetype) }))}
+            disabled={terrainLocked}
+          >
+            <SelectTrigger className="h-9 text-sm"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value={RANDOM_LAYOUT}>{t(`${T}.random`)}</SelectItem>
+              {availableLayouts.map((name) => (
+                <SelectItem key={name} value={name} title={t(`${T}.layouts.${name}.description`)}>{t(`${T}.layouts.${name}.label`)}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      )}
+    </div>
+  )
+  const winIds = classic.winConditions ?? ['classic']
+  const layoutShown = classic.layout && availableLayouts.includes(classic.layout) ? t(`${T}.layouts.${classic.layout}.label`) : t(`${T}.random`)
+  const waterShown = gameTemplate ? templateSummary?.water?.level : classic.water
+  const classicBody = (
+    <div className="grid items-start gap-6 lg:grid-cols-3">
+      <div className="space-y-6">
+        <RmgCard title={t(`${T}.cardBasics`)} hint={t(`${T}.cardBasicsHint`)}>{nameField}{sizeRow}</RmgCard>
+        <RmgCard title={t(`${T}.cardRules`)} hint={t(`${T}.cardRulesHint`)}>
+          <div className="space-y-2">
+            <RmgSwitchRow id="rmg-random-faction" label={t(`${T}.randomStartingTowns`)} info={t(`${T}.everyPlayerStartsWithA`)} checked={!!classic.randomPlayerFaction} onChange={(v) => setClassic((prev) => ({ ...prev, randomPlayerFaction: v || undefined }))} disabled={terrainLocked} />
+            {limitCitiesRows}
+            {pandoraRow}
+            <RmgSwitchRow id="rmg-mirrored" label={t(`${T}.mirroredMap`)} info={t(`${T}.theRightHalfOfThe`)} checked={mirroredMap} onChange={(v) => setClassic((prev) => ({ ...prev, mirrored: v || undefined, water: v && prev.water === 'islands' ? 'some' : prev.water }))} disabled={terrainLocked || !mirrorPossible} />
+          </div>
+        </RmgCard>
+        <RmgCard title={t(`${T}.cardHelpers`)} hint={t(`${T}.cardHelpersHint`)}><div className="space-y-2">{planRow}{templateRow}</div></RmgCard>
+      </div>
+      <div className="space-y-6">
+        <RmgCard title={t(`${T}.cardWorld`)} hint={t(`${T}.cardWorldHint`)}>{worldSelects}</RmgCard>
+        <RmgCard title={t(`${T}.cardRestrict`)} hint={t(`${T}.cardRestrictClassicHint`)}>{bansRow}{seedRow}{terrainOnlyRow}</RmgCard>
+      </div>
+      <div className="space-y-6">
+        {!gameTemplate && (
+          <RmgCard title={t('common.winConditionsPanel.winConditions')} hint={t(`${T}.cardWinHint`)}>
+            <WinConditionsPanel settings={classic} onChange={setClassic} disabled={terrainLocked} card />
+          </RmgCard>
+        )}
+        <section className="rounded-2xl border border-border bg-accent/40 p-5">
+          <h2 data-skin-display className="text-xl font-bold tracking-tight text-foreground">{t(`${T}.cardSummary`)}</h2>
+          <p className="mt-3 text-4xl font-bold tracking-tight text-foreground">{sizeText}</p>
+          <p className="mt-3 text-sm font-semibold text-foreground">{`${t('shared.players')} ${shownPlayers} · ${t(`${T}.maxHeroes`)} ${shownHeroes}`}</p>
+          <div className="mt-1 space-y-0.5 text-sm text-muted-foreground">
+            {!gameTemplate && <p>{winIds.map((id) => t(`common.winConditionsPanel.conditions.${id}.label`)).join(', ')}</p>}
+            <p>{[layoutShown, levelLabel('water', waterShown)].filter(Boolean).join(' · ')}</p>
+            <p>{`${t(`${T}.seed`)} ${seedText || t(`${T}.random`)} · ${levelLabel('quality', classic.quality ?? 'normal')}`}</p>
+          </div>
+        </section>
+      </div>
+    </div>
+  )
+
+  // ── Advanced ──
+  const biomeCount = enabledBiomesList.length
+  const waterV = waterSliderValue(waterContent, waterChance)
+  const tipKey = previewPhase === 'off' ? 'start' : previewPhase === 'terrain' ? 'terrain' : 'confirmed'
+  const nav = (
+    <div className="space-y-4">
+      <nav className="space-y-1 rounded-2xl border border-border bg-card p-3">
+        <p className="px-2 pb-1 pt-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">{t(`${T}.navTitle`)}</p>
+        {CATEGORIES.map((c) => (
+          <button key={c} type="button" aria-pressed={activeCategory === c} disabled={pageDisabled(c)} onClick={() => setActiveCategory(c)} className="w-full rounded-lg border border-transparent px-3 py-2.5 text-left transition-colors hover:bg-accent/40 disabled:cursor-not-allowed disabled:opacity-40">
+            <span className="block text-sm font-semibold">{t(`${T}.categories.${c}`)}</span>
+            <span className="block text-xs font-normal text-muted-foreground">{t(`${T}.navHint.${c}`)}</span>
+          </button>
+        ))}
+      </nav>
+      <div className="rounded-2xl border border-border bg-accent/40 p-4">
+        <p className="text-sm font-semibold text-primary">{t(`${T}.tip.${tipKey}.title`)}</p>
+        <p className="mt-1 text-sm text-muted-foreground">{t(`${T}.tip.${tipKey}.text`)}</p>
+      </div>
+    </div>
+  )
+  const coreOptions = (
+    <div className="space-y-6">
+      <RmgCard title={t(`${T}.categories.core`)} hint={t(`${T}.cardSetupHint`)}>{nameField}{sizeRow}</RmgCard>
+      <RmgCard title={t(`${T}.cardRules`)}>
+        <div className="space-y-2">{limitCitiesRows}{pandoraRow}</div>
+      </RmgCard>
+      <RmgCard title={t(`${T}.cardRestrict`)} hint={t(`${T}.cardRestrictHint`)}>
+        {bansRow}
+        <div className="grid items-start gap-3 sm:grid-cols-2">{seedRow}<div className="space-y-1.5"><Label className="text-xs">{t(`${T}.outputLabel`)}</Label>{terrainOnlyRow}</div></div>
+      </RmgCard>
+      <RmgCard title={t(`${T}.cardHelpers`)}><div className="grid gap-2 sm:grid-cols-2">{planRow}{templateRow}</div></RmgCard>
+    </div>
+  )
+  const terrainPage = (
+    <div className="space-y-6">
+      <RmgCard title={t(`${T}.cardTerrain`)} hint={t(`${T}.cardTerrainHint`)}>
+        <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
+          <RmgSliderField label={t('shared.water')} info={t(`${T}.0NoWaterAtAll`)} chip={waterSliderLabel(waterV)}>
+            <Slider min={0} max={100} step={1} value={[waterV]} disabled={terrainLocked} onValueChange={([v]) => {
+              if (v <= 0) { setWaterContent('none'); setWaterChance(0) }
+              else if (v <= 50) { setWaterContent('normal'); setWaterChance(v / 50) }
+              else { setWaterContent('islands'); setWaterChance((v - 50) / 50) }
+            }} />
+          </RmgSliderField>
+          {waterContent === 'islands' ? (
+            <RmgSliderField label={t(`${T}.landWaterRatio`)} info={t(`${T}.independentFromTheWaterSlider`)} chip={t(`${T}.landPercent`, { percent: Math.round(islandLandRatio * 100) })}>
+              <Slider min={0} max={1} step={0.01} value={[islandLandRatio]} onValueChange={([v]) => setIslandLandRatio(v)} disabled={terrainLocked} />
+            </RmgSliderField>
+          ) : <div />}
+          <RmgSliderField label={t(`${T}.elevationVariation`)} info={t(`${T}.howMuchOfEachZones`)} chip={pctLabel(elevationSliderValue(hillChance, valleyChance) / 100)}>
+            <Slider min={0} max={100} step={1} value={[elevationSliderValue(hillChance, valleyChance)]} onValueChange={([v]) => { setHillChance(v / 100); setValleyChance(v / 100) }} disabled={terrainLocked} />
+          </RmgSliderField>
+          <RmgSliderField label={t(`${T}.zoneJaggedness`)} info={t(`${T}.controlsThePenroseTilingZone`)} chip={pctLabel(zoneJaggedness)}>
+            <Slider min={0} max={1} step={0.01} value={[zoneJaggedness]} onValueChange={([v]) => setZoneJaggedness(v)} disabled={terrainLocked} />
+          </RmgSliderField>
+          <RmgSliderField label={t(`${T}.zoneSpread`)} info={t(`${T}.howTightlyZonesPackTogether`)} chip={`${zoneSpread.toFixed(2)}×`}>
+            <Slider min={0.5} max={1.8} step={0.01} value={[zoneSpread]} onValueChange={([v]) => setZoneSpread(v)} disabled={terrainLocked} />
+          </RmgSliderField>
+          <RmgSliderField label={t(`${T}.organicTerrainBlending`)} info={t(`${T}.blendsTerrainBiomesOrganicallyAcross`)} chip={pctLabel(organicTerrainBlending)}>
+            <Slider min={0} max={1} step={0.05} value={[organicTerrainBlending]} onValueChange={([v]) => setOrganicTerrainBlending(v)} disabled={terrainLocked} />
+          </RmgSliderField>
+        </div>
+      </RmgCard>
+      <RmgCard title={t(`${T}.cardBiomes`)} hint={t(`${T}.terrainTypes`, { enabled: biomeCount, total: ALL_TEMPLATE_BIOMES.length })}>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {ALL_TEMPLATE_BIOMES.map((biomeId) => (
+            <button
+              key={biomeId}
+              type="button"
+              aria-pressed={enabledBiomes[biomeId]}
+              disabled={terrainLocked}
+              onClick={() => setEnabledBiomes((prev) => {
+                // At least one biome must always stay enabled: generation needs one usable biome.
+                if (prev[biomeId] && Object.values(prev).filter(Boolean).length <= 1) return prev
+                return { ...prev, [biomeId]: !prev[biomeId] }
+              })}
+              className="flex items-center gap-2 rounded-lg border border-border bg-background/60 px-3 py-2 text-left text-sm transition-colors hover:bg-accent/40 disabled:opacity-50"
+            >
+              <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: BIOME_BASE_COLORS[biomeId] }} />
+              <span className="min-w-0 flex-1 truncate">{biomeName(biomeId)}</span>
+              {enabledBiomes[biomeId] && <Check className="h-4 w-4 shrink-0 text-primary" />}
+            </button>
+          ))}
+        </div>
+      </RmgCard>
+      {previewActive && (
+        <div className="rounded-2xl border border-border bg-accent/40 p-4">
+          <p className="text-sm font-semibold text-primary">{t(`${T}.confirmFirstTitle`)}</p>
+          <p className="mt-0.5 text-sm text-muted-foreground">{t(`${T}.confirmFirstText`)}</p>
+        </div>
+      )}
+    </div>
+  )
+  const worldPage = (
+    <div className="space-y-6">
+      <div className="grid items-start gap-6 xl:grid-cols-2">
+        <RmgCard title={t(`${T}.cardScenery`)} hint={t(`${T}.cardSceneryHint`)}>
+          <RmgSliderField label={t(`${T}.obstacleDensity`)} chip={pctLabel(obstacleDensity)}>
+            <Slider min={0} max={1} step={0.02} value={[obstacleDensity]} onValueChange={([v]) => setObstacleDensity(v)} />
+          </RmgSliderField>
+          <RmgSliderField label={t(`${T}.interactableDensity`)} chip={pctLabel(interactableDensity)}>
+            <Slider min={0} max={0.4} step={0.007} value={[interactableDensity]} onValueChange={([v]) => setInteractableDensity(v)} />
+          </RmgSliderField>
+          <RmgSliderField label={t(`${T}.mountainDensityInZoneBoundaries`)} chip={pctLabel(mountainDensity)}>
+            <Slider min={0} max={0.8} step={0.02} value={[mountainDensity]} onValueChange={([v]) => setMountainDensity(v)} />
+          </RmgSliderField>
+          <RmgSliderField label={t(`${T}.authenticRealMapPatterns`)} info={t(`${T}.howStronglyRealHandCrafted`)} chip={pctLabel(decorationRoadDecayStrength)}>
+            <Slider min={0} max={1} step={0.05} value={[decorationRoadDecayStrength]} onValueChange={([v]) => {
+              setDecorationRoadDecayStrength(v)
+              setDecorationCoOccurrenceStrength(v)
+              setDecorationElevationDecayStrength(v)
+              setMineGoldBiomeBiasStrength(v)
+            }} />
+          </RmgSliderField>
+        </RmgCard>
+        <RmgCard title={t(`${T}.cardEconomy`)} hint={t(`${T}.cardEconomyHint`)}>
+          <RmgSliderField label={t(`${T}.treasureDensity`)} info={t(`${T}.multiplierOnNeutralZoneTreasure`)} chip={`${treasureDensity.toFixed(1)}×`}>
+            <Slider min={0} max={3} step={0.1} value={[treasureDensity]} onValueChange={([v]) => setTreasureDensity(v)} />
+          </RmgSliderField>
+          <RmgSliderField label={t(`${T}.objectVariety`)} info={t(`${T}.chanceATreasureGuardSlot`)} chip={pctLabel(objectVariety)}>
+            <Slider min={0} max={1} step={0.01} value={[objectVariety]} onValueChange={([v]) => setObjectVariety(v)} />
+          </RmgSliderField>
+          <RmgSliderField label={t(`${T}.squadDensity`)} info={t(`${T}.chanceARealMineDwelling`)} chip={pctLabel(squadDensity)}>
+            <Slider min={0} max={1} step={0.01} value={[squadDensity]} onValueChange={([v]) => setSquadDensity(v)} />
+          </RmgSliderField>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <div className="flex items-center gap-1.5">
+                <Label className="text-xs">{t(`${T}.interactables`)}</Label>
+                <FieldInfo text={t(`${T}.whichRealInteractableBuildingsSites`)} />
+              </div>
+              <Button type="button" variant="outline" className="h-9 w-full justify-between bg-background/60 text-sm font-normal" onClick={() => setInteractablePickerOpen(true)}>
+                {disabledInteractableSids.size > 0 ? `${disabledInteractableSids.size} disabled` : t(`${T}.allEnabled`)}
+                <ChevronDown className="h-4 w-4 text-muted-foreground" />
+              </Button>
+            </div>
+            <div className="space-y-1.5">
+              <div className="flex items-center gap-1.5">
+                <Label className="text-xs">{t(`${T}.boundaryGuards`)}</Label>
+                <FieldInfo text={t(`${T}.wallsEveryZoneToZone`)} />
+              </div>
+              <Select value={boundaryGuardStrength} onValueChange={(v) => setBoundaryGuardStrength(v as 'none' | 'normal' | 'strong' | 'very strong')}>
+                <SelectTrigger className="h-9 text-sm"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">{t(`${T}.none`)}</SelectItem>
+                  <SelectItem value="normal">{t(`${T}.normal`)}</SelectItem>
+                  <SelectItem value="strong">{t(`${T}.strong`)}</SelectItem>
+                  <SelectItem value="very strong">{t(`${T}.veryStrong`)}</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+        </RmgCard>
+      </div>
+      <RmgCard title={t(`${T}.cardPortals`)} hint={t(`${T}.cardPortalsHint`)}>
+        <RmgSwitchRow id="rmg-use-portals" label={t(`${T}.usePortals`)} info={t(`${T}.addsOneBonusPortalPair`)} checked={usePortals} onChange={setUsePortals} />
+      </RmgCard>
+    </div>
+  )
+  const previewColumn = (
+    <div className="space-y-4 lg:sticky lg:top-0">
+      <section className="rounded-2xl border border-border bg-card p-5">
+        <div className="flex items-center justify-between gap-2">
+          <h2 data-skin-display className="text-xl font-bold tracking-tight text-foreground">{t(`${T}.mapPreview`)}</h2>
+          <div className="flex items-center gap-2">
+            <Label htmlFor="rmg-live-preview" className="text-xs text-muted-foreground">{t(`${T}.livePreview`)}</Label>
+            <Switch id="rmg-live-preview" checked={previewActive} onCheckedChange={handleTogglePreview} />
+          </div>
+        </div>
+        {previewActive ? (
+          <div className="mt-4 space-y-3">
+            <div className="overflow-hidden rounded-lg border border-border bg-muted/30">
+              <canvas ref={canvasRef} className="aspect-square w-full [image-rendering:pixelated]" />
+            </div>
+            <span className="inline-block rounded-md bg-accent px-2 py-0.5 text-xs font-semibold text-primary">{t(previewPhase === 'terrain' ? `${T}.badgeTerrain` : `${T}.badgeConfirmed`)}</span>
+            {previewBusy && <p className="text-xs text-muted-foreground">{t(`${T}.renderingPreview`)}</p>}
+            {previewError && <p className="text-xs text-destructive">{previewError}</p>}
+            <p className="text-sm text-muted-foreground">{t(`${T}.previewNote`)}</p>
           </div>
         ) : (
-        <div className="flex-1 flex overflow-hidden">
-          {!classicMode && <nav className="w-60 shrink-0 border-r border-border overflow-y-auto p-2 space-y-1 bg-[var(--column-left)] dark:bg-card">
-            {CATEGORIES.map((cat) => {
-              const allowed = NAV_STAGE_ALLOWED[previewPhase]
-              const disabled = allowed !== null && !allowed.includes(cat.id)
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  disabled={disabled}
-                  onClick={() => setActiveCategory(cat.id)}
-                  className={`w-full text-left text-sm px-3 py-2 rounded disabled:opacity-40 disabled:cursor-not-allowed ${activeCategory === cat.id ? 'bg-muted font-medium text-foreground' : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'}`}
-                >
-                  {t(`common.generateRandomMapDialog.categories.${cat.id}`)}
-                </button>
-              )
-            })}
-          </nav>}
-
-          <div className="flex-1 min-w-0 overflow-y-auto p-4 space-y-6 bg-[var(--column-center)] dark:bg-background">
-              {showCore && (
-                <div className={classicMode ? 'flex px-64 gap-16 items-start justify-center' : undefined}>
-                <div className={classicMode ? 'space-y-6 w-2/3 min-w-0' : 'space-y-6'}>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="rmg-map-name" className="text-xs">{t('shared.mapName')}</Label>
-                    <Input id="rmg-map-name" value={mapName} onChange={(e) => setMapName(e.target.value)} className="h-8 text-sm" />
-                  </div>
-
-                  <div className="space-y-1.5 w-60 min-w-60">
-                    <div className="flex items-center gap-1">
-                      <Label className="text-xs">{t('common.generateRandomMapDialog.settings')}</Label>
-                      <FieldInfo text={t('common.generateRandomMapDialog.classicPickRichnessComplexityAnd')} />
-                    </div>
-                    <div className="grid grid-cols-2 gap-1 rounded-md bg-muted p-1">
-                      {(['classic', 'advanced'] as const).map((m) => (
-                        <button
-                          key={m}
-                          type="button"
-                          disabled={previewActive}
-                          onClick={() => setMode(m)}
-                          className={`text-sm rounded px-3 py-1 disabled:opacity-50 ${mode === m ? 'bg-background font-medium shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
-                        >
-                          {m === 'classic' ? t('common.generateRandomMapDialog.classic') : t('common.generateRandomMapDialog.advanced')}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <div className="grid grid-cols-3 gap-3" data-tour="rmg-size-players">
-                      <MapSizeSelects sizeKey={sizeKey} onChange={setSizeKey} disabled={terrainLocked} />
-
-                      <div className="space-y-1.5">
-                        <Label className="text-xs">{t('shared.players')}</Label>
-                        <Select value={String(templateSummary?.playerCount ?? playerCount)} onValueChange={(v) => setPlayerCount(Number(v))} disabled={terrainLocked || !!gameTemplate}>
-                          <SelectTrigger className="h-8 text-sm"><SelectValue /></SelectTrigger>
-                          <SelectContent>
-                            {PLAYER_COUNT_OPTIONS.map((n) => (
-                              <SelectItem key={n} value={String(n)}>{n}</SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
-
-                      <div className="space-y-1.5">
-                        {/* Same box as the bare Players label: the info icon lives inside the Label and is capped at h-3, so it cannot make this row taller. */}
-                        <Label className="text-xs">
-                          {t('common.generateRandomMapDialog.maxHeroes')}
-                          <FieldInfo className="ml-1 h-3 align-middle" text={t('common.generateRandomMapDialog.howManyHeroesEachPlayer')} />
-                        </Label>
-                        <Select value={String(templateSummary?.heroCountMax ?? maxHeroes)} onValueChange={(v) => setMaxHeroes(Number(v))} disabled={terrainLocked || !!gameTemplate}>
-                          <SelectTrigger className="h-8 text-sm"><SelectValue /></SelectTrigger>
-                          <SelectContent>
-                            {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => <SelectItem key={n} value={String(n)}>{n}</SelectItem>)}
-                          </SelectContent>
-                        </Select>
-                      </div>
-                    </div>
-                    {gameTemplate && <p className="text-xs text-muted-foreground">{t('common.generateRandomMapDialog.templateControlsThese')}</p>}
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-x-6 gap-y-3">
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-1">
-                        <Label htmlFor="rmg-random-faction" className="text-xs">{t('common.generateRandomMapDialog.randomStartingTowns')}</Label>
-                        <FieldInfo text={t('common.generateRandomMapDialog.everyPlayerStartsWithA')} />
-                      </div>
-                      <Switch
-                        id="rmg-random-faction"
-                        checked={!!classic.randomPlayerFaction}
-                        onCheckedChange={(v) => setClassic((prev) => ({ ...prev, randomPlayerFaction: v || undefined }))}
-                        disabled={terrainLocked}
-                      />
-                    </div>
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-1">
-                        <Label htmlFor="rmg-limit-cities" className="text-xs">{t('common.generateRandomMapDialog.setNumberOfRandomCities')}</Label>
-                        <FieldInfo text={t('common.generateRandomMapDialog.randomCitiesInfo', { perZone: MAX_CITIES_PER_ZONE, players: playerCount, zones: neutralZones.min === neutralZones.max ? String(neutralZones.min) : `${neutralZones.min}-${neutralZones.max}`, maxCities })} />
-                      </div>
-                      <Switch id="rmg-limit-cities" checked={limitCities} onCheckedChange={setLimitCities} disabled={terrainLocked} />
-                    </div>
-                  </div>
-                  {limitCities && (
-                    <div className="space-y-1.5">
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs text-muted-foreground">
-                          {t('common.generateRandomMapDialog.neutralZones', { zones: neutralZones.min === neutralZones.max ? neutralZones.min : `${neutralZones.min}-${neutralZones.max}`, players: playerCount })}
-                        </span>
-                        <span className="text-xs font-medium tabular-nums">{cityTotalShown} {cityTotalShown === 1 ? 'city' : 'cities'}</span>
-                      </div>
-                      <Slider min={0} max={maxCities} step={1} value={[cityTotalShown]} onValueChange={([v]) => setCityTotal(v)} disabled={terrainLocked} />
-                      <div className="flex justify-between text-[10px] text-muted-foreground tabular-nums"><span>0</span><span>{maxCities}</span></div>
-                    </div>
-                  )}
-
-                  <div className="grid grid-cols-2 gap-x-6 gap-y-3">
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-1">
-                        <Label htmlFor="rmg-pandora" className="text-xs">{t('common.generateRandomMapDialog.includePandorasBox')}</Label>
-                        <FieldInfo text={t('common.generateRandomMapDialog.letsANeutralZoneHold')} />
-                      </div>
-                      <Switch
-                        id="rmg-pandora"
-                        checked={!!classic.includePandoraBox}
-                        onCheckedChange={(v) => setClassic((prev) => ({ ...prev, includePandoraBox: v || undefined }))}
-                        disabled={terrainLocked}
-                      />
-                    </div>
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-1">
-                        <Label htmlFor="rmg-mirrored" className="text-xs">{t('common.generateRandomMapDialog.mirroredMap')}</Label>
-                        <FieldInfo text={t('common.generateRandomMapDialog.theRightHalfOfThe')} />
-                      </div>
-                      <Switch
-                        id="rmg-mirrored"
-                        checked={mirroredMap}
-                        onCheckedChange={(v) => setClassic((prev) => ({ ...prev, mirrored: v || undefined, water: v && prev.water === 'islands' ? 'some' : prev.water }))}
-                        disabled={terrainLocked || !mirrorPossible}
-                      />
-                    </div>
-                  </div>
-
-                  <MapPlanPanel
-                    disabled={terrainLocked}
-                    onUse={(p) => { setMapName(p.plan.title); setPlanned(p); setGameTemplate({ fileName: 'ai-plan.rmg.json', name: p.name, json: p.json }); setSizeKey(p.sizeKey) }}
-                  />
-
-                  <div className="space-y-1.5">
-                    <div className="flex items-center gap-1">
-                      <Label className="text-xs">{t('common.generateRandomMapDialog.gameTemplate')}</Label>
-                      <FieldInfo text={t('common.generateRandomMapDialog.aGameTemplateIsA')} />
-                    </div>
-                    {gameTemplate ? (
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm flex-1 truncate" title={gameTemplate.name}>{gameTemplate.name}</span>
-                        <Button type="button" variant="outline" size="sm" className="h-8" onClick={() => setGameTemplate(null)} disabled={terrainLocked}>
-                          {t('shared.clear')}
-                        </Button>
-                      </div>
-                    ) : (
-                      <Button type="button" variant="outline" size="sm" className="h-8 w-full justify-start text-sm font-normal" onClick={() => setTemplatePickerOpen(true)} disabled={terrainLocked}>
-                        {t('common.generateRandomMapDialog.useAGameTemplate')}
-                      </Button>
-                    )}
-                  </div>
-
-                  {classicMode && (
-                    <>
-                      {([
-                        [t('common.generateRandomMapDialog.richness'), t('common.generateRandomMapDialog.richnessInfo'), classic.richness, 'richness', RICHNESS_LEVELS],
-                        [t('common.generateRandomMapDialog.complexity'), t('common.generateRandomMapDialog.complexityInfo'), classic.complexity, 'complexity', COMPLEXITY_LEVELS],
-                        [t('common.generateRandomMapDialog.difficulty'), t('common.generateRandomMapDialog.difficultyInfo'), classic.difficulty, 'difficulty', DIFFICULTY_LEVELS],
-                        [t('common.generateRandomMapDialog.water'), t('common.generateRandomMapDialog.waterInfo'), classic.water, 'water', WATER_LEVELS],
-                        [t('common.generateRandomMapDialog.quality'), t('common.generateRandomMapDialog.qualityInfo'), classic.quality ?? 'normal', 'quality', QUALITY_LEVELS],
-                      ] as const).map(([label, info, value, key, options]) => {
-                        // The template sets richness, objects and water itself (the game has no override): shown greyed out. Richness has no
-                        // honest one-step equivalent, so it only says so. Difficulty is the player's own setting in the game and stays free.
-                        const fromTemplate = !!gameTemplate && key !== 'difficulty' && key !== 'quality'
-                        const templateLevel = key === 'complexity' ? templateSummary?.complexity?.level : key === 'water' ? templateSummary?.water?.level : undefined
-                        const templateNumber = key === 'complexity' ? templateSummary?.complexity?.obstaclesFill : key === 'water' ? templateSummary?.water?.lakesFill : undefined
-                        const shown = fromTemplate ? templateLevel ?? '' : value
-                        return (
-                        <div key={key} className="space-y-1.5">
-                          <div className="flex items-center gap-1">
-                            <Label className="text-xs">{label}</Label>
-                            <FieldInfo text={fromTemplate && templateNumber !== undefined ? t('common.generateRandomMapDialog.closestToTemplate', { value: templateNumber.toFixed(2) }) : info} />
-                          </div>
-                          <Select value={shown} onValueChange={(v) => setClassic((prev) => ({ ...prev, [key]: v }))} disabled={terrainLocked || fromTemplate}>
-                            <SelectTrigger className="h-8 text-sm"><SelectValue placeholder={t('common.generateRandomMapDialog.setByTemplate')} /></SelectTrigger>
-                            <SelectContent>
-                              {/* A mirrored map has no islands (they are joined by portals that are not mirrored). */}
-                              {(options as readonly { id: string; label: string }[]).filter((o) => !(mirroredMap && o.id === 'islands')).map((o) => <SelectItem key={o.id} value={o.id}>{t(`common.generateRandomMapDialog.levels.${key}.${o.id}` as never)}</SelectItem>)}
-                            </SelectContent>
-                          </Select>
-                        </div>
-                        )
-                      })}
-                      {!gameTemplate && (
-                        <div className="space-y-1.5">
-                          <div className="flex items-center gap-1">
-                            <Label className="text-xs">{t('shared.layout')}</Label>
-                            <FieldInfo text={t('common.generateRandomMapDialog.howTheZonesAreArranged')} />
-                            {classic.layout && availableLayouts.includes(classic.layout) && (
-                              <FieldInfo icon={LayoutGrid} text={`${t(`common.generateRandomMapDialog.layouts.${classic.layout}.label`)}: ${t(`common.generateRandomMapDialog.layouts.${classic.layout}.details`)}`} />
-                            )}
-                          </div>
-                          <Select
-                            value={classic.layout && availableLayouts.includes(classic.layout) ? classic.layout : RANDOM_LAYOUT}
-                            onValueChange={(v) => setClassic((prev) => ({ ...prev, layout: v === RANDOM_LAYOUT ? undefined : (v as LayoutArchetype) }))}
-                            disabled={terrainLocked}
-                          >
-                            <SelectTrigger className="h-8 text-sm"><SelectValue /></SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value={RANDOM_LAYOUT}>{t('common.generateRandomMapDialog.random')}</SelectItem>
-                              {availableLayouts.map((name) => (
-                                <SelectItem key={name} value={name} title={t(`common.generateRandomMapDialog.layouts.${name}.description`)}>{t(`common.generateRandomMapDialog.layouts.${name}.label`)}</SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                        </div>
-                      )}
-                    </>
-                  )}
-
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-1">
-                        <Label className="text-xs">{t('shared.bannedSpells')}</Label>
-                        <FieldInfo text={t('common.generateRandomMapDialog.spellsNobodyCanLearnOr')} />
-                      </div>
-                      <Button type="button" variant="outline" size="sm" className="h-7 text-xs" onClick={() => setSpellPickerOpen(true)} disabled={terrainLocked}>
-                        {bannedSpellSids.size > 0 ? `${bannedSpellSids.size} banned` : t('common.generateRandomMapDialog.noneBanned')}
-                      </Button>
-                    </div>
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-1">
-                        <Label className="text-xs">{t('shared.bannedArtifacts')}</Label>
-                        <FieldInfo text={t('common.generateRandomMapDialog.artifactsThatWillNotAppear')} />
-                      </div>
-                      <Button type="button" variant="outline" size="sm" className="h-7 text-xs" onClick={() => setArtifactPickerOpen(true)} disabled={terrainLocked}>
-                        {bannedArtifactSids.size > 0 ? `${bannedArtifactSids.size} banned` : t('common.generateRandomMapDialog.noneBanned')}
-                      </Button>
-                    </div>
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <div className="flex items-center gap-1">
-                      <Label className="text-xs">{t('common.generateRandomMapDialog.seed')}</Label>
-                      <FieldInfo text={t('common.generateRandomMapDialog.sameSeedSameMapThe')} />
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs text-muted-foreground flex-1 truncate">{seedText || t('common.generateRandomMapDialog.random')}</span>
-                      <RerollButton onClick={() => setSeedText(String(randomSeedValue()))} disabled={terrainLocked} title={t('common.generateRandomMapDialog.rerollSeed')} />
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-1">
-                      <Label htmlFor="rmg-terrain-only" className="text-xs">{t('common.generateRandomMapDialog.terrainOnly')}</Label>
-                      <FieldInfo text={t('common.generateRandomMapDialog.producesJustTheTileArrays')} />
-                    </div>
-                    <Switch id="rmg-terrain-only" checked={terrainOnly} onCheckedChange={setTerrainOnly} disabled={previewActive} />
-                  </div>
-
-                  {!classicMode && <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-1">
-                      <Label htmlFor="rmg-live-preview" className="text-xs">{t('common.generateRandomMapDialog.livePreview')}</Label>
-                      <FieldInfo text={t('common.generateRandomMapDialog.previewTheTerrainAndUnless')} />
-                    </div>
-                    <Switch id="rmg-live-preview" checked={previewActive} onCheckedChange={handleTogglePreview} />
-                  </div>}
-                </div>
-                {classicMode && !gameTemplate && (
-                  <div className="w-1/3 min-w-0 pt-1.5">
-                    <WinConditionsPanel settings={classic} onChange={setClassic} disabled={terrainLocked} />
-                  </div>
-                )}
-                </div>
-              )}
-
-              {showBiomesFields && (
-                <div className="space-y-1.5">
-                  <Label className="text-xs">{t('common.generateRandomMapDialog.terrainTypes', { enabled: ALL_TEMPLATE_BIOMES.filter((b) => enabledBiomes[b]).length, total: ALL_TEMPLATE_BIOMES.length })}</Label>
-                  <div className="grid grid-cols-2 gap-x-3 gap-y-1.5">
-                    {ALL_TEMPLATE_BIOMES.map((biomeId) => (
-                      <div key={biomeId} className="flex items-center gap-2">
-                        <Checkbox
-                          id={`rmg-biome-${biomeId}`}
-                          checked={enabledBiomes[biomeId]}
-                          disabled={terrainLocked}
-                          onCheckedChange={(checked) => {
-                            setEnabledBiomes((prev) => {
-                              // At least one biome must always stay enabled —
-                              // generation needs at least one usable biome.
-                              if (!checked && Object.values(prev).filter(Boolean).length <= 1) return prev
-                              return { ...prev, [biomeId]: !!checked }
-                            })
-                          }}
-                        />
-                        <Label htmlFor={`rmg-biome-${biomeId}`} className="text-xs font-normal">{biomeName(biomeId)}</Label>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-          {showTerrainSliders && (
-            <div className="space-y-6">
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-1">
-                    <Label className="text-xs">{t('shared.water')}</Label>
-                    <FieldInfo text={t('common.generateRandomMapDialog.0NoWaterAtAll')} />
-                  </div>
-                  <span className="text-xs text-muted-foreground">{waterSliderLabel(waterSliderValue(waterContent, waterChance))}</span>
-                </div>
-                <Slider
-                  min={0} max={100} step={1}
-                  value={[waterSliderValue(waterContent, waterChance)]}
-                  onValueChange={([v]) => {
-                    if (v <= 0) { setWaterContent('none'); setWaterChance(0) }
-                    else if (v <= 50) { setWaterContent('normal'); setWaterChance(v / 50) }
-                    else { setWaterContent('islands'); setWaterChance((v - 50) / 50) }
-                  }}
-                  disabled={terrainLocked}
-                />
-              </div>
-
-              {waterContent === 'islands' && (
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-1">
-                      <Label className="text-xs">{t('common.generateRandomMapDialog.landWaterRatio')}</Label>
-                      <FieldInfo text={t('common.generateRandomMapDialog.independentFromTheWaterSlider')} />
-                    </div>
-                    <span className="text-xs text-muted-foreground">{t('common.generateRandomMapDialog.landPercent', { percent: Math.round(islandLandRatio * 100) })}</span>
-                  </div>
-                  <Slider min={0} max={1} step={0.01} value={[islandLandRatio]} onValueChange={([v]) => setIslandLandRatio(v)} disabled={terrainLocked} />
-                </div>
-              )}
-
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-1">
-                    <Label className="text-xs">{t('common.generateRandomMapDialog.elevationVariation')}</Label>
-                    <FieldInfo text={t('common.generateRandomMapDialog.howMuchOfEachZones')} />
-                  </div>
-                  <span className="text-xs text-muted-foreground">{pctLabel(elevationSliderValue(hillChance, valleyChance) / 100)}</span>
-                </div>
-                <Slider
-                  min={0} max={100} step={1}
-                  value={[elevationSliderValue(hillChance, valleyChance)]}
-                  onValueChange={([v]) => { setHillChance(v / 100); setValleyChance(v / 100) }}
-                  disabled={terrainLocked}
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-1">
-                    <Label className="text-xs">{t('common.generateRandomMapDialog.zoneJaggedness')}</Label>
-                    <FieldInfo text={t('common.generateRandomMapDialog.controlsThePenroseTilingZone')} />
-                  </div>
-                  <span className="text-xs text-muted-foreground">{pctLabel(zoneJaggedness)}</span>
-                </div>
-                <Slider min={0} max={1} step={0.01} value={[zoneJaggedness]} onValueChange={([v]) => setZoneJaggedness(v)} disabled={terrainLocked} />
-              </div>
-
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-1">
-                    <Label className="text-xs">{t('common.generateRandomMapDialog.zoneSpread')}</Label>
-                    <FieldInfo text={t('common.generateRandomMapDialog.howTightlyZonesPackTogether')} />
-                  </div>
-                  <span className="text-xs text-muted-foreground">{zoneSpread.toFixed(2)}×</span>
-                </div>
-                <Slider min={0.5} max={1.8} step={0.01} value={[zoneSpread]} onValueChange={([v]) => setZoneSpread(v)} disabled={terrainLocked} />
-              </div>
-
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-1">
-                    <Label className="text-xs">{t('common.generateRandomMapDialog.organicTerrainBlending')}</Label>
-                    <FieldInfo text={t('common.generateRandomMapDialog.blendsTerrainBiomesOrganicallyAcross')} />
-                  </div>
-                  <span className="text-xs text-muted-foreground">{pctLabel(organicTerrainBlending)}</span>
-                </div>
-                <Slider min={0} max={1} step={0.05} value={[organicTerrainBlending]} onValueChange={([v]) => setOrganicTerrainBlending(v)} disabled={terrainLocked} />
-              </div>
-
-            </div>
-          )}
-
-          {showRoadSliders && (
-            <div className="space-y-6">
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-1">
-                    <Label className="text-xs">{t('common.generateRandomMapDialog.roadWindiness')}</Label>
-                    <FieldInfo text={t('common.generateRandomMapDialog.howMuchRoadsRiversCurve')} />
-                  </div>
-                  <span className="text-xs text-muted-foreground">{pctLabel(roadWindinessValue(roadWindingAmplitude) / 100)}</span>
-                </div>
-                <Slider
-                  min={0} max={100} step={1}
-                  value={[roadWindinessValue(roadWindingAmplitude)]}
-                  onValueChange={([v]) => {
-                    const { roadWindingAmplitude: amp, roadWindingWavelength: wave } = roadWindinessToState(v)
-                    setRoadWindingAmplitude(amp)
-                    setRoadWindingWavelength(wave)
-                  }}
-                />
-              </div>
-
-              {previewActive && (
-                <div className="space-y-1.5">
-                  <div className="flex items-center gap-1">
-                    <Label className="text-xs">{t('common.generateRandomMapDialog.roadRiverRandomness')}</Label>
-                    <FieldInfo text={t('common.generateRandomMapDialog.theRoadsRiversPreviewsOwn')} />
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Input value={String(roadSeed)} readOnly className="h-8 text-sm text-muted-foreground" />
-                    <RerollButton onClick={() => setRoadSeed(randomSeedValue())} title={t('common.generateRandomMapDialog.rerollRoadRiverRandomness')} />
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-
-          {showSceneryFields && (
-            <div className="space-y-6">
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <Label className="text-xs">{t('common.generateRandomMapDialog.obstacleDensity')}</Label>
-                  <span className="text-xs text-muted-foreground">{pctLabel(obstacleDensity)}</span>
-                </div>
-                <Slider min={0} max={1} step={0.02} value={[obstacleDensity]} onValueChange={([v]) => setObstacleDensity(v)} />
-              </div>
-
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <Label className="text-xs">{t('common.generateRandomMapDialog.interactableDensity')}</Label>
-                  <span className="text-xs text-muted-foreground">{pctLabel(interactableDensity)}</span>
-                </div>
-                <Slider min={0} max={0.4} step={0.007} value={[interactableDensity]} onValueChange={([v]) => setInteractableDensity(v)} />
-              </div>
-
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <Label className="text-xs">{t('common.generateRandomMapDialog.mountainDensityInZoneBoundaries')}</Label>
-                  <span className="text-xs text-muted-foreground">{pctLabel(mountainDensity)}</span>
-                </div>
-                <Slider min={0} max={0.8} step={0.02} value={[mountainDensity]} onValueChange={([v]) => setMountainDensity(v)} />
-              </div>
-
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-1">
-                    <Label className="text-xs">{t('common.generateRandomMapDialog.authenticRealMapPatterns')}</Label>
-                    <FieldInfo text={t('common.generateRandomMapDialog.howStronglyRealHandCrafted')} />
-                  </div>
-                  <span className="text-xs text-muted-foreground">{pctLabel(decorationRoadDecayStrength)}</span>
-                </div>
-                <Slider
-                  min={0} max={1} step={0.05}
-                  value={[decorationRoadDecayStrength]}
-                  onValueChange={([v]) => {
-                    setDecorationRoadDecayStrength(v)
-                    setDecorationCoOccurrenceStrength(v)
-                    setDecorationElevationDecayStrength(v)
-                    setMineGoldBiomeBiasStrength(v)
-                  }}
-                />
-              </div>
-            </div>
-          )}
-
-          {showEconomyFields && (
-            <div className="space-y-6">
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-1">
-                    <Label className="text-xs">{t('common.generateRandomMapDialog.treasureDensity')}</Label>
-                    <FieldInfo text={t('common.generateRandomMapDialog.multiplierOnNeutralZoneTreasure')} />
-                  </div>
-                  <span className="text-xs text-muted-foreground">{treasureDensity.toFixed(1)}×</span>
-                </div>
-                <Slider min={0} max={3} step={0.1} value={[treasureDensity]} onValueChange={([v]) => setTreasureDensity(v)} />
-              </div>
-
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-1">
-                    <Label className="text-xs">{t('common.generateRandomMapDialog.objectVariety')}</Label>
-                    <FieldInfo text={t('common.generateRandomMapDialog.chanceATreasureGuardSlot')} />
-                  </div>
-                  <span className="text-xs text-muted-foreground">{pctLabel(objectVariety)}</span>
-                </div>
-                <Slider min={0} max={1} step={0.01} value={[objectVariety]} onValueChange={([v]) => setObjectVariety(v)} />
-              </div>
-
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-1">
-                    <Label className="text-xs">{t('common.generateRandomMapDialog.interactables')}</Label>
-                    <FieldInfo text={t('common.generateRandomMapDialog.whichRealInteractableBuildingsSites')} />
-                  </div>
-                  <Button type="button" variant="outline" size="sm" className="h-7 text-xs" onClick={() => setInteractablePickerOpen(true)}>
-                    {disabledInteractableSids.size > 0 ? `${disabledInteractableSids.size} disabled` : t('common.generateRandomMapDialog.allEnabled')}
-                  </Button>
-                </div>
-              </div>
-
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-1">
-                    <Label className="text-xs">{t('common.generateRandomMapDialog.squadDensity')}</Label>
-                    <FieldInfo text={t('common.generateRandomMapDialog.chanceARealMineDwelling')} />
-                  </div>
-                  <span className="text-xs text-muted-foreground">{pctLabel(squadDensity)}</span>
-                </div>
-                <Slider min={0} max={1} step={0.01} value={[squadDensity]} onValueChange={([v]) => setSquadDensity(v)} />
-              </div>
-
-              <div className="space-y-1.5">
-                <div className="flex items-center gap-1">
-                  <Label className="text-xs">{t('common.generateRandomMapDialog.boundaryGuards')}</Label>
-                  <FieldInfo text={t('common.generateRandomMapDialog.wallsEveryZoneToZone')} />
-                </div>
-                <Select value={boundaryGuardStrength} onValueChange={(v) => setBoundaryGuardStrength(v as 'none' | 'normal' | 'strong' | 'very strong')}>
-                  <SelectTrigger className="h-8 text-sm"><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="none">{t('common.generateRandomMapDialog.none')}</SelectItem>
-                    <SelectItem value="normal">{t('common.generateRandomMapDialog.normal')}</SelectItem>
-                    <SelectItem value="strong">{t('common.generateRandomMapDialog.strong')}</SelectItem>
-                    <SelectItem value="very strong">{t('common.generateRandomMapDialog.veryStrong')}</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-          )}
-
-          {showConnectivityFields && (
-            <div className="space-y-6">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-1">
-                  <Label htmlFor="rmg-use-portals" className="text-xs">{t('common.generateRandomMapDialog.usePortals')}</Label>
-                  <FieldInfo text={t('common.generateRandomMapDialog.addsOneBonusPortalPair')} />
-                </div>
-                <Switch id="rmg-use-portals" checked={usePortals} onCheckedChange={setUsePortals} />
-              </div>
-            </div>
-          )}
-
-          {activeCategory === 'advanced' && (
-            <div className="space-y-6">
-              <div className="space-y-1.5">
-                <Label htmlFor="rmg-seed-manual" className="text-xs">{t('common.generateRandomMapDialog.seedOptionalSameSeedSame')}</Label>
-                <Input
-                  id="rmg-seed-manual"
-                  value={seedText}
-                  onChange={(e) => setSeedText(e.target.value.replace(/[^0-9]/g, ''))}
-                  placeholder={t('common.generateRandomMapDialog.random')}
-                  className="h-8 text-sm"
-                  disabled={terrainLocked}
-                />
-              </div>
-            </div>
-          )}
+          <div className="mt-4 space-y-1 rounded-xl border border-border bg-background/60 p-4">
+            <span className="mb-2 flex h-9 w-9 items-center justify-center rounded-lg bg-accent text-primary"><MapIcon className="h-5 w-5" /></span>
+            <p className="text-sm font-semibold text-foreground">{t(`${T}.previewOffTitle`)}</p>
+            <p className="text-sm text-muted-foreground">{t(`${T}.turnOnLivePreviewStart`)}</p>
           </div>
+        )}
+      </section>
+      <section className="rounded-2xl border border-border bg-accent/40 p-5">
+        <h2 data-skin-display className="text-xl font-bold tracking-tight text-foreground">{t(`${T}.configTitle`)}</h2>
+        <p className="mt-2 text-sm font-semibold text-foreground">{`${sizeText} · ${t('shared.players')} ${shownPlayers} · ${t(`${T}.maxHeroes`)} ${shownHeroes}`}</p>
+        <div className="mt-1 space-y-0.5 text-sm text-muted-foreground">
+          <p>{[waterSliderLabel(waterV), waterContent === 'islands' ? t(`${T}.landPercent`, { percent: Math.round(islandLandRatio * 100) }) : ''].filter(Boolean).join(' · ')}</p>
+          <p>{t(`${T}.terrainTypes`, { enabled: biomeCount, total: ALL_TEMPLATE_BIOMES.length })}</p>
+          <p>{`${mapName} · ${t(`${T}.seed`)} ${seedText || t(`${T}.random`)}`}</p>
+        </div>
+      </section>
+    </div>
+  )
+  const advancedBody = (
+    <div className="grid items-start gap-6 lg:grid-cols-[15rem_minmax(0,1fr)_22rem]">
+      {nav}
+      <div className="min-w-0">{activeCategory === 'core' ? coreOptions : activeCategory === 'terrain' ? terrainPage : worldPage}</div>
+      {previewColumn}
+    </div>
+  )
 
-          {/* Live-preview column (issue #232 design) — always its own
-              column, not layered inline above the category content, so the
-              rendering stays visible no matter which category is open. */}
-            {!classicMode && (
-              <div className="w-96 shrink-0 border-l border-border overflow-y-auto p-4 space-y-2 bg-[var(--column-right)] dark:bg-card">
-                <Label className="text-xs font-semibold">{t('common.generateRandomMapDialog.mapPreview')}</Label>
-                {previewActive ? (
-                  <div className="space-y-1.5">
-                    <div className="mx-auto rounded border border-border overflow-hidden bg-muted/30" style={{ width: PREVIEW_CANVAS_SIZE, height: PREVIEW_CANVAS_SIZE }}>
-                      <canvas ref={canvasRef} className="w-full h-full [image-rendering:pixelated]" />
-                    </div>
-                    {previewBusy && <p className="text-xs text-muted-foreground text-center">{t('common.generateRandomMapDialog.renderingPreview')}</p>}
-                    {previewError && <p className="text-xs text-destructive text-center">{previewError}</p>}
-                    <p className="text-xs text-muted-foreground">
-                      {previewPhase === 'terrain'
-                        ? t('common.generateRandomMapDialog.tuneTerrainInTheSidebar')
-                        : previewPhase === 'roads'
-                          ? t('common.generateRandomMapDialog.tuneRoadRiverWindingIn')
-                          : t('common.generateRandomMapDialog.terrainAndRoadsRiversAre')}
-                    </p>
-                  </div>
-                ) : (
-                  <p className="text-xs text-muted-foreground">{t('common.generateRandomMapDialog.turnOnLivePreviewStart')}</p>
-                )}
+  return (
+    <>
+    {/* Inline view (issue #232), not a modal Dialog: replaces the main editor's layout slot in AppShell instead of layering on top. AppShell only
+        mounts this component while `open` is true, so the `open`-gated state/effects throughout this file still behave correctly. */}
+    <div data-skin-font="montserrat" className="flex h-full flex-col overflow-hidden rounded-lg border border-border bg-background">
+      <div className="flex items-center gap-3 border-b border-border bg-card px-6 py-3">
+        <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground"><MapIcon className="h-5 w-5" /></span>
+        <span className="font-semibold">{t('common.mapFromImageDialog.crumbRoot')}</span>
+        <ChevronRight aria-hidden className="h-4 w-4 text-muted-foreground/60" />
+        <span className="text-muted-foreground">{t(`${T}.crumbTitle`)}</span>
+        <span className="ml-auto truncate text-sm font-semibold">{mapName}</span>
+      </div>
+
+      {generated ? (
+        <div className="flex-1 overflow-y-auto bg-background p-6">
+          <div className="mx-auto max-w-2xl space-y-5">
+            <div>
+              <h2 className="text-base font-semibold">{t(`${T}.mapGenerated`)}</h2>
+              <p className="text-xs text-muted-foreground">{t(`${T}.isLoadedOpenItOr`, { name: generated.name })}</p>
+            </div>
+            <div>
+              <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t('shared.playerBalance')}</h3>
+              <PlayerBalancePanel balance={generated.balance} />
+            </div>
+            <TimingsPanel timings={generated.timings} />
+            {generated.warnings.length > 0 && (
+              <div>
+                <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t(`${T}.notes`)}</h3>
+                <ul className="list-disc space-y-0.5 pl-4 text-xs text-muted-foreground">
+                  {generated.warnings.map((w) => <li key={w}>{w}</li>)}
+                </ul>
               </div>
             )}
-        </div>
-        )}
-
-        {genProgress && (
-          <div className="border-t border-border px-4 py-2.5 shrink-0">
-            <ProgressStatus value={genProgress.pct} label={genProgress.label} />
+            <p className="text-xs text-muted-foreground">{t(`${T}.theFullReportStaysAvailable`)}</p>
           </div>
-        )}
-
-        <div className="flex items-center gap-2 border-t border-border px-4 py-3 shrink-0 bg-[var(--column-left)] dark:bg-card">
-          {generated ? (
-            <>
-              <Button variant="ghost" size="sm" onClick={() => setGenerated(null)} disabled={generating}>
-                {t('common.generateRandomMapDialog.backToSettings')}
-              </Button>
-              <div className="flex-1" />
-              <Button variant="outline" size="sm" onClick={() => void handleGenerate(true)} disabled={generating}>
-                {generating ? t('common.generateRandomMapDialog.generating') : t('common.generateRandomMapDialog.regenerate')}
-              </Button>
-              <Button
-                size="sm"
-                data-tour="rmg-open"
-                disabled={generating}
-                onClick={() => {
-                  onGenerated({ name: generated.name, warnings: generated.warnings })
-                  setGenerated(null)
-                  onOpenChange(false)
-                }}
-              >
-                {t('common.generateRandomMapDialog.openMap')}
-              </Button>
-            </>
-          ) : (
-            <>
-            <div className="flex items-center gap-2">
-                <Button variant="ghost" size="sm" onClick={handleSaveTemplate}>
-                    {t('common.generateRandomMapDialog.saveTemplate')}
-                </Button>
-                <Button variant="ghost" size="sm" onClick={handleLoadTemplate}>
-                    {t('common.generateRandomMapDialog.loadTemplate')}
-                </Button>
-                <Button variant="ghost" size="sm" onClick={() => handleResetAll()} disabled={generating}>
-                    {t('common.generateRandomMapDialog.resetAllToDefaults')}
-                </Button>
-            </div>
-          <div className="flex-1" />
-              <Button variant="ghost" data-skin-large size="sm" onClick={() => onOpenChange(false)} disabled={generating}>
-                {t('shared.cancel')}
-              </Button>
-              <Button data-skin-large size="sm" data-tour="rmg-generate" onClick={footerAction} disabled={generating || previewBusy || !mapName.trim()}>
-                {footerLabel}
-              </Button>
-            </>
-          )}
         </div>
+      ) : (
+        <div className="min-h-0 flex-1 overflow-y-auto px-8 py-6">
+          <div className="mx-auto max-w-[1480px] space-y-6">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div className="space-y-2">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">{t(`${T}.eyebrow`)}</p>
+                <div className="flex items-center gap-2">
+                  <h1 data-skin-display className="text-4xl font-bold tracking-tight text-foreground">{t(`${T}.generateRandomMap`)}</h1>
+                  <FieldInfo text={t(`${T}.oneZonePerPlayerPlus`)} />
+                </div>
+                <p className="text-muted-foreground">{t(classicMode ? `${T}.subtitleClassic` : `${T}.subtitleAdvanced`)}</p>
+              </div>
+              {modeSwitch}
+            </div>
+            {classicMode ? classicBody : advancedBody}
+          </div>
+        </div>
+      )}
+
+      {genProgress && (
+        <div className="shrink-0 border-t border-border bg-card px-8 py-2.5">
+          <ProgressStatus value={genProgress.pct} label={genProgress.label} />
+        </div>
+      )}
+
+      <div className="flex flex-wrap items-center gap-3 border-t border-border bg-card px-8 py-4">
+        {generated ? (
+          <>
+            <Button variant="outline" className="h-10 bg-card" onClick={() => setGenerated(null)} disabled={generating}>
+              {t(`${T}.backToSettings`)}
+            </Button>
+            <div className="flex-1" />
+            <Button variant="outline" className="h-10 bg-card" onClick={() => void handleGenerate(true)} disabled={generating}>
+              {generating ? t(`${T}.generating`) : t(`${T}.regenerate`)}
+            </Button>
+            <Button
+              className="h-10 gap-2 px-5"
+              data-tour="rmg-open"
+              disabled={generating}
+              onClick={() => {
+                onGenerated({ name: generated.name, warnings: generated.warnings })
+                setGenerated(null)
+                onOpenChange(false)
+              }}
+            >
+              {t(`${T}.openMap`)}
+              <ArrowRight02 className="h-4 w-4" />
+            </Button>
+          </>
+        ) : (
+          <>
+            <Button variant="outline" className="h-10 gap-2 bg-card" onClick={handleSaveTemplate}><Save className="h-4 w-4" />{t(`${T}.saveTemplate`)}</Button>
+            <Button variant="outline" className="h-10 gap-2 bg-card" onClick={handleLoadTemplate}><FolderOpen className="h-4 w-4" />{t(`${T}.loadTemplate`)}</Button>
+            <Button variant="ghost" className="h-10 gap-2" onClick={() => handleResetAll()} disabled={generating}><FilterReset className="h-4 w-4" />{t(`${T}.resetAllToDefaults`)}</Button>
+            <div className="flex-1" />
+            <Button variant="outline" data-skin-large className="h-10 bg-card px-5" onClick={() => onOpenChange(false)} disabled={generating}>{t('shared.cancel')}</Button>
+            <Button data-skin-large className="h-10 gap-2 px-5" data-tour="rmg-generate" onClick={footerAction} disabled={generating || previewBusy || !mapName.trim()}>
+              {footerLabel}
+              {!generating && <ArrowRight02 className="h-4 w-4" />}
+            </Button>
+          </>
+        )}
+      </div>
     </div>
 
       <SelectGameTemplateDialog

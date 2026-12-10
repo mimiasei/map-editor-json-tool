@@ -6,6 +6,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
+import { RmgLinkRow } from '@/components/common/rmg-ui'
+import { AiMagic } from '@/components/ui/icons'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import PlanFlow from '@/components/common/PlanFlow'
 import TextWriterSettingsDialog from '@/components/story/TextWriterSettingsDialog'
@@ -190,9 +192,13 @@ export default function MapPlanPanel({ disabled, onUse, onMap }: Props) {
 
   return (
     <div className="space-y-1.5">
-      <Button type="button" variant="outline" size="sm" className="h-8 w-full justify-start text-sm font-normal" onClick={() => setOpen(true)} disabled={disabled}>
-        {t(`${k}.open`)}
-      </Button>
+      {onMap ? (
+        <Button type="button" variant="outline" size="sm" className="h-8 w-full justify-start text-sm font-normal" onClick={() => setOpen(true)} disabled={disabled}>
+          {t(`${k}.open`)}
+        </Button>
+      ) : (
+        <RmgLinkRow icon={<AiMagic />} title={t(`${k}.open`)} text={t(`${k}.openText`)} onClick={() => setOpen(true)} disabled={disabled} />
+      )}
       {!onMap && used && <p className="text-[11px] text-muted-foreground">{t(`${k}.planSet`, { title: used })}</p>}
 
       <Dialog open={open} onOpenChange={setOpen}>

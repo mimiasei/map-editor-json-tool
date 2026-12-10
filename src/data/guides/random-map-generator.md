@@ -11,7 +11,7 @@ Click **Generate Random Map** (Ctrl+Alt+R). Choose a **Map name**, **Size** and 
 ## Classic or Advanced {#modes}
 
 - **Classic**: the main choices only, such as **Richness**, **Complexity**, **Difficulty** and **Water**.
-- **Advanced**: groups of detailed settings for terrain, roads and rivers, treasure, guards and more.
+- **Advanced**: three pages of detailed settings: **Map setup**, **Terrain & biomes** and **World & routes**.
 
 ## Describe the map {#describe}
 
@@ -77,11 +77,11 @@ To see how the service read your description, open the app log (`%LOCALAPPDATA%\
 
 ## Seed {#seed}
 
-The same **Seed** gives the same map. **Reroll seed** picks a new one. You can type an exact seed under **Advanced**.
+The same **Seed** gives the same map. **Reroll seed** picks a new one. You can type an exact seed on the **Map setup** page of **Advanced**.
 
 ## Preview {#preview}
 
-**Live preview** shows terrain, then roads and rivers, before the objects. Tune the settings, then **Confirm terrain** and **Confirm roads**. **Terrain only** stops after the terrain.
+**Live preview** (on the **Map preview** card, on every page) shows the terrain before the objects. Tune the terrain, then **Confirm terrain** to move on to **World & routes**. **Terrain only** stops after the terrain.
 
 ## Result {#result}
 

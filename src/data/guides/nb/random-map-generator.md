@@ -11,7 +11,7 @@ Klikk på **Generer tilfeldig kart** (Ctrl+Alt+R). Velg **Kartnavn**, **Størrel
 ## Klassisk eller Avansert {#modes}
 
 - **Klassisk**: bare hovedvalgene, som **Rikdom**, **Kompleksitet**, **Vanskelighetsgrad** og **Vann**.
-- **Avansert**: grupper med detaljerte innstillinger for terreng, veier og elver, skatter, vakter og mer.
+- **Avansert**: tre sider med detaljerte innstillinger: **Kartoppsett**, **Terreng og biomer** og **Verden og ruter**.
 
 ## Beskriv kartet {#describe}
 
@@ -77,11 +77,11 @@ For å se hvordan tjenesten leste beskrivelsen din, åpne applogg-mappen (`%LOCA
 
 ## Seed {#seed}
 
-Samme **Seed** gir samme kart. **Trekk ny seed** velger en ny. Du kan skrive inn en eksakt seed under **Avansert**.
+Samme **Seed** gir samme kart. **Trekk ny seed** velger en ny. Du kan skrive inn en eksakt seed på siden **Kartoppsett** i **Avansert**.
 
 ## Forhåndsvisning {#preview}
 
-**Direkteforhåndsvisning** viser terreng, så veier og elver, før objektene. Juster innstillingene, og klikk **Bekreft terreng** og **Bekreft veier**. **Bare terreng** stopper etter terrenget.
+**Direkteforhåndsvisning** (på kortet **Kartforhåndsvisning**, på hver side) viser terrenget før objektene. Juster terrenget, og klikk **Bekreft terreng** for å gå videre til **Verden og ruter**. **Bare terreng** stopper etter terrenget.
 
 ## Resultat {#result}
 

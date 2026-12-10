@@ -11,7 +11,7 @@ Cliquez sur **Générer une carte aléatoire** (Ctrl+Alt+R). Choisissez un **Nom
 ## Classique ou Avancé {#modes}
 
 - **Classique** : seulement les choix principaux, comme **Richesse**, **Complexité**, **Difficulté** et **Eau**.
-- **Avancé** : des groupes de réglages détaillés pour le terrain, les routes et rivières, les trésors, les gardes et plus.
+- **Avancé** : trois pages de réglages détaillés : **Préparation**, **Terrain et biomes** et **Monde et routes**.
 
 ## Décrire la carte {#describe}
 
@@ -77,11 +77,11 @@ Pour voir comment le service a lu votre description, ouvrez le journal de l'appl
 
 ## Graine {#seed}
 
-La même **Graine** donne la même carte. **Retirer la graine** en choisit une nouvelle. Vous pouvez saisir une graine exacte sous **Avancé**.
+La même **Graine** donne la même carte. **Retirer la graine** en choisit une nouvelle. Vous pouvez saisir une graine exacte sur la page **Préparation** de **Avancé**.
 
 ## Aperçu {#preview}
 
-**Aperçu en direct** montre le terrain, puis les routes et rivières, avant les objets. Réglez, puis **Confirmer le terrain** et **Confirmer les routes**. **Terrain uniquement** s'arrête après le terrain.
+**Aperçu en direct** (sur la carte **Aperçu de la carte**, sur chaque page) montre le terrain avant les objets. Réglez le terrain, puis **Confirmer le terrain** pour passer à **Monde et routes**. **Terrain uniquement** s'arrête après le terrain.
 
 ## Résultat {#result}
 

@@ -26,9 +26,11 @@ interface Props {
   cityHoldExtra?: ReactNode
   /** Switches that cannot be turned on (with the reason as a hover text), e.g. City Hold on a map with no neutral city. */
   unavailable?: Partial<Record<WinConditionId, string>>
+  /** Card look of the random map window: no heading (the card has one) and each condition in a bordered row. */
+  card?: boolean
 }
 
-export default function WinConditionsEditor({ active, options, onActiveChange, onOptionsChange, disabled, description, idPrefix = 'win', cityHoldExtra, unavailable }: Props) {
+export default function WinConditionsEditor({ active, options, onActiveChange, onOptionsChange, disabled, description, idPrefix = 'win', cityHoldExtra, unavailable, card }: Props) {
   const { t } = useTranslation()
   const setOptions = onOptionsChange
   const toggle = (id: WinConditionId, on: boolean) => onActiveChange(on ? [...active, id] : active.filter((c) => c !== id))
@@ -37,16 +39,16 @@ export default function WinConditionsEditor({ active, options, onActiveChange, o
     setOptions({ tournamentFights: fights.map((f, j) => (j === i ? { ...f, ...patch } : f)) })
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center gap-1">
+    <div className={card ? "space-y-2" : "space-y-4"}>
+      {!card && <div className="flex items-center gap-1">
         <Label className="text-xs">{t('common.winConditionsPanel.winConditions')}</Label>
         <FieldInfo text={description ?? t('common.winConditionsPanel.whichWaysTheGeneratedMap')} />
-      </div>
+      </div>}
       {WIN_CONDITIONS.map((wc) => {
         const on = active.includes(wc.id)
         return (
           <div key={wc.id} className="space-y-2">
-            <div className="flex items-center justify-between" title={t(`common.winConditionsPanel.conditions.${wc.id}.description`)}>
+            <div className={card ? `flex items-center justify-between rounded-lg border px-3 py-2 ${on ? "border-primary/30 bg-accent/60" : "border-border bg-background/60"}` : "flex items-center justify-between"} title={t(`common.winConditionsPanel.conditions.${wc.id}.description`)}>
               <div className="flex items-center gap-1">
                 <Label htmlFor={`${idPrefix}-${wc.id}`} className="text-xs">{t(`common.winConditionsPanel.conditions.${wc.id}.label`)}</Label>
                 <FieldInfo text={t(`common.winConditionsPanel.conditions.${wc.id}.details`)} />
