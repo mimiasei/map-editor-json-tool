@@ -9,6 +9,7 @@ import {
   ArrowDownIcon,
   ArrowLeftIcon,
   ArrowRightIcon,
+  ArrowRight02Icon,
   ArrowUpIcon,
   BanIcon,
   BookBookmark02Icon,
@@ -180,6 +181,7 @@ export const AppWindow = make(AppWindowIcon, 'AppWindow')
 export const ArrowDown = make(ArrowDownIcon, 'ArrowDown')
 export const ArrowLeft = make(ArrowLeftIcon, 'ArrowLeft')
 export const ArrowRight = make(ArrowRightIcon, 'ArrowRight')
+export const ArrowRight02 = make(ArrowRight02Icon, 'ArrowRight02')
 export const ArrowUp = make(ArrowUpIcon, 'ArrowUp')
 export const Ban = make(BanIcon, 'Ban')
 export const BookBookmark = make(BookBookmark02Icon, 'BookBookmark')

@@ -17,7 +17,12 @@ export interface RecentFile {
   sizeX?: number
   sizeZ?: number
   thumb?: string
+  /** Which drawing of the picture this is; an older one is dropped and drawn again. */
+  previewV?: number
 }
+
+/** Bump when the picture is drawn differently. */
+export const PREVIEW_VERSION = 2
 
 const STORAGE_KEY = 'oe:recent-files'
 const MAX_RECENT = 20
@@ -28,7 +33,7 @@ function read(): RecentFile[] {
     if (!Array.isArray(parsed)) return []
     return parsed.filter((e): e is RecentFile =>
       !!e && typeof e.path === 'string' && typeof e.name === 'string' && (e.kind === 'map' || e.kind === 'json') && typeof e.openedAt === 'number')
-      .map((e) => (typeof e.thumb === 'string' && typeof e.sizeX === 'number' && typeof e.sizeZ === 'number' ? e : { path: e.path, name: e.name, kind: e.kind, openedAt: e.openedAt }))
+      .map((e) => (typeof e.thumb === 'string' && e.previewV === PREVIEW_VERSION && typeof e.sizeX === 'number' && typeof e.sizeZ === 'number' ? e : { path: e.path, name: e.name, kind: e.kind, openedAt: e.openedAt }))
   } catch {
     return []
   }
@@ -75,7 +80,7 @@ export function recordRecentFile(path: string, kind: RecentFileKind): void {
 export function setRecentPreview(path: string, preview: { sizeX: number; sizeZ: number; thumb: string }): void {
   const list = read()
   if (!list.some((e) => e.path === path)) return
-  write(list.map((e) => (e.path === path ? { ...e, ...preview } : e)))
+  write(list.map((e) => (e.path === path ? { ...e, ...preview, previewV: PREVIEW_VERSION } : e)))
 }
 
 export function removeRecentFile(path: string): void {

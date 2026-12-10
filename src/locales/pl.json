@@ -4227,13 +4227,12 @@
     "openProject": "Otwórz scenariusz (JSON)",
     "recent": "Ostatnie pliki",
     "noRecent": "Nie ma jeszcze ostatnich plików.",
-    "removeRecent": "Usuń z listy",
     "byAuthor": "Autor: {{author}}",
     "backToMap": "Wróć do mapy",
     "manual": "Podręcznik",
     "whatsNew": "Co nowego",
     "heading": "Edytor scenariuszy i map",
-    "tagline": "Twórz mapy i zadania do Olden Era albo wróć do rozpoczętej mapy.",
+    "tagline": "Alternatywa 2D do tworzenia i generowania map do Olden Era",
     "createTitle": "Utwórz mapę",
     "createIntro": "Wybierz, jak zacząć.",
     "newMapText": "Buduj ręcznie na pustej mapie.",
@@ -4245,7 +4244,6 @@
     "openTitle": "Otwórz istniejącą mapę",
     "openMapText": "Wskaż istniejącą mapę edytora.",
     "importH3Text": "Przenieś mapę Heroes III do edytora.",
-    "recentHint": "Otwórz ostatnią mapę bez szukania jej w folderach.",
     "sizeLine": "{{x}} × {{z}}"
   },
   "h3Mapping": {

@@ -20,7 +20,8 @@ function drawPreview(sizeX: number, sizeZ: number, tilesMap: number[], waterMap:
   full.height = sizeZ
   const fullCtx = full.getContext('2d')
   if (!fullCtx) return null
-  paintTerrainCanvas(fullCtx, sizeX, sizeZ, tilesMap, waterMap)
+  // Full colour: the default opacity mixes the ground with white, which made the picture look ghosted at this size.
+  paintTerrainCanvas(fullCtx, sizeX, sizeZ, tilesMap, waterMap, 1)
   const fit = Math.min(1, MAX_PX / Math.max(sizeX, sizeZ))
   const small = document.createElement('canvas')
   small.width = Math.max(1, Math.round(sizeX * fit))

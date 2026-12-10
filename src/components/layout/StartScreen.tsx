@@ -6,11 +6,12 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
-import { AiMagic, ArrowLeft, ArrowRight, BookOpen, Clock, Dices, FilePlus, FolderOpen, GraduationCap, Import, Keyboard, Sparkles, Upload, X } from '@/components/ui/icons'
+import { AiMagic, ArrowLeft, ArrowRight02, BookOpen, Clock, Dices, FilePlus, FolderOpen, GraduationCap, Import, Keyboard, Moon, Sparkles, Sun, Upload } from '@/components/ui/icons'
 import { isTauri } from '@/lib/native-fs'
-import { getRecentFiles, removeRecentFile, type RecentFile } from '@/lib/recent-files'
+import { getRecentFiles, type RecentFile } from '@/lib/recent-files'
 import { backfillRecentPreview } from '@/lib/recent-preview'
 import { cn } from '@/lib/utils'
+import { useTheme } from '@/hooks/useTheme'
 import { useMapContextStore } from '@/store/useMapContextStore'
 import { useViewBridgeStore } from '@/store/useViewBridgeStore'
 
@@ -48,7 +49,7 @@ function CreateCard({ icon, title, text, action, highlight, tour, onClick }: { i
       <span className="mb-auto flex h-10 w-10 items-center justify-center rounded-lg bg-accent text-primary [&_svg]:h-5 [&_svg]:w-5">{icon}</span>
       <span className="mt-4 text-xl font-bold text-foreground">{title}</span>
       <span className="text-sm text-muted-foreground">{text}</span>
-      <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-primary">{action}<ArrowRight className="h-4 w-4" /></span>
+      <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-primary">{action}<ArrowRight02 className="h-4 w-4" /></span>
     </button>
   )
 }
@@ -61,7 +62,7 @@ function OpenRow({ icon, title, text, onClick }: { icon: ReactNode; title: strin
         <span className="block text-sm font-semibold text-foreground">{title}</span>
         <span className="block text-sm text-muted-foreground">{text}</span>
       </span>
-      <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+      <ArrowRight02 className="h-4 w-4 shrink-0 text-muted-foreground" />
     </button>
   )
 }
@@ -69,6 +70,7 @@ function OpenRow({ icon, title, text, onClick }: { icon: ReactNode; title: strin
 export default function StartScreen() {
   const { t, i18n } = useTranslation()
   const desktop = isTauri()
+  const { theme, toggleTheme, skinLocked } = useTheme()
   const [version, setVersion] = useState<string | null>(null)
   const [recent, setRecent] = useState<RecentFile[]>(() => (desktop ? getRecentFiles() : []))
   // A loaded map is still there when the Map Grid's X brought us here.
@@ -97,7 +99,12 @@ export default function StartScreen() {
   const folderOf = (path: string) => { const parts = path.replace(/\\/g, '/').split('/'); return parts.length > 1 ? parts[parts.length - 2] : '' }
 
   return (
-    <div data-start-screen className="flex h-full flex-col overflow-hidden rounded-lg bg-background">
+    <div data-start-screen className="relative flex h-full flex-col overflow-hidden rounded-lg bg-background">
+      {!skinLocked && (
+        <Button variant="ghost" size="sm" className="absolute right-6 top-5 z-10 h-9 w-9 p-0 sm:right-10 lg:right-16" onClick={toggleTheme} title={theme === 'dark' ? t('layout.toolbar.switchToLightTheme') : t('layout.toolbar.switchToDarkTheme')} aria-label={theme === 'dark' ? t('layout.toolbar.switchToLightTheme') : t('layout.toolbar.switchToDarkTheme')}>
+          {theme === 'dark' ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+        </Button>
+      )}
       <div className="min-h-0 flex-1 overflow-auto px-8 py-14 sm:px-14 lg:px-24">
         <div className="mx-auto max-w-[1280px] space-y-12">
           {mapLoaded && (
@@ -142,7 +149,7 @@ export default function StartScreen() {
                 ) : (
                   <div className="space-y-2">
                     {recent.slice(0, RECENT_SHOWN).map((f) => (
-                      <div key={f.path} className="flex items-center rounded-xl border border-border bg-card pr-1.5 transition-colors hover:bg-accent/40">
+                      <div key={f.path} className="flex items-center rounded-xl border border-border bg-card transition-colors hover:bg-accent/40">
                         <button type="button" onClick={() => fire('oe:open-recent-file', f.path)} title={f.path} className="flex min-w-0 flex-1 items-center gap-3 p-2 text-left">
                           {f.thumb ? (
                             <img src={f.thumb} alt="" className="h-12 w-14 shrink-0 rounded-md border border-border bg-muted object-contain" style={{ imageRendering: 'pixelated' }} />
@@ -155,16 +162,12 @@ export default function StartScreen() {
                               {[f.sizeX && f.sizeZ ? t('startScreen.sizeLine', { x: f.sizeX, z: f.sizeZ }) : folderOf(f.path), ago(f.openedAt, i18n.language)].filter(Boolean).join(' · ')}
                             </span>
                           </span>
-                          <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+                          <ArrowRight02 className="h-4 w-4 shrink-0 text-muted-foreground" />
                         </button>
-                        <Button variant="ghost" size="sm" className="h-7 w-7 shrink-0 rounded-md p-0" title={t('startScreen.removeRecent')} onClick={() => { removeRecentFile(f.path); setRecent(getRecentFiles()) }}>
-                          <X className="h-3.5 w-3.5" />
-                        </Button>
                       </div>
                     ))}
                   </div>
                 )}
-                <p className="text-sm text-muted-foreground">{t('startScreen.recentHint')}</p>
               </section>
             )}
           </div>

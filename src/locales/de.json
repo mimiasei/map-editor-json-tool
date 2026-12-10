@@ -4114,13 +4114,12 @@
     "openProject": "Szenario öffnen (JSON)",
     "recent": "Zuletzt geöffnet",
     "noRecent": "Noch keine zuletzt geöffneten Dateien.",
-    "removeRecent": "Aus der Liste entfernen",
     "byAuthor": "Von {{author}}",
     "backToMap": "Zurück zur Karte",
     "manual": "Handbuch",
     "whatsNew": "Neuigkeiten",
     "heading": "Szenario- und Karteneditor",
-    "tagline": "Erstelle Karten und Quests für Olden Era oder mach mit einer begonnenen Karte weiter.",
+    "tagline": "Eine 2D-Alternative zum Erstellen und Generieren von Karten für Olden Era",
     "createTitle": "Karte erstellen",
     "createIntro": "Wähle, wie du anfangen möchtest.",
     "newMapText": "Baue von Hand auf einer leeren Karte.",
@@ -4132,7 +4131,6 @@
     "openTitle": "Vorhandene Karte öffnen",
     "openMapText": "Suche nach einer vorhandenen Editor-Karte.",
     "importH3Text": "Hole eine Heroes-III-Karte in den Editor.",
-    "recentHint": "Öffne eine zuletzt benutzte Karte, ohne danach zu suchen.",
     "sizeLine": "{{x}} × {{z}}"
   },
   "h3Mapping": {

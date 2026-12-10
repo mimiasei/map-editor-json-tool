@@ -4122,13 +4122,12 @@
     "openProject": "Open scenario (JSON)",
     "recent": "Recent files",
     "noRecent": "No recent files yet.",
-    "removeRecent": "Remove from list",
     "byAuthor": "By {{author}}",
     "backToMap": "Back to map",
     "manual": "Manual",
     "whatsNew": "What's new",
     "heading": "Scenario & Map Editor",
-    "tagline": "Build maps and quests for Olden Era, or pick up a map you’ve already started.",
+    "tagline": "A 2D alternative for both creating and generating maps for Olden Era",
     "createTitle": "Create a map",
     "createIntro": "Choose how you want to start.",
     "newMapText": "Build by hand on a blank map.",
@@ -4140,7 +4139,6 @@
     "openTitle": "Open an existing map",
     "openMapText": "Browse for an existing editor map.",
     "importH3Text": "Bring a Heroes III map into the editor.",
-    "recentHint": "Reopen a recent map without browsing for it.",
     "sizeLine": "{{x}} × {{z}}"
   },
   "h3Mapping": {

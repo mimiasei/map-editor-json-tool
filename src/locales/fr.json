@@ -4170,13 +4170,12 @@
     "openProject": "Ouvrir un scénario (JSON)",
     "recent": "Fichiers récents",
     "noRecent": "Aucun fichier récent.",
-    "removeRecent": "Retirer de la liste",
     "byAuthor": "Par {{author}}",
     "backToMap": "Retour à la carte",
     "manual": "Manuel",
     "whatsNew": "Nouveautés",
     "heading": "Éditeur de scénarios et de cartes",
-    "tagline": "Créez des cartes et des quêtes pour Olden Era, ou reprenez une carte déjà commencée.",
+    "tagline": "Une alternative 2D pour créer et générer des cartes pour Olden Era",
     "createTitle": "Créer une carte",
     "createIntro": "Choisissez comment commencer.",
     "newMapText": "Construisez à la main sur une carte vide.",
@@ -4188,7 +4187,6 @@
     "openTitle": "Ouvrir une carte existante",
     "openMapText": "Parcourez vos fichiers pour trouver une carte de l’éditeur.",
     "importH3Text": "Importez une carte Heroes III dans l’éditeur.",
-    "recentHint": "Rouvrez une carte récente sans la chercher dans les dossiers.",
     "sizeLine": "{{x}} × {{z}}"
   },
   "h3Mapping": {

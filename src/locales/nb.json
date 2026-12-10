@@ -4114,13 +4114,12 @@
     "openProject": "Åpne scenario (JSON)",
     "recent": "Nylige filer",
     "noRecent": "Ingen nylige filer ennå.",
-    "removeRecent": "Fjern fra listen",
     "byAuthor": "Av {{author}}",
     "backToMap": "Tilbake til kartet",
     "manual": "Håndbok",
     "whatsNew": "Hva er nytt",
     "heading": "Scenario- og kartredigerer",
-    "tagline": "Lag kart og oppdrag for Olden Era, eller fortsett på et kart du allerede har begynt på.",
+    "tagline": "Et 2D-alternativ for både å lage og generere kart til Olden Era",
     "createTitle": "Lag et kart",
     "createIntro": "Velg hvordan du vil starte.",
     "newMapText": "Bygg for hånd på et tomt kart.",
@@ -4132,7 +4131,6 @@
     "openTitle": "Åpne et eksisterende kart",
     "openMapText": "Bla etter et eksisterende redigeringskart.",
     "importH3Text": "Hent et Heroes III-kart inn i redigeringsprogrammet.",
-    "recentHint": "Åpne et nylig kart igjen uten å lete etter det.",
     "sizeLine": "{{x}} × {{z}}"
   },
   "h3Mapping": {
