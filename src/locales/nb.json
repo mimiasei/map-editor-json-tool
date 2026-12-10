@@ -108,6 +108,87 @@
     },
     "generateRandomMapDialog": {
       "plan": {
+        "flow": {
+          "app": "Kartredigering",
+          "crumbRandom": "Tilfeldig kartgenerator",
+          "crumbOnMap": "Generer på kartet",
+          "stepsLabel": "Trinn",
+          "steps": {
+            "brief": "Beskrivelse",
+            "review": "Gjennomgang",
+            "generate": "Generering"
+          },
+          "briefIntro": "Beskriv kartet med dine egne ord. Teksttjenesten planlegger sonene, og du går gjennom planen før noe tas i bruk.",
+          "briefIntroEdit": "Rediger beskrivelsen ut fra den nåværende planen, og gå så gjennom den nye tolkningen.",
+          "briefCard": "Kartbeskrivelse",
+          "optional": "Valgfritt",
+          "editing": "Redigerer eksisterende beskrivelse",
+          "description": "Beskrivelse av kartet",
+          "usedForPlan": "Dette er beskrivelsen som ble brukt til den nåværende planen.",
+          "textService": "Teksttjeneste",
+          "textServiceSettings": "Innstillinger for teksttjenesten",
+          "includeTitle": "Hva bør være med",
+          "includeIntro": "Noen detaljer hjelper tjenesten å tolke beskrivelsen. Klikk på en for å legge til en eksempelsetning.",
+          "include": {
+            "players": {
+              "title": "Spillerstart",
+              "hint": "Hvem starter hvor? Nevn fraksjoner eller startbyer.",
+              "phrase": "Spiller 1 starter som Tempelet i sør, og spiller 2 som Nekropolis i nord."
+            },
+            "terrain": {
+              "title": "Terreng",
+              "hint": "Beskriv hovedbiomene og hvor de skal ligge.",
+              "phrase": "Nord er frosne myrer, midten er et lavaland, og sør er grønt gress."
+            },
+            "landmarks": {
+              "title": "Landemerker",
+              "hint": "Plasser byer, overganger eller skattefelt.",
+              "phrase": "Et rikt skattefelt ligger nær spiller 1, og en ruinby står i midten."
+            },
+            "win": {
+              "title": "Seiersbetingelse",
+              "hint": "Si hva spillerne må erobre eller holde for å vinne.",
+              "phrase": "For å vinne må en spiller erobre målbyen midt på kartet og holde den i en uke."
+            }
+          },
+          "currentPlan": "Nåværende plan · {{title}}",
+          "currentPlanNote": "Når beskrivelsen er oppdatert, går du gjennom den nye tolkningen før du bruker den.",
+          "chip": {
+            "players_one": "{{count}} spiller",
+            "players_other": "{{count}} spillere",
+            "zones_one": "{{count}} sone",
+            "zones_other": "{{count}} soner",
+            "heroes_one": "{{count}} ekstra helt",
+            "heroes_other": "{{count}} ekstra helter",
+            "items_one": "{{count}} gjenstand",
+            "items_other": "{{count}} gjenstander",
+            "wishes_one": "{{count}} ønske brukt",
+            "wishes_other": "{{count}} ønsker brukt",
+            "story": "Historie: {{title}}"
+          },
+          "backToReview": "Tilbake til gjennomgang",
+          "update": "Oppdater kartplan",
+          "reviewTitle": "Gå gjennom kartplanen",
+          "editBrief": "Rediger beskrivelse",
+          "mapName": "Kartnavn",
+          "interpreted": "Tolket oppsett",
+          "schematicTag": "Skjematisk forhåndsvisning",
+          "notTerrain": "Ikke endelig terreng",
+          "zonesIntro": "Åpne en sone for å se eller justere innstillingene.",
+          "zoneName": "Navn",
+          "playerStart": "Start for spiller {{n}}",
+          "roleLong": {
+            "start": "Startsone",
+            "neutral": "Nøytral sone",
+            "treasure": "Skattesone",
+            "goal": "Målsone"
+          },
+          "richness": "Bytte",
+          "resources": "Ressurser",
+          "terrain": "Terreng",
+          "winTitle": "Seiersbetingelse",
+          "goalZone": "Målsone: {{name}}"
+        },
         "title": "Beskriv kartet (valgfritt)",
         "placeholder": "Beskriv kartet som du vil: stedene, hvem som starter hvor, målet, hva kartet skal ha mer eller mindre av (trær, fjell, skapningsbanker …), oppdragene, til og med akter …",
         "characters": "{{count}} tegn",
@@ -134,7 +215,6 @@
         "planning": "Planlegger …",
         "setUp": "Sett opp teksttjenesten",
         "needsDesktop": "Å planlegge et kart fra en beskrivelse krever skrivebordsappen.",
-        "disclosure": "Beskrivelsen sendes til teksttjenesten du har satt opp (Gemini eller Groq). Gratisnivåer har grenser, og leverandøren kan bruke det du sender. Ellers forlater ingenting appen.",
         "goalKind": {
           "capture": "Seier ved å ta målbyen",
           "defeat": "Seier ved å beseire vaktene i målsonen",
@@ -160,28 +240,20 @@
         "planSet": "Plan klar: {{title}}",
         "workspace": {
           "title": "Beskriv kartet",
-          "read": "Hva planen sier",
           "zones": "Soner",
-          "empty": "Planen tegnes her når teksttjenesten har lest beskrivelsen din.",
           "schematic": "Skisse, ikke det endelige terrenget",
           "close": "Lukk",
           "bossAlone": "{{name}}, alene bak en enveisportal",
           "weeklyValue": "{{count}} per uke, nivå {{from}} til {{to}}",
           "row": {
-            "players": "Spillere",
-            "zones": "Soner",
-            "mapSize": "Kartstørrelse",
             "weekly": "Ukentlige monstre",
-            "goal": "Mål",
             "links": "Lenker",
             "boss": "Boss"
           }
         },
         "picture": {
           "send": "Send også bildet bak kartet, så planen følger det",
-          "disclosure": "Bildet krympes til 1024 px og sendes til Gemini sammen med beskrivelsen; det lagres ikke. Bare Gemini leser bilder.",
-          "use": "Bruk denne planen på kartet",
-          "useHint": "Brukes når du klikker Fullfør eller Generer: navn, fare, målet, helter, gjenstander og historien. Ikke testet i spillet."
+          "use": "Bruk denne planen på kartet"
         },
         "refine": {
           "label": "Endre planen",
@@ -227,7 +299,6 @@
         "failed": "Tekstjenesten klarte ikke å lage en plan. Prøv igjen eller beskriv kartet annerledes.",
         "danger": "Fare (1 til 5)",
         "use": "Bruk denne planen",
-        "useHint": "Setter spillmalen og kartstørrelsen under. Ikke testet i spillet.",
         "goal": "Mål: {{zone}}",
         "role": {
           "start": "Start",

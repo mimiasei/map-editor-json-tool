@@ -8,7 +8,8 @@ import { useTranslation } from 'react-i18next'
 import { X } from '@/components/ui/icons'
 import { Button } from '@/components/ui/button'
 import TextWriterSettingsDialog from '@/components/story/TextWriterSettingsDialog'
-import { PlanLeft, PlanRight, usePlanSession, type PlannedTemplate } from '@/components/common/MapPlanPanel'
+import { usePlanSession, type PlannedTemplate } from '@/components/common/MapPlanPanel'
+import PlanFlow from '@/components/common/PlanFlow'
 import { PictureEditor, PictureSetup, usePictureSession } from '@/components/common/PictureEditor'
 import { createMapFromMask, createMapWith } from '@/lib/create-map'
 import { readDetailMap } from '@/lib/map-grid/image-legend'
@@ -145,9 +146,6 @@ export default function MapFromImageView({ onClose, onCreated }: Props) {
         <div className="space-y-3 border-b border-border p-4 md:min-h-0 md:overflow-y-auto md:border-b-0 md:border-r">
           <p className="text-xs text-muted-foreground">{t(`${K}.intro`)}</p>
           <PictureSetup p={p} disabled={creating} />
-          <div className="space-y-2 border-t border-border pt-3">
-            <PlanLeft s={s} disabled={creating} onMap={{ pictureUrl: p.pictureUrl }} />
-          </div>
         </div>
 
         <div className="flex min-h-0 flex-col">
@@ -156,7 +154,7 @@ export default function MapFromImageView({ onClose, onCreated }: Props) {
             {tabButton('plan', t(`${K}.tabPlan`))}
           </div>
           <div className="space-y-2 p-4 md:min-h-0 md:flex-1 md:overflow-y-auto">
-            {tab === 'picture' ? <PictureEditor p={p} /> : <PlanRight s={s} />}
+            {tab === 'picture' ? <PictureEditor p={p} /> : <PlanFlow s={s} disabled={creating} onMap={{ pictureUrl: p.pictureUrl }} />}
           </div>
         </div>
       </div>

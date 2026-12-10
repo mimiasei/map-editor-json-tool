@@ -38,7 +38,7 @@ På fanen **Bilde** gir **Fyll en form** en form betydningen du velger under **M
 
 ## Planen i samme vindu {#plan-here}
 
-Beskrivelsesfeltet til venstre og fanen **Plan** virker som for et tilfeldig kart. Med en plan lager **Opprett** kartet fra bildet og fullfører det så med Generer på kartet og planen; uten plan maler du videre og fullfører selv.
+Fanen **Plan** har de samme to trinnene som for et tilfeldig kart: **Beskrivelse**, så **Gjennomgang**. Med en plan lager **Opprett** kartet fra bildet og fullfører det så med Generer på kartet og planen; uten plan maler du videre og fullfører selv.
 
 ## Beskriv kartet {#describe}
 

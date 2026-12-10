@@ -108,6 +108,87 @@
     },
     "generateRandomMapDialog": {
       "plan": {
+        "flow": {
+          "app": "Karteneditor",
+          "crumbRandom": "Zufallskarten-Generator",
+          "crumbOnMap": "Auf Karte generieren",
+          "stepsLabel": "Schritte",
+          "steps": {
+            "brief": "Beschreibung",
+            "review": "Prüfen",
+            "generate": "Generieren"
+          },
+          "briefIntro": "Beschreibe die Karte mit eigenen Worten. Der Textdienst plant ihre Zonen, und du prüfst den Plan, bevor etwas angewendet wird.",
+          "briefIntroEdit": "Überarbeite die Beschreibung ausgehend vom aktuellen Plan und prüfe dann die neue Interpretation.",
+          "briefCard": "Kartenbeschreibung",
+          "optional": "Optional",
+          "editing": "Vorhandene Beschreibung wird bearbeitet",
+          "description": "Beschreibung der Karte",
+          "usedForPlan": "Diese Beschreibung wurde für den aktuellen Plan verwendet.",
+          "textService": "Textdienst",
+          "textServiceSettings": "Einstellungen des Textdienstes",
+          "includeTitle": "Was dazugehört",
+          "includeIntro": "Ein paar Angaben helfen dem Dienst, deine Beschreibung zu deuten. Klicke auf eine, um einen Beispielsatz einzufügen.",
+          "include": {
+            "players": {
+              "title": "Spielerstarts",
+              "hint": "Wer startet wo? Nenne Fraktionen oder Startstädte.",
+              "phrase": "Spieler 1 startet im Süden als Tempel und Spieler 2 im Norden als Nekropole."
+            },
+            "terrain": {
+              "title": "Gelände",
+              "hint": "Beschreibe die wichtigsten Biome und wo sie liegen sollen.",
+              "phrase": "Der Norden besteht aus gefrorenen Marschen, die Mitte ist eine Lavawüste und der Süden grünes Gras."
+            },
+            "landmarks": {
+              "title": "Wahrzeichen",
+              "hint": "Platziere Städte, Übergänge oder Schatzfelder.",
+              "phrase": "Ein reiches Schatzfeld liegt nahe bei Spieler 1, und in der Mitte steht eine Ruinenstadt."
+            },
+            "win": {
+              "title": "Siegbedingung",
+              "hint": "Sage, was die Spieler erobern oder halten müssen, um zu gewinnen.",
+              "phrase": "Um zu gewinnen, muss ein Spieler die Zielstadt in der Kartenmitte erobern und eine Woche lang halten."
+            }
+          },
+          "currentPlan": "Aktueller Plan · {{title}}",
+          "currentPlanNote": "Prüfe nach dem Aktualisieren der Beschreibung die neue Interpretation, bevor du sie anwendest.",
+          "chip": {
+            "players_one": "{{count}} Spieler",
+            "players_other": "{{count}} Spieler",
+            "zones_one": "{{count}} Zone",
+            "zones_other": "{{count}} Zonen",
+            "heroes_one": "{{count}} zusätzlicher Held",
+            "heroes_other": "{{count}} zusätzliche Helden",
+            "items_one": "{{count}} Gegenstand",
+            "items_other": "{{count}} Gegenstände",
+            "wishes_one": "{{count}} Wunsch umgesetzt",
+            "wishes_other": "{{count}} Wünsche umgesetzt",
+            "story": "Geschichte: {{title}}"
+          },
+          "backToReview": "Zurück zur Prüfung",
+          "update": "Kartenplan aktualisieren",
+          "reviewTitle": "Kartenplan prüfen",
+          "editBrief": "Beschreibung bearbeiten",
+          "mapName": "Kartenname",
+          "interpreted": "Gedeutetes Layout",
+          "schematicTag": "Schematische Vorschau",
+          "notTerrain": "Nicht das endgültige Gelände",
+          "zonesIntro": "Klappe eine Zone auf, um ihre Einstellungen zu prüfen oder anzupassen.",
+          "zoneName": "Name",
+          "playerStart": "Start von Spieler {{n}}",
+          "roleLong": {
+            "start": "Startzone",
+            "neutral": "Neutrale Zone",
+            "treasure": "Schatzzone",
+            "goal": "Zielzone"
+          },
+          "richness": "Beute",
+          "resources": "Ressourcen",
+          "terrain": "Gelände",
+          "winTitle": "Siegbedingung",
+          "goalZone": "Zielzone: {{name}}"
+        },
         "title": "Karte beschreiben (optional)",
         "placeholder": "Beschreibe die Karte, wie du möchtest: die Orte, wer wo startet, das Ziel, wovon die Karte mehr oder weniger haben soll (Bäume, Berge, Kreaturenbanken …), die Quests, sogar Akte …",
         "characters": "{{count}} Zeichen",
@@ -134,7 +215,6 @@
         "planning": "Plane …",
         "setUp": "Textdienst einrichten",
         "needsDesktop": "Eine Karte aus einer Beschreibung zu planen braucht die Desktop-App.",
-        "disclosure": "Die Beschreibung wird an den eingerichteten Textdienst (Gemini oder Groq) gesendet. Kostenlose Stufen haben Limits, und der Anbieter darf das Gesendete nutzen. Sonst verlässt nichts die App.",
         "goalKind": {
           "capture": "Sieg durch Einnahme der Zielstadt",
           "defeat": "Sieg durch Besiegen der Wachen der Zielzone",
@@ -160,28 +240,20 @@
         "planSet": "Plan fertig: {{title}}",
         "workspace": {
           "title": "Karte beschreiben",
-          "read": "Was der Plan sagt",
           "zones": "Zonen",
-          "empty": "Der Plan wird hier gezeichnet, sobald der Textdienst deine Beschreibung gelesen hat.",
           "schematic": "Schema, nicht das endgültige Gelände",
           "close": "Schließen",
           "bossAlone": "{{name}}, allein hinter einem Einweg-Portal",
           "weeklyValue": "{{count}} pro Woche, Stufe {{from}} bis {{to}}",
           "row": {
-            "players": "Spieler",
-            "zones": "Zonen",
-            "mapSize": "Kartengröße",
             "weekly": "Wöchentliche Monster",
-            "goal": "Ziel",
             "links": "Verbindungen",
             "boss": "Boss"
           }
         },
         "picture": {
           "send": "Auch das Bild hinter der Karte senden, damit der Plan ihm folgt",
-          "disclosure": "Das Bild wird auf 1024 px verkleinert und mit der Beschreibung an Gemini gesendet; es wird nicht gespeichert. Nur Gemini liest Bilder.",
-          "use": "Diesen Plan auf der Karte verwenden",
-          "useHint": "Wird bei Fertigstellen oder Generieren angewendet: Namen, Gefahr, das Ziel, Helden, Gegenstände und die Geschichte. Im Spiel ungetestet."
+          "use": "Diesen Plan auf der Karte verwenden"
         },
         "refine": {
           "label": "Plan ändern",
@@ -227,7 +299,6 @@
         "failed": "Der Textdienst konnte keinen Plan erstellen. Versuche es erneut oder beschreibe die Karte anders.",
         "danger": "Gefahr (1 bis 5)",
         "use": "Diesen Plan verwenden",
-        "useHint": "Setzt die Spielvorlage und die Kartengröße unten. Im Spiel ungetestet.",
         "goal": "Ziel: {{zone}}",
         "role": {
           "start": "Start",

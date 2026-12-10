@@ -38,7 +38,7 @@ Sous l’onglet **Image**, **Remplir une forme** donne à une forme le sens choi
 
 ## Le plan dans la même fenêtre {#plan-here}
 
-La zone de description à gauche et l’onglet **Plan** fonctionnent comme pour une carte aléatoire. Avec un plan, **Créer** fait la carte depuis l’image puis la termine avec Générer sur la carte et le plan ; sans plan, vous peignez et terminez vous-même.
+L’onglet **Plan** a les mêmes deux écrans que pour une carte aléatoire : **Description**, puis **Vérification**. Avec un plan, **Créer** fait la carte depuis l’image puis la termine avec Générer sur la carte et le plan ; sans plan, vous peignez et terminez vous-même.
 
 ## Décrire la carte {#describe}
 

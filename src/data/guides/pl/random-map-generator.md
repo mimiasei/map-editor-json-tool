@@ -15,7 +15,7 @@ Kliknij **Generuj losową mapę** (Ctrl+Alt+R). Wybierz **Nazwa mapy**, **Rozmia
 
 ## Opisz mapę {#describe}
 
-Kliknij **Opisz mapę z pomocą AI…**, aby otworzyć okno: po lewej twój opis i to, co mówi plan, po prawej plan narysowany jako schemat (diagram, nie ostateczny teren) z listą stref. Opisz mapę własnymi słowami, tak długo jak chcesz: miejsca, kto zaczyna gdzie, cel i czego mapa ma mieć więcej lub mniej (drzew, gór, banków stworzeń). Potem kliknij **Zaplanuj strefy**. Usługa tekstowa (klucz z Kreatora historii, Gemini lub Groq) odpowie planem: strefy, biomy, zagrożenie i połączenia. Zmień nazwy stref lub ich zagrożenie, potem **Użyj tego planu**: stanie się szablonem gry i ustawi rozmiar mapy. Opis opuszcza aplikację; darmowe plany mają limity. Nieprzetestowane w grze.
+Kliknij **Opisz mapę z pomocą AI…**, aby otworzyć okno z dwoma ekranami. **Opis** zawiera twój tekst; karty pod **Co uwzględnić** dodają do niego przykładowe zdanie. Opisz mapę własnymi słowami, tak długo jak chcesz: miejsca, kto zaczyna gdzie, cel i czego mapa ma mieć więcej lub mniej (drzew, gór, banków stworzeń). Potem kliknij **Zaplanuj strefy**. Usługa tekstowa (klucz z Kreatora historii, Gemini lub Groq) odpowie planem: strefy, biomy, zagrożenie i połączenia. Na ekranie **Przegląd** plan jest schematem obok listy stref; rozwiń strefę, aby zmienić jej nazwę lub ustawienia, potem **Użyj tego planu**: stanie się szablonem gry i ustawi rozmiar mapy. Opis opuszcza aplikację; darmowe plany mają limity. Nieprzetestowane w grze.
 
 ## Nazwy i zadanie celu {#plan-story}
 
@@ -40,7 +40,7 @@ Jeśli opis mówi, jakie mają być zadania, albo dzieli grę na akty, plan zawi
 
 ## Zmień plan {#refine}
 
-Pod listą stref **Zmień plan** przyjmuje życzenie, na przykład „utrudnij Mordor” lub „dodaj trzeciego gracza”. Usługa dostaje twój opis, obecny plan (z twoimi zmianami) i życzenie, a zwraca cały plan; panel wypisuje, co się zmieniło. **Cofnij ostatnią zmianę** przywraca poprzedni plan. Każda strefa pokazuje też rolę, biomy (kliknij, aby zmienić, od 1 do 3), rozmiar i zagrożenie.
+Na ekranie **Przegląd** pod schematem **Zmień plan** przyjmuje życzenie, na przykład „utrudnij Mordor” lub „dodaj trzeciego gracza”. Usługa dostaje twój opis, obecny plan (z twoimi zmianami) i życzenie, a zwraca cały plan; panel wypisuje, co się zmieniło. **Cofnij ostatnią zmianę** przywraca poprzedni plan. Każdą strefę można rozwinąć, a pokaże biomy (kliknij, aby zmienić, od 1 do 3), rozmiar i zagrożenie.
 
 ## Co może ustawić opis {#describe-sets}
 

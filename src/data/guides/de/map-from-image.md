@@ -38,7 +38,7 @@ Auf dem Reiter **Bild** gibt **Fläche füllen** einer Fläche die Bedeutung, di
 
 ## Plan im selben Fenster {#plan-here}
 
-Das Beschreibungsfeld links und der Reiter **Plan** funktionieren wie bei einer Zufallskarte. Mit Plan erstellt **Erstellen** die Karte aus dem Bild und schließt sie dann mit Auf der Karte generieren und dem Plan ab; ohne Plan malst du weiter und schließt sie selbst ab.
+Der Reiter **Plan** hat dieselben zwei Schritte wie bei einer Zufallskarte: **Beschreibung**, dann **Prüfen**. Mit Plan erstellt **Erstellen** die Karte aus dem Bild und schließt sie dann mit Auf der Karte generieren und dem Plan ab; ohne Plan malst du weiter und schließt sie selbst ab.
 
 ## Die Karte beschreiben {#describe}
 

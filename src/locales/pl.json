@@ -108,6 +108,97 @@
     },
     "generateRandomMapDialog": {
       "plan": {
+        "flow": {
+          "app": "Edytor map",
+          "crumbRandom": "Generator map losowych",
+          "crumbOnMap": "Generowanie na mapie",
+          "stepsLabel": "Kroki",
+          "steps": {
+            "brief": "Opis",
+            "review": "Przegląd",
+            "generate": "Generowanie"
+          },
+          "briefIntro": "Opisz mapę własnymi słowami. Usługa tekstowa zaplanuje jej strefy, a Ty przejrzysz plan, zanim cokolwiek zostanie zastosowane.",
+          "briefIntroEdit": "Popraw opis na podstawie bieżącego planu, a następnie przejrzyj zaktualizowaną interpretację.",
+          "briefCard": "Opis mapy",
+          "optional": "Opcjonalnie",
+          "editing": "Edycja istniejącego opisu",
+          "description": "Opis mapy",
+          "usedForPlan": "To opis użyty w bieżącym planie.",
+          "textService": "Usługa tekstowa",
+          "textServiceSettings": "Ustawienia usługi tekstowej",
+          "includeTitle": "Co uwzględnić",
+          "includeIntro": "Kilka szczegółów pomaga usłudze zinterpretować opis. Kliknij jeden, aby dodać przykładowe zdanie.",
+          "include": {
+            "players": {
+              "title": "Starty graczy",
+              "hint": "Kto zaczyna gdzie? Podaj frakcje lub miasta startowe.",
+              "phrase": "Gracz 1 zaczyna jako Świątynia na południu, a gracz 2 jako Nekropolia na północy."
+            },
+            "terrain": {
+              "title": "Teren",
+              "hint": "Opisz główne biomy i gdzie mają się znaleźć.",
+              "phrase": "Północ to zamarznięte moczary, środek to lawowa pustynia, a południe to zielona trawa."
+            },
+            "landmarks": {
+              "title": "Punkty orientacyjne",
+              "hint": "Rozmieść miasta, przeprawy lub pola skarbów.",
+              "phrase": "Bogate pole skarbów leży blisko gracza 1, a pośrodku stoi miasto w ruinie."
+            },
+            "win": {
+              "title": "Warunek zwycięstwa",
+              "hint": "Napisz, co gracze muszą zdobyć lub utrzymać, aby wygrać.",
+              "phrase": "Aby wygrać, gracz musi zdobyć miasto-cel pośrodku mapy i utrzymać je przez tydzień."
+            }
+          },
+          "currentPlan": "Bieżący plan · {{title}}",
+          "currentPlanNote": "Po zaktualizowaniu opisu przejrzyj nową interpretację, zanim ją zastosujesz.",
+          "chip": {
+            "players_one": "{{count}} gracz",
+            "players_few": "{{count}} graczy",
+            "players_many": "{{count}} graczy",
+            "players_other": "{{count}} gracza",
+            "zones_one": "{{count}} strefa",
+            "zones_few": "{{count}} strefy",
+            "zones_many": "{{count}} stref",
+            "zones_other": "{{count}} strefy",
+            "heroes_one": "{{count}} dodatkowy bohater",
+            "heroes_few": "{{count}} dodatkowych bohaterów",
+            "heroes_many": "{{count}} dodatkowych bohaterów",
+            "heroes_other": "{{count}} dodatkowego bohatera",
+            "items_one": "{{count}} przedmiot",
+            "items_few": "{{count}} przedmioty",
+            "items_many": "{{count}} przedmiotów",
+            "items_other": "{{count}} przedmiotu",
+            "wishes_one": "{{count}} życzenie uwzględnione",
+            "wishes_few": "{{count}} życzenia uwzględnione",
+            "wishes_many": "{{count}} życzeń uwzględnionych",
+            "wishes_other": "{{count}} życzenia uwzględnionego",
+            "story": "Historia: {{title}}"
+          },
+          "backToReview": "Wróć do przeglądu",
+          "update": "Zaktualizuj plan mapy",
+          "reviewTitle": "Przegląd planu mapy",
+          "editBrief": "Edytuj opis",
+          "mapName": "Nazwa mapy",
+          "interpreted": "Zinterpretowany układ",
+          "schematicTag": "Podgląd schematyczny",
+          "notTerrain": "To nie jest ostateczny teren",
+          "zonesIntro": "Rozwiń strefę, aby przejrzeć lub zmienić jej ustawienia.",
+          "zoneName": "Nazwa",
+          "playerStart": "Start gracza {{n}}",
+          "roleLong": {
+            "start": "Strefa startowa",
+            "neutral": "Strefa neutralna",
+            "treasure": "Strefa skarbów",
+            "goal": "Strefa celu"
+          },
+          "richness": "Łupy",
+          "resources": "Zasoby",
+          "terrain": "Teren",
+          "winTitle": "Warunek zwycięstwa",
+          "goalZone": "Strefa celu: {{name}}"
+        },
         "title": "Opisz mapę (opcjonalnie)",
         "placeholder": "Opisz mapę jak chcesz: miejsca, kto zaczyna gdzie, cel, czego mapa ma mieć więcej lub mniej (drzew, gór, banków stworzeń…), zadania, nawet akty…",
         "characters": "Znaków: {{count}}",
@@ -134,7 +225,6 @@
         "planning": "Planowanie…",
         "setUp": "Skonfiguruj usługę tekstową",
         "needsDesktop": "Planowanie mapy z opisu wymaga aplikacji na komputer.",
-        "disclosure": "Opis jest wysyłany do skonfigurowanej usługi tekstowej (Gemini lub Groq). Darmowe plany mają limity, a dostawca może wykorzystać to, co wysyłasz. Nic innego nie opuszcza aplikacji.",
         "goalKind": {
           "capture": "Wygrana przez zdobycie miasta-celu",
           "defeat": "Wygrana przez pokonanie strażników strefy celu",
@@ -160,28 +250,20 @@
         "planSet": "Plan gotowy: {{title}}",
         "workspace": {
           "title": "Opisz mapę",
-          "read": "Co mówi plan",
           "zones": "Strefy",
-          "empty": "Plan zostanie tu narysowany, gdy usługa tekstowa przeczyta twój opis.",
           "schematic": "Schemat, nie ostateczny teren",
           "close": "Zamknij",
           "bossAlone": "{{name}}, sam za portalem jednokierunkowym",
           "weeklyValue": "{{count}} tygodniowo, poziom {{from}} do {{to}}",
           "row": {
-            "players": "Gracze",
-            "zones": "Strefy",
-            "mapSize": "Rozmiar mapy",
             "weekly": "Cotygodniowe potwory",
-            "goal": "Cel",
             "links": "Połączenia",
             "boss": "Boss"
           }
         },
         "picture": {
           "send": "Wyślij także obraz za mapą, aby plan się do niego stosował",
-          "disclosure": "Obraz jest zmniejszany do 1024 px i wysyłany do Gemini razem z opisem; nie jest przechowywany. Tylko Gemini czyta obrazy.",
-          "use": "Użyj tego planu na mapie",
-          "useHint": "Zastosowany po kliknięciu Zakończ lub Generuj: nazwy, zagrożenie, cel, bohaterowie, przedmioty i historia. Nieprzetestowane w grze."
+          "use": "Użyj tego planu na mapie"
         },
         "refine": {
           "label": "Zmień plan",
@@ -227,7 +309,6 @@
         "failed": "Usługa tekstowa nie mogła stworzyć planu. Spróbuj ponownie lub opisz mapę inaczej.",
         "danger": "Zagrożenie (1 do 5)",
         "use": "Użyj tego planu",
-        "useHint": "Ustawia szablon gry i rozmiar mapy poniżej. Nieprzetestowane w grze.",
         "goal": "Cel: {{zone}}",
         "role": {
           "start": "Start",

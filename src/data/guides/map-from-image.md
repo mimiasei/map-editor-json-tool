@@ -38,7 +38,7 @@ On the **Picture** tab, **Fill a shape** gives a shape the meaning you pick unde
 
 ## Plan in the same window {#plan-here}
 
-The description box on the left and the **Plan** tab work as for a random map. With a plan, **Create** makes the map from the picture and then finishes it with Generate on map and the plan; without one you paint on and finish it yourself.
+The **Plan** tab has the same two screens as a random map: **Brief** for the description, then **Review**. With a plan, **Create** makes the map from the picture and then finishes it with Generate on map and the plan; without one you paint on and finish it yourself.
 
 ## Describe the map {#describe}
 

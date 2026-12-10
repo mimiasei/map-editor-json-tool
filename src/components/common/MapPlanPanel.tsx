@@ -1,31 +1,20 @@
 // ─── Random map dialog — "describe the map", the AI plans the zones (issue #332) ────
-// The description goes to the text writer (Rust), which returns a validated zone plan. The plan is shown as a list the player can
-// rename and soften before it becomes the dialog's game template. Nothing the model wrote reaches the map except zone names in this
-// list and the picks from fixed lists the validator accepted.
+// The description goes to the text writer (Rust), which returns a validated zone plan. The plan is shown in two screens, Brief and Review
+// (PlanFlow), where the player can rename and soften it before it becomes the dialog's game template. Nothing the model wrote reaches the map
+// except zone names in the review and the picks from fixed lists the validator accepted.
 
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
-import { Settings2 } from '@/components/ui/icons'
-import { biomeName } from '@/lib/map-grid/terrain-names'
-import type { BiomeId } from '@/lib/map-grid/terrain-colors'
-import { TRANSLATABLE_LANGUAGES, languageLabel } from '@/lib/languages'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Checkbox } from '@/components/ui/checkbox'
-import { Textarea } from '@/components/ui/textarea'
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import PlanSchematic from '@/components/common/PlanSchematic'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import PlanFlow from '@/components/common/PlanFlow'
 import TextWriterSettingsDialog from '@/components/story/TextWriterSettingsDialog'
 import { interactableSubcategoryName } from '@/lib/map-grid/interactable-subcategories'
 import { diffPlans, type PlanChange } from '@/lib/rmg/plan-diff'
 import { pictureFromUrl } from '@/lib/rmg/plan-picture'
-import { MAX_PLAN_PROMPT_CHARS, describeError, onWriterStatus, planMapFromPrompt, refineMapPlan, textWriterReady, textWriterSupported, type TextWriterError } from '@/lib/text-writer'
-import { factionDisplayName } from '@/lib/factions'
+import { describeError, onWriterStatus, planMapFromPrompt, refineMapPlan, textWriterReady, textWriterSupported, type TextWriterError } from '@/lib/text-writer'
 import { useCatalogStore } from '@/store/useCatalogStore'
-import DurationField from '@/components/common/DurationField'
-import { isBossZone, PLAN_AMOUNTS, PLAN_BIOMES, PLAN_FACTIONS, type PlanFaction, PLAN_GOALS, PLAN_MAP_SIZES, PLAN_SIZES, validateZonePlan, zonePlanToGameTemplate, type ZonePlan } from '@/lib/rmg/zone-plan'
+import { PLAN_MAP_SIZES, validateZonePlan, zonePlanToGameTemplate, type ZonePlan } from '@/lib/rmg/zone-plan'
 import { readBundledGameTemplateJson } from '@/lib/rmg/rmg-template-catalog'
 import { presetKey } from '@/lib/map-size'
 
@@ -53,20 +42,7 @@ interface Props {
   onMap?: { pictureUrl: string | null }
 }
 
-/** The goal zone has to fit the kind: the enemy start zone for a hero goal (the last start zone, the first is the player), a zone that is not a start zone otherwise. */
-function goalFor(plan: ZonePlan, kind: ZonePlan['goal']['kind']): ZonePlan['goal'] {
-  const isStart = (id: string) => plan.zones.find((z) => z.id === id)?.role === 'start'
-  if (kind === 'hero') {
-    if (plan.boss) return { kind, zone: plan.boss.zone }
-    const starts = plan.zones.filter((z) => z.role === 'start')
-    return { kind, zone: isStart(plan.goal.zone) ? plan.goal.zone : starts[starts.length - 1].id }
-  }
-  if (!isStart(plan.goal.zone)) return { kind, zone: plan.goal.zone }
-  return { kind, zone: (plan.zones.find((z) => z.role === 'goal') ?? plan.zones.find((z) => z.role !== 'start') ?? plan.zones[0]).id }
-}
-
-
-/** Everything the plan windows share: the description, the service's plan, the edits, the refine round trips and the final "use". */
+/** Everything the plan screens share: the description, the service's plan, the edits, the refine round trips and the final "use". */
 export function usePlanSession({ onMap, onUse, onApplied }: { onMap?: Props['onMap']; onUse: (planned: PlannedTemplate) => void; onApplied?: (planned: PlannedTemplate) => void }) {
   const { t } = useTranslation()
   const [text, setText] = useState('')
@@ -76,6 +52,9 @@ export function usePlanSession({ onMap, onUse, onApplied }: { onMap?: Props['onM
   const [status, setStatus] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [plan, setPlan] = useState<ZonePlan | null>(null)
+  const [step, setStep] = useState<'brief' | 'review'>('brief')
+  /** The description the current plan was made from, so the brief can say whether it was edited since. */
+  const [planText, setPlanText] = useState('')
   const [withStory, setWithStory] = useState(true)
   const [textLang, setTextLang] = useState('english')
   const [holdDays, setHoldDays] = useState(0)
@@ -105,9 +84,13 @@ export function usePlanSession({ onMap, onUse, onApplied }: { onMap?: Props['onM
     setStatus('')
     try {
       const picture = onMap?.pictureUrl && sendPicture ? await pictureFromUrl(onMap.pictureUrl) : undefined
-      setPlan(await planMapFromPrompt(text, picture))
+      const next = await planMapFromPrompt(text, picture)
+      setPlan(next)
+      setPlanText(text)
+      setSelected(next.zones[0]?.id ?? null)
       setHistory([])
       setChanges(null)
+      setStep('review')
     } catch (e) {
       setError(describeError(e as TextWriterError) ?? t('common.generateRandomMapDialog.plan.failed'))
     } finally {
@@ -181,206 +164,21 @@ export function usePlanSession({ onMap, onUse, onApplied }: { onMap?: Props['onM
   const setZone = (id: string, patch: Partial<ZonePlan['zones'][number]>) =>
     setPlan((p) => (p ? { ...p, zones: p.zones.map((z) => (z.id === id ? { ...z, ...patch } : z)) } : p))
   const nameOf = (id: string) => plan?.zones.find((z) => z.id === id)?.name ?? id
-  const settingsLine = plan?.settings
+  const settingsList = plan?.settings
     ? [
         ...(['trees', 'mountains', 'rocks', 'obstacles', 'treasure', 'interactables', 'guards'] as const).flatMap((k) => (plan.settings?.[k] ? [`${t(`common.generateRandomMapDialog.plan.setting.${k}`)}: ${t(`common.generateRandomMapDialog.plan.level.${plan.settings[k]}`)}`] : [])),
         ...(plan.settings.exclude?.length ? [`${t('common.generateRandomMapDialog.plan.setting.exclude')}: ${plan.settings.exclude.map((c) => interactableSubcategoryName(c)).join(', ')}`] : []),
-      ].join('; ')
-    : ''
+      ]
+    : []
 
   const k = 'common.generateRandomMapDialog.plan'
   const starts = plan ? plan.zones.filter((z) => z.role === 'start').length : 0
   const linkCounts = plan ? (['road', 'guarded', 'portal'] as const).flatMap((kind) => { const n = plan.links.filter((l) => l.kind === kind).length; return n > 0 ? [`${n} ${t(`${k}.link.${kind}`)}`] : [] }) : []
   const supported = textWriterSupported()
-  return { text, setText, ready, settingsOpen, setSettingsOpen, busy, status, error, plan, setPlan, withStory, setWithStory, textLang, setTextLang, holdDays, setHoldDays, change, setChange, sendPicture, setSendPicture, catalog, history, changes, selected, setSelected, refreshReady, runPlan, runRefine, undoRefine, toggleBiome, changeLine, applyPlan, setZone, nameOf, settingsLine, starts, linkCounts, supported }
+  return { text, setText, ready, settingsOpen, setSettingsOpen, busy, status, error, plan, setPlan, step, setStep, planText, withStory, setWithStory, textLang, setTextLang, holdDays, setHoldDays, change, setChange, sendPicture, setSendPicture, catalog, history, changes, selected, setSelected, refreshReady, runPlan, runRefine, undoRefine, toggleBiome, changeLine, applyPlan, setZone, nameOf, settingsList, starts, linkCounts, supported }
 }
 
 export type PlanSession = ReturnType<typeof usePlanSession>
-
-/** The left side: the description, the picture choice, what the plan says, the refine box and the story options. */
-export function PlanLeft({ s, disabled, onMap }: { s: PlanSession; disabled?: boolean; onMap?: Props['onMap'] }) {
-  const { t } = useTranslation()
-  const k = PLAN_KEY
-  const { text, setText, ready, setSettingsOpen, busy, status, error, plan, setPlan, withStory, setWithStory, textLang, setTextLang, holdDays, setHoldDays, change, setChange, sendPicture, setSendPicture, history, changes, runPlan, runRefine, undoRefine, changeLine, nameOf, settingsLine, starts, linkCounts } = s
-  const row = (label: string, value: string) => (
-    <div className="flex items-baseline justify-between gap-3 text-xs">
-      <span className="text-muted-foreground">{label}</span>
-      <span className="text-right font-medium">{value}</span>
-    </div>
-  )
-  return (
-    <>
-              <Label className="text-xs">{t(`${k}.title`)}</Label>
-              <Textarea
-                value={text}
-                maxLength={MAX_PLAN_PROMPT_CHARS}
-                rows={8}
-                className="min-h-32 resize-y text-sm"
-                placeholder={t(`${k}.placeholder`)}
-                onChange={(e) => setText(e.target.value)}
-                disabled={disabled || busy}
-              />
-              <div className="flex flex-wrap items-center gap-2">
-                {ready ? (
-                  <Button type="button" size="sm" className="h-8" onClick={() => void runPlan()} disabled={disabled || busy || text.trim().length < 10}>
-                    {busy ? t(`${k}.planning`) : t(`${k}.plan`)}
-                  </Button>
-                ) : (
-                  <Button type="button" size="sm" variant="outline" className="h-8" onClick={() => setSettingsOpen(true)}>
-                    {t(`${k}.setUp`)}
-                  </Button>
-                )}
-                {ready && (
-                  <Button type="button" size="icon" variant="ghost" className="h-8 w-8" title={t('story.textWriterSettingsDialog.textWriter')} aria-label={t('story.textWriterSettingsDialog.textWriter')} onClick={() => setSettingsOpen(true)}>
-                    <Settings2 className="h-4 w-4" />
-                  </Button>
-                )}
-                <span className="text-[11px] text-muted-foreground tabular-nums">{t(`${k}.characters`, { count: text.length })}</span>
-                {busy && status && <span className="truncate text-[11px] text-muted-foreground">{status}</span>}
-              </div>
-              {onMap?.pictureUrl && (
-                <label className="flex items-center gap-2 rounded border border-border p-2 text-xs">
-                  <img src={onMap.pictureUrl} alt="" className="h-12 w-12 shrink-0 rounded object-cover" />
-                  <Checkbox checked={sendPicture} onCheckedChange={(v) => setSendPicture(v === true)} />
-                  <span>{t(`${k}.picture.send`)}</span>
-                </label>
-              )}
-              <p className="text-[11px] text-muted-foreground">{t(`${k}.disclosure`)}{onMap?.pictureUrl && sendPicture ? ` ${t(`${k}.picture.disclosure`)}` : ''}</p>
-              {error && <p className="text-xs text-destructive">{error}</p>}
-
-              {plan && (
-                <>
-                  <div className="space-y-1 border-t border-border pt-2">
-                    <Label className="text-xs">{t(`${k}.workspace.read`)}</Label>
-                    {row(t(`${k}.workspace.row.players`), String(starts))}
-                    {row(t(`${k}.workspace.row.zones`), String(plan.zones.length))}
-                    {row(t(`${k}.workspace.row.mapSize`), `${plan.mapSize} (${PLAN_MAP_SIZES[plan.mapSize]}²)`)}
-                    {row(t(`${k}.workspace.row.goal`), `${t(`${k}.goalKind.${plan.goal.kind}`)}: ${nameOf(plan.goal.zone)}`)}
-                    {row(t(`${k}.workspace.row.links`), linkCounts.join(' · '))}
-                    {plan.weeklyMonsters && row(t(`${k}.workspace.row.weekly`), t(`${k}.workspace.weeklyValue`, { count: plan.weeklyMonsters.count, from: plan.weeklyMonsters.tierMin, to: plan.weeklyMonsters.tierMax }))}
-                    {plan.boss && row(t(`${k}.workspace.row.boss`), t(`${k}.workspace.bossAlone`, { name: plan.boss.name }))}
-                    <div className="flex items-center gap-2 pt-1 text-[11px] text-muted-foreground">
-                      <Select value={plan.goal.kind} onValueChange={(v) => setPlan({ ...plan, goal: goalFor(plan, v as ZonePlan['goal']['kind']) })}>
-                        <SelectTrigger className="h-6 flex-1 text-xs" title={t(`${k}.goalKindHint`)}><SelectValue /></SelectTrigger>
-                        <SelectContent>{PLAN_GOALS.map((g) => <SelectItem key={g} value={g} disabled={(g === 'hero' && !plan.boss && starts < 2) || (g === 'enemies' && starts < 2)}>{t(`${k}.goalKind.${g}`)}</SelectItem>)}</SelectContent>
-                      </Select>
-                    </div>
-                    {plan.goal.kind === 'capture' && <DurationField label={t('common.winConditionsPanel.timeToHold')} value={holdDays} onChange={setHoldDays} disabled={disabled} />}
-                    {plan.goal.kind === 'capture' && holdDays > 0 && <p className="text-[11px] text-muted-foreground">{t(`${k}.holdHint`, { days: holdDays })}</p>}
-                    {settingsLine && <p className="text-[11px] text-muted-foreground">{t(`${k}.settingsApplied`, { list: settingsLine })}</p>}
-                    {plan.heroes && plan.heroes.length > 0 && <p className="text-[11px] text-muted-foreground">{t(`${k}.extraHeroes`, { list: plan.heroes.map((h) => `${h.name} (${nameOf(h.zone)})`).join(', ') })}</p>}
-                    {plan.items && plan.items.length > 0 && <p className="text-[11px] text-muted-foreground">{t(`${k}.items`, { list: plan.items.map((i) => `${i.name} (${i.hero})`).join(', ') })}</p>}
-                    {plan.story && <p className="text-[11px] text-muted-foreground">{t(`${k}.story`, { title: plan.story.title, count: plan.story.beats.length, steps: plan.story.beats.map((b) => b.kind).join(' → ') })}</p>}
-                  </div>
-
-                  <div className="space-y-1 border-t border-border pt-2">
-                    <Label className="text-xs">{t(`${k}.refine.label`)}</Label>
-                    <Textarea value={change} rows={3} maxLength={2000} className="text-xs" placeholder={t(`${k}.refine.placeholder`)} onChange={(e) => setChange(e.target.value)} />
-                    <div className="flex items-center gap-2">
-                      <Button type="button" size="sm" variant="outline" className="h-7" onClick={() => void runRefine()} disabled={disabled || busy || change.trim().length < 3}>
-                        {busy ? t(`${k}.refine.working`) : t(`${k}.refine.button`)}
-                      </Button>
-                      {history.length > 0 && <Button type="button" size="sm" variant="ghost" className="h-7" onClick={undoRefine} disabled={busy}>{t(`${k}.refine.undo`)}</Button>}
-                    </div>
-                    {changes && <p className="text-[11px] text-muted-foreground">{changes.length === 0 ? t(`${k}.refine.nothing`) : t(`${k}.refine.changes`, { list: changes.map(changeLine).join('; ') })}</p>}
-                  </div>
-
-                  <div className="space-y-1.5 border-t border-border pt-2">
-                    <label className="flex items-center gap-2 text-xs">
-                      <Checkbox checked={withStory} onCheckedChange={(v) => setWithStory(v === true)} />
-                      {t(`${k}.withStory`)}
-                    </label>
-                    <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
-                      <span className="shrink-0">{t(`${k}.textLanguage`)}</span>
-                      <Select value={textLang} onValueChange={setTextLang}>
-                        <SelectTrigger className="h-6 w-44 text-xs" title={t(`${k}.textLanguageHint`)}><SelectValue /></SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="english">{t(`${k}.englishOnly`)}</SelectItem>
-                          {TRANSLATABLE_LANGUAGES.map((l) => <SelectItem key={l.id} value={l.id}>{languageLabel(l.id)}</SelectItem>)}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  </div>
-                </>
-              )}
-    </>
-  )
-}
-
-/** The right side: the plan as a schematic, then the zones. */
-export function PlanRight({ s }: { s: PlanSession }) {
-  const { t } = useTranslation()
-  const k = PLAN_KEY
-  const { plan, setPlan, selected, setSelected, setZone, toggleBiome, catalog } = s
-  return (
-    <>
-              {plan ? (
-                <>
-                  <Input value={plan.title} maxLength={40} className="h-8 text-base font-medium" onChange={(e) => setPlan({ ...plan, title: e.target.value })} />
-                  <PlanSchematic plan={plan} selectedId={selected} onSelect={setSelected} />
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-muted-foreground">
-                    <span><svg width="28" height="8" className="mr-1 inline"><line x1="1" y1="4" x2="27" y2="4" stroke="#b99b52" strokeWidth="3" strokeLinecap="round" /></svg>{t(`${k}.link.road`)}</span>
-                    <span><svg width="28" height="8" className="mr-1 inline"><line x1="1" y1="4" x2="27" y2="4" stroke="#b5533c" strokeWidth="3" strokeLinecap="round" strokeDasharray="5 3" /></svg>{t(`${k}.link.guarded`)}</span>
-                    <span><svg width="28" height="8" className="mr-1 inline"><line x1="1" y1="4" x2="27" y2="4" stroke="#8d6fd1" strokeWidth="3" strokeLinecap="round" strokeDasharray="1 4" /></svg>{t(`${k}.link.portal`)}</span>
-                    <span className="ml-auto">{t(`${k}.workspace.schematic`)}</span>
-                  </div>
-                  {plan.ignored && plan.ignored.length > 0 && (
-                    <div className="rounded border border-amber-500/40 bg-amber-500/10 p-2 text-xs text-amber-700 dark:text-amber-400">{t(`${k}.ignored`, { list: plan.ignored.join('; ') })}</div>
-                  )}
-                  <Label className="text-xs">{t(`${k}.workspace.zones`)}</Label>
-                  <div className="space-y-1">
-                    {plan.zones.map((z) => (
-                      <div key={z.id} id={`plan-zone-${z.id}`} className={`space-y-1 rounded p-1.5 ${selected === z.id ? 'bg-primary/10 ring-1 ring-primary' : 'bg-muted/30'}`} onClick={() => setSelected(z.id)}>
-                        <div className="flex items-center gap-1.5 text-xs">
-                          <Input value={z.name} maxLength={30} className="h-6 flex-1 text-xs" onChange={(e) => setZone(z.id, { name: e.target.value })} />
-                          {z.role === 'start' && (
-                            <Input value={z.hero ?? ''} maxLength={30} className="h-6 w-28 text-xs" placeholder={t(`${k}.hero`)} title={t(`${k}.hero`)} onChange={(e) => setZone(z.id, { hero: e.target.value })} />
-                          )}
-                          {z.role === 'start' && (
-                            <Select value={z.faction ?? 'any'} onValueChange={(v) => setZone(z.id, { faction: v === 'any' ? undefined : (v as PlanFaction) })}>
-                              <SelectTrigger className="h-6 w-28 text-xs" title={t(`${k}.faction`)}><SelectValue /></SelectTrigger>
-                              <SelectContent>
-                                <SelectItem value="any">{t(`${k}.factionAny`)}</SelectItem>
-                                {(Object.keys(PLAN_FACTIONS) as PlanFaction[]).map((f) => <SelectItem key={f} value={f}>{factionDisplayName(PLAN_FACTIONS[f], catalog?.factions)}</SelectItem>)}
-                              </SelectContent>
-                            </Select>
-                          )}
-                          <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-muted-foreground">{t(`${k}.role.${z.role}`)}</span>
-                        </div>
-                        <div className="flex flex-wrap items-center gap-1 text-xs">
-                          {PLAN_BIOMES.map((b, i) => {
-                            const on = z.biomes.includes(b)
-                            return (
-                              <button key={b} type="button" aria-pressed={on} onClick={() => toggleBiome(z.id, b)} className={`rounded border px-1.5 py-0.5 text-[10px] ${on ? 'border-primary bg-primary/20 text-foreground' : 'border-border text-muted-foreground'}`}>
-                                {biomeName((i + 1) as BiomeId)}
-                              </button>
-                            )
-                          })}
-                          <Select value={z.size} onValueChange={(v) => setZone(z.id, { size: v as ZonePlan['zones'][number]['size'] })}>
-                            <SelectTrigger className="ml-auto h-6 w-24 text-xs" title={t(`${k}.sizeHint`)}><SelectValue /></SelectTrigger>
-                            <SelectContent>{PLAN_SIZES.map((sz) => <SelectItem key={sz} value={sz}>{t(`${k}.size.${sz}`)}</SelectItem>)}</SelectContent>
-                          </Select>
-                          {z.role !== 'start' && (['richness', 'resources'] as const).map((f) => (
-                            <Select key={f} value={z[f] ?? 'normal'} onValueChange={(v) => setZone(z.id, { [f]: v === 'normal' ? undefined : (v as 'few' | 'many') })}>
-                              <SelectTrigger className="h-6 w-[4.5rem] text-xs" title={t(`${k}.${f}Hint`)}><SelectValue /></SelectTrigger>
-                              <SelectContent>{PLAN_AMOUNTS.map((a) => <SelectItem key={a} value={a}>{t(`${k}.${f}Short`)}: {t(`${k}.level.${a}`)}</SelectItem>)}</SelectContent>
-                            </Select>
-                          ))}
-                          <Select value={String(z.danger)} onValueChange={(v) => setZone(z.id, { danger: Number(v) })} disabled={z.role === 'start' && !isBossZone(plan, z)}>
-                            <SelectTrigger className="h-6 w-14 text-xs" title={t(`${k}.danger`)}><SelectValue /></SelectTrigger>
-                            <SelectContent>{[1, 2, 3, 4, 5].map((d) => <SelectItem key={d} value={String(d)}>{d}</SelectItem>)}</SelectContent>
-                          </Select>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </>
-              ) : (
-                <p className="flex h-full min-h-48 items-center justify-center rounded border border-dashed border-border p-6 text-center text-sm text-muted-foreground">{t(`${k}.workspace.empty`)}</p>
-              )}
-    </>
-  )
-}
 
 export default function MapPlanPanel({ disabled, onUse, onMap }: Props) {
   const { t } = useTranslation()
@@ -398,27 +196,16 @@ export default function MapPlanPanel({ disabled, onUse, onMap }: Props) {
       {!onMap && used && <p className="text-[11px] text-muted-foreground">{t(`${k}.planSet`, { title: used })}</p>}
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="flex h-[88vh] w-[96vw] max-w-6xl flex-col gap-0 overflow-hidden p-0">
-          <DialogHeader className="border-b border-border px-4 py-3">
+        <DialogContent className="flex h-[94vh] w-[97vw] max-w-[1480px] flex-col gap-0 overflow-hidden p-0">
+          <DialogHeader className="sr-only">
             <DialogTitle>{t(`${k}.workspace.title`)}</DialogTitle>
           </DialogHeader>
-
-          <div className="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto md:grid-cols-[minmax(300px,380px)_1fr] md:overflow-hidden">
-            <div className="space-y-2 border-b border-border p-4 md:min-h-0 md:overflow-y-auto md:border-b-0 md:border-r">
-              <PlanLeft s={s} disabled={disabled} onMap={onMap} />
-            </div>
-            <div className="space-y-2 p-4 md:min-h-0 md:overflow-y-auto">
-              <PlanRight s={s} />
-            </div>
-          </div>
-
-          <DialogFooter className="flex-wrap items-center gap-2 border-t border-border px-4 py-3 sm:justify-between">
-            <span className="text-[11px] text-muted-foreground">{onMap ? t(`${k}.picture.useHint`) : t(`${k}.useHint`)}</span>
-            <div className="flex items-center gap-2">
-              <Button type="button" size="sm" variant="outline" className="h-8" onClick={() => setOpen(false)}>{t(`${k}.workspace.close`)}</Button>
-              <Button type="button" size="sm" className="h-8" onClick={() => void s.applyPlan()} disabled={disabled || !s.plan || s.busy}>{onMap ? t(`${k}.picture.use`) : t(`${k}.use`)}</Button>
-            </div>
-          </DialogFooter>
+          <PlanFlow
+            s={s}
+            disabled={disabled}
+            onMap={onMap}
+            dialog={{ crumb: onMap ? t(`${k}.flow.crumbOnMap`) : t(`${k}.flow.crumbRandom`), onClose: () => setOpen(false), useLabel: onMap ? t(`${k}.picture.use`) : t(`${k}.use`) }}
+          />
         </DialogContent>
       </Dialog>
       <TextWriterSettingsDialog open={s.settingsOpen} onOpenChange={s.setSettingsOpen} onChanged={() => void s.refreshReady()} />

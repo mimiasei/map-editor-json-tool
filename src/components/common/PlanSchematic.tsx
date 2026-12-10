@@ -7,14 +7,18 @@ import { useTranslation } from 'react-i18next'
 import { BIOME_BASE_COLORS, type BiomeId } from '@/lib/map-grid/terrain-colors'
 import { PLAN_BIOMES, type ZonePlan } from '@/lib/rmg/zone-plan'
 
+const F = 'common.generateRandomMapDialog.plan.flow'
+
 const RADIUS = { small: 62, medium: 84, large: 108 } as const
 const BOX = 1000
 /** The drawing is wider than tall, like the pane it sits in, so the zones can use the whole width. */
 const W = 1500
-const H = 1100
+const H = 1000
 /** Room kept round the zone centres: a blob and its ring, and the name and hero under it. */
-const MARGIN = { left: 210, right: 210, top: 170, bottom: 250 }
+const MARGIN = { left: 210, right: 210, top: 170, bottom: 230 }
 const SKULL = String.fromCharCode(0x2620)
+/** A four-point star marks the goal town. */
+const STAR = String.fromCharCode(0x2726)
 const PAD = 150
 
 type Point = { x: number; y: number }
@@ -114,13 +118,24 @@ export default function PlanSchematic({ plan, selectedId, onSelect }: Props) {
   }, [plan])
   const starts = plan.zones.filter((z) => z.role === 'start')
   const linkStyle = {
-    road: { stroke: '#b99b52', width: 6, dash: undefined },
+    road: { stroke: '#9a7b3a', width: 6, dash: undefined },
     guarded: { stroke: '#b5533c', width: 9, dash: '18 10' },
-    portal: { stroke: '#8d6fd1', width: 6, dash: '4 14' },
+    portal: { stroke: '#7a5bc4', width: 6, dash: '4 14' },
   } as const
 
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="mx-auto block max-h-[46vh] w-full rounded border border-border bg-muted/30" role="img" aria-label={plan.title}>
+    <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full rounded-xl border border-border bg-accent/40" role="img" aria-label={plan.title}>
+      <defs>
+        <pattern id="plan-grid" width="50" height="50" patternUnits="userSpaceOnUse">
+          <path d="M50 0H0V50" fill="none" stroke="hsl(var(--border))" strokeOpacity={0.55} strokeWidth={1.5} />
+        </pattern>
+      </defs>
+      <rect width={W} height={H} fill="url(#plan-grid)" />
+      <g className="stroke-muted-foreground fill-muted-foreground" transform={`translate(${W - 90} 60)`} aria-hidden>
+        <text x={0} y={0} textAnchor="middle" fontSize={30} fontWeight={600} stroke="none">N</text>
+        <line x1={0} y1={18} x2={0} y2={96} strokeWidth={4} strokeLinecap="round" />
+        <path d="M-16 40 L0 16 L16 40" fill="none" strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" />
+      </g>
       {plan.links.map((l) => {
         const a = positions.get(l.a)
         const b = positions.get(l.b)
@@ -141,8 +156,9 @@ export default function PlanSchematic({ plan, selectedId, onSelect }: Props) {
           <g key={z.id} onClick={() => onSelect?.(z.id)} className="cursor-pointer">
             <path d={blobPath(z.id, c, r * 1.18)} fill="hsl(var(--background))" />
             <path d={blobPath(z.id, c, r * 1.18)} fill={color} fillOpacity={0.22} stroke={color} strokeOpacity={0.5} strokeWidth={3} />
-            <path d={blobPath(z.id, c, r)} fill={color} fillOpacity={0.7} stroke={selected ? '#e6c35c' : color} strokeWidth={selected ? 8 : 4} />
+            <path d={blobPath(z.id, c, r)} fill={color} fillOpacity={0.7} stroke={selected ? 'hsl(var(--primary))' : color} strokeWidth={selected ? 10 : 4} />
             {isGoal && <circle cx={c.x} cy={c.y} r={r * 1.3} fill="none" stroke={lone || plan.goal.kind === 'hero' ? '#c0392b' : '#e6c35c'} strokeWidth={6} strokeDasharray="10 8" />}
+            {isGoal && !lone && (plan.goal.kind === 'capture' || plan.goal.kind === 'defeat') && <text x={c.x} y={c.y + 14} textAnchor="middle" fontSize={44} fill="#f4e7c3" stroke="#6b4a1f" strokeWidth={2}>{STAR}</text>}
             {z.role === 'start' && (
               <>
                 <circle cx={c.x} cy={c.y - 6} r={26} fill="#f4e7c3" stroke="#6b4a1f" strokeWidth={4} />
@@ -153,11 +169,9 @@ export default function PlanSchematic({ plan, selectedId, onSelect }: Props) {
             <text x={c.x} y={c.y + r + 34} textAnchor="middle" fontSize={34} fontWeight={600} className="fill-foreground" stroke="hsl(var(--background))" strokeWidth={8} paintOrder="stroke">
               {z.name}
             </text>
-            {(z.hero || (lone && plan.boss)) && (
-              <text x={c.x} y={c.y + r + 68} textAnchor="middle" fontSize={26} className="fill-muted-foreground" stroke="hsl(var(--background))" strokeWidth={6} paintOrder="stroke">
-                {lone ? plan.boss!.name : z.hero}
-              </text>
-            )}
+            <text x={c.x} y={c.y + r + 68} textAnchor="middle" fontSize={26} className="fill-muted-foreground" stroke="hsl(var(--background))" strokeWidth={6} paintOrder="stroke">
+              {lone && plan.boss ? plan.boss.name : z.role === 'start' ? [z.hero, t('common.mapFromImageDialog.playerN', { n: player + 1 })].filter(Boolean).join(' · ') : t(`${F}.roleLong.${z.role}`)}
+            </text>
           </g>
         )
       })}

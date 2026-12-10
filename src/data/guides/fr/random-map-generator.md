@@ -15,7 +15,7 @@ Cliquez sur **Générer une carte aléatoire** (Ctrl+Alt+R). Choisissez un **Nom
 
 ## Décrire la carte {#describe}
 
-Cliquez sur **Décrire la carte avec l’IA…** pour ouvrir une fenêtre : à gauche votre description et ce que dit le plan, à droite le plan dessiné en schéma (un diagramme, pas le terrain final) avec la liste des zones. Décrivez la carte avec vos mots, aussi longuement que vous voulez : lieux, qui commence où, objectif, et ce que la carte doit avoir plus ou moins (arbres, montagnes, banques de créatures). Cliquez ensuite sur **Planifier les zones**. Le service de texte (la clé du Créateur d’histoires, Gemini ou Groq) répond par un plan : zones, biomes, danger et liaisons. Renommez des zones ou changez leur danger, puis **Utiliser ce plan** : il devient le modèle de jeu et règle la taille de la carte. La description quitte l’application ; les offres gratuites ont des limites. Non testé dans le jeu.
+Cliquez sur **Décrire la carte avec l’IA…** pour ouvrir une fenêtre en deux écrans. **Description** contient votre texte ; les cartes sous **À inclure** y ajoutent une phrase d’exemple. Décrivez la carte avec vos mots, aussi longuement que vous voulez : lieux, qui commence où, objectif, et ce que la carte doit avoir plus ou moins (arbres, montagnes, banques de créatures). Cliquez ensuite sur **Planifier les zones**. Le service de texte (la clé du Créateur d’histoires, Gemini ou Groq) répond par un plan : zones, biomes, danger et liaisons. Sur **Vérification**, le plan est un schéma à côté de la liste des zones ; dépliez une zone pour la renommer ou changer ses réglages, puis **Utiliser ce plan** : il devient le modèle de jeu et règle la taille de la carte. La description quitte l’application ; les offres gratuites ont des limites. Non testé dans le jeu.
 
 ## Noms et quête d’objectif {#plan-story}
 
@@ -40,7 +40,7 @@ Si votre description dit ce que doivent être les quêtes, ou divise le jeu en a
 
 ## Modifier le plan {#refine}
 
-Sous la liste des zones, **Modifier le plan** prend un souhait comme « rendre le Mordor plus dur » ou « ajouter un troisième joueur ». Le service reçoit votre description, le plan actuel (avec vos modifications) et le souhait, puis renvoie le plan complet ; le panneau liste ce qui a changé. **Annuler la dernière modification** rétablit le plan précédent. Chaque zone montre aussi son rôle, ses biomes (cliquez pour changer, de 1 à 3), sa taille et son danger.
+Sur **Vérification**, sous le schéma, **Modifier le plan** prend un souhait comme « rendre le Mordor plus dur » ou « ajouter un troisième joueur ». Le service reçoit votre description, le plan actuel (avec vos modifications) et le souhait, puis renvoie le plan complet ; le panneau liste ce qui a changé. **Annuler la dernière modification** rétablit le plan précédent. Chaque zone se déplie pour montrer ses biomes (cliquez pour changer, de 1 à 3), sa taille et son danger.
 
 ## Ce qu'une description peut définir {#describe-sets}
 

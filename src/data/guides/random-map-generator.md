@@ -15,7 +15,7 @@ Click **Generate Random Map** (Ctrl+Alt+R). Choose a **Map name**, **Size** and 
 
 ## Describe the map {#describe}
 
-Click **Describe the map with AI…** to open a window: your description and what the plan says on the left, the plan drawn as a schematic map (a diagram, not the final terrain) with the zone list on the right. Describe the map in your own words, as long as you like: places, who starts where, the goal, and what the map should have more or less of (trees, mountains, creature banks). Then click **Plan the zones**. The text service (the key from the Story Builder, Gemini or Groq) answers with a plan: zones, biomes, danger and how they connect. Rename zones or change their danger, then **Use this plan**: it becomes the game template and sets the map size. The description leaves the app; free tiers have limits. Untested in the game.
+Click **Describe the map with AI…** to open a full-size window with two screens. **Brief** holds your description; the cards under **What to include** add an example sentence to it. Describe the map in your own words, as long as you like: places, who starts where, the goal, and what the map should have more or less of (trees, mountains, creature banks). Then click **Plan the zones**. The text service (the key from the Story Builder, Gemini or Groq) answers with a plan: zones, biomes, danger and how they connect. On **Review**, the plan is a schematic beside a list of zones; expand a zone to rename it or change its settings, then **Use this plan**: it becomes the game template and sets the map size. The description leaves the app; free tiers have limits. Untested in the game.
 
 ## Names and goal quest {#plan-story}
 
@@ -40,7 +40,7 @@ If your description says what the quests should be, or divides the play into act
 
 ## Change the plan {#refine}
 
-Under the zone list, **Change the plan** takes a wish such as "make Mordor harder" or "add a third player". The service gets your description, the plan as it stands (with your edits) and the wish, and returns the whole plan again; the panel lists what changed. **Undo the last change** brings the previous plan back. Each zone also shows its role, biomes (click to change, 1 to 3), size and danger.
+On **Review**, under the schematic, **Change the plan** takes a wish such as "make Mordor harder" or "add a third player". The service gets your description, the plan as it stands (with your edits) and the wish, and returns the whole plan again; the panel lists what changed. **Undo the last change** brings the previous plan back. Each zone expands to show its biomes (click to change, 1 to 3), size and danger.
 
 ## What a description can set {#describe-sets}
 

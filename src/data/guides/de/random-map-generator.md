@@ -15,7 +15,7 @@ Klicke auf **Zufällige Karte generieren** (Strg+Alt+R). Wähle **Kartenname**, 
 
 ## Karte beschreiben {#describe}
 
-Klicke **Karte mit KI beschreiben …**, um ein Fenster zu öffnen: links deine Beschreibung und was der Plan sagt, rechts der Plan als Schema (ein Diagramm, nicht das endgültige Gelände) mit der Zonenliste. Beschreibe die Karte in eigenen Worten, so lang du willst: Orte, wer wo startet, das Ziel und wovon die Karte mehr oder weniger haben soll (Bäume, Berge, Kreaturenbanken). Klicke dann auf **Zonen planen**. Der Textdienst (der Schlüssel aus dem Story-Builder, Gemini oder Groq) antwortet mit einem Plan: Zonen, Biome, Gefahr und ihre Verbindungen. Benenne Zonen um oder ändere ihre Gefahr und wähle **Diesen Plan verwenden**: Er wird zur Spielvorlage und setzt die Kartengröße. Die Beschreibung verlässt die App; kostenlose Stufen haben Limits. Im Spiel ungetestet.
+Klicke **Karte mit KI beschreiben …**, um ein Fenster mit zwei Schritten zu öffnen. **Beschreibung** enthält deinen Text; die Karten unter **Was dazugehört** fügen einen Beispielsatz hinzu. Beschreibe die Karte in eigenen Worten, so lang du willst: Orte, wer wo startet, das Ziel und wovon die Karte mehr oder weniger haben soll (Bäume, Berge, Kreaturenbanken). Klicke dann auf **Zonen planen**. Der Textdienst (der Schlüssel aus dem Story-Builder, Gemini oder Groq) antwortet mit einem Plan: Zonen, Biome, Gefahr und ihre Verbindungen. Unter **Prüfen** steht der Plan als Schema neben der Zonenliste; klappe eine Zone auf, um sie umzubenennen oder ihre Einstellungen zu ändern, und wähle **Diesen Plan verwenden**: Er wird zur Spielvorlage und setzt die Kartengröße. Die Beschreibung verlässt die App; kostenlose Stufen haben Limits. Im Spiel ungetestet.
 
 ## Namen und Zielquest {#plan-story}
 
@@ -40,7 +40,7 @@ Sagt deine Beschreibung, was die Quests sein sollen, oder teilt sie das Spiel in
 
 ## Plan ändern {#refine}
 
-Unter der Zonenliste nimmt **Plan ändern** einen Wunsch wie „Mordor schwerer machen“ oder „einen dritten Spieler hinzufügen“ entgegen. Der Dienst erhält deine Beschreibung, den aktuellen Plan (mit deinen Änderungen) und den Wunsch und liefert den ganzen Plan neu; das Fenster listet, was sich geändert hat. **Letzte Änderung rückgängig** holt den vorigen Plan zurück. Jede Zone zeigt auch Rolle, Biome (anklicken zum Ändern, 1 bis 3), Größe und Gefahr.
+Auf **Prüfen** nimmt **Plan ändern** unter dem Schema einen Wunsch wie „Mordor schwerer machen“ oder „einen dritten Spieler hinzufügen“ entgegen. Der Dienst erhält deine Beschreibung, den aktuellen Plan (mit deinen Änderungen) und den Wunsch und liefert den ganzen Plan neu; das Fenster listet, was sich geändert hat. **Letzte Änderung rückgängig** holt den vorigen Plan zurück. Jede Zone lässt sich aufklappen und zeigt dann Biome (anklicken zum Ändern, 1 bis 3), Größe und Gefahr.
 
 ## Was eine Beschreibung festlegen kann {#describe-sets}
 

@@ -108,6 +108,92 @@
     },
     "generateRandomMapDialog": {
       "plan": {
+        "flow": {
+          "app": "Éditeur de cartes",
+          "crumbRandom": "Générateur de carte aléatoire",
+          "crumbOnMap": "Générer sur la carte",
+          "stepsLabel": "Étapes",
+          "steps": {
+            "brief": "Description",
+            "review": "Vérification",
+            "generate": "Génération"
+          },
+          "briefIntro": "Décrivez la carte avec vos propres mots. Le service de texte planifie ses zones, et vous vérifiez le plan avant que rien ne soit appliqué.",
+          "briefIntroEdit": "Révisez la description à partir du plan actuel, puis vérifiez la nouvelle interprétation.",
+          "briefCard": "Résumé de la carte",
+          "optional": "Facultatif",
+          "editing": "Modification de la description existante",
+          "description": "Description de la carte",
+          "usedForPlan": "C’est la description utilisée pour le plan actuel.",
+          "textService": "Service de texte",
+          "textServiceSettings": "Paramètres du service de texte",
+          "includeTitle": "À inclure",
+          "includeIntro": "Quelques précisions aident le service à interpréter votre description. Cliquez sur l’une d’elles pour ajouter une phrase d’exemple.",
+          "include": {
+            "players": {
+              "title": "Départs des joueurs",
+              "hint": "Qui commence où ? Nommez des factions ou des villes de départ.",
+              "phrase": "Le joueur 1 commence avec le Temple au sud, et le joueur 2 avec la Nécropole au nord."
+            },
+            "terrain": {
+              "title": "Terrain",
+              "hint": "Décrivez les biomes principaux et où les placer.",
+              "phrase": "Le nord est fait de marches gelées, le centre est une terre de lave, et le sud est de l’herbe verte."
+            },
+            "landmarks": {
+              "title": "Points d’intérêt",
+              "hint": "Placez des villes, des passages ou des champs de trésors.",
+              "phrase": "Un riche champ de trésors se trouve près du joueur 1, et une ville en ruine se dresse au milieu."
+            },
+            "win": {
+              "title": "Condition de victoire",
+              "hint": "Dites ce que les joueurs doivent capturer ou tenir pour gagner.",
+              "phrase": "Pour gagner, un joueur doit capturer la ville objectif au milieu de la carte et la tenir pendant une semaine."
+            }
+          },
+          "currentPlan": "Plan actuel · {{title}}",
+          "currentPlanNote": "Après la mise à jour de la description, vérifiez la nouvelle interprétation avant de l’appliquer.",
+          "chip": {
+            "players_one": "{{count}} joueur",
+            "players_many": "{{count}} joueurs",
+            "players_other": "{{count}} joueurs",
+            "zones_one": "{{count}} zone",
+            "zones_many": "{{count}} zones",
+            "zones_other": "{{count}} zones",
+            "heroes_one": "{{count}} héros supplémentaire",
+            "heroes_many": "{{count}} héros supplémentaires",
+            "heroes_other": "{{count}} héros supplémentaires",
+            "items_one": "{{count}} objet",
+            "items_many": "{{count}} objets",
+            "items_other": "{{count}} objets",
+            "wishes_one": "{{count}} souhait appliqué",
+            "wishes_many": "{{count}} souhaits appliqués",
+            "wishes_other": "{{count}} souhaits appliqués",
+            "story": "Histoire : {{title}}"
+          },
+          "backToReview": "Retour à la vérification",
+          "update": "Mettre à jour le plan",
+          "reviewTitle": "Vérifier le plan de la carte",
+          "editBrief": "Modifier la description",
+          "mapName": "Nom de la carte",
+          "interpreted": "Disposition interprétée",
+          "schematicTag": "Aperçu schématique",
+          "notTerrain": "Pas le terrain final",
+          "zonesIntro": "Développez une zone pour vérifier ou ajuster ses réglages.",
+          "zoneName": "Nom",
+          "playerStart": "Départ du joueur {{n}}",
+          "roleLong": {
+            "start": "Zone de départ",
+            "neutral": "Zone neutre",
+            "treasure": "Zone de trésors",
+            "goal": "Zone objectif"
+          },
+          "richness": "Butin",
+          "resources": "Ressources",
+          "terrain": "Terrain",
+          "winTitle": "Condition de victoire",
+          "goalZone": "Zone objectif : {{name}}"
+        },
         "title": "Décrire la carte (facultatif)",
         "placeholder": "Décrivez la carte comme vous voulez : les lieux, qui commence où, l’objectif, ce que la carte doit avoir plus ou moins (arbres, montagnes, banques de créatures…), les quêtes, même des actes…",
         "characters": "{{count}} caractères",
@@ -134,7 +220,6 @@
         "planning": "Planification…",
         "setUp": "Configurer le service de texte",
         "needsDesktop": "Planifier une carte à partir d’une description nécessite l’application de bureau.",
-        "disclosure": "La description est envoyée au service de texte que vous avez configuré (Gemini ou Groq). Les offres gratuites ont des limites et le fournisseur peut utiliser ce que vous envoyez. Rien d’autre ne quitte l’application.",
         "goalKind": {
           "capture": "Gagner en prenant la ville objectif",
           "defeat": "Gagner en battant les gardes de la zone objectif",
@@ -160,28 +245,20 @@
         "planSet": "Plan prêt : {{title}}",
         "workspace": {
           "title": "Décrire la carte",
-          "read": "Ce que dit le plan",
           "zones": "Zones",
-          "empty": "Le plan est dessiné ici dès que le service de texte a lu votre description.",
           "schematic": "Schéma, pas le terrain final",
           "close": "Fermer",
           "bossAlone": "{{name}}, seul derrière un portail à sens unique",
           "weeklyValue": "{{count}} par semaine, niveau {{from}} à {{to}}",
           "row": {
-            "players": "Joueurs",
-            "zones": "Zones",
-            "mapSize": "Taille de la carte",
             "weekly": "Monstres hebdomadaires",
-            "goal": "Objectif",
             "links": "Liens",
             "boss": "Boss"
           }
         },
         "picture": {
           "send": "Envoyer aussi l’image derrière la carte, pour que le plan la suive",
-          "disclosure": "L’image est réduite à 1024 px et envoyée à Gemini avec la description ; elle n’est pas conservée. Seul Gemini lit les images.",
-          "use": "Utiliser ce plan sur la carte",
-          "useHint": "Appliqué au clic sur Terminer ou Générer : noms, danger, objectif, héros, objets et histoire. Non testé dans le jeu."
+          "use": "Utiliser ce plan sur la carte"
         },
         "refine": {
           "label": "Modifier le plan",
@@ -227,7 +304,6 @@
         "failed": "Le service de texte n’a pas pu faire de plan. Réessayez ou décrivez la carte autrement.",
         "danger": "Danger (1 à 5)",
         "use": "Utiliser ce plan",
-        "useHint": "Définit le modèle de jeu et la taille de carte ci-dessous. Non testé dans le jeu.",
         "goal": "Objectif : {{zone}}",
         "role": {
           "start": "Départ",

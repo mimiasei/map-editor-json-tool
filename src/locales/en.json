@@ -108,6 +108,87 @@
     },
     "generateRandomMapDialog": {
       "plan": {
+        "flow": {
+          "app": "Map editor",
+          "crumbRandom": "Random map generator",
+          "crumbOnMap": "Generate on map",
+          "stepsLabel": "Steps",
+          "steps": {
+            "brief": "Brief",
+            "review": "Review",
+            "generate": "Generate"
+          },
+          "briefIntro": "Describe the map in your own words. The text service plans its zones, and you review the plan before anything is applied.",
+          "briefIntroEdit": "Revise the description from your current plan, then review the updated interpretation.",
+          "briefCard": "Map brief",
+          "optional": "Optional",
+          "editing": "Editing existing brief",
+          "description": "Map description",
+          "usedForPlan": "This is the description used for the current plan.",
+          "textService": "Text service",
+          "textServiceSettings": "Text service settings",
+          "includeTitle": "What to include",
+          "includeIntro": "A few specifics help the service interpret your brief. Click one to add an example sentence.",
+          "include": {
+            "players": {
+              "title": "Player starts",
+              "hint": "Who starts where? Name factions or starting towns.",
+              "phrase": "Player 1 starts as the Temple in the south, and player 2 as the Necropolis in the north."
+            },
+            "terrain": {
+              "title": "Terrain",
+              "hint": "Describe the main biomes and where they should go.",
+              "phrase": "The north is frozen marches, the middle is a lava wasteland, and the south is green grass."
+            },
+            "landmarks": {
+              "title": "Landmarks",
+              "hint": "Place towns, crossings, or treasure fields.",
+              "phrase": "A rich treasure field lies close to player 1, and a ruined town stands in the middle."
+            },
+            "win": {
+              "title": "Win condition",
+              "hint": "Say what players need to capture or hold to win.",
+              "phrase": "To win, a player must capture the goal town in the middle of the map and hold it for a week."
+            }
+          },
+          "currentPlan": "Current plan · {{title}}",
+          "currentPlanNote": "After updating the brief, review the new interpretation before applying it.",
+          "chip": {
+            "players_one": "{{count}} player",
+            "players_other": "{{count}} players",
+            "zones_one": "{{count}} zone",
+            "zones_other": "{{count}} zones",
+            "heroes_one": "{{count}} extra hero",
+            "heroes_other": "{{count}} extra heroes",
+            "items_one": "{{count}} item",
+            "items_other": "{{count}} items",
+            "wishes_one": "{{count}} wish applied",
+            "wishes_other": "{{count}} wishes applied",
+            "story": "Story: {{title}}"
+          },
+          "backToReview": "Back to review",
+          "update": "Update map plan",
+          "reviewTitle": "Review map plan",
+          "editBrief": "Edit brief",
+          "mapName": "Map name",
+          "interpreted": "Interpreted layout",
+          "schematicTag": "Schematic preview",
+          "notTerrain": "Not final terrain",
+          "zonesIntro": "Expand a zone to review or adjust its settings.",
+          "zoneName": "Name",
+          "playerStart": "Player {{n}} start",
+          "roleLong": {
+            "start": "Start zone",
+            "neutral": "Neutral zone",
+            "treasure": "Treasure zone",
+            "goal": "Goal zone"
+          },
+          "richness": "Loot",
+          "resources": "Resources",
+          "terrain": "Terrain",
+          "winTitle": "Win condition",
+          "goalZone": "Goal zone: {{name}}"
+        },
         "title": "Describe the map (optional)",
         "placeholder": "Describe the map as you like: the places, who starts where, the goal, what the map should have more or less of (trees, mountains, creature banks, ...), the quests, even acts…",
         "characters": "{{count}} characters",
@@ -134,7 +215,6 @@
         "planning": "Planning…",
         "setUp": "Set up the text service",
         "needsDesktop": "Planning a map from a description needs the desktop app.",
-        "disclosure": "The description is sent to the text service you set up (Gemini or Groq). Free tiers have limits and the provider may use what you send. Nothing else leaves the app.",
         "goalKind": {
           "capture": "Win by taking the goal town",
           "defeat": "Win by defeating the goal zone's guards",
@@ -160,28 +240,20 @@
         "planSet": "Plan ready: {{title}}",
         "workspace": {
           "title": "Describe the map",
-          "read": "What the plan says",
           "zones": "Zones",
-          "empty": "The plan is drawn here once the text service has read your description.",
           "schematic": "Schematic, not final terrain",
           "close": "Close",
           "bossAlone": "{{name}}, alone behind a one-way portal",
           "weeklyValue": "{{count}} a week, tier {{from}} to {{to}}",
           "row": {
-            "players": "Players",
-            "zones": "Zones",
-            "mapSize": "Map size",
             "weekly": "Weekly monsters",
-            "goal": "Goal",
             "links": "Links",
             "boss": "Boss"
           }
         },
         "picture": {
           "send": "Also send the picture behind the map, so the plan follows it",
-          "disclosure": "The picture is shrunk to 1024 px and sent to Gemini with the description; it is not kept. Only Gemini reads pictures.",
-          "use": "Use this plan on the map",
-          "useHint": "Applied when you click Finish or Generate: names, danger, the goal, heroes, items and the story. Untested in the game."
+          "use": "Use this plan on the map"
         },
         "refine": {
           "label": "Change the plan",
@@ -227,7 +299,6 @@
         "failed": "The text service could not make a plan. Try again or describe the map differently.",
         "danger": "Danger (1 to 5)",
         "use": "Use this plan",
-        "useHint": "Sets the game template and the map size below. Untested in the game.",
         "goal": "Goal: {{zone}}",
         "role": {
           "start": "Start",

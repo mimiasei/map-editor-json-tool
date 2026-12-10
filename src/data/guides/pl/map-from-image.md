@@ -38,7 +38,7 @@ Na karcie **Obraz** **Wypełnij kształt** nadaje kształtowi znaczenie wybrane 
 
 ## Plan w tym samym oknie {#plan-here}
 
-Pole opisu po lewej i karta **Plan** działają jak przy losowej mapie. Z planem **Utwórz** robi mapę z obrazu i kończy ją przez Generuj na mapie z planem; bez planu malujesz dalej i kończysz sam.
+Karta **Plan** ma te same dwa ekrany co przy losowej mapie: **Opis**, potem **Przegląd**. Z planem **Utwórz** robi mapę z obrazu i kończy ją przez Generuj na mapie z planem; bez planu malujesz dalej i kończysz sam.
 
 ## Opisz mapę {#describe}
 

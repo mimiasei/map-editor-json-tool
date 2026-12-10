@@ -305,3 +305,15 @@ export function zonePlanToGameTemplate(plan: ZonePlan, skeleton: Json): string {
   const out: Json = { ...clone(skeleton), name: plan.title, sizeX: size, sizeZ: size, variants: [{ ...clone(variant), zones, connections }] }
   return JSON.stringify(out)
 }
+
+/** The goal zone has to fit the kind: the enemy start zone for a hero goal (the last start zone, the first is the player), a zone that is not a start zone otherwise. */
+export function goalFor(plan: ZonePlan, kind: ZonePlan['goal']['kind']): ZonePlan['goal'] {
+  const isStart = (id: string) => plan.zones.find((z) => z.id === id)?.role === 'start'
+  if (kind === 'hero') {
+    if (plan.boss) return { kind, zone: plan.boss.zone }
+    const starts = plan.zones.filter((z) => z.role === 'start')
+    return { kind, zone: isStart(plan.goal.zone) ? plan.goal.zone : starts[starts.length - 1].id }
+  }
+  if (!isStart(plan.goal.zone)) return { kind, zone: plan.goal.zone }
+  return { kind, zone: (plan.zones.find((z) => z.role === 'goal') ?? plan.zones.find((z) => z.role !== 'start') ?? plan.zones[0]).id }
+}

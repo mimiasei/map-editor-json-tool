@@ -15,7 +15,7 @@ Klikk på **Generer tilfeldig kart** (Ctrl+Alt+R). Velg **Kartnavn**, **Størrel
 
 ## Beskriv kartet {#describe}
 
-Klikk **Beskriv kartet med KI …** for å åpne et vindu: til venstre beskrivelsen din og hva planen sier, til høyre planen tegnet som en skisse (et diagram, ikke det endelige terrenget) med soneliste. Beskriv kartet med egne ord, så langt du vil: stedene, hvem som starter hvor, målet og hva kartet skal ha mer eller mindre av (trær, fjell, skapningsbanker). Klikk så **Planlegg sonene**. Teksttjenesten (nøkkelen fra Historiebyggeren, Gemini eller Groq) svarer med en plan: soner, biomer, fare og hvordan de henger sammen. Gi sonene nye navn eller endre faren, og velg **Bruk denne planen**: den blir spillmalen og setter kartstørrelsen. Beskrivelsen forlater appen; gratisnivåer har grenser. Ikke testet i spillet.
+Klikk **Beskriv kartet med KI …** for å åpne et vindu med to trinn. **Beskrivelse** inneholder teksten din; kortene under **Hva bør være med** legger til en eksempelsetning. Beskriv kartet med egne ord, så langt du vil: stedene, hvem som starter hvor, målet og hva kartet skal ha mer eller mindre av (trær, fjell, skapningsbanker). Klikk så **Planlegg sonene**. Teksttjenesten (nøkkelen fra Historiebyggeren, Gemini eller Groq) svarer med en plan: soner, biomer, fare og hvordan de henger sammen. På **Gjennomgang** vises planen som en skisse ved siden av sonelisten; åpne en sone for å gi den nytt navn eller endre innstillingene, og velg **Bruk denne planen**: den blir spillmalen og setter kartstørrelsen. Beskrivelsen forlater appen; gratisnivåer har grenser. Ikke testet i spillet.
 
 ## Navn og målkvest {#plan-story}
 
@@ -40,7 +40,7 @@ Hvis beskrivelsen din sier hva oppdragene skal være, eller deler spillet i akte
 
 ## Endre planen {#refine}
 
-Under sonelisten tar **Endre planen** imot et ønske som «gjør Mordor vanskeligere» eller «legg til en tredje spiller». Tjenesten får beskrivelsen din, planen slik den er nå (med dine endringer) og ønsket, og sender hele planen tilbake; panelet viser hva som ble endret. **Angre siste endring** henter forrige plan tilbake. Hver sone viser også rolle, biomer (klikk for å endre, 1 til 3), størrelse og fare.
+På **Gjennomgang** tar **Endre planen** under skissen imot et ønske som «gjør Mordor vanskeligere» eller «legg til en tredje spiller». Tjenesten får beskrivelsen din, planen slik den er nå (med dine endringer) og ønsket, og sender hele planen tilbake; panelet viser hva som ble endret. **Angre siste endring** henter forrige plan tilbake. Hver sone kan åpnes og viser da biomer (klikk for å endre, 1 til 3), størrelse og fare.
 
 ## Hva en beskrivelse kan sette {#describe-sets}
 
