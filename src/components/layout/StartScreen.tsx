@@ -82,8 +82,8 @@ export default function StartScreen() {
 
   return (
     <div data-start-screen className="flex h-full flex-col overflow-hidden rounded-lg bg-background">
-      <div className="min-h-0 flex-1 overflow-auto px-6 py-10 sm:px-10">
-        <div className="mx-auto max-w-[1360px] space-y-10">
+      <div className="min-h-0 flex-1 overflow-auto px-8 py-14 sm:px-14 lg:px-24">
+        <div className="mx-auto max-w-[1280px] space-y-12">
           {mapLoaded && (
             <Button size="lg" className="w-full gap-2" onClick={openMapGrid}>
               <ArrowLeft className="h-4 w-4" />
@@ -155,7 +155,7 @@ export default function StartScreen() {
         </div>
       </div>
 
-      <footer className="flex flex-wrap items-center gap-x-1 gap-y-2 border-t border-border bg-card px-6 py-3 sm:px-10">
+      <footer className="flex flex-wrap items-center gap-x-1 gap-y-2 border-t border-border bg-card px-8 py-4 sm:px-14 lg:px-24">
         <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => fire('oe:manual')}><BookOpen className="h-4 w-4" />{t('startScreen.manual')}</Button>
         <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => fire('oe:welcome')}><GraduationCap className="h-4 w-4" />{t('onboarding.tutorials')}</Button>
         <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => fire('oe:hotkeys')}><Keyboard className="h-4 w-4" />{t('hotkeys.title')}</Button>
