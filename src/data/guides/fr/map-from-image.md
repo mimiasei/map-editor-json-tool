@@ -6,11 +6,11 @@ order: 3
 
 ## Démarrer {#start}
 
-Clique sur **AI Map Setup** (application de bureau, vue carte) puis sur **Choisir une image…**. Toute image d’un monde convient : une carte peinte, une capture, un atlas. Elle n’est lue que sur cet ordinateur, sauf si vous choisissez de l’envoyer avec une description (voir Décrire la carte).
+Clique sur **AI Map Setup** (application de bureau, vue carte) puis sur **Importer une image** et **Choisir une image…**. Toute image d’un monde convient : une carte peinte, une capture, un atlas. Elle n’est lue que sur cet ordinateur, sauf si vous choisissez de l’envoyer avec une description (voir Décrire la carte).
 
 ## Choisir la mer {#sea}
 
-Clique sur la mer dans l’image. L’aperçu à droite montre les terres et l’eau de la future carte.
+Clique sur la mer dans l’image. La carte **Résultat en cases** à droite montre les terres et l’eau de la future carte.
 
 - **La mer** : le clic suivant remplace la couleur de la mer.
 - **Plus de mer** : ajoute une couleur, pour une mer dont les hauts-fonds sont très différents.
@@ -28,9 +28,9 @@ Peins biomes, lacs, rivières, routes, villes (une ville de joueur par joueur, d
 
 ## Remplir des formes {#fills}
 
-Sous l’onglet **Image**, **Remplir une forme** donne à une forme le sens choisi sous **Peindre comme** : un type de sol, **Mer ou lac**, **Forêt**, **Montagnes** ou une ville. Le contour blanc montre ce qu’un clic remplira. Les couleurs dans la tolérance comptent, et les trous d’un contour jusqu’au réglage de trou sont fermés, si bien qu’une côte interrompue ne laisse pas déborder le remplissage.
+**Remplir une forme** donne à une forme le sens choisi sous **Peindre comme** : un type de sol, **Mer ou lac**, **Forêt**, **Montagnes** ou une ville. Le contour blanc montre ce qu’un clic remplira. Les couleurs dans la tolérance comptent, et les trous d’un contour jusqu’au réglage de trou sont fermés, si bien qu’une côte interrompue ne laisse pas déborder le remplissage.
 
-- **Partir d’une carte vide** donne une mer vide à peindre, donc aucune image n’est nécessaire : faites de la terre avec **Pinceau**, **Rectangle**, **Ellipse** et **Remplir une forme**, puis placez des villes.
+- **Peindre depuis zéro** donne une mer vide à peindre, donc aucune image n’est nécessaire : faites de la terre avec **Pinceau**, **Rectangle**, **Ellipse** et **Remplir une forme**, puis placez des villes.
 - **Pinceau** peint là où une forme n’a pas de contour ; **Ville** place la ville d’un joueur ou une ville neutre.
 - **Annuler** revient en arrière (20 étapes) ; **Effacer tous les remplissages** vide le calque.
 - **Remplir automatiquement** devine types de sol, forêts, montagnes et villes d’après les couleurs de l’image (exactement, si elle utilise les couleurs de la légende) ; corrigez le résultat ou **Annuler**. La molette zoome l’image.
@@ -38,7 +38,7 @@ Sous l’onglet **Image**, **Remplir une forme** donne à une forme le sens choi
 
 ## Le plan dans la même fenêtre {#plan-here}
 
-L’onglet **Plan** a les mêmes deux écrans que pour une carte aléatoire : **Description**, puis **Vérification**. Avec un plan, **Créer** fait la carte depuis l’image puis la termine avec Générer sur la carte et le plan ; sans plan, vous peignez et terminez vous-même.
+**Planifier les zones** à droite (**Ouvrir la description**) mène aux mêmes deux écrans que pour une carte aléatoire : **Description**, puis **Vérification**. Avec un plan, **Créer** fait la carte depuis l’image puis la termine avec Générer sur la carte et le plan ; sans plan, vous peignez et terminez vous-même.
 
 ## Décrire la carte {#describe}
 

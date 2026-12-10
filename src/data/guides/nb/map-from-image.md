@@ -6,11 +6,11 @@ order: 3
 
 ## Start {#start}
 
-Klikk på **AI Map Setup** (skrivebordsappen, kartvisning) og **Velg bilde…**. Alle bilder av en verden duger: et malt kart, et skjermbilde, et atlas. Det leses bare på denne datamaskinen, med mindre du velger å sende det med en beskrivelse (se Beskriv kartet).
+Klikk på **AI Map Setup** (skrivebordsappen, kartvisning) og **Last opp bilde**, så **Velg bilde…**. Alle bilder av en verden duger: et malt kart, et skjermbilde, et atlas. Det leses bare på denne datamaskinen, med mindre du velger å sende det med en beskrivelse (se Beskriv kartet).
 
 ## Velg havet {#sea}
 
-Klikk på havet i bildet. Forhåndsvisningen til høyre viser land og vann i kartet.
+Klikk på havet i bildet. Kortet **Rutenettresultat** til høyre viser land og vann i kartet.
 
 - **Havet**: neste klikk bytter havfargen.
 - **Mer hav**: legger til en farge, for et hav med et helt annet grunnvannsbelte.
@@ -28,9 +28,9 @@ Mal biomer, innsjøer, elver, veier, byer (én spillerby per spiller, **Tilfeldi
 
 ## Fyll former {#fills}
 
-På fanen **Bilde** gir **Fyll en form** en form betydningen du velger under **Mal som**: en grunntype, **Hav eller innsjø**, **Skog**, **Fjell** eller en by. Den hvite omrisslinjen viser hva et klikk fyller. Farger innenfor toleransen teller, og hull i omrisset opp til hullinnstillingen lukkes, så en brutt kystlinje ikke lar fyllingen lekke.
+**Fyll en form** gir en form betydningen du velger under **Mal som**: en grunntype, **Hav eller innsjø**, **Skog**, **Fjell** eller en by. Den hvite omrisslinjen viser hva et klikk fyller. Farger innenfor toleransen teller, og hull i omrisset opp til hullinnstillingen lukkes, så en brutt kystlinje ikke lar fyllingen lekke.
 
-- **Start med et tomt kart** gir et tomt hav å male på, så du trenger ikke bilde: lag land med **Pensel**, **Rektangel**, **Ellipse** og **Fyll en form**, og sett så byer.
+- **Mal fra blankt** gir et tomt hav å male på, så du trenger ikke bilde: lag land med **Pensel**, **Rektangel**, **Ellipse** og **Fyll en form**, og sett så byer.
 - **Pensel** maler der en form ikke har omriss; **By** setter en spillers by eller en nøytral by.
 - **Angre** går tilbake (20 steg); **Fjern alle fyllinger** tømmer laget.
 - **Fyll automatisk** gjetter grunntyper, skoger, fjell og byer ut fra fargene i bildet (nøyaktig hvis det bruker fargene i tegnforklaringen); rediger resultatet, eller **Angre**. Musehjulet zoomer bildet.
@@ -38,7 +38,7 @@ På fanen **Bilde** gir **Fyll en form** en form betydningen du velger under **M
 
 ## Planen i samme vindu {#plan-here}
 
-Fanen **Plan** har de samme to trinnene som for et tilfeldig kart: **Beskrivelse**, så **Gjennomgang**. Med en plan lager **Opprett** kartet fra bildet og fullfører det så med Generer på kartet og planen; uten plan maler du videre og fullfører selv.
+**Planlegg soner** til høyre (**Åpne beskrivelsen**) fører til de samme to trinnene som for et tilfeldig kart: **Beskrivelse**, så **Gjennomgang**. Med en plan lager **Opprett** kartet fra bildet og fullfører det så med Generer på kartet og planen; uten plan maler du videre og fullfører selv.
 
 ## Beskriv kartet {#describe}
 

@@ -6,11 +6,11 @@ order: 3
 
 ## Start {#start}
 
-Klicke auf **AI Map Setup** (Desktop-App, Kartenansicht) und **Bild wählen…**. Jedes Bild einer Welt geht: eine gemalte Karte, ein Screenshot, ein Atlas. Es wird nur auf diesem Computer gelesen, es sei denn, du sendest es mit einer Beschreibung (siehe Die Karte beschreiben).
+Klicke auf **AI Map Setup** (Desktop-App, Kartenansicht) und **Bild hochladen**, dann **Bild wählen…**. Jedes Bild einer Welt geht: eine gemalte Karte, ein Screenshot, ein Atlas. Es wird nur auf diesem Computer gelesen, es sei denn, du sendest es mit einer Beschreibung (siehe Die Karte beschreiben).
 
 ## Das Meer wählen {#sea}
 
-Klicke im Bild auf das Meer. Die Vorschau rechts zeigt Land und Wasser der späteren Karte.
+Klicke im Bild auf das Meer. Die Karte **Kachelergebnis** rechts zeigt Land und Wasser der späteren Karte.
 
 - **Das Meer**: der nächste Klick ersetzt die Meerfarbe.
 - **Mehr Meer**: fügt eine Farbe hinzu, für ein Meer mit sehr anderem Flachwasserband.
@@ -28,9 +28,9 @@ Male Biome, Seen, Flüsse, Straßen, Städte (eine Spielerstadt pro Spieler, **Z
 
 ## Flächen füllen {#fills}
 
-Auf dem Reiter **Bild** gibt **Fläche füllen** einer Fläche die Bedeutung, die du unter **Malen als** wählst: eine Bodenart, **Meer oder See**, **Wald**, **Berge** oder eine Stadt. Der weiße Umriss zeigt, was ein Klick füllt. Farben innerhalb der Toleranz zählen, und Lücken im Umriss bis zur Lückeneinstellung werden geschlossen, damit eine unterbrochene Küstenlinie die Füllung nicht auslaufen lässt.
+**Fläche füllen** gibt einer Fläche die Bedeutung, die du unter **Malen als** wählst: eine Bodenart, **Meer oder See**, **Wald**, **Berge** oder eine Stadt. Der weiße Umriss zeigt, was ein Klick füllt. Farben innerhalb der Toleranz zählen, und Lücken im Umriss bis zur Lückeneinstellung werden geschlossen, damit eine unterbrochene Küstenlinie die Füllung nicht auslaufen lässt.
 
-- **Mit leerer Karte beginnen** gibt ein leeres Meer zum Bemalen, ein Bild ist also nicht nötig: mache Land mit **Pinsel**, **Rechteck**, **Ellipse** und **Fläche füllen**, setze dann Städte.
+- **Von leer malen** gibt ein leeres Meer zum Bemalen, ein Bild ist also nicht nötig: mache Land mit **Pinsel**, **Rechteck**, **Ellipse** und **Fläche füllen**, setze dann Städte.
 - **Pinsel** malt dort, wo eine Fläche keinen Umriss hat; **Stadt** setzt die Stadt eines Spielers oder eine neutrale.
 - **Rückgängig** geht zurück (20 Schritte); **Alle Füllungen löschen** leert die Ebene.
 - **Automatisch füllen** schätzt Bodenarten, Wälder, Berge und Städte aus den Farben des Bildes (genau, wenn es die Farben der Legende nutzt); bearbeite das Ergebnis oder nutze **Rückgängig**. Das Mausrad zoomt das Bild.
@@ -38,7 +38,7 @@ Auf dem Reiter **Bild** gibt **Fläche füllen** einer Fläche die Bedeutung, di
 
 ## Plan im selben Fenster {#plan-here}
 
-Der Reiter **Plan** hat dieselben zwei Schritte wie bei einer Zufallskarte: **Beschreibung**, dann **Prüfen**. Mit Plan erstellt **Erstellen** die Karte aus dem Bild und schließt sie dann mit Auf der Karte generieren und dem Plan ab; ohne Plan malst du weiter und schließt sie selbst ab.
+**Zonen planen** rechts (**Beschreibung öffnen**) führt zu denselben zwei Schritten wie bei einer Zufallskarte: **Beschreibung**, dann **Prüfen**. Mit Plan erstellt **Erstellen** die Karte aus dem Bild und schließt sie dann mit Auf der Karte generieren und dem Plan ab; ohne Plan malst du weiter und schließt sie selbst ab.
 
 ## Die Karte beschreiben {#describe}
 

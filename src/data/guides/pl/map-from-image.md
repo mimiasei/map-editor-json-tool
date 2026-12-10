@@ -6,11 +6,11 @@ order: 3
 
 ## Start {#start}
 
-Kliknij **AI Map Setup** (aplikacja desktopowa, widok mapy) i **Wybierz obraz…**. Nadaje się każdy obraz świata: namalowana mapa, zrzut ekranu, atlas. Jest czytany tylko na tym komputerze, chyba że zdecydujesz się wysłać go z opisem (zob. Opisz mapę).
+Kliknij **AI Map Setup** (aplikacja desktopowa, widok mapy) i **Wgraj obraz**, potem **Wybierz obraz…**. Nadaje się każdy obraz świata: namalowana mapa, zrzut ekranu, atlas. Jest czytany tylko na tym komputerze, chyba że zdecydujesz się wysłać go z opisem (zob. Opisz mapę).
 
 ## Wskaż morze {#sea}
 
-Kliknij morze na obrazie. Podgląd po prawej pokazuje ląd i wodę przyszłej mapy.
+Kliknij morze na obrazie. Karta **Wynik w kafelkach** po prawej pokazuje ląd i wodę przyszłej mapy.
 
 - **Morze**: następne kliknięcie zastępuje kolor morza.
 - **Więcej morza**: dodaje kolor, dla morza z bardzo innym pasem płycizn.
@@ -28,9 +28,9 @@ Maluj biomy, jeziora, rzeki, drogi, miasta (jedno miasto gracza na gracza, obiek
 
 ## Wypełnianie kształtów {#fills}
 
-Na karcie **Obraz** **Wypełnij kształt** nadaje kształtowi znaczenie wybrane w **Maluj jako**: rodzaj terenu, **Morze lub jezioro**, **Las**, **Góry** albo miasto. Biały kontur pokazuje, co wypełni kliknięcie. Liczą się kolory w granicach tolerancji, a luki w konturze do wartości ustawienia luk są zamykane, więc przerwana linia brzegowa nie pozwoli wypełnieniu wyciec.
+**Wypełnij kształt** nadaje kształtowi znaczenie wybrane w **Maluj jako**: rodzaj terenu, **Morze lub jezioro**, **Las**, **Góry** albo miasto. Biały kontur pokazuje, co wypełni kliknięcie. Liczą się kolory w granicach tolerancji, a luki w konturze do wartości ustawienia luk są zamykane, więc przerwana linia brzegowa nie pozwoli wypełnieniu wyciec.
 
-- **Zacznij od pustej mapy** daje puste morze do malowania, więc obraz nie jest potrzebny: twórz ląd przez **Pędzel**, **Prostokąt**, **Elipsa** i **Wypełnij kształt**, potem stawiaj miasta.
+- **Maluj od zera** daje puste morze do malowania, więc obraz nie jest potrzebny: twórz ląd przez **Pędzel**, **Prostokąt**, **Elipsa** i **Wypełnij kształt**, potem stawiaj miasta.
 - **Pędzel** maluje tam, gdzie kształt nie ma konturu; **Miasto** stawia miasto gracza albo neutralne.
 - **Cofnij** wraca (20 kroków); **Usuń wszystkie wypełnienia** czyści warstwę.
 - **Wypełnij automatycznie** zgaduje rodzaje terenu, lasy, góry i miasta z kolorów obrazu (dokładnie, gdy używa kolorów legendy); popraw wynik albo **Cofnij**. Kółko myszy powiększa obraz.
@@ -38,7 +38,7 @@ Na karcie **Obraz** **Wypełnij kształt** nadaje kształtowi znaczenie wybrane 
 
 ## Plan w tym samym oknie {#plan-here}
 
-Karta **Plan** ma te same dwa ekrany co przy losowej mapie: **Opis**, potem **Przegląd**. Z planem **Utwórz** robi mapę z obrazu i kończy ją przez Generuj na mapie z planem; bez planu malujesz dalej i kończysz sam.
+**Zaplanuj strefy** po prawej (**Otwórz opis**) prowadzi do tych samych dwóch ekranów co przy losowej mapie: **Opis**, potem **Przegląd**. Z planem **Utwórz** robi mapę z obrazu i kończy ją przez Generuj na mapie z planem; bez planu malujesz dalej i kończysz sam.
 
 ## Opisz mapę {#describe}
 

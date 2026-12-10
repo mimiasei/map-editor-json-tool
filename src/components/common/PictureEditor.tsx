@@ -1,11 +1,14 @@
 // ─── The picture half of the map-from-image window ────────────────────────────────────────────────────────────────────────────────────────
-// usePictureSession holds the picture (shrunk to a working size), the sea picks, the layer of fills painted over it and the undo steps. PictureSetup is the small left-hand part (choose the
-// picture, name, size, ground); PictureEditor is the canvas with its tools: pick the sea, fill a shape (found by colour, gaps in its outline closed), brush, place a city.
+// usePictureSession holds the picture (shrunk to a working size), the sea picks, the layer of fills painted over it and the undo steps. PictureSettings is the right-hand card (name, size,
+// ground or what to paint as, the tile result); PictureEditor is the canvas card with its tools: pick the sea, fill a shape (found by colour, gaps in its outline closed), brush, place a city.
 // Nothing leaves the computer from here.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import type { TFunction } from 'i18next'
 import { Button } from '@/components/ui/button'
+import { Check, Circle, Droplets, Building2, Map as MapIcon, Maximize2, Minus, Paintbrush, Plus, Sparkles, SquareDashed, Undo2, Upload, Wand2, ArrowRight } from '@/components/ui/icons'
+import { cn } from '@/lib/utils'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Slider } from '@/components/ui/slider'
@@ -145,6 +148,22 @@ export function usePictureSession() {
     setCategory(2)
   }, [])
 
+  /** Back to "no picture yet" (the Upload tab after painting on a blank map). */
+  const showUpload = useCallback(() => {
+    setError(null)
+    setFile(null)
+    setPictureUrl((old) => { if (old) URL.revokeObjectURL(old); return null })
+    setBaseImage(null)
+    setBlank(false)
+    setSeaColours([])
+    setLandColours([])
+    setLayer(null)
+    undoRef.current = []
+    setUndo([])
+    setAutoInfo(null)
+    setTool('sea')
+  }, [])
+
   useEffect(() => () => { if (pictureUrl) URL.revokeObjectURL(pictureUrl) }, [pictureUrl])
 
   // The reduced result follows the picks after a short pause, so dragging the slider stays smooth.
@@ -196,52 +215,173 @@ export function usePictureSession() {
   const painted = useMemo(() => !!layer && layer.some((v) => v !== 0), [layer])
 
   return {
-    file, image, blank, startBlank, pictureUrl, mapName, setMapName, sizeKey, setSizeKey, size, baseBiome, setBaseBiome, seaColours, setSeaColours, landColours, setLandColours, tolerance, setTolerance,
+    file, image, blank, startBlank, showUpload, pictureUrl, mapName, setMapName, sizeKey, setSizeKey, size, baseBiome, setBaseBiome, seaColours, setSeaColours, landColours, setLandColours, tolerance, setTolerance,
     tool, setTool, category, setCategory, fillTolerance, setFillTolerance, gap, setGap, brush, setBrush, layer, edit, undo, undoLast, clearFills, autoFill, autoInfo, painted, error, setError, mask, pick,
   }
 }
 
 export type PictureSession = ReturnType<typeof usePictureSession>
 
-/** The left-hand part: which picture, the map's name, size and ground. */
-export function PictureSetup({ p, disabled }: { p: PictureSession; disabled?: boolean }) {
+const K = 'common.mapFromImageDialog'
+const CARD = 'rounded-2xl border border-border bg-card p-5'
+const H2 = 'text-2xl font-bold tracking-tight text-foreground'
+const chipCls = (on: boolean) => cn('inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors', on ? 'border-primary/50 bg-accent text-accent-foreground' : 'border-border bg-card hover:bg-accent/50')
+
+function catLabelOf(id: number, t: TFunction): string {
+  const c = PAINT_CATEGORIES.find((x) => x.id === id)!
+  if (c.meaning.kind === 'biome') return biomeName(c.meaning.biomeId)
+  if (c.meaning.kind === 'water') return t(`${K}.catWater`)
+  if (c.meaning.kind === 'forest') return t(`${K}.catForest`)
+  if (c.meaning.kind === 'mountain') return t(`${K}.catMountain`)
+  if (c.meaning.kind !== 'city') return ''
+  return c.meaning.owner === 'neutral' ? t(`${K}.neutral`) : t(`${K}.playerN`, { n: c.meaning.owner ?? 1 })
+}
+const swatch = (colour: Rgb) => <span className="inline-block h-2.5 w-2.5 shrink-0 rounded-full border border-border/50" style={{ backgroundColor: css(colour) }} />
+
+/** The right-hand card: name, size, ground or what to paint as, the tile result, and the way into the plan. */
+export function PictureSettings({ p, disabled, plan }: { p: PictureSession; disabled?: boolean; plan: { summary: string | null; onOpen: () => void } }) {
   const { t } = useTranslation()
+  const { tool, category, brush, fillTolerance, gap } = p
+  const previewRef = useRef<HTMLCanvasElement>(null)
+  const paintTool = tool === 'fill' || tool === 'brush' || tool === 'city' || tool === 'rect' || tool === 'ellipse'
+  const landCats = PAINT_CATEGORIES.filter((c) => c.meaning.kind !== 'city')
+  const cityCats = PAINT_CATEGORIES.filter((c) => c.meaning.kind === 'city')
+  const label = (text: string, value?: string) => <div className="flex items-baseline justify-between gap-2"><Label className="text-sm font-semibold">{text}</Label>{value && <span className="text-xs font-semibold text-primary">{value}</span>}</div>
+
+  // The reduced land and water, small.
+  useEffect(() => {
+    const canvas = previewRef.current
+    const mask = p.mask
+    if (!canvas || !mask) return
+    canvas.width = mask.sizeX
+    canvas.height = mask.sizeZ
+    const data = new ImageData(mask.sizeX, mask.sizeZ)
+    const [land, sea] = [[106, 150, 96], [168, 205, 224]]
+    for (let z = 0; z < mask.sizeZ; z++) {
+      for (let x = 0; x < mask.sizeX; x++) {
+        const c = mask.water[z * mask.sizeX + x] ? sea : land
+        const o = ((mask.sizeZ - 1 - z) * mask.sizeX + x) * 4
+        data.data[o] = c[0]; data.data[o + 1] = c[1]; data.data[o + 2] = c[2]; data.data[o + 3] = 255
+      }
+    }
+    canvas.getContext('2d')?.putImageData(data, 0, 0)
+  }, [p.mask])
+
   return (
-    <div className="space-y-2">
-      <div className="flex items-center gap-2">
-        <Button size="sm" variant="outline" className="h-8" onClick={() => void p.pick()} disabled={disabled}>
-          {p.image && !p.blank ? t('common.mapFromImageDialog.changePicture') : t('common.mapFromImageDialog.choosePicture')}
-        </Button>
-        <Button size="sm" variant="outline" className="h-8" onClick={p.startBlank} disabled={disabled}>{t('common.mapFromImageDialog.startBlank')}</Button>
-        {p.file && <span className="truncate text-xs text-muted-foreground">{p.file.name} · {p.image?.width}×{p.image?.height}</span>}
+    <section className={cn(CARD, 'flex min-w-0 flex-col gap-4 self-start')}>
+      <div>
+        <h2 className={H2}>{t(`${K}.settingsTitle`)}</h2>
+        <p className="mt-1 text-sm text-muted-foreground">{t(p.blank ? `${K}.paintSettingsIntro` : `${K}.settingsIntro`)}</p>
       </div>
+
       <div className="space-y-1.5">
-        <Label htmlFor="ai-map-name" className="text-xs">{t('shared.mapName')}</Label>
-        <Input id="ai-map-name" value={p.mapName} onChange={(e) => p.setMapName(e.target.value)} className="h-8 text-sm" disabled={disabled} />
+        <Label htmlFor="ai-map-name" className="text-sm font-semibold">{t('shared.mapName')}</Label>
+        <Input id="ai-map-name" value={p.mapName} onChange={(e) => p.setMapName(e.target.value)} className="h-9 bg-muted/40 text-sm" disabled={disabled} />
       </div>
       <MapSizeSelects sizeKey={p.sizeKey} onChange={p.setSizeKey} disabled={disabled} />
-      <div className="space-y-1.5">
-        <Label className="text-xs">{t('common.mapFromImageDialog.landBiome')}</Label>
-        <div className="flex flex-wrap gap-1.5">
-          {BIOME_ORDER.map((b) => (
-            <button key={b} type="button" onClick={() => p.setBaseBiome(b)} className={`flex items-center gap-1.5 rounded border px-2 py-1 text-xs transition-colors ${p.baseBiome === b ? 'border-foreground bg-accent' : 'border-border hover:bg-accent/50'}`}>
-              <span className="inline-block h-2.5 w-2.5 rounded-full border border-border/50" style={{ backgroundColor: BIOME_BASE_COLORS[b] }} />
-              {biomeName(b)}
-            </button>
-          ))}
+
+      {p.file && (
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-muted/40 p-3">
+          <div className="min-w-0">
+            <p className="truncate text-sm font-semibold">{p.file.name}</p>
+            <p className="text-xs text-muted-foreground">{t(`${K}.referenceStays`, { size: `${p.image?.width}×${p.image?.height}` })}</p>
+          </div>
+          <Button type="button" size="sm" variant="outline" className="h-8 shrink-0 bg-card" onClick={() => void p.pick()} disabled={disabled}>{t(`${K}.replace`)}</Button>
         </div>
+      )}
+
+      {!p.blank && p.image && (
+        <div className="space-y-2">
+          {label(t(`${K}.landBiome`))}
+          <div className="flex flex-wrap gap-1.5">
+            {BIOME_ORDER.map((b) => (
+              <button key={b} type="button" aria-pressed={p.baseBiome === b} onClick={() => p.setBaseBiome(b)} className={chipCls(p.baseBiome === b)}>
+                <span className="inline-block h-2.5 w-2.5 rounded-full border border-border/50" style={{ backgroundColor: BIOME_BASE_COLORS[b] }} />
+                {biomeName(b)}
+                {p.baseBiome === b && <Check className="h-3 w-3" />}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {p.image && paintTool && (
+        <div className="space-y-2">
+          {label(t(`${K}.paintAs`))}
+          <div className="flex flex-wrap gap-1.5">
+            {(tool === 'city' ? cityCats : landCats).map((c) => (
+              <button key={c.id} type="button" aria-pressed={category === c.id} onClick={() => p.setCategory(c.id)} className={chipCls(category === c.id)}>
+                {swatch(displayColour(c.id))}
+                {catLabelOf(c.id, t)}
+                {category === c.id && <Check className="h-3 w-3" />}
+              </button>
+            ))}
+          </div>
+          {tool === 'fill' && (
+            <div className="space-y-2 pt-1">
+              <Label className="text-xs">{t(`${K}.fillTolerance`, { value: fillTolerance })}</Label>
+              <Slider min={5} max={120} step={5} value={[fillTolerance]} onValueChange={([v]) => p.setFillTolerance(v)} />
+              <Label className="text-xs">{t(`${K}.fillGap`, { value: gap })}</Label>
+              <Slider min={0} max={4} step={1} value={[gap]} onValueChange={([v]) => p.setGap(v)} />
+              <p className="text-xs text-muted-foreground">{t(`${K}.fillHint`)}</p>
+            </div>
+          )}
+          {tool === 'brush' && (
+            <div className="space-y-2 pt-1">
+              {label(t(`${K}.brushLabel`), String(brush))}
+              <Slider min={1} max={40} step={1} value={[brush]} onValueChange={([v]) => p.setBrush(v)} />
+            </div>
+          )}
+        </div>
+      )}
+
+      {p.image && !paintTool && (
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-center gap-1.5 text-xs">
+            <span className="text-muted-foreground">{t(`${K}.seaColours`)}</span>
+            {p.seaColours.map((c, i) => <button key={i} type="button" title={t(`${K}.removeColour`)} onClick={() => p.setSeaColours((l) => (l.length > 1 ? l.filter((_, j) => j !== i) : l))} className="h-4 w-4 rounded border border-border" style={{ backgroundColor: css(c) }} />)}
+            {p.landColours.length > 0 && <span className="ml-3 text-muted-foreground">{t(`${K}.landColours`)}</span>}
+            {p.landColours.map((c, i) => <button key={i} type="button" title={t(`${K}.removeColour`)} onClick={() => p.setLandColours((l) => l.filter((_, j) => j !== i))} className="h-4 w-4 rounded border border-border" style={{ backgroundColor: css(c) }} />)}
+          </div>
+          <Label className="text-xs">{t(`${K}.tolerance`, { value: p.tolerance })}</Label>
+          <Slider min={10} max={200} step={5} value={[p.tolerance]} onValueChange={([v]) => p.setTolerance(v)} />
+          <p className="text-xs text-muted-foreground">{t(`${K}.toleranceHint`)}</p>
+        </div>
+      )}
+
+      {p.autoInfo && <p className="text-xs text-muted-foreground">{t(p.autoInfo.mode === 'legend' ? `${K}.autoDoneLegend` : `${K}.autoDoneGuess`, { cities: p.autoInfo.cities })}</p>}
+
+      {p.mask && (
+        <div className="flex items-center gap-3 rounded-xl border border-primary/20 bg-accent/60 p-3">
+          <canvas ref={previewRef} className="shrink-0 rounded-md border border-border" style={{ width: 70, height: Math.round((70 * p.size.sizeZ) / p.size.sizeX), imageRendering: 'pixelated' }} />
+          <div className="text-sm">
+            <p className="font-semibold">{t(`${K}.tileResult`)}</p>
+            <p className="text-muted-foreground">{t(`${K}.tilesLine`, { size: `${p.mask.sizeX} × ${p.mask.sizeZ}` })}</p>
+            <p className="text-muted-foreground">{t(`${K}.waterLandLine`, { water: Math.round(p.mask.stats.waterPct * 10) / 10, land: Math.round((100 - p.mask.stats.waterPct) * 10) / 10 })}</p>
+          </div>
+        </div>
+      )}
+      {p.error && <p className="text-sm text-destructive">{p.error}</p>}
+
+      <div className="flex items-center justify-between gap-3 rounded-xl border border-border p-3">
+        <div className="min-w-0">
+          <p className="text-sm font-semibold">{t(`${K}.planZones`)}</p>
+          <p className="truncate text-xs text-muted-foreground">{plan.summary ?? t(`${K}.planZonesHint`)}</p>
+        </div>
+        <button type="button" onClick={plan.onOpen} disabled={disabled} className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-primary hover:underline">
+          {t(plan.summary ? `${K}.reviewPlan` : `${K}.openBrief`)}
+          <ArrowRight className="h-4 w-4" />
+        </button>
       </div>
-      {p.error && <p className="text-xs text-destructive">{p.error}</p>}
-    </div>
+    </section>
   )
 }
 
-/** The canvas and its tools. */
-export function PictureEditor({ p }: { p: PictureSession }) {
+/** The left-hand card: the picture or the blank canvas with its tools. */
+export function PictureEditor({ p, disabled }: { p: PictureSession; disabled?: boolean }) {
   const { t } = useTranslation()
   const { image, layer, tool, category, fillTolerance, gap, brush } = p
   const viewRef = useRef<HTMLCanvasElement>(null)
-  const previewRef = useRef<HTMLCanvasElement>(null)
   const baseRef = useRef<HTMLCanvasElement | null>(null)
   const overlayRef = useRef<HTMLCanvasElement | null>(null)
   const [hover, setHover] = useState<{ x: number; y: number } | null>(null)
@@ -252,6 +392,7 @@ export function PictureEditor({ p }: { p: PictureSession }) {
   const scrollRef = useRef<HTMLDivElement>(null)
   const pan = useRef<{ x: number; y: number; left: number; top: number } | null>(null)
   const [zoom, setZoom] = useState(1)
+  const [box, setBox] = useState<{ w: number; h: number } | null>(null)
   const clampZoom = (z: number) => Math.min(8, Math.max(1, z))
   // Zoom keeps the point under the pointer (or the middle of the view) where it is.
   const zoomTo = useCallback((next: number, clientX?: number, clientY?: number) => {
@@ -265,6 +406,15 @@ export function PictureEditor({ p }: { p: PictureSession }) {
     setZoom(clampZoom(next))
     requestAnimationFrame(() => { el.scrollLeft = fx * el.scrollWidth - px; el.scrollTop = fy * el.scrollHeight - py })
   }, [])
+  // The size of the scroll area, so the picture at zoom 1 fits whole inside it.
+  const hasImage = !!image
+  useEffect(() => {
+    const el = scrollRef.current
+    if (!el) return
+    const ro = new ResizeObserver(([e]) => setBox({ w: e.contentRect.width, h: e.contentRect.height }))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [hasImage])
   // The wheel zooms the picture; the listener is not passive so the page does not scroll or zoom too.
   useEffect(() => {
     const el = scrollRef.current
@@ -348,24 +498,6 @@ export function PictureEditor({ p }: { p: PictureSession }) {
     return () => window.clearTimeout(id)
   }, [tool, hover, image, fillTolerance, gap])
 
-  // The reduced land and water, small.
-  useEffect(() => {
-    const canvas = previewRef.current
-    const mask = p.mask
-    if (!canvas || !mask) return
-    canvas.width = mask.sizeX
-    canvas.height = mask.sizeZ
-    const data = new ImageData(mask.sizeX, mask.sizeZ)
-    const [land, sea] = [[196, 170, 110], [24, 90, 170]]
-    for (let z = 0; z < mask.sizeZ; z++) {
-      for (let x = 0; x < mask.sizeX; x++) {
-        const c = mask.water[z * mask.sizeX + x] ? sea : land
-        const o = ((mask.sizeZ - 1 - z) * mask.sizeX + x) * 4
-        data.data[o] = c[0]; data.data[o + 1] = c[1]; data.data[o + 2] = c[2]; data.data[o + 3] = 255
-      }
-    }
-    canvas.getContext('2d')?.putImageData(data, 0, 0)
-  }, [p.mask])
 
   const at = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const rect = e.currentTarget.getBoundingClientRect()
@@ -439,117 +571,77 @@ export function PictureEditor({ p }: { p: PictureSession }) {
     stopStroke()
   }
 
-  if (!image) return <p className="flex h-full min-h-48 items-center justify-center rounded border border-dashed border-border p-6 text-center text-sm text-muted-foreground">{t('common.mapFromImageDialog.noPicture')}</p>
+  if (!image) {
+    return (
+      <section className={cn(CARD, 'flex min-h-80 min-w-0 flex-col items-center justify-center gap-4 text-center')}>
+        <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-accent text-primary"><Upload className="h-6 w-6" /></span>
+        <p className="max-w-sm text-sm text-muted-foreground">{t(`${K}.noPicture`)}</p>
+        <Button type="button" onClick={() => void p.pick()} disabled={disabled}>{t(`${K}.choosePicture`)}</Button>
+      </section>
+    )
+  }
 
-  const toolButton = (value: PickTool, label: string) => (
-    <button key={value} type="button" onClick={() => p.setTool(value)} className={`rounded border px-2 py-1 text-xs transition-colors ${tool === value ? 'border-foreground bg-accent' : 'border-border hover:bg-accent/50'}`}>
+  const toolButton = (value: PickTool, label: string, IconC: typeof Droplets) => (
+    <button key={value} type="button" aria-pressed={tool === value} onClick={() => p.setTool(value)} className={cn('inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors', tool === value ? 'border-primary/40 bg-accent text-accent-foreground' : 'border-transparent hover:bg-accent/50')}>
+      <IconC className="h-3.5 w-3.5" />
       {label}
     </button>
   )
-  const swatch = (colour: Rgb) => <span className="inline-block h-2.5 w-2.5 shrink-0 rounded-full border border-border/50" style={{ backgroundColor: css(colour) }} />
-  const catLabel = (id: number): string => {
-    const c = PAINT_CATEGORIES.find((x) => x.id === id)!
-    if (c.meaning.kind === 'biome') return biomeName(c.meaning.biomeId)
-    if (c.meaning.kind === 'water') return t('common.mapFromImageDialog.catWater')
-    if (c.meaning.kind === 'forest') return t('common.mapFromImageDialog.catForest')
-    if (c.meaning.kind === 'mountain') return t('common.mapFromImageDialog.catMountain')
-    if (c.meaning.kind !== 'city') return ''
-    return c.meaning.owner === 'neutral' ? t('common.mapFromImageDialog.neutral') : t('common.mapFromImageDialog.playerN', { n: c.meaning.owner ?? 1 })
-  }
-  const landCats = PAINT_CATEGORIES.filter((c) => c.meaning.kind !== 'city')
-  const cityCats = PAINT_CATEGORIES.filter((c) => c.meaning.kind === 'city')
-  const paintTool = tool === 'fill' || tool === 'brush' || tool === 'city' || tool === 'rect' || tool === 'ellipse'
+  const k = box ? Math.min((box.w - 24) / image.width, (box.h - 24) / image.height) : 0
+  const canvasSize = box ? { width: image.width * k * zoom, height: image.height * k * zoom, flex: 'none' as const } : { width: '100%', aspectRatio: `${image.width} / ${image.height}` }
+  const zoomText = zoom.toFixed(2).replace(/\.?0+$/, '')
 
   return (
-    <div className="space-y-2">
-      <div className="flex flex-wrap items-center gap-1.5">
-        <span className="mr-1 text-xs text-muted-foreground">{t('common.mapFromImageDialog.aClickMarks')}</span>
-        {!p.blank && toolButton('sea', t('common.mapFromImageDialog.theSea'))}
-        {!p.blank && toolButton('addSea', t('common.mapFromImageDialog.moreSea'))}
-        {!p.blank && toolButton('land', t('common.mapFromImageDialog.land'))}
+    <section className={cn(CARD, 'flex min-w-0 flex-col gap-3')}>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 className={H2}>{t(p.blank ? `${K}.paintLayout` : `${K}.refImage`)}</h2>
+          <p className="mt-1 text-sm text-muted-foreground">{t(p.blank ? `${K}.paintIntro` : `${K}.refIntro`)}</p>
+        </div>
+        {(p.blank || p.mask) && <span className="rounded-md bg-accent px-2.5 py-1 text-xs font-semibold text-accent-foreground">{p.blank ? t(`${K}.gridBadge`, { size: `${p.size.sizeX} × ${p.size.sizeZ}` }) : t(`${K}.waterSampled`)}</span>}
+      </div>
+
+      <div className="flex flex-wrap items-center gap-1 rounded-xl border border-border bg-muted/40 p-1.5">
+        {!p.blank && toolButton('sea', t(`${K}.theSea`), Droplets)}
+        {!p.blank && toolButton('addSea', t(`${K}.moreSea`), Plus)}
+        {!p.blank && toolButton('land', t(`${K}.land`), MapIcon)}
         {!p.blank && <span className="mx-1 h-4 w-px bg-border" />}
-        {toolButton('fill', t('common.mapFromImageDialog.toolFill'))}
-        {toolButton('brush', t('common.mapFromImageDialog.toolBrush'))}
-        {toolButton('city', t('common.mapFromImageDialog.toolCity'))}
-        {toolButton('rect', t('common.mapFromImageDialog.toolRect'))}
-        {toolButton('ellipse', t('common.mapFromImageDialog.toolEllipse'))}
+        {toolButton('fill', t(`${K}.toolFill`), Wand2)}
+        {toolButton('brush', t(`${K}.toolBrush`), Paintbrush)}
+        {toolButton('city', t(`${K}.toolCity`), Building2)}
+        {toolButton('rect', t(`${K}.toolRect`), SquareDashed)}
+        {toolButton('ellipse', t(`${K}.toolEllipse`), Circle)}
         <span className="ml-auto flex items-center gap-1">
-          {!p.blank && <Button type="button" size="sm" variant="outline" className="h-7" onClick={p.autoFill} disabled={!p.mask} title={t('common.mapFromImageDialog.autoFillHint')}>{t('common.mapFromImageDialog.autoFill')}</Button>}
-          <Button type="button" size="sm" variant="ghost" className="h-7" onClick={p.undoLast} disabled={p.undo.length === 0}>{t('common.mapFromImageDialog.undo')}</Button>
-          <Button type="button" size="sm" variant="ghost" className="h-7" onClick={p.clearFills} disabled={!p.painted}>{t('common.mapFromImageDialog.clearFills')}</Button>
+          {!p.blank && <Button type="button" size="sm" variant="ghost" className="h-8 gap-1.5 text-xs" onClick={p.autoFill} disabled={!p.mask} title={t(`${K}.autoFillHint`)}><Sparkles className="h-3.5 w-3.5" />{t(`${K}.autoFill`)}</Button>}
+          <Button type="button" size="sm" variant="ghost" className="h-8 gap-1.5 text-xs" onClick={p.undoLast} disabled={p.undo.length === 0}><Undo2 className="h-3.5 w-3.5" />{t(`${K}.undo`)}</Button>
+          <Button type="button" size="sm" variant="ghost" className="h-8 text-xs" onClick={p.clearFills} disabled={!p.painted}>{t(`${K}.clearFills`)}</Button>
         </span>
       </div>
 
-      {paintTool && (
-        <div className="space-y-1.5 rounded border border-border p-2">
-          <Label className="text-xs">{t('common.mapFromImageDialog.paintAs')}</Label>
-          <div className="flex flex-wrap gap-1.5">
-            {(tool === 'city' ? cityCats : landCats).map((c) => (
-              <button key={c.id} type="button" onClick={() => p.setCategory(c.id)} className={`flex items-center gap-1.5 rounded border px-2 py-1 text-xs transition-colors ${category === c.id ? 'border-foreground bg-accent' : 'border-border hover:bg-accent/50'}`}>
-                {swatch(displayColour(c.id))}
-                {catLabel(c.id)}
-              </button>
-            ))}
-          </div>
-          {tool === 'fill' && (
-            <>
-              <Label className="text-xs">{t('common.mapFromImageDialog.fillTolerance', { value: fillTolerance })}</Label>
-              <Slider min={5} max={120} step={5} value={[fillTolerance]} onValueChange={([v]) => p.setFillTolerance(v)} />
-              <Label className="text-xs">{t('common.mapFromImageDialog.fillGap', { value: gap })}</Label>
-              <Slider min={0} max={4} step={1} value={[gap]} onValueChange={([v]) => p.setGap(v)} />
-              <p className="text-[11px] text-muted-foreground">{t('common.mapFromImageDialog.fillHint')}</p>
-            </>
-          )}
-          {tool === 'brush' && (
-            <>
-              <Label className="text-xs">{t('common.mapFromImageDialog.brushSize', { value: brush })}</Label>
-              <Slider min={1} max={40} step={1} value={[brush]} onValueChange={([v]) => p.setBrush(v)} />
-            </>
-          )}
-        </div>
-      )}
-
-      {!paintTool && (
-        <div className="space-y-1.5">
-          <div className="flex flex-wrap items-center gap-1.5 text-xs">
-            <span className="text-muted-foreground">{t('common.mapFromImageDialog.seaColours')}</span>
-            {p.seaColours.map((c, i) => <button key={i} type="button" title={t('common.mapFromImageDialog.removeColour')} onClick={() => p.setSeaColours((l) => (l.length > 1 ? l.filter((_, j) => j !== i) : l))} className="h-4 w-4 rounded border border-border" style={{ backgroundColor: css(c) }} />)}
-            {p.landColours.length > 0 && <span className="ml-3 text-muted-foreground">{t('common.mapFromImageDialog.landColours')}</span>}
-            {p.landColours.map((c, i) => <button key={i} type="button" title={t('common.mapFromImageDialog.removeColour')} onClick={() => p.setLandColours((l) => l.filter((_, j) => j !== i))} className="h-4 w-4 rounded border border-border" style={{ backgroundColor: css(c) }} />)}
-          </div>
-          <Label className="text-xs">{t('common.mapFromImageDialog.tolerance', { value: p.tolerance })}</Label>
-          <Slider min={10} max={200} step={5} value={[p.tolerance]} onValueChange={([v]) => p.setTolerance(v)} />
-          <p className="text-[11px] text-muted-foreground">{t('common.mapFromImageDialog.toleranceHint')}</p>
-        </div>
-      )}
-
-      {p.autoInfo && <p className="text-[11px] text-muted-foreground">{t(p.autoInfo.mode === 'legend' ? 'common.mapFromImageDialog.autoDoneLegend' : 'common.mapFromImageDialog.autoDoneGuess', { cities: p.autoInfo.cities })}</p>}
-      <div className="flex flex-wrap items-center gap-2 text-xs">
-        <Button type="button" size="sm" variant="outline" className="h-7 w-7 p-0" onClick={() => zoomTo(zoom / 1.25)} disabled={zoom <= 1} aria-label={t('common.mapFromImageDialog.zoomOut')}>-</Button>
-        <Slider className="w-40" min={1} max={8} step={0.25} value={[zoom]} onValueChange={([v]) => zoomTo(v)} />
-        <Button type="button" size="sm" variant="outline" className="h-7 w-7 p-0" onClick={() => zoomTo(zoom * 1.25)} disabled={zoom >= 8} aria-label={t('common.mapFromImageDialog.zoomIn')}>+</Button>
-        <Button type="button" size="sm" variant="ghost" className="h-7" onClick={() => zoomTo(1)} disabled={zoom === 1}>{t('common.mapFromImageDialog.zoomFit')}</Button>
-        <span className="tabular-nums text-muted-foreground">{t('common.mapFromImageDialog.zoomLabel', { value: zoom.toFixed(2).replace(/\.?0+$/, '') })}</span>
-        <span className="text-[11px] text-muted-foreground">{t('common.mapFromImageDialog.zoomHint')}</span>
-      </div>
-      <div className="flex flex-wrap items-start gap-3">
-        <div ref={scrollRef} className="min-w-0 flex-1 overflow-auto rounded border border-border" style={{ maxHeight: '56vh' }}>
+      <div ref={scrollRef} className="overflow-auto rounded-xl border border-border bg-muted/40" style={{ height: 'clamp(320px, calc(100vh - 520px), 760px)' }}>
+        <div className="flex min-h-full w-max min-w-full">
           <canvas
             ref={viewRef}
             onPointerDown={handleDown}
             onPointerMove={handleMove}
             onPointerUp={handleUp}
             onPointerLeave={() => { stopStroke(); setHover(null) }}
-            className="block cursor-crosshair"
-            style={{ width: `${zoom * 100}%`, aspectRatio: `${image.width} / ${image.height}` }}
+            className="m-auto block cursor-crosshair rounded-sm shadow-sm"
+            style={canvasSize}
           />
         </div>
-        <div className="space-y-1">
-          <Label className="text-xs">{p.mask ? t('common.mapFromImageDialog.result', { size: `${p.mask.sizeX}×${p.mask.sizeZ}`, pct: p.mask.stats.waterPct }) : ' '}</Label>
-          <canvas ref={previewRef} className="rounded border border-border" style={{ width: 160, height: Math.round((160 * p.size.sizeZ) / p.size.sizeX), imageRendering: 'pixelated' }} />
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
+        <span>{p.blank ? [catLabelOf(category, t), tool === 'brush' ? t(`${K}.brushSize`, { value: brush }) : ''].filter(Boolean).join(' · ') : t(`${K}.originalNote`)}</span>
+        <div className="flex items-center gap-1" title={t(`${K}.zoomHint`)}>
+          <Button type="button" size="sm" variant="outline" className="h-8 w-8 bg-card p-0" onClick={() => zoomTo(zoom / 1.25)} disabled={zoom <= 1} aria-label={t(`${K}.zoomOut`)}><Minus className="h-3.5 w-3.5" /></Button>
+          <span className="min-w-10 text-center text-xs font-semibold tabular-nums text-foreground">{t(`${K}.zoomValue`, { value: zoomText })}</span>
+          <Button type="button" size="sm" variant="outline" className="h-8 w-8 bg-card p-0" onClick={() => zoomTo(zoom * 1.25)} disabled={zoom >= 8} aria-label={t(`${K}.zoomIn`)}><Plus className="h-3.5 w-3.5" /></Button>
+          <Button type="button" size="sm" variant="ghost" className="h-8 gap-1.5 text-xs" onClick={() => zoomTo(1)} disabled={zoom === 1}><Maximize2 className="h-3.5 w-3.5" />{t(`${K}.zoomFit`)}</Button>
         </div>
       </div>
-    </div>
+    </section>
   )
 }
 

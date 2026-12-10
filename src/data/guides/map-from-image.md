@@ -6,11 +6,11 @@ order: 3
 
 ## Start {#start}
 
-Click **AI Map Setup** (desktop app, map view) and **Choose picture…**. Any picture of a world works: a painted map, a screenshot, an atlas. It is only read on this computer, unless you choose to send it with a description (see Describe the map).
+Click **AI Map Setup** (desktop app, map view) and **Upload image**, then **Choose picture…**. Any picture of a world works: a painted map, a screenshot, an atlas. It is only read on this computer, unless you choose to send it with a description (see Describe the map).
 
 ## Pick the sea {#sea}
 
-Click the sea in the picture. The preview on the right shows the land and water the map will get.
+Click the sea in the picture. The **Tile result** card on the right shows the land and water the map will get.
 
 - **The sea**: the next click replaces the sea colour.
 - **More sea**: adds a colour, for a sea with a very different shallow band.
@@ -28,9 +28,9 @@ Paint biomes, lakes, rivers, roads, cities (a player city per player, **Random c
 
 ## Fill shapes {#fills}
 
-On the **Picture** tab, **Fill a shape** gives a shape the meaning you pick under **Paint as**: a ground type, **Sea or lake**, **Forest**, **Mountains** or a city. The white outline shows what a click will fill. Colours within the tolerance count, and gaps in an outline up to the gap setting are closed, so a broken coast line does not let the fill leak.
+**Fill a shape** gives a shape the meaning you pick under **Paint as**: a ground type, **Sea or lake**, **Forest**, **Mountains** or a city. The white outline shows what a click will fill. Colours within the tolerance count, and gaps in an outline up to the gap setting are closed, so a broken coast line does not let the fill leak.
 
-- **Start from a blank map** gives an empty sea to paint on, so no picture is needed: make land with **Brush**, **Rectangle**, **Ellipse** and **Fill a shape**, then place cities.
+- **Paint from blank** gives an empty sea to paint on, so no picture is needed: make land with **Brush**, **Rectangle**, **Ellipse** and **Fill a shape**, then place cities.
 - **Brush** paints where a shape has no outline; **City** places a player's or a neutral city.
 - **Undo** steps back (20 steps); **Clear all fills** empties the layer.
 - **Fill automatically** guesses ground types, forests, mountains and cities from the picture’s colours (exactly, when it uses the legend’s colours); edit the result, or **Undo**. The mouse wheel zooms the picture.
@@ -38,7 +38,7 @@ On the **Picture** tab, **Fill a shape** gives a shape the meaning you pick unde
 
 ## Plan in the same window {#plan-here}
 
-The **Plan** tab has the same two screens as a random map: **Brief** for the description, then **Review**. With a plan, **Create** makes the map from the picture and then finishes it with Generate on map and the plan; without one you paint on and finish it yourself.
+**Plan zones** on the right (**Open brief**) leads to the same two screens as a random map: **Brief** for the description, then **Review**. With a plan, **Create** makes the map from the picture and then finishes it with Generate on map and the plan; without one you paint on and finish it yourself.
 
 ## Describe the map {#describe}
 

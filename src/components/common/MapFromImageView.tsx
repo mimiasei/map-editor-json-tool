@@ -5,12 +5,13 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { X } from '@/components/ui/icons'
+import { ArrowLeft, ArrowRight, ChevronRight, ImageIcon, Map as MapIcon, Maximize2, Paintbrush } from '@/components/ui/icons'
 import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 import TextWriterSettingsDialog from '@/components/story/TextWriterSettingsDialog'
 import { usePlanSession, type PlannedTemplate } from '@/components/common/MapPlanPanel'
 import PlanFlow from '@/components/common/PlanFlow'
-import { PictureEditor, PictureSetup, usePictureSession } from '@/components/common/PictureEditor'
+import { PictureEditor, PictureSettings, usePictureSession } from '@/components/common/PictureEditor'
 import { createMapFromMask, createMapWith } from '@/lib/create-map'
 import { readDetailMap } from '@/lib/map-grid/image-legend'
 import { paintLegend, paintedRaster } from '@/lib/map-grid/image-fill'
@@ -41,7 +42,7 @@ export default function MapFromImageView({ onClose, onCreated }: Props) {
   const p = usePictureSession()
   const catalog = useCatalogStore((st) => st.catalog)
   const planned = useRef<PlannedTemplate | null>(null)
-  const [tab, setTab] = useState<'picture' | 'plan'>('picture')
+  const [view, setView] = useState<'setup' | 'plan'>('setup')
   const [creating, setCreating] = useState(false)
   const [fullscreen, setFullscreen] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -52,9 +53,9 @@ export default function MapFromImageView({ onClose, onCreated }: Props) {
   const { setMapName } = p
   useEffect(() => { if (planTitle) setMapName(planTitle) }, [planTitle, setMapName])
 
-  // The plan appears on its own tab the first time the service answers.
+  // The plan screen opens by itself the first time the service answers.
   const hasPlan = s.plan !== null
-  useEffect(() => { if (hasPlan) setTab('plan') }, [hasPlan])
+  useEffect(() => { if (hasPlan) setView('plan') }, [hasPlan])
 
   // Fullscreen is the TSE window's own; leaving the view leaves it too.
   const fullscreenRef = useRef(false)
@@ -123,48 +124,70 @@ export default function MapFromImageView({ onClose, onCreated }: Props) {
     }
   }
 
-  const tabButton = (value: 'picture' | 'plan', label: string) => (
-    <button key={value} type="button" onClick={() => setTab(value)} className={`rounded-t border-b-2 px-3 py-1.5 text-sm transition-colors ${tab === value ? 'border-primary font-medium' : 'border-transparent text-muted-foreground hover:text-foreground'}`}>
+  const mode = p.blank ? 'paint' : 'upload'
+  const modeTab = (value: 'upload' | 'paint', label: string, IconC: typeof ImageIcon, onClick: () => void) => (
+    <button key={value} type="button" aria-pressed={mode === value} onClick={onClick} disabled={creating} className={cn('inline-flex items-center gap-2 rounded-lg px-3.5 py-1.5 text-sm font-medium transition-colors', mode === value ? 'bg-card text-primary shadow-sm' : 'text-muted-foreground hover:text-foreground')}>
+      <IconC className="h-4 w-4" />
       {label}
     </button>
   )
+  const planSummary = s.plan ? `${s.plan.title} · ${t('common.generateRandomMapDialog.plan.flow.chip.zones', { count: s.plan.zones.length })}` : null
 
   return (
     <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-lg border border-border bg-background">
-      <div className="flex items-center gap-2 border-b border-border px-4 py-2">
-        <h2 className="text-base font-semibold">{t(`${K}.windowTitle`)}</h2>
-        <div className="ml-auto flex items-center gap-2">
-          {isTauri() && <Button variant="outline" size="sm" onClick={toggleFullscreen}>{fullscreen ? t(`${K}.exitFullscreen`) : t(`${K}.fullscreen`)}</Button>}
-          <Button variant="outline" size="sm" onClick={onClose} disabled={creating} aria-label={t('ui.close')}>
-            <X className="mr-1 h-4 w-4" />
-            {t('ui.close')}
+      <div className="flex items-center gap-3 border-b border-border bg-card px-6 py-3">
+        <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground"><MapIcon className="h-5 w-5" /></span>
+        <span className="font-semibold">{t(`${K}.crumbRoot`)}</span>
+        <ChevronRight aria-hidden className="h-4 w-4 text-muted-foreground/60" />
+        <span className="text-muted-foreground">{t(`${K}.windowTitle`)}</span>
+        {isTauri() && (
+          <Button variant="outline" size="sm" className="ml-auto h-9 gap-2 bg-card" onClick={toggleFullscreen}>
+            <Maximize2 className="h-4 w-4" />
+            {fullscreen ? t(`${K}.exitFullscreen`) : t(`${K}.fullscreen`)}
           </Button>
+        )}
+      </div>
+
+      <div className="min-h-0 flex-1 overflow-y-auto px-8 py-6">
+        <div className="mx-auto max-w-[1480px] space-y-6">
+          {view === 'plan' ? (
+            <>
+              <Button type="button" variant="outline" className="h-10 gap-2 bg-card" onClick={() => setView('setup')}><ArrowLeft className="h-4 w-4" />{t(`${K}.backToShape`)}</Button>
+              <PlanFlow s={s} disabled={creating} onMap={{ pictureUrl: p.pictureUrl }} />
+            </>
+          ) : (
+            <>
+              <div className="space-y-2">
+                <p className="text-[11px] font-semibold tracking-[0.14em] text-primary">{t(`${K}.eyebrow`)}</p>
+                <h1 className="text-4xl font-bold tracking-tight text-foreground">{t(`${K}.shapeTitle`)}</h1>
+              </div>
+              <div className="inline-flex gap-1 rounded-xl border border-border bg-muted/50 p-1">
+                {modeTab('upload', t(`${K}.tabUpload`), ImageIcon, () => { if (p.blank) p.showUpload() })}
+                {modeTab('paint', t(`${K}.tabPaint`), Paintbrush, () => { if (!p.blank) p.startBlank() })}
+              </div>
+              <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,2.19fr)_minmax(0,1fr)]">
+                <PictureEditor p={p} disabled={creating} />
+                <PictureSettings p={p} disabled={creating} plan={{ summary: planSummary, onOpen: () => setView('plan') }} />
+              </div>
+            </>
+          )}
         </div>
       </div>
 
-      <div className="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto md:grid-cols-[minmax(300px,380px)_1fr] md:overflow-hidden">
-        <div className="space-y-3 border-b border-border p-4 md:min-h-0 md:overflow-y-auto md:border-b-0 md:border-r">
-          <p className="text-xs text-muted-foreground">{t(`${K}.intro`)}</p>
-          <PictureSetup p={p} disabled={creating} />
+      <div className="flex flex-wrap items-center gap-3 border-t border-border bg-card px-8 py-4 sm:justify-between">
+        <div className="text-sm">
+          {error ? <p className="text-destructive">{error}</p> : (
+            <>
+              <p className="font-semibold">{t(p.blank ? `${K}.footerPaint` : `${K}.footerUpload`)}</p>
+              <p className="text-muted-foreground">{s.plan ? t(`${K}.planKept`) : t(p.blank ? `${K}.footerPaintNote` : `${K}.footerUploadNote`)}</p>
+            </>
+          )}
         </div>
-
-        <div className="flex min-h-0 flex-col">
-          <div className="flex items-center gap-1 border-b border-border px-4 pt-2">
-            {tabButton('picture', t(`${K}.tabPicture`))}
-            {tabButton('plan', t(`${K}.tabPlan`))}
-          </div>
-          <div className="space-y-2 p-4 md:min-h-0 md:flex-1 md:overflow-y-auto">
-            {tab === 'picture' ? <PictureEditor p={p} /> : <PlanFlow s={s} disabled={creating} onMap={{ pictureUrl: p.pictureUrl }} />}
-          </div>
-        </div>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-2 border-t border-border px-4 py-3 sm:justify-between">
-        <span className="text-[11px] text-muted-foreground">{error ? <span className="text-destructive">{error}</span> : s.plan ? t(`${K}.planKept`) : t(`${K}.whatNext`)}</span>
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" onClick={onClose} disabled={creating}>{t('shared.cancel')}</Button>
-          <Button size="sm" onClick={() => { void handleCreate() }} disabled={creating || !p.mask || !p.mapName.trim() || !parseSizeKey(p.sizeKey)}>
-            {creating ? t('common.newMapDialog.creating') : t('shared.create')}
+          <Button variant="outline" className="h-10 bg-card px-5" onClick={onClose} disabled={creating}>{t('shared.cancel')}</Button>
+          <Button className="h-10 gap-2 px-5" onClick={() => { void handleCreate() }} disabled={creating || !p.mask || !p.mapName.trim() || !parseSizeKey(p.sizeKey)}>
+            {creating ? t('common.newMapDialog.creating') : t(`${K}.createMap`)}
+            {!creating && <ArrowRight className="h-4 w-4" />}
           </Button>
         </div>
       </div>
