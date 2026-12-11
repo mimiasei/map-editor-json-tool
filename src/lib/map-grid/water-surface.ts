@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react'
 import { loadLayer } from './terrain-textures'
 
 /** How many tiles one copy of the overlay spans (chosen by eye against a GME screenshot). */
-export const WATER_SURFACE_REPEAT_TILES = 8
+export const WATER_SURFACE_REPEAT_TILES = 4
 
 /** Opacity of the tint the water plane gets over the terrain (its colour per water type is in terrain-colors.ts), i.e. how much of the
  *  ground and cliff walls still shows through. */
