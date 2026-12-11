@@ -367,8 +367,11 @@ export function PictureSettings({ p, disabled, plan }: { p: PictureSession; disa
           <canvas ref={previewRef} className={cn('rounded-md border border-border', collapsed ? 'mx-auto block w-full' : 'shrink-0')} style={collapsed ? { aspectRatio: `${p.size.sizeX} / ${p.size.sizeZ}`, maxHeight: 'calc(100vh - 560px)', imageRendering: 'pixelated' } : { width: 70, height: Math.round((70 * p.size.sizeZ) / p.size.sizeX), imageRendering: 'pixelated' }} />
           <div className="text-sm">
             <p className="font-semibold">{t(`${K}.tileResult`)}</p>
-            <p className="text-muted-foreground">{t(`${K}.tilesLine`, { size: `${p.mask.sizeX} × ${p.mask.sizeZ}` })}</p>
-            <p className="text-muted-foreground">{t(`${K}.waterLandLine`, { water: Math.round(p.mask.stats.waterPct * 10) / 10, land: Math.round((100 - p.mask.stats.waterPct) * 10) / 10 })}</p>
+            {/* Collapsed: both figures on one line, each pinned to its own side so a changing value never moves the other. */}
+            <div className={collapsed ? 'relative h-5' : undefined}>
+              <p className={cn('text-muted-foreground', collapsed && 'absolute left-0 top-0 whitespace-nowrap')}>{t(`${K}.tilesLine`, { size: `${p.mask.sizeX} × ${p.mask.sizeZ}` })}</p>
+              <p className={cn('text-muted-foreground', collapsed && 'absolute right-0 top-0 whitespace-nowrap')}>{t(`${K}.waterLandLine`, { water: Math.round(p.mask.stats.waterPct * 10) / 10, land: Math.round((100 - p.mask.stats.waterPct) * 10) / 10 })}</p>
+            </div>
           </div>
         </div>
       )}
