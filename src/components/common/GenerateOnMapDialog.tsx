@@ -387,7 +387,13 @@ export default function GenerateOnMapDialog({ open, onOpenChange }: Props) {
     terrain: ['terrainBiomes'], water: ['waterOn', 'waterChance'], elevation: ['elevationOn', 'hillChance'], roads: ['roadsOn', 'spurChance'], rivers: ['riversOn', 'riverCount'], mines: ['minesOn'],
     treasures: ['treasuresOn', 'treasureDensity'], decorations: ['decorationsOn', 'decorationTypes', 'decorationDensity'], interactables: ['interactablesOn', 'interactableDensity', 'disabledSids'], encounters: ['encountersOn', 'encounterDensity'],
   }
+  // Any value of a feature that differs from the dialog's default (its switch included) gets a dot in the rail.
+  const dotKeys: Record<string, (keyof OnMapSettings)[]> = { ...planKeys, terrain: ['terrainOn', 'terrainMode', 'terrainScope', 'terrainBiomes'], borders: ['bordersOn'] }
   const sameValue = (a: unknown, b: unknown) => (a instanceof Set && b instanceof Set ? a.size === b.size && [...a].every((x) => b.has(x)) : a === b)
+  const changed = (id: string): boolean => {
+    const defaults = defaultOnMapSettings()
+    return (dotKeys[id] ?? []).some((k) => !sameValue(vals[k], defaults[k]))
+  }
   const fromPlan = (id: string): boolean => {
     const keys = planKeys[id]
     if (!planValues || !keys) return false
@@ -403,6 +409,7 @@ export default function GenerateOnMapDialog({ open, onOpenChange }: Props) {
     if (e.key === 'ArrowDown') { e.preventDefault(); setSelected(features[Math.min(features.length - 1, i + 1)].id) }
     else if (e.key === 'ArrowUp') { e.preventDefault(); setSelected(features[Math.max(0, i - 1)].id) }
     else if (e.key === ' ') { e.preventDefault(); current.setOn(!current.on) }
+    else if (e.key === 'Enter' && !busy && !nothingChosen && catalog) { e.preventDefault(); handleGenerate() }
   }
 
   const status = (error || result) && (
@@ -422,37 +429,61 @@ export default function GenerateOnMapDialog({ open, onOpenChange }: Props) {
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DraggableDialogContent className="p-0 gap-0 overflow-hidden" defaultWidth={900} defaultHeight={720} minWidth={640} minHeight={420} storageKey="generate-on-map-v2">
+        <DraggableDialogContent className="p-0 gap-0 overflow-hidden" defaultWidth={900} defaultHeight={800} minWidth={640} minHeight={420} storageKey="generate-on-map-v3">
           <DraggableDialogDragHandle className="px-6 pt-6 pb-3 pr-10 border-b border-border shrink-0">
             <DialogTitle>{t('mapGrid.generateOnMap.title')}</DialogTitle>
             <DialogDescription className="text-xs">{t('mapGrid.generateOnMap.description')}</DialogDescription>
           </DraggableDialogDragHandle>
           <div className="shrink-0 max-h-[45%] overflow-auto border-b border-border px-6 py-3 space-y-3">
-            <div className="flex items-center gap-3 rounded-md bg-secondary/40 px-3 py-2">
-              <p className="flex-1 text-xs text-muted-foreground">{t('mapGrid.generateOnMap.finishHint')}</p>
-              <Button size="sm" disabled={busy || !catalog} onClick={() => handleGenerate(true)}>{t('mapGrid.generateOnMap.finish')}</Button>
-            </div>
-            <div className="space-y-2 rounded-md border border-border px-3 py-2">
-              <MapPlanPanel disabled={busy} onMap={{ pictureUrl: backgroundUrl }} onUse={choosePlan} />
-              {planned && (
-                <div className="flex items-center gap-2 text-xs">
-                  <span className="text-muted-foreground">{t('mapGrid.generateOnMap.planSet', { title: planned.name })}</span>
-                  <Button type="button" size="sm" variant="ghost" className="h-6" onClick={() => choosePlan(null)}>{t('mapGrid.generateOnMap.planClear')}</Button>
+            <div className="space-y-2">
+              <div className="flex items-baseline gap-2 text-xs"><span className="font-semibold">{g('sourceTitle')}</span><span className="text-muted-foreground">{g('sourceHint')}</span></div>
+              <div className="grid grid-cols-2 gap-3">
+                <div className={cn('space-y-2 rounded-lg border-2 bg-card px-3.5 py-3', planned ? 'border-primary' : 'border-border')}>
+                  <div className="flex items-center gap-2">
+                    <Checkbox checked={planned !== null} disabled={!planned || busy} onCheckedChange={(v) => { if (v !== true) choosePlan(null) }} />
+                    <span className="flex-1 text-sm font-semibold">{g('aiTitle')}</span>
+                    <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] font-medium text-muted-foreground">{g('aiBadge')}</span>
+                  </div>
+                  <p className="text-xs text-muted-foreground">{g('aiHint')}</p>
+                  <MapPlanPanel disabled={busy} onMap={{ pictureUrl: backgroundUrl }} onUse={choosePlan} />
+                  {planned && (
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2 text-xs">
+                        <span className="text-muted-foreground">{t('mapGrid.generateOnMap.planSet', { title: planned.name })}</span>
+                        <Button type="button" size="sm" variant="ghost" className="h-6" onClick={() => choosePlan(null)}>{t('mapGrid.generateOnMap.planClear')}</Button>
+                      </div>
+                      <p className="text-[11px] text-muted-foreground">{g('planHint')}</p>
+                    </div>
+                  )}
                 </div>
-              )}
-              {planned && <p className="text-[11px] text-muted-foreground">{g('planHint')}</p>}
+                <div className={cn('space-y-2 rounded-lg border-2 bg-card px-3.5 py-3', painted ? 'border-primary' : 'border-border')}>
+                  <label className="flex items-center gap-2">
+                    <Checkbox checked={painted} onCheckedChange={(v) => setPaintedChoice(v === true)} />
+                    <span className="flex-1 text-sm font-semibold">{t('mapGrid.generateOnMap.painted.label')}</span>
+                    <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] font-medium text-muted-foreground">{g('paintedBadge')}</span>
+                  </label>
+                  <p className="text-xs text-muted-foreground">{t('mapGrid.generateOnMap.painted.hint')}</p>
+                  {(pictureBehind || markedTiles > 0) && (
+                    <div className="flex flex-wrap gap-1.5">
+                      {pictureBehind && <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-2 py-0.5 text-[11px]"><span className="size-1.5 rounded-full bg-emerald-600" />{g('chipPicture')}</span>}
+                      {markedTiles > 0 && <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-2 py-0.5 text-[11px]"><span className="size-1.5 rounded-full bg-emerald-600" />{g('chipRegions')}</span>}
+                    </div>
+                  )}
+                  {painted && definedAreaCount > 0 && (
+                    <label className="flex items-center gap-2 text-xs">
+                      <Checkbox checked={replaceAreas} onCheckedChange={(v) => setReplaceAreas(v === true)} />
+                      {t('mapGrid.generateOnMap.painted.replaceAreas')}
+                    </label>
+                  )}
+                </div>
+              </div>
             </div>
-            <div className="space-y-1.5 rounded-md border border-border px-3 py-2">
-              <label className="flex items-start gap-2 text-xs">
-                <Checkbox checked={painted} onCheckedChange={(v) => setPaintedChoice(v === true)} className="mt-0.5" />
-                <span><span className="font-medium">{t('mapGrid.generateOnMap.painted.label')}</span><br /><span className="text-muted-foreground">{t('mapGrid.generateOnMap.painted.hint')}</span></span>
-              </label>
-              {painted && definedAreaCount > 0 && (
-                <label className="flex items-center gap-2 pl-6 text-xs">
-                  <Checkbox checked={replaceAreas} onCheckedChange={(v) => setReplaceAreas(v === true)} />
-                  {t('mapGrid.generateOnMap.painted.replaceAreas')}
-                </label>
-              )}
+            <div className="flex items-center gap-3 rounded-md bg-secondary/60 px-3.5 py-2.5">
+              <div className="flex-1 space-y-0.5">
+                <p className="text-sm font-semibold">{g('finishTitle')}</p>
+                <p className="text-xs text-muted-foreground">{t('mapGrid.generateOnMap.finishHint')}</p>
+              </div>
+              <Button disabled={busy || !catalog} onClick={() => handleGenerate(true)}>{t('mapGrid.generateOnMap.finish')}</Button>
             </div>
             <div className="flex flex-wrap items-end gap-3">
               <div className="w-44 space-y-1">
@@ -494,6 +525,7 @@ export default function GenerateOnMapDialog({ open, onOpenChange }: Props) {
                         <div key={f.id} onClick={() => setSelected(f.id)} className={cn('flex cursor-pointer items-center gap-2.5 border-l-[3px] px-4 py-1.5', f.id === current.id ? 'border-primary bg-secondary' : 'border-transparent hover:bg-secondary/50')}>
                           <span onClick={(e) => e.stopPropagation()} className="flex"><Switch checked={f.on} onCheckedChange={f.setOn} /></span>
                           <span className={cn('flex-1 truncate text-sm', f.on ? 'font-medium' : 'text-muted-foreground')}>{f.title}</span>
+                          {!fromPlan(f.id) && changed(f.id) && <span className="size-1.5 rounded-full bg-primary" title={g('changedFromDefault')} />}
                           {fromPlan(f.id) && <span className="rounded bg-primary/15 px-1 text-[10px] font-semibold text-primary" title={g('planSetBy')}>{g('planBadge')}</span>}
                           <span className={cn('text-xs tabular-nums', f.on ? 'text-primary' : 'text-muted-foreground')}>{f.summary}</span>
                         </div>
@@ -501,6 +533,7 @@ export default function GenerateOnMapDialog({ open, onOpenChange }: Props) {
                     </div>
                   )
                 })}
+                <p className="px-4 py-2 text-[11px] text-muted-foreground">{g('keysHint')}</p>
               </div>
               <div className="flex-1 min-w-0 overflow-auto px-7 py-5 space-y-4">
                 {status}
@@ -540,7 +573,7 @@ export default function GenerateOnMapDialog({ open, onOpenChange }: Props) {
               <Button size="sm" disabled={busy} onClick={() => setFinishMode(false)}>{t('mapGrid.generateOnMap.backToSettings')}</Button>
             ) : (
               <Button size="sm" disabled={busy || nothingChosen || !catalog} onClick={() => handleGenerate()}>
-                {busy ? t('mapGrid.generateOnMap.generating') : t('mapGrid.generateOnMap.generate')}
+                {busy ? t('mapGrid.generateOnMap.generating') : `${t('mapGrid.generateOnMap.generate')} (${features.filter((f) => f.on).length})`}
               </Button>
             )}
           </div>
