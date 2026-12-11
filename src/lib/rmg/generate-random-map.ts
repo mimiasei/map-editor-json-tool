@@ -80,7 +80,7 @@ import { DEFAULT_WIN_OPTIONS, winConditionById, winEntryFields, type WinConditio
 import { difficultyIndex, resolveRichness, type RmgDifficulty, type RmgRichness } from './classic-presets'
 import { DEFAULT_LONE_GUARD_CHANCE, DEFAULT_RIVER_CHANCE_PER_ZONE, DEFAULT_RIVER_CLIFF_CLEARANCE, DEFAULT_RIVER_MEANDER, DEFAULT_RIVER_MOUTH_WIDENING, DEFAULT_RIVER_CONFLUENCE_CHANCE, DEFAULT_RIVER_BANK_DENSITY, DEFAULT_EDGE_FRAME, EMPTY_TUNING, applySchemaTuning, resolveMineDistribution, type RmgTuning } from './rmg-tuning'
 import { findEmptyLandSpecks } from '@/lib/map-grid/water-specks'
-import { scatterZoneElevation, findAdjacentLevelZeroNode } from './zone-elevation'
+import { scatterZoneElevation, splitElevationChances, findAdjacentLevelZeroNode } from './zone-elevation'
 import { BUILTIN_RMG_SCHEMA } from './rmg-schema'
 import { PORTAL_SIDS, selectIslandConnections } from './zone-islands'
 import type { PlacedObject } from '@/types/map-context'
@@ -607,14 +607,15 @@ export async function generateRandomMap(template: MapContainer, catalog: GameCat
     for (let node = 0; node < tileCount; node++) if (terrain.climbsMapFinal[node] === 1) climbChangesAll.push({ node, climb: 1 })
   } else {
     const excludedNodes = new Set(zoneAnchorNode.values())
+    const elevationChances = splitElevationChances(hillChance, valleyChance, rng)
     const hillResult = scatterZoneElevation({
       sizeX, sizeZ, tilesByZone, zoneAnchorNode, excludedNodes,
-      blocked: state.blocked, usedAnchors: state.usedAnchors, rng, kind: 'hill', chance: hillChance,
+      blocked: state.blocked, usedAnchors: state.usedAnchors, rng, kind: 'hill', chance: elevationChances.hill,
       reservedNodes: waterNodesAll, minSpan: elevationMinSpan,
     })
     const valleyResult = scatterZoneElevation({
       sizeX, sizeZ, tilesByZone, zoneAnchorNode, excludedNodes,
-      blocked: state.blocked, usedAnchors: state.usedAnchors, rng, kind: 'valley', chance: valleyChance,
+      blocked: state.blocked, usedAnchors: state.usedAnchors, rng, kind: 'valley', chance: elevationChances.valley,
       reservedNodes: new Set([...waterNodesAll, ...hillResult.elevatedNodes]), minSpan: elevationMinSpan,
     })
     levelChangesAll = [...levelChangesAll, ...hillResult.levelChanges, ...valleyResult.levelChanges]

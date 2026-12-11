@@ -19,7 +19,7 @@ import { BUILTIN_RMG_SCHEMA } from './rmg-schema'
 import { buildObjectLogicsIndex } from './value-model'
 import { collectArtifactSids } from './object-variety'
 import { isGuardCandidate, scatterProximityGuards } from './zone-guard-scatter'
-import { scatterZoneElevation } from './zone-elevation'
+import { scatterZoneElevation, splitElevationChances } from './zone-elevation'
 import { scatterZoneFauna } from './zone-fauna'
 import { scatterZoneInteractables } from './zone-interactables'
 import { scatterZoneObstacles } from './zone-decoration'
@@ -378,8 +378,9 @@ async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, 
         return true
       }
     }
-    const hills = scatterZoneElevation({ ...common, kind: 'hill', chance: layers.elevation.hillChance, reservedNodes: taken, acceptWalls: acceptWalls() })
-    const valleys = scatterZoneElevation({ ...common, kind: 'valley', chance: layers.elevation.valleyChance, reservedNodes: new Set([...taken, ...hills.elevatedNodes]), acceptWalls: acceptWalls() })
+    const elevationChances = splitElevationChances(layers.elevation.hillChance, layers.elevation.valleyChance, rng)
+    const hills = scatterZoneElevation({ ...common, kind: 'hill', chance: elevationChances.hill, reservedNodes: taken, acceptWalls: acceptWalls() })
+    const valleys = scatterZoneElevation({ ...common, kind: 'valley', chance: elevationChances.valley, reservedNodes: new Set([...taken, ...hills.elevatedNodes]), acceptWalls: acceptWalls() })
     for (const r of [hills, valleys]) {
       for (const c of r.levelChanges) { levels[c.node] = c.level; levelChanges.push(c) }
       for (const c of r.climbChanges) { climbs[c.node] = c.climb; climbChanges.push(c) }

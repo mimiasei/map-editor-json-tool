@@ -224,8 +224,7 @@ export function randomInSliderBand(min: number, max: number, loPct: number, hiPc
  *  be drawn from `Math.random` regardless of the seed). Shared by the
  *  dialog and the headless CLI path (issue #258). */
 export function buildClassicOptions(settings: ClassicSettings, rng: () => number, tuning: RmgTuning = EMPTY_TUNING) {
-  // Hills cover a random 15-60% of the elevation slider. The game itself never lowers ground, and hand-crafted maps
-  // rarely do, so valleys stay rare (0-5%).
+  // The elevated area is a random 15-60% of the elevation slider; valleys (any nonzero valleyChance) take at most 20% of it, as the game itself never lowers ground and hand-crafted maps rarely do.
   const hillChance = randomInSliderBand(0, 1, 0.15, 0.6, rng)
   const valleyChance = rng() * (tuning.elevation.valleyChanceMax ?? DEFAULT_VALLEY_CHANCE_MAX)
   return {

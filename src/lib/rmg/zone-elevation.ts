@@ -195,6 +195,16 @@ export const MIN_ELEVATION_SPAN = 6
 
 /** Share of the available map that `chance` 1 raises (or lowers); `chance` scales it linearly. */
 const MAX_ELEVATED_SHARE = 0.35
+/** Most of the elevated area that may be lowered: each generation draws 0 to this share for valleys, hills get the rest. */
+const MAX_VALLEY_FRACTION = 0.2
+
+/** Splits the elevation amount into the hill and valley `chance` values: `hillChance` is the total, the valleys take a random
+ *  0-20% of it (none when `valleyChance` is 0). Draws one number from `rng`, so call it at the same point in every flow. */
+export function splitElevationChances(hillChance: number, valleyChance: number, rng: () => number): { hill: number; valley: number } {
+  const valleyFraction = valleyChance > 0 ? rng() * MAX_VALLEY_FRACTION : 0
+  return { hill: hillChance * (1 - valleyFraction), valley: hillChance * valleyFraction }
+}
+
 /** Most patches one call places. */
 const MAX_PATCHES = 16
 /** Attempts per patch (a different centre and shape each time) before the patch is given up. */

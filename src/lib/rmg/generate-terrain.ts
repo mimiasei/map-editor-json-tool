@@ -64,7 +64,7 @@ import { assignZoneBiomes, createPlacementState, ZONE_BIOMES, type PlacementStat
 import { computeIslandZones } from './zone-islands'
 import { scatterZoneWater, waterChangesByBody } from './zone-water'
 import { findEmptyLandSpecks } from '@/lib/map-grid/water-specks'
-import { scatterZoneElevation } from './zone-elevation'
+import { scatterZoneElevation, splitElevationChances } from './zone-elevation'
 import { buildFuzzyObstaclePools } from '@/lib/map-grid/fuzzy-obstacle'
 import { decorationIsolationExceptions } from './biome-decoration-mix'
 
@@ -516,14 +516,15 @@ export function generateTerrain(
   let elevationNodesAll = new Set<number>()
   if (computeElevation) {
     const excludedNodes = new Set(zoneAnchorNode.values())
+    const elevationChances = splitElevationChances(hillChance, valleyChance, rng)
     const hillResult = scatterZoneElevation({
       sizeX, sizeZ, tilesByZone, zoneAnchorNode, excludedNodes,
-      blocked: state.blocked, usedAnchors: state.usedAnchors, rng, kind: 'hill', chance: hillChance,
+      blocked: state.blocked, usedAnchors: state.usedAnchors, rng, kind: 'hill', chance: elevationChances.hill,
       reservedNodes: waterNodesAll, minSpan: elevationMinSpan,
     })
     const valleyResult = scatterZoneElevation({
       sizeX, sizeZ, tilesByZone, zoneAnchorNode, excludedNodes,
-      blocked: state.blocked, usedAnchors: state.usedAnchors, rng, kind: 'valley', chance: valleyChance,
+      blocked: state.blocked, usedAnchors: state.usedAnchors, rng, kind: 'valley', chance: elevationChances.valley,
       reservedNodes: new Set([...waterNodesAll, ...hillResult.elevatedNodes]), minSpan: elevationMinSpan,
     })
     levelChangesAll = [...levelChangesAll, ...(mirror ? mirrorChanges(hillResult.levelChanges, sizeX) : hillResult.levelChanges), ...(mirror ? mirrorChanges(valleyResult.levelChanges, sizeX) : valleyResult.levelChanges)]
