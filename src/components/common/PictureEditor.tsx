@@ -250,6 +250,12 @@ export function PictureSettings({ p, disabled, plan }: { p: PictureSession; disa
   const previewRef = useRef<HTMLCanvasElement>(null)
   // Collapsed, only the tile result (larger) and the way into the plan stay.
   const [collapsed, setCollapsed] = useState(false)
+  // Which city categories have a city on the canvas: the city chips show a check for those, not for the selected one.
+  const placedCities = useMemo(() => {
+    const ids = new Set<number>()
+    if (p.layer) for (let i = 0; i < p.layer.length; i++) if (isCityCategory(p.layer[i])) ids.add(p.layer[i])
+    return ids
+  }, [p.layer])
   const paintTool = tool === 'fill' || tool === 'brush' || tool === 'city' || tool === 'rect' || tool === 'ellipse'
   const landCats = PAINT_CATEGORIES.filter((c) => c.meaning.kind !== 'city')
   const cityCats = PAINT_CATEGORIES.filter((c) => c.meaning.kind === 'city')
@@ -326,7 +332,7 @@ export function PictureSettings({ p, disabled, plan }: { p: PictureSession; disa
               <button key={c.id} type="button" aria-pressed={category === c.id} onClick={() => p.setCategory(c.id)} className={chipCls(category === c.id)}>
                 {swatch(displayColour(c.id))}
                 {catLabelOf(c.id, t)}
-                {category === c.id && <Check className="h-3 w-3" />}
+                {(tool === 'city' ? placedCities.has(c.id) : category === c.id) && <Check className="h-3 w-3" />}
               </button>
             ))}
           </div>
