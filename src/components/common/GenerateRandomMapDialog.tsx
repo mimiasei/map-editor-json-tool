@@ -603,7 +603,7 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
   const sizeRow = (
     <div className="space-y-1.5" data-tour="rmg-size-players">
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <MapSizeSelects sizeKey={sizeKey} onChange={setSizeKey} className="contents" />
+        <MapSizeSelects sizeKey={sizeKey} onChange={setSizeKey} className="contents" triggerClassName="h-9" />
         <div className="space-y-1.5">
           <Label className="text-xs">{t('shared.players')}</Label>
           <Select value={String(shownPlayers)} onValueChange={(v) => setPlayerCount(Number(v))} disabled={!!gameTemplate}>
