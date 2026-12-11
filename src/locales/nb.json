@@ -522,6 +522,21 @@
           "label": "Navet",
           "description": "En eike fra hver spiller til et felles senter; ingen direkte ring mellom spillere.",
           "details": "Som navet på et hjul: hver spiller har én nøytral sone mot midten, og alle disse er koblet til én stor sentral sone med ekstra skatt. Det er ingen ring mellom spillere, så den eneste veien til en rival går gjennom din nøytrale sone og sentrum. Tilbys for opptil 4 spillere."
+        },
+        "wheel": {
+          "label": "Hjul",
+          "description": "Et nav med en eike til hver spiller, og eikene er knyttet sammen rundt kanten.",
+          "details": "Som Nav: hver spiller har én nøytral sone mot midten, og alle kobles til én stor sentral sone med ekstra skatt. I tillegg er hver eikesone koblet til den neste rundt kartet, så en rival også kan nås langs kanten uten å krysse midten. Tilbys for opptil 4 spillere."
+        },
+        "twoLanes": {
+          "label": "To baner",
+          "description": "To nøytrale ruter mellom nabospillere, en ytre og en indre.",
+          "details": "Mellom hvert par nabospillersoner ligger to adskilte nøytrale soner: én nær kartkanten og én mot midten. Hver spiller er koblet til begge, så det finnes to parallelle ruter til hver nabo. Hver nøytral sone berører bare de to spillerne ved siden av. Tilbys for opptil 4 spillere."
+        },
+        "gatehouse": {
+          "label": "Portbygning",
+          "description": "Hver spiller sitter bak én enkelt portsone som åpner mot en felles indre ring.",
+          "details": "Hver spillersone er en blindvei med én nøytral portsone foran seg, som er eneste vei inn og ut. Portene er forbundet med en ring av nøytrale soner midt på kartet, så hver rute mellom spillere går gjennom midten. En start er lett å forsvare, og ingen nås bakfra. Tilbys for opptil 4 spillere."
         }
       },
       "randomCitiesInfo": "Tilfeldige byer er nøytrale byer hvem som helst kan erobre. De dukker bare opp i nøytrale soner, aldri i en spillers egen sone (hver spiller starter allerede med en by). Av: kartet får standardverdien 1. På: du velger totalen for hele kartet, fra 0 opptil {{perZone}} per nøytrale sone. De fordeles først over ulike soner, og en sone får bare en andre eller tredje by når hver nøytrale sone har én. Antall nøytrale soner avhenger av spillerantallet og soneoppsettet generatoren velger: med {{players}} spillere har kartet {{zones}} nøytrale soner, så opptil {{maxCities}} byer får plass. Hvis oppsettet den velger har færre soner, blir de ekstra byene rett og slett ikke plassert. En spillmal bruker sine egne soner."

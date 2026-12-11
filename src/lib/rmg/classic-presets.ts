@@ -192,7 +192,7 @@ export function buildTuningDefaults(schema: RmgSchema, treasureGuardShare: numbe
       banned: [],
     },
     layout: {
-      _about:'Relative chance of each zone layout per map (0 disables one). ring: players and neutral zones alternate on one ring; ringCenter: ring plus a richer treasure zone in the middle; innerRing: players outside, neutral zones in an inner ring; doubleNeutral: two neutral zones between neighbours; pockets: ring plus a dead-end treasure pocket per player; hub: every player has a spoke to a shared center. Some layouts are only used up to a player count (doubleNeutral, pockets, hub: 4; innerRing: 7) or on maps big enough for their zones; otherwise ring is used.',
+      _about:'Relative chance of each zone layout per map (0 disables one). ring: players and neutral zones alternate on one ring; ringCenter: ring plus a richer treasure zone in the middle; innerRing: players outside, neutral zones in an inner ring; doubleNeutral: two neutral zones between neighbours; pockets: ring plus a dead-end treasure pocket per player; hub: every player has a spoke to a shared center; wheel: the hub with its spokes linked around the rim; twoLanes: an outer and an inner neutral route between neighbours; gatehouse: each player is a dead end behind one gate zone on a shared inner ring. Some layouts are only used up to a player count (doubleNeutral, pockets, hub, wheel, twoLanes, gatehouse: 4; innerRing: 7) or on maps big enough for their zones; otherwise ring is used.',
       weights: Object.fromEntries(LAYOUT_ARCHETYPES.map((a) => [a, 1])),
     },
     guards: {

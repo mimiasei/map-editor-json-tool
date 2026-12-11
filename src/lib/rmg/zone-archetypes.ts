@@ -16,7 +16,7 @@ import { logWarn } from '@/lib/logger'
 import type { NeutralZoneRole, ZoneGraph, ZoneSpec } from './zone-graph'
 import type { ZoneCenter } from './zone-layout'
 
-export const LAYOUT_ARCHETYPES = ['ring', 'ringCenter', 'innerRing', 'doubleNeutral', 'pockets', 'hub', 'chain'] as const
+export const LAYOUT_ARCHETYPES = ['ring', 'ringCenter', 'innerRing', 'doubleNeutral', 'pockets', 'hub', 'wheel', 'twoLanes', 'gatehouse', 'chain'] as const
 export type LayoutArchetype = (typeof LAYOUT_ARCHETYPES)[number]
 
 /** Name, one-line description and a fuller explanation (how the map looks and the zone rules) of each layout, for the generator dialog. */
@@ -33,6 +33,12 @@ export const LAYOUT_LABELS: Record<LayoutArchetype, { label: string; description
     details: 'A tighter ring of player and neutral zones in the middle of the map, as in Ring. Behind each neutral zone, towards the map edge, lies a small dead-end treasure pocket with richer treasure that is reached only through that neutral zone. Offered for up to 4 players.' },
   hub: { label: 'Hub', description: 'A spoke from every player to a shared center; no direct ring between players.',
     details: 'Like the hub of a wheel: each player has a single neutral zone towards the middle, and all of these connect to one large central zone with extra treasure. There is no ring between players, so the only way to a rival is through your neutral zone and the centre. Offered for up to 4 players.' },
+  wheel: { label: 'Wheel', description: 'A hub with a spoke from every player, and the spokes linked to each other around the rim.',
+    details: 'Like Hub: each player has one neutral zone towards the middle, and all of them connect to one large central zone with extra treasure. In addition, each spoke zone connects to the next one around the map, so a rival can also be reached along the rim without crossing the middle. Offered for up to 4 players.' },
+  twoLanes: { label: 'Two lanes', description: 'Two neutral routes between neighbouring players, an outer one and an inner one.',
+    details: 'Between each pair of neighbouring player zones there are two separate neutral zones: one near the map edge and one towards the middle. Each player connects to both of them, so there are two parallel routes to every neighbour. Each neutral zone touches only the two players beside it. Offered for up to 4 players.' },
+  gatehouse: { label: 'Gatehouse', description: 'Each player sits behind a single gate zone that opens onto a shared inner ring.',
+    details: 'Each player zone is a dead end with one neutral gate zone in front of it, the only way in or out. The gates are joined by a ring of neutral zones in the middle of the map, so every route between players runs through the middle. A start is easy to defend and nobody is reached from behind. Offered for up to 4 players.' },
   chain: { label: 'Chain', description: 'A ring with a chain of neutral zones between neighbouring players; the number of zones follows the map size.',
     details: 'A ring where each pair of neighbouring player zones has a chain of neutral zones between them. How long the chain is depends on the map size, so a large map gets many small zones, as in the game templates. From three neutral zones per player a large treasure zone is added in the middle, reachable from the middle of every chain.' },
 }
@@ -118,6 +124,36 @@ const DEFS: Record<FixedArchetype, ArchetypeDef> = {
     ],
     edges: [['P', 'S']],
     center: { size: 3, links: ['S'] },
+    maxPlayers: 4,
+  },
+  // The hub with its spokes also linked to each other around the rim.
+  wheel: {
+    unit: [
+      { key: 'P', kind: 'player', size: 3, r: 1, a: 0 },
+      { key: 'S', kind: 'neutral', role: 'inner', size: 2, r: 0.5, a: 0 },
+    ],
+    edges: [['P', 'S'], ['S', 'S+']],
+    center: { size: 3, links: ['S'] },
+    maxPlayers: 4,
+  },
+  // Two parallel neutral routes between neighbours: one near the edge, one towards the middle.
+  twoLanes: {
+    unit: [
+      { key: 'P', kind: 'player', size: 3, r: 1, a: 0 },
+      { key: 'O', kind: 'neutral', role: 'between', size: 2, r: 1, a: 0.5 },
+      { key: 'I', kind: 'neutral', role: 'inner', size: 2, r: 0.5, a: 0.5 },
+    ],
+    edges: [['P', 'O'], ['O', 'P+'], ['P', 'I'], ['I', 'P+']],
+    maxPlayers: 4,
+  },
+  // Each player is a dead end behind one gate zone; the gates hang off a shared inner ring.
+  gatehouse: {
+    unit: [
+      { key: 'P', kind: 'player', size: 3, r: 1, a: 0 },
+      { key: 'G', kind: 'neutral', role: 'between', size: 1.5, r: 0.72, a: 0 },
+      { key: 'R', kind: 'neutral', role: 'inner', size: 2, r: 0.45, a: 0.5 },
+    ],
+    edges: [['P', 'G'], ['G', 'R'], ['R', 'G+']],
     maxPlayers: 4,
   },
 }

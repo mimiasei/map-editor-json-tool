@@ -532,6 +532,21 @@
           "label": "Piasta",
           "description": "Szprycha od każdego gracza do wspólnego centrum; bez bezpośredniego pierścienia między graczami.",
           "details": "Jak piasta koła: każdy gracz ma jedną strefę neutralną w stronę środka, a wszystkie łączą się z jedną dużą strefą centralną z dodatkowymi skarbami. Nie ma pierścienia między graczami, więc do rywala prowadzi tylko droga przez Twoją strefę neutralną i centrum. Oferowany dla maksymalnie 4 graczy."
+        },
+        "wheel": {
+          "label": "Koło",
+          "description": "Piasta z szprychą od każdego gracza, a szprychy są połączone ze sobą wokół obręczy.",
+          "details": "Jak Piasta: każdy gracz ma jedną strefę neutralną w stronę środka, a wszystkie łączą się z jedną dużą strefą centralną z dodatkowym skarbem. Ponadto każda strefa szprychy łączy się z następną dookoła mapy, więc rywala można też osiągnąć wzdłuż obręczy bez przechodzenia przez środek. Dostępne dla maksymalnie 4 graczy."
+        },
+        "twoLanes": {
+          "label": "Dwie drogi",
+          "description": "Dwie neutralne trasy między sąsiednimi graczami, zewnętrzna i wewnętrzna.",
+          "details": "Między każdą parą sąsiednich stref graczy leżą dwie osobne strefy neutralne: jedna blisko krawędzi mapy, druga bliżej środka. Każdy gracz łączy się z obiema, więc do każdego sąsiada prowadzą dwie równoległe trasy. Każda strefa neutralna styka się tylko z dwoma graczami obok. Dostępne dla maksymalnie 4 graczy."
+        },
+        "gatehouse": {
+          "label": "Brama",
+          "description": "Każdy gracz siedzi za jedną strefą-bramą, która otwiera się na wspólny wewnętrzny pierścień.",
+          "details": "Strefa każdego gracza to ślepy zaułek z jedną neutralną strefą-bramą przed nią, jedynym wejściem i wyjściem. Bramy łączy pierścień stref neutralnych na środku mapy, więc każda trasa między graczami prowadzi przez środek. Start łatwo obronić, a nikt nie zostaje zaatakowany od tyłu. Dostępne dla maksymalnie 4 graczy."
         }
       },
       "randomCitiesInfo": "Losowe miasta to miasta neutralne, które może zdobyć każdy. Pojawiają się tylko w strefach neutralnych, nigdy w strefie własnej gracza (każdy gracz już zaczyna z miastem). Wyłączone: mapa dostaje domyślnie 1. Włączone: wybierasz łączną liczbę dla całej mapy, od 0 do {{perZone}} na strefę neutralną. Są rozmieszczane najpierw w różnych strefach, a strefa dostaje drugie lub trzecie miasto dopiero wtedy, gdy każda strefa neutralna ma jedno. Liczba stref neutralnych zależy od liczby graczy i układu stref wybranego przez generator: przy {{players}} graczach mapa ma {{zones}} stref neutralnych, więc mieści się do {{maxCities}} miast. Jeśli wybrany układ ma mniej stref, nadmiarowe miasta po prostu nie są umieszczane. Szablon gry używa własnych stref."

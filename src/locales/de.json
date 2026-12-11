@@ -522,6 +522,21 @@
           "label": "Zentrum",
           "description": "Eine Speiche von jedem Spieler zu einem gemeinsamen Zentrum; kein direkter Ring zwischen den Spielern.",
           "details": "Wie die Nabe eines Rades: Jeder Spieler hat eine einzelne neutrale Zone zur Mitte hin, und alle diese verbinden sich mit einer großen zentralen Zone mit zusätzlichen Schätzen. Es gibt keinen Ring zwischen den Spielern, der einzige Weg zu einem Rivalen führt also durch Ihre neutrale Zone und das Zentrum. Wird für bis zu 4 Spieler angeboten."
+        },
+        "wheel": {
+          "label": "Rad",
+          "description": "Eine Nabe mit einer Speiche zu jedem Spieler, die Speichen sind rundherum miteinander verbunden.",
+          "details": "Wie Nabe: Jeder Spieler hat eine neutrale Zone zur Mitte hin, und alle verbinden sich mit einer großen Zentralzone mit zusätzlichem Schatz. Außerdem ist jede Speichenzone mit der nächsten rund um die Karte verbunden, sodass ein Rivale auch entlang des Randes erreichbar ist, ohne die Mitte zu queren. Angeboten für bis zu 4 Spieler."
+        },
+        "twoLanes": {
+          "label": "Zwei Spuren",
+          "description": "Zwei neutrale Wege zwischen benachbarten Spielern, ein äußerer und ein innerer.",
+          "details": "Zwischen je zwei benachbarten Spielerzonen liegen zwei getrennte neutrale Zonen: eine nahe am Kartenrand und eine zur Mitte hin. Jeder Spieler ist mit beiden verbunden, sodass es zwei parallele Wege zu jedem Nachbarn gibt. Jede neutrale Zone berührt nur die beiden Spieler daneben. Angeboten für bis zu 4 Spieler."
+        },
+        "gatehouse": {
+          "label": "Torhaus",
+          "description": "Jeder Spieler liegt hinter einer einzelnen Torzone, die sich zu einem gemeinsamen inneren Ring öffnet.",
+          "details": "Jede Spielerzone ist eine Sackgasse mit einer neutralen Torzone davor, dem einzigen Zugang. Die Tore sind durch einen Ring neutraler Zonen in der Kartenmitte verbunden, sodass jeder Weg zwischen Spielern durch die Mitte führt. Ein Start lässt sich leicht verteidigen, und niemand wird von hinten erreicht. Angeboten für bis zu 4 Spieler."
         }
       },
       "randomCitiesInfo": "Zufällige Städte sind neutrale Städte, die jeder erobern kann. Sie erscheinen nur in neutralen Zonen, nie in der eigenen Zone eines Spielers (jeder Spieler startet bereits mit einer Stadt). Aus: Die Karte erhält den Standardwert 1. Ein: Sie wählen die Gesamtzahl für die ganze Karte, von 0 bis zu {{perZone}} pro neutraler Zone. Sie werden zuerst auf verschiedene Zonen verteilt, und eine Zone erhält erst dann eine zweite oder dritte Stadt, wenn jede neutrale Zone eine hat. Die Zahl der neutralen Zonen hängt von der Spielerzahl und dem vom Generator gewählten Zonenlayout ab: Bei {{players}} Spielern hat die Karte {{zones}} neutrale Zonen, es passen also bis zu {{maxCities}} Städte. Hat das gewählte Layout weniger Zonen, werden die übrigen Städte einfach nicht platziert. Eine Spielvorlage verwendet ihre eigenen Zonen."

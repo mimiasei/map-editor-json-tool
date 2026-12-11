@@ -527,6 +527,21 @@
           "label": "Moyeu",
           "description": "Un rayon de chaque joueur vers un centre commun ; aucun anneau direct entre les joueurs.",
           "details": "Comme le moyeu d'une roue : chaque joueur a une seule zone neutre vers le milieu, et toutes sont reliées à une grande zone centrale avec des trésors supplémentaires. Il n'y a pas d'anneau entre les joueurs : le seul chemin vers un rival passe par votre zone neutre et le centre. Proposé jusqu'à 4 joueurs."
+        },
+        "wheel": {
+          "label": "Roue",
+          "description": "Un moyeu avec un rayon par joueur, les rayons étant reliés entre eux le long de la jante.",
+          "details": "Comme Moyeu : chaque joueur a une zone neutre vers le centre, et toutes se connectent à une grande zone centrale avec un trésor supplémentaire. De plus, chaque zone de rayon est reliée à la suivante autour de la carte, si bien qu'on peut aussi atteindre un rival par la jante sans traverser le centre. Proposée jusqu'à 4 joueurs."
+        },
+        "twoLanes": {
+          "label": "Deux voies",
+          "description": "Deux routes neutres entre joueurs voisins, une extérieure et une intérieure.",
+          "details": "Entre deux zones de joueurs voisins se trouvent deux zones neutres distinctes : l'une près du bord de la carte, l'autre vers le centre. Chaque joueur est relié aux deux, ce qui donne deux routes parallèles vers chaque voisin. Chaque zone neutre ne touche que les deux joueurs à ses côtés. Proposée jusqu'à 4 joueurs."
+        },
+        "gatehouse": {
+          "label": "Porte fortifiée",
+          "description": "Chaque joueur est derrière une seule zone-porte qui ouvre sur un anneau intérieur commun.",
+          "details": "Chaque zone de joueur est une impasse avec une zone neutre servant de porte devant elle, seul accès possible. Les portes sont reliées par un anneau de zones neutres au milieu de la carte : toute route entre joueurs passe donc par le centre. Un départ est facile à défendre et personne n'est attaqué par derrière. Proposée jusqu'à 4 joueurs."
         }
       },
       "randomCitiesInfo": "Les villes aléatoires sont des villes neutres que n’importe qui peut capturer. Elles n’apparaissent que dans les zones neutres, jamais dans la zone d’un joueur (chaque joueur commence déjà avec une ville). Désactivé : la carte reçoit la valeur par défaut, 1. Activé : vous choisissez le total pour toute la carte, de 0 jusqu’à {{perZone}} par zone neutre. Elles sont d’abord réparties dans des zones différentes, et une zone n’obtient une deuxième ou une troisième ville que lorsque chaque zone neutre en a une. Le nombre de zones neutres dépend du nombre de joueurs et de la disposition de zones choisie par le générateur : avec {{players}} joueurs, la carte compte {{zones}} zones neutres, donc jusqu’à {{maxCities}} villes tiennent. Si la disposition choisie compte moins de zones, les villes en trop ne sont simplement pas placées. Un modèle du jeu utilise ses propres zones."
