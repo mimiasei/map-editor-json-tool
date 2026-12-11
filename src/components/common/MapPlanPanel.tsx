@@ -168,7 +168,8 @@ export function usePlanSession({ onMap, onUse, onApplied }: { onMap?: Props['onM
   const nameOf = (id: string) => plan?.zones.find((z) => z.id === id)?.name ?? id
   const settingsList = plan?.settings
     ? [
-        ...(['trees', 'mountains', 'rocks', 'obstacles', 'treasure', 'interactables', 'guards'] as const).flatMap((k) => (plan.settings?.[k] ? [`${t(`common.generateRandomMapDialog.plan.setting.${k}`)}: ${t(`common.generateRandomMapDialog.plan.level.${plan.settings[k]}`)}`] : [])),
+        ...(['trees', 'mountains', 'rocks', 'obstacles', 'treasure', 'interactables', 'guards', 'water', 'hills', 'rivers', 'roads', 'mines'] as const).flatMap((k) => (plan.settings?.[k] ? [`${t(`common.generateRandomMapDialog.plan.setting.${k}`)}: ${t(`common.generateRandomMapDialog.plan.level.${plan.settings[k]}`)}`] : [])),
+        ...(['richness', 'difficulty'] as const).flatMap((k) => (plan.settings?.[k] ? [`${t(`common.generateRandomMapDialog.plan.setting.${k}`)}: ${t(`common.generateRandomMapDialog.levels.${k}.${plan.settings[k]}` as never)}`] : [])),
         ...(plan.settings.exclude?.length ? [`${t('common.generateRandomMapDialog.plan.setting.exclude')}: ${plan.settings.exclude.map((c) => interactableSubcategoryName(c)).join(', ')}`] : []),
       ]
     : []

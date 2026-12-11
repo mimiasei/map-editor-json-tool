@@ -2,7 +2,7 @@
 // The picture gives the map its shape (land, water, biomes, cities: read from its pixels by TSE); the plan gives it meaning: names, danger, the goal, heroes, items, the
 // story. Each plan zone says where it lies on the picture (`at`, 0 to 1000 from the left and from the top), which is matched to the map's own regions, and Generate on map then
 // runs as usual. What the plan adds afterwards, on the finished map:
-//   * guards the run placed are scaled by the danger of the region they stand in, and by the plan's "guards" level;
+//   * guards the run placed are scaled by the danger of the region they stand in (their number comes from the dialog's encounter amount, which the plan set);
 //   * the same dressing as a generated map (plan-dress.ts): town and hero names, the goal quest, the enemy stronghold, extra heroes, items, the story;
 //   * a town for the goal zone when the picture gave it none (the run places cities only for the players).
 // Not played in the game.
@@ -12,19 +12,17 @@ import { extractMapContext } from '@/lib/map-extract'
 import { buildBlockedTileSet } from '@/lib/map-grid/passability'
 import { applyMapEdit } from '@/lib/map-save'
 import type { MapContainer } from '@/lib/map-write'
-import type { OnMapLayers } from './generate-on-map'
-import { cleanSettings, settingsToOverrides } from './plan-settings'
+import { settingsToOverrides, type PlanLevel } from './plan-settings'
+import { ALL_BIOMES, DEFAULT_DECORATION_DENSITY, defaultOnMapSettings, type OnMapSettings } from './on-map-settings'
+import type { BiomeId } from '@/lib/map-grid/terrain-colors'
 import { containerToRawBlocks } from '@/store/useMapDocumentStore'
 import type { MapContext, PlacedObject } from '@/types/map-context'
 import { dressPlannedMap, type PlanDressResult } from './plan-dress'
-import type { PlanLevel } from './plan-settings'
-import type { ZonePlan } from './zone-plan'
+import { PLAN_BIOMES, type ZonePlan } from './zone-plan'
 import { zonesFromTerrain } from './zones-from-terrain'
 
 /** How much a guard's value is scaled by the danger (1 to 5) of the region it stands in. */
 const GUARD_SCALE_BY_DANGER = [0.5, 0.8, 1, 1.5, 2.2]
-/** What the plan's levels for guards, treasure and sites multiply (none keeps a little). */
-export const ON_MAP_LEVEL_FACTOR: Record<PlanLevel, number> = { none: 0.1, few: 0.5, normal: 1, many: 2.2 }
 /** The most a scaled guard is worth: the top of the generator's own guard bands. */
 const MAX_GUARD_VALUE = 150000
 /** A start zone owns the ground this close to its city, so a neighbour zone's nearest-position match cannot take it. */
@@ -132,20 +130,17 @@ export function matchPlanToMap(plan: ZonePlan, ctx: MapContext): OnMapPlanMatch 
 function scaleNewGuards(container: MapContainer, before: MapContext, plan: ZonePlan, match: OnMapPlanMatch): { container: MapContainer; scaled: number } {
   const after = extractMapContext(containerToRawBlocks(container))
   const known = new Set(before.placedObjects.filter((o) => o.type === 0 && o.sid === 'random-squad').map((o) => o.id))
-  const guards = LEVEL_GUARDS(plan)
   const entries: { entityType: number; entityId: number; requestedValue: number }[] = []
   for (const o of after.placedObjects) {
     if (o.type !== 0 || o.sid !== 'random-squad' || known.has(o.id) || !o.randomSquadValue) continue
     const zone = match.planZoneByNode[o.node]
     const danger = zone >= 0 ? plan.zones[zone].danger : 3
-    const value = Math.min(MAX_GUARD_VALUE, Math.round(o.randomSquadValue * GUARD_SCALE_BY_DANGER[danger - 1] * guards))
+    const value = Math.min(MAX_GUARD_VALUE, Math.round(o.randomSquadValue * GUARD_SCALE_BY_DANGER[danger - 1]))
     if (value !== o.randomSquadValue) entries.push({ entityType: 0, entityId: o.id, requestedValue: value })
   }
   if (entries.length === 0) return { container, scaled: 0 }
   return { container: applyMapEdit(container, { kind: 'setRandomSquadValues', entries }).container, scaled: entries.length }
 }
-
-const LEVEL_GUARDS = (plan: ZonePlan): number => ON_MAP_LEVEL_FACTOR[plan.settings?.guards ?? 'normal']
 
 /** A free tile close to the zone's centre for a town the picture did not give it. */
 function freeTileNear(ctx: MapContext, catalog: GameCatalog | null, node: number, region: (n: number) => boolean): number {
@@ -225,18 +220,57 @@ export function applyPlanToMap(args: {
   return { container: dressed.container, dressed, notes, guardsScaled: scaledResult.scaled }
 }
 
-/** The plan's wishes for amounts, applied to the layers the dialog chose: treasure, sites, encounters (guards beside new objects) and scenery, and the site families left out. */
-export function adjustLayersForPlan(layers: OnMapLayers, plan: ZonePlan, catalog: GameCatalog | null): OnMapLayers {
-  const settings = cleanSettings(plan.settings)
-  if (!settings) return layers
-  const factor = (level: PlanLevel | undefined): number => ON_MAP_LEVEL_FACTOR[level ?? 'normal']
-  const scenery = { none: 0.25, few: 0.5, normal: 1, many: 1.6 }[settings.obstacles ?? 'normal']
-  const disabled = settingsToOverrides(settings, catalog, [...(layers.interactables?.disabledSids ?? [])]).disabledInteractableSids
-  return {
-    ...layers,
-    treasures: layers.treasures ? { ...layers.treasures, density: layers.treasures.density * factor(settings.treasure) } : undefined,
-    interactables: layers.interactables ? { ...layers.interactables, density: layers.interactables.density * factor(settings.interactables), disabledSids: new Set(disabled ?? layers.interactables.disabledSids) } : undefined,
-    encounters: layers.encounters ? { ...layers.encounters, density: layers.encounters.density * factor(settings.guards) } : undefined,
-    decorations: layers.decorations ? { ...layers.decorations, density: layers.decorations.density * scenery } : undefined,
-  }
+/** What each level of the plan sets for the dialog's layout controls; a level the plan leaves out counts as "normal". */
+const LAYOUT_LEVEL = {
+  water: { few: 0.15, normal: 0.4, many: 0.8 },
+  hills: { few: 0.25, normal: 0.5, many: 0.9 },
+  rivers: { few: 1, normal: 2, many: 4 },
+  roads: { few: 0.3, normal: 0.8, many: 1 },
+} as const
+
+/**
+ * The dialog's values for a plan: the plan sets the switches, amounts, scenery kinds, excluded sites, richness, difficulty and the biomes of the terrain layer, so the
+ * dialog shows exactly what the run will do (nothing is multiplied behind the sliders). It starts from the defaults, not from the user's values, so a plan means the same
+ * thing every time; a level it leaves out is "normal". Only the terrain and borders switches (and the terrain's mode and scope) stay as `base` has them: they decide whether the
+ * map's own painting is kept.
+ */
+export function planToOnMapSettings(plan: ZonePlan, catalog: GameCatalog | null, base: OnMapSettings): OnMapSettings {
+  const out = defaultOnMapSettings()
+  out.terrainOn = base.terrainOn
+  out.terrainMode = base.terrainMode
+  out.terrainScope = base.terrainScope
+  out.bordersOn = base.bordersOn
+  const st = plan.settings
+  out.richness = st?.richness ?? out.richness
+  out.difficulty = st?.difficulty ?? out.difficulty
+  const biomes = new Set<BiomeId>()
+  for (const z of plan.zones) for (const b of z.biomes) { const i = PLAN_BIOMES.indexOf(b); if (i >= 0) biomes.add((i + 1) as BiomeId) }
+  out.terrainBiomes = biomes.size > 0 ? biomes : new Set(ALL_BIOMES)
+
+  // Layout: all four default to "normal", i.e. on at the dialog's own amount.
+  const layout = (level: PlanLevel | undefined, table: Record<string, number>): { on: boolean; value: number } => (level === 'none' ? { on: false, value: table.normal } : { on: true, value: table[level ?? 'normal'] })
+  const water = layout(st?.water, LAYOUT_LEVEL.water)
+  out.waterOn = water.on; out.waterChance = water.value
+  const hills = layout(st?.hills, LAYOUT_LEVEL.hills)
+  out.elevationOn = hills.on; out.hillChance = hills.value
+  const rivers = layout(st?.rivers, LAYOUT_LEVEL.rivers)
+  out.riversOn = rivers.on; out.riverCount = rivers.value
+  const roads = layout(st?.roads, LAYOUT_LEVEL.roads)
+  out.roadsOn = roads.on; out.spurChance = roads.value
+  out.minesOn = st?.mines !== 'none'
+
+  // Objects: the amounts are the ones settingsToOverrides gives the full generator, which fit the sliders' ranges.
+  const o = settingsToOverrides(st, catalog)
+  out.treasuresOn = st?.treasure !== 'none'
+  if (st?.treasure && st.treasure !== 'none') out.treasureDensity = o.treasureDensity ?? out.treasureDensity
+  out.interactablesOn = st?.interactables !== 'none'
+  if (st?.interactables && st.interactables !== 'none') out.interactableDensity = o.interactableDensity ?? out.interactableDensity
+  out.encountersOn = st?.guards !== 'none'
+  if (st?.guards && st.guards !== 'none') out.encounterDensity = o.squadDensity ?? out.encounterDensity
+  out.disabledSids = new Set(o.disabledInteractableSids ?? [])
+  // Scenery: "none" of the whole keeps a little (settingsToOverrides explains why), a family asked for as none leaves the kinds.
+  out.decorationDensity = Math.min(1, Math.round(DEFAULT_DECORATION_DENSITY * (o.obstacleScale ?? 1) * 100) / 100)
+  for (const [key, level] of [['trees', st?.trees], ['mountains', st?.mountains], ['rocks', st?.rocks]] as const) if (level === 'none') out.decorationTypes.delete(key)
+  if (out.decorationTypes.size === 0) out.decorationsOn = false
+  return out
 }
