@@ -743,6 +743,10 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   // pointerup's native click reach the icon's own onClick (plain select),
   // completely unchanged from before this feature existed.
   const moveDragRef = useRef<{ item: PlacedObject; startX: number; startY: number; moved: boolean } | null>(null)
+  // Dragging the Select tool's selection: a press on a selected object grabs the whole selection, which moves as one object by the tile offset of the cursor
+  // (dx, dz) and commits on release as one undo step. The state mirrors the ref so the preview redraws.
+  const groupMoveRef = useRef<{ anchor: number; startX: number; startY: number; moved: boolean; dx: number; dz: number } | null>(null)
+  const [groupDelta, setGroupDelta] = useState<{ dx: number; dz: number } | null>(null)
 
   // Drag-to-rotate — pointerdown just outside the selected object's
   // footprint (the ROTATE_HANDLE_MARGIN_PX ring, where the cursor already
@@ -1878,6 +1882,11 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     // Select / paste: a left press starts a selection rectangle (a plain click is a one-tile rectangle) or stamps the copied area.
     if (copyMode === 'select') {
       const node = screenToNode(e.clientX, e.clientY, e.currentTarget.getBoundingClientRect())
+      // A plain press on a selected object grabs the whole selection (a click without a drag still just selects that tile, below).
+      if (node !== null && canEditEntities && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey && (tileIndex.get(node) ?? []).some((o) => selectedKeys.has(o.key))) {
+        groupMoveRef.current = { anchor: node, startX: e.clientX, startY: e.clientY, moved: false, dx: 0, dz: 0 }
+        return
+      }
       if (node !== null && selectShape === 'lasso') {
         e.currentTarget.setPointerCapture(e.pointerId)
         const first = screenToTileFloat(e.clientX, e.clientY, e.currentTarget.getBoundingClientRect())
@@ -2418,6 +2427,23 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
       }
       return
     }
+    if (groupMoveRef.current) {
+      const drag = groupMoveRef.current
+      const rect = e.currentTarget.getBoundingClientRect()
+      if (!drag.moved) {
+        if (Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) <= CLICK_DRAG_THRESHOLD_PX) return
+        drag.moved = true
+        e.currentTarget.setPointerCapture(e.pointerId)
+      }
+      const node = screenToNode(e.clientX, e.clientY, rect)
+      if (node !== null) {
+        drag.dx = (node % sizeX) - (drag.anchor % sizeX)
+        drag.dz = Math.floor(node / sizeX) - Math.floor(drag.anchor / sizeX)
+        setGroupDelta({ dx: drag.dx, dz: drag.dz })
+      }
+      setHoveredNode(node)
+      return
+    }
     if (moveDragRef.current) {
       const drag = moveDragRef.current
       const dx = e.clientX - drag.startX
@@ -2495,6 +2521,20 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     setIsRotateHover(!!selectedRotatable && isInRotateRing(e.clientX, e.clientY, e.currentTarget.getBoundingClientRect()))
   }
   const onPointerUp = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (groupMoveRef.current) {
+      const drag = groupMoveRef.current
+      groupMoveRef.current = null
+      setGroupDelta(null)
+      if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId)
+      if (!drag.moved) {
+        const x = drag.anchor % sizeX
+        const z = Math.floor(drag.anchor / sizeX)
+        applySelectHit({ minX: x, maxX: x, minZ: z, maxZ: z }, false)
+      } else if (drag.dx !== 0 || drag.dz !== 0) {
+        nudgeSelection(drag.dx, drag.dz)
+      }
+      return
+    }
     if (rotateDragRef.current) {
       // Each 90deg step already committed live during the drag (see
       // onPointerMove) — nothing left to persist here, just release.
@@ -4036,6 +4076,8 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   // keyboard shortcut below target the right item on a multi-item tile.
   const [inspectedItem, setInspectedItem] = useState<PlacedObject | null>(null)
   const startDelete = (item: PlacedObject) => {
+    // An object that is part of a multi-selection is deleted with the rest of it.
+    if (copyMode === 'select' && selectedKeys.size > 1 && selectedKeys.has(item.key)) { startDeleteSelection(); return }
     if (!settings.confirmBeforeDelete) {
       applyEdit({ kind: 'deleteObject', entityType: item.type, entityId: item.id }, 'delete object')
       return
@@ -4432,12 +4474,16 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     setBatchDeleteConfirming(false)
   }
   const startDeleteSelection = () => { if (settings.confirmBeforeDelete) setBatchDeleteConfirming(true); else deleteSelection() }
-  // All or nothing: if one object would leave the map, none moves.
-  const nudgeSelection = (dx: number, dz: number) => {
-    if (!canEditEntities || selectedObjects.length === 0) return
+  // Where the whole selection would land after moving by (dx, dz); all or nothing: if one object would leave the map, none moves.
+  const planSelectionMove = (dx: number, dz: number) => {
     const moves = selectedObjects.map((o) => ({ o, node: (o.z + dz) * sizeX + (o.x + dx), x: o.x + dx }))
     const movingIds = new Set(selectedObjects.filter((o) => o.type === 0 && o.sid === 'random-squad').map((o) => o.id))
-    if (moves.some((m) => m.x < 0 || m.x >= sizeX || !isNodeInBoundsForMove(m.o, m.node, movingIds))) return
+    return { moves, ok: moves.every((m) => m.x >= 0 && m.x < sizeX && isNodeInBoundsForMove(m.o, m.node, movingIds)) }
+  }
+  const nudgeSelection = (dx: number, dz: number) => {
+    if (!canEditEntities || selectedObjects.length === 0) return
+    const { moves, ok } = planSelectionMove(dx, dz)
+    if (!ok) return
     try {
       useMapDocumentStore.getState().applyEditsAsOne((apply) => {
         for (const m of moves) apply({ kind: 'moveObject', entityType: m.o.type, entityId: m.o.id, newNode: m.node })
@@ -4548,6 +4594,9 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     }
     return boxes
   }, [selectedObjects, catalog])
+
+  // While the selection is dragged: where it would land, and whether every object fits there.
+  const groupGhost = groupDelta && (groupDelta.dx !== 0 || groupDelta.dz !== 0) ? { ...groupDelta, ok: planSelectionMove(groupDelta.dx, groupDelta.dz).ok } : null
 
   const applyImageColorMapping = useCallback(async (
     result: ImageColorMappingResult,
@@ -6733,6 +6782,19 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                       style={{
                         left: b.minX * effectiveCellPx,
                         top: (sizeZ - 1 - b.maxZ) * effectiveCellPx,
+                        width: (b.maxX - b.minX + 1) * effectiveCellPx,
+                        height: (b.maxZ - b.minZ + 1) * effectiveCellPx,
+                        boxSizing: 'border-box',
+                      }}
+                    />
+                  ))}
+                  {copyMode !== 'paste' && groupGhost && selectionOutlines.map((b) => (
+                    <div
+                      key={`ghost${b.key}`}
+                      className={`absolute rounded-sm border-2 border-dashed ${groupGhost.ok ? 'border-sky-400 bg-sky-400/25' : 'border-red-500 bg-red-500/30'}`}
+                      style={{
+                        left: (b.minX + groupGhost.dx) * effectiveCellPx,
+                        top: (sizeZ - 1 - (b.maxZ + groupGhost.dz)) * effectiveCellPx,
                         width: (b.maxX - b.minX + 1) * effectiveCellPx,
                         height: (b.maxZ - b.minZ + 1) * effectiveCellPx,
                         boxSizing: 'border-box',
