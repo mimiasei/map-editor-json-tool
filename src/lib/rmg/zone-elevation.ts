@@ -200,11 +200,43 @@ const MAX_PATCHES = 16
 /** Attempts per patch (a different centre and shape each time) before the patch is given up. */
 const PATCH_ATTEMPTS = 4
 
-type PatchShape = 'ellipse' | 'rectangle' | 'polygon' | 'blob'
-const PATCH_SHAPES: PatchShape[] = ['ellipse', 'rectangle', 'polygon', 'blob']
+type PatchShape = 'lobed' | 'cluster' | 'ridge' | 'blob'
+const PATCH_SHAPES: PatchShape[] = ['lobed', 'cluster', 'ridge', 'blob']
 
-/** The tiles of one patch of about `area` tiles around `centre`, limited to `eligible`. Ellipses and rectangles may be
- *  rotated, the polygon has 5-8 irregular corners and the blob is the organic random growth. */
+/** One irregular lobe of about `area` tiles at (cx, cz): the radius changes around the centre by a few random waves
+ *  (so it is stretched, dented and bulging, never a circle or polygon), scaled so the lobe covers the wanted area. */
+function lobe(cx: number, cz: number, area: number, rng: () => number): { reach: number; inside: (x: number, z: number) => boolean } {
+  const waves = [2, 3, 4, 5].map((k) => ({ k, amp: (0.28 / k ** 0.5) * rng(), phase: rng() * 2 * Math.PI }))
+  const stretch = 1 + rng() * 0.6
+  const turn = rng() * Math.PI
+  const radiusAt = (theta: number): number => 1 + waves.reduce((sum, w) => sum + w.amp * Math.cos(w.k * theta + w.phase), 0)
+  // Area of the unit-scale outline (before the stretch, which multiplies it by `stretch`), integrated over the angle.
+  const steps = 72
+  let unitArea = 0
+  let maxRadius = 0
+  for (let i = 0; i < steps; i++) {
+    const r = radiusAt(((i + 0.5) / steps) * 2 * Math.PI)
+    unitArea += 0.5 * r * r * ((2 * Math.PI) / steps)
+    maxRadius = Math.max(maxRadius, r)
+  }
+  const scale = Math.sqrt(area / (unitArea * stretch))
+  const cos = Math.cos(turn)
+  const sin = Math.sin(turn)
+  return {
+    reach: scale * maxRadius * stretch,
+    inside: (x, z) => {
+      const dx = x - cx
+      const dz = z - cz
+      const u = (dx * cos + dz * sin) / stretch
+      const v = -dx * sin + dz * cos
+      return Math.hypot(u, v) <= scale * radiusAt(Math.atan2(v, u))
+    },
+  }
+}
+
+/** The tiles of one patch of about `area` tiles around `centre`, limited to `eligible`. Every shape is irregular, as in
+ *  nature: a single lobed outline, a cluster of overlapping lobes, a ridge of lobes along a wandering line, or the organic
+ *  random growth. */
 function patchTiles(
   shape: PatchShape, centre: number, area: number, sizeX: number, sizeZ: number, eligible: Set<number>, rng: () => number,
   protectedTiles: Set<number>, elevatedNodes: Set<number>,
@@ -212,54 +244,38 @@ function patchTiles(
   if (shape === 'blob') return growBlob(centre, sizeX, sizeZ, area, eligible, rng, protectedTiles, elevatedNodes)
   const cx = (centre % sizeX) + 0.5
   const cz = Math.floor(centre / sizeX) + 0.5
-  let inside: (dx: number, dz: number) => boolean
-  let reach: number
-  if (shape === 'polygon') {
-    const corners = 5 + Math.floor(rng() * 4)
-    const angles: number[] = []
-    const radii: number[] = []
-    for (let i = 0; i < corners; i++) {
-      angles.push(((i + (rng() - 0.5) * 0.6) / corners) * 2 * Math.PI)
-      radii.push(0.55 + 0.45 * rng())
-    }
-    let polyArea = 0
-    for (let i = 0; i < corners; i++) {
-      const j = (i + 1) % corners
-      const gap = (angles[j] - angles[i] + 2 * Math.PI) % (2 * Math.PI)
-      polyArea += 0.5 * radii[i] * radii[j] * Math.sin(gap)
-    }
-    const scale = Math.sqrt(area / Math.max(polyArea, 0.1))
-    const xs = angles.map((a, i) => Math.cos(a) * radii[i] * scale)
-    const zs = angles.map((a, i) => Math.sin(a) * radii[i] * scale)
-    reach = Math.max(...radii) * scale
-    inside = (dx, dz) => {
-      let hit = false
-      for (let i = 0, j = corners - 1; i < corners; j = i++) {
-        if ((zs[i] > dz) !== (zs[j] > dz) && dx < ((xs[j] - xs[i]) * (dz - zs[i])) / (zs[j] - zs[i]) + xs[i]) hit = !hit
-      }
-      return hit
-    }
+  const lobes: { reach: number; inside: (x: number, z: number) => boolean }[] = []
+  let boundsReach: number
+  if (shape === 'lobed') {
+    lobes.push(lobe(cx, cz, area, rng))
+    boundsReach = lobes[0].reach
   } else {
-    const aspect = 1 + rng() * (shape === 'ellipse' ? 0.8 : 1.2)
-    const turn = shape === 'ellipse' || rng() < 0.4 ? rng() * Math.PI : 0
-    const cos = Math.cos(turn)
-    const sin = Math.sin(turn)
-    // Half-axes along the shape's own u (long) and v (short) directions.
-    const halfU = shape === 'ellipse' ? Math.sqrt((area * aspect) / Math.PI) : Math.sqrt(area * aspect) / 2
-    const halfV = shape === 'ellipse' ? halfU / aspect : area / (4 * halfU)
-    reach = Math.hypot(halfU, halfV)
-    inside = (dx, dz) => {
-      const u = dx * cos + dz * sin
-      const v = -dx * sin + dz * cos
-      return shape === 'ellipse' ? (u / halfU) ** 2 + (v / halfV) ** 2 <= 1 : Math.abs(u) <= halfU && Math.abs(v) <= halfV
+    // Overlapping lobes lose some area to the overlap, so ask a bit more of them.
+    const parts = shape === 'cluster' ? 2 + Math.floor(rng() * 3) : 3 + Math.floor(rng() * 4)
+    const partArea = (area * 1.2) / parts
+    const partRadius = Math.sqrt(partArea / Math.PI)
+    let x = cx
+    let z = cz
+    let heading = rng() * 2 * Math.PI
+    let far = 0
+    for (let i = 0; i < parts; i++) {
+      lobes.push(lobe(x, z, partArea * (0.6 + 0.8 * rng()), rng))
+      far = Math.max(far, Math.hypot(x - cx, z - cz) + lobes[i].reach)
+      // A cluster's lobes sit around the centre; a ridge's follow a line that bends as it goes.
+      if (shape === 'ridge') heading += (rng() - 0.5) * 1.2
+      else heading = rng() * 2 * Math.PI
+      const step = partRadius * (shape === 'ridge' ? 1.1 : 0.8 + 0.6 * rng())
+      x += Math.cos(heading) * step
+      z += Math.sin(heading) * step
     }
+    boundsReach = far
   }
   const tiles = new Set<number>()
-  for (let z = Math.max(0, Math.floor(cz - reach)); z <= Math.min(sizeZ - 1, Math.ceil(cz + reach)); z++) {
-    for (let x = Math.max(0, Math.floor(cx - reach)); x <= Math.min(sizeX - 1, Math.ceil(cx + reach)); x++) {
+  for (let z = Math.max(0, Math.floor(cz - boundsReach)); z <= Math.min(sizeZ - 1, Math.ceil(cz + boundsReach)); z++) {
+    for (let x = Math.max(0, Math.floor(cx - boundsReach)); x <= Math.min(sizeX - 1, Math.ceil(cx + boundsReach)); x++) {
       const n = z * sizeX + x
       // Same guard as the blob growth: never wall in an object that is already placed.
-      if (eligible.has(n) && inside(x + 0.5 - cx, z + 0.5 - cz) && !wouldIsolateProtectedNeighbor(n, sizeX, sizeZ, tiles, protectedTiles, elevatedNodes)) tiles.add(n)
+      if (eligible.has(n) && lobes.some((l) => l.inside(x + 0.5, z + 0.5)) && !wouldIsolateProtectedNeighbor(n, sizeX, sizeZ, tiles, protectedTiles, elevatedNodes)) tiles.add(n)
     }
   }
   return tiles
@@ -476,7 +492,7 @@ export function scatterZoneElevation(options: ScatterZoneElevationOptions): Zone
   } = options
   const minComponentSize = minSpan * minSpan
   // Smaller than this a patch is mostly lost to the opening below, and a round shape would turn square.
-  const minPatchArea = minComponentSize * 3
+  const minPatchArea = minComponentSize * 5
   const level = kind === 'hill' ? 1 : -1
   const elevatedNodes = new Set<number>()
   const climbNodes = new Set<number>()
