@@ -702,10 +702,10 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
 
   // ── Classic ──
   const levelLabel = (key: string, id: string | undefined) => (id ? t(`${T}.levels.${key}.${id}` as never) : '')
-  const layoutField = gameTemplate ? null : (
+  const layoutFieldFor = (tallLabel: boolean) => gameTemplate ? null : (
     <div className="space-y-1.5">
-      {/* As tall as the line a plain label takes in a block (24px), so the dropdown lines up with the name field and the selects of the size row. */}
-      <div className="flex h-6 items-center gap-1.5">
+      {/* Advanced: as tall as the line a plain label takes in a block (24px), so the dropdown lines up with the name field. Classic: same row as the other selects. */}
+      <div className={cn('flex items-center gap-1.5', tallLabel && 'h-6')}>
         <Label className="text-xs">{t('shared.layout')}</Label>
         <FieldInfo text={t(`${T}.howTheZonesAreArranged`)} />
         {classic.layout && availableLayouts.includes(classic.layout) && (
@@ -758,9 +758,10 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
           </div>
         )
       })}
-      {layoutField}
+      {layoutFieldFor(false)}
     </div>
   )
+  const layoutField = layoutFieldFor(true)
   const winIds = classic.winConditions ?? ['classic']
   const layoutShown = classic.layout && availableLayouts.includes(classic.layout) ? t(`${T}.layouts.${classic.layout}.label`) : t(`${T}.random`)
   const waterShown = gameTemplate ? templateSummary?.water?.level : classic.water
