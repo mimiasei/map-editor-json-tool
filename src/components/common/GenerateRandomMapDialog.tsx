@@ -82,8 +82,8 @@ interface Props {
 const DEFAULT_SIZE_KEY = presetKey(DEFAULT_MAP_SIZE)
 const PLAYER_COUNT_OPTIONS = [2, 3, 4, 5, 6, 7, 8]
 const PREVIEW_DEBOUNCE_MS = 250
-// The sand water colour (#16877f), about 20% lighter
-const PREVIEW_WATER_COLOR = '#459f99'
+// One water colour for the whole preview, picked by the user
+const PREVIEW_WATER_COLOR = '#2d90dd'
 const RANDOM_LAYOUT = 'random'
 /** The three pages of Advanced mode. */
 type Category = 'core' | 'terrain' | 'world'
