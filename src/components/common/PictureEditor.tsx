@@ -7,7 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
 import { Button } from '@/components/ui/button'
-import { Check, Circle, Droplets, Building2, Map as MapIcon, Maximize2, Minus, Paintbrush, Plus, Sparkles, SquareDashed, Undo2, Upload, Wand2, ArrowRight } from '@/components/ui/icons'
+import { Check, Circle, Droplets, Building2, Map as MapIcon, Maximize2, Minimize2, Minus, Paintbrush, Plus, Sparkles, SquareDashed, Undo2, Upload, Wand2, ArrowRight } from '@/components/ui/icons'
 import { cn } from '@/lib/utils'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -610,9 +610,8 @@ export function PictureEditor({ p, disabled, expanded, onToggleExpand }: { p: Pi
         <div className="flex items-center gap-2">
           {(p.blank || p.mask) && <span className="rounded-md bg-accent px-2.5 py-1 text-xs font-semibold text-accent-foreground">{p.blank ? t(`${K}.gridBadge`, { size: `${p.size.sizeX} × ${p.size.sizeZ}` }) : t(`${K}.waterSampled`)}</span>}
           {onToggleExpand && (
-            <Button type="button" size="sm" variant="outline" className="h-8 gap-1.5 bg-card text-xs" aria-pressed={expanded} onClick={onToggleExpand}>
-              <Maximize2 className="h-3.5 w-3.5" />
-              {t(expanded ? `${K}.shrinkImage` : `${K}.expandImage`)}
+            <Button type="button" size="sm" variant="outline" className="h-8 w-8 bg-card p-0" onClick={onToggleExpand} title={t(expanded ? `${K}.shrinkImage` : `${K}.expandImage`)} aria-label={t(expanded ? `${K}.shrinkImage` : `${K}.expandImage`)}>
+              {expanded ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
             </Button>
           )}
         </div>

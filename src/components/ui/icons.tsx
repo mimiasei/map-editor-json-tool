@@ -86,6 +86,7 @@ import {
   MapsSearchIcon,
   MapPinIcon,
   MaximizeScreenIcon,
+  MinimizeScreenIcon,
   AiMagicIcon,
   MessageSquareIcon,
   MilestoneIcon,
@@ -246,6 +247,7 @@ export const Keyboard = make(KeyboardIcon, 'Keyboard')
 export const MoreHorizontal = make(MoreHorizontalIcon, 'MoreHorizontal')
 export const MapPin = make(MapPinIcon, 'MapPin')
 export const Maximize2 = make(MaximizeScreenIcon, 'Maximize2')
+export const Minimize2 = make(MinimizeScreenIcon, 'Minimize2')
 export const AiMagic = make(AiMagicIcon, 'AiMagic')
 export const MessageSquare = make(MessageSquareIcon, 'MessageSquare')
 export const Milestone = make(MilestoneIcon, 'Milestone')
