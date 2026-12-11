@@ -16,6 +16,7 @@
 // step (generate-terrain.ts), so the same seed gives the same terrain. Nothing is locked while it runs.
 
 import { biomeName } from '@/lib/map-grid/terrain-names'
+import { isBiomeId } from '@/lib/map-grid/terrain-colors'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -223,6 +224,9 @@ export default function GenerateRandomMapDialog({ open, onOpenChange, onGenerate
   const [previewError, setPreviewError] = useState<string | null>(null)
   const [previewBusy, setPreviewBusy] = useState(false)
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
+  // The drawn tiles, kept so the hover tooltip can name the biome under the pointer without redrawing.
+  const previewTilesRef = useRef<{ tiles: number[]; water: number[] } | null>(null)
+  const [hoverTile, setHoverTile] = useState<{ label: string; left: number; top: number } | null>(null)
 
   const enabledBiomesList = ALL_TEMPLATE_BIOMES.filter((b) => enabledBiomes[b])
 
@@ -241,7 +245,23 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
   const mirrorPossible = classicMode && !gameTemplate && playerCount % 2 === 0 && selectedSize.sizeX % 2 === 0
   const mirroredMap = mirrorPossible && !!classic.mirrored
 
+  const handlePreviewHover = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const data = previewTilesRef.current
+    const rect = e.currentTarget.getBoundingClientRect()
+    const { sizeX, sizeZ } = selectedSize
+    const px = Math.floor(((e.clientX - rect.left) / rect.width) * sizeX)
+    const py = Math.floor(((e.clientY - rect.top) / rect.height) * sizeZ)
+    if (!data || px < 0 || py < 0 || px >= sizeX || py >= sizeZ) { setHoverTile(null); return }
+    // The canvas is drawn with the map's z axis flipped (row 0 is the top).
+    const node = (sizeZ - 1 - py) * sizeX + px
+    const tileId = data.tiles[node]
+    // The preview paints every water type in one colour, so it is named just Water here.
+    const label = data.water[node] ? t('shared.water') : tileId !== undefined && isBiomeId(tileId) ? biomeName(tileId) : t('mapGrid.tileInfo.unknown')
+    setHoverTile({ label, left: e.clientX - rect.left, top: e.clientY - rect.top })
+  }
+
   const drawTerrainCanvas = (tilesMap: number[], waterMap: number[], levelsMap?: number[]) => {
+    previewTilesRef.current = { tiles: tilesMap, water: waterMap }
     const canvas = canvasRef.current
     if (!canvas) return
     const sizeX = selectedSize.sizeX
@@ -947,8 +967,21 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
         </div>
         {previewActive ? (
           <div className="mt-4 space-y-3">
-            <div className="overflow-hidden rounded-lg border border-border bg-muted/30">
-              <canvas ref={canvasRef} className="aspect-square w-full [image-rendering:pixelated]" />
+            <div className="relative overflow-hidden rounded-lg border border-border bg-muted/30">
+              <canvas
+                ref={canvasRef}
+                className="aspect-square w-full [image-rendering:pixelated]"
+                onPointerMove={handlePreviewHover}
+                onPointerLeave={() => setHoverTile(null)}
+              />
+              {hoverTile && (
+                <div
+                  className="pointer-events-none absolute z-10 -translate-x-1/2 whitespace-nowrap rounded-md border border-border bg-popover px-2 py-1 text-xs font-medium text-popover-foreground shadow-md"
+                  style={{ left: hoverTile.left, top: hoverTile.top < 40 ? hoverTile.top + 18 : hoverTile.top - 34 }}
+                >
+                  {hoverTile.label}
+                </div>
+              )}
             </div>
             <span className="inline-block rounded-md bg-accent px-2 py-0.5 text-xs font-semibold text-primary">{t(`${T}.badgeTerrain`)}</span>
             {previewBusy && <p className="text-xs text-muted-foreground">{t(`${T}.renderingPreview`)}</p>}
