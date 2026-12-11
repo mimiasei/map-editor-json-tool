@@ -6,13 +6,11 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
-import ThemeEditorDialog from '@/components/common/ThemeEditorDialog'
-import { AiMagic, ArrowLeft, ArrowRight02, BookOpen, Clock, Dices, FilePlus, FolderOpen, GraduationCap, Import, Keyboard, Moon, Palette, Sparkles, Sun, Upload } from '@/components/ui/icons'
+import { AiMagic, ArrowLeft, ArrowRight02, BookOpen, Clock, Dices, FilePlus, FolderOpen, GraduationCap, Import, Keyboard, Sparkles, Upload } from '@/components/ui/icons'
 import { isTauri } from '@/lib/native-fs'
 import { getRecentFiles, type RecentFile } from '@/lib/recent-files'
 import { backfillRecentPreview } from '@/lib/recent-preview'
 import { cn } from '@/lib/utils'
-import { useTheme } from '@/hooks/useTheme'
 import { useMapContextStore } from '@/store/useMapContextStore'
 import { useViewBridgeStore } from '@/store/useViewBridgeStore'
 
@@ -68,8 +66,6 @@ function OpenRow({ icon, title, text, onClick }: { icon: ReactNode; title: strin
 export default function StartScreen() {
   const { t, i18n } = useTranslation()
   const desktop = isTauri()
-  const { theme, toggleTheme, skinLocked } = useTheme()
-  const [themeEditorOpen, setThemeEditorOpen] = useState(false)
   const [version, setVersion] = useState<string | null>(null)
   const [recent, setRecent] = useState<RecentFile[]>(() => (desktop ? getRecentFiles() : []))
   // A loaded map is still there when the Map Grid's X brought us here.
@@ -109,19 +105,7 @@ export default function StartScreen() {
           )}
 
           <header className="space-y-3">
-            <div className="flex items-center justify-between gap-4">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">{t('startScreen.title')}</p>
-              <div className="-my-3 flex items-center gap-1">
-                <Button variant="ghost" size="sm" className="h-9 w-9 p-0" onClick={() => setThemeEditorOpen(true)} title={t('layout.toolbar.themeEditor')} aria-label={t('layout.toolbar.themeEditor')}>
-                  <Palette className="h-5 w-5" />
-                </Button>
-                {!skinLocked && (
-                  <Button variant="ghost" size="sm" className="h-9 w-9 p-0" onClick={toggleTheme} title={theme === 'dark' ? t('layout.toolbar.switchToLightTheme') : t('layout.toolbar.switchToDarkTheme')} aria-label={theme === 'dark' ? t('layout.toolbar.switchToLightTheme') : t('layout.toolbar.switchToDarkTheme')}>
-                    {theme === 'dark' ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
-                  </Button>
-                )}
-              </div>
-            </div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">{t('startScreen.title')}</p>
             <h1 data-skin-display className="text-5xl font-bold tracking-tight text-foreground">{t('startScreen.heading')}</h1>
             <p className="max-w-2xl text-lg text-muted-foreground">{t('startScreen.tagline')}</p>
           </header>
@@ -187,7 +171,6 @@ export default function StartScreen() {
           {version && <span className="rounded-md bg-accent px-2 py-1 text-sm font-semibold text-accent-foreground">{`v${version}`}</span>}
         </span>
       </footer>
-      <ThemeEditorDialog open={themeEditorOpen} onOpenChange={setThemeEditorOpen} />
     </div>
   )
 }
