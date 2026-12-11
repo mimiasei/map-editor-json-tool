@@ -704,8 +704,8 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
   const levelLabel = (key: string, id: string | undefined) => (id ? t(`${T}.levels.${key}.${id}` as never) : '')
   const layoutField = gameTemplate ? null : (
     <div className="space-y-1.5">
-      {/* The info buttons would make this row taller than a plain label and push the dropdown out of line with its neighbours. */}
-      <div className="flex h-3 items-center gap-1.5 [&_button]:leading-none">
+      {/* As tall as the line a plain label takes in a block (24px), so the dropdown lines up with the name field and the selects of the size row. */}
+      <div className="flex h-6 items-center gap-1.5">
         <Label className="text-xs">{t('shared.layout')}</Label>
         <FieldInfo text={t(`${T}.howTheZonesAreArranged`)} />
         {classic.layout && availableLayouts.includes(classic.layout) && (
