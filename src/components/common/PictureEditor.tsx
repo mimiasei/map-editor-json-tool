@@ -332,7 +332,8 @@ export function PictureSettings({ p, disabled, plan }: { p: PictureSession; disa
               <button key={c.id} type="button" aria-pressed={category === c.id} onClick={() => p.setCategory(c.id)} className={chipCls(category === c.id)}>
                 {swatch(displayColour(c.id))}
                 {catLabelOf(c.id, t)}
-                {(tool === 'city' ? placedCities.has(c.id) : category === c.id) && <Check className="h-3 w-3" />}
+                {/* Always laid out, so a chip keeps the same width with or without its check. */}
+                <Check className={cn('h-3 w-3', !(tool === 'city' ? placedCities.has(c.id) : category === c.id) && 'invisible')} />
               </button>
             ))}
           </div>
