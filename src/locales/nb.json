@@ -3246,7 +3246,6 @@
       "aIType": "AI-type",
       "upgradesFrom": "Oppgraderes fra",
       "upgradesTo": "Oppgraderes til",
-      "raw": "Rå",
       "namedInstances": "Navngitte forekomster ({{length}})",
       "mapPlacement": "Kartplassering ({{length}})",
       "mapCoords": "Kartkoordinater",
@@ -3274,6 +3273,26 @@
         "mapObjects": "Kartobjekter"
       },
       "tierN": "Nivå {{n}}",
+      "all": "Alle",
+      "hideFilters": "Skjul filtre",
+      "showFilters": "Vis filtre",
+      "filters": "Filtre",
+      "details": "Detaljer",
+      "copy": "Kopier",
+      "copied": "Kopiert",
+      "properties": "Egenskaper",
+      "rawData": "Rådata",
+      "jsonPreview": "JSON-forhåndsvisning",
+      "listCount_one": "{{count}} element",
+      "listCount_other": "{{count}} elementer",
+      "kinds": {
+        "heroes": "Helt",
+        "creatures": "Skapning",
+        "artifacts": "Artefakt",
+        "spells": "Trylleformel",
+        "skills": "Ferdighet",
+        "mapObjects": "Kartobjekt"
+      },
       "onlyNewTitle": "Vis bare det som er nytt siden forrige Core.zip: {{count}} totalt ({{kinds}}), oppdaget {{date}}"
     },
     "gameDatabaseFilter": {

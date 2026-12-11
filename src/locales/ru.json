@@ -3351,7 +3351,6 @@
       "aIType": "Тип ИИ",
       "upgradesFrom": "Улучшается из",
       "upgradesTo": "Улучшается до",
-      "raw": "Сырые данные",
       "namedInstances": "Именованные экземпляры ({{length}})",
       "mapPlacement": "Размещение на карте ({{length}})",
       "mapCoords": "Координаты карты",
@@ -3379,6 +3378,28 @@
         "mapObjects": "Объекты карты"
       },
       "tierN": "Ранг {{n}}",
+      "all": "Все",
+      "hideFilters": "Скрыть фильтры",
+      "showFilters": "Показать фильтры",
+      "filters": "Фильтры",
+      "details": "Подробности",
+      "copy": "Копировать",
+      "copied": "Скопировано",
+      "properties": "Свойства",
+      "rawData": "Необработанные данные",
+      "jsonPreview": "Просмотр JSON",
+      "listCount_one": "{{count}} элемент",
+      "listCount_few": "{{count}} элемента",
+      "listCount_many": "{{count}} элементов",
+      "listCount_other": "{{count}} элемента",
+      "kinds": {
+        "heroes": "Герой",
+        "creatures": "Существо",
+        "artifacts": "Артефакт",
+        "spells": "Заклинание",
+        "skills": "Навык",
+        "mapObjects": "Объект карты"
+      },
       "onlyNewTitle": "Показывать только то, что нового по сравнению с предыдущим Core.zip: всего {{count}} ({{kinds}}), замечено {{date}}"
     },
     "gameDatabaseFilter": {

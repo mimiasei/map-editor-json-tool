@@ -11,6 +11,7 @@ import {
   ArrowRightIcon,
   ArrowRight02Icon,
   ArrowUpIcon,
+  ArrowUpDownIcon,
   BanIcon,
   BookBookmark02Icon,
   BookOpenIcon,
@@ -211,6 +212,7 @@ export const Copy = make(CopyIcon, 'Copy')
 export const CornerDownRight = make(CornerDownRightIcon, 'CornerDownRight')
 export const Crown = make(CrownIcon, 'Crown')
 export const Database = make(DatabaseIcon, 'Database')
+export const ArrowUpDown = make(ArrowUpDownIcon, 'ArrowUpDown')
 export const Dices = make(DicesIcon, 'Dices')
 export const DoorOpen = make(DoorOpenIcon, 'DoorOpen')
 export const Download = make(DownloadIcon, 'Download')

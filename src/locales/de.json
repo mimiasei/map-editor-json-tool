@@ -3246,7 +3246,6 @@
       "aIType": "KI-Typ",
       "upgradesFrom": "Aufwertung von",
       "upgradesTo": "Aufwertung zu",
-      "raw": "Roh",
       "namedInstances": "Benannte Instanzen ({{length}})",
       "mapPlacement": "Kartenplatzierung ({{length}})",
       "mapCoords": "Kartenkoordinaten",
@@ -3274,6 +3273,26 @@
         "mapObjects": "Kartenobjekte"
       },
       "tierN": "Klasse {{n}}",
+      "all": "Alle",
+      "hideFilters": "Filter ausblenden",
+      "showFilters": "Filter einblenden",
+      "filters": "Filter",
+      "details": "Details",
+      "copy": "Kopieren",
+      "copied": "Kopiert",
+      "properties": "Eigenschaften",
+      "rawData": "Rohdaten",
+      "jsonPreview": "JSON-Vorschau",
+      "listCount_one": "{{count}} Eintrag",
+      "listCount_other": "{{count}} Einträge",
+      "kinds": {
+        "heroes": "Held",
+        "creatures": "Kreatur",
+        "artifacts": "Artefakt",
+        "spells": "Zauber",
+        "skills": "Fertigkeit",
+        "mapObjects": "Kartenobjekt"
+      },
       "onlyNewTitle": "Nur anzeigen, was seit dem vorherigen Core.zip neu ist: insgesamt {{count}} ({{kinds}}), bemerkt am {{date}}"
     },
     "gameDatabaseFilter": {

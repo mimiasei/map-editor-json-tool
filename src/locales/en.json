@@ -3254,7 +3254,6 @@
       "aIType": "AI type",
       "upgradesFrom": "Upgrades from",
       "upgradesTo": "Upgrades to",
-      "raw": "Raw",
       "namedInstances": "Named instances ({{length}})",
       "mapPlacement": "Map placement ({{length}})",
       "mapCoords": "Map Coords",
@@ -3282,6 +3281,26 @@
         "mapObjects": "Map Objects"
       },
       "tierN": "Tier {{n}}",
+      "all": "All",
+      "hideFilters": "Hide filters",
+      "showFilters": "Show filters",
+      "filters": "Filters",
+      "details": "Details",
+      "copy": "Copy",
+      "copied": "Copied",
+      "properties": "Properties",
+      "rawData": "Raw data",
+      "jsonPreview": "JSON preview",
+      "listCount_one": "{{count}} item",
+      "listCount_other": "{{count}} items",
+      "kinds": {
+        "heroes": "Hero",
+        "creatures": "Creature",
+        "artifacts": "Artifact",
+        "spells": "Spell",
+        "skills": "Skill",
+        "mapObjects": "Map object"
+      },
       "onlyNewTitle": "Only show what is new since the previous Core.zip: {{count}} in all ({{kinds}}), noticed {{date}}"
     },
     "gameDatabaseFilter": {

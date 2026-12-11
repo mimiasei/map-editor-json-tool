@@ -54,7 +54,7 @@ import TemplatePickerDialog from '@/components/guides/TemplatePickerDialog'
 import ScriptTemplateDialog from '@/components/tree/ScriptTemplateDialog'
 import StoryBuilderDialog from '@/components/story/StoryBuilderDialog'
 import DialogBrowser from '@/components/catalog/DialogBrowser'
-import GameDatabaseDialog from '@/components/catalog/GameDatabaseDialog'
+import GameDatabaseView from '@/components/catalog/GameDatabaseView'
 import MapGridDialog from '@/components/map-grid/MapGridDialog'
 import MapFromImageView from '@/components/common/MapFromImageView'
 import H3MappingView from '@/components/h3-mapping/H3MappingView'
@@ -861,12 +861,15 @@ export default function AppShell() {
         undocked={isUndocked('guides')}
       />
       <DialogBrowser open={dialogBrowserOpen} onOpenChange={setDialogBrowserOpen} />
-      <GameDatabaseDialog
-        open={gameDatabaseOpen}
-        onOpenChange={(o) => { setGameDatabaseOpen(o); if (!o) clearDatabaseFocus() }}
-        focusRequest={pendingDatabaseFocus}
-      />
-      {h3MappingOpen ? (
+      {gameDatabaseOpen ? (
+        // Same inline full-pane pattern as the views below: replaces what was showing until it is closed.
+        <div className="flex-1 overflow-hidden p-3">
+          <GameDatabaseView
+            onClose={() => { setGameDatabaseOpen(false); clearDatabaseFocus() }}
+            focusRequest={pendingDatabaseFocus}
+          />
+        </div>
+      ) : h3MappingOpen ? (
         // Same inline full-pane pattern as Map Grid below: replaces the view that was showing, and a tab switch closes it.
         <div className="flex-1 overflow-hidden p-3">
           <H3MappingView onClose={closeH3Mapping} />

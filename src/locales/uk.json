@@ -3351,7 +3351,6 @@
       "aIType": "Тип ШІ",
       "upgradesFrom": "Покращується з",
       "upgradesTo": "Покращується до",
-      "raw": "Сирі дані",
       "namedInstances": "Іменовані екземпляри ({{length}})",
       "mapPlacement": "Розміщення на мапі ({{length}})",
       "mapCoords": "Координати мапи",
@@ -3379,6 +3378,28 @@
         "mapObjects": "Об'єкти мапи"
       },
       "tierN": "Рівень {{n}}",
+      "all": "Усі",
+      "hideFilters": "Сховати фільтри",
+      "showFilters": "Показати фільтри",
+      "filters": "Фільтри",
+      "details": "Деталі",
+      "copy": "Копіювати",
+      "copied": "Скопійовано",
+      "properties": "Властивості",
+      "rawData": "Необроблені дані",
+      "jsonPreview": "Перегляд JSON",
+      "listCount_one": "{{count}} елемент",
+      "listCount_few": "{{count}} елементи",
+      "listCount_many": "{{count}} елементів",
+      "listCount_other": "{{count}} елемента",
+      "kinds": {
+        "heroes": "Герой",
+        "creatures": "Істота",
+        "artifacts": "Артефакт",
+        "spells": "Заклинання",
+        "skills": "Навичка",
+        "mapObjects": "Об'єкт карти"
+      },
       "onlyNewTitle": "Показувати лише те, що нове порівняно з попереднім Core.zip: усього {{count}} ({{kinds}}), помічено {{date}}"
     },
     "gameDatabaseFilter": {

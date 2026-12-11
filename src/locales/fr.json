@@ -3298,7 +3298,6 @@
       "aIType": "Type d'IA",
       "upgradesFrom": "Amélioration de",
       "upgradesTo": "Amélioration en",
-      "raw": "Brut",
       "namedInstances": "Instances nommées ({{length}})",
       "mapPlacement": "Emplacement sur la carte ({{length}})",
       "mapCoords": "Coordonnées de la carte",
@@ -3326,6 +3325,27 @@
         "mapObjects": "Objets de la carte"
       },
       "tierN": "Rang {{n}}",
+      "all": "Tous",
+      "hideFilters": "Masquer les filtres",
+      "showFilters": "Afficher les filtres",
+      "filters": "Filtres",
+      "details": "Détails",
+      "copy": "Copier",
+      "copied": "Copié",
+      "properties": "Propriétés",
+      "rawData": "Données brutes",
+      "jsonPreview": "Aperçu JSON",
+      "listCount_one": "{{count}} élément",
+      "listCount_many": "{{count}} éléments",
+      "listCount_other": "{{count}} éléments",
+      "kinds": {
+        "heroes": "Héros",
+        "creatures": "Créature",
+        "artifacts": "Artefact",
+        "spells": "Sort",
+        "skills": "Compétence",
+        "mapObjects": "Objet de carte"
+      },
       "onlyNewTitle": "Afficher uniquement ce qui est nouveau depuis le Core.zip précédent : {{count}} au total ({{kinds}}), constaté le {{date}}"
     },
     "gameDatabaseFilter": {

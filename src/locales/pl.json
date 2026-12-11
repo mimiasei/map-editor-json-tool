@@ -3351,7 +3351,6 @@
       "aIType": "Typ SI",
       "upgradesFrom": "Ulepszenie z",
       "upgradesTo": "Ulepsza się do",
-      "raw": "Surowe",
       "namedInstances": "Nazwane instancje ({{length}})",
       "mapPlacement": "Rozmieszczenie na mapie ({{length}})",
       "mapCoords": "Współrzędne mapy",
@@ -3379,6 +3378,28 @@
         "mapObjects": "Obiekty mapy"
       },
       "tierN": "Poziom {{n}}",
+      "all": "Wszystkie",
+      "hideFilters": "Ukryj filtry",
+      "showFilters": "Pokaż filtry",
+      "filters": "Filtry",
+      "details": "Szczegóły",
+      "copy": "Kopiuj",
+      "copied": "Skopiowano",
+      "properties": "Właściwości",
+      "rawData": "Surowe dane",
+      "jsonPreview": "Podgląd JSON",
+      "listCount_one": "{{count}} element",
+      "listCount_few": "{{count}} elementy",
+      "listCount_many": "{{count}} elementów",
+      "listCount_other": "{{count}} elementu",
+      "kinds": {
+        "heroes": "Bohater",
+        "creatures": "Stwór",
+        "artifacts": "Artefakt",
+        "spells": "Czar",
+        "skills": "Umiejętność",
+        "mapObjects": "Obiekt mapy"
+      },
       "onlyNewTitle": "Pokaż tylko to, co jest nowe od poprzedniego Core.zip: łącznie {{count}} ({{kinds}}), zauważono {{date}}"
     },
     "gameDatabaseFilter": {
