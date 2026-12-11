@@ -1,3 +1,4 @@
+import { preloadBiomeTextures } from '@/lib/map-grid/terrain-textures'
 import { useEffect, useRef, useCallback, useState } from 'react'
 import { useApplyThemeSettings } from '@/hooks/useApplyThemeSettings'
 import { useSuggestedMapPrefix } from '@/hooks/useSuggestedMapPrefix'
@@ -295,6 +296,7 @@ export default function AppShell() {
     const check = async () => {
       await Promise.all([warmThumbnailDir(), loadThumbnailManifest()])
       await loadRenderIndex()
+      preloadBiomeTextures()
       // A fresh install is being walked through the setup wizard; don't stack a second dialog on it.
       if (decided || getThumbnailCount() === 0) return
       const pending = await refreshPendingCounts()

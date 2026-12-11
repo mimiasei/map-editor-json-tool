@@ -291,6 +291,14 @@ async function loadOne(name: string): Promise<void> {
   if (img) loaded.set(key, img)
 }
 
+/** Blends the biome textures ahead of the first Map Grid open (at idle, so startup is not slowed); a no-op when none are extracted or all are loaded. */
+export function preloadBiomeTextures(): void {
+  if (!biomeTexturesAvailable()) return
+  const run = () => { void loadAll() }
+  if (typeof requestIdleCallback === 'function') requestIdleCallback(run, { timeout: 5000 })
+  else setTimeout(run, 2000)
+}
+
 /** Loaded textures; the map is replaced when more arrive (also after a fresh extraction), so it can sit in effect deps. */
 export function useBiomeTextures(): ReadonlyMap<TextureKey, TextureSource> {
   const [textures, setTextures] = useState<ReadonlyMap<TextureKey, TextureSource>>(() => new Map(loaded))
