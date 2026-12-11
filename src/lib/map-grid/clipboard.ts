@@ -153,6 +153,21 @@ export function rotateClockwise(clip: ObjectClipboard): ObjectClipboard {
   }
 }
 
+/**
+ * Where the objects land when the selection is turned a quarter clockwise in place: the same turn as the clipboard's (rotateClockwise), about the selection's own
+ * footprint box, whose bottom-left corner stays put. Spawners, portals and markers are left out (isCopyable). Null when nothing is left to turn.
+ */
+export function rotateObjectsClockwise(objects: PlacedObject[], lookup: TemplateLookup, isDecoration: (sid: string) => boolean): { object: PlacedObject; x: number; z: number; rotation: number }[] | null {
+  const usable = objects.filter(isCopyable)
+  const clip = copyObjects(usable, lookup, isDecoration)
+  if (!clip) return null
+  const boxes = usable.map((o) => footprintBox(o.sid, o.type as 0 | 2, o.rotation ?? 0, lookup))
+  const minX = Math.min(...usable.map((o, i) => o.x + boxes[i].x0))
+  const minZ = Math.min(...usable.map((o, i) => o.z + boxes[i].z0))
+  const turned = rotateClockwise(clip)
+  return usable.map((object, i) => ({ object, x: minX + turned.items[i].dx, z: minZ + turned.items[i].dz, rotation: turned.items[i].rotation }))
+}
+
 export interface PastePlacement {
   item: ClipboardItem
   x: number

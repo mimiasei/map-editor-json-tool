@@ -101,14 +101,14 @@ export default function SelectionToaster(p: Props) {
           <ClipboardPaste className="h-3.5 w-3.5" />{t('mapGrid.mapGridDialog.copy.paste')}{pasteKey}
         </Button>
         {p.mode === 'paste' && (
-          <>
-            <Button variant="outline" size="sm" className={row} onClick={p.onFlip} title={t('mapGrid.mapGridDialog.copy.flipTitle')}>
-              <FlipHorizontal className="h-3.5 w-3.5" />{t('mapGrid.mapGridDialog.copy.flip')}{flipKey}
-            </Button>
-            <Button variant="outline" size="sm" className={row} onClick={p.onTurn} title={t('mapGrid.mapGridDialog.copy.rotateTitle')}>
-              <RotateCw className="h-3.5 w-3.5" />{t('mapGrid.mapGridDialog.copy.turn')}{rotateKey}
-            </Button>
-          </>
+          <Button variant="outline" size="sm" className={row} onClick={p.onFlip} title={t('mapGrid.mapGridDialog.copy.flipTitle')}>
+            <FlipHorizontal className="h-3.5 w-3.5" />{t('mapGrid.mapGridDialog.copy.flip')}{flipKey}
+          </Button>
+        )}
+        {(p.mode === 'paste' || p.canEdit) && (
+          <Button variant="outline" size="sm" className={row} disabled={p.mode === 'select' && none} onClick={p.onTurn} title={t('mapGrid.mapGridDialog.copy.rotateTitle')}>
+            <RotateCw className="h-3.5 w-3.5" />{t('mapGrid.mapGridDialog.copy.turn')}{rotateKey}
+          </Button>
         )}
         {p.prefabs}
         {p.mode === 'select' && p.canEdit && p.canScale && (

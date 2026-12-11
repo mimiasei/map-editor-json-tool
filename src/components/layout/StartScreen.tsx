@@ -6,15 +6,16 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
-import ThemeEditorDialog from '@/components/common/ThemeEditorDialog'
-import { AiMagic, ArrowLeft, ArrowRight02, BookOpen, Clock, Dices, FilePlus, FolderOpen, GraduationCap, Import, Keyboard, Moon, Palette, Sparkles, Sun, Upload } from '@/components/ui/icons'
+import { AiMagic, ArrowLeft, ArrowRight02, BookOpen, Clock, Dices, FilePlus, FolderOpen, GraduationCap, Import, Keyboard, Sparkles, Upload } from '@/components/ui/icons'
 import { isTauri } from '@/lib/native-fs'
 import { getRecentFiles, type RecentFile } from '@/lib/recent-files'
 import { backfillRecentPreview } from '@/lib/recent-preview'
 import { cn } from '@/lib/utils'
-import { useTheme } from '@/hooks/useTheme'
 import { useMapContextStore } from '@/store/useMapContextStore'
 import { useViewBridgeStore } from '@/store/useViewBridgeStore'
+
+// Screenshots of maps at 100% zoom, bundled by Vite. The hero frame shows a random crop of a random one.
+const HERO_PICTURES = Object.values(import.meta.glob<string>('@/assets/start-maps/*.png', { eager: true, query: '?url', import: 'default' }))
 
 const AUTHOR = 'Mikkel Syse Grøsland'
 const RECENT_SHOWN = 3
@@ -68,8 +69,11 @@ function OpenRow({ icon, title, text, onClick }: { icon: ReactNode; title: strin
 export default function StartScreen() {
   const { t, i18n } = useTranslation()
   const desktop = isTauri()
-  const { theme, toggleTheme, skinLocked } = useTheme()
-  const [themeEditorOpen, setThemeEditorOpen] = useState(false)
+  // object-fit none keeps the picture at its own size and object-position slides it, so any percentage still covers the frame as long as the picture is larger than it (the frame is 500x165, the pictures are at least 887x475).
+  const [hero] = useState(() => ({
+    src: HERO_PICTURES[Math.floor(Math.random() * HERO_PICTURES.length)],
+    position: Math.round(Math.random() * 100) + '% ' + Math.round(Math.random() * 100) + '%',
+  }))
   const [version, setVersion] = useState<string | null>(null)
   const [recent, setRecent] = useState<RecentFile[]>(() => (desktop ? getRecentFiles() : []))
   // A loaded map is still there when the Map Grid's X brought us here.
@@ -99,7 +103,7 @@ export default function StartScreen() {
 
   return (
     <div data-start-screen className="relative flex h-full flex-col overflow-hidden rounded-lg bg-background">
-      <div className="min-h-0 flex-1 overflow-auto px-8 py-14 sm:px-14 lg:px-24">
+      <div className="min-h-0 flex-1 overflow-none px-8 py-14 sm:px-14 lg:px-24">
         <div className="mx-auto max-w-[1280px] space-y-12">
           {mapLoaded && (
             <Button size="lg" className="w-full gap-2" onClick={openMapGrid}>
@@ -108,22 +112,15 @@ export default function StartScreen() {
             </Button>
           )}
 
-          <header className="space-y-3">
-            <div className="flex items-center justify-between gap-4">
+          <header className="flex items-start justify-between gap-10">
+            <div className="space-y-3">
               <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">{t('startScreen.title')}</p>
-              <div className="-my-3 flex items-center gap-1">
-                <Button variant="ghost" size="sm" className="h-9 w-9 p-0" onClick={() => setThemeEditorOpen(true)} title={t('layout.toolbar.themeEditor')} aria-label={t('layout.toolbar.themeEditor')}>
-                  <Palette className="h-5 w-5" />
-                </Button>
-                {!skinLocked && (
-                  <Button variant="ghost" size="sm" className="h-9 w-9 p-0" onClick={toggleTheme} title={theme === 'dark' ? t('layout.toolbar.switchToLightTheme') : t('layout.toolbar.switchToDarkTheme')} aria-label={theme === 'dark' ? t('layout.toolbar.switchToLightTheme') : t('layout.toolbar.switchToDarkTheme')}>
-                    {theme === 'dark' ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
-                  </Button>
-                )}
-              </div>
+              <h1 data-skin-display className="text-5xl font-bold tracking-tight text-foreground">{t('startScreen.heading')}</h1>
+              <p className="max-w-2xl text-lg text-muted-foreground">{t('startScreen.tagline')}</p>
             </div>
-            <h1 data-skin-display className="text-5xl font-bold tracking-tight text-foreground">{t('startScreen.heading')}</h1>
-            <p className="max-w-2xl text-lg text-muted-foreground">{t('startScreen.tagline')}</p>
+            {hero.src && (
+              <img src={hero.src} alt="" draggable={false} style={{ objectPosition: hero.position }} className="hidden h-[165px] w-[500px] shrink-0 rounded-xl border border-border object-none lg:block" />
+            )}
           </header>
 
           <section className="space-y-4">
@@ -187,7 +184,6 @@ export default function StartScreen() {
           {version && <span className="rounded-md bg-accent px-2 py-1 text-sm font-semibold text-accent-foreground">{`v${version}`}</span>}
         </span>
       </footer>
-      <ThemeEditorDialog open={themeEditorOpen} onOpenChange={setThemeEditorOpen} />
     </div>
   )
 }
