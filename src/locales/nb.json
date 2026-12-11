@@ -1703,6 +1703,7 @@
       "presetLayout": "Kun terreng",
       "presetObjects": "Kun objekter",
       "presetAll": "Alt",
+      "presetNone": "Ingenting",
       "done": "La til {{terrain}} terrengfelt, {{borders}} grensehindringer, {{water}} vannfelt, {{elevation}} høyde-/dalfelt, {{roads}} veifelt, {{rivers}} elvefelt, {{mines}} gruveobjekter, {{treasures}} skattobjekter, {{decorations}} dekorasjoner, {{fauna}} dyr og effekter, {{interactables}} interaktive objekter, {{encounters}} voktere.",
       "water": "Vann",
       "elevation": "Høydeforskjeller",
