@@ -237,7 +237,7 @@ function DetailPane({
       </div>
 
       {/* Creature stats */}
-      {creatureStats && <CreatureStatsSection stats={creatureStats} />}
+      {creatureStats && <CreatureStatsSection stats={creatureStats} cellClassName="bg-primary/10" />}
 
       {/* Creature cost + misc */}
       {(creatureCost || item.squadValue !== undefined || item.nativeBiome != null || item.aiType != null || item.baseSid != null || item.upgradeSid != null) && (
