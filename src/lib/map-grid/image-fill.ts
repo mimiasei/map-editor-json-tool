@@ -248,6 +248,45 @@ import { blobs, mergeSpecks, speckThreshold } from './image-raster'
 const CLASSES = 20
 const CITY_FIRST = 11
 const CITY_NEUTRAL = 19
+const PLAYER_COUNT = 8
+
+/** The category of the lowest-numbered player that has no city in `layer` yet (`alsoPlaced` counts as placed too), or null when every player has one.
+ *  Neutral cities are unlimited and play no part. */
+export function nextPlayerCityCategory(layer: Uint8Array | null, alsoPlaced?: number): number | null {
+  const placed = new Set<number>()
+  if (layer) for (let i = 0; i < layer.length; i++) { const v = layer[i]; if (v >= CITY_FIRST && v < CITY_FIRST + PLAYER_COUNT) placed.add(v) }
+  if (alsoPlaced !== undefined) placed.add(alsoPlaced)
+  for (let k = 0; k < PLAYER_COUNT; k++) if (!placed.has(CITY_FIRST + k)) return CITY_FIRST + k
+  return null
+}
+
+/** The category a city tool starts on: the next free player, else neutral. */
+export const cityToolCategory = (layer: Uint8Array | null): number => nextPlayerCityCategory(layer) ?? CITY_NEUTRAL
+
+/** Whether a placed city (a player's or neutral) is at (x, y). */
+export const isCityCategory = (id: number): boolean => id >= CITY_FIRST && id <= CITY_NEUTRAL
+/** Whether the category is a player's city (not neutral). */
+export const isPlayerCityCategory = (id: number): boolean => id >= CITY_FIRST && id < CITY_FIRST + PLAYER_COUNT
+
+/** Removes the city at (x, y): the connected pixels of the same city category go back to nothing. Returns false when there is no city there. */
+export function removeCityAt(layer: Uint8Array, width: number, height: number, x: number, y: number): boolean {
+  const id = layer[y * width + x]
+  if (!isCityCategory(id)) return false
+  const stack = [y * width + x]
+  layer[stack[0]] = 0
+  while (stack.length > 0) {
+    const i = stack.pop() as number
+    const px = i % width
+    const py = (i - px) / width
+    for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+      const nx = px + dx, ny = py + dy
+      if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue
+      const n = ny * width + nx
+      if (layer[n] === id) { layer[n] = 0; stack.push(n) }
+    }
+  }
+  return true
+}
 /** Share of the land pixels that must sit on a legend colour for the picture to count as painted in the legend. */
 const LEGEND_SHARE = 0.7
 const LEGEND_TOLERANCE = 48

@@ -677,6 +677,8 @@
       "undo": "Undo",
       "clearFills": "Clear all fills",
       "paintAs": "Paint as",
+
+      "cityHint": "The next player without a city is picked after each one; pick a player yourself to place more for them. Right-click a city to remove it.",
       "catWater": "Sea or lake",
       "catForest": "Forest",
       "catMountain": "Mountains",

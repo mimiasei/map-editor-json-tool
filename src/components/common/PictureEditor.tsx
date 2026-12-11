@@ -17,7 +17,7 @@ import { biomeName } from '@/lib/map-grid/terrain-names'
 import { BIOME_BASE_COLORS, type BiomeId } from '@/lib/map-grid/terrain-colors'
 import { decodeImageToRgba, imageMimeType } from '@/lib/map-grid/image-decode'
 import { DEFAULT_SEA_TOLERANCE, reduceToLandWater, suggestSeaColour, type LandWaterMask, type Rgb } from '@/lib/map-grid/image-reduce'
-import { PAINT_CATEGORIES, applyMask, autoFillLayer, cityRadius, contourPixels, discAt, regionAt, shrinkRgba } from '@/lib/map-grid/image-fill'
+import { PAINT_CATEGORIES, applyMask, autoFillLayer, cityRadius, cityToolCategory, contourPixels, discAt, isCityCategory, isPlayerCityCategory, nextPlayerCityCategory, regionAt, removeCityAt, shrinkRgba } from '@/lib/map-grid/image-fill'
 import { closestMapSize, DEFAULT_MAP_SIZE, parseSizeKey, presetKey } from '@/lib/map-size'
 import { openImageFile } from '@/lib/native-fs'
 
@@ -77,7 +77,7 @@ export function usePictureSession() {
   const [seaColours, setSeaColours] = useState<Rgb[]>([])
   const [landColours, setLandColours] = useState<Rgb[]>([])
   const [tolerance, setTolerance] = useState(DEFAULT_SEA_TOLERANCE)
-  const [tool, setTool] = useState<PickTool>('sea')
+  const [tool, setToolRaw] = useState<PickTool>('sea')
   const [category, setCategory] = useState(2)
   const [fillTolerance, setFillTolerance] = useState(40)
   const [gap, setGap] = useState(1)
@@ -144,7 +144,7 @@ export function usePictureSession() {
     undoRef.current = []
     setUndo([])
     setAutoInfo(null)
-    setTool('brush')
+    setToolRaw('brush')
     setCategory(2)
   }, [])
 
@@ -161,7 +161,7 @@ export function usePictureSession() {
     undoRef.current = []
     setUndo([])
     setAutoInfo(null)
-    setTool('sea')
+    setToolRaw('sea')
   }, [])
 
   useEffect(() => () => { if (pictureUrl) URL.revokeObjectURL(pictureUrl) }, [pictureUrl])
@@ -213,6 +213,11 @@ export function usePictureSession() {
     setAutoInfo({ mode: result.mode, cities: result.cities })
   }, [image, mask, edit])
   const painted = useMemo(() => !!layer && layer.some((v) => v !== 0), [layer])
+  /** The city tool starts on the next player that has no city yet. */
+  const setTool = useCallback((next: PickTool) => {
+    setToolRaw(next)
+    if (next === 'city') setCategory(cityToolCategory(layerRef.current))
+  }, [])
 
   return {
     file, image, blank, startBlank, showUpload, pictureUrl, mapName, setMapName, sizeKey, setSizeKey, size, baseBiome, setBaseBiome, seaColours, setSeaColours, landColours, setLandColours, tolerance, setTolerance,
@@ -325,6 +330,7 @@ export function PictureSettings({ p, disabled, plan }: { p: PictureSession; disa
               </button>
             ))}
           </div>
+          {tool === 'city' && <p className="text-xs text-muted-foreground">{t(`${K}.cityHint`)}</p>}
           {tool === 'fill' && (
             <div className="space-y-2 pt-1">
               <Label className="text-xs">{t(`${K}.fillTolerance`, { value: fillTolerance })}</Label>
@@ -532,6 +538,11 @@ export function PictureEditor({ p, disabled, expanded, onToggleExpand }: { p: Pi
       e.currentTarget.setPointerCapture(e.pointerId)
       return
     }
+    if (e.button === 2 && tool === 'city' && p.layer && isCityCategory(p.layer[Math.floor(at(e).y) * image.width + Math.floor(at(e).x)])) {
+      const { x, y } = at(e)
+      p.edit((next) => { removeCityAt(next, image.width, image.height, Math.floor(x), Math.floor(y)) })
+      return
+    }
     if (e.button !== 0) return
     const { x, y } = at(e)
     if (tool === 'sea' || tool === 'addSea' || tool === 'land') {
@@ -548,6 +559,11 @@ export function PictureEditor({ p, disabled, expanded, onToggleExpand }: { p: Pi
       stamp(x, y, brush, category, true)
     } else if (tool === 'city') {
       stamp(x, y, cityRadius(image.width, p.size.sizeX), category, true)
+      // Next in line is the lowest player without a city; neutral cities are unlimited and leave the pick alone.
+      if (isPlayerCityCategory(category)) {
+        const next = nextPlayerCityCategory(p.layer, category)
+        if (next !== null) p.setCategory(next)
+      }
     } else if (tool === 'rect' || tool === 'ellipse') {
       shapeStart.current = { x, y }
       setShape({ x0: x, y0: y, x1: x, y1: y })
@@ -645,6 +661,7 @@ export function PictureEditor({ p, disabled, expanded, onToggleExpand }: { p: Pi
             ref={viewRef}
             onPointerDown={handleDown}
             onPointerMove={handleMove}
+            onContextMenu={(e) => { if (tool === 'city') e.preventDefault() }}
             onPointerUp={handleUp}
             onPointerLeave={() => { stopStroke(); setHover(null) }}
             className="m-auto block cursor-crosshair rounded-sm shadow-sm"

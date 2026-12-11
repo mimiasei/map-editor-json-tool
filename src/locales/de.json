@@ -669,6 +669,8 @@
       "undo": "Rückgängig",
       "clearFills": "Alle Füllungen löschen",
       "paintAs": "Malen als",
+
+      "cityHint": "Nach jeder Stadt wird der nächste Spieler ohne Stadt gewählt; wähle selbst einen Spieler, um ihm weitere zu setzen. Rechtsklick auf eine Stadt entfernt sie.",
       "catWater": "Meer oder See",
       "catForest": "Wald",
       "catMountain": "Berge",

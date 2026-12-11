@@ -669,6 +669,8 @@
       "undo": "Angre",
       "clearFills": "Fjern alle fyllinger",
       "paintAs": "Mal som",
+
+      "cityHint": "Etter hver by velges neste spiller uten by; velg en spiller selv for å plassere flere til vedkommende. Høyreklikk på en by for å fjerne den.",
       "catWater": "Hav eller innsjø",
       "catForest": "Skog",
       "catMountain": "Fjell",

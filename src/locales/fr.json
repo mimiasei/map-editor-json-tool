@@ -687,6 +687,8 @@
       "undo": "Annuler",
       "clearFills": "Effacer tous les remplissages",
       "paintAs": "Peindre comme",
+
+      "cityHint": "Après chaque ville, le prochain joueur sans ville est sélectionné ; choisissez vous-même un joueur pour lui en placer d'autres. Clic droit sur une ville pour la retirer.",
       "catWater": "Mer ou lac",
       "catForest": "Forêt",
       "catMountain": "Montagnes",

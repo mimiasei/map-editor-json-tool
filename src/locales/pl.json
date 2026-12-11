@@ -705,6 +705,8 @@
       "undo": "Cofnij",
       "clearFills": "Usuń wszystkie wypełnienia",
       "paintAs": "Maluj jako",
+
+      "cityHint": "Po każdym mieście wybierany jest następny gracz bez miasta; wybierz gracza samodzielnie, by postawić mu kolejne. Kliknij miasto prawym przyciskiem, by je usunąć.",
       "catWater": "Morze lub jezioro",
       "catForest": "Las",
       "catMountain": "Góry",
