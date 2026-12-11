@@ -44,6 +44,7 @@ Mer i [Objekter, spillere, møter](guide:objects-players-encounters).
 |---|---|
 | **Soner** | Plasserer en sonemarkør. |
 | **Spillerområder** | Maler et fargekodet område for en spiller. |
+| **Regioner** | Markerer skog- og fjellområder som «Generer på kartet» fyller (markeringene varer bare i denne økten), og maler arktisk grunn (Snø). Ikke testet i spillet. |
 | **Viskelær** | Sletter objekter, enheter og soner, ikke terreng. |
 | **Velg** | Velger, kopierer og sletter objekter, og setter utvalgsområdet som begrenser maling. |
 

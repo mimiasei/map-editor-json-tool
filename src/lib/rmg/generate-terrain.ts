@@ -64,8 +64,7 @@ import { assignZoneBiomes, createPlacementState, ZONE_BIOMES, type PlacementStat
 import { computeIslandZones } from './zone-islands'
 import { scatterZoneWater, waterChangesByBody } from './zone-water'
 import { findEmptyLandSpecks } from '@/lib/map-grid/water-specks'
-import { scatterZoneElevation } from './zone-elevation'
-import type { RmgZoneLayoutPick } from './rmg-schema'
+import { scatterZoneElevation, splitElevationChances } from './zone-elevation'
 import { buildFuzzyObstaclePools } from '@/lib/map-grid/fuzzy-obstacle'
 import { decorationIsolationExceptions } from './biome-decoration-mix'
 
@@ -129,9 +128,6 @@ export interface GenerateTerrainOptions {
   /** Overall dry-valley (level -1, NOT water) amount, 0-1 — same shape as
    *  `hillChance`. Defaults to 0. */
   valleyChance?: number
-  /** The game's per-zone elevation layouts for hills (zone-elevation.ts
-   *  `zoneLayouts`); undefined keeps the `hillChance` presence roll. */
-  hillLayouts?: RmgZoneLayoutPick[]
   /** Minimum hill/valley width (zone-elevation.ts `minSpan`); undefined = its default. */
   elevationMinSpan?: number
   /** Relative weights of the built-in layout archetypes (zone-archetypes.ts,
@@ -146,9 +142,6 @@ export interface GenerateTerrainOptions {
    *  passes false here; the terrain-only final mode and live-preview flow
    *  have no objects at this point anyway, so they pass true. */
   computeElevation?: boolean
-  /** The game's bimodal elevated-fraction bands (`catalog.rmgZoneLayout?.elevationModes`);
-   *  unset keeps the continuous interpolation. */
-  elevationModes?: { weight: number; minElevatedFraction: number; maxElevatedFraction: number }[]
   /** false for the "terrain only" final mode (no spawners at all — the map
    *  maker places everything themselves) and for the real generator's own
    *  initial phase when its own `terrainOnly` option is set; true for the
@@ -294,7 +287,7 @@ export function generateTerrain(
     sizeX, sizeZ, playerCount, waterContent = 'normal', waterChance = 0.4,
     zoneJaggedness = 0.5, zoneSpread = 1, rng = Math.random,
     islandsIncludePlayerZones = false, islandLandRatio = 0.4, includeSpawners, playerSpawnerSid, computeWater = false,
-    hillChance = 0, valleyChance = 0, hillLayouts, elevationMinSpan, layoutWeights, layoutArchetype: forcedLayout, computeElevation = false, elevationModes,
+    hillChance = 0, valleyChance = 0, elevationMinSpan, layoutWeights, layoutArchetype: forcedLayout, computeElevation = false,
     enabledBiomes, randomPlayerFaction = false, mirrored = false, gameTemplateJson, organicTerrainBlending = 0,
   } = options
   const tileCount = sizeX * sizeZ
@@ -523,15 +516,16 @@ export function generateTerrain(
   let elevationNodesAll = new Set<number>()
   if (computeElevation) {
     const excludedNodes = new Set(zoneAnchorNode.values())
+    const elevationChances = splitElevationChances(hillChance, valleyChance, rng)
     const hillResult = scatterZoneElevation({
-      sizeX, sizeZ, zones: graph.zones, tilesByZone, zoneAnchorNode, excludedNodes,
-      blocked: state.blocked, usedAnchors: state.usedAnchors, rng, kind: 'hill', chance: hillChance,
-      reservedNodes: waterNodesAll, elevationModes, zoneLayouts: hillLayouts, minSpan: elevationMinSpan,
+      sizeX, sizeZ, tilesByZone, zoneAnchorNode, excludedNodes,
+      blocked: state.blocked, usedAnchors: state.usedAnchors, rng, kind: 'hill', chance: elevationChances.hill,
+      reservedNodes: waterNodesAll, minSpan: elevationMinSpan,
     })
     const valleyResult = scatterZoneElevation({
-      sizeX, sizeZ, zones: graph.zones, tilesByZone, zoneAnchorNode, excludedNodes,
-      blocked: state.blocked, usedAnchors: state.usedAnchors, rng, kind: 'valley', chance: valleyChance,
-      reservedNodes: new Set([...waterNodesAll, ...hillResult.elevatedNodes]), elevationModes, minSpan: elevationMinSpan,
+      sizeX, sizeZ, tilesByZone, zoneAnchorNode, excludedNodes,
+      blocked: state.blocked, usedAnchors: state.usedAnchors, rng, kind: 'valley', chance: elevationChances.valley,
+      reservedNodes: new Set([...waterNodesAll, ...hillResult.elevatedNodes]), minSpan: elevationMinSpan,
     })
     levelChangesAll = [...levelChangesAll, ...(mirror ? mirrorChanges(hillResult.levelChanges, sizeX) : hillResult.levelChanges), ...(mirror ? mirrorChanges(valleyResult.levelChanges, sizeX) : valleyResult.levelChanges)]
     climbChangesAll = mirror

@@ -44,6 +44,7 @@ Plus dans [Objets, joueurs, rencontres](guide:objects-players-encounters).
 |---|---|
 | **Zones** | Place un marqueur de zone. |
 | **Zones de joueur** | Peint une zone codée par couleur pour un joueur. |
+| **Régions** | Marque des zones de forêt et de montagne que « Générer sur la carte » remplira (les marques ne durent que pour cette session), et peint un sol arctique (Neige). Non testé dans le jeu. |
 | **Gomme** | Supprime objets, unités et zones, pas le terrain. |
 | **Sélection** | Sélectionne, copie et supprime des objets, et définit la zone de sélection qui limite la peinture. |
 

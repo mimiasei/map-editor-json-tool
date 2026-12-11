@@ -12,17 +12,22 @@ import { Label } from '@/components/ui/label'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import {
+  MODEL_LEVELS,
   PROVIDERS,
+  checkModel,
   clearKey,
   describeError,
+  getModelLevel,
   getProvider,
   hasConsent,
   hasKey,
   onWriterStatus,
   setConsent,
   setKey,
+  setModelLevel,
   setProvider,
   testKey,
+  type ModelLevel,
   type Provider,
   type TextWriterError,
 } from '@/lib/text-writer'
@@ -39,6 +44,7 @@ export default function TextWriterSettingsDialog({ open, onOpenChange, onChanged
   const { t } = useTranslation()
   const [provider, setProviderState] = useState<Provider>(getProvider)
   const [keyInput, setKeyInput] = useState('')
+  const [level, setLevelState] = useState<ModelLevel>(getModelLevel)
   const [consent, setConsentState] = useState(hasConsent)
   const [stored, setStored] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -145,6 +151,21 @@ export default function TextWriterSettingsDialog({ open, onOpenChange, onChanged
     }
   }
 
+  // The model is looked up again at once, so the dialog can say which one the level gives with this key.
+  const pickLevel = async (l: ModelLevel) => {
+    setLevelState(l)
+    setMessage(null)
+    try {
+      await setModelLevel(l)
+      if (stored) {
+        const model = await checkModel(provider)
+        setMessage({ ok: true, text: t('story.textWriterSettingsDialog.levelModel', { model }) })
+      }
+    } catch (e) {
+      setMessage({ ok: false, text: failure(e) })
+    }
+  }
+
   const toggleConsent = (on: boolean) => {
     setConsentState(on)
     setConsent(on)
@@ -153,7 +174,7 @@ export default function TextWriterSettingsDialog({ open, onOpenChange, onChanged
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md">
+      <DialogContent className="max-w-lg">
         <DialogHeader>
           <DialogTitle>{t('story.textWriterSettingsDialog.textWriter')}</DialogTitle>
         </DialogHeader>
@@ -197,6 +218,20 @@ export default function TextWriterSettingsDialog({ open, onOpenChange, onChanged
             />
           </div>
 
+          {provider === 'gemini' && (
+            <div className="space-y-1.5">
+              <Label>{t('story.textWriterSettingsDialog.level.label')}</Label>
+              <div className="flex gap-1.5">
+                {MODEL_LEVELS.map((l) => (
+                  <Button key={l} type="button" size="sm" aria-pressed={level === l} variant={level === l ? 'default' : 'outline'} disabled={busy} onClick={() => void pickLevel(l)}>
+                    {t(`story.textWriterSettingsDialog.level.${l}`)}
+                  </Button>
+                ))}
+              </div>
+              <p className="text-xs text-muted-foreground">{t(`story.textWriterSettingsDialog.level.${level}Help`)}</p>
+            </div>
+          )}
+
           <label className="flex items-start gap-2 text-xs">
             <Checkbox checked={consent} onCheckedChange={(c) => toggleConsent(c === true)} className="mt-0.5" />
             <span>
@@ -223,7 +258,7 @@ export default function TextWriterSettingsDialog({ open, onOpenChange, onChanged
             </Alert>
           )}
         </div>
-        <DialogFooter>
+        <DialogFooter className="flex-wrap gap-2 sm:space-x-0">
           {stored && (
             <Button variant="outline" onClick={test} disabled={busy || !consent} title={consent ? undefined : t('story.textWriterSettingsDialog.tickTheBoxAboveFirst')}>
               {busy ? t('story.textWriterSettingsDialog.checking') : t('story.textWriterSettingsDialog.testConnection')}

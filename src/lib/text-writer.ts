@@ -8,6 +8,7 @@
 import { isTauri } from '@/lib/native-fs'
 import type { TextSpec } from '@/types/story'
 import i18n from '@/lib/i18n'
+import { validateZonePlan, type ZonePlan } from '@/lib/rmg/zone-plan'
 
 export type Provider = 'gemini' | 'groq'
 
@@ -49,6 +50,10 @@ function toError(e: unknown): TextWriterError {
   return { code: 'unavailable', message: typeof e === 'string' ? e : 'The text writer is not available.' }
 }
 
+export type ModelLevel = 'light' | 'standard' | 'advanced'
+export const MODEL_LEVELS: ModelLevel[] = ['light', 'standard', 'advanced']
+
+const LEVEL_KEY = 'oe-text-writer-level'
 const PROVIDER_KEY = 'oe-text-writer-provider'
 const CONSENT_KEY = 'oe-text-writer-consent'
 
@@ -60,6 +65,27 @@ export function getProvider(): Provider {
     // storage unavailable: use the default
   }
   return 'gemini'
+}
+
+/** Which size of model to use (Gemini only): light is the cheap default, standard the newest Flash, advanced the newest Pro. */
+export function getModelLevel(): ModelLevel {
+  try {
+    const v = localStorage.getItem(LEVEL_KEY)
+    if (v === 'standard' || v === 'advanced') return v
+  } catch {
+    // storage unavailable: use the default
+  }
+  return 'light'
+}
+
+/** Remembers the level and tells the desktop app, which forgets the model it had picked. */
+export async function setModelLevel(level: ModelLevel): Promise<void> {
+  try {
+    localStorage.setItem(LEVEL_KEY, level)
+  } catch {
+    // storage unavailable: the choice just is not remembered
+  }
+  await call<void>('text_writer_set_level', { level })
 }
 
 export function setProvider(p: Provider): void {
@@ -140,6 +166,7 @@ export async function onWriterStatus(cb: (line: string) => void): Promise<() => 
 export async function checkModelAtStartup(): Promise<void> {
   if (!textWriterSupported() || !hasConsent()) return
   try {
+    await setModelLevel(getModelLevel())
     if (await hasKey()) await checkModel()
   } catch {
     // The details are in the app log; the settings dialog shows errors when the user tests.
@@ -206,7 +233,7 @@ export async function generateTexts(requests: TextRequest[]): Promise<Record<str
 export interface StoryDraft {
   title: string
   tone: string
-  slots: { id: string; label: string; cardinality: 'one' | 'many'; min: number; entityKind: 'town' | 'object' | 'squad' }[]
+  slots: { id: string; label: string; cardinality: 'one' | 'many'; min: number; entityKind: 'town' | 'object' | 'squad'; zone?: string }[]
   variables: { key: string; label: string; kind: string; min?: number; max?: number }[]
   beats: Array<Record<string, unknown> & { kind: string; note?: string }>
 }
@@ -215,6 +242,30 @@ export const MAX_IDEA_CHARS = 3000
 
 export function importStoryDraft(text: string, lang: string): Promise<StoryDraft> {
   return call<StoryDraft>('story_import', { provider: getProvider(), text, lang })
+}
+
+// ─── Map plan (issue #332) ─────────────────────────────────────────────────────
+
+/** Only a guard against pasting a book; the same number as the Rust side. */
+export const MAX_PLAN_PROMPT_CHARS = 20000
+
+/** A picture sent with the description (Gemini only): a downscaled JPEG or PNG as base64. */
+export interface PlanPicture { mime: string; data: string }
+
+/** The description (and a picture of the map) in, a zone plan out. Rust has validated it; `validateZonePlan` checks it again before a template is built. */
+export async function planMapFromPrompt(text: string, picture?: PlanPicture): Promise<ZonePlan> {
+  const draft = await call<unknown>('map_plan', { provider: getProvider(), text, picture: picture ?? null })
+  const checked = validateZonePlan(draft)
+  if ('error' in checked) throw { code: 'invalid', message: checked.error } satisfies TextWriterError
+  return checked.plan
+}
+
+/** The plan as it stands (with the player's edits) and a wish for changing it, in; the whole updated plan out, validated like a new one. */
+export async function refineMapPlan(description: string, plan: ZonePlan, change: string): Promise<ZonePlan> {
+  const draft = await call<unknown>('map_plan_refine', { provider: getProvider(), description, plan: JSON.stringify(plan), change })
+  const checked = validateZonePlan(draft)
+  if ('error' in checked) throw { code: 'invalid', message: checked.error } satisfies TextWriterError
+  return checked.plan
 }
 
 /** A short line for the user, or null when staying quiet is better. */

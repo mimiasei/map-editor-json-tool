@@ -24,6 +24,7 @@ import { openAndLoadMapFile, openMapFromPath, commitMapWithPathPrompt } from '@/
 import { getRecentFiles, recordRecentFile, removeRecentFile, type RecentFile } from '@/lib/recent-files'
 import { DraggableDialogContent, DraggableDialogDragHandle } from '@/components/common/DraggableDialogContent'
 import NewMapDialog from '@/components/common/NewMapDialog'
+import { usePendingPlanStore } from '@/store/usePendingPlanStore'
 import GenerateOnMapDialog from '@/components/common/GenerateOnMapDialog'
 import { runHistory } from '@/lib/history-actions'
 import { useViewBridgeStore } from '@/store/useViewBridgeStore'
@@ -48,7 +49,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import {
+import { AiMagic,
   FilePlus,
   Upload,
   Info,
@@ -223,6 +224,7 @@ export default function Toolbar({
   // A boolean selector, so map edits don't re-render the toolbar.
   const hasMap = useMapContextStore((s) => !!s.context)
   const rmgOpen = useViewBridgeStore((s) => s.rmgOpen)
+  const mapFromImageOpen = useViewBridgeStore((s) => s.mapFromImageOpen)
   // The X of the Map Grid shows the start screen with the map still loaded; the map's own tools wait until it is shown again.
   const startScreenOpen = useViewBridgeStore((s) => s.startScreenOpen)
   const goToQuests = useViewBridgeStore((s) => s.goToQuests)
@@ -231,7 +233,7 @@ export default function Toolbar({
   const [hotkeysOpen, setHotkeysOpen] = useState(false)
   // A pick started from the quests editor owns the view switch until it resolves or is cancelled.
   const pickPending = useViewBridgeStore((s) => s.pendingPick !== null)
-  const mapView = !!mapGridOpen || rmgOpen
+  const mapView = !!mapGridOpen || rmgOpen || mapFromImageOpen
   const [fairness, setFairness] = useState<PlayerBalance | null>(null)
   const [decorationBalance, setDecorationBalance] = useState<DecorationBalance | null>(null)
   const [zoneEconomy, setZoneEconomy] = useState<ZoneEconomy | null>(null)
@@ -262,6 +264,7 @@ export default function Toolbar({
   const [aboutOpen,           setAboutOpen]           = useState(false)
   const [whatsNewOpen,        setWhatsNewOpen]        = useState(false)
   const [newMapOpen,          setNewMapOpen]          = useState(false)
+  const openMapFromImage = useViewBridgeStore((s) => s.openMapFromImage)
   const [importH3mOpen,       setImportH3mOpen]       = useState(false)
 
   const selectNode = useMapGridStore((s) => s.selectNode)
@@ -285,6 +288,10 @@ export default function Toolbar({
     setImportFeedbackOpen(true)
     clearGeneratedWarnings()
   }, [pendingGeneratedWarnings, clearGeneratedWarnings])
+
+  // A plan came with the picture (Map from image or description): Generate on map opens, picks it up and finishes the map.
+  const planWaiting = usePendingPlanStore((st) => st.planned !== null && st.autoFinish)
+  useEffect(() => { if (planWaiting) setGenerateOnMapOpen(true) }, [planWaiting])
 
   // ── Manual update check ──────────────────────────────────────────────────────
   // The startup check is silent by design, so this is the only way to learn that
@@ -422,6 +429,15 @@ export default function Toolbar({
       if (!ok) return
     }
     setNewMapOpen(true)
+  }
+
+  // ── Map from image — creates a new map like New Map, so the same guard.
+  const handleMapFromImageClick = async () => {
+    if (isDirty || mapIsDirty) {
+      const ok = await confirmDialog(t('layout.toolbar.confirmNewMap'), t('layout.toolbar.confirmNewMapTitle'))
+      if (!ok) return
+    }
+    openMapFromImage()
   }
 
   // ── Import H3 Map — same unsaved-changes guard as New Map above, since a
@@ -682,8 +698,8 @@ export default function Toolbar({
   // Dispatching through a ref that is refreshed on every render removes the dependency
   // array as a correctness requirement, rather than listing four more names that the next
   // new field would miss again.
-  const handlersRef = useRef({ handleNewMapClick, handleGenerateMapClick, handleImport, handleOpenMap, handleLoad, handleImportH3mClick, handleSave, handleExport, handleCheckForUpdates, handleOpenRecentEntry })
-  handlersRef.current = { handleNewMapClick, handleGenerateMapClick, handleImport, handleOpenMap, handleLoad, handleImportH3mClick, handleSave, handleExport, handleCheckForUpdates, handleOpenRecentEntry }
+  const handlersRef = useRef({ handleNewMapClick, handleGenerateMapClick, handleImport, handleOpenMap, handleLoad, handleImportH3mClick, handleMapFromImageClick, handleSave, handleExport, handleCheckForUpdates, handleOpenRecentEntry })
+  handlersRef.current = { handleNewMapClick, handleGenerateMapClick, handleImport, handleOpenMap, handleLoad, handleImportH3mClick, handleMapFromImageClick, handleSave, handleExport, handleCheckForUpdates, handleOpenRecentEntry }
 
   useEffect(() => {
     // Desktop has one Open for maps and scripts; the web build keeps its two (a .json import and a .map import).
@@ -693,11 +709,13 @@ export default function Toolbar({
     const onNewMap    = () => { void handlersRef.current.handleNewMapClick() }
     const onRandomMap = () => { void handlersRef.current.handleGenerateMapClick() }
     const onHotkeys    = () => { setHotkeysOpen(true) }
+    const onGenerateOnMap = () => { setGenerateOnMapOpen(true) }
     const onOpenRecentFile = (e: Event) => {
       const entry = getRecentFiles().find((f) => f.path === (e as CustomEvent<string>).detail)
       if (entry) void handlersRef.current.handleOpenRecentEntry(entry)
     }
     const onImportH3m = () => { void handlersRef.current.handleImportH3mClick() }
+    const onAiMapSetup = () => { void handlersRef.current.handleMapFromImageClick() }
     const onSave      = () => { handlersRef.current.handleSave() }
     const onSaveAs    = () => { handlersRef.current.handleExport() }
 
@@ -714,8 +732,10 @@ export default function Toolbar({
     window.addEventListener('oe:new-map',    onNewMap)
     window.addEventListener('oe:random-map', onRandomMap)
     window.addEventListener('oe:hotkeys',    onHotkeys)
+    window.addEventListener('oe:generate-on-map', onGenerateOnMap)
     window.addEventListener('oe:open-recent-file', onOpenRecentFile)
     window.addEventListener('oe:import-h3m', onImportH3m)
+    window.addEventListener('oe:ai-map-setup', onAiMapSetup)
     window.addEventListener('oe:save',       onSave)
     window.addEventListener('oe:save-as',    onSaveAs)
     return () => {
@@ -728,8 +748,10 @@ export default function Toolbar({
       window.removeEventListener('oe:new-map',    onNewMap)
       window.removeEventListener('oe:random-map', onRandomMap)
       window.removeEventListener('oe:hotkeys',    onHotkeys)
+      window.removeEventListener('oe:generate-on-map', onGenerateOnMap)
       window.removeEventListener('oe:open-recent-file', onOpenRecentFile)
       window.removeEventListener('oe:import-h3m', onImportH3m)
+      window.removeEventListener('oe:ai-map-setup', onAiMapSetup)
       window.removeEventListener('oe:save',       onSave)
       window.removeEventListener('oe:save-as',    onSaveAs)
     }
@@ -808,7 +830,7 @@ export default function Toolbar({
   }
 
   // Any of these dialogs opening ends the Map Grid's active tool (and so its toaster); see the listener in MapGridDialog.
-  const anyDialogOpen = validateOpen || fairnessOpen || generateOnMapOpen || rebalanceOpen || publishOpen || aboutOpen || whatsNewOpen || newMapOpen || importH3mOpen || hotkeysOpen || themeEditorOpen || catalogDialogOpen || importFeedbackOpen || thumbnailDialogOpen || zipErrorOpen
+  const anyDialogOpen = validateOpen || fairnessOpen || generateOnMapOpen || rebalanceOpen || publishOpen || aboutOpen || whatsNewOpen || newMapOpen || mapFromImageOpen || importH3mOpen || hotkeysOpen || themeEditorOpen || catalogDialogOpen || importFeedbackOpen || thumbnailDialogOpen || zipErrorOpen
   useEffect(() => {
     if (anyDialogOpen) window.dispatchEvent(new Event('oe:close-tools'))
   }, [anyDialogOpen])
@@ -978,6 +1000,13 @@ export default function Toolbar({
             data-tour="random-map"
             onClick={handleGenerateMapClick}
           />
+          {isTauri() && (
+            <ToolButton
+              icon={<AiMagic className="h-3.5 w-3.5" />}
+              label={t('layout.toolbar.menu.mapFromImage')}
+              onClick={handleMapFromImageClick}
+            />
+          )}
           {isTauri() && (
             <ToolButton
               icon={<Import className="h-3.5 w-3.5" />}
@@ -1209,6 +1238,10 @@ export default function Toolbar({
                   <DropdownMenuItem onClick={() => setTimeout(() => window.dispatchEvent(new Event('oe:render-objects-open')), 0)}>
                     <ImageIcon className="h-4 w-4 mr-2" />
                     {t('layout.toolbar.menu.renderObjectImages')}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setTimeout(handleMapFromImageClick, 0)}>
+                    <AiMagic className="h-4 w-4 mr-2" />
+                    {t('layout.toolbar.menu.mapFromImage')}
                   </DropdownMenuItem>
                   <DropdownMenuItem onClick={() => setTimeout(handleImportH3mClick, 0)}>
                     <FileInput className="h-4 w-4 mr-2" />

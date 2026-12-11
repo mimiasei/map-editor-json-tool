@@ -22,7 +22,7 @@
 //   "edges":      { "frame": 0-1 },
 //   "cli":        { "useSeed": false },
 //   "rivers":     { "chancePerZone": 0-1, "meander": 0-1, "cliffClearance": 0-6, "mouthWidening": 0-1, "confluenceChance": 0-1, "bankDecoration": 0-1 },
-//   "layout":     { "weights": { "<ring|ringCenter|innerRing|doubleNeutral|pockets|hub>": 0-1000 } },
+//   "layout":     { "weights": { "<ring|ringCenter|innerRing|doubleNeutral|pockets|hub|wheel|twoLanes|gatehouse|chain>": 0-1000 } },
 //   "interactables": { "weightBySid": { "<interactable sid>": 0-1000 } },
 //   "cities":     { "maxRandom": 0-27 },
 //   "spells":     { "banned": ["<spell sid>", ...] },

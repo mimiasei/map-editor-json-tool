@@ -1,0 +1,49 @@
+---
+title: Map from image
+category: generate
+order: 3
+---
+
+## Start {#start}
+
+Click **AI Map Setup** (desktop app, map view) and **Upload image**, then **Choose picture…**. Any picture of a world works: a painted map, a screenshot, an atlas. It is only read on this computer, unless you choose to send it with a description (see Describe the map).
+
+## Pick the sea {#sea}
+
+Click the sea in the picture. The **Tile result** card on the right shows the land and water the map will get.
+
+- **The sea**: the next click replaces the sea colour.
+- **More sea**: adds a colour, for a sea with a very different shallow band.
+- **Land**: marks a colour as land, for a picture whose land is blue-ish.
+
+Move the tolerance slider until the coast looks right.
+
+## Create the map {#create}
+
+Set the name, the size and the ground of the land, then click **Create**. The new map has land and water only. The picture stays behind it; its opacity is in the Map Grid settings. Paint biomes, lakes and cities with the Map Grid tools. Untested in the game.
+
+## Paint and finish {#finish}
+
+Paint biomes, lakes, rivers, roads, cities (a player city per player, **Random city** objects for neutral ones) and forest and mountain areas with **Regions**. Then open **Generate on map** and click **Finish the map** with **Painted map** ticked. It derives the zones from the cities and landmasses, joins landmasses the sea cuts off with portals, gives every player city a hero and fills the marked areas. Untested in the game.
+
+## Fill shapes {#fills}
+
+**Fill a shape** gives a shape the meaning you pick under **Paint as**: a ground type, **Sea or lake**, **Forest**, **Mountains** or a city. The white outline shows what a click will fill. Colours within the tolerance count, and gaps in an outline up to the gap setting are closed, so a broken coast line does not let the fill leak.
+
+- **Paint from blank** gives an empty sea to paint on, so no picture is needed: make land with **Brush**, **Rectangle**, **Ellipse** and **Fill a shape**, then place cities.
+- **Brush** paints where a shape has no outline; **City** places a player's or a neutral city.
+- **Undo** steps back (20 steps); **Clear all fills** empties the layer.
+- **Fill automatically** guesses ground types, forests, mountains and cities from the picture’s colours (exactly, when it uses the legend’s colours); edit the result, or **Undo**. The mouse wheel zooms the picture.
+- **Create** then reads the fills: ground types, lakes and cities, with zones and portals between landmasses. Forest and mountain fills become Regions hints. Untested in the game.
+
+## Plan in the same window {#plan-here}
+
+**Plan zones** on the right (**Open brief**) leads to the same two screens as a random map: **Brief** for the description, then **Review**. With a plan, **Create** makes the map from the picture and then finishes it with Generate on map and the plan; without one you paint on and finish it yourself.
+
+## Describe the map {#describe}
+
+In **Generate on this map**, the **Describe the map (optional)** box works as for a random map, and with a picture behind the map **Also send the picture behind the map, so the plan follows it** lets Gemini read it too. The plan then gives each zone a position on the picture, which is matched to the map's regions. **Use this plan on the map** keeps it until you click **Finish the map**: guards scale with each zone's danger, towns and heroes get their names, and the goal, the enemy stronghold, extra heroes, items and the story are added; the amounts (treasure, sites, guards) follow the plan too. The land, water and biomes always come from the picture itself. Only Gemini reads pictures; the picture is shrunk to 1024 px and not kept. Untested in the game.
+
+## Limits {#limits}
+
+Only land and water are read from the picture. A picture over 16 megapixels is refused. Desktop app only.

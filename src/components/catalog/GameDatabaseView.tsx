@@ -1,15 +1,9 @@
-// ─── Game Database Dialog ─────────────────────────────────────────────────────
-// Draggable/resizable panel showing all game data from Core.zip, organized by
-// tabs. Shows live instance counts (map placements + script references) and
-// allows filtering to only placed/used items.
+// ─── Game Database view ───────────────────────────────────────────────────────
+// Full-pane view of all game data from Core.zip, organised by tabs: filter sidebar, item list and details.
+// Shows live instance counts (map placements + script references) and can narrow to placed/used items.
 
 import { localName } from '@/lib/catalog/local-name'
 import { useMemo, useState, useEffect } from 'react'
-import { Dialog, DialogTitle } from '@/components/ui/dialog'
-import {
-  DraggableDialogContent,
-  DraggableDialogDragHandle,
-} from '@/components/common/DraggableDialogContent'
 import { useCatalogStore } from '@/store/useCatalogStore'
 import { useMapContextStore } from '@/store/useMapContextStore'
 import { useScenarioStore } from '@/store/useScenarioStore'
@@ -30,7 +24,8 @@ import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { ScrollArea } from '@/components/ui/scroll-area'
-import { Copy, Check, Filter, Sparkles, BookBookmark } from '@/components/ui/icons'
+import { Copy, Check, Sparkles, BookBookmark, BookOpen, ChevronRight, ChevronUp, ChevronDown, Database, Search, ArrowUpDown, X } from '@/components/ui/icons'
+import { Checkbox } from '@/components/ui/checkbox'
 import { isFavoriteObject } from '@/lib/favorites/favorite-categories'
 import { useFavoritesStore } from '@/store/useFavoritesStore'
 import { resolveInteractableSubcategory } from '@/lib/map-grid/interactable-subcategories'
@@ -57,6 +52,7 @@ import unitsData from '@/data/units.json'
 import { factionDisplayName, factionLabel, groupByFaction } from '@/lib/factions'
 import { useTranslation } from 'react-i18next'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { cn } from '@/lib/utils'
 
 // ─── Faction display name normalizer ─────────────────────────────────────────
 // Kept as a thin re-export so existing call sites read unchanged; the table and
@@ -90,16 +86,20 @@ export interface DatabaseFocusRequest {
 }
 
 interface Props {
-  open: boolean
-  onOpenChange: (open: boolean) => void
+  onClose: () => void
   /** Jumps to a specific tab + item — e.g. a hero/object sid clicked from a
    *  Card view condition/action sentence (useViewBridgeStore's
    *  pendingDatabaseFocus). requestId makes re-clicking the same sid while
-   *  the dialog is already open still re-apply the focus. */
+   *  the view is already open still re-apply the focus. */
   focusRequest?: DatabaseFocusRequest | null
 }
 
 // ─── Tab config ───────────────────────────────────────────────────────────────
+
+// The app's own name (not translated).
+const BRAND = 'Olden Era Scenario Editor'
+
+const FILTERS_COLLAPSED_KEY = 'oe-game-database-filters-collapsed'
 
 const TABS: TabId[] = ['heroes', 'creatures', 'artifacts', 'spells', 'skills', 'mapObjects']
 
@@ -130,6 +130,10 @@ function CopyButton({ text, className }: { text: string; className?: string }) {
 // Fields rendered by dedicated sections — excluded from the generic dump.
 const CREATURE_HANDLED_FIELDS = new Set(['stats', 'cost', 'squadValue', 'nativeBiome', 'baseSid', 'upgradeSid', 'aiType'])
 
+function Eyebrow({ children }: { children: React.ReactNode }) {
+  return <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">{children}</p>
+}
+
 function DetailPane({
   item,
   mapCount,
@@ -139,9 +143,11 @@ function DetailPane({
   creaturePlacements,
   artifactPlacements,
   isMapObject,
+  kind,
 }: {
   item: CatalogItem & Record<string, unknown>
   isMapObject: boolean
+  kind: string
   mapCount: number
   scriptCount: number
   mapEntities: { sid: string; type: string; x?: number; z?: number }[]
@@ -158,87 +164,116 @@ function DetailPane({
   const creatureStats = item.stats as CreatureStats | undefined
   const creatureCost = item.cost as { resource: string; amount: number }[] | undefined
 
+  const properties = Object.entries(item).filter(([k, v]) => {
+    if (['id', 'name', 'icon', 'subtitle', 'description', 'raw', ...CREATURE_HANDLED_FIELDS].includes(k)) return false
+    // Plain objects/arrays would render as "[object Object]"; the table only holds primitives.
+    return v !== undefined && v !== null && v !== '' && typeof v !== 'object'
+  })
+  const rawText = 'raw' in item && item.raw != null ? JSON.stringify(item.raw, null, 2) : null
+  const [rawOpen, setRawOpen] = useState(true)
+  const [copied, setCopied] = useState(false)
+  const copySid = () => {
+    navigator.clipboard.writeText(item.id).then(() => {
+      setCopied(true)
+      setTimeout(() => setCopied(false), 1500)
+    })
+  }
+  const RawChevron = rawOpen ? ChevronUp : ChevronDown
+
   return (
-    <div className="flex flex-col gap-3 p-4 h-full overflow-y-auto text-sm">
+    <div className="flex h-full flex-col gap-6 overflow-y-auto px-8 py-6 text-sm">
+      <div className="flex items-center justify-between gap-3">
+        <Eyebrow>{t('catalog.gameDatabaseDialog.details')}</Eyebrow>
+        <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">{kind}</span>
+      </div>
+
       {/* Icon + name */}
-      <div className="flex items-center gap-3">
-        <PortraitThumb
-          iconId={item.icon as string | undefined}
-          name={item.name}
-          size={40}
-          previewSize={192}
-          resolve={isMapObject ? (icon) => objectRender(item.id)?.src ?? thumbnailPath(icon) : undefined}
-        />
-        <div>
-          <p className="font-semibold leading-tight">{item.name}</p>
-          {item.subtitle && (
-            <p className="text-xs text-muted-foreground">{item.subtitle}</p>
-          )}
+      <div className="flex items-center gap-4">
+        <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-primary/10">
+          <PortraitThumb
+            iconId={item.icon as string | undefined}
+            name={item.name}
+            size={52}
+            previewSize={192}
+            resolve={isMapObject ? (icon) => objectRender(item.id)?.src ?? thumbnailPath(icon) : undefined}
+          />
+        </span>
+        <div className="min-w-0">
+          <h2 className="text-3xl font-bold leading-tight tracking-tight">{item.name}</h2>
+          {item.subtitle && <p className="text-sm text-muted-foreground">{item.subtitle}</p>}
         </div>
       </div>
 
       {/* SID */}
-      <div className="space-y-0.5">
-        <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">{t('shared.sID')}</p>
-        <div className="flex items-center gap-1.5 font-mono text-xs bg-muted rounded px-2 py-1">
-          <span className="flex-1 break-all">{item.id}</span>
-          <CopyButton text={item.id} />
-        </div>
+      <div className="flex items-center gap-3 rounded-lg border border-border bg-card px-4 py-2.5">
+        <span className="text-[11px] font-semibold tracking-[0.12em] text-muted-foreground">{t('shared.sID')}</span>
+        <span className="min-w-0 flex-1 break-all font-mono text-sm">{item.id}</span>
+        <button type="button" onClick={copySid} className="inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold text-primary hover:underline">
+          {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+          {copied ? t('catalog.gameDatabaseDialog.copied') : t('catalog.gameDatabaseDialog.copy')}
+        </button>
       </div>
 
+      {item.description != null && item.description !== '' && (
+        <div className="space-y-1.5">
+          <Eyebrow>{t('mapGrid.mapGameSettingsDialog.description')}</Eyebrow>
+          <p className="leading-relaxed">{String(item.description)}</p>
+        </div>
+      )}
+
       {/* Instance counts */}
-      <div className="space-y-0.5">
-        <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">{t('catalog.gameDatabaseDialog.usage')}</p>
-        <div className="grid grid-cols-2 gap-1.5 text-xs">
-          <div className="bg-muted rounded px-2 py-1">
-            <span className="text-muted-foreground">{t('catalog.gameDatabaseDialog.mapPlacements')} </span>
-            <span className="font-semibold">{mapCount}</span>
+      <div className="space-y-1.5">
+        <Eyebrow>{t('catalog.gameDatabaseDialog.usage')}</Eyebrow>
+        <div className="grid grid-cols-2 gap-3">
+          <div className="flex items-center justify-between rounded-lg border border-border bg-card px-4 py-2.5">
+            <span>{t('catalog.gameDatabaseDialog.mapPlacements')}</span>
+            <span className="text-base font-semibold tabular-nums">{mapCount}</span>
           </div>
-          <div className="bg-muted rounded px-2 py-1">
-            <span className="text-muted-foreground">{t('catalog.gameDatabaseDialog.scriptRefs')} </span>
-            <span className="font-semibold">{scriptCount}</span>
+          <div className="flex items-center justify-between rounded-lg border border-border bg-card px-4 py-2.5">
+            <span>{t('catalog.gameDatabaseDialog.scriptRefs')}</span>
+            <span className="text-base font-semibold tabular-nums">{scriptCount}</span>
           </div>
         </div>
       </div>
 
       {/* Creature stats */}
-      {creatureStats && <CreatureStatsSection stats={creatureStats} />}
+      {creatureStats && <CreatureStatsSection stats={creatureStats} cellClassName="bg-primary/10" />}
 
       {/* Creature cost + misc */}
       {(creatureCost || item.squadValue !== undefined || item.nativeBiome != null || item.aiType != null || item.baseSid != null || item.upgradeSid != null) && (
-        <div className="space-y-1">
-          <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">{t('catalog.gameDatabaseDialog.info')}</p>
-          <div className="grid grid-cols-2 gap-1 text-xs">
+        <div className="space-y-1.5">
+          <Eyebrow>{t('catalog.gameDatabaseDialog.info')}</Eyebrow>
+          <div className="grid grid-cols-2 gap-2 text-sm">
             {creatureCost && creatureCost.map((c) => (
-              <div key={c.resource} className="flex justify-between bg-muted rounded px-2 py-0.5">
-                <span className="text-muted-foreground capitalize">{c.resource}</span>
+              <div key={c.resource} className="flex justify-between rounded-lg border border-border bg-card px-3 py-1.5">
+                <span className="capitalize text-muted-foreground">{c.resource}</span>
                 <span className="font-semibold tabular-nums">{c.amount}</span>
               </div>
             ))}
             {item.squadValue !== undefined && (
-              <div className="flex justify-between bg-muted rounded px-2 py-0.5">
+              <div className="flex justify-between rounded-lg border border-border bg-card px-3 py-1.5">
                 <span className="text-muted-foreground">{t('catalog.gameDatabaseDialog.squadValue')}</span>
                 <span className="font-semibold tabular-nums">{String(item.squadValue)}</span>
               </div>
             )}
             {item.nativeBiome != null && (
-              <div className="flex justify-between bg-muted rounded px-2 py-0.5">
+              <div className="flex justify-between rounded-lg border border-border bg-card px-3 py-1.5">
                 <span className="text-muted-foreground">{t('tree.heroEditorDialog.nativeBiome')}</span>
                 <span className="font-semibold">{String(item.nativeBiome)}</span>
               </div>
             )}
             {item.aiType != null && (
-              <div className="flex justify-between bg-muted rounded px-2 py-0.5">
+              <div className="flex justify-between rounded-lg border border-border bg-card px-3 py-1.5">
                 <span className="text-muted-foreground">{t('catalog.gameDatabaseDialog.aIType')}</span>
                 <span className="font-semibold">{String(item.aiType)}</span>
               </div>
             )}
           </div>
           {(item.baseSid != null || item.upgradeSid != null) && (
-            <div className="flex flex-col gap-0.5 text-xs mt-1">
+            <div className="mt-1 flex flex-col gap-0.5 text-sm">
               {item.baseSid != null && (
                 <div className="flex gap-2">
-                  <span className="text-muted-foreground w-20 shrink-0">{t('catalog.gameDatabaseDialog.upgradesFrom')}</span>
+                  <span className="w-28 shrink-0 text-muted-foreground">{t('catalog.gameDatabaseDialog.upgradesFrom')}</span>
                   <span className="font-mono">
                     {UNIT_NAMES.get(String(item.baseSid)) ?? String(item.baseSid)}
                     {UNIT_NAMES.has(String(item.baseSid)) && (
@@ -249,7 +284,7 @@ function DetailPane({
               )}
               {item.upgradeSid != null && (
                 <div className="flex gap-2">
-                  <span className="text-muted-foreground w-20 shrink-0">{t('catalog.gameDatabaseDialog.upgradesTo')}</span>
+                  <span className="w-28 shrink-0 text-muted-foreground">{t('catalog.gameDatabaseDialog.upgradesTo')}</span>
                   <span className="font-mono">
                     {UNIT_NAMES.get(String(item.upgradeSid)) ?? String(item.upgradeSid)}
                     {UNIT_NAMES.has(String(item.upgradeSid)) && (
@@ -263,52 +298,44 @@ function DetailPane({
         </div>
       )}
 
-      {/* Extra fields (generic — excludes creature-specific fields handled above) */}
-      {item.description != null && (
-        <div className="space-y-0.5">
-          <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">{t('mapGrid.mapGameSettingsDialog.description')}</p>
-          <p className="text-xs bg-muted rounded px-2 py-1.5 leading-relaxed">{String(item.description)}</p>
+      {/* Everything else the entry holds, as a table of its plain values */}
+      {properties.length > 0 && (
+        <div className="space-y-1.5">
+          <Eyebrow>{t('catalog.gameDatabaseDialog.properties')}</Eyebrow>
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-px overflow-hidden rounded-lg border border-border bg-border">
+            {properties.map(([k, v]) => (
+              <div key={k} className="min-w-0 bg-card px-3 py-2">
+                <p className="truncate text-xs text-muted-foreground">{k}</p>
+                <p className="break-all font-mono text-xs">{String(v)}</p>
+              </div>
+            ))}
+          </div>
         </div>
       )}
-      {Object.entries(item)
-        .filter(([k]) => !['id', 'name', 'icon', 'subtitle', 'description', 'raw', ...CREATURE_HANDLED_FIELDS].includes(k))
-        .map(([k, v]) => {
-          if (v === undefined || v === null || v === '') return null
-          // Plain objects/arrays (besides the excluded `raw`) would otherwise
-          // hit the `String(v)` fallback below and render as "[object
-          // Object]" — this generic dump only ever expects primitives.
-          if (typeof v === 'object') return null
-          return (
-            <div key={k} className="flex gap-2 text-xs">
-              <span className="text-muted-foreground capitalize w-20 shrink-0">{k}</span>
-              <span className="font-mono break-all">{String(v)}</span>
-            </div>
-          )
-        })}
 
-      {/* Raw Core.zip JSON entry — shown as formatted JSON, not stringified
-          (a plain object rendered via String() is literally "[object Object]"). */}
-      {'raw' in item && item.raw != null && (
-        <div className="space-y-0.5">
-          <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">{t('catalog.gameDatabaseDialog.raw')}</p>
-          <pre className="text-xs bg-muted rounded px-2 py-1.5 leading-relaxed whitespace-pre-wrap break-all">
-            {JSON.stringify(item.raw, null, 2)}
-          </pre>
+      {/* Raw Core.zip JSON entry, shown as formatted JSON */}
+      {rawText && (
+        <div className="overflow-hidden rounded-lg border border-border bg-card">
+          <button type="button" aria-expanded={rawOpen} onClick={() => setRawOpen((v) => !v)} className="flex w-full items-center justify-between px-4 py-2.5 text-left">
+            <span className="font-semibold">{t('catalog.gameDatabaseDialog.rawData')}</span>
+            <span className="flex items-center gap-1.5 text-xs text-muted-foreground">{t('catalog.gameDatabaseDialog.jsonPreview')}<RawChevron aria-hidden className="h-3.5 w-3.5" /></span>
+          </button>
+          {rawOpen && (
+            <pre className="max-h-80 overflow-auto whitespace-pre-wrap break-all border-t border-border bg-muted/50 px-4 py-3 font-mono text-xs leading-relaxed">{rawText}</pre>
+          )}
         </div>
       )}
 
       {/* Named map instances (map objects with entity SIDs) */}
       {instancesOfType.length > 0 && (
-        <div className="space-y-1">
-          <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-            {t('catalog.gameDatabaseDialog.namedInstances', { length: instancesOfType.length })}
-          </p>
-          <div className="flex flex-col gap-0.5">
+        <div className="space-y-1.5">
+          <Eyebrow>{t('catalog.gameDatabaseDialog.namedInstances', { length: instancesOfType.length })}</Eyebrow>
+          <div className="flex flex-col gap-1">
             {instancesOfType.map((e) => (
-              <div key={e.sid} className="flex items-center gap-1.5 font-mono text-xs bg-muted rounded px-2 py-0.5">
+              <div key={e.sid} className="flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 font-mono text-xs">
                 <span className="flex-1 break-all">{e.sid}</span>
                 {e.x !== undefined && e.z !== undefined && (
-                  <span className="text-muted-foreground shrink-0">{e.x}, {e.z}</span>
+                  <span className="shrink-0 text-muted-foreground">{e.x}, {e.z}</span>
                 )}
                 <CopyButton text={e.sid} />
               </div>
@@ -319,14 +346,12 @@ function DetailPane({
 
       {/* Hero map placement */}
       {heroCoords.length > 0 && (
-        <div className="space-y-1">
-          <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-            {t('catalog.gameDatabaseDialog.mapPlacement', { length: heroCoords.length })}
-          </p>
-          <div className="flex flex-col gap-0.5">
+        <div className="space-y-1.5">
+          <Eyebrow>{t('catalog.gameDatabaseDialog.mapPlacement', { length: heroCoords.length })}</Eyebrow>
+          <div className="flex flex-col gap-1">
             {heroCoords.map((h, i) => (
-              <div key={i} className="flex items-center gap-1.5 text-xs bg-muted rounded px-2 py-0.5">
-                <span className="text-muted-foreground flex-1">{t('catalog.gameDatabaseDialog.mapCoords')}</span>
+              <div key={i} className="flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 text-xs">
+                <span className="flex-1 text-muted-foreground">{t('catalog.gameDatabaseDialog.mapCoords')}</span>
                 <span className="font-semibold tabular-nums">{h.x}, {h.z}</span>
               </div>
             ))}
@@ -336,13 +361,11 @@ function DetailPane({
 
       {/* Creature squad placements */}
       {creatureCoords.length > 0 && (
-        <div className="space-y-1">
-          <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-            {t('catalog.gameDatabaseDialog.mapPlacements2', { length: creatureCoords.length })}
-          </p>
-          <div className="grid grid-cols-2 gap-0.5">
+        <div className="space-y-1.5">
+          <Eyebrow>{t('catalog.gameDatabaseDialog.mapPlacements2', { length: creatureCoords.length })}</Eyebrow>
+          <div className="grid grid-cols-2 gap-1">
             {creatureCoords.map((c, i) => (
-              <div key={i} className="flex justify-between items-center text-xs bg-muted rounded px-2 py-0.5">
+              <div key={i} className="flex items-center justify-between rounded-lg border border-border bg-card px-3 py-1.5 text-xs">
                 <span className="text-muted-foreground">{t('catalog.gameDatabaseDialog.coords')}</span>
                 <span className="font-semibold tabular-nums">{c.x}, {c.z}</span>
               </div>
@@ -353,13 +376,11 @@ function DetailPane({
 
       {/* Artifact map placements */}
       {artifactCoords.length > 0 && (
-        <div className="space-y-1">
-          <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-            {t('catalog.gameDatabaseDialog.mapPlacements2', { length: artifactCoords.length })}
-          </p>
-          <div className="grid grid-cols-2 gap-0.5">
+        <div className="space-y-1.5">
+          <Eyebrow>{t('catalog.gameDatabaseDialog.mapPlacements2', { length: artifactCoords.length })}</Eyebrow>
+          <div className="grid grid-cols-2 gap-1">
             {artifactCoords.map((a, i) => (
-              <div key={i} className="flex justify-between items-center text-xs bg-muted rounded px-2 py-0.5">
+              <div key={i} className="flex items-center justify-between rounded-lg border border-border bg-card px-3 py-1.5 text-xs">
                 <span className="text-muted-foreground">{t('catalog.gameDatabaseDialog.coords')}</span>
                 <span className="font-semibold tabular-nums">{a.x}, {a.z}</span>
               </div>
@@ -373,7 +394,7 @@ function DetailPane({
 
 // ─── Main component ───────────────────────────────────────────────────────────
 
-export default function GameDatabaseDialog({ open, onOpenChange, focusRequest }: Props) {
+export default function GameDatabaseView({ onClose, focusRequest }: Props) {
   const { t, i18n } = useTranslation()
   const rawCatalog = useCatalogStore((s) => s.catalog)
   useObjectRenderStore((s) => s.index) // redraw when a render job adds images
@@ -465,6 +486,11 @@ export default function GameDatabaseDialog({ open, onOpenChange, focusRequest }:
   const newIds = newIdsByTab.get(activeTab)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [filterState, setFilterState] = useState<GameDatabaseFilterState>(loadSavedFilter)
+  const [filtersCollapsed, setFiltersCollapsed] = useState(() => { try { return localStorage.getItem(FILTERS_COLLAPSED_KEY) === '1' } catch { return false } })
+  const toggleFiltersCollapsed = () => setFiltersCollapsed((v) => {
+    try { localStorage.setItem(FILTERS_COLLAPSED_KEY, v ? '0' : '1') } catch { /* private mode: not remembered */ }
+    return !v
+  })
 
   useEffect(() => {
     if (!focusRequest) return
@@ -576,7 +602,7 @@ export default function GameDatabaseDialog({ open, onOpenChange, focusRequest }:
           .map((o: CatalogMapObject) => ({
             ...o,
             name: localName(catalog, 'mapObjects', o),
-            subtitle: [o.category, o.tag].filter(Boolean).join(' · '),
+            subtitle: [o.category, o.tag].filter(Boolean).join(' / '),
           }))
       default:
         return []
@@ -674,23 +700,25 @@ export default function GameDatabaseDialog({ open, onOpenChange, focusRequest }:
         key={item.id}
         data-fav-object={activeTab === 'mapObjects' ? item.id : undefined}
         onClick={() => setSelectedId(item.id === selectedId ? null : item.id)}
-        className={`flex items-center gap-2 w-full px-2.5 py-1.5 text-left hover:bg-accent transition-colors ${
-          selectedId === item.id ? 'bg-accent' : ''
-        }`}
+        className={cn(
+          'flex w-full items-center gap-3 border-b border-l-[3px] border-b-border/60 px-4 py-2 text-left transition-colors hover:bg-accent',
+          selectedId === item.id ? 'border-l-primary bg-[var(--column-left)] hover:bg-[var(--column-left)] dark:bg-card dark:hover:bg-card' : 'border-l-transparent',
+        )}
       >
-        <CatalogIcon iconId={item.icon} name={item.name} size={20} className="shrink-0" src={activeTab === 'mapObjects' ? (objectRender(item.id)?.src ?? undefined) : undefined} />
+        <CatalogIcon iconId={item.icon} name={item.name} size={32} className="shrink-0 rounded-md" src={activeTab === 'mapObjects' ? (objectRender(item.id)?.src ?? undefined) : undefined} />
         <div className="flex-1 min-w-0">
-          <p className="text-xs font-medium truncate leading-tight">{item.name}</p>
-          <p className="text-[10px] text-muted-foreground truncate font-mono">{item.id}</p>
+          <p className="truncate text-sm font-semibold leading-tight">{item.name}</p>
+          <p className="truncate font-mono text-xs text-muted-foreground">{item.id}</p>
         </div>
         {activeTab === 'mapObjects' && favorites.some((f) => f.kind === 'object' && f.sid === item.id) && (
           <span title={t('mapGrid.favorites.sign')} className="shrink-0 text-amber-500"><BookBookmark className="h-3 w-3" /></span>
         )}
         {count > 0 && (
-          <Badge variant="secondary" className="h-4 px-1 text-[10px] shrink-0">
+          <Badge variant="secondary" className="h-5 shrink-0 px-1.5 text-xs">
             {count}
           </Badge>
         )}
+        {selectedId === item.id && <ChevronRight aria-hidden className="h-4 w-4 shrink-0 text-primary" />}
       </button>
     )
     if (!previewSrc) return row
@@ -721,171 +749,201 @@ export default function GameDatabaseDialog({ open, onOpenChange, focusRequest }:
     setSearch('')
   }
 
+  const tabLabel = t(`catalog.gameDatabaseDialog.tabs.${activeTab}`)
+
+  // Escape closes the view, unless a menu (the sort list) is open and takes it first.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return
+      if (document.querySelector('[role="listbox"], [role="dialog"], [role="menu"]')) return
+      onClose()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onClose])
+
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DraggableDialogContent
-        className="p-0 gap-0 overflow-hidden"
-        defaultWidth={860}
-        defaultHeight={580}
-        minWidth={600}
-        minHeight={400}
-        onCloseAutoFocus={(e) => e.preventDefault()}
-      >
-        <DialogTitle className="sr-only">{t('layout.toolbar.gameDatabase')}</DialogTitle>
-
-        {/* ── Header / drag handle ── */}
-        <DraggableDialogDragHandle className="flex items-center px-4 py-2.5 pr-10 border-b border-border shrink-0 gap-3">
-          <span className="text-sm font-semibold">{t('layout.toolbar.gameDatabase')}</span>
-
-          {/* Tab bar */}
-          <div className="flex flex-1 gap-0.5 overflow-x-auto">
-            {TABS.map((tab) => (
-              <button
-                key={tab}
-                onClick={() => handleTabChange(tab)}
-                className={`h-6 px-2 text-xs rounded shrink-0 transition-colors ${
-                  activeTab === tab
-                    ? 'bg-background text-foreground shadow-sm'
-                    : 'text-muted-foreground hover:text-foreground'
-                }`}
+    <div className="flex h-full flex-col overflow-hidden rounded-lg border border-border bg-card">
+      {/* ── Header ── */}
+      <div className="shrink-0 px-6 pt-5">
+        <div className="flex items-center gap-3">
+          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary"><Database aria-hidden className="h-5 w-5" /></span>
+          <h1 className="text-2xl font-semibold tracking-tight">{t('layout.toolbar.gameDatabase')}</h1>
+          <div className="ml-auto flex items-center gap-2">
+            <span className="mr-2 hidden text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground sm:inline">{BRAND}</span>
+            <Button variant="ghost" size="icon" className="h-9 w-9" title={t('hotkeys.actions.manual')} aria-label={t('hotkeys.actions.manual')} onClick={() => window.dispatchEvent(new Event('oe:manual'))}>
+              <BookOpen className="h-4 w-4" />
+            </Button>
+            {newCount > 0 && (
+              <Button
+                variant={onlyNew ? 'secondary' : 'ghost'}
+                size="icon"
+                className="h-9 w-9"
+                aria-pressed={onlyNew}
+                title={t('catalog.gameDatabaseDialog.onlyNewTitle', { count: newCount, kinds: SNAPSHOT_KINDS.filter((k) => (catalogChanges?.added[k]?.length ?? 0) > 0).map((k) => `${catalogChanges?.added[k]?.length} ${t(`catalog.gameDatabaseDialog.tabs.${k}`)}`).join(', '), date: new Date(catalogChanges?.detectedAt ?? '').toLocaleDateString(i18n.language) })}
+                onClick={() => setOnlyNew((v) => !v)}
               >
-                {t(`catalog.gameDatabaseDialog.tabs.${tab}`)}
-              </button>
-            ))}
+                <Sparkles className="h-4 w-4" />
+              </Button>
+            )}
+            <Button variant="secondary" size="icon" className="h-10 w-10 rounded-xl" title={t('ui.close')} aria-label={t('ui.close')} onClick={onClose}>
+              <X className="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+
+        {/* Tabs */}
+        <div className="mt-4 flex flex-wrap gap-1 border-b border-border" role="tablist">
+          {TABS.map((tab) => (
+            <button
+              key={tab}
+              type="button"
+              role="tab"
+              aria-selected={activeTab === tab}
+              onClick={() => handleTabChange(tab)}
+              className={cn(
+                '-mb-px shrink-0 rounded-t-lg border-b-2 px-5 py-2.5 text-sm transition-colors',
+                activeTab === tab ? 'border-primary bg-primary/10 font-semibold text-primary' : 'border-transparent text-muted-foreground hover:text-foreground',
+              )}
+            >
+              {t(`catalog.gameDatabaseDialog.tabs.${tab}`)}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* ── Body ── */}
+      <div className="flex min-h-0 flex-1 overflow-hidden">
+        {activeTab !== 'skills' && (
+          <GameDatabaseFilter
+            activeTab={activeTab}
+            catalog={catalog}
+            value={filterState}
+            onChange={setFilterState}
+            onReset={() => { setOnlyUsed(false); setOnlyFavorites(false) }}
+            collapsed={filtersCollapsed}
+            onToggleCollapsed={toggleFiltersCollapsed}
+          >
+            <section className="space-y-2 border-b border-border/70 px-4 py-3">
+              <label className="flex cursor-pointer items-start gap-2 text-sm">
+                <Checkbox className="mt-0.5" checked={onlyUsed} onCheckedChange={(v) => setOnlyUsed(v === true)} />
+                <span>{t('catalog.gameDatabaseDialog.onlyShowItemsPlacedOr')}</span>
+              </label>
+            </section>
+          </GameDatabaseFilter>
+        )}
+
+        {/* ── List pane ── */}
+        <div className="flex w-[22rem] shrink-0 flex-col border-r border-border xl:w-[26rem]">
+          <div className="flex items-center gap-2 border-b border-border px-4 py-3">
+            <div className="relative min-w-0 flex-1">
+              <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder={t('catalog.gameDatabaseDialog.search')}
+                className="h-10 pl-9 text-sm"
+              />
+            </div>
+            {activeTab === 'mapObjects' && (
+              <Button
+                variant={onlyFavorites ? 'secondary' : 'outline'}
+                size="icon"
+                className="h-10 w-10 shrink-0"
+                title={t('mapGrid.favorites.onlyFavorites')}
+                aria-pressed={onlyFavorites}
+                onClick={() => setOnlyFavorites((v) => !v)}
+              >
+                <BookBookmark className="h-4 w-4" />
+              </Button>
+            )}
+            {sortable && (
+              <Select value={sortBy} onValueChange={(v) => setSortBy(v as typeof sortBy)}>
+                <SelectTrigger className="h-10 w-auto shrink-0 gap-2 px-3 text-sm" aria-label={t('catalog.gameDatabaseDialog.sortBy')}>
+                  <ArrowUpDown aria-hidden className="h-4 w-4 text-muted-foreground" />
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="name">{t('catalog.gameDatabaseDialog.sortName')}</SelectItem>
+                  <SelectItem value="valueHigh">{t('catalog.gameDatabaseDialog.sortValueHigh')}</SelectItem>
+                  <SelectItem value="valueLow">{t('catalog.gameDatabaseDialog.sortValueLow')}</SelectItem>
+                </SelectContent>
+              </Select>
+            )}
           </div>
 
-          {activeTab === 'mapObjects' && (
-            <Button
-              variant={onlyFavorites ? 'secondary' : 'ghost'}
-              size="icon"
-              className="h-6 w-6 shrink-0"
-              title={t('mapGrid.favorites.onlyFavorites')}
-              aria-pressed={onlyFavorites}
-              onClick={() => setOnlyFavorites((v) => !v)}
-            >
-              <BookBookmark className="h-3.5 w-3.5" />
-            </Button>
-          )}
-          {newCount > 0 && (
-            <Button
-              variant={onlyNew ? 'secondary' : 'ghost'}
-              size="icon"
-              className="h-6 w-6 shrink-0"
-              title={t('catalog.gameDatabaseDialog.onlyNewTitle', { count: newCount, kinds: SNAPSHOT_KINDS.filter((k) => (catalogChanges?.added[k]?.length ?? 0) > 0).map((k) => `${catalogChanges?.added[k]?.length} ${t(`catalog.gameDatabaseDialog.tabs.${k}`)}`).join(', '), date: new Date(catalogChanges?.detectedAt ?? '').toLocaleDateString(i18n.language) })}
-              onClick={() => setOnlyNew((v) => !v)}
-            >
-              <Sparkles className="h-3.5 w-3.5" />
-            </Button>
-          )}
-        </DraggableDialogDragHandle>
-
-        {/* ── Body ── */}
-        <div className="flex flex-1 min-h-0 overflow-hidden">
-          {/* ── List pane ── */}
-            <div className="flex flex-col w-64 shrink-0 border-r border-border">
-              {/* Search + filter */}
-              <div className="flex items-center gap-1.5 px-2 py-2 border-b border-border">
-                <Input
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder={t('catalog.gameDatabaseDialog.search')}
-                  className="h-7 text-xs"
-                />
-                <Button
-                  variant={onlyUsed ? 'secondary' : 'ghost'}
-                  size="icon"
-                  className="h-7 w-7 shrink-0"
-                  title={t('catalog.gameDatabaseDialog.onlyShowItemsPlacedOr')}
-                  onClick={() => setOnlyUsed((v) => !v)}
-                >
-                  <Filter className="h-3.5 w-3.5" />
-                </Button>
-                {activeTab !== 'skills' && (
-                  <GameDatabaseFilter
-                    activeTab={activeTab}
-                    catalog={catalog}
-                    value={filterState}
-                    onChange={setFilterState}
-                  />
-                )}
-              </div>
-              {sortable && (
-                <div className="flex items-center gap-1.5 px-2 py-1.5 border-b border-border">
-                  <span className="text-xs text-muted-foreground shrink-0">{t('catalog.gameDatabaseDialog.sortBy')}</span>
-                  <Select value={sortBy} onValueChange={(v) => setSortBy(v as typeof sortBy)}>
-                    <SelectTrigger className="h-7 min-w-0 flex-1 px-1.5 py-0 text-xs"><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="name">{t('catalog.gameDatabaseDialog.sortName')}</SelectItem>
-                      <SelectItem value="valueHigh">{t('catalog.gameDatabaseDialog.sortValueHigh')}</SelectItem>
-                      <SelectItem value="valueLow">{t('catalog.gameDatabaseDialog.sortValueLow')}</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              )}
-
-              {/* Item list */}
-              <ScrollArea className="flex-1 min-h-0">
-                {filtered.length === 0 && (
-                  <p className="text-xs text-muted-foreground text-center py-6 px-3">
-                    {onlyUsed ? t('catalog.gameDatabaseDialog.noItemsPlacedOrUsed') : t('catalog.gameDatabaseDialog.noMatches')}
-                  </p>
-                )}
-                {/* Heroes are grouped by faction; every other tab stays flat. The
-                    groups are built from `filtered`, so search, the faction filter and
-                    "only used" all still apply — empty factions simply drop out. */}
-                {heroGroups
-                  ? heroGroups.map(({ faction, items: groupItems }) => (
-                      <div key={faction}>
-                        <div className="sticky top-0 z-10 flex items-center gap-1.5 border-b border-border/60 bg-card px-2.5 py-1">
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                            {factionLabel(faction, catalog)}
-                          </span>
-                          <span className="text-[10px] text-muted-foreground/60">
-                            ({groupItems.length})
-                          </span>
-                        </div>
-                        {groupItems.map(renderListRow)}
-                      </div>
-                    ))
-                  : filtered.map(renderListRow)}
-              </ScrollArea>
-
-              {/* Footer: item count + Core.zip hint when using built-in data */}
-              <div className="px-2.5 py-1.5 border-t border-border text-[10px] text-muted-foreground">
-                {t('catalog.gameDatabaseDialog.itemsCount', { shown: filtered.length, total: items.length })}
-                {onlyUsed && t('catalog.gameDatabaseDialog.filtered')}
-                {newOnly && (newIds?.size ?? 0) > filtered.length && activeTab === 'mapObjects' && (
-                  t('catalog.gameDatabaseDialog.hiddenNewObjects', { count: (newIds?.size ?? 0) - filtered.length })
-                )}
-              </div>
-              {!rawCatalog && (
-                <div className="px-2.5 py-1.5 border-t border-border text-[10px] text-muted-foreground italic">
-                  {t('catalog.gameDatabaseDialog.showingBuiltInDataLoad')}
-                </div>
-              )}
-            </div>
-
-            {/* ── Detail pane ── */}
-            <div className="flex-1 min-w-0">
-              {selectedItem ? (
-                <DetailPane
-                  item={selectedItem}
-                  mapCount={mapCounts[selectedItem.id] ?? 0}
-                  scriptCount={scriptCounts[selectedItem.id] ?? 0}
-                  mapEntities={mapEntities}
-                  heroPlacements={heroPlacements}
-                  creaturePlacements={creaturePlacements}
-                  artifactPlacements={artifactPlacements}
-                  isMapObject={activeTab === 'mapObjects'}
-                />
-              ) : (
-                <div className="flex items-center justify-center h-full text-sm text-muted-foreground">
-                  {t('catalog.gameDatabaseDialog.selectAnItemToSee')}
-                </div>
-              )}
-            </div>
+          <div className="flex items-center justify-between border-b border-border bg-primary/10 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+            <span>{tabLabel}</span>
+            <span className="normal-case tracking-normal">{t('catalog.gameDatabaseDialog.listCount', { count: filtered.length })}</span>
           </div>
-      </DraggableDialogContent>
-    </Dialog>
+
+          {/* Item list */}
+          <ScrollArea className="min-h-0 flex-1">
+            {filtered.length === 0 && (
+              <p className="px-3 py-6 text-center text-xs text-muted-foreground">
+                {onlyUsed ? t('catalog.gameDatabaseDialog.noItemsPlacedOrUsed') : t('catalog.gameDatabaseDialog.noMatches')}
+              </p>
+            )}
+            {/* Heroes are grouped by faction; every other tab stays flat. The
+                groups are built from `filtered`, so search, the faction filter and
+                "only used" all still apply — empty factions simply drop out. */}
+            {heroGroups
+              ? heroGroups.map(({ faction, items: groupItems }) => (
+                  <div key={faction}>
+                    <div className="sticky top-0 z-10 flex items-center gap-1.5 border-b border-border/60 bg-card px-4 py-1.5">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                        {factionLabel(faction, catalog)}
+                      </span>
+                      <span className="text-[11px] text-muted-foreground/60">
+                        ({groupItems.length})
+                      </span>
+                    </div>
+                    {groupItems.map(renderListRow)}
+                  </div>
+                ))
+              : filtered.map(renderListRow)}
+          </ScrollArea>
+
+          {!rawCatalog && (
+            <div className="border-t border-border px-4 py-2 text-xs italic text-muted-foreground">
+              {t('catalog.gameDatabaseDialog.showingBuiltInDataLoad')}
+            </div>
+          )}
+        </div>
+
+        {/* ── Detail pane ── */}
+        <div className="min-w-0 flex-1">
+          {selectedItem ? (
+            <DetailPane
+              item={selectedItem}
+              kind={t(`catalog.gameDatabaseDialog.kinds.${activeTab}`)}
+              mapCount={mapCounts[selectedItem.id] ?? 0}
+              scriptCount={scriptCounts[selectedItem.id] ?? 0}
+              mapEntities={mapEntities}
+              heroPlacements={heroPlacements}
+              creaturePlacements={creaturePlacements}
+              artifactPlacements={artifactPlacements}
+              isMapObject={activeTab === 'mapObjects'}
+            />
+          ) : (
+            <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
+              {t('catalog.gameDatabaseDialog.selectAnItemToSee')}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* ── Footer ── */}
+      <div className="flex shrink-0 items-center justify-between border-t border-border px-6 py-2.5 text-xs text-muted-foreground">
+        <span>
+          {t('catalog.gameDatabaseDialog.itemsCount', { shown: filtered.length, total: items.length })}
+          {onlyUsed && t('catalog.gameDatabaseDialog.filtered')}
+          {newOnly && (newIds?.size ?? 0) > filtered.length && activeTab === 'mapObjects' && (
+            t('catalog.gameDatabaseDialog.hiddenNewObjects', { count: (newIds?.size ?? 0) - filtered.length })
+          )}
+        </span>
+        <span>{tabLabel} / {t('layout.toolbar.gameDatabase')}</span>
+      </div>
+    </div>
   )
 }

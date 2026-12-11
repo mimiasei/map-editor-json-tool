@@ -218,7 +218,7 @@ const STAT_LABELS: { key: keyof CreatureStats; label: string }[] = [
   { key: 'numCounters',  label: 'Counters' },
 ]
 
-export function CreatureStatsSection({ stats }: { stats: CreatureStats }) {
+export function CreatureStatsSection({ stats, cellClassName = 'bg-muted' }: { stats: CreatureStats; cellClassName?: string }) {
   const visible = STAT_LABELS.filter(({ key }) => stats[key] !== undefined)
   const hasDamage = stats.damageMin !== undefined && stats.damageMax !== undefined
   return (
@@ -226,13 +226,13 @@ export function CreatureStatsSection({ stats }: { stats: CreatureStats }) {
       <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Stats</p>
       <div className="grid grid-cols-2 gap-1 text-xs">
         {hasDamage && (
-          <div className="flex justify-between bg-muted rounded px-2 py-0.5">
+          <div className={`flex justify-between rounded px-2 py-0.5 ${cellClassName}`}>
             <span className="text-muted-foreground">Damage</span>
             <span className="font-semibold tabular-nums">{stats.damageMin} – {stats.damageMax}</span>
           </div>
         )}
         {visible.map(({ key, label }) => (
-          <div key={key} className="flex justify-between bg-muted rounded px-2 py-0.5">
+          <div key={key} className={`flex justify-between rounded px-2 py-0.5 ${cellClassName}`}>
             <span className="text-muted-foreground">{label}</span>
             <span className="font-semibold tabular-nums">{stats[key]}</span>
           </div>

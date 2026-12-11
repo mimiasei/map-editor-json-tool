@@ -1,3 +1,4 @@
+import { preloadBiomeTextures } from '@/lib/map-grid/terrain-textures'
 import { useEffect, useRef, useCallback, useState } from 'react'
 import { useApplyThemeSettings } from '@/hooks/useApplyThemeSettings'
 import { useSuggestedMapPrefix } from '@/hooks/useSuggestedMapPrefix'
@@ -53,8 +54,9 @@ import TemplatePickerDialog from '@/components/guides/TemplatePickerDialog'
 import ScriptTemplateDialog from '@/components/tree/ScriptTemplateDialog'
 import StoryBuilderDialog from '@/components/story/StoryBuilderDialog'
 import DialogBrowser from '@/components/catalog/DialogBrowser'
-import GameDatabaseDialog from '@/components/catalog/GameDatabaseDialog'
+import GameDatabaseView from '@/components/catalog/GameDatabaseView'
 import MapGridDialog from '@/components/map-grid/MapGridDialog'
+import MapFromImageView from '@/components/common/MapFromImageView'
 import H3MappingView from '@/components/h3-mapping/H3MappingView'
 import GenerateRandomMapDialog from '@/components/common/GenerateRandomMapDialog'
 import ThumbnailExtractDialog from '@/components/common/ThumbnailExtractDialog'
@@ -158,6 +160,9 @@ export default function AppShell() {
   const closeH3Mapping = useViewBridgeStore((s) => s.closeH3Mapping)
   const openRmg = useViewBridgeStore((s) => s.openRmg)
   const closeRmg = useViewBridgeStore((s) => s.closeRmg)
+  const mapFromImageOpen = useViewBridgeStore((s) => s.mapFromImageOpen)
+  const closeMapFromImage = useViewBridgeStore((s) => s.closeMapFromImage)
+  const reportGeneratedWarnings = useViewBridgeStore((s) => s.reportGeneratedWarnings)
   const pendingDatabaseFocus = useViewBridgeStore((s) => s.pendingDatabaseFocus)
   const clearDatabaseFocus = useViewBridgeStore((s) => s.clearDatabaseFocus)
   useEffect(() => {
@@ -291,6 +296,7 @@ export default function AppShell() {
     const check = async () => {
       await Promise.all([warmThumbnailDir(), loadThumbnailManifest()])
       await loadRenderIndex()
+      preloadBiomeTextures()
       // A fresh install is being walked through the setup wizard; don't stack a second dialog on it.
       if (decided || getThumbnailCount() === 0) return
       const pending = await refreshPendingCounts()
@@ -855,12 +861,15 @@ export default function AppShell() {
         undocked={isUndocked('guides')}
       />
       <DialogBrowser open={dialogBrowserOpen} onOpenChange={setDialogBrowserOpen} />
-      <GameDatabaseDialog
-        open={gameDatabaseOpen}
-        onOpenChange={(o) => { setGameDatabaseOpen(o); if (!o) clearDatabaseFocus() }}
-        focusRequest={pendingDatabaseFocus}
-      />
-      {h3MappingOpen ? (
+      {gameDatabaseOpen ? (
+        // Same inline full-pane pattern as the views below: replaces what was showing until it is closed.
+        <div className="flex-1 overflow-hidden p-3">
+          <GameDatabaseView
+            onClose={() => { setGameDatabaseOpen(false); clearDatabaseFocus() }}
+            focusRequest={pendingDatabaseFocus}
+          />
+        </div>
+      ) : h3MappingOpen ? (
         // Same inline full-pane pattern as Map Grid below: replaces the view that was showing, and a tab switch closes it.
         <div className="flex-1 overflow-hidden p-3">
           <H3MappingView onClose={closeH3Mapping} />
@@ -893,6 +902,14 @@ export default function AppShell() {
             onGenerated={() => {
               openMapGrid()
             }}
+          />
+        </div>
+      ) : mapFromImageOpen ? (
+        // Same inline-view pattern: Map from image or description is a full pane, with its own Close button.
+        <div className="flex-1 overflow-hidden p-3">
+          <MapFromImageView
+            onClose={closeMapFromImage}
+            onCreated={({ warnings }) => { if (warnings.length > 0) reportGeneratedWarnings(warnings) }}
           />
         </div>
       ) : (

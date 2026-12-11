@@ -44,6 +44,7 @@ Więcej w [Obiekty, gracze, spotkania](guide:objects-players-encounters).
 |---|---|
 | **Strefy** | Stawia znacznik strefy. |
 | **Obszary graczy** | Maluje obszar oznaczony kolorem dla gracza. |
+| **Regiony** | Zaznacza obszary lasu i gór, które wypełni „Generuj na mapie” (zaznaczenia trwają tylko w tej sesji), i maluje arktyczne podłoże (Śnieg). Nieprzetestowane w grze. |
 | **Gumka** | Usuwa obiekty, jednostki i strefy, nie teren. |
 | **Zaznacz** | Zaznacza, kopiuje i usuwa obiekty oraz ustawia obszar zaznaczenia, który ogranicza malowanie. |
 

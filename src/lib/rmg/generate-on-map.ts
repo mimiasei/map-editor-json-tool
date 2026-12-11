@@ -7,6 +7,7 @@
 import type { GameCatalog, CatalogMapObject } from '@/lib/catalog/types'
 import { extractMapContext } from '@/lib/map-extract'
 import { buildBlockedTileSet, isElevationWallTile, objectBlockedCells } from '@/lib/map-grid/passability'
+import { computeFootprintTiles, entranceGroups } from '@/lib/map-grid/footprint'
 import type { BiomeId } from '@/lib/map-grid/terrain-colors'
 import { resolveDecorationSubcategory, type DecorationSubcategory } from '@/lib/map-grid/decoration-subcategories'
 import { addObjectInstance, addObjectInstances, deleteObjectInstance, paintClimbTiles, paintLevelTiles, paintRiverTiles, paintRoadTiles, paintTerrainTiles, paintWaterTiles, type MapContainer } from '@/lib/map-write'
@@ -18,7 +19,7 @@ import { BUILTIN_RMG_SCHEMA } from './rmg-schema'
 import { buildObjectLogicsIndex } from './value-model'
 import { collectArtifactSids } from './object-variety'
 import { isGuardCandidate, scatterProximityGuards } from './zone-guard-scatter'
-import { scatterZoneElevation } from './zone-elevation'
+import { scatterZoneElevation, splitElevationChances } from './zone-elevation'
 import { scatterZoneFauna } from './zone-fauna'
 import { scatterZoneInteractables } from './zone-interactables'
 import { scatterZoneObstacles } from './zone-decoration'
@@ -38,8 +39,13 @@ import { computePlayerBalance, type PlayerBalance } from '@/lib/map-grid/player-
 import { BALANCE_TARGET_SCORE, MAX_BALANCE_ATTEMPTS as FULL_MAP_BALANCE_ATTEMPTS } from './generate-map-file'
 import { yieldToUI } from '@/lib/async-utils'
 import { runPlacementAutoFix } from '@/lib/map-grid/auto-fix-pass'
-import { accessNodesFor, reachabilityWalls } from '@/lib/map-grid/reachability-validation'
+import { accessNodesFor, buildPortalEdges, reachabilityWalls } from '@/lib/map-grid/reachability-validation'
 import { createLakeGuard } from './lake-guard'
+import type { ZoneIssue } from './image-zones'
+import { preparePaintedMap, type PaintedMapReport } from './prepare-painted-map'
+import { createH3DecorationPicker } from '@/lib/h3-import/h3-decoration-pools'
+import { packMountainClusterVaried, pickTreeClusterVaried, randomDecorRotation } from '@/lib/h3-import/scenery-clusters'
+import { REGION_FOREST } from '@/store/useRegionHintsStore'
 import { describeMapValidationIssue, findMapValidationIssues } from '@/lib/map-grid/map-validation'
 
 /** The Map Grid's own decoration subcategories (decoration-subcategories.ts), so the names match the object browser and the stats. The game has no bush
@@ -126,12 +132,19 @@ export interface OnMapLayers {
   interactables?: { density: number; disabledSids: ReadonlySet<string> }
   /** Guards beside the new interactables, and optionally beside existing unguarded objects. */
   encounters?: { density: number; guardExisting: boolean }
+  /** A map painted by hand from a picture: before the layers run, derive the zones from the cities and landmasses (and paint them as the player areas, which the borders then follow),
+   *  put a portal pair between landmasses the sea cuts off, and give every player city a faction and a hero. See prepare-painted-map.ts. */
+  painted?: { replaceAreas: boolean; /** The Regions tool's marks: mountain marks shape the zone borders. */ hints?: Uint8Array }
+  /** Trees and mountain ranges over the areas marked with the Regions tool (one byte per tile: REGION_FOREST / REGION_MOUNTAIN), by the H3 importer's packing rules. Runs after the border gates are decided, so it keeps off them. */
+  regions?: { hints: Uint8Array; /** Share of forest-marked tiles that get a tree (0-1). */ forestDensity: number }
 }
 
 export interface OnMapResult {
   container: MapContainer
   /** Things added, by layer. */
-  added: { terrain: number; borders: number; water: number; elevation: number; roads: number; rivers: number; mines: number; treasures: number; decorations: number; fauna: number; interactables: number; encounters: number }
+  /** What Generate on map did to a painted map before the layers (null: not asked for). */
+  prepared: PaintedMapReport | null
+  added: { regions: number; terrain: number; borders: number; water: number; elevation: number; roads: number; rivers: number; mines: number; treasures: number; decorations: number; fauna: number; interactables: number; encounters: number }
   /** What the placement auto-fix did and what it could not fix, without the problems the map already had. */
   warnings: string[]
   /** How even the players' areas are after the run (null: the map has no painted player areas to compare). */
@@ -155,6 +168,11 @@ function scatterKeeping(state: PlacementState, run: (scratch: PlacementState) =>
   return kept
 }
 
+/** The painted map's zones have an error (a city in water, a zone too thin for the border band); the report says which. */
+export class PaintedMapError extends Error {
+  constructor(readonly report: PaintedMapReport) { super(i18n.t('mapGrid.generateOnMap.painted.blocked', { issues: report.issues.filter((i) => i.severity === 'error').map(describeZoneIssue).join('; ') })) }
+}
+
 /** Thrown when the run is cancelled; nothing has been written to the open map by then. */
 export class OnMapCancelled extends Error {
   constructor() { super('Generating cancelled') }
@@ -167,6 +185,16 @@ export class OnMapCancelled extends Error {
  */
 export async function generateOnMap(container: MapContainer, catalog: GameCatalog, layers: OnMapLayers, rng: () => number, onProgress?: (label: string, pct: number) => void, signal?: AbortSignal): Promise<OnMapResult> {
   const checkCancelled = (): void => { if (signal?.aborted) throw new OnMapCancelled() }
+  // Zones, portals and heroes are added once; the fairness re-rolls below all start from this map.
+  let prepared: PaintedMapReport | null = null
+  if (layers.painted) {
+    const result = preparePaintedMap({ container, catalog, rng, hints: layers.painted.hints, replaceAreas: layers.painted.replaceAreas })
+    if (!result.ok) throw new PaintedMapError(result.report)
+    container = result.container
+    prepared = result.report
+    // The zones just painted are what the borders follow.
+    if (layers.borders && result.report.zonesPainted) layers = { ...layers, definedZones: true }
+  }
   const balanceOf = (result: { container: MapContainer }): PlayerBalance | null => computePlayerBalance(extractMapContext(containerToRawBlocks(result.container)), catalog)
   const windowed = (lo: number, hi: number, prefix: string) => (label: string, pct: number): void => onProgress?.(`${prefix}${label}`, Math.round(lo + (pct / 100) * (hi - lo)))
   const FIRST_ATTEMPT_END = 70
@@ -192,10 +220,19 @@ export async function generateOnMap(container: MapContainer, catalog: GameCatalo
     const nextScore = nextBalance?.score ?? 100
     if (nextScore > bestScore) { best = next; bestBalance = nextBalance; bestScore = nextScore }
   }
-  return { ...best, balance: bestBalance, timings: timer.finish() }
+  {
+    const lines = prepared ? prepared.issues.map(describeZoneIssue) : []
+    if (prepared?.zonesPainted) lines.unshift(i18n.t('mapGrid.generateOnMap.painted.zones', { count: prepared.zoneCount }))
+    if (prepared?.portals && prepared.portals.pairs > 0) lines.push(i18n.t('mapGrid.generateOnMap.painted.portals', { count: prepared.portals.pairs }))
+    if (prepared?.portals && prepared.portals.unpaired > 0) lines.push(i18n.t('mapGrid.generateOnMap.painted.portalsUnpaired', { count: prepared.portals.unpaired }))
+    if (prepared && prepared.heroesAssigned > 0) lines.push(i18n.t('mapGrid.generateOnMap.painted.heroes', { count: prepared.heroesAssigned }))
+    if (best.added.regions > 0) lines.push(i18n.t('mapGrid.generateOnMap.painted.regions', { count: best.added.regions }))
+    best = { ...best, warnings: [...lines, ...best.warnings] }
+  }
+  return { ...best, prepared, balance: bestBalance, timings: timer.finish() }
 }
 
-async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, layers: OnMapLayers, rng: () => number, onProgress?: (label: string, pct: number) => void, signal?: AbortSignal, timer?: StageTimer): Promise<Omit<OnMapResult, 'balance' | 'timings'>> {
+async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, layers: OnMapLayers, rng: () => number, onProgress?: (label: string, pct: number) => void, signal?: AbortSignal, timer?: StageTimer): Promise<Omit<OnMapResult, 'balance' | 'timings' | 'prepared'>> {
   const progress = async (labelKey: string, pct: number): Promise<void> => {
     if (signal?.aborted) throw new OnMapCancelled()
     const label = `${i18n.t(`mapGrid.generateOnMap.${labelKey}` as never)}…`
@@ -272,6 +309,18 @@ async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, 
   const waterNodes = new Set<number>()
   water.forEach((w, node) => { if (w !== 0) waterNodes.add(node) })
   const excluded = new Set<number>([...walkable, ...waterNodes])
+  // A portal's doorstep stays open: a wall, a lake or a hill that closes it cuts off a whole landmass (measured on a painted map: 193 unreachable placements behind one closed portal).
+  const portalDoorsteps = new Set<number>()
+  for (const o of ctx.placedObjects) {
+    if (o.type !== 0 || !o.sid.startsWith('portal_')) continue
+    for (const g of entranceGroups(computeFootprintTiles(catalogById.get(o.sid), o.x, o.z, o.rotation), sizeX, sizeZ)) {
+      const ex = g.entranceNode % sizeX
+      const ez = Math.floor(g.entranceNode / sizeX)
+      for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) if (ex + dx >= 0 && ex + dx < sizeX && ez + dz >= 0 && ez + dz < sizeZ) portalDoorsteps.add((ez + dz) * sizeX + ex + dx)
+    }
+  }
+  for (const node of portalDoorsteps) excluded.add(node)
+  state.terrainReserved = new Set([...(state.terrainReserved ?? []), ...portalDoorsteps])
 
   const additions: ZonePlacement[] = []
   const roadChanges: { node: number; roadId: number }[] = []
@@ -279,26 +328,30 @@ async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, 
   const squads: ConcreteSquadPlacement[] = []
   /** Layers that found no room on this map, so "added 0" has a reason in the report. */
   const layerNotes: string[] = []
-  const added = { terrain: terrainChanges.length, borders: 0, water: 0, elevation: 0, roads: 0, rivers: 0, mines: 0, treasures: 0, decorations: 0, fauna: 0, interactables: 0, encounters: 0 }
+  const added = { regions: 0, terrain: terrainChanges.length, borders: 0, water: 0, elevation: 0, roads: 0, rivers: 0, mines: 0, treasures: 0, decorations: 0, fauna: 0, interactables: 0, encounters: 0 }
 
   // Keeps lakes and hills off the things the player must be able to walk between: start cities, existing mines and dwellings, zone centres.
   const keyNodes = ctx.placedObjects.filter((o) => o.type === 0 && (o.sid === 'city-spawner' || o.sid.startsWith('mine_') || o.sid.startsWith('barracks_'))).map((o) => o.node)
   const connectNodes = [...keyNodes, ...terrain.zoneAnchorNode.values()]
-  const protectedAnchors = new Set<number>([...state.usedAnchors, ...walkable, ...nearStart])
+  const protectedAnchors = new Set<number>([...state.usedAnchors, ...walkable, ...nearStart, ...portalDoorsteps])
   // Where a hero stands to use every object already on the map: a lake must not cut any of these off from the ones it could reach before.
   const accessNodes = [...new Set(ctx.placedObjects.flatMap((o) => accessNodesFor(o, catalogById, sizeX)))]
+
+  // What a hero can still reach if tiles are walled or flooded: the lake guard's test, built from the map as it stands when the layer runs.
+  const reachGuard = () => createLakeGuard({
+    // The validator's own walls (pickups are not walls), so what it calls reachable now is what the layer has to keep reachable.
+    sizeX, sizeZ, blocked: buildBlockedTileSet({ sizeX, sizeZ, placedObjects: reachabilityWalls(ctx.placedObjects, catalog), levelsMap: levels, climbsMap: climbs, waterMap: water }, catalog), walkable: new Set<number>(),
+    seeds: ctx.placedObjects.filter((o) => o.type === 0 && (o.sid === 'city-spawner' || o.sid === 'hero-spawner')).flatMap((o) => { const a = accessNodesFor(o, catalogById, sizeX); return a.length > 0 ? a : [o.node] }),
+    targets: ctx.placedObjects.map((o) => accessNodesFor(o, catalogById, sizeX)).filter((a) => a.length > 0),
+    portalEdges: buildPortalEdges(ctx.placedObjects, catalogById, sizeX),
+  })
 
   if (layers.water) {
     await progress('water', 12)
     const result = scatterZoneWater({
       sizeX, sizeZ, zones: placerZones, tilesByZone: terrain.tilesByZone, tileBiome: tiles,
       excludedNodes: new Set(terrain.zoneAnchorNode.values()), connectNodes, blocked: state.blocked, usedAnchors: new Set([...protectedAnchors, ...accessNodes]), rng, chance: layers.water.chance,
-      acceptLake: createLakeGuard({
-        // The validator's own walls (pickups are not walls), so what it calls reachable now is what the lake has to keep reachable.
-        sizeX, sizeZ, blocked: buildBlockedTileSet({ sizeX, sizeZ, placedObjects: reachabilityWalls(ctx.placedObjects, catalog), levelsMap: levels, climbsMap: climbs, waterMap: water }, catalog), walkable: new Set<number>(),
-        seeds: ctx.placedObjects.filter((o) => o.type === 0 && (o.sid === 'city-spawner' || o.sid === 'hero-spawner')).flatMap((o) => { const a = accessNodesFor(o, catalogById, sizeX); return a.length > 0 ? a : [o.node] }),
-        targets: ctx.placedObjects.map((o) => accessNodesFor(o, catalogById, sizeX)).filter((a) => a.length > 0),
-      }),
+      acceptLake: reachGuard(),
     })
     for (const c of result.waterChanges) { water[c.node] = c.waterId; waterChanges.push(c) }
     for (const c of result.levelChanges) { levels[c.node] = c.level; levelChanges.push(c) }
@@ -312,11 +365,22 @@ async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, 
     const taken = new Set<number>(waterNodes)
     levels.forEach((l, node) => { if (l !== 0) taken.add(node) })
     const common = {
-      sizeX, sizeZ, zones: placerZones, tilesByZone: terrain.tilesByZone, zoneAnchorNode: terrain.zoneAnchorNode,
+      sizeX, sizeZ, tilesByZone: terrain.tilesByZone, zoneAnchorNode: terrain.zoneAnchorNode,
       excludedNodes: new Set<number>([...terrain.zoneAnchorNode.values(), ...connectNodes]), blocked: state.blocked, usedAnchors: protectedAnchors, rng,
     }
-    const hills = scatterZoneElevation({ ...common, kind: 'hill', chance: layers.elevation.hillChance, reservedNodes: taken })
-    const valleys = scatterZoneElevation({ ...common, kind: 'valley', chance: layers.elevation.valleyChance, reservedNodes: new Set([...taken, ...hills.elevatedNodes]) })
+    // A cliff ring that would cut off what a hero can reach now (a thin landmass, a bridge) is dropped; the walls of the pieces already accepted count as walls for the next.
+    const acceptWalls = (): ((walls: ReadonlySet<number>) => boolean) => {
+      const guard = reachGuard()
+      const standing = new Set<number>()
+      return (walls) => {
+        if (!guard(walls, standing)) return false
+        for (const n of walls) standing.add(n)
+        return true
+      }
+    }
+    const elevationChances = splitElevationChances(layers.elevation.hillChance, layers.elevation.valleyChance, rng)
+    const hills = scatterZoneElevation({ ...common, kind: 'hill', chance: elevationChances.hill, reservedNodes: taken, acceptWalls: acceptWalls() })
+    const valleys = scatterZoneElevation({ ...common, kind: 'valley', chance: elevationChances.valley, reservedNodes: new Set([...taken, ...hills.elevatedNodes]), acceptWalls: acceptWalls() })
     for (const r of [hills, valleys]) {
       for (const c of r.levelChanges) { levels[c.node] = c.level; levelChanges.push(c) }
       for (const c of r.climbChanges) { climbs[c.node] = c.climb; climbChanges.push(c) }
@@ -461,6 +525,14 @@ async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, 
     // The anchor test of `excluded` alone lets a large object standing next to a gate cover it with its footprint; reserved tiles refuse solid cells too.
     state.terrainReserved = new Set([...(state.terrainReserved ?? []), ...plan.corridors])
     borderSetup = { zoneIdByNode, zoneBiome, plan }
+  }
+
+  if (layers.regions && layers.regions.hints.length === tileCount) {
+    await progress('regions', 48)
+    added.regions = fillRegions({
+      hints: layers.regions.hints, forestDensity: layers.regions.forestDensity, sizeX, sizeZ, catalog, catalogById, state, tiles, excluded,
+      keepClear: [...keyNodes, ...startNodes], corridors: borderSetup?.plan.corridors ?? new Set<number>(), additions, rng,
+    })
   }
 
   if (layers.treasures) {
@@ -710,4 +782,49 @@ async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, 
     }
   }
   return { container: finalContainer, added, warnings: [...layerNotes, ...fixedResult.warnings.filter((w) => !knownIssues.has(w))] }
+}
+
+/** Tiles around a start, a mine or a dwelling that a region leaves free: the doorstep. */
+const REGION_CLEAR_RADIUS = 5
+
+/** Trees over forest-marked tiles and ranges over mountain-marked ones, placed through the placement state so they keep off gates, roads, rivers, water and what stands there.
+ *  Measured on the sample picture: filled before the layers (no gate corridors known) it added 40-100 unreachable placements; run after the gates are planned it is meant not to. */
+function fillRegions(o: {
+  hints: Uint8Array; forestDensity: number; sizeX: number; sizeZ: number; catalog: GameCatalog; catalogById: Map<string, CatalogMapObject>; state: PlacementState; tiles: number[]
+  excluded: ReadonlySet<number>; keepClear: number[]; corridors: ReadonlySet<number>; additions: ZonePlacement[]; rng: () => number
+}): number {
+  const { hints, sizeX, sizeZ, state, tiles, rng } = o
+  const picker = createH3DecorationPicker(o.catalog)
+  const nearClear = (x: number, z: number): boolean => o.keepClear.some((k) => Math.abs((k % sizeX) - x) <= REGION_CLEAR_RADIUS && Math.abs(Math.floor(k / sizeX) - z) <= REGION_CLEAR_RADIUS)
+  // One tile of margin around the gate corridors, so the approach to a gate stays open too.
+  const nearCorridor = (node: number): boolean => {
+    for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) if (o.corridors.has(node + dz * sizeX + dx)) return true
+    return false
+  }
+  const forest: { x: number; z: number }[] = []
+  const mountain: { x: number; z: number }[] = []
+  for (let node = 0; node < hints.length; node++) {
+    const hint = hints[node]
+    if (hint === 0 || o.excluded.has(node) || state.blocked.has(node) || state.usedAnchors.has(node) || nearCorridor(node)) continue
+    const x = node % sizeX
+    const z = Math.floor(node / sizeX)
+    if (nearClear(x, z)) continue
+    const biome = tiles[node] as BiomeId
+    if (hint === REGION_FOREST) { if (picker.hasTrees(biome) && rng() < o.forestDensity) forest.push({ x, z }) }
+    else if (picker.mountainSizes(biome).length > 0) mountain.push({ x, z })
+  }
+  const biomeAt = (cell: { x: number; z: number }): BiomeId => tiles[cell.z * sizeX + cell.x] as BiomeId
+  let placed = 0
+  for (const p of [...pickTreeClusterVaried(forest, biomeAt, picker, rng), ...packMountainClusterVaried(mountain, biomeAt, picker, rng)]) {
+    const node = p.anchor.z * sizeX + p.anchor.x
+    if (!tryPlaceAt(p.sid, node, sizeX, sizeZ, o.catalogById, state)) continue
+    o.additions.push({ tempId: state.nextTempId++, sid: p.sid, node, rotation: randomDecorRotation(rng) })
+    placed++
+  }
+  return placed
+}
+
+/** One line for a zone issue (the painted-map step reports them as warnings, or as the reason it stopped). */
+export function describeZoneIssue(issue: ZoneIssue): string {
+  return i18n.t(`mapGrid.generateOnMap.painted.issue.${issue.code}` as never, { owner: issue.owner, value: issue.value, need: issue.need })
 }

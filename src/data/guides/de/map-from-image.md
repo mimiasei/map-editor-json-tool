@@ -1,0 +1,49 @@
+---
+title: Karte aus Bild
+category: generate
+order: 3
+---
+
+## Start {#start}
+
+Klicke auf **AI Map Setup** (Desktop-App, Kartenansicht) und **Bild hochladen**, dann **Bild wählen…**. Jedes Bild einer Welt geht: eine gemalte Karte, ein Screenshot, ein Atlas. Es wird nur auf diesem Computer gelesen, es sei denn, du sendest es mit einer Beschreibung (siehe Die Karte beschreiben).
+
+## Das Meer wählen {#sea}
+
+Klicke im Bild auf das Meer. Die Karte **Kachelergebnis** rechts zeigt Land und Wasser der späteren Karte.
+
+- **Das Meer**: der nächste Klick ersetzt die Meerfarbe.
+- **Mehr Meer**: fügt eine Farbe hinzu, für ein Meer mit sehr anderem Flachwasserband.
+- **Land**: markiert eine Farbe als Land, für ein Bild mit bläulichem Land.
+
+Verschiebe den Toleranz-Regler, bis die Küste stimmt.
+
+## Die Karte erstellen {#create}
+
+Lege Namen, Größe und Boden des Landes fest und klicke auf **Erstellen**. Die neue Karte hat nur Land und Wasser. Das Bild bleibt dahinter; seine Deckkraft stellst du in den Einstellungen des Kartenrasters ein. Male Biome, Seen und Städte mit den Werkzeugen des Kartenrasters. Im Spiel ungetestet.
+
+## Malen und fertigstellen {#finish}
+
+Male Biome, Seen, Flüsse, Straßen, Städte (eine Spielerstadt pro Spieler, **Zufallsstadt**-Objekte für neutrale) sowie Wald- und Berggebiete mit **Regionen**. Öffne dann **Auf Karte generieren** und klicke bei gesetztem **Gemalte Karte** auf **Karte fertigstellen**. Das leitet die Zonen aus Städten und Landmassen ab, verbindet vom Meer getrennte Landmassen mit Portalen, gibt jeder Spielerstadt einen Helden und füllt die markierten Gebiete. Im Spiel ungetestet.
+
+## Flächen füllen {#fills}
+
+**Fläche füllen** gibt einer Fläche die Bedeutung, die du unter **Malen als** wählst: eine Bodenart, **Meer oder See**, **Wald**, **Berge** oder eine Stadt. Der weiße Umriss zeigt, was ein Klick füllt. Farben innerhalb der Toleranz zählen, und Lücken im Umriss bis zur Lückeneinstellung werden geschlossen, damit eine unterbrochene Küstenlinie die Füllung nicht auslaufen lässt.
+
+- **Von leer malen** gibt ein leeres Meer zum Bemalen, ein Bild ist also nicht nötig: mache Land mit **Pinsel**, **Rechteck**, **Ellipse** und **Fläche füllen**, setze dann Städte.
+- **Pinsel** malt dort, wo eine Fläche keinen Umriss hat; **Stadt** setzt die Stadt eines Spielers oder eine neutrale.
+- **Rückgängig** geht zurück (20 Schritte); **Alle Füllungen löschen** leert die Ebene.
+- **Automatisch füllen** schätzt Bodenarten, Wälder, Berge und Städte aus den Farben des Bildes (genau, wenn es die Farben der Legende nutzt); bearbeite das Ergebnis oder nutze **Rückgängig**. Das Mausrad zoomt das Bild.
+- **Erstellen** liest dann die Füllungen: Bodenarten, Seen und Städte, mit Zonen und Portalen zwischen Landmassen. Wald- und Berg-Füllungen werden zu Regionen-Hinweisen. Im Spiel ungetestet.
+
+## Plan im selben Fenster {#plan-here}
+
+**Zonen planen** rechts (**Beschreibung öffnen**) führt zu denselben zwei Schritten wie bei einer Zufallskarte: **Beschreibung**, dann **Prüfen**. Mit Plan erstellt **Erstellen** die Karte aus dem Bild und schließt sie dann mit Auf der Karte generieren und dem Plan ab; ohne Plan malst du weiter und schließt sie selbst ab.
+
+## Die Karte beschreiben {#describe}
+
+In **Auf dieser Karte generieren** funktioniert das Feld **Karte beschreiben (optional)** wie bei einer Zufallskarte, und mit einem Bild hinter der Karte lässt **Auch das Bild hinter der Karte senden, damit der Plan ihm folgt** Gemini es ebenfalls lesen. Der Plan gibt dann jeder Zone eine Position auf dem Bild, die den Regionen der Karte zugeordnet wird. **Diesen Plan auf der Karte verwenden** behält ihn, bis du auf **Karte fertigstellen** klickst: Wachen skalieren mit der Gefahr jeder Zone, Städte und Helden bekommen ihre Namen, und das Ziel, die gegnerische Festung, zusätzliche Helden, Gegenstände und die Geschichte kommen hinzu; auch die Mengen (Schätze, Stätten, Wachen) folgen dem Plan. Land, Wasser und Biome kommen immer aus dem Bild selbst. Nur Gemini liest Bilder; das Bild wird auf 1024 px verkleinert und nicht gespeichert. Im Spiel ungetestet.
+
+## Grenzen {#limits}
+
+Aus dem Bild werden nur Land und Wasser gelesen. Ein Bild über 16 Megapixel wird abgelehnt. Nur in der Desktop-App.

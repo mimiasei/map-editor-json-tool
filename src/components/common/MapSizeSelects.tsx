@@ -11,14 +11,18 @@ interface Props {
   sizeKey: string
   onChange: (sizeKey: string) => void
   disabled?: boolean
+  /** Replaces the two-column grid around the selects; 'contents' lets the caller's own grid place them. */
+  className?: string
+  /** Height class of the two dropdowns (default h-8). */
+  triggerClassName?: string
 }
 
-export default function MapSizeSelects({ sizeKey, onChange, disabled }: Props) {
+export default function MapSizeSelects({ sizeKey, onChange, disabled, className, triggerClassName = 'h-8' }: Props) {
   const { t } = useTranslation()
   const size = parseSizeKey(sizeKey)
   const heights = size ? mapHeightsFor(size.sizeX) : []
   return (
-    <div className="grid grid-cols-2 gap-2">
+    <div className={className ?? "grid grid-cols-2 gap-2"}>
       <div className="space-y-1.5">
         <Label className="text-xs">{t('shared.width')}</Label>
         <Select
@@ -29,7 +33,7 @@ export default function MapSizeSelects({ sizeKey, onChange, disabled }: Props) {
           }}
           disabled={disabled}
         >
-          <SelectTrigger className="h-8 text-sm"><SelectValue /></SelectTrigger>
+          <SelectTrigger className={`${triggerClassName} text-sm`}><SelectValue /></SelectTrigger>
           <SelectContent>
             {MAP_WIDTHS.map((w) => <SelectItem key={w} value={String(w)}>{w}</SelectItem>)}
           </SelectContent>
@@ -42,7 +46,7 @@ export default function MapSizeSelects({ sizeKey, onChange, disabled }: Props) {
           onValueChange={(v) => size && onChange(presetKey({ sizeX: size.sizeX, sizeZ: Number(v) }))}
           disabled={disabled || !size}
         >
-          <SelectTrigger className="h-8 text-sm"><SelectValue /></SelectTrigger>
+          <SelectTrigger className={`${triggerClassName} text-sm`}><SelectValue /></SelectTrigger>
           <SelectContent>
             {heights.map((h) => <SelectItem key={h} value={String(h)}>{h}</SelectItem>)}
           </SelectContent>

@@ -131,7 +131,7 @@ export function waterChangesByBody(nodes: Iterable<number>, sizeX: number, sizeZ
  *  different side of the same protected border tile, jointly isolating it
  *  even though neither zone's own blob ever completed the encirclement on
  *  its own. */
-function wouldIsolateProtectedNeighbor(
+export function wouldIsolateProtectedNeighbor(
   n: number, sizeX: number, sizeZ: number, blob: Set<number>, protectedTiles: Set<number>, existingWater: Set<number>,
 ): boolean {
   const x = n % sizeX

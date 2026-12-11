@@ -39,9 +39,6 @@ import {
   paintWaterTiles,
   paintZoneTiles,
   setAreas,
-  setCityFaction,
-  setCitySpawnHero,
-  upsertPropHero,
   upsertPropPortals,
   patchGameRules,
   patchWinConditions,
@@ -51,7 +48,7 @@ import {
 } from '@/lib/map-write'
 import { classifyRiverNode, deriveRealShapeCode } from '@/lib/map-grid/river-shape'
 import { buildBlockedTileSet, isElevationWallTile, NON_BLOCKING_SPAWNER_SIDS } from '@/lib/map-grid/passability'
-import { BIOME_FACTION } from '@/lib/map-grid/squad-pool'
+import { assignStartFactionsAndHeroes } from './start-heroes'
 import type { BiomeId } from '@/lib/map-grid/terrain-colors'
 import type { CatalogMapObject, GameCatalog } from '@/lib/catalog/types'
 import { applyAccessibilityPass, type ObjectPlacementGroup } from '@/lib/h3-import/accessibility-pass'
@@ -83,12 +80,13 @@ import { DEFAULT_WIN_OPTIONS, winConditionById, winEntryFields, type WinConditio
 import { difficultyIndex, resolveRichness, type RmgDifficulty, type RmgRichness } from './classic-presets'
 import { DEFAULT_LONE_GUARD_CHANCE, DEFAULT_RIVER_CHANCE_PER_ZONE, DEFAULT_RIVER_CLIFF_CLEARANCE, DEFAULT_RIVER_MEANDER, DEFAULT_RIVER_MOUTH_WIDENING, DEFAULT_RIVER_CONFLUENCE_CHANCE, DEFAULT_RIVER_BANK_DENSITY, DEFAULT_EDGE_FRAME, EMPTY_TUNING, applySchemaTuning, resolveMineDistribution, type RmgTuning } from './rmg-tuning'
 import { findEmptyLandSpecks } from '@/lib/map-grid/water-specks'
-import { scatterZoneElevation, findAdjacentLevelZeroNode } from './zone-elevation'
+import { scatterZoneElevation, splitElevationChances, findAdjacentLevelZeroNode } from './zone-elevation'
 import { BUILTIN_RMG_SCHEMA } from './rmg-schema'
 import { PORTAL_SIDS, selectIslandConnections } from './zone-islands'
 import type { PlacedObject } from '@/types/map-context'
 import { boundaryBand, closeBorderLeaks, fortifyZoneBoundaries, placeBorderScenery, sealBoundaryBand, type BoundaryGuardStrength } from './zone-boundary'
 import { scatterProximityGuards } from './zone-guard-scatter'
+import { sceneryFamily } from './zone-decoration'
 import { buildFlatPlaced, reclaimWaterCollisions, repairIsolatedPlayerStarts, repairSealedZones } from './zone-validation'
 import { analyzeBalance, computeExitGuardsByZone, computeZoneWealth, type BalanceReport, type PlayerStartStats } from './balance-analyzer'
 import { extractGameRulesPatch, parseGameTemplateJson, deriveWaterOverrides, deriveObstacleOverrides } from './rmg-template-import'
@@ -144,12 +142,14 @@ export interface GenerateRandomMapOptions {
   /** Overall dry-valley (level -1, decoupled from water) amount, 0-1 — same
    *  shape as `hillChance`. Defaults to 0. */
   valleyChance?: number
-  /** Hills follow the game's own per-zone layout choice
-   *  (`catalog.rmgSchema.zoneLayouts`, see zone-elevation.ts `zoneLayouts`)
-   *  instead of `hillChance`'s presence roll. Classic mode sets this. */
-  gameElevationLayouts?: boolean
   /** 0-1 fraction of each zone's own tiles considered for obstacle scattering (zone-decoration.ts). Defaults to that module's own default. */
   obstacleDensity?: number
+  /** Multiplies the scenery density of every zone, a game template's own per-zone values included (1 = unchanged). */
+  obstacleScale?: number
+  /** Multiplies the value of the guards at zone entrances: by the zone entered (zone order of the template) and by link (key `min:max` of the zone ids). */
+  guardScale?: { byZone: number[]; byEdge: Record<string, number> }
+  /** Share of each scenery family (trees, mountains, rocks and hills) that stays (1 = all, 0 = none), applied to every decorative placement, the zone walls' rings included. */
+  sceneryKeep?: { trees?: number; mountains?: number; rocks?: number }
   /** 0-1 per-tile roll chance for a dedicated interactable scatter pass
    *  (zone-interactables.ts) — a real, direct density control (issue #237
    *  parts 1/2), independent of `treasureDensity`'s own, separate
@@ -339,10 +339,12 @@ export interface GenerateRandomMapResult {
   /** Advisory-only 0-100 symmetry score (issue #210, Stage 0) — see
    *  balance-analyzer.ts's own header comment. */
   balanceReport: BalanceReport
+  /** Zone id of every tile (the template's own zone order), for callers that name or dress the zones afterwards. */
+  zoneIdByNode: ArrayLike<number>
 }
 
 export async function generateRandomMap(template: MapContainer, catalog: GameCatalog, options: GenerateRandomMapOptions): Promise<GenerateRandomMapResult> {
-  const { sizeX, sizeZ, playerCount, playerSpawnerSid, waterContent: requestedWater = 'normal', waterChance = 0.4, islandsIncludePlayerZones = false, islandLandRatio = 0.4, hillChance = 0, valleyChance = 0, gameElevationLayouts = false, obstacleDensity, interactableDensity, mountainDensity = 0.35, treasureDensity, objectVariety, usePortals: requestedPortals = false, zoneJaggedness = 0.5, zoneSpread = 1, layoutArchetype, boundaryGuardStrength = 'strong', squadDensity = 0.45, roadWindingAmplitude = 3, roadWindingWavelength = 50, rng = Math.random, terrainOnly = false, enabledBiomes, randomPlayerFaction = false, mirrored = false, powerAwareInteractables = false, randomCityCount, contentCountLimits = [{ sid: 'university', maxCount: 1 }], stoneRoadChance = 0.35, roadPointOfInterestChance = 0.8, roadFullConnectivityChance = 0.8, gameTemplateJson, organicTerrainBlending = 0, decorationRoadDecayStrength = 0, decorationCoOccurrenceStrength = 0, decorationElevationDecayStrength = 0, mineGoldBiomeBiasStrength = 0, disabledInteractableSids, includePandoraBox = false, richness, difficulty, tuning = EMPTY_TUNING, onProgress } = options
+  const { sizeX, sizeZ, playerCount, playerSpawnerSid, waterContent: requestedWater = 'normal', waterChance = 0.4, islandsIncludePlayerZones = false, islandLandRatio = 0.4, hillChance = 0, valleyChance = 0, obstacleDensity, obstacleScale, sceneryKeep, interactableDensity, mountainDensity = 0.35, treasureDensity, objectVariety, usePortals: requestedPortals = false, zoneJaggedness = 0.5, zoneSpread = 1, layoutArchetype, boundaryGuardStrength = 'strong', squadDensity = 0.45, roadWindingAmplitude = 3, roadWindingWavelength = 50, rng = Math.random, terrainOnly = false, enabledBiomes, randomPlayerFaction = false, mirrored = false, powerAwareInteractables = false, randomCityCount, contentCountLimits = [{ sid: 'university', maxCount: 1 }], stoneRoadChance = 0.35, roadPointOfInterestChance = 0.8, roadFullConnectivityChance = 0.8, gameTemplateJson, organicTerrainBlending = 0, decorationRoadDecayStrength = 0, decorationCoOccurrenceStrength = 0, decorationElevationDecayStrength = 0, mineGoldBiomeBiasStrength = 0, disabledInteractableSids, includePandoraBox = false, richness, difficulty, tuning = EMPTY_TUNING, onProgress } = options
   if (mirrored && gameTemplateJson) throw new Error('A mirrored map cannot use a game template')
   // Islands and portals link zones across water in ways that are not mirrored, so a mirrored map has neither.
   const waterContent = mirrored && requestedWater === 'islands' ? 'normal' : requestedWater
@@ -363,7 +365,6 @@ export async function generateRandomMap(template: MapContainer, catalog: GameCat
   const tileCount = sizeX * sizeZ
   const catalogById = new Map<string, CatalogMapObject>(catalog.mapObjects.map((o) => [o.id, o]))
   const rmgSchema = applySchemaTuning(catalog.rmgSchema ?? BUILTIN_RMG_SCHEMA, tuning)
-  const hillLayouts = gameElevationLayouts ? rmgSchema.zoneLayouts : undefined
   // Difficulty is the player's own lobby setting in the game, so it still scales a template's guards (on top of its guardMultiplier).
   // Classic zone/treasure guards came out at 0.34x the total value of the game templates' maps over 15 templates (count 0.5x);
   // with the larger treasure count above, 1.8x brings the total value level. Border and city guards keep the schema values.
@@ -386,14 +387,13 @@ export async function generateRandomMap(template: MapContainer, catalog: GameCat
   // (its flood and portals are built around objects existing first).
   const terrainFirst = !terrainOnly && waterContent !== 'islands'
   const terrain = generateTerrain(template, catalogById, {
-    sizeX, sizeZ, playerCount, waterContent, waterChance, islandsIncludePlayerZones, islandLandRatio, hillChance, valleyChance, hillLayouts, elevationMinSpan, layoutWeights: tuning.layout.weights, layoutArchetype, zoneJaggedness, zoneSpread, rng, enabledBiomes, randomPlayerFaction, mirrored, gameTemplateJson,
+    sizeX, sizeZ, playerCount, waterContent, waterChance, islandsIncludePlayerZones, islandLandRatio, hillChance, valleyChance, elevationMinSpan, layoutWeights: tuning.layout.weights, layoutArchetype, zoneJaggedness, zoneSpread, rng, enabledBiomes, randomPlayerFaction, mirrored, gameTemplateJson,
     includeSpawners: !terrainOnly, playerSpawnerSid: terrainOnly ? undefined : playerSpawnerSid,
     computeWater: terrainOnly || terrainFirst, computeElevation: terrainOnly || terrainFirst, organicTerrainBlending,
-    elevationModes: catalog.rmgZoneLayout?.elevationModes,
   })
   if (terrainOnly) {
     await reportProgress(i18n.t('rmg.progress.terrainGenerated'), 100)
-    return { container: terrain.container, balanceReport: { score: null, findings: [], summary: { zones: 0, players: 0, totalWealth: 0, wealthPerPlayer: 0, wealthSpread: 0 } } }
+    return { container: terrain.container, balanceReport: { score: null, findings: [], summary: { zones: 0, players: 0, totalWealth: 0, wealthPerPlayer: 0, wealthSpread: 0 } }, zoneIdByNode: terrain.zoneIdByNode }
   }
 
   const objectLogicsById = buildObjectLogicsIndex(catalog)
@@ -607,15 +607,16 @@ export async function generateRandomMap(template: MapContainer, catalog: GameCat
     for (let node = 0; node < tileCount; node++) if (terrain.climbsMapFinal[node] === 1) climbChangesAll.push({ node, climb: 1 })
   } else {
     const excludedNodes = new Set(zoneAnchorNode.values())
+    const elevationChances = splitElevationChances(hillChance, valleyChance, rng)
     const hillResult = scatterZoneElevation({
-      sizeX, sizeZ, zones: graph.zones, tilesByZone, zoneAnchorNode, excludedNodes,
-      blocked: state.blocked, usedAnchors: state.usedAnchors, rng, kind: 'hill', chance: hillChance,
-      reservedNodes: waterNodesAll, elevationModes: catalog.rmgZoneLayout?.elevationModes, zoneLayouts: hillLayouts, minSpan: elevationMinSpan,
+      sizeX, sizeZ, tilesByZone, zoneAnchorNode, excludedNodes,
+      blocked: state.blocked, usedAnchors: state.usedAnchors, rng, kind: 'hill', chance: elevationChances.hill,
+      reservedNodes: waterNodesAll, minSpan: elevationMinSpan,
     })
     const valleyResult = scatterZoneElevation({
-      sizeX, sizeZ, zones: graph.zones, tilesByZone, zoneAnchorNode, excludedNodes,
-      blocked: state.blocked, usedAnchors: state.usedAnchors, rng, kind: 'valley', chance: valleyChance,
-      reservedNodes: new Set([...waterNodesAll, ...hillResult.elevatedNodes]), elevationModes: catalog.rmgZoneLayout?.elevationModes, minSpan: elevationMinSpan,
+      sizeX, sizeZ, tilesByZone, zoneAnchorNode, excludedNodes,
+      blocked: state.blocked, usedAnchors: state.usedAnchors, rng, kind: 'valley', chance: elevationChances.valley,
+      reservedNodes: new Set([...waterNodesAll, ...hillResult.elevatedNodes]), minSpan: elevationMinSpan,
     })
     levelChangesAll = [...levelChangesAll, ...hillResult.levelChanges, ...valleyResult.levelChanges]
     climbChangesAll = [...hillResult.climbChanges, ...valleyResult.climbChanges]
@@ -1587,6 +1588,8 @@ export async function generateRandomMap(template: MapContainer, catalog: GameCat
   const boundaryResult = fortifyZoneBoundaries({
     sizeX, sizeZ, zones: graph.zones, zoneIdByNode, zoneBiome,
     roadPaths: [...roadPathsByEdge.values(), ...gatePaths, ...riverPaths],
+    pathScale: [...roadPathsByEdge.keys()].map((k) => options.guardScale?.byEdge[k] ?? 1),
+    zoneScale: options.guardScale?.byZone,
     zoneDistances, catalogById, mapObjects: catalog.mapObjects,
     catalog, objectVariety, strength: boundaryGuardStrength, state, rng,
     islandZoneIds, waterNodes: waterNodesAll, symmetricZones: !gameTemplateJson,
@@ -1620,7 +1623,7 @@ export async function generateRandomMap(template: MapContainer, catalog: GameCat
   const obstaclePlacements = edgeFramePlacements.concat(riverPoolPlacements, bridgePlacements, mineSurroundPlacements, scatterZoneObstacles({
     sizeX, sizeZ, zones: graph.zones, centers, tilesByZone, zoneBiome, catalogById,
     mapObjects: catalog.mapObjects, excludedNodes: new Set([...roadNodes, ...riverNodes, ...waterNodesAll]), state, rng,
-    density: obstacleDensity, densityByZone, ambientPickupByZone,
+    density: obstacleDensity, densityByZone, densityScale: obstacleScale, ambientPickupByZone,
     roadDistanceField, roadDecayStrength: decorationRoadDecayStrength, coOccurrenceStrength: decorationCoOccurrenceStrength,
     levelsMap: levelsMapFinal, climbsMap: climbsMapFinal, elevationDecayStrength: decorationElevationDecayStrength,
     rmgEnvironmentAssets: catalog.rmgEnvironmentAssets,
@@ -1873,7 +1876,7 @@ export async function generateRandomMap(template: MapContainer, catalog: GameCat
     logWarn(`Random map generation: ${isolatedStartResult.isolatedOwners.length} player start(s) were isolated by elevation from every other player — repaired by punching a ramp through the bordering wall`)
   }
   if (isolatedStartResult.stillIsolatedOwners.length > 0) {
-    logWarn(`Random map generation: ${isolatedStartResult.stillIsolatedOwners.length} player start(s) remained isolated (no legal, unoccupied ramp spot bordered their own local pocket) — a genuinely degenerate case`)
+    logWarn(`Random map generation: ${isolatedStartResult.stillIsolatedOwners.length} player start(s) remained isolated (no legal, unoccupied ramp spot bordered their own local pocket) — the last pass below tries a corridor through trees and rocks`)
   }
 
   const waterCollisionResult = reclaimWaterCollisions({
@@ -1885,6 +1888,24 @@ export async function generateRandomMap(template: MapContainer, catalog: GameCat
     for (const node of waterCollisionResult.reclaimedNodes) {
       waterMapFinal[node] = 0
       levelsMapFinal[node] = 0
+    }
+  }
+
+  // The description asked for less of a scenery family (see `sceneryKeep`): thin it here, before the border closing below, so the walls that matter
+  // are plugged afterwards. Only decorative placements are touched.
+  if (sceneryKeep) {
+    for (const [sid, group] of objectGroups) {
+      const family = sceneryFamily(sid)
+      const share = family ? sceneryKeep[family] : undefined
+      if (share === undefined || share >= 1) continue
+      for (let i = group.ids.length - 1; i >= 0; i--) {
+        if (!decorativeIds.has(group.ids[i]) || rng() < share) continue
+        tempIdToPlacement.delete(group.ids[i])
+        group.ids.splice(i, 1)
+        group.nodes.splice(i, 1)
+        group.rotations.splice(i, 1)
+        group.levels.splice(i, 1)
+      }
     }
   }
 
@@ -1918,6 +1939,29 @@ export async function generateRandomMap(template: MapContainer, catalog: GameCat
       // A plug may have shut in a pickup: move the pickup out, leave the plug and the walls standing.
       applyAccessibilityPass(...accessibilityArgs, new Set(), new Set([...wallIds, ...leaks.plugs.map((p) => p.tempId)]), squadAnchors())
       logInfo(`Random map generation: closed ${leaks.plugs.length} wall gap(s) and ${leaks.guards.length} unguarded crossing(s) between zones${leaks.unclosed > 0 ? `, ${leaks.unclosed} could not be closed` : ''}`)
+    }
+  }
+
+  // Last word on playability: the border closing above decides which ways between zones stay open, and on some graphs it leaves a start
+  // cut off (the walls are trees and rocks, so there is no elevation wall to ramp through). Such a start gets the cheapest corridor
+  // through removable trees or rocks to another player's side: an unguarded way beats a map nobody can finish. Not for a mirrored map.
+  if (!mirrored) {
+    const removable: { tempId: number; node: number }[] = []
+    for (const group of objectGroups.values()) group.ids.forEach((id, i) => { if (decorativeIds.has(id)) removable.push({ tempId: id, node: group.nodes[i] }) })
+    const lastResort = repairIsolatedPlayerStarts({
+      sizeX, sizeZ, players, objectGroups, catalog, catalogById,
+      levelsMap: levelsMapFinal, climbsMap: climbsMapFinal, waterMap: waterMapFinal,
+      portalAdjacency, noRampNodes: riverNodes, decorativePlacements: removable,
+    })
+    if (lastResort.addedClimbChanges.length > 0) {
+      block2 = paintClimbTiles(block2, lastResort.addedClimbChanges)
+      for (const { node } of lastResort.addedClimbChanges) climbsMapFinal[node] = 1
+    }
+    if (lastResort.carvedPlacementCount > 0) {
+      logWarn(`Random map generation: cleared ${lastResort.carvedPlacementCount} trees/rocks to open an unguarded way to a player start the zone borders had cut off`)
+    }
+    if (lastResort.stillIsolatedOwners.length > 0) {
+      logWarn(`Random map generation: ${lastResort.stillIsolatedOwners.length} player start(s) are still cut off from every other player (no route even through trees and rocks)`)
     }
   }
 
@@ -2049,55 +2093,13 @@ export async function generateRandomMap(template: MapContainer, catalog: GameCat
     .sort((a, b) => (a.playerIndex ?? 0) - (b.playerIndex ?? 0))
     .forEach((zone, index) => playerZoneIndex.set(zone.id, index))
   if (playerSpawnerSid === 'city-spawner') {
-    // Every real player city on every known-working sample map (Broken_Alliance,
-    // Stormlight) ships with a real, named starting hero (propHeroes isDefined:true)
-    // — RMG previously gave none at all (propHeroes stayed completely empty), which
-    // is what actually froze the game at 100% load: real player.log testing showed
-    // the AI's per-frame hero-resolution pass fails identically for all 177 catalog
-    // heroes when propHeroes has zero entries (Stormlight, with 5 real entries,
-    // fails for none), crashing with an uncaught exception in AI area-processing
-    // code. A prior fix attempt only synced the propCities.spawnHero flag to match
-    // the (still-empty) propHeroes table — that kept the flag/table consistent but
-    // never put real data in the table, so it didn't change the crash at all.
-    // Assigning every player a real hero is also a deliberate design choice, not
-    // just a crash workaround — a template-driven generation may override this.
-    const usedHeroSids = new Set<string>()
-    for (const [zoneId, playerId] of playerZoneIndex) {
-      const biome = zoneBiome.get(zoneId) ?? ZONE_BIOMES[0]
-      // Random faction: the city (and its starting hero) stay "random" for the game to pick.
-      const faction = randomPlayerFaction ? '' : BIOME_FACTION[biome]
-      if (faction === undefined) continue
-      const result = setCityFaction(finalBlock1, finalBlock2, 0, playerId, faction)
-      finalBlock1 = result.block1Chunk
-      finalBlock2 = result.block2Chunk
-      if (faction === '') {
-        // A random-faction start keeps a hero slot (a real propHeroes row, "random") so the game still picks one.
-        const randomHero = setCitySpawnHero(finalBlock1, finalBlock2, 0, playerId, true)
-        finalBlock1 = randomHero.block1Chunk
-        finalBlock2 = randomHero.block2Chunk
-        continue
-      }
-
-      // A plain /^[a-z]+_hero_\d+$/ shape isn't enough — Core/DB/heroes/campaign_tutorial
-      // ships e.g. "tutorial_hero_2" and Core/DB/heroes/campaign ships e.g.
-      // "campaign_hero_4", both matching that shape too. Only these 6 real per-faction
-      // roster prefixes (Core/DB/heroes/humans|necros|demons|dungeon|unfrozen|nature)
-      // are meant for a generic skirmish/random-map start; confirmed via every real
-      // sample's own sids (e.g. Stormlight's human_hero_9/nature_hero_10/demon_hero_9/necro_hero_9).
-      const factionHeroes = catalog.heroes.filter((h) => h.fraction === faction && /^(human|necro|demon|dungeon|unfrozen|nature)_hero_\d+$/.test(h.id))
-      const unusedFactionHeroes = factionHeroes.filter((h) => !usedHeroSids.has(h.id))
-      const heroPool = unusedFactionHeroes.length > 0 ? unusedFactionHeroes : factionHeroes
-      if (heroPool.length === 0) continue // no catalog heroes for this faction — leave unconfigured rather than guess
-      const hero = heroPool[Math.floor(rng() * heroPool.length)]
-      usedHeroSids.add(hero.id)
-
-      const spawnResult = setCitySpawnHero(finalBlock1, finalBlock2, 0, playerId, true)
-      finalBlock1 = spawnResult.block1Chunk
-      finalBlock2 = spawnResult.block2Chunk
-      const heroResult = upsertPropHero(finalBlock1, finalBlock2, 0, playerId, hero.id)
-      finalBlock1 = heroResult.block1Chunk
-      finalBlock2 = heroResult.block2Chunk
-    }
+    // The faction and named hero every start needs (see start-heroes.ts for why; an empty propHeroes froze the game).
+    const started = assignStartFactionsAndHeroes({
+      block1: finalBlock1, block2: finalBlock2, catalog, randomFaction: randomPlayerFaction, rng,
+      starts: [...playerZoneIndex].map(([zoneId, playerId]) => ({ spawnerId: playerId, biome: zoneBiome.get(zoneId) ?? ZONE_BIOMES[0] })),
+    })
+    finalBlock1 = started.block1
+    finalBlock2 = started.block2
   }
 
   // Patch the real container with any water tile the validation pass above
@@ -2265,7 +2267,7 @@ export async function generateRandomMap(template: MapContainer, catalog: GameCat
   })
   const balanceReport = analyzeBalance(graph, zoneWealth, exitGuardsByZone, playerStats)
 
-  return { container: { ...container, chunks: finalChunks }, balanceReport }
+  return { container: { ...container, chunks: finalChunks }, balanceReport, zoneIdByNode }
 }
 
 /** Block 1 with `startSettings.NeutralsDifficulty` set; other start

@@ -12,6 +12,7 @@ use serde::Deserialize;
 use serde_json::{json, Value};
 
 use super::error::WriterError;
+use super::types::Picture;
 
 /// Progress lines for the UI ("Asking gemini-3.5-flash-lite…").
 pub type Status<'a> = &'a (dyn Fn(&str) + Sync);
@@ -29,7 +30,40 @@ const GEMINI_MODEL: &str = "gemini-3.5-flash-lite";
 const GROQ_MODEL: &str = "openai/gpt-oss-120b";
 /// Groq models that are not text writers (speech, safety classifiers, ...).
 const GROQ_SKIP: &[&str] = &["whisper", "guard", "tts", "playai", "orpheus", "compound", "embed", "safeguard"];
-const MAX_OUTPUT_TOKENS: u32 = 4096;
+/// A map plan with a story outline is the longest reply there is; the larger models also spend part of this on thinking.
+const MAX_OUTPUT_TOKENS: u32 = 16384;
+
+/// How capable (and how costly) a model the user wants. Only Gemini has levels: Groq always uses its one pick.
+/// A level the key cannot reach (Pro is often not in a free plan) falls back to the next lower one.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum ModelLevel {
+    /// The cheapest model, which the free tier covers.
+    Light,
+    /// The newest Flash model.
+    Standard,
+    /// The newest Pro model.
+    Advanced,
+}
+
+fn level() -> &'static Mutex<ModelLevel> {
+    static LEVEL: OnceLock<Mutex<ModelLevel>> = OnceLock::new();
+    LEVEL.get_or_init(|| Mutex::new(ModelLevel::Light))
+}
+
+/// Sets the level for the rest of this run (the app sends the saved choice at startup) and drops the remembered models.
+pub fn set_level(l: ModelLevel) {
+    if let Ok(mut cur) = level().lock() {
+        *cur = l;
+    }
+    if let Ok(mut m) = chosen().lock() {
+        m.clear();
+    }
+}
+
+fn current_level() -> ModelLevel {
+    level().lock().map(|l| *l).unwrap_or(ModelLevel::Light)
+}
 
 fn chosen() -> &'static Mutex<HashMap<Provider, String>> {
     static CHOSEN: OnceLock<Mutex<HashMap<Provider, String>>> = OnceLock::new();
@@ -81,7 +115,7 @@ impl Provider {
             Provider::Groq => list_groq(client, key).await?,
         };
         let pick = match self {
-            Provider::Gemini => pick_gemini(&ids, avoid),
+            Provider::Gemini => pick_gemini(&ids, avoid, current_level()),
             Provider::Groq => pick_groq(&ids, avoid),
         }
         .unwrap_or_else(|| self.default_model().to_owned());
@@ -108,9 +142,25 @@ impl Provider {
         user: &str,
         status: Status<'_>,
     ) -> Result<String, WriterError> {
+        self.complete_with_picture(client, key, system, user, None, status).await
+    }
+
+    /// Like `complete`, with a picture the model looks at too. Only Gemini reads pictures here.
+    pub async fn complete_with_picture(
+        self,
+        client: &reqwest::Client,
+        key: &str,
+        system: &str,
+        user: &str,
+        picture: Option<&Picture>,
+        status: Status<'_>,
+    ) -> Result<String, WriterError> {
+        if picture.is_some() && self != Provider::Gemini {
+            return Err(WriterError::invalid("A picture can only be read by Gemini. Choose Gemini in the text writer settings.".into()));
+        }
         let model = self.model(client, key, status).await;
         status(&format!("Asking {model}…"));
-        match self.call(client, key, &model, system, user).await {
+        match self.call(client, key, &model, system, user, picture).await {
             // The model is gone: look again and try one different model, once.
             Err(WriterError::BadResponse(m)) if m.starts_with("404") => {
                 forget(self);
@@ -118,7 +168,7 @@ impl Provider {
                 match self.refresh_model(client, key, Some(&model)).await {
                     Ok(next) if next != model => {
                         status(&format!("Asking {next}…"));
-                        self.call(client, key, &next, system, user).await
+                        self.call(client, key, &next, system, user, picture).await
                     }
                     _ => Err(WriterError::BadResponse(m)),
                 }
@@ -134,10 +184,30 @@ impl Provider {
         model: &str,
         system: &str,
         user: &str,
+        picture: Option<&Picture>,
     ) -> Result<String, WriterError> {
-        match self {
-            Provider::Gemini => gemini(client, key, model, system, user).await,
+        // Every HTTP request is logged (never the key or the texts), so a log shows how many requests one action really sent and how each ended.
+        let started = std::time::Instant::now();
+        log::info!(
+            "text writer: request to {model} ({} chars of instructions, {} chars of text{})",
+            system.chars().count(),
+            user.chars().count(),
+            picture.map(|p| format!(", a picture of {} KB", p.data.len() / 1024)).unwrap_or_default()
+        );
+        let result = match self {
+            Provider::Gemini => gemini(client, key, model, system, user, picture).await,
             Provider::Groq => groq(client, key, model, system, user).await,
+        };
+        let ms = started.elapsed().as_millis();
+        match result {
+            Ok((raw, tokens)) => {
+                log::info!("text writer: {model} answered after {ms} ms ({} chars{tokens})", raw.chars().count());
+                Ok(raw)
+            }
+            Err(e) => {
+                log::warn!("text writer: request to {model} failed after {ms} ms: {e:?}");
+                Err(e)
+            }
         }
     }
 }
@@ -155,19 +225,33 @@ fn gemini_version(id: &str, tail: &str) -> Option<(u32, u32)> {
     Some((major.parse().ok()?, minor.parse().ok()?))
 }
 
-fn pick_gemini(ids: &[String], avoid: Option<&str>) -> Option<String> {
+/// The newest `gemini-N[.M]-<tail>` for any of the tails.
+fn newest_gemini(ids: &[String], avoid: Option<&str>, tails: &[&str]) -> Option<String> {
+    ids.iter()
+        .filter(|id| Some(id.as_str()) != avoid)
+        .filter_map(|id| tails.iter().find_map(|t| gemini_version(id, t)).map(|v| (v, id)))
+        .max_by_key(|(v, _)| *v)
+        .map(|(_, id)| id.clone())
+}
+
+fn pick_gemini(ids: &[String], avoid: Option<&str>, level: ModelLevel) -> Option<String> {
     let ok = |id: &&String| Some(id.as_str()) != avoid;
+    if level == ModelLevel::Advanced {
+        if let Some(id) = newest_gemini(ids, avoid, &["pro"]) {
+            return Some(id);
+        }
+    }
+    if level != ModelLevel::Light {
+        if let Some(id) = newest_gemini(ids, avoid, &["flash"]) {
+            return Some(id);
+        }
+    }
     if let Some(id) = ids.iter().filter(ok).find(|id| id.as_str() == GEMINI_MODEL) {
         return Some(id.clone());
     }
     for tail in ["flash-lite", "flash"] {
-        let best = ids
-            .iter()
-            .filter(ok)
-            .filter_map(|id| gemini_version(id, tail).map(|v| (v, id)))
-            .max_by_key(|(v, _)| *v);
-        if let Some((_, id)) = best {
-            return Some(id.clone());
+        if let Some(id) = newest_gemini(ids, avoid, &[tail]) {
+            return Some(id);
         }
     }
     ids.iter().filter(ok).find(|id| id.as_str() == "gemini-flash-lite-latest").cloned()
@@ -301,27 +385,57 @@ async fn list_gemini(client: &reqwest::Client, key: &str) -> Result<Vec<String>,
         .collect())
 }
 
+/// The picture (when there is one) comes before the text, as Gemini's own guidance recommends for a request about an image.
+fn user_parts(user: &str, picture: Option<&Picture>) -> Value {
+    let mut parts = Vec::new();
+    if let Some(p) = picture {
+        parts.push(json!({ "inlineData": { "mimeType": p.mime, "data": p.data } }));
+    }
+    parts.push(json!({ "text": user }));
+    Value::Array(parts)
+}
+
+/** What the service says it counted, as text for the log line (", tokens: 3200 in (2800 cached), 700 out"), or empty when the reply has no counts. */
+fn token_line(prompt: Option<u64>, cached: Option<u64>, out: Option<u64>, thinking: Option<u64>) -> String {
+    let Some(prompt) = prompt else { return String::new() };
+    let mut line = format!(", tokens: {prompt} in");
+    if let Some(c) = cached.filter(|c| *c > 0) {
+        line.push_str(&format!(" ({c} cached)"));
+    }
+    if let Some(o) = out {
+        line.push_str(&format!(", {o} out"));
+    }
+    if let Some(t) = thinking.filter(|t| *t > 0) {
+        line.push_str(&format!(" (+{t} thinking)"));
+    }
+    line
+}
+
 async fn gemini(
     client: &reqwest::Client,
     key: &str,
     model: &str,
     system: &str,
     user: &str,
-) -> Result<String, WriterError> {
+    picture: Option<&Picture>,
+) -> Result<(String, String), WriterError> {
     let url = format!("https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent");
     let body = json!({
         "systemInstruction": { "parts": [{ "text": system }] },
-        "contents": [{ "role": "user", "parts": [{ "text": user }] }],
+        "contents": [{ "role": "user", "parts": user_parts(user, picture) }],
         "generationConfig": {
             "responseMimeType": "application/json",
-            "temperature": 0.9,
+            // a picture is read for positions, which should not wander from one request to the next
+            "temperature": if picture.is_some() { 0.3 } else { 0.9 },
             "maxOutputTokens": MAX_OUTPUT_TOKENS,
         },
     });
     let v = send(client.post(url).header("x-goog-api-key", key).json(&body)).await?;
+    let u = &v["usageMetadata"];
+    let tokens = token_line(u["promptTokenCount"].as_u64(), u["cachedContentTokenCount"].as_u64(), u["candidatesTokenCount"].as_u64(), u["thoughtsTokenCount"].as_u64());
     v["candidates"][0]["content"]["parts"][0]["text"]
         .as_str()
-        .map(str::to_owned)
+        .map(|t| (t.to_owned(), tokens))
         .ok_or_else(|| {
             let reason = v["candidates"][0]["finishReason"]
                 .as_str()
@@ -350,7 +464,7 @@ async fn groq(
     model: &str,
     system: &str,
     user: &str,
-) -> Result<String, WriterError> {
+) -> Result<(String, String), WriterError> {
     let mut body = json!({
         "model": model,
         "messages": [
@@ -372,9 +486,11 @@ async fn groq(
             .json(&body),
     )
     .await?;
+    let u = &v["usage"];
+    let tokens = token_line(u["prompt_tokens"].as_u64(), u["prompt_tokens_details"]["cached_tokens"].as_u64(), u["completion_tokens"].as_u64(), None);
     v["choices"][0]["message"]["content"]
         .as_str()
-        .map(str::to_owned)
+        .map(|t| (t.to_owned(), tokens))
         .ok_or_else(|| WriterError::BadResponse("The service reply had no text.".into()))
 }
 
@@ -388,11 +504,32 @@ mod tests {
 
     #[test]
     fn gemini_prefers_the_fixed_model_then_newest_lite_then_flash() {
-        assert_eq!(pick_gemini(&ids(&["gemini-3.5-flash-lite", "gemini-3.8-flash-lite"]), None).unwrap(), "gemini-3.5-flash-lite");
-        assert_eq!(pick_gemini(&ids(&["gemini-3.1-flash-lite", "gemini-3.8-flash-lite", "gemini-4-flash"]), None).unwrap(), "gemini-3.8-flash-lite");
-        assert_eq!(pick_gemini(&ids(&["gemini-3.5-pro", "gemini-3.8-flash", "gemini-2.5-flash"]), None).unwrap(), "gemini-3.8-flash");
-        assert_eq!(pick_gemini(&ids(&["gemini-3.5-flash-lite", "gemini-3.8-flash-lite"]), Some("gemini-3.5-flash-lite")).unwrap(), "gemini-3.8-flash-lite");
-        assert!(pick_gemini(&ids(&["gemini-3.5-pro"]), None).is_none());
+        assert_eq!(pick_gemini(&ids(&["gemini-3.5-flash-lite", "gemini-3.8-flash-lite"]), None, ModelLevel::Light).unwrap(), "gemini-3.5-flash-lite");
+        assert_eq!(pick_gemini(&ids(&["gemini-3.1-flash-lite", "gemini-3.8-flash-lite", "gemini-4-flash"]), None, ModelLevel::Light).unwrap(), "gemini-3.8-flash-lite");
+        assert_eq!(pick_gemini(&ids(&["gemini-3.5-pro", "gemini-3.8-flash", "gemini-2.5-flash"]), None, ModelLevel::Light).unwrap(), "gemini-3.8-flash");
+        assert_eq!(pick_gemini(&ids(&["gemini-3.5-flash-lite", "gemini-3.8-flash-lite"]), Some("gemini-3.5-flash-lite"), ModelLevel::Light).unwrap(), "gemini-3.8-flash-lite");
+        assert!(pick_gemini(&ids(&["gemini-3.5-pro"]), None, ModelLevel::Light).is_none());
+    }
+
+    #[test]
+    fn higher_levels_pick_flash_then_pro_and_fall_back_down() {
+        let all = ids(&["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3.5-pro", "gemini-2.5-pro"]);
+        assert_eq!(pick_gemini(&all, None, ModelLevel::Standard).unwrap(), "gemini-3.8-flash");
+        assert_eq!(pick_gemini(&all, None, ModelLevel::Advanced).unwrap(), "gemini-3.5-pro");
+        assert_eq!(pick_gemini(&all, Some("gemini-3.5-pro"), ModelLevel::Advanced).unwrap(), "gemini-2.5-pro");
+        let no_pro = ids(&["gemini-3.5-flash-lite", "gemini-3.8-flash"]);
+        assert_eq!(pick_gemini(&no_pro, None, ModelLevel::Advanced).unwrap(), "gemini-3.8-flash");
+        let only_lite = ids(&["gemini-3.5-flash-lite"]);
+        assert_eq!(pick_gemini(&only_lite, None, ModelLevel::Advanced).unwrap(), "gemini-3.5-flash-lite");
+    }
+
+    #[test]
+    fn a_picture_goes_before_the_text() {
+        let p = Picture { mime: "image/png".into(), data: "QUJD".into() };
+        let parts = user_parts("hello", Some(&p));
+        assert_eq!(parts[0]["inlineData"]["mimeType"], "image/png");
+        assert_eq!(parts[1]["text"], "hello");
+        assert_eq!(user_parts("hello", None).as_array().unwrap().len(), 1);
     }
 
     #[test]

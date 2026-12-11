@@ -9,7 +9,9 @@ import {
   ArrowDownIcon,
   ArrowLeftIcon,
   ArrowRightIcon,
+  ArrowRight02Icon,
   ArrowUpIcon,
+  ArrowUpDownIcon,
   BanIcon,
   BookBookmark02Icon,
   BookOpenIcon,
@@ -85,6 +87,8 @@ import {
   MapsSearchIcon,
   MapPinIcon,
   MaximizeScreenIcon,
+  MinimizeScreenIcon,
+  AiMagicIcon,
   MessageSquareIcon,
   MilestoneIcon,
   MinusIcon,
@@ -179,6 +183,7 @@ export const AppWindow = make(AppWindowIcon, 'AppWindow')
 export const ArrowDown = make(ArrowDownIcon, 'ArrowDown')
 export const ArrowLeft = make(ArrowLeftIcon, 'ArrowLeft')
 export const ArrowRight = make(ArrowRightIcon, 'ArrowRight')
+export const ArrowRight02 = make(ArrowRight02Icon, 'ArrowRight02')
 export const ArrowUp = make(ArrowUpIcon, 'ArrowUp')
 export const Ban = make(BanIcon, 'Ban')
 export const BookBookmark = make(BookBookmark02Icon, 'BookBookmark')
@@ -207,6 +212,7 @@ export const Copy = make(CopyIcon, 'Copy')
 export const CornerDownRight = make(CornerDownRightIcon, 'CornerDownRight')
 export const Crown = make(CrownIcon, 'Crown')
 export const Database = make(DatabaseIcon, 'Database')
+export const ArrowUpDown = make(ArrowUpDownIcon, 'ArrowUpDown')
 export const Dices = make(DicesIcon, 'Dices')
 export const DoorOpen = make(DoorOpenIcon, 'DoorOpen')
 export const Download = make(DownloadIcon, 'Download')
@@ -243,6 +249,8 @@ export const Keyboard = make(KeyboardIcon, 'Keyboard')
 export const MoreHorizontal = make(MoreHorizontalIcon, 'MoreHorizontal')
 export const MapPin = make(MapPinIcon, 'MapPin')
 export const Maximize2 = make(MaximizeScreenIcon, 'Maximize2')
+export const Minimize2 = make(MinimizeScreenIcon, 'Minimize2')
+export const AiMagic = make(AiMagicIcon, 'AiMagic')
 export const MessageSquare = make(MessageSquareIcon, 'MessageSquare')
 export const Milestone = make(MilestoneIcon, 'Milestone')
 export const Minus = make(MinusIcon, 'Minus')

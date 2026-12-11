@@ -1,19 +1,16 @@
-// ─── Game Database Filter popover ────────────────────────────────────────────
-// Provides per-tab filter controls (faction, tier, slot, rarity, school,
-// map category) as a live-update Popover. No Apply button — changes are
-// immediately reflected. State is persisted to localStorage.
+// ─── Game Database filter sidebar ────────────────────────────────────────────
+// Per-tab filter sections (faction, tier, slot, rarity, school, map category, biome, size) in the
+// Game Database's left column. No Apply button: changes show at once. State is persisted to localStorage.
 
-import { useState } from 'react'
-import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover'
-import { cn } from '@/lib/utils'
-import { Button } from '@/components/ui/button'
-import { SlidersHorizontal } from '@/components/ui/icons'
+import type { ReactNode } from 'react'
+import { ChevronLeft, SlidersHorizontal } from '@/components/ui/icons'
 import type { CatalogCreature, CatalogArtifact, CatalogSpell } from '@/lib/catalog/types'
 import { FACTION_ORDER } from '@/lib/factions'
 import { DECORATION_SUBCATEGORY_ORDER, decorationSubcategoryName, type DecorationSubcategory } from '@/lib/map-grid/decoration-subcategories'
 import { INTERACTABLE_SUBCATEGORY_ORDER, interactableSubcategoryName, type InteractableSubcategory } from '@/lib/map-grid/interactable-subcategories'
 import { SIZE_ORDER } from '@/lib/map-grid/object-size'
-import FilterRows, {
+import FilterCheckGroup from './FilterCheckGroup'
+import {
   type FilterGroup,
   makeFilterGroup,
   mergeFilterGroup,
@@ -142,103 +139,6 @@ interface CatalogShape {
   spells:     CatalogSpell[]
 }
 
-// ─── Map Objects tabs ─────────────────────────────────────────────────────────
-// Vertical tabs like the map settings dialog: Category, then the sub-category lists of Interactables and Decorations (each hidden while its category
-// switch is off), then Biome and Size. Every list works as in the Map Grid object browser: all on is everything, turning keys off narrows it.
-
-type MapObjectTab = 'category' | 'interactables' | 'decorations' | 'biome' | 'size'
-
-function MapObjectTabs({ value, update }: { value: GameDatabaseFilterState; update: (key: keyof GameDatabaseFilterState) => (g: FilterGroup) => void }) {
-  const { t } = useTranslation()
-  const [tab, setTab] = useState<MapObjectTab>('category')
-  const tabs: MapObjectTab[] = [
-    'category',
-    ...(value.mapCategories.enabled.interactables !== false ? (['interactables'] as const) : []),
-    ...(value.mapCategories.enabled.environments !== false ? (['decorations'] as const) : []),
-    'biome',
-    'size',
-  ]
-  // The tab being shown can disappear when its category is switched off.
-  const shown = tabs.includes(tab) ? tab : 'category'
-  const label = (id: MapObjectTab) => {
-    switch (id) {
-      case 'category': return t('catalog.gameDatabaseFilter.category')
-      case 'interactables': return t('catalog.mapCategories.interactables')
-      case 'decorations': return t('catalog.mapCategories.environments')
-      case 'biome': return t('catalog.gameDatabaseFilter.biome')
-      case 'size': return t('catalog.gameDatabaseFilter.size')
-    }
-  }
-  return (
-    <div className="flex h-[min(24rem,calc(100vh-14rem))] gap-3">
-      <div role="tablist" aria-orientation="vertical" className="flex w-24 shrink-0 flex-col gap-1">
-        {tabs.map((id) => (
-          <button
-            key={id}
-            type="button"
-            role="tab"
-            aria-selected={shown === id}
-            onClick={() => setTab(id)}
-            className={cn(
-              'rounded-md px-2 py-1.5 text-left text-xs transition-colors',
-              shown === id ? 'bg-accent font-medium text-accent-foreground' : 'text-muted-foreground hover:bg-accent/50',
-            )}
-          >
-            {label(id)}
-          </button>
-        ))}
-      </div>
-      <div role="tabpanel" className="min-w-0 flex-1 overflow-y-auto pr-1">
-        {shown === 'category' && (
-          <FilterRows
-            label={label('category')}
-            group={value.mapCategories}
-            keys={MAP_CATEGORIES}
-            labelFor={(k) => t(`catalog.mapCategories.${k as MapCategoryKey}`)}
-            onChange={update('mapCategories')}
-          />
-        )}
-        {shown === 'interactables' && (
-          <FilterRows
-            label={label('interactables')}
-            group={value.mapInteractableSubs}
-            keys={INTERACTABLE_SUBS}
-            labelFor={(k) => interactableSubcategoryName(k as InteractableSubcategory)}
-            onChange={update('mapInteractableSubs')}
-          />
-        )}
-        {shown === 'decorations' && (
-          <FilterRows
-            label={label('decorations')}
-            group={value.mapDecorationSubs}
-            keys={DECORATION_SUBS}
-            labelFor={(k) => decorationSubcategoryName(k as DecorationSubcategory)}
-            onChange={update('mapDecorationSubs')}
-          />
-        )}
-        {shown === 'biome' && (
-          <FilterRows
-            label={label('biome')}
-            group={value.mapBiomes}
-            keys={MAP_BIOMES}
-            labelFor={(k) => (k === 'none' ? t('catalog.gameDatabaseFilter.noBiome') : k)}
-            onChange={update('mapBiomes')}
-          />
-        )}
-        {shown === 'size' && (
-          <FilterRows
-            label={label('size')}
-            group={value.mapSizes}
-            keys={[...SIZE_ORDER]}
-            labelFor={(k) => (k === 'other' ? t('mapGrid.objectBrowserPanel.sizeOther') : k)}
-            onChange={update('mapSizes')}
-          />
-        )}
-      </div>
-    </div>
-  )
-}
-
 // ─── Main component ───────────────────────────────────────────────────────────
 
 interface Props {
@@ -246,11 +146,17 @@ interface Props {
   catalog:   CatalogShape
   value:     GameDatabaseFilterState
   onChange:  (s: GameDatabaseFilterState) => void
+  /** Also clears the view's own toggles (only used / only favourites) when the filters are reset. */
+  onReset?:  () => void
+  /** Sections above the tab's own ones. */
+  children?: ReactNode
+  /** The whole sidebar folds to a narrow rail. */
+  collapsed: boolean
+  onToggleCollapsed: () => void
 }
 
-export default function GameDatabaseFilter({ activeTab, catalog, value, onChange }: Props) {
+export default function GameDatabaseFilter({ activeTab, catalog, value, onChange, onReset, children, collapsed, onToggleCollapsed }: Props) {
   const { t } = useTranslation()
-  if (activeTab === 'skills') return null
 
   // Derive dynamic option lists from catalog
   const artifactSlots  = [...new Set(catalog.artifacts.map((a) => a.slot).filter(Boolean) as string[])].sort()
@@ -271,96 +177,96 @@ export default function GameDatabaseFilter({ activeTab, catalog, value, onChange
     }
     onChange(next)
     saveFilter(next)
+    onReset?.()
   }
 
-  return (
-    <Popover>
-      <PopoverTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="relative h-7 w-7 shrink-0"
-          title={t('catalog.gameDatabaseFilter.filterItems')}
+  const mapObjectsOn = activeTab === 'mapObjects'
+  if (collapsed) {
+    return (
+      <aside className="flex w-12 shrink-0 flex-col items-center border-r border-border bg-primary/10 py-3">
+        <button
+          type="button"
+          onClick={onToggleCollapsed}
+          title={t('catalog.gameDatabaseDialog.showFilters')}
+          aria-label={t('catalog.gameDatabaseDialog.showFilters')}
+          aria-expanded={false}
+          className="relative flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
         >
-          <SlidersHorizontal className="h-3.5 w-3.5" />
-          {isFilterActive(value, activeTab) && (
-            <span className="absolute top-0.5 right-0.5 h-1.5 w-1.5 rounded-full bg-primary" />
-          )}
-        </Button>
-      </PopoverTrigger>
+          <SlidersHorizontal aria-hidden className="h-4 w-4" />
+          {isFilterActive(value, activeTab) && <span aria-hidden className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-primary" />}
+        </button>
+      </aside>
+    )
+  }
+  return (
+    <aside className="flex w-60 shrink-0 flex-col border-r border-border bg-primary/10 xl:w-64">
+      <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-3.5">
+        <button
+          type="button"
+          onClick={onToggleCollapsed}
+          title={t('catalog.gameDatabaseDialog.hideFilters')}
+          aria-expanded
+          className="flex items-center gap-2 rounded-md text-base font-semibold transition-colors hover:text-primary"
+        >
+          <SlidersHorizontal aria-hidden className="h-4 w-4 text-muted-foreground" />
+          {t('catalog.gameDatabaseDialog.filters')}
+          {isFilterActive(value, activeTab) && <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-primary" />}
+        </button>
+        <span className="flex items-center gap-1">
+          <button type="button" className="text-xs font-semibold text-primary hover:underline" onClick={handleReset}>{t('shared.resetFilters')}</button>
+          <button
+            type="button"
+            onClick={onToggleCollapsed}
+            title={t('catalog.gameDatabaseDialog.hideFilters')}
+            aria-label={t('catalog.gameDatabaseDialog.hideFilters')}
+            aria-expanded
+            className="flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+          >
+            <ChevronLeft aria-hidden className="h-4 w-4" />
+          </button>
+        </span>
+      </div>
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        {children}
 
-      <PopoverContent className={`${activeTab === 'mapObjects' ? 'w-[26rem]' : 'w-56'} max-h-[80vh] overflow-y-auto p-3 space-y-4 text-sm`} align="end">
-        {/* ── Heroes ── */}
         {activeTab === 'heroes' && (
-          <FilterRows
-            label={t('common.statsDialog.faction')}
-            group={value.factions}
-            keys={FACTIONS}
-            labelFor={(k) => k}
-            onChange={update('factions')}
-          />
+          <FilterCheckGroup defaultOpen label={t('common.statsDialog.faction')} group={value.factions} keys={FACTIONS} labelFor={(k) => k} onChange={update('factions')} />
         )}
 
-        {/* ── Creatures ── */}
         {activeTab === 'creatures' && (
           <>
-            <FilterRows
-              label={t('common.statsDialog.faction')}
-              group={value.factions}
-              keys={FACTIONS}
-              labelFor={(k) => k}
-              onChange={update('factions')}
-            />
-            <FilterRows
-              label={t('common.spellBanDialog.tier')}
-              group={value.tiers}
-              keys={CREATURE_TIERS.map(String)}
-              labelFor={(k) => `Tier ${k}`}
-              onChange={update('tiers')}
-            />
+            <FilterCheckGroup defaultOpen label={t('common.statsDialog.faction')} group={value.factions} keys={FACTIONS} labelFor={(k) => k} onChange={update('factions')} />
+            <FilterCheckGroup defaultOpen label={t('common.spellBanDialog.tier')} group={value.tiers} keys={CREATURE_TIERS.map(String)} labelFor={(k) => `Tier ${k}`} columns={2} onChange={update('tiers')} />
           </>
         )}
 
-        {/* ── Artifacts ── */}
         {activeTab === 'artifacts' && (
           <>
-            <FilterRows
-              label={t('common.artifactBanDialog.slot')}
-              group={value.slots}
-              keys={artifactSlots}
-              labelFor={(k) => k}
-              onChange={update('slots')}
-            />
-            <FilterRows
-              label={t('common.artifactBanDialog.rarity')}
-              group={value.rarities}
-              keys={artifactRarities}
-              labelFor={(k) => k}
-              onChange={update('rarities')}
-            />
+            <FilterCheckGroup defaultOpen label={t('common.artifactBanDialog.slot')} group={value.slots} keys={artifactSlots} labelFor={(k) => k} onChange={update('slots')} />
+            <FilterCheckGroup defaultOpen label={t('common.artifactBanDialog.rarity')} group={value.rarities} keys={artifactRarities} labelFor={(k) => k} onChange={update('rarities')} />
           </>
         )}
 
-        {/* ── Spells ── */}
         {activeTab === 'spells' && (
-          <FilterRows
-            label={t('common.spellBanDialog.school')}
-            group={value.schools}
-            keys={SCHOOLS}
-            labelFor={(k) => k}
-            onChange={update('schools')}
-          />
+          <FilterCheckGroup defaultOpen label={t('common.spellBanDialog.school')} group={value.schools} keys={SCHOOLS} labelFor={(k) => k} onChange={update('schools')} />
         )}
 
-        {/* ── Map Objects: tabs, like the map settings ── */}
-        {activeTab === 'mapObjects' && <MapObjectTabs value={value} update={update} />}
-
-        <div className="pt-1 border-t border-border">
-          <Button variant="ghost" size="sm" className="w-full h-7 text-xs" onClick={handleReset}>
-            {t('shared.resetFilters')}
-          </Button>
-        </div>
-      </PopoverContent>
-    </Popover>
+        {/* Map objects: the sub-category lists of Interactables and Decorations show only while their category switch is on.
+            Every list works as in the Map Grid object browser: all on is everything, turning keys off narrows it. */}
+        {mapObjectsOn && (
+          <>
+            <FilterCheckGroup defaultOpen label={t('catalog.gameDatabaseFilter.category')} group={value.mapCategories} keys={MAP_CATEGORIES} labelFor={(k) => t(`catalog.mapCategories.${k as MapCategoryKey}`)} onChange={update('mapCategories')} />
+            {value.mapCategories.enabled.interactables !== false && (
+              <FilterCheckGroup label={t('catalog.mapCategories.interactables')} group={value.mapInteractableSubs} keys={INTERACTABLE_SUBS} labelFor={(k) => interactableSubcategoryName(k as InteractableSubcategory)} onChange={update('mapInteractableSubs')} />
+            )}
+            {value.mapCategories.enabled.environments !== false && (
+              <FilterCheckGroup label={t('catalog.mapCategories.environments')} group={value.mapDecorationSubs} keys={DECORATION_SUBS} labelFor={(k) => decorationSubcategoryName(k as DecorationSubcategory)} onChange={update('mapDecorationSubs')} />
+            )}
+            <FilterCheckGroup label={t('catalog.gameDatabaseFilter.biome')} group={value.mapBiomes} keys={MAP_BIOMES} labelFor={(k) => (k === 'none' ? t('catalog.gameDatabaseFilter.noBiome') : k)} onChange={update('mapBiomes')} />
+            <FilterCheckGroup defaultOpen label={t('catalog.gameDatabaseFilter.size')} group={value.mapSizes} keys={[...SIZE_ORDER]} labelFor={(k) => (k === 'other' ? t('mapGrid.objectBrowserPanel.sizeOther') : k)} columns={2} onChange={update('mapSizes')} />
+          </>
+        )}
+      </div>
+    </aside>
   )
 }

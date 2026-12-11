@@ -9,7 +9,7 @@ mod game_dir;
 mod h3_dir;
 mod text_writer;
 
-use text_writer::{GeneratedText, Provider, StoryDraft, TextRequest, WriterError};
+use text_writer::{GeneratedText, ModelLevel, Picture, Provider, StoryDraft, TextRequest, WriterError, ZonePlanDraft};
 
 // ─── File > Open Recent ──────────────────────────────────────────────────────
 // The list itself lives in the frontend (recent-files.ts); this only draws it into the native submenu. Each entry's menu id is
@@ -184,6 +184,12 @@ fn text_writer_set_key(provider: Provider, key: String) -> Result<(), WriterErro
     text_writer::set_key(provider, &key)
 }
 
+/// Light, standard or advanced model (Gemini only); sent at startup and when the user changes it.
+#[tauri::command]
+fn text_writer_set_level(level: ModelLevel) {
+    text_writer::set_level(level)
+}
+
 #[tauri::command]
 fn text_writer_has_key(provider: Provider) -> bool {
     text_writer::has_key(provider)
@@ -229,6 +235,28 @@ async fn story_import(
     lang: String,
 ) -> Result<StoryDraft, WriterError> {
     text_writer::import_story(provider, &text, &lang, &writer_status(&app)).await
+}
+
+#[tauri::command]
+async fn map_plan(
+    app: tauri::AppHandle,
+    provider: Provider,
+    text: String,
+    picture: Option<Picture>,
+) -> Result<ZonePlanDraft, WriterError> {
+    text_writer::plan_map(provider, &text, picture, &writer_status(&app)).await
+}
+
+/// The current plan and a wish for changing it, in; the updated plan out.
+#[tauri::command]
+async fn map_plan_refine(
+    app: tauri::AppHandle,
+    provider: Provider,
+    description: String,
+    plan: String,
+    change: String,
+) -> Result<ZonePlanDraft, WriterError> {
+    text_writer::refine_plan(provider, &description, &plan, &change, &writer_status(&app)).await
 }
 
 /// The game's install folder (see game_dir.rs), or None when not found.
@@ -581,11 +609,14 @@ pub fn run() {
             detect_h3_dir,
             text_writer_set_key,
             text_writer_has_key,
+            text_writer_set_level,
             text_writer_clear_key,
             text_writer_check,
             text_writer_test,
             text_writer_generate,
             story_import,
+            map_plan,
+            map_plan_refine,
             set_recent_files,
             set_menu_labels
         ])

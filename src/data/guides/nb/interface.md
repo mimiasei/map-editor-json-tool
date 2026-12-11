@@ -10,7 +10,7 @@ Verktøylinjen har to faner. **Kart** er karteditoren. **Oppdrag** er editoren f
 
 ## Startskjerm {#start-screen}
 
-Kart-fanen viser startskjermen så lenge ingen kart er åpent: **Nytt kart**, **Åpne kart**, **Generer tilfeldig kart**, **Importer H3-kart** og **Nylige filer**. Bare skrivebordsappen åpner og lagrer .map-filer.
+Kart-fanen viser startskjermen så lenge ingen kart er åpent: **Nytt kart**, **Åpne kart**, **Generer tilfeldig kart**, **AI Map Setup**, **Importer H3-kart** og **Nylige filer**. Bare skrivebordsappen åpner og lagrer .map-filer. Hver nylige fil viser et lite bilde av kartet, tatt ved siste åpning eller lagring.
 
 Når du lukker kartet med X-en, tar **Tilbake til kartet** deg tilbake. Kartet forblir åpent, og ulagrede endringer beholdes.
 

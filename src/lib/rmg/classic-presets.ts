@@ -192,7 +192,7 @@ export function buildTuningDefaults(schema: RmgSchema, treasureGuardShare: numbe
       banned: [],
     },
     layout: {
-      _about:'Relative chance of each zone layout per map (0 disables one). ring: players and neutral zones alternate on one ring; ringCenter: ring plus a richer treasure zone in the middle; innerRing: players outside, neutral zones in an inner ring; doubleNeutral: two neutral zones between neighbours; pockets: ring plus a dead-end treasure pocket per player; hub: every player has a spoke to a shared center. Some layouts are only used up to a player count (doubleNeutral, pockets, hub: 4; innerRing: 7) or on maps big enough for their zones; otherwise ring is used.',
+      _about:'Relative chance of each zone layout per map (0 disables one). ring: players and neutral zones alternate on one ring; ringCenter: ring plus a richer treasure zone in the middle; innerRing: players outside, neutral zones in an inner ring; doubleNeutral: two neutral zones between neighbours; pockets: ring plus a dead-end treasure pocket per player; hub: every player has a spoke to a shared center; wheel: the hub with its spokes linked around the rim; twoLanes: an outer and an inner neutral route between neighbours; gatehouse: each player is a dead end behind one gate zone on a shared inner ring. Some layouts are only used up to a player count (doubleNeutral, pockets, hub, wheel, twoLanes, gatehouse: 4; innerRing: 7) or on maps big enough for their zones; otherwise ring is used.',
       weights: Object.fromEntries(LAYOUT_ARCHETYPES.map((a) => [a, 1])),
     },
     guards: {
@@ -224,10 +224,8 @@ export function randomInSliderBand(min: number, max: number, loPct: number, hiPc
  *  be drawn from `Math.random` regardless of the seed). Shared by the
  *  dialog and the headless CLI path (issue #258). */
 export function buildClassicOptions(settings: ClassicSettings, rng: () => number, tuning: RmgTuning = EMPTY_TUNING) {
-  // Elevation like the game's RMG: hills follow its per-zone layouts
-  // (`gameElevationLayouts`, map_schemas/Default.mrmg.json — `hillChance` just
-  // enables them). The game itself never lowers ground, and hand-crafted maps
-  // rarely do, so valleys stay rare (0-5%).
+  // The elevated area is a random 15-60% of the elevation slider; valleys (any nonzero valleyChance) take at most 20% of it, as the game itself never lowers ground and hand-crafted maps rarely do.
+  const hillChance = randomInSliderBand(0, 1, 0.15, 0.6, rng)
   const valleyChance = rng() * (tuning.elevation.valleyChanceMax ?? DEFAULT_VALLEY_CHANCE_MAX)
   return {
     ...DEFAULT_TEMPLATE_OVERRIDES,
@@ -245,9 +243,8 @@ export function buildClassicOptions(settings: ClassicSettings, rng: () => number
     zoneJaggedness: randomInSliderBand(0, 1, 0, 0.70, rng),
     zoneSpread: randomInSliderBand(0.5, 1.8, 0.10, 1.0, rng),
     organicTerrainBlending: randomInSliderBand(0, 1, 0, 0.50, rng),
-    hillChance: 1,
+    hillChance,
     valleyChance,
-    gameElevationLayouts: true,
     disabledInteractableSids: [] as string[],
   }
 }

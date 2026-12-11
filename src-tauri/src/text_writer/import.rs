@@ -33,6 +33,9 @@ pub struct Slot {
     pub cardinality: String,
     pub min: u32,
     pub entity_kind: String,
+    /** In a map plan: the zone this slot's town, guards or sites are in. */
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub zone: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -128,6 +131,12 @@ fn key_ok(k: &str) -> bool {
         && k.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_')
 }
 
+/// The same repair and checks as `parse_and_validate`, for an outline that arrives inside a map plan.
+pub fn clean_outline(d: &mut StoryDraft) -> Result<(), String> {
+    repair(d);
+    validate(d)
+}
+
 pub fn parse_and_validate(raw: &str) -> Result<StoryDraft, String> {
     let mut draft: StoryDraft = serde_json::from_str(raw.trim())
         .map_err(|e| format!("the outline did not match the required shape ({e})"))?;
@@ -208,6 +217,7 @@ fn repair(d: &mut StoryDraft) {
                 cardinality: card.into(),
                 min: if card == "one" { 1 } else { 2 },
                 entity_kind: kind.into(),
+                zone: None,
             }),
         }
     }

@@ -10,7 +10,7 @@ The toolbar has two tabs. **Map** is the map editor. **Quests** is the quest and
 
 ## Start screen {#start-screen}
 
-The Map tab shows the start screen while no map is open: **New Map**, **Open map**, **Generate Random Map**, **Import H3 map** and **Recent files**. Only the desktop app opens and saves .map files.
+The Map tab shows the start screen while no map is open: **New Map**, **Open map**, **Generate Random Map**, **AI Map Setup**, **Import H3 map** and **Recent files**. Only the desktop app opens and saves .map files. Each recent file shows a small picture of its map, taken when the file was last opened or saved.
 
 After you close the map with its X, **Back to map** returns to it. The map stays open and unsaved changes are kept.
 

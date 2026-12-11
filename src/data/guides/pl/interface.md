@@ -10,7 +10,7 @@ Pasek narzędzi ma dwie karty. **Mapa** to edytor map. **Zadania** to edytor zad
 
 ## Ekran startowy {#start-screen}
 
-Karta Mapa pokazuje ekran startowy, gdy żadna mapa nie jest otwarta: **Nowa mapa**, **Otwórz mapę**, **Generuj losową mapę**, **Importuj mapę H3** i **Ostatnie pliki**. Tylko aplikacja na komputer otwiera i zapisuje pliki .map.
+Karta Mapa pokazuje ekran startowy, gdy żadna mapa nie jest otwarta: **Nowa mapa**, **Otwórz mapę**, **Generuj losową mapę**, **AI Map Setup**, **Importuj mapę H3** i **Ostatnie pliki**. Tylko aplikacja na komputer otwiera i zapisuje pliki .map. Każdy ostatni plik pokazuje mały obraz swojej mapy, zrobiony przy ostatnim otwarciu lub zapisie.
 
 Gdy zamkniesz mapę jej X-em, **Wróć do mapy** ją przywraca. Mapa zostaje otwarta, a niezapisane zmiany są zachowane.
 

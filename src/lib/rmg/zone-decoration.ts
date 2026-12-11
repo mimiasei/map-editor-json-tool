@@ -555,6 +555,15 @@ function scatterCluster(
   return placements
 }
 
+const TREE_SID = /tree|palm|stump|forest/
+const ROCK_SID = /rock|hill_/
+const MOUNTAIN_SID = /^mountain_|_mountain|^mountains?$/
+
+/** The scenery family of a decoration sid, or null for anything else (pools, logs, walkables, ...). Rocks and hills count as rocks. */
+export function sceneryFamily(sid: string): 'trees' | 'mountains' | 'rocks' | null {
+  return MOUNTAIN_SID.test(sid) ? 'mountains' : ROCK_SID.test(sid) ? 'rocks' : TREE_SID.test(sid) ? 'trees' : null
+}
+
 export interface ScatterObstaclesOptions {
   sizeX: number
   sizeZ: number
@@ -581,6 +590,8 @@ export interface ScatterObstaclesOptions {
    *  per-zone via rmg-template-import.ts). A zone with no entry here still
    *  uses the flat `density`-derived default above. */
   densityByZone?: Map<number, number>
+  /** Multiplies every zone's density, the per-zone ones a game template brings included (1 = unchanged). */
+  densityScale?: number
   /** Per-zone cluster tuning (Stage 3c — a template's own
    *  `zoneLayouts[].ambientPickupDistribution`, applied here as: (1)
    *  `groupSizeWeights` picks each cluster's own target size instead of a
@@ -800,7 +811,7 @@ function zoneNodeDistances(candidateTiles: number[], sizeX: number, center: Zone
 export function scatterZoneObstacles(options: ScatterObstaclesOptions): ZonePlacement[] {
   const {
     sizeX, sizeZ, zones, centers, tilesByZone, zoneBiome, catalogById, mapObjects, excludedNodes, state, rng,
-    density = 0.35, densityByZone, ambientPickupByZone, roadDistanceField, roadDecayStrength = 0, coOccurrenceStrength = 0,
+    density = 0.35, densityByZone, densityScale = 1, ambientPickupByZone, roadDistanceField, roadDecayStrength = 0, coOccurrenceStrength = 0,
     levelsMap, climbsMap, elevationDecayStrength = 0, rmgEnvironmentAssets, forcedMountainSpots = [], walkableNodes = new Set<number>(),
   } = options
   // Cross-biome borrowing and per-biome exclusions (biome-decoration-mix.ts) are baked into
@@ -837,7 +848,7 @@ export function scatterZoneObstacles(options: ScatterObstaclesOptions): ZonePlac
     // entirely for the same reason (buildability); this is the obstacle-
     // density equivalent, softer than a full skip since some scenery still
     // reads as a lived-in start.
-    const zoneDensity = densityByZone?.get(zone.id) ?? (zone.kind === 'player' ? density * 0.6 : density)
+    const zoneDensity = Math.min(1, (densityByZone?.get(zone.id) ?? (zone.kind === 'player' ? density * 0.6 : density)) * densityScale)
     const freeTiles = tiles.filter((node) => !excludedNodes.has(node))
     if (freeTiles.length === 0) continue
     // Real distance-to-road density decay (issue #224) and elevation/climb-

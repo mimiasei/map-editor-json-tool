@@ -6,10 +6,11 @@ interface Props {
   settings: ClassicSettings
   onChange: (update: (prev: ClassicSettings) => ClassicSettings) => void
   disabled?: boolean
+  card?: boolean
 }
 
 /** The Generate Random Map dialog's win conditions: the shared editor over the generator settings. */
-export default function WinConditionsPanel({ settings, onChange, disabled }: Props) {
+export default function WinConditionsPanel({ settings, onChange, disabled, card }: Props) {
   const setOptions = (patch: Partial<WinOptions>) => onChange((prev) => ({ ...prev, winOptions: { ...(prev.winOptions ?? DEFAULT_WIN_OPTIONS), ...patch } }))
   const setActive = (next: WinConditionId[]) => onChange((prev) => ({ ...prev, winConditions: next.length === 1 && next[0] === 'classic' ? undefined : next }))
   return (
@@ -19,6 +20,7 @@ export default function WinConditionsPanel({ settings, onChange, disabled }: Pro
       onActiveChange={setActive}
       onOptionsChange={setOptions}
       disabled={disabled}
+      card={card}
       idPrefix="rmg-win"
     />
   )

@@ -59,6 +59,8 @@ export function buildHeroStartItemsQuest(heroes: HeroMap, sid: string, skip: Set
     sid,
     comment: HERO_ITEMS_QUEST_COMMENT,
     activeOnStart: true,
+    // Without a name the quest log lists it as "NULL" (seen on a generated map): it only gives items, so it is kept out of the log.
+    hidden: true,
     sharing: 'Clone',
     subQuests: [
       {
