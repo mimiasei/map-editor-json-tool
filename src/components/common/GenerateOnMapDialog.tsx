@@ -243,7 +243,14 @@ export default function GenerateOnMapDialog({ open, onOpenChange }: Props) {
   const setLayout = (on: boolean) => { setTerrainOn(on); setBordersOn(on); setWaterOn(on); setElevationOn(on); setRoadsOn(on); setRiversOn(on) }
   const setObjects = (on: boolean) => { setMinesOn(on); setTreasuresOn(on); setDecorationsOn(on); setInteractablesOn(on); setEncountersOn(on) }
   // Pressed while every switch is on (the raw switches: Borders can be on but held back when the map has no zones); pressing it again clears them all.
-  const everythingOn = terrainOn && bordersOn && waterOn && elevationOn && roadsOn && riversOn && minesOn && treasuresOn && decorationsOn && interactablesOn && encountersOn
+  const layoutAll = terrainOn && bordersOn && waterOn && elevationOn && roadsOn && riversOn
+  const layoutNone = !terrainOn && !bordersOn && !waterOn && !elevationOn && !roadsOn && !riversOn
+  const objectsAll = minesOn && treasuresOn && decorationsOn && interactablesOn && encountersOn
+  const objectsNone = !minesOn && !treasuresOn && !decorationsOn && !interactablesOn && !encountersOn
+  const everythingOn = layoutAll && objectsAll
+  const layoutOnly = layoutAll && objectsNone
+  const objectsOnly = layoutNone && objectsAll
+  const presetCls = (pressed: boolean) => cn('inline-flex items-center rounded-md border px-2.5 py-1 text-xs font-medium transition-colors disabled:opacity-50', pressed ? 'border-primary/50 bg-accent text-accent-foreground' : 'border-border bg-card hover:bg-accent/50')
   const resetAll = () => {
     setRichness('medium'); setDifficulty('normal')
     setTerrainOn(false); setTerrainMode(definedAreaCount > 0 ? 'defined' : 'zones'); setTerrainScope('unpainted'); setTerrainBiomes(new Set(ALL_BIOMES))
@@ -433,9 +440,9 @@ export default function GenerateOnMapDialog({ open, onOpenChange }: Props) {
               </div>
               <div className="ml-auto flex items-center gap-1.5">
                 <span className="text-xs font-semibold text-muted-foreground">{g('presets')}</span>
-                <Button type="button" size="sm" variant="outline" className="h-6 rounded-full px-2.5 text-[11px]" disabled={finishMode} onClick={() => { setLayout(true); setObjects(false) }}>{g('presetLayout')}</Button>
-                <Button type="button" size="sm" variant="outline" className="h-6 rounded-full px-2.5 text-[11px]" disabled={finishMode} onClick={() => { setLayout(false); setObjects(true) }}>{g('presetObjects')}</Button>
-                <Button type="button" size="sm" variant={everythingOn ? 'default' : 'outline'} aria-pressed={everythingOn} className="h-6 rounded-full px-2.5 text-[11px]" disabled={finishMode} onClick={() => { setLayout(!everythingOn); setObjects(!everythingOn) }}>{g(everythingOn ? 'presetNone' : 'presetAll')}</Button>
+                <button type="button" aria-pressed={layoutOnly} className={presetCls(layoutOnly)} disabled={finishMode} onClick={() => { setLayout(true); setObjects(false) }}>{g('presetLayout')}</button>
+                <button type="button" aria-pressed={objectsOnly} className={presetCls(objectsOnly)} disabled={finishMode} onClick={() => { setLayout(false); setObjects(true) }}>{g('presetObjects')}</button>
+                <button type="button" aria-pressed={everythingOn} className={presetCls(everythingOn)} disabled={finishMode} onClick={() => { setLayout(!everythingOn); setObjects(!everythingOn) }}>{g(everythingOn ? 'presetNone' : 'presetAll')}</button>
               </div>
             </div>
           </div>
