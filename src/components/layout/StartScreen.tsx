@@ -14,6 +14,9 @@ import { cn } from '@/lib/utils'
 import { useMapContextStore } from '@/store/useMapContextStore'
 import { useViewBridgeStore } from '@/store/useViewBridgeStore'
 
+// Screenshots of maps at 100% zoom, bundled by Vite. The hero frame shows a random crop of a random one.
+const HERO_PICTURES = Object.values(import.meta.glob<string>('@/assets/start-maps/*.png', { eager: true, query: '?url', import: 'default' }))
+
 const AUTHOR = 'Mikkel Syse Grøsland'
 const RECENT_SHOWN = 3
 const H2 = 'text-3xl font-bold tracking-tight text-foreground'
@@ -66,6 +69,11 @@ function OpenRow({ icon, title, text, onClick }: { icon: ReactNode; title: strin
 export default function StartScreen() {
   const { t, i18n } = useTranslation()
   const desktop = isTauri()
+  // object-fit none keeps the picture at its own size and object-position slides it, so any percentage still covers the frame as long as the picture is larger than it (the frame is 500x165, the pictures are at least 887x475).
+  const [hero] = useState(() => ({
+    src: HERO_PICTURES[Math.floor(Math.random() * HERO_PICTURES.length)],
+    position: Math.round(Math.random() * 100) + '% ' + Math.round(Math.random() * 100) + '%',
+  }))
   const [version, setVersion] = useState<string | null>(null)
   const [recent, setRecent] = useState<RecentFile[]>(() => (desktop ? getRecentFiles() : []))
   // A loaded map is still there when the Map Grid's X brought us here.
@@ -95,7 +103,7 @@ export default function StartScreen() {
 
   return (
     <div data-start-screen className="relative flex h-full flex-col overflow-hidden rounded-lg bg-background">
-      <div className="min-h-0 flex-1 overflow-auto px-8 py-14 sm:px-14 lg:px-24">
+      <div className="min-h-0 flex-1 overflow-none px-8 py-14 sm:px-14 lg:px-24">
         <div className="mx-auto max-w-[1280px] space-y-12">
           {mapLoaded && (
             <Button size="lg" className="w-full gap-2" onClick={openMapGrid}>
@@ -104,10 +112,15 @@ export default function StartScreen() {
             </Button>
           )}
 
-          <header className="space-y-3">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">{t('startScreen.title')}</p>
-            <h1 data-skin-display className="text-5xl font-bold tracking-tight text-foreground">{t('startScreen.heading')}</h1>
-            <p className="max-w-2xl text-lg text-muted-foreground">{t('startScreen.tagline')}</p>
+          <header className="flex items-start justify-between gap-10">
+            <div className="space-y-3">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">{t('startScreen.title')}</p>
+              <h1 data-skin-display className="text-5xl font-bold tracking-tight text-foreground">{t('startScreen.heading')}</h1>
+              <p className="max-w-2xl text-lg text-muted-foreground">{t('startScreen.tagline')}</p>
+            </div>
+            {hero.src && (
+              <img src={hero.src} alt="" draggable={false} style={{ objectPosition: hero.position }} className="hidden h-[165px] w-[500px] shrink-0 rounded-xl border border-border object-none lg:block" />
+            )}
           </header>
 
           <section className="space-y-4">
