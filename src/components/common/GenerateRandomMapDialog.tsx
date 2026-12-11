@@ -266,6 +266,8 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
     // had no visual representation at all in this canvas.
     if (levelsMap) {
       for (const [node, tint] of buildElevationTintMap(levelsMap)) {
+        // Water keeps its exact colour: its level sits below the land, so the tint would darken the whole sea.
+        if (waterMap[node]) continue
         const x = node % sizeX
         const z = Math.floor(node / sizeX)
         ctx.fillStyle = tint === 'lighter' ? 'rgba(255, 255, 255, 0.35)' : 'rgba(0, 0, 0, 0.3)'
