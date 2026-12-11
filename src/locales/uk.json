@@ -1775,6 +1775,7 @@
       "presetLayout": "Лише рельєф",
       "presetObjects": "Лише об’єкти",
       "presetAll": "Усе",
+      "presetNone": "Нічого",
       "done": "Додано: клітинок місцевості {{terrain}}, клітинок води перешкод на межах {{borders}}, {{water}}, клітинок пагорбів/долин {{elevation}}, клітинок доріг {{roads}}, клітинок річок {{rivers}}, об’єктів скарбів об’єктів шахт {{mines}}, {{treasures}}, прикрас {{decorations}}, тварин і ефектів {{fauna}}, інтерактивних об’єктів {{interactables}}, охоронців {{encounters}}.",
       "water": "Вода",
       "elevation": "Підвищення",

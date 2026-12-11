@@ -242,6 +242,8 @@ export default function GenerateOnMapDialog({ open, onOpenChange }: Props) {
 
   const setLayout = (on: boolean) => { setTerrainOn(on); setBordersOn(on); setWaterOn(on); setElevationOn(on); setRoadsOn(on); setRiversOn(on) }
   const setObjects = (on: boolean) => { setMinesOn(on); setTreasuresOn(on); setDecorationsOn(on); setInteractablesOn(on); setEncountersOn(on) }
+  // Pressed while every switch is on (the raw switches: Borders can be on but held back when the map has no zones); pressing it again clears them all.
+  const everythingOn = terrainOn && bordersOn && waterOn && elevationOn && roadsOn && riversOn && minesOn && treasuresOn && decorationsOn && interactablesOn && encountersOn
   const resetAll = () => {
     setRichness('medium'); setDifficulty('normal')
     setTerrainOn(false); setTerrainMode(definedAreaCount > 0 ? 'defined' : 'zones'); setTerrainScope('unpainted'); setTerrainBiomes(new Set(ALL_BIOMES))
@@ -433,7 +435,7 @@ export default function GenerateOnMapDialog({ open, onOpenChange }: Props) {
                 <span className="text-xs font-semibold text-muted-foreground">{g('presets')}</span>
                 <Button type="button" size="sm" variant="outline" className="h-6 rounded-full px-2.5 text-[11px]" disabled={finishMode} onClick={() => { setLayout(true); setObjects(false) }}>{g('presetLayout')}</Button>
                 <Button type="button" size="sm" variant="outline" className="h-6 rounded-full px-2.5 text-[11px]" disabled={finishMode} onClick={() => { setLayout(false); setObjects(true) }}>{g('presetObjects')}</Button>
-                <Button type="button" size="sm" variant="outline" className="h-6 rounded-full px-2.5 text-[11px]" disabled={finishMode} onClick={() => { setLayout(true); setObjects(true) }}>{g('presetAll')}</Button>
+                <Button type="button" size="sm" variant={everythingOn ? 'default' : 'outline'} aria-pressed={everythingOn} className="h-6 rounded-full px-2.5 text-[11px]" disabled={finishMode} onClick={() => { setLayout(!everythingOn); setObjects(!everythingOn) }}>{g(everythingOn ? 'presetNone' : 'presetAll')}</Button>
               </div>
             </div>
           </div>

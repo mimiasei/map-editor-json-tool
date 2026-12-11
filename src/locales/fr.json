@@ -1739,6 +1739,7 @@
       "presetLayout": "Terrain seul",
       "presetObjects": "Objets seuls",
       "presetAll": "Tout",
+      "presetNone": "Rien",
       "done": "{{terrain}} tuiles de terrain, {{borders}} obstacles de frontière, {{water}} tuiles d’eau, {{elevation}} tuiles de relief, {{roads}} tuiles de route, {{rivers}} tuiles de rivière, {{mines}} objets de mine, {{treasures}} objets de trésor, {{decorations}} décors, {{fauna}} animaux et effets, {{interactables}} objets interactifs, {{encounters}} gardes ajoutés.",
       "water": "Eau",
       "elevation": "Relief",

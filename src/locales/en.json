@@ -1711,6 +1711,7 @@
       "presetLayout": "Terrain only",
       "presetObjects": "Objects only",
       "presetAll": "Everything",
+      "presetNone": "Nothing",
       "done": "Added {{terrain}} terrain tiles, {{borders}} border obstacles, {{water}} water tiles, {{elevation}} hill/valley tiles, {{roads}} road tiles, {{rivers}} river tiles, {{mines}} mine objects, {{treasures}} treasure objects, {{decorations}} decorations, {{fauna}} animals and effects, {{interactables}} interactables, {{encounters}} guards.",
       "water": "Water",
       "elevation": "Elevation",

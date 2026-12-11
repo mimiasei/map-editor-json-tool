@@ -1775,6 +1775,7 @@
       "presetLayout": "Tylko teren",
       "presetObjects": "Tylko obiekty",
       "presetAll": "Wszystko",
+      "presetNone": "Nic",
       "done": "Dodano: pola terenu {{terrain}}, pola wody przeszkody graniczne {{borders}}, {{water}}, pola wzgórz/dolin {{elevation}}, pola dróg {{roads}}, pola rzek {{rivers}}, obiekty skarbów obiekty kopalni {{mines}}, {{treasures}}, dekoracje {{decorations}}, zwierzęta i efekty {{fauna}}, obiekty interaktywne {{interactables}}, strażnicy {{encounters}}.",
       "water": "Woda",
       "elevation": "Wzniesienia",

@@ -1703,6 +1703,7 @@
       "presetLayout": "Nur Gelände",
       "presetObjects": "Nur Objekte",
       "presetAll": "Alles",
+      "presetNone": "Nichts",
       "done": "{{terrain}} Geländefelder, {{borders}} Grenzhindernisse, {{water}} Wasserfelder, {{elevation}} Hügel-/Talfelder, {{roads}} Straßenfelder, {{rivers}} Flussfelder, {{mines}} Minenobjekte, {{treasures}} Schatzobjekte, {{decorations}} Dekorationen, {{fauna}} Tiere und Effekte, {{interactables}} Interaktionsobjekte, {{encounters}} Wächter hinzugefügt.",
       "water": "Wasser",
       "elevation": "Höhenunterschiede",
