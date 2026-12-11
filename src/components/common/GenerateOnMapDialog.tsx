@@ -250,7 +250,8 @@ export default function GenerateOnMapDialog({ open, onOpenChange }: Props) {
   const everythingOn = layoutAll && objectsAll
   const layoutOnly = layoutAll && objectsNone
   const objectsOnly = layoutNone && objectsAll
-  const presetCls = (pressed: boolean) => cn('inline-flex items-center rounded-md border px-2.5 py-1 text-xs font-medium transition-colors disabled:opacity-50', pressed ? 'border-primary/50 bg-accent text-accent-foreground' : 'border-border bg-card hover:bg-accent/50')
+  // One fixed width so the three buttons line up, wide enough for the longest label in any language (Только объекты).
+  const presetCls = (pressed: boolean) => cn('inline-flex w-32 items-center justify-center rounded-md border px-2.5 py-1 text-xs font-medium transition-colors disabled:opacity-50', pressed ? 'border-primary/50 bg-accent text-accent-foreground' : 'border-border bg-card hover:bg-accent/50')
   const resetAll = () => {
     setRichness('medium'); setDifficulty('normal')
     setTerrainOn(false); setTerrainMode(definedAreaCount > 0 ? 'defined' : 'zones'); setTerrainScope('unpainted'); setTerrainBiomes(new Set(ALL_BIOMES))
