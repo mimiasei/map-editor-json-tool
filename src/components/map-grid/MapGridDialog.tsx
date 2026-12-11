@@ -2777,6 +2777,11 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
       const node = screenToNode(e.clientX, e.clientY, e.currentTarget.getBoundingClientRect())
       if (node !== null) finishPortalLink(node)
     }
+    // With no tool in use, a click on bare ground (no object there) clears the selected tile and closes the info column.
+    if (wasClick && drag && !moveState && !portalLinkFrom && copyMode === 'off' && !otherToolActive) {
+      const node = screenToNode(e.clientX, e.clientY, e.currentTarget.getBoundingClientRect())
+      if (node !== null && (tileIndex.get(node) ?? []).length === 0) useMapGridStore.setState({ selectedNode: null })
+    }
   }
   const onContextMenuViewport = (e: ReactMouseEvent) => {
     // The right button pans the map, so the native context menu never opens over it.
@@ -4377,6 +4382,8 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
       hits = keysInRectangle(bounds.minX, bounds.maxX, bounds.minZ, bounds.maxZ, sizeX, (n) => tileIndex.get(n) ?? [])
     }
     setCopyNote(null)
+    // A click on bare ground keeps the selection (Esc or Clear selection ends it), so a missed click does not lose a group that took a while to pick.
+    if (single && hits.length === 0) return
     setSelectedKeys((prev) => combineSelection(prev, hits, additive ? (single ? 'toggle' : 'add') : 'replace'))
   }
 
