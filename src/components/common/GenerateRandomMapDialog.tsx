@@ -982,10 +982,13 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
                 </div>
               )}
             </div>
-            <span className="inline-block rounded-md bg-accent px-2 py-0.5 text-xs font-semibold text-primary">{t(`${T}.badgeTerrain`)}</span>
             {previewBusy && <p className="text-xs text-muted-foreground">{t(`${T}.renderingPreview`)}</p>}
             {previewError && <p className="text-xs text-destructive">{previewError}</p>}
-            <p className="text-sm text-muted-foreground">{t(`${T}.previewNote`)}</p>
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-block rounded-md bg-accent px-2 py-0.5 text-xs font-semibold text-primary">{t(`${T}.badgeTerrain`)}</span>
+              {/* The Map setup page has the seed field with its own dice; the other pages get it here. */}
+              {activeCategory !== 'core' && <RerollButton onClick={() => setSeedText(String(randomSeedValue()))} title={t(`${T}.rerollSeed`)} />}
+            </div>
           </div>
         ) : (
           <div className="mt-4 space-y-1 rounded-xl border border-border bg-background/60 p-4">
