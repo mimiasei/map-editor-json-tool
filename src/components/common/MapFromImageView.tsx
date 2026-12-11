@@ -45,7 +45,7 @@ export default function MapFromImageView({ onClose, onCreated }: Props) {
   const [view, setView] = useState<'setup' | 'plan'>('setup')
   const [creating, setCreating] = useState(false)
   const [fullscreen, setFullscreen] = useState(false)
-  // The picture takes the whole width and the tab switch and settings are hidden.
+  // The picture takes the whole width; the title, tab switch and settings are hidden.
   const [imageExpanded, setImageExpanded] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const s = usePlanSession({ onMap: { pictureUrl: p.pictureUrl }, onUse: (x) => { planned.current = x } })
@@ -159,10 +159,12 @@ export default function MapFromImageView({ onClose, onCreated }: Props) {
             </>
           ) : (
             <>
-              <div className="space-y-2">
-                <p className="text-[11px] font-semibold tracking-[0.14em] text-primary">{t(`${K}.eyebrow`)}</p>
-                <h1 className="text-4xl font-bold tracking-tight text-foreground">{t(`${K}.shapeTitle`)}</h1>
-              </div>
+              {!imageExpanded && (
+                <div className="space-y-2">
+                  <p className="text-[11px] font-semibold tracking-[0.14em] text-primary">{t(`${K}.eyebrow`)}</p>
+                  <h1 className="text-4xl font-bold tracking-tight text-foreground">{t(`${K}.shapeTitle`)}</h1>
+                </div>
+              )}
               {!imageExpanded && (
                 <div className="inline-flex gap-1 rounded-xl border border-border bg-muted/50 p-1">
                   {modeTab('upload', t(`${K}.tabUpload`), ImageIcon, () => { if (p.blank) p.showUpload() })}

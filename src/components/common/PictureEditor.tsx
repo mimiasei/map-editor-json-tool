@@ -635,7 +635,7 @@ export function PictureEditor({ p, disabled, expanded, onToggleExpand }: { p: Pi
         </span>
       </div>
 
-      <div ref={scrollRef} className="overflow-auto rounded-xl border border-border bg-muted/40" style={{ height: expanded ? 'max(320px, calc(100vh - 470px))' : 'clamp(320px, calc(100vh - 520px), 760px)' }}>
+      <div ref={scrollRef} className="overflow-auto rounded-xl border border-border bg-muted/40" style={{ height: expanded ? 'max(320px, calc(100vh - 340px))' : 'clamp(320px, calc(100vh - 520px), 760px)' }}>
         <div className="flex min-h-full w-max min-w-full">
           <canvas
             ref={viewRef}
