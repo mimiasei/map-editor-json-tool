@@ -738,6 +738,14 @@
       "originalNote": "Image d’origine · référence locale",
       "zoomValue": "{{value}}×",
       "settingsTitle": "Paramètres de la carte",
+
+      "collapseSettings": "Réduire les paramètres",
+
+      "expandSettings": "Développer les paramètres",
+
+      "expandImage": "Agrandir la vue",
+
+      "shrinkImage": "Réduire la vue",
       "settingsIntro": "Réglez la taille de la carte et le sol par défaut de la terre.",
       "paintSettingsIntro": "Réglez la taille de la carte et le matériau que vous peignez.",
       "referenceStays": "Image de référence · {{size}} · reste sur cet appareil",

@@ -728,6 +728,14 @@
       "originalNote": "Original image · local reference",
       "zoomValue": "{{value}}×",
       "settingsTitle": "Map settings",
+
+      "collapseSettings": "Collapse settings",
+
+      "expandSettings": "Expand settings",
+
+      "expandImage": "Expand view",
+
+      "shrinkImage": "Shrink view",
       "settingsIntro": "Set the map size and the default ground for land.",
       "paintSettingsIntro": "Set the map size and the material you paint.",
       "referenceStays": "Reference image · {{size}} · stays on this device",

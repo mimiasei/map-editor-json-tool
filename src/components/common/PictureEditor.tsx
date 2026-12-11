@@ -243,6 +243,8 @@ export function PictureSettings({ p, disabled, plan }: { p: PictureSession; disa
   const { t } = useTranslation()
   const { tool, category, brush, fillTolerance, gap } = p
   const previewRef = useRef<HTMLCanvasElement>(null)
+  // Collapsed, only the tile result (larger) and the way into the plan stay.
+  const [collapsed, setCollapsed] = useState(false)
   const paintTool = tool === 'fill' || tool === 'brush' || tool === 'city' || tool === 'rect' || tool === 'ellipse'
   const landCats = PAINT_CATEGORIES.filter((c) => c.meaning.kind !== 'city')
   const cityCats = PAINT_CATEGORIES.filter((c) => c.meaning.kind === 'city')
@@ -270,10 +272,16 @@ export function PictureSettings({ p, disabled, plan }: { p: PictureSession; disa
   return (
     <section className={cn(CARD, 'flex min-w-0 flex-col gap-4 self-start')}>
       <div>
-        <h2 className={H2}>{t(`${K}.settingsTitle`)}</h2>
-        <p className="mt-1 text-sm text-muted-foreground">{t(p.blank ? `${K}.paintSettingsIntro` : `${K}.settingsIntro`)}</p>
+        <div className="flex items-start justify-between gap-3">
+          <h2 className={H2}>{t(`${K}.settingsTitle`)}</h2>
+          <Button type="button" size="sm" variant="outline" className="h-8 shrink-0 bg-card text-xs" aria-expanded={!collapsed} onClick={() => setCollapsed((c) => !c)}>
+            {t(collapsed ? `${K}.expandSettings` : `${K}.collapseSettings`)}
+          </Button>
+        </div>
+        {!collapsed && <p className="mt-1 text-sm text-muted-foreground">{t(p.blank ? `${K}.paintSettingsIntro` : `${K}.settingsIntro`)}</p>}
       </div>
 
+      {!collapsed && <>
       <div className="space-y-1.5">
         <Label htmlFor="ai-map-name" className="text-sm font-semibold">{t('shared.mapName')}</Label>
         <Input id="ai-map-name" value={p.mapName} onChange={(e) => p.setMapName(e.target.value)} className="h-9 bg-muted/40 text-sm" disabled={disabled} />
@@ -350,10 +358,11 @@ export function PictureSettings({ p, disabled, plan }: { p: PictureSession; disa
       )}
 
       {p.autoInfo && <p className="text-xs text-muted-foreground">{t(p.autoInfo.mode === 'legend' ? `${K}.autoDoneLegend` : `${K}.autoDoneGuess`, { cities: p.autoInfo.cities })}</p>}
+      </>}
 
       {p.mask && (
-        <div className="flex items-center gap-3 rounded-xl border border-primary/20 bg-accent/60 p-3">
-          <canvas ref={previewRef} className="shrink-0 rounded-md border border-border" style={{ width: 70, height: Math.round((70 * p.size.sizeZ) / p.size.sizeX), imageRendering: 'pixelated' }} />
+        <div className={cn('rounded-xl border border-primary/20 bg-accent/60 p-3', collapsed ? 'space-y-3' : 'flex items-center gap-3')}>
+          <canvas ref={previewRef} className={cn('rounded-md border border-border', collapsed ? 'mx-auto block w-full' : 'shrink-0')} style={collapsed ? { aspectRatio: `${p.size.sizeX} / ${p.size.sizeZ}`, maxHeight: 'calc(100vh - 560px)', imageRendering: 'pixelated' } : { width: 70, height: Math.round((70 * p.size.sizeZ) / p.size.sizeX), imageRendering: 'pixelated' }} />
           <div className="text-sm">
             <p className="font-semibold">{t(`${K}.tileResult`)}</p>
             <p className="text-muted-foreground">{t(`${K}.tilesLine`, { size: `${p.mask.sizeX} × ${p.mask.sizeZ}` })}</p>
@@ -378,7 +387,7 @@ export function PictureSettings({ p, disabled, plan }: { p: PictureSession; disa
 }
 
 /** The left-hand card: the picture or the blank canvas with its tools. */
-export function PictureEditor({ p, disabled }: { p: PictureSession; disabled?: boolean }) {
+export function PictureEditor({ p, disabled, expanded, onToggleExpand }: { p: PictureSession; disabled?: boolean; expanded?: boolean; onToggleExpand?: () => void }) {
   const { t } = useTranslation()
   const { image, layer, tool, category, fillTolerance, gap, brush } = p
   const viewRef = useRef<HTMLCanvasElement>(null)
@@ -598,7 +607,15 @@ export function PictureEditor({ p, disabled }: { p: PictureSession; disabled?: b
           <h2 className={H2}>{t(p.blank ? `${K}.paintLayout` : `${K}.refImage`)}</h2>
           <p className="mt-1 text-sm text-muted-foreground">{t(p.blank ? `${K}.paintIntro` : `${K}.refIntro`)}</p>
         </div>
-        {(p.blank || p.mask) && <span className="rounded-md bg-accent px-2.5 py-1 text-xs font-semibold text-accent-foreground">{p.blank ? t(`${K}.gridBadge`, { size: `${p.size.sizeX} × ${p.size.sizeZ}` }) : t(`${K}.waterSampled`)}</span>}
+        <div className="flex items-center gap-2">
+          {(p.blank || p.mask) && <span className="rounded-md bg-accent px-2.5 py-1 text-xs font-semibold text-accent-foreground">{p.blank ? t(`${K}.gridBadge`, { size: `${p.size.sizeX} × ${p.size.sizeZ}` }) : t(`${K}.waterSampled`)}</span>}
+          {onToggleExpand && (
+            <Button type="button" size="sm" variant="outline" className="h-8 gap-1.5 bg-card text-xs" aria-pressed={expanded} onClick={onToggleExpand}>
+              <Maximize2 className="h-3.5 w-3.5" />
+              {t(expanded ? `${K}.shrinkImage` : `${K}.expandImage`)}
+            </Button>
+          )}
+        </div>
       </div>
 
       <div className="flex flex-wrap items-center gap-1 rounded-xl border border-border bg-muted/40 p-1.5">
@@ -618,7 +635,7 @@ export function PictureEditor({ p, disabled }: { p: PictureSession; disabled?: b
         </span>
       </div>
 
-      <div ref={scrollRef} className="overflow-auto rounded-xl border border-border bg-muted/40" style={{ height: 'clamp(320px, calc(100vh - 520px), 760px)' }}>
+      <div ref={scrollRef} className="overflow-auto rounded-xl border border-border bg-muted/40" style={{ height: expanded ? 'max(320px, calc(100vh - 470px))' : 'clamp(320px, calc(100vh - 520px), 760px)' }}>
         <div className="flex min-h-full w-max min-w-full">
           <canvas
             ref={viewRef}

@@ -720,6 +720,14 @@
       "originalNote": "Originalbilde · lokal referanse",
       "zoomValue": "{{value}}×",
       "settingsTitle": "Kartinnstillinger",
+
+      "collapseSettings": "Skjul innstillinger",
+
+      "expandSettings": "Vis innstillinger",
+
+      "expandImage": "Utvid visning",
+
+      "shrinkImage": "Reduser visning",
       "settingsIntro": "Velg kartstørrelse og standard grunn for land.",
       "paintSettingsIntro": "Velg kartstørrelse og materialet du maler med.",
       "referenceStays": "Referansebilde · {{size}} · blir på denne enheten",

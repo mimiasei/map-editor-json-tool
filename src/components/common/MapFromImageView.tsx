@@ -45,6 +45,8 @@ export default function MapFromImageView({ onClose, onCreated }: Props) {
   const [view, setView] = useState<'setup' | 'plan'>('setup')
   const [creating, setCreating] = useState(false)
   const [fullscreen, setFullscreen] = useState(false)
+  // The picture takes the whole width and the tab switch and settings are hidden.
+  const [imageExpanded, setImageExpanded] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const s = usePlanSession({ onMap: { pictureUrl: p.pictureUrl }, onUse: (x) => { planned.current = x } })
 
@@ -161,13 +163,15 @@ export default function MapFromImageView({ onClose, onCreated }: Props) {
                 <p className="text-[11px] font-semibold tracking-[0.14em] text-primary">{t(`${K}.eyebrow`)}</p>
                 <h1 className="text-4xl font-bold tracking-tight text-foreground">{t(`${K}.shapeTitle`)}</h1>
               </div>
-              <div className="inline-flex gap-1 rounded-xl border border-border bg-muted/50 p-1">
-                {modeTab('upload', t(`${K}.tabUpload`), ImageIcon, () => { if (p.blank) p.showUpload() })}
-                {modeTab('paint', t(`${K}.tabPaint`), Paintbrush, () => { if (!p.blank) p.startBlank() })}
-              </div>
-              <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,2.19fr)_minmax(0,1fr)]">
-                <PictureEditor p={p} disabled={creating} />
-                <PictureSettings p={p} disabled={creating} plan={{ summary: planSummary, onOpen: () => setView('plan') }} />
+              {!imageExpanded && (
+                <div className="inline-flex gap-1 rounded-xl border border-border bg-muted/50 p-1">
+                  {modeTab('upload', t(`${K}.tabUpload`), ImageIcon, () => { if (p.blank) p.showUpload() })}
+                  {modeTab('paint', t(`${K}.tabPaint`), Paintbrush, () => { if (!p.blank) p.startBlank() })}
+                </div>
+              )}
+              <div className={cn('grid items-start gap-6', !imageExpanded && 'lg:grid-cols-[minmax(0,2.19fr)_minmax(0,1fr)]')}>
+                <PictureEditor p={p} disabled={creating} expanded={imageExpanded} onToggleExpand={() => setImageExpanded((v) => !v)} />
+                {!imageExpanded && <PictureSettings p={p} disabled={creating} plan={{ summary: planSummary, onOpen: () => setView('plan') }} />}
               </div>
             </>
           )}

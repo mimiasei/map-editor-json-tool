@@ -756,6 +756,14 @@
       "originalNote": "Obraz oryginalny · lokalna referencja",
       "zoomValue": "{{value}}×",
       "settingsTitle": "Ustawienia mapy",
+
+      "collapseSettings": "Zwiń ustawienia",
+
+      "expandSettings": "Rozwiń ustawienia",
+
+      "expandImage": "Powiększ widok",
+
+      "shrinkImage": "Zmniejsz widok",
       "settingsIntro": "Ustaw rozmiar mapy i domyślny grunt lądu.",
       "paintSettingsIntro": "Ustaw rozmiar mapy i materiał, którym malujesz.",
       "referenceStays": "Obraz referencyjny · {{size}} · zostaje na tym urządzeniu",

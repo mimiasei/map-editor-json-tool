@@ -720,6 +720,14 @@
       "originalNote": "Originalbild · lokale Referenz",
       "zoomValue": "{{value}}×",
       "settingsTitle": "Karteneinstellungen",
+
+      "collapseSettings": "Einstellungen einklappen",
+
+      "expandSettings": "Einstellungen ausklappen",
+
+      "expandImage": "Ansicht vergrößern",
+
+      "shrinkImage": "Ansicht verkleinern",
       "settingsIntro": "Lege die Kartengröße und den Standardboden für Land fest.",
       "paintSettingsIntro": "Lege die Kartengröße und das Material zum Malen fest.",
       "referenceStays": "Referenzbild · {{size}} · bleibt auf diesem Gerät",
