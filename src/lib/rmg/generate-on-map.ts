@@ -365,7 +365,7 @@ async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, 
     const taken = new Set<number>(waterNodes)
     levels.forEach((l, node) => { if (l !== 0) taken.add(node) })
     const common = {
-      sizeX, sizeZ, zones: placerZones, tilesByZone: terrain.tilesByZone, zoneAnchorNode: terrain.zoneAnchorNode,
+      sizeX, sizeZ, tilesByZone: terrain.tilesByZone, zoneAnchorNode: terrain.zoneAnchorNode,
       excludedNodes: new Set<number>([...terrain.zoneAnchorNode.values(), ...connectNodes]), blocked: state.blocked, usedAnchors: protectedAnchors, rng,
     }
     // A cliff ring that would cut off what a hero can reach now (a thin landmass, a bridge) is dropped; the walls of the pieces already accepted count as walls for the next.

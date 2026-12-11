@@ -142,10 +142,6 @@ export interface GenerateRandomMapOptions {
   /** Overall dry-valley (level -1, decoupled from water) amount, 0-1 — same
    *  shape as `hillChance`. Defaults to 0. */
   valleyChance?: number
-  /** Hills follow the game's own per-zone layout choice
-   *  (`catalog.rmgSchema.zoneLayouts`, see zone-elevation.ts `zoneLayouts`)
-   *  instead of `hillChance`'s presence roll. Classic mode sets this. */
-  gameElevationLayouts?: boolean
   /** 0-1 fraction of each zone's own tiles considered for obstacle scattering (zone-decoration.ts). Defaults to that module's own default. */
   obstacleDensity?: number
   /** Multiplies the scenery density of every zone, a game template's own per-zone values included (1 = unchanged). */
@@ -348,7 +344,7 @@ export interface GenerateRandomMapResult {
 }
 
 export async function generateRandomMap(template: MapContainer, catalog: GameCatalog, options: GenerateRandomMapOptions): Promise<GenerateRandomMapResult> {
-  const { sizeX, sizeZ, playerCount, playerSpawnerSid, waterContent: requestedWater = 'normal', waterChance = 0.4, islandsIncludePlayerZones = false, islandLandRatio = 0.4, hillChance = 0, valleyChance = 0, gameElevationLayouts = false, obstacleDensity, obstacleScale, sceneryKeep, interactableDensity, mountainDensity = 0.35, treasureDensity, objectVariety, usePortals: requestedPortals = false, zoneJaggedness = 0.5, zoneSpread = 1, layoutArchetype, boundaryGuardStrength = 'strong', squadDensity = 0.45, roadWindingAmplitude = 3, roadWindingWavelength = 50, rng = Math.random, terrainOnly = false, enabledBiomes, randomPlayerFaction = false, mirrored = false, powerAwareInteractables = false, randomCityCount, contentCountLimits = [{ sid: 'university', maxCount: 1 }], stoneRoadChance = 0.35, roadPointOfInterestChance = 0.8, roadFullConnectivityChance = 0.8, gameTemplateJson, organicTerrainBlending = 0, decorationRoadDecayStrength = 0, decorationCoOccurrenceStrength = 0, decorationElevationDecayStrength = 0, mineGoldBiomeBiasStrength = 0, disabledInteractableSids, includePandoraBox = false, richness, difficulty, tuning = EMPTY_TUNING, onProgress } = options
+  const { sizeX, sizeZ, playerCount, playerSpawnerSid, waterContent: requestedWater = 'normal', waterChance = 0.4, islandsIncludePlayerZones = false, islandLandRatio = 0.4, hillChance = 0, valleyChance = 0, obstacleDensity, obstacleScale, sceneryKeep, interactableDensity, mountainDensity = 0.35, treasureDensity, objectVariety, usePortals: requestedPortals = false, zoneJaggedness = 0.5, zoneSpread = 1, layoutArchetype, boundaryGuardStrength = 'strong', squadDensity = 0.45, roadWindingAmplitude = 3, roadWindingWavelength = 50, rng = Math.random, terrainOnly = false, enabledBiomes, randomPlayerFaction = false, mirrored = false, powerAwareInteractables = false, randomCityCount, contentCountLimits = [{ sid: 'university', maxCount: 1 }], stoneRoadChance = 0.35, roadPointOfInterestChance = 0.8, roadFullConnectivityChance = 0.8, gameTemplateJson, organicTerrainBlending = 0, decorationRoadDecayStrength = 0, decorationCoOccurrenceStrength = 0, decorationElevationDecayStrength = 0, mineGoldBiomeBiasStrength = 0, disabledInteractableSids, includePandoraBox = false, richness, difficulty, tuning = EMPTY_TUNING, onProgress } = options
   if (mirrored && gameTemplateJson) throw new Error('A mirrored map cannot use a game template')
   // Islands and portals link zones across water in ways that are not mirrored, so a mirrored map has neither.
   const waterContent = mirrored && requestedWater === 'islands' ? 'normal' : requestedWater
@@ -369,7 +365,6 @@ export async function generateRandomMap(template: MapContainer, catalog: GameCat
   const tileCount = sizeX * sizeZ
   const catalogById = new Map<string, CatalogMapObject>(catalog.mapObjects.map((o) => [o.id, o]))
   const rmgSchema = applySchemaTuning(catalog.rmgSchema ?? BUILTIN_RMG_SCHEMA, tuning)
-  const hillLayouts = gameElevationLayouts ? rmgSchema.zoneLayouts : undefined
   // Difficulty is the player's own lobby setting in the game, so it still scales a template's guards (on top of its guardMultiplier).
   // Classic zone/treasure guards came out at 0.34x the total value of the game templates' maps over 15 templates (count 0.5x);
   // with the larger treasure count above, 1.8x brings the total value level. Border and city guards keep the schema values.
@@ -392,10 +387,9 @@ export async function generateRandomMap(template: MapContainer, catalog: GameCat
   // (its flood and portals are built around objects existing first).
   const terrainFirst = !terrainOnly && waterContent !== 'islands'
   const terrain = generateTerrain(template, catalogById, {
-    sizeX, sizeZ, playerCount, waterContent, waterChance, islandsIncludePlayerZones, islandLandRatio, hillChance, valleyChance, hillLayouts, elevationMinSpan, layoutWeights: tuning.layout.weights, layoutArchetype, zoneJaggedness, zoneSpread, rng, enabledBiomes, randomPlayerFaction, mirrored, gameTemplateJson,
+    sizeX, sizeZ, playerCount, waterContent, waterChance, islandsIncludePlayerZones, islandLandRatio, hillChance, valleyChance, elevationMinSpan, layoutWeights: tuning.layout.weights, layoutArchetype, zoneJaggedness, zoneSpread, rng, enabledBiomes, randomPlayerFaction, mirrored, gameTemplateJson,
     includeSpawners: !terrainOnly, playerSpawnerSid: terrainOnly ? undefined : playerSpawnerSid,
     computeWater: terrainOnly || terrainFirst, computeElevation: terrainOnly || terrainFirst, organicTerrainBlending,
-    elevationModes: catalog.rmgZoneLayout?.elevationModes,
   })
   if (terrainOnly) {
     await reportProgress(i18n.t('rmg.progress.terrainGenerated'), 100)
@@ -614,14 +608,14 @@ export async function generateRandomMap(template: MapContainer, catalog: GameCat
   } else {
     const excludedNodes = new Set(zoneAnchorNode.values())
     const hillResult = scatterZoneElevation({
-      sizeX, sizeZ, zones: graph.zones, tilesByZone, zoneAnchorNode, excludedNodes,
+      sizeX, sizeZ, tilesByZone, zoneAnchorNode, excludedNodes,
       blocked: state.blocked, usedAnchors: state.usedAnchors, rng, kind: 'hill', chance: hillChance,
-      reservedNodes: waterNodesAll, elevationModes: catalog.rmgZoneLayout?.elevationModes, zoneLayouts: hillLayouts, minSpan: elevationMinSpan,
+      reservedNodes: waterNodesAll, minSpan: elevationMinSpan,
     })
     const valleyResult = scatterZoneElevation({
-      sizeX, sizeZ, zones: graph.zones, tilesByZone, zoneAnchorNode, excludedNodes,
+      sizeX, sizeZ, tilesByZone, zoneAnchorNode, excludedNodes,
       blocked: state.blocked, usedAnchors: state.usedAnchors, rng, kind: 'valley', chance: valleyChance,
-      reservedNodes: new Set([...waterNodesAll, ...hillResult.elevatedNodes]), elevationModes: catalog.rmgZoneLayout?.elevationModes, minSpan: elevationMinSpan,
+      reservedNodes: new Set([...waterNodesAll, ...hillResult.elevatedNodes]), minSpan: elevationMinSpan,
     })
     levelChangesAll = [...levelChangesAll, ...hillResult.levelChanges, ...valleyResult.levelChanges]
     climbChangesAll = [...hillResult.climbChanges, ...valleyResult.climbChanges]

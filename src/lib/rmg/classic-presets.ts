@@ -224,10 +224,9 @@ export function randomInSliderBand(min: number, max: number, loPct: number, hiPc
  *  be drawn from `Math.random` regardless of the seed). Shared by the
  *  dialog and the headless CLI path (issue #258). */
 export function buildClassicOptions(settings: ClassicSettings, rng: () => number, tuning: RmgTuning = EMPTY_TUNING) {
-  // Elevation like the game's RMG: hills follow its per-zone layouts
-  // (`gameElevationLayouts`, map_schemas/Default.mrmg.json — `hillChance` just
-  // enables them). The game itself never lowers ground, and hand-crafted maps
+  // Hills cover a random 15-60% of the elevation slider. The game itself never lowers ground, and hand-crafted maps
   // rarely do, so valleys stay rare (0-5%).
+  const hillChance = randomInSliderBand(0, 1, 0.15, 0.6, rng)
   const valleyChance = rng() * (tuning.elevation.valleyChanceMax ?? DEFAULT_VALLEY_CHANCE_MAX)
   return {
     ...DEFAULT_TEMPLATE_OVERRIDES,
@@ -245,9 +244,8 @@ export function buildClassicOptions(settings: ClassicSettings, rng: () => number
     zoneJaggedness: randomInSliderBand(0, 1, 0, 0.70, rng),
     zoneSpread: randomInSliderBand(0.5, 1.8, 0.10, 1.0, rng),
     organicTerrainBlending: randomInSliderBand(0, 1, 0, 0.50, rng),
-    hillChance: 1,
+    hillChance,
     valleyChance,
-    gameElevationLayouts: true,
     disabledInteractableSids: [] as string[],
   }
 }

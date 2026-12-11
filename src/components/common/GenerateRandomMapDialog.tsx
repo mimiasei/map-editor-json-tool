@@ -349,7 +349,7 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
       // Classic mode reads the RMG tuning file on every generation (rmg-tuning.ts).
       const opts = classicMode
         ? buildClassicOptions(classic, rng, await loadClassicTuning(useCatalogStore.getState().catalog))
-        : { waterContent, waterChance, islandsIncludePlayerZones, islandLandRatio, hillChance, valleyChance, obstacleDensity, interactableDensity, mountainDensity, treasureDensity, objectVariety, usePortals, zoneJaggedness, zoneSpread, boundaryGuardStrength, squadDensity, roadWindingAmplitude, roadWindingWavelength, organicTerrainBlending, decorationRoadDecayStrength, decorationCoOccurrenceStrength, decorationElevationDecayStrength, mineGoldBiomeBiasStrength, disabledInteractableSids: [...disabledInteractableSids], enabledBiomes: enabledBiomesList, randomCityCount: DEFAULT_TEMPLATE_OVERRIDES.randomCityCount, richness: undefined, difficulty: undefined, gameElevationLayouts: false, tuning: undefined }
+        : { waterContent, waterChance, islandsIncludePlayerZones, islandLandRatio, hillChance, valleyChance, obstacleDensity, interactableDensity, mountainDensity, treasureDensity, objectVariety, usePortals, zoneJaggedness, zoneSpread, boundaryGuardStrength, squadDensity, roadWindingAmplitude, roadWindingWavelength, organicTerrainBlending, decorationRoadDecayStrength, decorationCoOccurrenceStrength, decorationElevationDecayStrength, mineGoldBiomeBiasStrength, disabledInteractableSids: [...disabledInteractableSids], enabledBiomes: enabledBiomesList, randomCityCount: DEFAULT_TEMPLATE_OVERRIDES.randomCityCount, richness: undefined, difficulty: undefined, tuning: undefined }
       const thePlan = planned && gameTemplate?.fileName === 'ai-plan.rmg.json' ? planned : null
       let dressInfo: PlanDressResult | null = null
       // What the description asked of the generator (few trees, no creature banks, ...) replaces the dialog's own values for those settings only.
@@ -408,7 +408,6 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
         maxHeroes,
         richness: opts.richness,
         difficulty: opts.difficulty,
-        gameElevationLayouts: opts.gameElevationLayouts,
         tuning: opts.tuning,
         bannedMagics: [...new Set([...(opts.tuning?.spells?.banned ?? []), ...bannedSpellSids])],
         bannedItems: [...bannedArtifactSids],

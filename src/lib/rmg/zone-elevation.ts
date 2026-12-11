@@ -32,19 +32,19 @@
 // (repairSealedZones), which now also knows how to punch a ramp through a
 // wall tile as a repair, not just remove a decorative obstacle.
 
-import { growBlob } from './zone-water'
-import type { RmgZoneLayoutPick } from './rmg-schema'
+import { growBlob, wouldIsolateProtectedNeighbor } from './zone-water'
 
 const NEIGHBOR_OFFSETS: [number, number][] = [[-1, 0], [1, 0], [0, -1], [0, 1]]
 
 export interface ScatterZoneElevationOptions {
   sizeX: number
   sizeZ: number
-  zones: { id: number; kind: 'player' | 'neutral' }[]
+  /** Every tile that may carry elevation, grouped by zone. The zones only decide which tiles exist: patches are placed on
+   *  the map as a whole and may cross zone borders. */
   tilesByZone: Map<number, number[]>
   /** zone id -> its anchor node (player spawn / neutral zone center) — ramp
-   *  placement is biased toward whichever boundary candidate sits closest to
-   *  this, since that's roughly where a road is likely to pass. */
+   *  placement is biased toward the anchor nearest to the patch, since
+   *  that's roughly where a road is likely to pass. */
   zoneAnchorNode: Map<number, number>
   /** Never elevated — same set `scatterZoneWater` already gets (every
    *  zone's own anchor, so an anchor tile is never itself raised/lowered). */
@@ -57,38 +57,9 @@ export interface ScatterZoneElevationOptions {
   /** `1` = hill, `-1` = valley. Call this function twice (once per kind) to
    *  get both in one generation — they share this same option shape. */
   kind: 'hill' | 'valley'
-  /** Overall elevation amount, 0-1, same shape/semantics as
-   *  scatterZoneWater's own `chance` (drives presence AND size). Defaults
-   *  to 0 — opt-in, so existing generations are unaffected until a caller
-   *  actually turns this on. */
+  /** Elevation amount, 0-1: the share of the available map raised (or lowered) is `chance` × MAX_ELEVATED_SHARE,
+   *  split into a random number of patches of random size and shape. Defaults to 0 (nothing). */
   chance?: number
-  minSize?: number
-  minSizeFraction?: number
-  maxSizeFraction?: number
-  maxSize?: number
-  chanceByZone?: Map<number, number>
-  minSizeByZone?: Map<number, number>
-  /** Real bimodal elevated-fraction choice (`zone_layouts/
-   *  default_zone_layouts.json`'s `elevationModes[]`, `GameCatalog
-   *  .rmgZoneLayout` — issue #240 Phase 3): a weighted pick of ONE band
-   *  (typically "mostly flat, 0-40%" vs "mostly elevated, 60-80%"), then a
-   *  uniform pick within that band, REPLACING this function's own
-   *  `minSizeFraction`/`maxSizeFraction` continuous interpolation below
-   *  (confirmed by this session's own research: the real data is a real,
-   *  deliberate bimodal choice, not a continuous range — a zone is either
-   *  mostly flat or mostly elevated, never reliably in between). Omitted
-   *  (the default) keeps today's exact continuous-interpolation behavior —
-   *  e.g. the static fallback catalog, or an older Core.zip with no
-   *  `Core/generator/` files. */
-  elevationModes?: { weight: number; minElevatedFraction: number; maxElevatedFraction: number }[]
-  /** The game's own per-zone layout choice (map_schemas/Default.mrmg.json,
-   *  `RmgSchema.zoneLayouts`): each zone picks a layout by weight, then one of
-   *  its `elevationModes`, then a fraction in that band — exactly how the
-   *  in-game RMG decides. A fraction of 0 (flat) or near 1 (the whole zone
-   *  raised, which reads as flat ground one level up) leaves the zone flat.
-   *  When set, this decides presence AND size and replaces `elevationModes`
-   *  and the `chance`-based presence roll (`chance` > 0 just enables it). */
-  zoneLayouts?: RmgZoneLayoutPick[]
   /** Minimum width of every part of a hill/valley in x and z (default
    *  MIN_ELEVATION_SPAN). */
   minSpan?: number
@@ -222,9 +193,77 @@ export function findAdjacentLevelZeroNode(node: number, sizeX: number, sizeZ: nu
  *  option; a hill/valley piece smaller than one such square is dropped). */
 export const MIN_ELEVATION_SPAN = 6
 
-/** Above this elevated fraction a zone counts as "all raised" — flat ground
- *  one level up, which the game's plane layout means as flat. */
-const FULL_ZONE_FRACTION = 0.95
+/** Share of the available map that `chance` 1 raises (or lowers); `chance` scales it linearly. */
+const MAX_ELEVATED_SHARE = 0.35
+/** Most patches one call places. */
+const MAX_PATCHES = 16
+/** Attempts per patch (a different centre and shape each time) before the patch is given up. */
+const PATCH_ATTEMPTS = 4
+
+type PatchShape = 'ellipse' | 'rectangle' | 'polygon' | 'blob'
+const PATCH_SHAPES: PatchShape[] = ['ellipse', 'rectangle', 'polygon', 'blob']
+
+/** The tiles of one patch of about `area` tiles around `centre`, limited to `eligible`. Ellipses and rectangles may be
+ *  rotated, the polygon has 5-8 irregular corners and the blob is the organic random growth. */
+function patchTiles(
+  shape: PatchShape, centre: number, area: number, sizeX: number, sizeZ: number, eligible: Set<number>, rng: () => number,
+  protectedTiles: Set<number>, elevatedNodes: Set<number>,
+): Set<number> {
+  if (shape === 'blob') return growBlob(centre, sizeX, sizeZ, area, eligible, rng, protectedTiles, elevatedNodes)
+  const cx = (centre % sizeX) + 0.5
+  const cz = Math.floor(centre / sizeX) + 0.5
+  let inside: (dx: number, dz: number) => boolean
+  let reach: number
+  if (shape === 'polygon') {
+    const corners = 5 + Math.floor(rng() * 4)
+    const angles: number[] = []
+    const radii: number[] = []
+    for (let i = 0; i < corners; i++) {
+      angles.push(((i + (rng() - 0.5) * 0.6) / corners) * 2 * Math.PI)
+      radii.push(0.55 + 0.45 * rng())
+    }
+    let polyArea = 0
+    for (let i = 0; i < corners; i++) {
+      const j = (i + 1) % corners
+      const gap = (angles[j] - angles[i] + 2 * Math.PI) % (2 * Math.PI)
+      polyArea += 0.5 * radii[i] * radii[j] * Math.sin(gap)
+    }
+    const scale = Math.sqrt(area / Math.max(polyArea, 0.1))
+    const xs = angles.map((a, i) => Math.cos(a) * radii[i] * scale)
+    const zs = angles.map((a, i) => Math.sin(a) * radii[i] * scale)
+    reach = Math.max(...radii) * scale
+    inside = (dx, dz) => {
+      let hit = false
+      for (let i = 0, j = corners - 1; i < corners; j = i++) {
+        if ((zs[i] > dz) !== (zs[j] > dz) && dx < ((xs[j] - xs[i]) * (dz - zs[i])) / (zs[j] - zs[i]) + xs[i]) hit = !hit
+      }
+      return hit
+    }
+  } else {
+    const aspect = 1 + rng() * (shape === 'ellipse' ? 0.8 : 1.2)
+    const turn = shape === 'ellipse' || rng() < 0.4 ? rng() * Math.PI : 0
+    const cos = Math.cos(turn)
+    const sin = Math.sin(turn)
+    // Half-axes along the shape's own u (long) and v (short) directions.
+    const halfU = shape === 'ellipse' ? Math.sqrt((area * aspect) / Math.PI) : Math.sqrt(area * aspect) / 2
+    const halfV = shape === 'ellipse' ? halfU / aspect : area / (4 * halfU)
+    reach = Math.hypot(halfU, halfV)
+    inside = (dx, dz) => {
+      const u = dx * cos + dz * sin
+      const v = -dx * sin + dz * cos
+      return shape === 'ellipse' ? (u / halfU) ** 2 + (v / halfV) ** 2 <= 1 : Math.abs(u) <= halfU && Math.abs(v) <= halfV
+    }
+  }
+  const tiles = new Set<number>()
+  for (let z = Math.max(0, Math.floor(cz - reach)); z <= Math.min(sizeZ - 1, Math.ceil(cz + reach)); z++) {
+    for (let x = Math.max(0, Math.floor(cx - reach)); x <= Math.min(sizeX - 1, Math.ceil(cx + reach)); x++) {
+      const n = z * sizeX + x
+      // Same guard as the blob growth: never wall in an object that is already placed.
+      if (eligible.has(n) && inside(x + 0.5 - cx, z + 0.5 - cz) && !wouldIsolateProtectedNeighbor(n, sizeX, sizeZ, tiles, protectedTiles, elevatedNodes)) tiles.add(n)
+    }
+  }
+  return tiles
+}
 
 /** Morphological opening of `blob` with a `span`×`span` square: keeps exactly
  *  the tiles covered by at least one such square lying fully inside `blob`,
@@ -427,47 +466,24 @@ function connectedComponents(nodes: Set<number>, sizeX: number, sizeZ: number): 
   return comps
 }
 
-/** Adds hill (`kind: 'hill'`) or valley (`kind: 'valley'`) blobs to a subset
- *  of zones (both player and neutral — see this file's own header comment),
- *  each with real, legal ramp access. Call once per kind to get both. */
+/** Adds hill (`kind: 'hill'`) or valley (`kind: 'valley'`) patches to the map, each with real, legal ramp access. The amount
+ *  is a share of the whole map (`chance` × MAX_ELEVATED_SHARE), split into a random number of patches with skewed sizes
+ *  (a few big ones or many small ones) and a random shape each; they are not tied to zones. Call once per kind to get both. */
 export function scatterZoneElevation(options: ScatterZoneElevationOptions): ZoneElevationResult {
   const {
-    sizeX, sizeZ, zones, tilesByZone, zoneAnchorNode, excludedNodes, blocked, usedAnchors, rng, kind,
-    chance = 0, minSize = 8, minSizeFraction = 0.08, maxSizeFraction = 0.5, maxSize = 250,
-    chanceByZone, minSizeByZone, reservedNodes = new Set(), elevationModes, zoneLayouts, minSpan = MIN_ELEVATION_SPAN,
+    sizeX, sizeZ, tilesByZone, zoneAnchorNode, excludedNodes, blocked, usedAnchors, rng, kind,
+    chance = 0, reservedNodes = new Set(), minSpan = MIN_ELEVATION_SPAN,
   } = options
   const minComponentSize = minSpan * minSpan
-  const pickWeighted = <T extends { weight: number }>(items: T[]): T | undefined => {
-    const total = items.reduce((sum, m) => sum + m.weight, 0)
-    if (total <= 0) return undefined
-    let roll = rng() * total
-    for (const m of items) {
-      if (roll < m.weight) return m
-      roll -= m.weight
-    }
-    return items[items.length - 1]
-  }
-  const pickInBand = (modes: { weight: number; minElevatedFraction: number; maxElevatedFraction: number }[] | undefined): number | undefined => {
-    const band = modes && modes.length > 0 ? pickWeighted(modes) : undefined
-    return band ? band.minElevatedFraction + rng() * (band.maxElevatedFraction - band.minElevatedFraction) : undefined
-  }
-  const pickSizeFraction = (zoneChance: number): number =>
-    pickInBand(elevationModes) ?? minSizeFraction + (maxSizeFraction - minSizeFraction) * zoneChance
-  /** Game layout pick: the zone's elevated fraction, or null when it stays flat. */
-  const pickLayoutFraction = (layouts: RmgZoneLayoutPick[]): number | null => {
-    const fraction = pickInBand(pickWeighted(layouts)?.elevationModes) ?? 0
-    return fraction <= 0 || fraction >= FULL_ZONE_FRACTION ? null : fraction
-  }
-  const useLayouts = zoneLayouts !== undefined && zoneLayouts.length > 0
-  let sharedPlayerLayoutFraction: number | null | undefined
+  // Smaller than this a patch is mostly lost to the opening below, and a round shape would turn square.
+  const minPatchArea = minComponentSize * 3
   const level = kind === 'hill' ? 1 : -1
   const elevatedNodes = new Set<number>()
   const climbNodes = new Set<number>()
   const levelChanges: { node: number; level: number }[] = []
   const climbChanges: { node: number; climb: 1 }[] = []
   const protectedTiles = new Set<number>([...excludedNodes, ...blocked, ...usedAnchors])
-  let sharedPlayerPresence: boolean | undefined
-  let sharedPlayerSizeFraction: number | undefined
+  const anchors = [...zoneAnchorNode.values()]
 
   const reservedBuffer = new Set<number>(reservedNodes)
   for (const n of reservedNodes) {
@@ -481,153 +497,134 @@ export function scatterZoneElevation(options: ScatterZoneElevationOptions): Zone
     }
   }
 
-  for (const zone of zones) {
-    const zoneChance = chanceByZone?.get(zone.id) ?? chance
-    if (zoneChance <= 0) continue
-    const zoneMinSize = Math.max(minComponentSize, minSizeByZone?.get(zone.id) ?? minSize)
-    // Every PLAYER zone shares one presence roll and one size fraction
-    // (issue #254): independent rolls left one start walled in by cliffs while
-    // another was open ground (elevated share differed by up to ~37 points).
-    let layoutFraction: number | null = null
-    if (useLayouts) {
-      if (zone.kind === 'player') {
-        if (sharedPlayerLayoutFraction === undefined) sharedPlayerLayoutFraction = pickLayoutFraction(zoneLayouts)
-        layoutFraction = sharedPlayerLayoutFraction
-      } else {
-        layoutFraction = pickLayoutFraction(zoneLayouts)
+  // `!climbNodes.has(n)` matters: an EARLIER patch may have already placed a ramp on a then-level-0 tile — without this, a
+  // LATER patch could grow right over that exact tile, elevating it out from under its own ramp (real bug caught by this
+  // file's own verification script: raises the ramp tile itself to level 1/-1, making it illegal — no real climb=1 tile
+  // is ever found anywhere but the lower side of a boundary).
+  const canFill = (n: number): boolean =>
+    !excludedNodes.has(n) && !blocked.has(n) && !usedAnchors.has(n) && !elevatedNodes.has(n) && !reservedBuffer.has(n) && !climbNodes.has(n)
+  const pool = [...new Set([...tilesByZone.values()].flat())]
+  const eligible = new Set(pool.filter(canFill))
+  if (chance <= 0 || eligible.size === 0) return { levelChanges, climbChanges, elevatedNodes, climbNodes }
+
+  // How much, how many, how big: a share of the map, split into a random number of patches with skewed sizes.
+  const budget = Math.round(pool.length * Math.min(1, chance) * MAX_ELEVATED_SHARE)
+  // A map or slider too small for one patch still gets one now and then, in proportion to what was asked.
+  if (budget < minPatchArea && rng() >= budget / minPatchArea) return { levelChanges, climbChanges, elevatedNodes, climbNodes }
+  const maxCount = Math.max(1, Math.min(MAX_PATCHES, Math.floor(budget / minPatchArea)))
+  const count = Math.min(maxCount, Math.max(1, Math.round(Math.exp(rng() * Math.log(maxCount)))))
+  const weights = Array.from({ length: count }, () => 0.15 + rng() ** 2)
+  const weightSum = weights.reduce((a, b) => a + b, 0)
+  const areas = weights.map((w) => Math.max(minPatchArea, Math.round((budget * w) / weightSum)))
+
+  for (const area of areas) {
+    for (let attempt = 0; attempt < PATCH_ATTEMPTS; attempt++) {
+      if (eligible.size === 0) break
+      const centres = [...eligible]
+      const centre = centres[Math.floor(rng() * centres.length)]
+      const shape = PATCH_SHAPES[Math.floor(rng() * PATCH_SHAPES.length)]
+      const grown = patchTiles(shape, centre, area, sizeX, sizeZ, eligible, rng, protectedTiles, elevatedNodes)
+      if (grown.size === 0) continue
+      // Pocket repair and the minimum-width opening can each undo the other
+      // (filling a pocket can add a thin bit; opening a pocket cuts a 1-wide
+      // channel), so alternate until a round of pocket repair changes nothing.
+      let blob = grown
+      let sealed = false
+      for (let round = 0; round < 3; round++) {
+        blob = openWithSquare(blob, minSpan, sizeX, sizeZ)
+        if (blob.size === 0) break
+        const before = new Set(blob)
+        if (!removeEnclosedPockets(blob, elevatedNodes, reservedNodes, canFill, excludedNodes, sizeX, sizeZ)) { sealed = true; break }
+        if (blob.size === before.size && [...blob].every((n) => before.has(n))) break
+        if (round === 2) blob = openWithSquare(blob, minSpan, sizeX, sizeZ)
       }
-      if (layoutFraction === null) continue
-    } else {
-      const presenceChance = Math.min(1, zoneChance * 2)
-      let present: boolean
-      if (zone.kind === 'player') {
-        sharedPlayerPresence ??= rng() < presenceChance
-        present = sharedPlayerPresence
-      } else {
-        present = rng() < presenceChance
-      }
-      if (!present) continue
-    }
+      if (sealed || blob.size === 0) continue
 
-    // `!climbNodes.has(n)` matters: an EARLIER zone in this same loop may
-    // have already placed a ramp on a then-level-0 tile — without this, a
-    // LATER zone's own blob could grow right over that exact tile,
-    // elevating it out from under its own ramp (real bug caught by this
-    // file's own verification script: raises the ramp tile itself to
-    // level 1/-1, making it illegal — no real climb=1 tile is ever found
-    // anywhere but the lower side of a boundary).
-    const eligible = new Set(
-      (tilesByZone.get(zone.id) ?? []).filter(
-        (n) => !excludedNodes.has(n) && !blocked.has(n) && !usedAnchors.has(n) && !elevatedNodes.has(n) && !reservedBuffer.has(n) && !climbNodes.has(n),
-      ),
-    )
-    if (eligible.size < zoneMinSize) continue
+      // Pocket removal can split a blob (opening a channel through it) — each
+      // piece is its own hill/valley and needs its OWN ramp, and a piece too
+      // small to matter, or one with nowhere legal to put a ramp, is dropped
+      // rather than shipped as unreachable elevation (a real user report:
+      // elevation areas with no ramp at all, which must never happen).
+      let placed = false
+      for (const comp of connectedComponents(blob, sizeX, sizeZ)) {
+        if (comp.length < minComponentSize) continue
+        const compSet = new Set(comp)
+        for (const node of comp) elevatedNodes.add(node)
 
-    let sizeFraction: number
-    if (layoutFraction !== null) {
-      sizeFraction = layoutFraction
-    } else if (zone.kind === 'player') {
-      sharedPlayerSizeFraction ??= pickSizeFraction(zoneChance)
-      sizeFraction = sharedPlayerSizeFraction
-    } else {
-      sizeFraction = pickSizeFraction(zoneChance)
-    }
-    const targetSize = Math.max(zoneMinSize, Math.min(eligible.size, maxSize, Math.round(eligible.size * sizeFraction)))
-    const seed = [...eligible][Math.floor(rng() * eligible.size)]
-    const grown = growBlob(seed, sizeX, sizeZ, targetSize, eligible, rng, protectedTiles, elevatedNodes)
-    if (grown.size === 0) continue
-    // A pocket tile may belong to a neighboring zone (a hill and its
-    // neighbor's hill can jointly enclose it) — fillable as long as nothing
-    // forbids elevating it, zone ownership aside.
-    const canFill = (n: number): boolean =>
-      !excludedNodes.has(n) && !blocked.has(n) && !usedAnchors.has(n) && !elevatedNodes.has(n) && !reservedBuffer.has(n) && !climbNodes.has(n)
-    // Pocket repair and the minimum-width opening can each undo the other
-    // (filling a pocket can add a thin bit; opening a pocket cuts a 1-wide
-    // channel), so alternate until a round of pocket repair changes nothing.
-    let blob = grown
-    let sealed = false
-    for (let round = 0; round < 3; round++) {
-      blob = openWithSquare(blob, minSpan, sizeX, sizeZ)
-      if (blob.size === 0) break
-      const before = new Set(blob)
-      if (!removeEnclosedPockets(blob, elevatedNodes, reservedNodes, canFill, excludedNodes, sizeX, sizeZ)) { sealed = true; break }
-      if (blob.size === before.size && [...blob].every((n) => before.has(n))) break
-      if (round === 2) blob = openWithSquare(blob, minSpan, sizeX, sizeZ)
-    }
-    if (sealed || blob.size === 0) continue
-
-    // Pocket removal can split a blob (opening a channel through it) — each
-    // piece is its own hill/valley and needs its OWN ramp, and a piece too
-    // small to matter, or one with nowhere legal to put a ramp, is dropped
-    // rather than shipped as unreachable elevation (a real user report:
-    // elevation areas with no ramp at all, which must never happen).
-    for (const comp of connectedComponents(blob, sizeX, sizeZ)) {
-      if (comp.length < minComponentSize) continue
-      const compSet = new Set(comp)
-      for (const node of comp) elevatedNodes.add(node)
-
-      const boundaryOutsideNodes = collectBoundaryCandidates(compSet, elevatedNodes, blocked, sizeX, sizeZ)
-      // Hill: the ramp sits on the LOWER (outside, level-0) tile, adjacent to
-      // the strictly-higher blob tile. Valley: the blob tile itself IS the
-      // lower side, adjacent to the strictly-higher outside tile — so the ramp
-      // sits inside the blob instead. Either way this matches isValidRampNode
-      // (MapGridDialog.tsx) / the ramp-direction.ts real-data model exactly.
-      const rampCandidateNodes = kind === 'hill'
-        ? boundaryOutsideNodes
-        : boundaryOutsideNodes.map((outside) => {
-          // any blob neighbor of this outside tile is a valid valley-side ramp spot
-          const x = outside % sizeX
-          const z = Math.floor(outside / sizeX)
-          for (const [dx, dz] of NEIGHBOR_OFFSETS) {
-            const nx = x + dx
-            const nz = z + dz
-            if (nx < 0 || nx >= sizeX || nz < 0 || nz >= sizeZ) continue
-            const n = nz * sizeX + nx
-            if (compSet.has(n)) return n
-          }
-          return outside // unreachable in practice — outside came from collectBoundaryCandidates, which guarantees a blob neighbor
-        })
-      const anchor = zoneAnchorNode.get(zone.id)
-      const usableRampCandidates = [...new Set(rampCandidateNodes)].filter((n) => !climbNodes.has(n) && !blocked.has(n))
-      const chosenRampNodes = selectRampNodes(usableRampCandidates, sizeX, anchor, blocked)
-      if (chosenRampNodes.length === 0) {
-        for (const node of comp) elevatedNodes.delete(node)
-        continue
-      }
-
-      if (options.acceptWalls) {
-        const walls = new Set<number>()
-        for (const node of comp) {
-          const x = node % sizeX
-          const z = Math.floor(node / sizeX)
-          for (let dz = -1; dz <= 1; dz++) {
-            for (let dx = -1; dx <= 1; dx++) {
+        const boundaryOutsideNodes = collectBoundaryCandidates(compSet, elevatedNodes, blocked, sizeX, sizeZ)
+        // Hill: the ramp sits on the LOWER (outside, level-0) tile, adjacent to
+        // the strictly-higher blob tile. Valley: the blob tile itself IS the
+        // lower side, adjacent to the strictly-higher outside tile — so the ramp
+        // sits inside the blob instead. Either way this matches isValidRampNode
+        // (MapGridDialog.tsx) / the ramp-direction.ts real-data model exactly.
+        const rampCandidateNodes = kind === 'hill'
+          ? boundaryOutsideNodes
+          : boundaryOutsideNodes.map((outside) => {
+            // any blob neighbor of this outside tile is a valid valley-side ramp spot
+            const x = outside % sizeX
+            const z = Math.floor(outside / sizeX)
+            for (const [dx, dz] of NEIGHBOR_OFFSETS) {
               const nx = x + dx
               const nz = z + dz
-              if ((!dx && !dz) || nx < 0 || nx >= sizeX || nz < 0 || nz >= sizeZ) continue
+              if (nx < 0 || nx >= sizeX || nz < 0 || nz >= sizeZ) continue
               const n = nz * sizeX + nx
-              // A hill blocks the lower tiles around it, a valley its own rim: the tile on the lower side of every step.
-              if (!compSet.has(n)) walls.add(kind === 'hill' ? n : node)
+              if (compSet.has(n)) return n
             }
-          }
+            return outside // unreachable in practice — outside came from collectBoundaryCandidates, which guarantees a blob neighbor
+          })
+        // The anchor nearest to the piece's centre: where a road is likeliest to come by.
+        const meanX = comp.reduce((sum, n) => sum + (n % sizeX), 0) / comp.length
+        const meanZ = comp.reduce((sum, n) => sum + Math.floor(n / sizeX), 0) / comp.length
+        let anchor: number | undefined
+        let anchorDist = Infinity
+        for (const a of anchors) {
+          const d = ((a % sizeX) - meanX) ** 2 + (Math.floor(a / sizeX) - meanZ) ** 2
+          if (d < anchorDist) { anchorDist = d; anchor = a }
         }
-        for (const ramp of chosenRampNodes) walls.delete(ramp)
-        if (!options.acceptWalls(walls)) {
+        const usableRampCandidates = [...new Set(rampCandidateNodes)].filter((n) => !climbNodes.has(n) && !blocked.has(n))
+        const chosenRampNodes = selectRampNodes(usableRampCandidates, sizeX, anchor, blocked)
+        if (chosenRampNodes.length === 0) {
           for (const node of comp) elevatedNodes.delete(node)
           continue
         }
+
+        if (options.acceptWalls) {
+          const walls = new Set<number>()
+          for (const node of comp) {
+            const x = node % sizeX
+            const z = Math.floor(node / sizeX)
+            for (let dz = -1; dz <= 1; dz++) {
+              for (let dx = -1; dx <= 1; dx++) {
+                const nx = x + dx
+                const nz = z + dz
+                if ((!dx && !dz) || nx < 0 || nx >= sizeX || nz < 0 || nz >= sizeZ) continue
+                const n = nz * sizeX + nx
+                // A hill blocks the lower tiles around it, a valley its own rim: the tile on the lower side of every step.
+                if (!compSet.has(n)) walls.add(kind === 'hill' ? n : node)
+              }
+            }
+          }
+          for (const ramp of chosenRampNodes) walls.delete(ramp)
+          if (!options.acceptWalls(walls)) {
+            for (const node of comp) elevatedNodes.delete(node)
+            continue
+          }
+        }
+        for (const node of comp) { levelChanges.push({ node, level }); eligible.delete(node) }
+        for (const rampNode of chosenRampNodes) {
+          climbNodes.add(rampNode)
+          climbChanges.push({ node: rampNode, climb: 1 })
+          eligible.delete(rampNode)
+          // Also protected against a LATER patch fully encircling
+          // it — same reasoning as every other protected tile (an object
+          // anchor etc.): a ramp surrounded on every side would still be
+          // walkable itself (level 0 is never a wall) but could get cut off
+          // from the rest of the level-0 world, defeating its own purpose.
+          protectedTiles.add(rampNode)
+        }
+        placed = true
       }
-      for (const node of comp) levelChanges.push({ node, level })
-      for (const rampNode of chosenRampNodes) {
-        climbNodes.add(rampNode)
-        climbChanges.push({ node: rampNode, climb: 1 })
-        // Also protected against a LATER zone's own blob fully encircling
-        // it — same reasoning as every other protected tile (an object
-        // anchor etc.): a ramp surrounded on every side would still be
-        // walkable itself (level 0 is never a wall) but could get cut off
-        // from the rest of the level-0 world, defeating its own purpose.
-        protectedTiles.add(rampNode)
-      }
+      if (placed) break
     }
   }
 
