@@ -88,7 +88,7 @@ import { connectedDirections } from '@/lib/map-grid/tile-connectivity'
 import { floodFillRegion } from '@/lib/map-grid/flood-fill'
 import { colorForZone } from '@/lib/map-grid/zone-colors'
 import { computeRectangleBounds, nodesInRectangle, type RectangleBounds } from '@/lib/map-grid/rectangle'
-import { copyObjects, flipHorizontal, isCopyable, planPaste, rotateClockwise } from '@/lib/map-grid/clipboard'
+import { copyObjects, flipHorizontal, isCopyable, planPaste, rotateClockwise, rotateObjectsClockwise } from '@/lib/map-grid/clipboard'
 import { combineSelection, keysInRectangle, keysOnNodes } from '@/lib/map-grid/selection'
 import { applyPaste, type PasteResult } from '@/lib/map-grid/paste-apply'
 import { buildFuzzyObstaclePools, buildTreePools, buildWalkablePools, computeFuzzyDistances, computeStrokeBoundingSize, mergeStrokeDecisions, rebalanceGrass, sampleFuzzyObstacles } from '@/lib/map-grid/fuzzy-obstacle'
@@ -4480,6 +4480,24 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     const movingIds = new Set(selectedObjects.filter((o) => o.type === 0 && o.sid === 'random-squad').map((o) => o.id))
     return { moves, ok: moves.every((m) => m.x >= 0 && m.x < sizeX && isNodeInBoundsForMove(m.o, m.node, movingIds)) }
   }
+  // Turns the selection a quarter clockwise where it stands (the clipboard's turn, about the selection's own box); all or nothing, one undo step.
+  const turnSelection = () => {
+    if (!canEditEntities) return
+    const plan = rotateObjectsClockwise(selectedObjects, templateLookup, isDecorationSid)
+    if (!plan) return
+    const movingIds = new Set(plan.filter((p) => p.object.type === 0 && p.object.sid === 'random-squad').map((p) => p.object.id))
+    if (plan.some((p) => p.x < 0 || p.x >= sizeX || !isNodeInBoundsForMove(p.object, p.z * sizeX + p.x, movingIds))) return
+    try {
+      useMapDocumentStore.getState().applyEditsAsOne((apply) => {
+        for (const p of plan) {
+          if (p.x !== p.object.x || p.z !== p.object.z) apply({ kind: 'moveObject', entityType: p.object.type, entityId: p.object.id, newNode: p.z * sizeX + p.x })
+          if (p.object.type === 0 && p.rotation !== (p.object.rotation ?? 0)) apply({ kind: 'rotateObject', entityId: p.object.id, newRotation: p.rotation })
+        }
+      })
+    } catch (e) {
+      logError(`Failed to turn the selection: ${e instanceof Error ? e.message : String(e)}`)
+    }
+  }
   const nudgeSelection = (dx: number, dz: number) => {
     if (!canEditEntities || selectedObjects.length === 0) return
     const { moves, ok } = planSelectionMove(dx, dz)
@@ -4892,8 +4910,9 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
       flipClipboard()
     },
     gridRotate: () => {
-      if (copyMode !== 'paste') return false
-      turnClipboard()
+      if (copyMode === 'paste') { turnClipboard(); return }
+      if (copyMode !== 'select' || selectedKeys.size === 0 || !canEditEntities) return false
+      turnSelection()
     },
     // Presses the tool's idle toolbar button; a tool that is already running has no such button, so the key then does nothing.
     ...Object.fromEntries(["toolTerrain","toolObjects","toolSpawner","toolHero","toolLandmark","toolEncounter","toolResource","toolLevel","toolRamp","toolWater","toolRiver","toolRoad","toolObstacles","toolTrees","toolWalkables","toolPlayerAreas","toolRegions","toolEraser","toolSelect","toolReach","toolFavorites","toolBlocked"].map((id) => [id, () => pressToolButton(id)])),
@@ -6602,7 +6621,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                   onCopy={copySelection}
                   onPaste={() => setCopyMode('paste')}
                   onFlip={flipClipboard}
-                  onTurn={turnClipboard}
+                  onTurn={copyMode === 'paste' ? turnClipboard : turnSelection}
                   onScale={() => setScalerOpen(true)}
                   onClearSelection={() => setSelectedKeys(new Set())}
                   onDelete={startDeleteSelection}
