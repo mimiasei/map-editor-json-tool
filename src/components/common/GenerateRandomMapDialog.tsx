@@ -309,7 +309,7 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
           const result = await previewTerrain({
             sizeX: selectedSize.sizeX, sizeZ: selectedSize.sizeZ, playerCount,
             waterContent, waterChance, islandsIncludePlayerZones, islandLandRatio, hillChance, valleyChance, zoneJaggedness, zoneSpread,
-            mirrored: mirroredMap,
+            mirrored: mirroredMap, layoutArchetype: !gameTemplate && classic.layout && availableLayouts.includes(classic.layout) ? classic.layout : undefined,
             enabledBiomes: enabledBiomesList, gameTemplateJson: gameTemplate?.json, organicTerrainBlending,
             rng: createSeededRng(seed), includeSpawners: true, playerSpawnerSid: 'city-spawner', computeWater: true, computeElevation: true,
           })
@@ -325,7 +325,7 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
     }, PREVIEW_DEBOUNCE_MS)
     return () => clearTimeout(timer)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [previewActive, sizeKey, playerCount, waterContent, waterChance, islandsIncludePlayerZones, islandLandRatio, hillChance, valleyChance, zoneJaggedness, zoneSpread, mirroredMap, enabledBiomesList.join(','), gameTemplate?.json, seedText, organicTerrainBlending])
+  }, [previewActive, sizeKey, playerCount, waterContent, waterChance, islandsIncludePlayerZones, islandLandRatio, hillChance, valleyChance, zoneJaggedness, zoneSpread, mirroredMap, classic.layout, enabledBiomesList.join(','), gameTemplate?.json, seedText, organicTerrainBlending])
 
   const handleTogglePreview = (checked: boolean) => {
     if (checked) {
@@ -387,7 +387,7 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
         usePortals: opts.usePortals,
         zoneJaggedness: opts.zoneJaggedness,
         zoneSpread: opts.zoneSpread,
-        layoutArchetype: classicMode && !gameTemplate ? classic.layout : undefined,
+        layoutArchetype: !gameTemplate && classic.layout && availableLayouts.includes(classic.layout) ? classic.layout : undefined,
         winConditions: classicMode && !gameTemplate ? classic.winConditions : undefined,
         winOptions: classicMode && !gameTemplate ? classic.winOptions : undefined,
         randomPlayerFaction: classicMode ? classic.randomPlayerFaction : undefined,
@@ -702,6 +702,30 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
 
   // ── Classic ──
   const levelLabel = (key: string, id: string | undefined) => (id ? t(`${T}.levels.${key}.${id}` as never) : '')
+  const layoutField = gameTemplate ? null : (
+    <div className="space-y-1.5">
+      <div className="flex items-center gap-1.5">
+        <Label className="text-xs">{t('shared.layout')}</Label>
+        <FieldInfo text={t(`${T}.howTheZonesAreArranged`)} />
+        {classic.layout && availableLayouts.includes(classic.layout) && (
+          <FieldInfo icon={LayoutGrid} text={`${t(`${T}.layouts.${classic.layout}.label`)}: ${t(`${T}.layouts.${classic.layout}.details`)}`} />
+        )}
+      </div>
+      <Select
+        value={classic.layout && availableLayouts.includes(classic.layout) ? classic.layout : RANDOM_LAYOUT}
+        onValueChange={(v) => setClassic((prev) => ({ ...prev, layout: v === RANDOM_LAYOUT ? undefined : (v as LayoutArchetype) }))}
+       
+      >
+        <SelectTrigger className="h-9 text-sm"><SelectValue /></SelectTrigger>
+        <SelectContent>
+          <SelectItem value={RANDOM_LAYOUT}>{t(`${T}.random`)}</SelectItem>
+          {availableLayouts.map((name) => (
+            <SelectItem key={name} value={name} title={t(`${T}.layouts.${name}.description`)}>{t(`${T}.layouts.${name}.label`)}</SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
+  )
   const worldSelects = (
     <div className="grid gap-3 sm:grid-cols-2">
       {([
@@ -733,30 +757,7 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
           </div>
         )
       })}
-      {!gameTemplate && (
-        <div className="space-y-1.5">
-          <div className="flex items-center gap-1.5">
-            <Label className="text-xs">{t('shared.layout')}</Label>
-            <FieldInfo text={t(`${T}.howTheZonesAreArranged`)} />
-            {classic.layout && availableLayouts.includes(classic.layout) && (
-              <FieldInfo icon={LayoutGrid} text={`${t(`${T}.layouts.${classic.layout}.label`)}: ${t(`${T}.layouts.${classic.layout}.details`)}`} />
-            )}
-          </div>
-          <Select
-            value={classic.layout && availableLayouts.includes(classic.layout) ? classic.layout : RANDOM_LAYOUT}
-            onValueChange={(v) => setClassic((prev) => ({ ...prev, layout: v === RANDOM_LAYOUT ? undefined : (v as LayoutArchetype) }))}
-           
-          >
-            <SelectTrigger className="h-9 text-sm"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value={RANDOM_LAYOUT}>{t(`${T}.random`)}</SelectItem>
-              {availableLayouts.map((name) => (
-                <SelectItem key={name} value={name} title={t(`${T}.layouts.${name}.description`)}>{t(`${T}.layouts.${name}.label`)}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-      )}
+      {layoutField}
     </div>
   )
   const winIds = classic.winConditions ?? ['classic']
@@ -823,7 +824,14 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
   )
   const coreOptions = (
     <div className="space-y-6">
-      <RmgCard title={t(`${T}.categories.core`)} hint={t(`${T}.cardSetupHint`)}>{nameField}{sizeRow}</RmgCard>
+      <RmgCard title={t(`${T}.categories.core`)} hint={t(`${T}.cardSetupHint`)}>
+        {/* Same four columns as the size row below, so the layout lines up with Max heroes. */}
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className={cn('col-span-2', layoutField ? 'sm:col-span-3' : 'sm:col-span-4')}>{nameField}</div>
+          {layoutField}
+        </div>
+        {sizeRow}
+      </RmgCard>
       <RmgCard title={t(`${T}.cardRules`)}>
         <div className="space-y-2">{limitCitiesRows}{pandoraRow}</div>
       </RmgCard>
