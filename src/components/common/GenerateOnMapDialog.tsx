@@ -14,6 +14,7 @@ import { Slider } from '@/components/ui/slider'
 import { Switch } from '@/components/ui/switch'
 import CheckGroup from '@/components/common/CheckGroup'
 import InteractableSelectorDialog from '@/components/common/InteractableSelectorDialog'
+import { cn } from '@/lib/utils'
 import { useCatalogStore } from '@/store/useCatalogStore'
 import { containerToRawBlocks, useMapDocumentStore } from '@/store/useMapDocumentStore'
 import { useMapContextStore } from '@/store/useMapContextStore'
@@ -32,36 +33,31 @@ import { logInfo } from '@/lib/logger'
 import { formatDuration } from '@/lib/rmg/stage-timer'
 import MapPlanPanel, { type PlannedTemplate } from '@/components/common/MapPlanPanel'
 import { usePendingPlanStore } from '@/store/usePendingPlanStore'
-import { adjustLayersForPlan, applyPlanToMap } from '@/lib/rmg/plan-on-map'
+import { applyPlanToMap, planToOnMapSettings } from '@/lib/rmg/plan-on-map'
+import { ALL_BIOMES, defaultOnMapSettings, type OnMapSettings } from '@/lib/rmg/on-map-settings'
 import { registerPlanResult } from '@/lib/rmg/plan-story'
 import { useScenarioStore } from '@/store/useScenarioStore'
-import { DECORATION_TYPES, TREASURE_TYPES, generateOnMap, OnMapCancelled, type DecorationType, type OnMapResult, type TreasureType } from '@/lib/rmg/generate-on-map'
+import { DECORATION_TYPES, TREASURE_TYPES, generateOnMap, OnMapCancelled, type OnMapResult } from '@/lib/rmg/generate-on-map'
 
 interface Props {
   open: boolean
   onOpenChange: (open: boolean) => void
 }
 
-const ALL_BIOMES: readonly BiomeId[] = [1, 2, 3, 4, 5, 6, 7]
-
 /** The tiles of a valley are rare in hand-made maps and in the game's own generator, so only hills get a slider. */
 const VALLEY_CHANCE = 0.03
 /** Share of forest-marked tiles that get a tree (the rest stay open, so a forest has paths and clearings). */
 const FOREST_DENSITY = 0.7
-/** The decoration slider's values behind the Sparse/Normal/Dense choice next to richness and difficulty (Normal is the slider's default). */
-const DECORATION_DENSITY_PRESETS = { sparse: 0.15, normal: 0.35, dense: 0.6 }
-type DecorationPreset = keyof typeof DECORATION_DENSITY_PRESETS
 
-function Layer({ title, on, onChange, children }: { title: string; on: boolean; onChange: (on: boolean) => void; children?: ReactNode }) {
-  return (
-    <section className="space-y-2">
-      <div className="flex items-center justify-between">
-        <Label className="text-sm font-semibold">{title}</Label>
-        <Switch checked={on} onCheckedChange={onChange} />
-      </div>
-      {children && <div className={on ? 'space-y-2' : 'space-y-2 opacity-50 pointer-events-none'}>{children}</div>}
-    </section>
-  )
+/** One row of the left rail and, when selected, the pane on the right. */
+interface Feature {
+  id: string
+  group: 'layout' | 'objects'
+  title: string
+  on: boolean
+  setOn: (on: boolean) => void
+  summary: string
+  body: ReactNode
 }
 
 function SliderRow({ label, value, min, max, step, onChange }: { label: string; value: number; min: number; max: number; step: number; onChange: (v: number) => void }) {
@@ -77,37 +73,42 @@ function SliderRow({ label, value, min, max, step, onChange }: { label: string; 
 export default function GenerateOnMapDialog({ open, onOpenChange }: Props) {
   const { t } = useTranslation()
   const catalog = useCatalogStore((s) => s.catalog)
-  const [richness, setRichness] = useState<RmgRichness>('medium')
-  const [difficulty, setDifficulty] = useState<RmgDifficulty>('normal')
-  const [terrainOn, setTerrainOn] = useState(false)
-  const [terrainMode, setTerrainMode] = useState<'zones' | 'patches' | 'defined'>('zones')
-  const [terrainScope, setTerrainScope] = useState<'unpainted' | 'all'>('unpainted')
-  const [terrainBiomes, setTerrainBiomes] = useState<Set<BiomeId>>(new Set(ALL_BIOMES))
-  const [bordersOn, setBordersOn] = useState(false)
-  const [waterOn, setWaterOn] = useState(false)
-  const [waterChance, setWaterChance] = useState(0.4)
-  const [elevationOn, setElevationOn] = useState(false)
-  const [hillChance, setHillChance] = useState(0.5)
-  const [minesOn, setMinesOn] = useState(false)
-  const [roadsOn, setRoadsOn] = useState(false)
-  const [spurChance, setSpurChance] = useState(0.8)
-  const [riversOn, setRiversOn] = useState(false)
-  const [riverCount, setRiverCount] = useState(2)
-  const [treasuresOn, setTreasuresOn] = useState(true)
-  const [treasureDensity, setTreasureDensity] = useState(1)
-  const [treasureTypes, setTreasureTypes] = useState<Set<TreasureType>>(new Set(TREASURE_TYPES))
-  const [decorationsOn, setDecorationsOn] = useState(true)
-  const [decorationTypes, setDecorationTypes] = useState<Set<DecorationType>>(new Set(DECORATION_TYPES))
-  const [decorationDensity, setDecorationDensity] = useState(DECORATION_DENSITY_PRESETS.normal)
-  const [biomePurity, setBiomePurity] = useState(0.9)
-  const [highContrast, setHighContrast] = useState(false)
-  const [interactablesOn, setInteractablesOn] = useState(true)
-  const [interactableDensity, setInteractableDensity] = useState(0.25)
-  const [disabledSids, setDisabledSids] = useState<Set<string>>(new Set())
+  // Every value of the dialog lives in one object, so a plan can set them all at once and Clear plan can put the user's own back.
+  const [vals, setVals] = useState<OnMapSettings>(defaultOnMapSettings)
+  const set = <K extends keyof OnMapSettings>(key: K) => (v: OnMapSettings[K]) => setVals((p) => ({ ...p, [key]: v }))
+  const { richness, difficulty, terrainOn, terrainMode, terrainScope, terrainBiomes, bordersOn, waterOn, waterChance, elevationOn, hillChance, minesOn, roadsOn, spurChance, riversOn, riverCount, treasuresOn, treasureDensity, treasureTypes, decorationsOn, decorationTypes, decorationDensity, biomePurity, highContrast, interactablesOn, interactableDensity, disabledSids, encountersOn, encounterDensity, guardExisting } = vals
+  const setRichness = set('richness')
+  const setDifficulty = set('difficulty')
+  const setTerrainOn = set('terrainOn')
+  const setTerrainMode = set('terrainMode')
+  const setTerrainScope = set('terrainScope')
+  const setTerrainBiomes = set('terrainBiomes')
+  const setBordersOn = set('bordersOn')
+  const setWaterOn = set('waterOn')
+  const setWaterChance = set('waterChance')
+  const setElevationOn = set('elevationOn')
+  const setHillChance = set('hillChance')
+  const setMinesOn = set('minesOn')
+  const setRoadsOn = set('roadsOn')
+  const setSpurChance = set('spurChance')
+  const setRiversOn = set('riversOn')
+  const setRiverCount = set('riverCount')
+  const setTreasuresOn = set('treasuresOn')
+  const setTreasureDensity = set('treasureDensity')
+  const setTreasureTypes = set('treasureTypes')
+  const setDecorationsOn = set('decorationsOn')
+  const setDecorationTypes = set('decorationTypes')
+  const setDecorationDensity = set('decorationDensity')
+  const setBiomePurity = set('biomePurity')
+  const setHighContrast = set('highContrast')
+  const setInteractablesOn = set('interactablesOn')
+  const setInteractableDensity = set('interactableDensity')
+  const setDisabledSids = set('disabledSids')
+  const setEncountersOn = set('encountersOn')
+  const setEncounterDensity = set('encounterDensity')
+  const setGuardExisting = set('guardExisting')
   const [pickerOpen, setPickerOpen] = useState(false)
-  const [encountersOn, setEncountersOn] = useState(true)
-  const [encounterDensity, setEncounterDensity] = useState(0.45)
-  const [guardExisting, setGuardExisting] = useState(false)
+  const [selected, setSelected] = useState('treasures')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [result, setResult] = useState<OnMapResult['added'] | null>(null)
@@ -123,6 +124,25 @@ export default function GenerateOnMapDialog({ open, onOpenChange }: Props) {
   const [paintedChoice, setPaintedChoice] = useState<boolean | null>(null)
   /** A plan from the description (and the picture): applied to the map after the run, see plan-on-map.ts. */
   const [planned, setPlanned] = useState<PlannedTemplate | null>(null)
+  /** The user's own values from before the plan was set (Clear plan puts them back) and the values the plan set (what the "set by the plan" marks compare against). */
+  const beforePlan = useRef<OnMapSettings | null>(null)
+  const [planValues, setPlanValues] = useState<OnMapSettings | null>(null)
+  /** Sets or clears the plan: a plan writes its values into the dialog; clearing restores the user's. Returns the values the plan set. */
+  const choosePlan = (p: PlannedTemplate | null): OnMapSettings | undefined => {
+    if (!p) {
+      if (beforePlan.current) setVals(beforePlan.current)
+      beforePlan.current = null
+      setPlanValues(null)
+      setPlanned(null)
+      return undefined
+    }
+    if (!beforePlan.current) beforePlan.current = vals
+    const next = planToOnMapSettings(p.plan, catalog, vals)
+    setVals(next)
+    setPlanValues(next)
+    setPlanned(p)
+    return next
+  }
   const backgroundUrl = useBackgroundImageStore((st) => st.url)
   const [replaceAreas, setReplaceAreas] = useState(false)
   const painted = paintedChoice ?? (markedTiles > 0 || pictureBehind)
@@ -135,6 +155,9 @@ export default function GenerateOnMapDialog({ open, onOpenChange }: Props) {
   useEffect(() => {
     abortRef.current?.abort()
     setResult(null); setWarnings([]); setBalance(null); setTimings(null); setError(null); setProgress(null); setFinishMode(false); setPaintedChoice(null); setReplaceAreas(false); setPlanned(null)
+    if (beforePlan.current) setVals(beforePlan.current)
+    beforePlan.current = null
+    setPlanValues(null)
   }, [documentSerial])
   // A plan made in the map-from-image window for this very map is set when the dialog opens.
   const pendingPlan = usePendingPlanStore((st) => st.planned)
@@ -144,28 +167,29 @@ export default function GenerateOnMapDialog({ open, onOpenChange }: Props) {
     if (!open || !pendingPlan) return
     usePendingPlanStore.getState().clear()
     if (pendingSerial !== documentSerial) return
-    setPlanned(pendingPlan)
-    if (pendingFinish && catalog) handleGenerate(true, pendingPlan)
+    const next = choosePlan(pendingPlan)
+    if (pendingFinish && catalog) handleGenerate(true, pendingPlan, next)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, pendingPlan, pendingSerial, pendingFinish, documentSerial])
 
   // Borders need zones: the ones the terrain layer lays out in this run, or the map's own (a generated map keeps them as areas).
   const mapZoneCount = useMapContextStore((s) => s.context?.zoneAreas?.length ?? 0)
-  const decorationPreset = (Object.keys(DECORATION_DENSITY_PRESETS) as DecorationPreset[]).find((id) => Math.abs(DECORATION_DENSITY_PRESETS[id] - decorationDensity) < 0.001)
   // Lakes: the full generator's own few/some/many chances (its Islands need a whole-map layout, so they are left out).
   const waterLevels = WATER_LEVELS.filter((l) => l.id !== 'islands')
   const waterLevel = waterLevels.find((l) => Math.abs(l.waterChance - waterChance) < 0.001)
   const definedZones = terrainOn && terrainMode === 'defined'
   const definedAreaCount = useMapContextStore((s) => new Set((s.context?.customAreasPainting ?? []).filter((id) => id !== 0)).size)
   // Player areas the user already painted are what the terrain should follow, so they are the default; without any, that choice cannot stand.
-  useEffect(() => { setTerrainMode((mode) => (definedAreaCount > 0 ? 'defined' : mode === 'defined' ? 'zones' : mode)) }, [definedAreaCount, documentSerial])
+  useEffect(() => { setVals((p) => ({ ...p, terrainMode: definedAreaCount > 0 ? 'defined' : p.terrainMode === 'defined' ? 'zones' : p.terrainMode })) }, [definedAreaCount, documentSerial])
   const zonesAvailable = definedZones ? definedAreaCount > 0 : (terrainOn && terrainMode === 'zones') || mapZoneCount > 1
   const bordersChosen = bordersOn && zonesAvailable
 
   const nothingChosen = (!terrainOn || definedZones || terrainBiomes.size === 0) && !bordersChosen && !waterOn && !elevationOn && !minesOn && !roadsOn && !riversOn && (!treasuresOn || treasureTypes.size === 0) && (!decorationsOn || decorationTypes.size === 0) && !interactablesOn && !encountersOn
 
-  /** `finish`: every layer on with every kind, and the terrain laid out with zones when the map is still a blank one-biome map (otherwise the terrain stays). */
-  const handleGenerate = (finish = false, plannedNow: PlannedTemplate | null = planned) => {
+  /** `finish`: every layer on with every kind, and the terrain laid out with zones when the map is still a blank one-biome map (otherwise the terrain stays). With a plan, Finish follows the plan's values instead (`settingsNow` when the plan was only just set). */
+  const handleGenerate = (finish = false, plannedNow: PlannedTemplate | null = planned, settingsNow: OnMapSettings = vals) => {
+    const v = settingsNow
+    const everything = finish && !plannedNow
     const current = useMapDocumentStore.getState().container
     if (!current || !catalog) return
     setBusy(true)
@@ -185,27 +209,27 @@ export default function GenerateOnMapDialog({ open, onOpenChange }: Props) {
         // Painted player areas on a map with terrain of its own: Finish builds the borders around them, the way the user drew the zones.
         const paintedAreas = finish && !blank && definedAreaCount > 1
         const paintedMap = finish && painted
-        const terrainLayer = paintedMap ? undefined : finish ? (blank ? { mode: 'zones' as const, scope: 'unpainted' as const, biomes: new Set<BiomeId>(ALL_BIOMES) } : undefined) : terrainOn && terrainMode !== 'defined' ? { mode: terrainMode, scope: terrainScope, biomes: terrainBiomes } : undefined
+        const terrainLayer = paintedMap ? undefined : finish ? (blank ? { mode: 'zones' as const, scope: 'unpainted' as const, biomes: plannedNow ? v.terrainBiomes : new Set<BiomeId>(ALL_BIOMES) } : undefined) : v.terrainOn && v.terrainMode !== 'defined' ? { mode: v.terrainMode, scope: v.terrainScope, biomes: v.terrainBiomes } : undefined
         const template = terrainLayer?.mode === 'zones' ? (await readTemplateAndCatalog())?.template : undefined
         if (terrainLayer?.mode === 'zones' && !template) throw new Error(t('mapGrid.generateOnMap.needsDesktop'))
-        const baseLayers = {
-          settings: { richness, difficulty },
+        const layers = {
+          settings: { richness: v.richness, difficulty: v.difficulty },
           terrain: terrainLayer ? { ...terrainLayer, template } : undefined,
           borders: paintedMap || (finish ? blank || paintedAreas || mapZoneCount > 1 : bordersChosen),
           definedZones: paintedMap || (finish ? paintedAreas : bordersChosen && definedZones),
           painted: paintedMap ? { replaceAreas, hints: markedTiles > 0 ? regionHints : undefined } : undefined,
           regions: paintedMap && markedTiles > 0 ? { hints: regionHints, forestDensity: FOREST_DENSITY } : undefined,
-          water: finish || waterOn ? { chance: waterChance } : undefined,
-          elevation: finish || elevationOn ? { hillChance, valleyChance: VALLEY_CHANCE } : undefined,
-          mines: finish || minesOn ? {} : undefined,
-          roads: finish || roadsOn ? { spurChance } : undefined,
-          rivers: finish || riversOn ? { count: riverCount } : undefined,
-          treasures: finish || treasuresOn ? { density: treasureDensity, types: finish ? new Set(TREASURE_TYPES) : treasureTypes } : undefined,
-          decorations: finish || decorationsOn ? { types: finish ? new Set(DECORATION_TYPES) : decorationTypes, density: decorationDensity, biomePurity, allowHighContrastBiomes: highContrast } : undefined,
-          interactables: finish || interactablesOn ? { density: interactableDensity, disabledSids } : undefined,
-          encounters: finish || encountersOn ? { density: encounterDensity, guardExisting } : undefined,
+          water: everything || v.waterOn ? { chance: v.waterChance } : undefined,
+          elevation: everything || v.elevationOn ? { hillChance: v.hillChance, valleyChance: VALLEY_CHANCE } : undefined,
+          mines: everything || v.minesOn ? {} : undefined,
+          roads: everything || v.roadsOn ? { spurChance: v.spurChance } : undefined,
+          rivers: everything || v.riversOn ? { count: v.riverCount } : undefined,
+          treasures: everything || v.treasuresOn ? { density: v.treasureDensity, types: everything ? new Set(TREASURE_TYPES) : v.treasureTypes } : undefined,
+          decorations: everything || v.decorationsOn ? { types: everything ? new Set(DECORATION_TYPES) : v.decorationTypes, density: v.decorationDensity, biomePurity: v.biomePurity, allowHighContrastBiomes: v.highContrast } : undefined,
+          interactables: everything || v.interactablesOn ? { density: v.interactableDensity, disabledSids: v.disabledSids } : undefined,
+          encounters: everything || v.encountersOn ? { density: v.encounterDensity, guardExisting: v.guardExisting } : undefined,
         }
-        const out = await generateOnMap(current, catalog, plannedNow ? adjustLayersForPlan(baseLayers, plannedNow.plan, catalog) : baseLayers, createSeededRng(Math.floor(Math.random() * 2 ** 31)), (label, pct) => setProgress({ label, pct }), abort.signal)
+        const out = await generateOnMap(current, catalog, layers, createSeededRng(Math.floor(Math.random() * 2 ** 31)), (label, pct) => setProgress({ label, pct }), abort.signal)
         // The plan's names, danger, goal, heroes and items go onto the finished map before it is written (still one undo step).
         const applied = plannedNow ? applyPlanToMap({ container: out.container, before: current, plan: plannedNow.plan, catalog, mapName: plannedNow?.plan.title || useScenarioStore.getState().mapName || 'map', existingHeroSids: Object.keys(useScenarioStore.getState().customHeroes), existingArtifactIds: Object.keys(useScenarioStore.getState().customArtifacts), holdDays: plannedNow.holdDays }) : null
         if (applied) {
@@ -239,195 +263,317 @@ export default function GenerateOnMapDialog({ open, onOpenChange }: Props) {
   }
 
   const levelLabel = (group: 'richness' | 'difficulty' | 'water', id: string) => t(`common.generateRandomMapDialog.levels.${group}.${id}` as never)
+  const g = (key: string, opts?: Record<string, unknown>) => t(`mapGrid.generateOnMap.${key}` as never, opts as never) as unknown as string
+  const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(2))
+
+  const setLayout = (on: boolean) => { setTerrainOn(on); setBordersOn(on); setWaterOn(on); setElevationOn(on); setRoadsOn(on); setRiversOn(on) }
+  const setObjects = (on: boolean) => { setMinesOn(on); setTreasuresOn(on); setDecorationsOn(on); setInteractablesOn(on); setEncountersOn(on) }
+  // Pressed while every switch is on (the raw switches: Borders can be on but held back when the map has no zones); pressing it again clears them all.
+  const layoutAll = terrainOn && bordersOn && waterOn && elevationOn && roadsOn && riversOn
+  const layoutNone = !terrainOn && !bordersOn && !waterOn && !elevationOn && !roadsOn && !riversOn
+  const objectsAll = minesOn && treasuresOn && decorationsOn && interactablesOn && encountersOn
+  const objectsNone = !minesOn && !treasuresOn && !decorationsOn && !interactablesOn && !encountersOn
+  const everythingOn = layoutAll && objectsAll
+  const layoutOnly = layoutAll && objectsNone
+  const objectsOnly = layoutNone && objectsAll
+  // One fixed width so the three buttons line up, wide enough for the longest label in any language (Только объекты).
+  const presetCls = (pressed: boolean) => cn('inline-flex w-32 items-center justify-center rounded-md border px-2.5 py-1 text-xs font-medium transition-colors disabled:opacity-50', pressed ? 'border-primary/50 bg-accent text-accent-foreground' : 'border-border bg-card hover:bg-accent/50')
+  const resetAll = () => setVals({ ...defaultOnMapSettings(), terrainMode: definedAreaCount > 0 ? 'defined' : 'zones' })
+
+  const features: Feature[] = [
+    {
+      id: 'terrain', group: 'layout', title: g('terrain'), on: terrainOn, setOn: setTerrainOn, summary: `${terrainBiomes.size}/${ALL_BIOMES.length}`,
+      body: (
+        <>
+          <div className="grid grid-cols-2 gap-3">
+            <Select value={terrainMode} onValueChange={(v) => setTerrainMode(v as 'zones' | 'patches' | 'defined')}>
+              <SelectTrigger className="h-7 text-xs"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="zones">{g('terrainZones')}</SelectItem>
+                <SelectItem value="patches">{g('terrainPatches')}</SelectItem>
+                <SelectItem value="defined" disabled={definedAreaCount === 0}>{g('terrainDefined')}</SelectItem>
+              </SelectContent>
+            </Select>
+            <Select value={terrainScope} disabled={definedZones} onValueChange={(v) => setTerrainScope(v as 'unpainted' | 'all')}>
+              <SelectTrigger className="h-7 text-xs"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="unpainted">{g('scopeUnpainted')}</SelectItem>
+                <SelectItem value="all">{g('scopeAll')}</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className={definedZones ? 'opacity-50 pointer-events-none' : undefined}>
+            <CheckGroup options={ALL_BIOMES.map((id) => ({ id, label: BIOME_NAMES[id] }))} selected={terrainBiomes} onChange={setTerrainBiomes} />
+          </div>
+        </>
+      ),
+    },
+    { id: 'borders', group: 'layout', title: g('borders'), on: bordersChosen, setOn: setBordersOn, summary: '', body: <p className="text-xs text-muted-foreground">{zonesAvailable ? g('bordersHint') : g('bordersNeedZones')}</p> },
+    {
+      id: 'water', group: 'layout', title: g('water'), on: waterOn, setOn: setWaterOn, summary: fmt(waterChance),
+      body: (
+        <>
+          <div className="space-y-1">
+            <Label className="text-xs">{t('common.generateRandomMapDialog.water')}</Label>
+            <Select value={waterLevel?.id ?? ''} onValueChange={(v) => setWaterChance(waterLevels.find((l) => l.id === v)?.waterChance ?? waterChance)}>
+              <SelectTrigger className="h-7 text-xs"><SelectValue placeholder={g('densityCustom')} /></SelectTrigger>
+              <SelectContent>{waterLevels.map((l) => (<SelectItem key={l.id} value={l.id}>{levelLabel('water', l.id)}</SelectItem>))}</SelectContent>
+            </Select>
+          </div>
+          <SliderRow label={g('amount')} value={waterChance} min={0.05} max={0.8} step={0.05} onChange={setWaterChance} />
+        </>
+      ),
+    },
+    { id: 'elevation', group: 'layout', title: g('elevation'), on: elevationOn, setOn: setElevationOn, summary: fmt(hillChance), body: <SliderRow label={g('amount')} value={hillChance} min={0.1} max={1} step={0.05} onChange={setHillChance} /> },
+    { id: 'roads', group: 'layout', title: g('roads'), on: roadsOn, setOn: setRoadsOn, summary: fmt(spurChance), body: <SliderRow label={g('roadSpurs')} value={spurChance} min={0} max={1} step={0.05} onChange={setSpurChance} /> },
+    { id: 'rivers', group: 'layout', title: g('rivers'), on: riversOn, setOn: setRiversOn, summary: fmt(riverCount), body: <SliderRow label={g('riverCount')} value={riverCount} min={1} max={5} step={1} onChange={setRiverCount} /> },
+    { id: 'mines', group: 'objects', title: g('mines'), on: minesOn, setOn: setMinesOn, summary: '', body: <p className="text-xs text-muted-foreground">{g('minesHint')}</p> },
+    {
+      id: 'treasures', group: 'objects', title: g('treasures'), on: treasuresOn, setOn: setTreasuresOn, summary: `${treasureTypes.size}/${TREASURE_TYPES.length} · ${fmt(treasureDensity)}`,
+      body: (
+        <>
+          <CheckGroup options={TREASURE_TYPES.map((type) => ({ id: type, label: g(`treasureType.${type}`) }))} selected={treasureTypes} onChange={setTreasureTypes} />
+          <SliderRow label={g('amount')} value={treasureDensity} min={0.2} max={3} step={0.1} onChange={setTreasureDensity} />
+        </>
+      ),
+    },
+    {
+      id: 'decorations', group: 'objects', title: g('decorations'), on: decorationsOn, setOn: setDecorationsOn, summary: `${decorationTypes.size}/${DECORATION_TYPES.length} · ${fmt(decorationDensity)}`,
+      body: (
+        <>
+          <CheckGroup options={DECORATION_TYPES.map((type) => ({ id: type, label: decorationSubcategoryName(type) }))} selected={decorationTypes} onChange={setDecorationTypes} />
+          <SliderRow label={g('density')} value={decorationDensity} min={0.05} max={1} step={0.05} onChange={setDecorationDensity} />
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between">
+              <span className="text-xs text-muted-foreground" title={t('mapGrid.toolBrushSettingsPopover.biomeMixTooltip.obstacles')}>{t('mapGrid.toolBrushSettingsPopover.biomeMix')}</span>
+              <span className="text-xs text-muted-foreground">
+                {biomePurity >= 1 ? t('mapGrid.toolBrushSettingsPopover.thisBiomeOnly') : biomePurity <= 0 ? t('mapGrid.toolBrushSettingsPopover.allBiomes') : `${Math.round(biomePurity * 100)}% pure`}
+              </span>
+            </div>
+            <Slider value={[biomePurity]} onValueChange={(v) => setBiomePurity(v[0])} min={0} max={1} step={0.01} />
+            <label className="flex items-center gap-2 text-xs" title={t('mapGrid.toolBrushSettingsPopover.whenOffACrossBiome')}>
+              <Checkbox checked={highContrast} onCheckedChange={(v) => setHighContrast(v === true)} />
+              {t('mapGrid.toolBrushSettingsPopover.allowHighContrastBiomes')}
+            </label>
+          </div>
+        </>
+      ),
+    },
+    {
+      id: 'interactables', group: 'objects', title: g('interactables'), on: interactablesOn, setOn: setInteractablesOn, summary: fmt(interactableDensity),
+      body: (
+        <>
+          <Button type="button" variant="outline" size="sm" className="h-7 text-xs" onClick={() => setPickerOpen(true)}>{g('chooseInteractables', { count: disabledSids.size })}</Button>
+          <SliderRow label={g('density')} value={interactableDensity} min={0.05} max={0.4} step={0.01} onChange={setInteractableDensity} />
+        </>
+      ),
+    },
+    {
+      id: 'encounters', group: 'objects', title: g('encounters'), on: encountersOn, setOn: setEncountersOn, summary: fmt(encounterDensity),
+      body: (
+        <>
+          <SliderRow label={g('density')} value={encounterDensity} min={0.05} max={1} step={0.05} onChange={setEncounterDensity} />
+          <label className="flex items-center gap-2 text-xs">
+            <Checkbox checked={guardExisting} onCheckedChange={(v) => setGuardExisting(v === true)} />
+            {g('guardExisting')}
+          </label>
+        </>
+      ),
+    },
+  ]
+  const current = features.find((f) => f.id === selected) ?? features[0]
+  // A feature is "set by the plan" while its values are still the plan's and differ from the dialog's defaults.
+  const planKeys: Record<string, (keyof OnMapSettings)[]> = {
+    terrain: ['terrainBiomes'], water: ['waterOn', 'waterChance'], elevation: ['elevationOn', 'hillChance'], roads: ['roadsOn', 'spurChance'], rivers: ['riversOn', 'riverCount'], mines: ['minesOn'],
+    treasures: ['treasuresOn', 'treasureDensity'], decorations: ['decorationsOn', 'decorationTypes', 'decorationDensity'], interactables: ['interactablesOn', 'interactableDensity', 'disabledSids'], encounters: ['encountersOn', 'encounterDensity'],
+  }
+  // Any value of a feature that differs from the dialog's default (its switch included) gets a dot in the rail.
+  const dotKeys: Record<string, (keyof OnMapSettings)[]> = { ...planKeys, terrain: ['terrainOn', 'terrainMode', 'terrainScope', 'terrainBiomes'], borders: ['bordersOn'] }
+  const sameValue = (a: unknown, b: unknown) => (a instanceof Set && b instanceof Set ? a.size === b.size && [...a].every((x) => b.has(x)) : a === b)
+  const changed = (id: string): boolean => {
+    const defaults = defaultOnMapSettings()
+    return (dotKeys[id] ?? []).some((k) => !sameValue(vals[k], defaults[k]))
+  }
+  const fromPlan = (id: string): boolean => {
+    const keys = planKeys[id]
+    if (!planValues || !keys) return false
+    const defaults = defaultOnMapSettings()
+    return keys.every((k) => sameValue(vals[k], planValues[k])) && keys.some((k) => !sameValue(planValues[k], defaults[k]))
+  }
+  const groups = [{ id: 'layout' as const, title: g('groupLayout') }, { id: 'objects' as const, title: g('groupObjects') }]
+
+  /** Arrow keys walk the rail and Space flips the selected feature (only when the rail itself has focus, not a switch inside it). */
+  const onRailKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.target !== e.currentTarget) return
+    const i = features.findIndex((f) => f.id === current.id)
+    if (e.key === 'ArrowDown') { e.preventDefault(); setSelected(features[Math.min(features.length - 1, i + 1)].id) }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); setSelected(features[Math.max(0, i - 1)].id) }
+    else if (e.key === ' ') { e.preventDefault(); current.setOn(!current.on) }
+    else if (e.key === 'Enter' && !busy && !nothingChosen && catalog) { e.preventDefault(); handleGenerate() }
+  }
+
+  const status = (error || result) && (
+    <div className="space-y-1">
+      {error && <p className="text-xs text-destructive">{error}</p>}
+      {result && (
+        <>
+          <p className="text-xs text-emerald-600">{t('mapGrid.generateOnMap.done', result)}</p>
+          {balance && <p className="text-xs">{t(balance.score < BALANCE_TARGET_SCORE && balance.reasons.length > 0 ? 'rmg.fairnessWarningReasons' : 'rmg.fairnessWarning', { score: balance.score, verdict: t(`validate.balance.verdicts.${balance.verdict}` as never), reasons: balance.reasons.join('; ') })}</p>}
+          {warnings.slice(0, 6).map((w) => <p key={w} className="text-xs text-muted-foreground">{w}</p>)}
+          {timings && <TimingsPanel timings={timings} />}
+        </>
+      )}
+    </div>
+  )
 
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DraggableDialogContent className="p-0 gap-0 overflow-hidden" defaultWidth={480} defaultHeight={640} minWidth={380} minHeight={360} storageKey="generate-on-map">
+        <DraggableDialogContent className="p-0 gap-0 overflow-hidden" defaultWidth={900} defaultHeight={800} minWidth={640} minHeight={420} storageKey="generate-on-map-v3">
           <DraggableDialogDragHandle className="px-6 pt-6 pb-3 pr-10 border-b border-border shrink-0">
             <DialogTitle>{t('mapGrid.generateOnMap.title')}</DialogTitle>
             <DialogDescription className="text-xs">{t('mapGrid.generateOnMap.description')}</DialogDescription>
           </DraggableDialogDragHandle>
-          <div className="flex-1 min-h-0 overflow-auto px-6 py-4 space-y-5">
-            <div className="flex items-center gap-3 rounded-md bg-secondary/40 px-3 py-2">
-              <p className="flex-1 text-xs text-muted-foreground">{t('mapGrid.generateOnMap.finishHint')}</p>
-              <Button size="sm" disabled={busy || !catalog} onClick={() => handleGenerate(true)}>{t('mapGrid.generateOnMap.finish')}</Button>
-            </div>
-            <div className="space-y-2 rounded-md border border-border px-3 py-2">
-              <MapPlanPanel disabled={busy} onMap={{ pictureUrl: backgroundUrl }} onUse={setPlanned} />
-              {planned && (
-                <div className="flex items-center gap-2 text-xs">
-                  <span className="text-muted-foreground">{t('mapGrid.generateOnMap.planSet', { title: planned.name })}</span>
-                  <Button type="button" size="sm" variant="ghost" className="h-6" onClick={() => setPlanned(null)}>{t('mapGrid.generateOnMap.planClear')}</Button>
+          <div className="shrink-0 max-h-[45%] overflow-auto border-b border-border px-6 py-3 space-y-3">
+            <div className="space-y-2">
+              <div className="flex items-baseline gap-2 text-xs"><span className="font-semibold">{g('sourceTitle')}</span><span className="text-muted-foreground">{g('sourceHint')}</span></div>
+              <div className="grid grid-cols-2 gap-3">
+                <div className={cn('space-y-2 rounded-lg border-2 bg-card px-3.5 py-3', planned ? 'border-primary' : 'border-border')}>
+                  <div className="flex items-center gap-2">
+                    <Checkbox checked={planned !== null} disabled={!planned || busy} onCheckedChange={(v) => { if (v !== true) choosePlan(null) }} />
+                    <span className="flex-1 text-sm font-semibold">{g('aiTitle')}</span>
+                    <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] font-medium text-muted-foreground">{g('aiBadge')}</span>
+                  </div>
+                  <p className="text-xs text-muted-foreground">{g('aiHint')}</p>
+                  <MapPlanPanel disabled={busy} onMap={{ pictureUrl: backgroundUrl }} onUse={choosePlan} />
+                  {planned && (
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2 text-xs">
+                        <span className="text-muted-foreground">{t('mapGrid.generateOnMap.planSet', { title: planned.name })}</span>
+                        <Button type="button" size="sm" variant="ghost" className="h-6" onClick={() => choosePlan(null)}>{t('mapGrid.generateOnMap.planClear')}</Button>
+                      </div>
+                      <p className="text-[11px] text-muted-foreground">{g('planHint')}</p>
+                    </div>
+                  )}
                 </div>
-              )}
+                <div className={cn('space-y-2 rounded-lg border-2 bg-card px-3.5 py-3', painted ? 'border-primary' : 'border-border')}>
+                  <label className="flex items-center gap-2">
+                    <Checkbox checked={painted} onCheckedChange={(v) => setPaintedChoice(v === true)} />
+                    <span className="flex-1 text-sm font-semibold">{t('mapGrid.generateOnMap.painted.label')}</span>
+                    <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] font-medium text-muted-foreground">{g('paintedBadge')}</span>
+                  </label>
+                  <p className="text-xs text-muted-foreground">{t('mapGrid.generateOnMap.painted.hint')}</p>
+                  {(pictureBehind || markedTiles > 0) && (
+                    <div className="flex flex-wrap gap-1.5">
+                      {pictureBehind && <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-2 py-0.5 text-[11px]"><span className="size-1.5 rounded-full bg-emerald-600" />{g('chipPicture')}</span>}
+                      {markedTiles > 0 && <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-2 py-0.5 text-[11px]"><span className="size-1.5 rounded-full bg-emerald-600" />{g('chipRegions')}</span>}
+                    </div>
+                  )}
+                  {painted && definedAreaCount > 0 && (
+                    <label className="flex items-center gap-2 text-xs">
+                      <Checkbox checked={replaceAreas} onCheckedChange={(v) => setReplaceAreas(v === true)} />
+                      {t('mapGrid.generateOnMap.painted.replaceAreas')}
+                    </label>
+                  )}
+                </div>
+              </div>
             </div>
-            <div className="space-y-1.5 rounded-md border border-border px-3 py-2">
-              <label className="flex items-start gap-2 text-xs">
-                <Checkbox checked={painted} onCheckedChange={(v) => setPaintedChoice(v === true)} className="mt-0.5" />
-                <span><span className="font-medium">{t('mapGrid.generateOnMap.painted.label')}</span><br /><span className="text-muted-foreground">{t('mapGrid.generateOnMap.painted.hint')}</span></span>
-              </label>
-              {painted && definedAreaCount > 0 && (
-                <label className="flex items-center gap-2 pl-6 text-xs">
-                  <Checkbox checked={replaceAreas} onCheckedChange={(v) => setReplaceAreas(v === true)} />
-                  {t('mapGrid.generateOnMap.painted.replaceAreas')}
-                </label>
-              )}
+            <div className="flex items-center gap-3 rounded-md bg-secondary/60 px-3.5 py-2.5">
+              <div className="flex-1 space-y-0.5">
+                <p className="text-sm font-semibold">{g('finishTitle')}</p>
+                <p className="text-xs text-muted-foreground">{t('mapGrid.generateOnMap.finishHint')}</p>
+              </div>
+              <Button disabled={busy || !catalog} onClick={() => handleGenerate(true)}>{t('mapGrid.generateOnMap.finish')}</Button>
             </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1">
+            <div className="flex flex-wrap items-end gap-3">
+              <div className="w-44 space-y-1">
                 <Label className="text-xs">{t('common.generateRandomMapDialog.richness')}</Label>
                 <Select value={richness} onValueChange={(v) => setRichness(v as RmgRichness)}>
                   <SelectTrigger className="h-7 text-xs"><SelectValue /></SelectTrigger>
                   <SelectContent>{RICHNESS_LEVELS.map((l) => (<SelectItem key={l.id} value={l.id}>{levelLabel('richness', l.id)}</SelectItem>))}</SelectContent>
                 </Select>
               </div>
-              <div className="space-y-1">
+              <div className="w-44 space-y-1">
                 <Label className="text-xs">{t('common.generateRandomMapDialog.difficulty')}</Label>
                 <Select value={difficulty} onValueChange={(v) => setDifficulty(v as RmgDifficulty)}>
                   <SelectTrigger className="h-7 text-xs"><SelectValue /></SelectTrigger>
                   <SelectContent>{DIFFICULTY_LEVELS.map((l) => (<SelectItem key={l.id} value={l.id}>{levelLabel('difficulty', l.id)}</SelectItem>))}</SelectContent>
                 </Select>
               </div>
-              <div className="space-y-1">
-                <Label className="text-xs">{t('mapGrid.generateOnMap.decorationDensity')}</Label>
-                <Select value={decorationPreset ?? ''} onValueChange={(v) => setDecorationDensity(DECORATION_DENSITY_PRESETS[v as DecorationPreset])}>
-                  <SelectTrigger className="h-7 text-xs"><SelectValue placeholder={t('mapGrid.generateOnMap.densityCustom')} /></SelectTrigger>
-                  <SelectContent>{(Object.keys(DECORATION_DENSITY_PRESETS) as DecorationPreset[]).map((id) => (<SelectItem key={id} value={id}>{t(`mapGrid.generateOnMap.density_${id}` as never)}</SelectItem>))}</SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-1">
-                <Label className="text-xs">{t('common.generateRandomMapDialog.water')}</Label>
-                <Select value={waterLevel?.id ?? ''} onValueChange={(v) => setWaterChance(waterLevels.find((l) => l.id === v)?.waterChance ?? waterChance)}>
-                  <SelectTrigger className="h-7 text-xs"><SelectValue placeholder={t('mapGrid.generateOnMap.densityCustom')} /></SelectTrigger>
-                  <SelectContent>{waterLevels.map((l) => (<SelectItem key={l.id} value={l.id}>{levelLabel('water', l.id)}</SelectItem>))}</SelectContent>
-                </Select>
+              <div className="ml-auto flex items-center gap-1.5">
+                <span className="text-xs font-semibold text-muted-foreground">{g('presets')}</span>
+                <button type="button" aria-pressed={layoutOnly} className={presetCls(layoutOnly)} disabled={finishMode} onClick={() => { setLayout(true); setObjects(false) }}>{g('presetLayout')}</button>
+                <button type="button" aria-pressed={objectsOnly} className={presetCls(objectsOnly)} disabled={finishMode} onClick={() => { setLayout(false); setObjects(true) }}>{g('presetObjects')}</button>
+                <button type="button" aria-pressed={everythingOn} className={presetCls(everythingOn)} disabled={finishMode} onClick={() => { setLayout(!everythingOn); setObjects(!everythingOn) }}>{g(everythingOn ? 'presetNone' : 'presetAll')}</button>
               </div>
             </div>
-
-            {error && <p className="text-xs text-destructive">{error}</p>}
-            {result && (
-              <div className="space-y-1">
-                <p className="text-xs text-emerald-600">{t('mapGrid.generateOnMap.done', result)}</p>
-                {balance && <p className="text-xs">{t(balance.score < BALANCE_TARGET_SCORE && balance.reasons.length > 0 ? 'rmg.fairnessWarningReasons' : 'rmg.fairnessWarning', { score: balance.score, verdict: t(`validate.balance.verdicts.${balance.verdict}` as never), reasons: balance.reasons.join('; ') })}</p>}
-                {warnings.slice(0, 6).map((w) => <p key={w} className="text-xs text-muted-foreground">{w}</p>)}
-                {timings && <TimingsPanel timings={timings} />}
-              </div>
-            )}
-
-            {!finishMode && (
-            <>
-            <Layer title={t('mapGrid.generateOnMap.terrain')} on={terrainOn} onChange={setTerrainOn}>
-              <div className="grid grid-cols-2 gap-3">
-                <Select value={terrainMode} onValueChange={(v) => setTerrainMode(v as 'zones' | 'patches' | 'defined')}>
-                  <SelectTrigger className="h-7 text-xs"><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="zones">{t('mapGrid.generateOnMap.terrainZones')}</SelectItem>
-                    <SelectItem value="patches">{t('mapGrid.generateOnMap.terrainPatches')}</SelectItem>
-                    <SelectItem value="defined" disabled={definedAreaCount === 0}>{t('mapGrid.generateOnMap.terrainDefined')}</SelectItem>
-                  </SelectContent>
-                </Select>
-                <Select value={terrainScope} disabled={definedZones} onValueChange={(v) => setTerrainScope(v as 'unpainted' | 'all')}>
-                  <SelectTrigger className="h-7 text-xs"><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="unpainted">{t('mapGrid.generateOnMap.scopeUnpainted')}</SelectItem>
-                    <SelectItem value="all">{t('mapGrid.generateOnMap.scopeAll')}</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className={definedZones ? 'opacity-50 pointer-events-none' : undefined}>
-              <CheckGroup
-                options={ALL_BIOMES.map((id) => ({ id, label: BIOME_NAMES[id] }))}
-                selected={terrainBiomes}
-                onChange={setTerrainBiomes}
-              />
-              </div>
-            </Layer>
-
-            <Layer title={t('mapGrid.generateOnMap.borders')} on={bordersChosen} onChange={setBordersOn}>
-              <p className="text-xs text-muted-foreground">{zonesAvailable ? t('mapGrid.generateOnMap.bordersHint') : t('mapGrid.generateOnMap.bordersNeedZones')}</p>
-            </Layer>
-
-            <Layer title={t('mapGrid.generateOnMap.water')} on={waterOn} onChange={setWaterOn}>
-              <SliderRow label={t('mapGrid.generateOnMap.amount')} value={waterChance} min={0.05} max={0.8} step={0.05} onChange={setWaterChance} />
-            </Layer>
-
-            <Layer title={t('mapGrid.generateOnMap.elevation')} on={elevationOn} onChange={setElevationOn}>
-              <SliderRow label={t('mapGrid.generateOnMap.amount')} value={hillChance} min={0.1} max={1} step={0.05} onChange={setHillChance} />
-            </Layer>
-
-            <Layer title={t('mapGrid.generateOnMap.mines')} on={minesOn} onChange={setMinesOn}>
-              <p className="text-xs text-muted-foreground">{t('mapGrid.generateOnMap.minesHint')}</p>
-            </Layer>
-
-            <Layer title={t('mapGrid.generateOnMap.roads')} on={roadsOn} onChange={setRoadsOn}>
-              <SliderRow label={t('mapGrid.generateOnMap.roadSpurs')} value={spurChance} min={0} max={1} step={0.05} onChange={setSpurChance} />
-            </Layer>
-
-            <Layer title={t('mapGrid.generateOnMap.rivers')} on={riversOn} onChange={setRiversOn}>
-              <SliderRow label={t('mapGrid.generateOnMap.riverCount')} value={riverCount} min={1} max={5} step={1} onChange={setRiverCount} />
-            </Layer>
-
-            <Layer title={t('mapGrid.generateOnMap.treasures')} on={treasuresOn} onChange={setTreasuresOn}>
-              <CheckGroup
-                options={TREASURE_TYPES.map((type) => ({ id: type, label: t(`mapGrid.generateOnMap.treasureType.${type}`) }))}
-                selected={treasureTypes}
-                onChange={setTreasureTypes}
-              />
-              <SliderRow label={t('mapGrid.generateOnMap.amount')} value={treasureDensity} min={0.2} max={3} step={0.1} onChange={setTreasureDensity} />
-            </Layer>
-
-            <Layer title={t('mapGrid.generateOnMap.decorations')} on={decorationsOn} onChange={setDecorationsOn}>
-              <CheckGroup
-                options={DECORATION_TYPES.map((type) => ({ id: type, label: decorationSubcategoryName(type) }))}
-                selected={decorationTypes}
-                onChange={setDecorationTypes}
-              />
-              <SliderRow label={t('mapGrid.generateOnMap.density')} value={decorationDensity} min={0.05} max={1} step={0.05} onChange={setDecorationDensity} />
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs text-muted-foreground" title={t('mapGrid.toolBrushSettingsPopover.biomeMixTooltip.obstacles')}>{t('mapGrid.toolBrushSettingsPopover.biomeMix')}</span>
-                  <span className="text-xs text-muted-foreground">
-                    {biomePurity >= 1 ? t('mapGrid.toolBrushSettingsPopover.thisBiomeOnly') : biomePurity <= 0 ? t('mapGrid.toolBrushSettingsPopover.allBiomes') : `${Math.round(biomePurity * 100)}% pure`}
-                  </span>
-                </div>
-                <Slider value={[biomePurity]} onValueChange={(v) => setBiomePurity(v[0])} min={0} max={1} step={0.01} />
-                <label className="flex items-center gap-2 text-xs" title={t('mapGrid.toolBrushSettingsPopover.whenOffACrossBiome')}>
-                  <Checkbox checked={highContrast} onCheckedChange={(v) => setHighContrast(v === true)} />
-                  {t('mapGrid.toolBrushSettingsPopover.allowHighContrastBiomes')}
-                </label>
-              </div>
-            </Layer>
-
-            <Layer title={t('mapGrid.generateOnMap.interactables')} on={interactablesOn} onChange={setInteractablesOn}>
-              <Button type="button" variant="outline" size="sm" className="h-7 text-xs" onClick={() => setPickerOpen(true)}>
-                {t('mapGrid.generateOnMap.chooseInteractables', { count: disabledSids.size })}
-              </Button>
-              <SliderRow label={t('mapGrid.generateOnMap.density')} value={interactableDensity} min={0.05} max={0.4} step={0.01} onChange={setInteractableDensity} />
-            </Layer>
-
-            <Layer title={t('mapGrid.generateOnMap.encounters')} on={encountersOn} onChange={setEncountersOn}>
-              <SliderRow label={t('mapGrid.generateOnMap.density')} value={encounterDensity} min={0.05} max={1} step={0.05} onChange={setEncounterDensity} />
-              <label className="flex items-center gap-2 text-xs">
-                <Checkbox checked={guardExisting} onCheckedChange={(v) => setGuardExisting(v === true)} />
-                {t('mapGrid.generateOnMap.guardExisting')}
-              </label>
-            </Layer>
-
-            <p className="text-xs text-muted-foreground">{t('mapGrid.generateOnMap.keepsExisting')}</p>
-            </>
-            )}
           </div>
-          <div className="px-6 py-3 border-t border-border flex items-center justify-end gap-2 shrink-0">
-            <div className="flex-1 min-w-0">{progress && <ProgressStatus value={progress.pct} label={progress.label} />}</div>
+          {finishMode ? (
+            <div className="flex-1 min-h-0 overflow-auto px-6 py-4">{status}</div>
+          ) : (
+            <div className="flex flex-1 min-h-0">
+              <div tabIndex={0} onKeyDown={onRailKeyDown} className="w-[270px] shrink-0 overflow-auto border-r border-border bg-muted/20 py-1 outline-none focus-visible:ring-1 focus-visible:ring-ring">
+                {groups.map((grp) => {
+                  const list = features.filter((f) => f.group === grp.id)
+                  return (
+                    <div key={grp.id}>
+                      <div className="flex items-center justify-between px-4 pt-3 pb-1 text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
+                        <span>{grp.title}</span>
+                        <span className="font-medium normal-case tracking-normal">{g('groupCount', { on: list.filter((f) => f.on).length, total: list.length })}</span>
+                      </div>
+                      {list.map((f) => (
+                        <div key={f.id} onClick={() => setSelected(f.id)} className={cn('flex cursor-pointer items-center gap-2.5 border-l-[3px] px-4 py-1.5', f.id === current.id ? 'border-primary bg-secondary' : 'border-transparent hover:bg-secondary/50')}>
+                          <span onClick={(e) => e.stopPropagation()} className="flex"><Switch checked={f.on} onCheckedChange={f.setOn} /></span>
+                          <span className={cn('flex-1 truncate text-sm', f.on ? 'font-medium' : 'text-muted-foreground')}>{f.title}</span>
+                          {!fromPlan(f.id) && changed(f.id) && <span className="size-1.5 rounded-full bg-primary" title={g('changedFromDefault')} />}
+                          {fromPlan(f.id) && <span className="rounded bg-primary/15 px-1 text-[10px] font-semibold text-primary" title={g('planSetBy')}>{g('planBadge')}</span>}
+                          <span className={cn('text-xs tabular-nums', f.on ? 'text-primary' : 'text-muted-foreground')}>{f.summary}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )
+                })}
+                <p className="px-4 py-2 text-[11px] text-muted-foreground">{g('keysHint')}</p>
+              </div>
+              <div className="flex-1 min-w-0 overflow-auto px-7 py-5 space-y-4">
+                {status}
+                {!current.on && (
+                  <div className="flex items-center justify-between gap-3 rounded-md bg-primary/10 px-3 py-2 text-xs">
+                    <span>{g('offBar', { name: current.title })}</span>
+                    <Button type="button" size="sm" className="h-6" onClick={() => current.setOn(true)}>{g('turnOn')}</Button>
+                  </div>
+                )}
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <h3 className="text-base font-semibold">{current.title}</h3>
+                    {fromPlan(current.id) && <p className="text-[11px] text-primary">{g('planSetBy')}</p>}
+                  </div>
+                  <Switch checked={current.on} onCheckedChange={current.setOn} />
+                </div>
+                <div className={cn('space-y-3', !current.on && 'opacity-60')} onPointerDownCapture={() => { if (!current.on) current.setOn(true) }}>{current.body}</div>
+              </div>
+            </div>
+          )}
+          <div className="px-6 py-3 border-t border-border flex items-center gap-3 shrink-0">
+            <div className="flex-1 min-w-0 space-y-1">
+              {progress ? <ProgressStatus value={progress.pct} label={progress.label} /> : !finishMode && (
+                <>
+                  <div className="flex flex-wrap items-center gap-1">
+                    <span className="mr-1 text-xs font-semibold text-muted-foreground">{g('willAdd')}</span>
+                    {features.filter((f) => f.on).map((f) => <span key={f.id} className="rounded-full border border-primary/40 bg-primary/10 px-2 py-0.5 text-[11px] text-primary">{f.title}</span>)}
+                  </div>
+                  <p className="text-[11px] text-muted-foreground">{g('keepsExisting')}</p>
+                </>
+              )}
+            </div>
+            {!finishMode && <Button size="sm" variant="ghost" disabled={busy} onClick={resetAll}>{g('resetDefaults')}</Button>}
             {busy && <Button size="sm" variant="destructive" onClick={() => abortRef.current?.abort()}>{t('mapGrid.generateOnMap.cancel')}</Button>}
             <Button size="sm" variant="outline" onClick={() => onOpenChange(false)}>{t('ui.close')}</Button>
             {finishMode ? (
               <Button size="sm" disabled={busy} onClick={() => setFinishMode(false)}>{t('mapGrid.generateOnMap.backToSettings')}</Button>
             ) : (
               <Button size="sm" disabled={busy || nothingChosen || !catalog} onClick={() => handleGenerate()}>
-                {busy ? t('mapGrid.generateOnMap.generating') : t('mapGrid.generateOnMap.generate')}
+                {busy ? t('mapGrid.generateOnMap.generating') : `${t('mapGrid.generateOnMap.generate')} (${features.filter((f) => f.on).length})`}
               </Button>
             )}
           </div>

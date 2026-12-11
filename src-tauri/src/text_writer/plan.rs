@@ -25,6 +25,9 @@ const GOALS: &[&str] = &["capture", "defeat", "hero", "enemies"];
 const ITEM_KINDS: &[&str] = &["weapon", "offhand", "helmet", "armor", "cloak", "boots", "ring", "belt"];
 const ITEM_RARITIES: &[&str] = &["common", "rare", "epic", "legendary"];
 const LEVELS: &[&str] = &["none", "few", "normal", "many"];
+// The ids of the app's richness and difficulty choices (classic-presets.ts).
+const RICHNESS: &[&str] = &["poor", "modest", "medium", "rich", "very_rich"];
+const DIFFICULTIES: &[&str] = &["easy", "normal", "hard", "impossible", "deadly", "hell"];
 const EXCLUDABLE: &[&str] = &[
     "creatureBanks", "heroBoosts", "dwellings", "portals", "resourceStorage", "altarsOfMagic", "magicAmplifiers", "shrines", "unitTrade", "adventureSites",
     "treasureAwards", "marketsTrade",
@@ -139,15 +142,35 @@ pub struct PlanSettings {
     pub interactables: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub guards: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub water: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hills: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rivers: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub roads: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mines: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub richness: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub difficulty: Option<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub exclude: Vec<String>,
 }
 
 fn clean_settings(s: &mut PlanSettings) -> bool {
-    for level in [&mut s.trees, &mut s.mountains, &mut s.rocks, &mut s.obstacles, &mut s.treasure, &mut s.interactables, &mut s.guards] {
+    for level in [&mut s.trees, &mut s.mountains, &mut s.rocks, &mut s.obstacles, &mut s.treasure, &mut s.interactables, &mut s.guards, &mut s.water, &mut s.hills, &mut s.rivers, &mut s.roads, &mut s.mines] {
         if !level.as_deref().is_some_and(|l| LEVELS.contains(&l)) {
             *level = None;
         }
+    }
+    if !s.richness.as_deref().is_some_and(|l| RICHNESS.contains(&l)) {
+        s.richness = None;
+    }
+    if !s.difficulty.as_deref().is_some_and(|l| DIFFICULTIES.contains(&l)) {
+        s.difficulty = None;
     }
     let mut seen = HashSet::new();
     s.exclude.retain(|c| EXCLUDABLE.contains(&c.as_str()) && seen.insert(c.clone()));
@@ -509,6 +532,12 @@ mod tests {
         assert_eq!(s.exclude, vec!["creatureBanks"]); // mines is not offered, the duplicate goes
         assert_eq!(p.ignored, vec!["a river through the middle"]);
         assert!(parse_and_validate(&with("\"settings\":{\"trees\":\"lots\"}")).unwrap().settings.is_none());
+        let s = parse_and_validate(&with("\"settings\":{\"water\":\"many\",\"rivers\":\"none\",\"richness\":\"very_rich\",\"difficulty\":\"extreme\",\"hills\":\"steep\"}")).unwrap().settings.unwrap();
+        assert_eq!(s.water.as_deref(), Some("many"));
+        assert_eq!(s.rivers.as_deref(), Some("none"));
+        assert_eq!(s.richness.as_deref(), Some("very_rich"));
+        assert_eq!(s.difficulty, None); // not one of the six levels
+        assert_eq!(s.hills, None);
     }
 
     #[test]

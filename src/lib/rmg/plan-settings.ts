@@ -4,6 +4,7 @@
 // (or the game template's) still decide it. Levels are loose by design: a model is good at "few" and bad at 0.35.
 
 import type { GameCatalog } from '@/lib/catalog/types'
+import type { RmgDifficulty, RmgRichness } from '@/lib/rmg/classic-presets'
 import { resolveInteractableSubcategory, type InteractableSubcategory } from '@/lib/map-grid/interactable-subcategories'
 
 export const PLAN_LEVELS = ['none', 'few', 'normal', 'many'] as const
@@ -27,11 +28,22 @@ export interface PlanSettings {
   interactables?: PlanLevel
   /** Guards on the map. */
   guards?: PlanLevel
+  /** Layout and object layers of Generate on map (the full generator ignores them). */
+  water?: PlanLevel
+  hills?: PlanLevel
+  rivers?: PlanLevel
+  roads?: PlanLevel
+  mines?: PlanLevel
+  /** The ids of the dialog's own richness and difficulty choices. */
+  richness?: RmgRichness
+  difficulty?: RmgDifficulty
   /** Interactable families to leave out entirely. */
   exclude?: InteractableSubcategory[]
 }
 
-const LEVEL_KEYS = ['trees', 'mountains', 'rocks', 'obstacles', 'treasure', 'interactables', 'guards'] as const
+const LEVEL_KEYS = ['trees', 'mountains', 'rocks', 'obstacles', 'treasure', 'interactables', 'guards', 'water', 'hills', 'rivers', 'roads', 'mines'] as const
+const RICHNESS_IDS: readonly string[] = ['poor', 'modest', 'medium', 'rich', 'very_rich']
+const DIFFICULTY_IDS: readonly string[] = ['easy', 'normal', 'hard', 'impossible', 'deadly', 'hell']
 
 /** Keeps what is valid and drops the rest: a stray key or a level the lists do not know costs only that one wish. */
 export function cleanSettings(raw: unknown): PlanSettings | undefined {
@@ -42,6 +54,8 @@ export function cleanSettings(raw: unknown): PlanSettings | undefined {
     const v = r[key]
     if (typeof v === 'string' && (PLAN_LEVELS as readonly string[]).includes(v)) out[key] = v as PlanLevel
   }
+  if (typeof r.richness === 'string' && RICHNESS_IDS.includes(r.richness)) out.richness = r.richness as RmgRichness
+  if (typeof r.difficulty === 'string' && DIFFICULTY_IDS.includes(r.difficulty)) out.difficulty = r.difficulty as RmgDifficulty
   const exclude = Array.isArray(r.exclude) ? r.exclude.filter((x): x is InteractableSubcategory => (PLAN_EXCLUDABLE as readonly unknown[]).includes(x)) : []
   if (exclude.length > 0) out.exclude = [...new Set(exclude)]
   return Object.keys(out).length > 0 ? out : undefined
