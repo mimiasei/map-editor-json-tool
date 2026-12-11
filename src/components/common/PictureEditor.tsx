@@ -343,6 +343,9 @@ export function PictureSettings({ p, disabled, plan }: { p: PictureSession; disa
         </div>
       )}
 
+      </>}
+
+      {/* Stays when the settings are collapsed, so the tolerance can still be tweaked next to the tile result. */}
       {p.image && !paintTool && (
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-1.5 text-xs">
@@ -357,8 +360,7 @@ export function PictureSettings({ p, disabled, plan }: { p: PictureSession; disa
         </div>
       )}
 
-      {p.autoInfo && <p className="text-xs text-muted-foreground">{t(p.autoInfo.mode === 'legend' ? `${K}.autoDoneLegend` : `${K}.autoDoneGuess`, { cities: p.autoInfo.cities })}</p>}
-      </>}
+      {!collapsed && p.autoInfo && <p className="text-xs text-muted-foreground">{t(p.autoInfo.mode === 'legend' ? `${K}.autoDoneLegend` : `${K}.autoDoneGuess`, { cities: p.autoInfo.cities })}</p>}
 
       {p.mask && (
         <div className={cn('rounded-xl border border-primary/20 bg-accent/60 p-3', collapsed ? 'space-y-3' : 'flex items-center gap-3')}>
