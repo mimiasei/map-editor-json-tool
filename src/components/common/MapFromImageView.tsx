@@ -19,6 +19,8 @@ import { readDetailMap } from '@/lib/map-grid/image-legend'
 import { paintLegend, paintedRaster } from '@/lib/map-grid/image-fill'
 import { deriveZones, zoneInputFromDetailMap } from '@/lib/rmg/image-zones'
 import { buildMapFromImage } from '@/lib/rmg/map-from-image'
+import { addPlanCities } from '@/lib/rmg/plan-cities'
+import { pictureFromRgba } from '@/lib/rmg/plan-picture'
 import { createSeededRng } from '@/lib/rmg/seeded-rng'
 import { parseSizeKey } from '@/lib/map-size'
 import { isTauri } from '@/lib/native-fs'
@@ -53,7 +55,9 @@ export default function MapFromImageView({ onClose, onCreated }: Props) {
   // The picture takes the whole width; the title, tab switch and settings are hidden.
   const [imageExpanded, setImageExpanded] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const s = usePlanSession({ onMap: { pictureUrl: p.pictureUrl }, onUse: (x) => { planned.current = x } })
+  // A blank canvas has no file; the painting itself goes to the service, so it can say where on it each zone lies.
+  const paintedImage = p.blank ? p.image : null
+  const s = usePlanSession({ onMap: { pictureUrl: p.pictureUrl, getPicture: paintedImage ? () => pictureFromRgba(paintedImage.width, paintedImage.height, paintedImage.rgba) : undefined }, onUse: (x) => { planned.current = x } })
 
   // The plan's title (the name the description gives the world, or one made up for it) is the project's name; the name box shows it and can still be changed.
   const planTitle = s.plan?.title ?? null
@@ -85,6 +89,10 @@ export default function MapFromImageView({ onClose, onCreated }: Props) {
       if (!s.text.trim()) { setAsk('empty'); return }
       if (!s.ready) { setAsk('noService'); return }
     }
+    const sizeKey = parseSizeKey(p.sizeKey)
+    if (!sizeKey) return
+    // Before the service is asked for anything: a blank map with nothing painted cannot be made.
+    if (p.blank && !p.painted) { setError(t(`${K}.nothingPainted`)); return }
     setCreating(true)
     planned.current = null
     try {
@@ -99,12 +107,21 @@ export default function MapFromImageView({ onClose, onCreated }: Props) {
       // The plan's title is the project's name; a plan made just now has not reached the name box yet.
       const mapName = madeNow && plan ? plan.title : p.mapName
       if (madeNow) p.setMapName(mapName)
-      const sizeKey = parseSizeKey(p.sizeKey)
-      if (!sizeKey) return
       let result: Awaited<ReturnType<typeof createMapFromMask>>
       let hints: { forest: number[]; mountain: number[]; sizeX: number; sizeZ: number } | null = null
-      if (p.blank && !p.painted) { setError(t(`${K}.nothingPainted`)); return }
-      if (!p.painted) {
+      // The plan's kingdoms get the cities the painting lacks (the generator only places cities for painted ones).
+      let layer = p.layer
+      const cityNotes: string[] = []
+      if (plan) {
+        const withCities = addPlanCities({ layer, width: p.image.width, height: p.image.height, mask: p.mask, mapSizeX: p.size.sizeX, plan })
+        if (withCities.added.length > 0) {
+          layer = withCities.layer
+          cityNotes.push(`Added ${withCities.added.length} player ${withCities.added.length === 1 ? 'city' : 'cities'} the plan asked for: ${withCities.added.map((c) => c.zoneName).join(', ')}.`)
+        }
+        for (const why of withCities.skipped) cityNotes.push(`No city added for ${why}.`)
+      }
+      const painted = p.painted || layer !== p.layer
+      if (!painted) {
         result = await createMapFromMask(mapName, p.mask, p.baseBiome)
       } else {
         if (!catalog) { setError(t(`${K}.noCatalog`)); return }
@@ -112,7 +129,7 @@ export default function MapFromImageView({ onClose, onCreated }: Props) {
         // map order has row 0 at the bottom, the raster at the top
         const water = new Uint8Array(sizeX * sizeZ)
         for (let z = 0; z < sizeZ; z++) for (let x = 0; x < sizeX; x++) water[(sizeZ - 1 - z) * sizeX + x] = p.mask.water[z * sizeX + x] ? 1 : 0
-        const raster = paintedRaster({ layer: p.layer, layerWidth: p.image.width, layerHeight: p.image.height, water, sizeX, sizeZ, baseBiome: p.baseBiome })
+        const raster = paintedRaster({ layer, layerWidth: p.image.width, layerHeight: p.image.height, water, sizeX, sizeZ, baseBiome: p.baseBiome })
         const detail = readDetailMap(sizeX, sizeZ, raster, paintLegend(), { sizeX, sizeZ })
         const zones = deriveZones(zoneInputFromDetailMap(detail))
         if (!zones.ok) { setError(t(`${K}.issues`, { list: zones.issues.filter((i) => i.severity === 'error').map((i) => i.code).join(', ') })); return }
@@ -131,8 +148,9 @@ export default function MapFromImageView({ onClose, onCreated }: Props) {
         if (hints.forest.length > 0) store.paint(hints.forest, REGION_FOREST, hints.sizeX, hints.sizeZ)
         if (hints.mountain.length > 0) store.paint(hints.mountain, REGION_MOUNTAIN, hints.sizeX, hints.sizeZ)
       }
-      if (planned.current) usePendingPlanStore.getState().set(planned.current, useMapDocumentStore.getState().documentSerial, true)
-      logInfo(`Created map from image: ${result.name} (${p.size.sizeX}x${p.size.sizeZ}, ${p.mask.stats.waterPct}% water${p.painted ? ', with fills' : ''}${planned.current ? ', plan sent to Generate on map to finish' : ''})`)
+      if (planned.current) usePendingPlanStore.getState().set(planned.current, useMapDocumentStore.getState().documentSerial, true, cityNotes)
+      logInfo(`Created map from image: ${result.name} (${p.size.sizeX}x${p.size.sizeZ}, ${p.mask.stats.waterPct}% water${painted ? ', with fills' : ''}${planned.current ? ', plan sent to Generate on map to finish' : ''})`)
+      for (const note of cityNotes) logInfo(note)
       onCreated({ name: result.name, warnings: result.warnings })
       onClose()
     } catch (e) {

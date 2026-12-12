@@ -14,7 +14,7 @@ import TextWriterSettingsDialog from '@/components/story/TextWriterSettingsDialo
 import { interactableSubcategoryName } from '@/lib/map-grid/interactable-subcategories'
 import { diffPlans, type PlanChange } from '@/lib/rmg/plan-diff'
 import { pictureFromUrl } from '@/lib/rmg/plan-picture'
-import { describeError, onWriterStatus, planMapFromPrompt, refineMapPlan, textWriterReady, textWriterSupported, type TextWriterError } from '@/lib/text-writer'
+import { describeError, onWriterStatus, planMapFromPrompt, refineMapPlan, textWriterReady, textWriterSupported, type PlanPicture, type TextWriterError } from '@/lib/text-writer'
 import { useCatalogStore } from '@/store/useCatalogStore'
 import { PLAN_MAP_SIZES, validateZonePlan, zonePlanToGameTemplate, type ZonePlan } from '@/lib/rmg/zone-plan'
 import { readBundledGameTemplateJson } from '@/lib/rmg/rmg-template-catalog'
@@ -41,7 +41,7 @@ interface Props {
   disabled?: boolean
   onUse: (planned: PlannedTemplate) => void
   /** The panel sits in Generate on map: the plan is kept for the run (no template is built), and the picture behind the map can go to the service with the description. */
-  onMap?: { pictureUrl: string | null }
+  onMap?: { pictureUrl: string | null; /** A painting that has no file behind it (the blank canvas): its picture for the service, made when the plan is asked for. */ getPicture?: () => Promise<PlanPicture> }
 }
 
 /** Everything the plan screens share: the description, the service's plan, the edits, the refine round trips and the final "use". */
@@ -86,7 +86,7 @@ export function usePlanSession({ onMap, onUse, onApplied }: { onMap?: Props['onM
     setError(null)
     setStatus('')
     try {
-      const picture = onMap?.pictureUrl && sendPicture ? await pictureFromUrl(onMap.pictureUrl) : undefined
+      const picture = !sendPicture ? undefined : onMap?.getPicture ? await onMap.getPicture() : onMap?.pictureUrl ? await pictureFromUrl(onMap.pictureUrl) : undefined
       const next = await planMapFromPrompt(text, picture)
       setPlan(next)
       setPlanText(text)
