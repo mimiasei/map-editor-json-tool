@@ -84,7 +84,7 @@ export default function MapFromImageView({ onClose, onCreated }: Props) {
   const handleCreate = async (skipAsk = false) => {
     if (!p.mask || !p.image || !p.layer) return
     setError(null)
-    // No plan yet: a description is planned right now (so pressing Create never leaves the description unused); with none, or without a text service to read it, ask first.
+    // No plan yet: a description is planned right now and shown for review (so pressing Create never leaves the description unused); with none, or without a text service to read it, ask first.
     if (!s.plan && !skipAsk) {
       if (!s.text.trim()) { setAsk('empty'); return }
       if (!s.ready) { setAsk('noService'); return }
@@ -96,17 +96,14 @@ export default function MapFromImageView({ onClose, onCreated }: Props) {
     setCreating(true)
     planned.current = null
     try {
-      let plan = s.plan
-      let madeNow = false
+      const plan = s.plan
+      // A description with no plan yet is planned now, and the plan is shown for review before anything is built: the player presses Create again to go on.
       if (!plan && s.text.trim() && s.ready) {
-        plan = await s.runPlan()
-        if (!plan) return // the service's error shows in the footer
-        madeNow = true
+        if (await s.runPlan()) setView('plan')
+        return // a failure shows in the footer
       }
       if (plan && !(await s.applyPlan(plan))) return
-      // The plan's title is the project's name; a plan made just now has not reached the name box yet.
-      const mapName = madeNow && plan ? plan.title : p.mapName
-      if (madeNow) p.setMapName(mapName)
+      const mapName = p.mapName
       let result: Awaited<ReturnType<typeof createMapFromMask>>
       let hints: { forest: number[]; mountain: number[]; sizeX: number; sizeZ: number } | null = null
       // The plan's kingdoms get the cities the painting lacks (the generator only places cities for painted ones).
