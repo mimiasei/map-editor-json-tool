@@ -6,7 +6,9 @@ description: Write the notes for a release and put them in the `notes` field of 
 # Release notes in latest.json
 
 The update dialog shows `notes` from the release's `latest.json`. The GitHub release body is separate and is not shown in the app.
-Usage: `/release-notes [from-version] [to-version]`. Default: the newest release and the one before it (`gh release list --limit 4`).
+Usage: `/release-notes [from-version] [to-version]`. Defaults (`gh release list --limit 4`):
+- No arguments: the newest release (a draft counts) and the one before it.
+- One argument: it is the **from-version**, and the to-version is the newest release. `/release-notes 0.9.19` means "everything since 0.9.19 up to the newest release", not notes for 0.9.19 itself. Notes then cover the whole range, so reuse the bullets of intermediate releases' notes and add what is new.
 
 ## Steps
 
