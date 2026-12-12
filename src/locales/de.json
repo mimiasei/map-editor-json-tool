@@ -286,7 +286,7 @@
         "resourcesShort": "Ress.",
         "holdHint": "Die Stadt muss {{days}} Tage gehalten werden, um zu gewinnen (die Regel „City Hold“ des Spiels); sie einzunehmen reicht nicht.",
         "hero": "Heldenname",
-        "withStory": "Außerdem ein Intro und eine Quest zum Einnehmen der Zielstadt hinzufügen",
+        "withStory": "Außerdem ein Intro hinzufügen, und eine Quest, wenn das Ziel ein Ziel-Objekt hat",
         "extraHeroes": "Zusätzliche Helden neben einer Stadt: {{list}}",
         "items": "Gegenstände von Helden: {{list}}",
         "textLanguage": "Texte zusätzlich schreiben in:",

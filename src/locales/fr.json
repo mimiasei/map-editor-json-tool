@@ -291,7 +291,7 @@
         "resourcesShort": "Ress.",
         "holdHint": "La ville doit être tenue {{days}} jours pour gagner (règle Tenue de la ville du jeu) ; la prendre ne suffit pas.",
         "hero": "Nom du héros",
-        "withStory": "Ajouter aussi une introduction et une quête pour prendre la ville objectif",
+        "withStory": "Ajouter aussi une introduction, et une quête quand l'objectif a une cible",
         "extraHeroes": "Héros supplémentaires près d’une ville : {{list}}",
         "items": "Objets portés par les héros : {{list}}",
         "textLanguage": "Écrire aussi les textes en :",

@@ -296,7 +296,7 @@
         "resourcesShort": "Zas.",
         "holdHint": "Aby wygrać, trzeba utrzymać miasto przez {{days}} dni (reguła City Hold gry); samo zdobycie nie wystarczy.",
         "hero": "Imię bohatera",
-        "withStory": "Dodaj też intro i zadanie zdobycia miasta-celu",
+        "withStory": "Dodaj też intro, a zadanie, gdy cel ma obiekt docelowy",
         "extraHeroes": "Dodatkowi bohaterowie przy mieście: {{list}}",
         "items": "Przedmioty noszone przez bohaterów: {{list}}",
         "textLanguage": "Napisz teksty także po:",

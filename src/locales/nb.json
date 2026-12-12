@@ -286,7 +286,7 @@
         "resourcesShort": "Ress.",
         "holdHint": "Byen må holdes i {{days}} dager for å vinne (spillets City Hold-regel); det holder ikke å ta den.",
         "hero": "Heltenavn",
-        "withStory": "Legg også til en intro og et oppdrag for å ta målbyen",
+        "withStory": "Legg også til en intro, og et oppdrag når målet har et mål-objekt",
         "extraHeroes": "Ekstra helter ved siden av en by: {{list}}",
         "items": "Gjenstander heltene bærer: {{list}}",
         "textLanguage": "Skriv tekstene også på:",

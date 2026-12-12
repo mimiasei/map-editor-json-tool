@@ -286,7 +286,7 @@
         "resourcesShort": "Res.",
         "holdHint": "The town must be held for {{days}} days to win (the game's City Hold rule); taking it is not enough.",
         "hero": "Hero name",
-        "withStory": "Also add an intro and a quest to take the goal town",
+        "withStory": "Also add an intro, and a quest when the goal has a target",
         "extraHeroes": "Extra heroes beside a city: {{list}}",
         "items": "Items carried by heroes: {{list}}",
         "textLanguage": "Also write the texts in:",
