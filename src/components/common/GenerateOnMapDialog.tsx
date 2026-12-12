@@ -27,6 +27,7 @@ import { BIOME_NAMES, type BiomeId } from '@/lib/map-grid/terrain-colors'
 import { readTemplateAndCatalog } from '@/lib/rmg/generate-map-file'
 import { BALANCE_TARGET_SCORE } from '@/lib/rmg/generate-map-file'
 import { ProgressStatus } from '@/components/common/ProgressStatus'
+import { useViewBridgeStore } from '@/store/useViewBridgeStore'
 import { DIFFICULTY_LEVELS, RICHNESS_LEVELS, WATER_LEVELS, type RmgDifficulty, type RmgRichness } from '@/lib/rmg/classic-presets'
 import TimingsPanel from '@/components/common/TimingsPanel'
 import { logInfo } from '@/lib/logger'
@@ -117,6 +118,10 @@ export default function GenerateOnMapDialog({ open, onOpenChange }: Props) {
   const [timings, setTimings] = useState<OnMapResult['timings'] | null>(null)
   /** After Finish the layer settings are out of the way: only the four choices above and the summary stay. */
   const [finishMode, setFinishMode] = useState(false)
+  /** The run was started by AI Map Setup's Create: the dialog is a progress card and then a "Map ready" panel; the layer settings stay behind "Adjust layers". */
+  const [guided, setGuided] = useState(false)
+  /** What AI Map Setup added to the painting for the plan (cities), shown in the Map ready panel. */
+  const [setupNotes, setSetupNotes] = useState<string[]>([])
   // A map painted from a picture: Finish derives the zones, adds portals and heroes, and fills the Regions marks. On by itself while a picture is behind the map or marks exist; the user can overrule it.
   const regionHints = useRegionHintsStore((st) => st.hints)
   const markedTiles = useRegionHintsStore((st) => st.forestTiles + st.mountainTiles)
@@ -154,7 +159,7 @@ export default function GenerateOnMapDialog({ open, onOpenChange }: Props) {
   const documentSerial = useMapDocumentStore((s) => s.documentSerial)
   useEffect(() => {
     abortRef.current?.abort()
-    setResult(null); setWarnings([]); setBalance(null); setTimings(null); setError(null); setProgress(null); setFinishMode(false); setPaintedChoice(null); setReplaceAreas(false); setPlanned(null)
+    setResult(null); setWarnings([]); setBalance(null); setTimings(null); setError(null); setProgress(null); setFinishMode(false); setGuided(false); setSetupNotes([]); setPaintedChoice(null); setReplaceAreas(false); setPlanned(null)
     if (beforePlan.current) setVals(beforePlan.current)
     beforePlan.current = null
     setPlanValues(null)
@@ -165,10 +170,11 @@ export default function GenerateOnMapDialog({ open, onOpenChange }: Props) {
   const pendingFinish = usePendingPlanStore((st) => st.autoFinish)
   useEffect(() => {
     if (!open || !pendingPlan) return
+    const notes = usePendingPlanStore.getState().notes
     usePendingPlanStore.getState().clear()
     if (pendingSerial !== documentSerial) return
     const next = choosePlan(pendingPlan)
-    if (pendingFinish && catalog) handleGenerate(true, pendingPlan, next)
+    if (pendingFinish && catalog) { setGuided(true); setSetupNotes(notes); handleGenerate(true, pendingPlan, next) }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, pendingPlan, pendingSerial, pendingFinish, documentSerial])
 
@@ -425,6 +431,51 @@ export default function GenerateOnMapDialog({ open, onOpenChange }: Props) {
       )}
     </div>
   )
+
+  if (guided) {
+    const planTitle = planned?.plan.title || useScenarioStore.getState().mapName || ''
+    const rows: { label: string; lines: string[] }[] = []
+    if (result) rows.push({ label: g('aiGenerated'), lines: [t('mapGrid.generateOnMap.done', result)] })
+    if (setupNotes.length > 0) rows.push({ label: g('aiCities'), lines: setupNotes })
+    const notes = [...(balance ? [t(balance.score < BALANCE_TARGET_SCORE && balance.reasons.length > 0 ? 'rmg.fairnessWarningReasons' : 'rmg.fairnessWarning', { score: balance.score, verdict: t(`validate.balance.verdicts.${balance.verdict}` as never), reasons: balance.reasons.join('; ') })] : []), ...warnings]
+    if (notes.length > 0) rows.push({ label: g('aiNotes'), lines: notes.slice(0, 8) })
+    return (
+      <Dialog open={open} onOpenChange={onOpenChange}>
+        <DraggableDialogContent className="p-0 gap-0 overflow-hidden" defaultWidth={640} defaultHeight={520} minWidth={480} minHeight={320} storageKey="generate-on-map-ready">
+          <DraggableDialogDragHandle className="px-6 pt-6 pb-3 pr-10 border-b border-border shrink-0">
+            <DialogTitle>{busy ? planTitle : error ? g('aiFailedTitle') : g('aiReadyTitle', { name: planTitle })}</DialogTitle>
+            <DialogDescription className="text-xs">{busy ? g('aiBuildingEyebrow') : error ? error : g('aiReadyIntro')}</DialogDescription>
+          </DraggableDialogDragHandle>
+          <div className="flex-1 min-h-0 overflow-auto px-6 py-4 space-y-3">
+            {busy && (
+              <>
+                <ProgressStatus value={progress?.pct ?? 0} label={progress?.label ?? ''} />
+                <p className="text-xs text-muted-foreground">{g('aiBuildingNote')}</p>
+              </>
+            )}
+            {!busy && !error && rows.map((r) => (
+              <div key={r.label} className="rounded-md border border-border bg-card px-3.5 py-2.5 space-y-1">
+                <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">{r.label}</p>
+                {r.lines.map((l) => <p key={l} className="text-xs">{l}</p>)}
+              </div>
+            ))}
+            {!busy && !error && <p className="rounded-md bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-700 dark:text-amber-300">{g('aiUntested')}</p>}
+          </div>
+          <div className="px-6 py-3 border-t border-border flex items-center justify-end gap-2 shrink-0">
+            {busy ? (
+              <Button size="sm" variant="destructive" onClick={() => abortRef.current?.abort()}>{t('mapGrid.generateOnMap.cancel')}</Button>
+            ) : (
+              <>
+                <Button size="sm" variant="outline" onClick={() => setGuided(false)}>{g('aiAdjust')}</Button>
+                {!error && <Button size="sm" onClick={() => { onOpenChange(false); useViewBridgeStore.getState().openMapGrid() }}>{g('aiOpenMapGrid')}</Button>}
+                {error && <Button size="sm" onClick={() => onOpenChange(false)}>{t('ui.close')}</Button>}
+              </>
+            )}
+          </div>
+        </DraggableDialogContent>
+      </Dialog>
+    )
+  }
 
   return (
     <>

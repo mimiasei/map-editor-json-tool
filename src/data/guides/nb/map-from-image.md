@@ -36,9 +36,11 @@ Mal biomer, innsjøer, elver, veier, byer (én spillerby per spiller, **Tilfeldi
 - **Fyll automatisk** gjetter grunntyper, skoger, fjell og byer ut fra fargene i bildet (nøyaktig hvis det bruker fargene i tegnforklaringen); rediger resultatet, eller **Angre**. Musehjulet zoomer bildet.
 - **Opprett** leser så fyllingene: grunntyper, innsjøer og byer, med soner og portaler mellom landmasser. Skog- og fjellfyllinger blir Regioner-hint. Ikke testet i spillet.
 
-## Planen i samme vindu {#plan-here}
+## Beskriv først, form så {#plan-here}
 
-**Planlegg soner** til høyre (**Åpne beskrivelsen**) fører til de samme to trinnene som for et tilfeldig kart: **Beskrivelse**, så **Gjennomgang**. Med en plan lager **Opprett** kartet fra bildet og fullfører det så med Generer på kartet og planen; uten plan maler du videre og fullfører selv.
+**Beskriv** er første trinn: skriv hva kartet handler om (kongedømmer, innsjøer, farer) og huk av hva som skal være med, eller **Hopp over**. **Fortsett til formen** fører til maling. Raden **Beskrivelse** under kartinnstillingene viser status; **Skriv en** / **Rediger** / **Se over planen** åpner den igjen. **Lag kart** planlegger en beskrivelse uten plan og spør før et kart lages av bildet alene (**Skriv en beskrivelse** eller **Opprett uten plan**).
+
+Når planen nevner kongedømmer og bildet ikke har spillerbyer til dem, legger Opprett dem til, på land nær der planen plasserer hver sone. Bildet ditt endres ikke. Et ferdig kart åpner panelet «Kartet er klart» med det som ble lagt til: **Åpne i Kartrutenett** for å redigere, eller **Juster lagene** for innstillingene i Generer på kartet. Ikke testet i spillet.
 
 ## Beskriv kartet {#describe}
 

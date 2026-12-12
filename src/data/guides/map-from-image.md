@@ -36,9 +36,11 @@ Paint biomes, lakes, rivers, roads, cities (a player city per player, **Random c
 - **Fill automatically** guesses ground types, forests, mountains and cities from the picture’s colours (exactly, when it uses the legend’s colours); edit the result, or **Undo**. The mouse wheel zooms the picture.
 - **Create** then reads the fills: ground types, lakes and cities, with zones and portals between landmasses. Forest and mountain fills become Regions hints. Untested in the game.
 
-## Plan in the same window {#plan-here}
+## Describe first, then shape {#plan-here}
 
-**Plan zones** on the right (**Open brief**) leads to the same two screens as a random map: **Brief** for the description, then **Review**. With a plan, **Create** makes the map from the picture and then finishes it with Generate on map and the plan; without one you paint on and finish it yourself.
+**Describe it** is the first step: write what the map is about (kingdoms, lakes, dangers) and tick what to include, or **Skip** it. **Continue to shape** leads to painting. The **Description** row under the map settings shows the state and **Write one** / **Edit** / **Review plan** reopen it. **Create map** plans a description that has no plan yet, and asks before making a map from the picture alone (**Write a description** or **Create without a plan**).
+
+When the plan names kingdoms and the painting has no player cities for them, Create adds them, on land near where the plan puts each zone. Your painting is not changed. A finished map opens a "Map ready" panel with what was added: **Open in Map Grid** to edit, or **Adjust layers** for the Generate on map settings. Untested in the game.
 
 ## Describe the map {#describe}
 

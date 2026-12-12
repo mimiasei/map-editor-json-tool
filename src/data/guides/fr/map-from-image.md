@@ -36,9 +36,11 @@ Peins biomes, lacs, rivières, routes, villes (une ville de joueur par joueur, d
 - **Remplir automatiquement** devine types de sol, forêts, montagnes et villes d’après les couleurs de l’image (exactement, si elle utilise les couleurs de la légende) ; corrigez le résultat ou **Annuler**. La molette zoome l’image.
 - **Créer** lit ensuite les remplissages : types de sol, lacs et villes, avec zones et portails entre masses de terre. Les remplissages de forêt et de montagne deviennent des indications Régions. Non testé dans le jeu.
 
-## Le plan dans la même fenêtre {#plan-here}
+## Décrire d’abord, façonner ensuite {#plan-here}
 
-**Planifier les zones** à droite (**Ouvrir la description**) mène aux mêmes deux écrans que pour une carte aléatoire : **Description**, puis **Vérification**. Avec un plan, **Créer** fait la carte depuis l’image puis la termine avec Générer sur la carte et le plan ; sans plan, vous peignez et terminez vous-même.
+**Décrire** est la première étape : écrivez de quoi parle la carte (royaumes, lacs, dangers) et cochez ce qu’il faut inclure, ou **Passer**. **Continuer vers la forme** mène à la peinture. La ligne **Description** sous les paramètres de la carte montre l’état ; **En écrire une** / **Modifier** / **Vérifier le plan** la rouvrent. **Créer la carte** planifie une description sans plan et demande avant de créer une carte depuis l’image seule (**Écrire une description** ou **Créer sans plan**).
+
+Si le plan nomme des royaumes et que la peinture n’a pas de villes de joueur pour eux, Créer les ajoute, sur la terre près de la position de chaque zone. Votre peinture n’est pas modifiée. Une carte terminée ouvre le panneau « Carte prête » avec ce qui a été ajouté : **Ouvrir dans la Grille de carte** pour modifier, ou **Ajuster les couches** pour les réglages de Générer sur la carte. Non testé dans le jeu.
 
 ## Décrire la carte {#describe}
 
