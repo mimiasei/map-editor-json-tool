@@ -80,7 +80,8 @@ export function usePlanSession({ onMap, onUse, onApplied }: { onMap?: Props['onM
   // a zone picked on the schematic scrolls its card into view
   useEffect(() => { if (selected) document.getElementById(`plan-zone-${selected}`)?.scrollIntoView({ block: 'nearest' }) }, [selected])
 
-  const runPlan = async () => {
+  /** Returns the plan so a caller that goes on at once (Create) need not wait for the state to settle. */
+  const runPlan = async (): Promise<ZonePlan | null> => {
     setBusy(true)
     setError(null)
     setStatus('')
@@ -93,8 +94,10 @@ export function usePlanSession({ onMap, onUse, onApplied }: { onMap?: Props['onM
       setHistory([])
       setChanges(null)
       setStep('review')
+      return next
     } catch (e) {
       setError(describeError(e as TextWriterError) ?? t('common.generateRandomMapDialog.plan.failed'))
+      return null
     } finally {
       setBusy(false)
     }
@@ -146,9 +149,9 @@ export function usePlanSession({ onMap, onUse, onApplied }: { onMap?: Props['onM
     return t(`${k}.zoneField`, { name: zc.name, field: t(`${k}.field.${zc.field}`), from: shown(zc.from), to: shown(zc.to) })
   }
 
-  const applyPlan = async (): Promise<boolean> => {
-    if (!plan) return false
-    const checked = validateZonePlan(plan)
+  const applyPlan = async (planNow: ZonePlan | null = plan): Promise<boolean> => {
+    if (!planNow) return false
+    const checked = validateZonePlan(planNow)
     if ('error' in checked) { setError(checked.error); return false }
     const holdNow = checked.plan.goal.kind === 'capture' ? holdDays : 0
     const done = (p: PlannedTemplate) => { onUse(p); onApplied?.(p) }

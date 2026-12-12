@@ -11,6 +11,8 @@ import { cn } from '@/lib/utils'
 import TextWriterSettingsDialog from '@/components/story/TextWriterSettingsDialog'
 import { usePlanSession, type PlannedTemplate } from '@/components/common/MapPlanPanel'
 import PlanFlow from '@/components/common/PlanFlow'
+import DescribeStep, { SetupSteps, type SetupStep } from '@/components/common/DescribeStep'
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { PictureEditor, PictureSettings, usePictureSession } from '@/components/common/PictureEditor'
 import { createMapFromMask, createMapWith } from '@/lib/create-map'
 import { readDetailMap } from '@/lib/map-grid/image-legend'
@@ -42,7 +44,10 @@ export default function MapFromImageView({ onClose, onCreated }: Props) {
   const p = usePictureSession()
   const catalog = useCatalogStore((st) => st.catalog)
   const planned = useRef<PlannedTemplate | null>(null)
-  const [view, setView] = useState<'setup' | 'plan'>('setup')
+  // The flow starts with the description (a skippable first step), then the shape; the plan screen is the optional review of a plan.
+  const [view, setView] = useState<'describe' | 'setup' | 'plan'>('describe')
+  /** Create was pressed with no plan and no usable description: asks once before making the map from the picture alone. */
+  const [ask, setAsk] = useState<'empty' | 'noService' | null>(null)
   const [creating, setCreating] = useState(false)
   const [fullscreen, setFullscreen] = useState(false)
   // The picture takes the whole width; the title, tab switch and settings are hidden.
@@ -54,10 +59,6 @@ export default function MapFromImageView({ onClose, onCreated }: Props) {
   const planTitle = s.plan?.title ?? null
   const { setMapName } = p
   useEffect(() => { if (planTitle) setMapName(planTitle) }, [planTitle, setMapName])
-
-  // The plan screen opens by itself the first time the service answers.
-  const hasPlan = s.plan !== null
-  useEffect(() => { if (hasPlan) setView('plan') }, [hasPlan])
 
   // Fullscreen is the TSE window's own; leaving the view leaves it too.
   const fullscreenRef = useRef(false)
@@ -75,20 +76,36 @@ export default function MapFromImageView({ onClose, onCreated }: Props) {
     return () => window.removeEventListener('keydown', onKey)
   }, [creating, onClose])
 
-  const handleCreate = async () => {
+  /** `skipAsk`: the player already answered "create without a plan". */
+  const handleCreate = async (skipAsk = false) => {
     if (!p.mask || !p.image || !p.layer) return
-    setCreating(true)
     setError(null)
+    // No plan yet: a description is planned right now (so pressing Create never leaves the description unused); with none, or without a text service to read it, ask first.
+    if (!s.plan && !skipAsk) {
+      if (!s.text.trim()) { setAsk('empty'); return }
+      if (!s.ready) { setAsk('noService'); return }
+    }
+    setCreating(true)
     planned.current = null
     try {
-      if (s.plan && !(await s.applyPlan())) return
+      let plan = s.plan
+      let madeNow = false
+      if (!plan && s.text.trim() && s.ready) {
+        plan = await s.runPlan()
+        if (!plan) return // the service's error shows in the footer
+        madeNow = true
+      }
+      if (plan && !(await s.applyPlan(plan))) return
+      // The plan's title is the project's name; a plan made just now has not reached the name box yet.
+      const mapName = madeNow && plan ? plan.title : p.mapName
+      if (madeNow) p.setMapName(mapName)
       const sizeKey = parseSizeKey(p.sizeKey)
       if (!sizeKey) return
       let result: Awaited<ReturnType<typeof createMapFromMask>>
       let hints: { forest: number[]; mountain: number[]; sizeX: number; sizeZ: number } | null = null
       if (p.blank && !p.painted) { setError(t(`${K}.nothingPainted`)); return }
       if (!p.painted) {
-        result = await createMapFromMask(p.mapName, p.mask, p.baseBiome)
+        result = await createMapFromMask(mapName, p.mask, p.baseBiome)
       } else {
         if (!catalog) { setError(t(`${K}.noCatalog`)); return }
         const { sizeX, sizeZ } = sizeKey
@@ -104,7 +121,7 @@ export default function MapFromImageView({ onClose, onCreated }: Props) {
         detail.entryOfNode.forEach((e, node) => { const m = detail.legend[e].meaning.kind; if (m === 'forest') forest.push(node); else if (m === 'mountain') mountain.push(node) })
         hints = { forest, mountain, sizeX, sizeZ }
         const rng = createSeededRng(Math.floor(Math.random() * 1e9) + 1)
-        result = await createMapWith(p.mapName, (template) => buildMapFromImage({ template, catalog, detail, zones, defaultBiome: p.baseBiome, rng }).container)
+        result = await createMapWith(mapName, (template) => buildMapFromImage({ template, catalog, detail, zones, defaultBiome: p.baseBiome, rng }).container)
       }
       if (!result) return // not Tauri: no filesystem access to read the template
       // After the load: loading a map drops the picture, the hints and the pending plan of the one before it.
@@ -133,7 +150,9 @@ export default function MapFromImageView({ onClose, onCreated }: Props) {
       {label}
     </button>
   )
-  const planSummary = s.plan ? `${s.plan.title} · ${t('common.generateRandomMapDialog.plan.flow.chip.zones', { count: s.plan.zones.length })}` : null
+  const planSummary = s.plan ? `${s.plan.title} · ${t('common.generateRandomMapDialog.plan.flow.chip.zones', { count: s.plan.zones.length })}` : s.text.trim() ? t(`${K}.descriptionPlanned`, { count: s.text.length }) : null
+  const goStep = (step: SetupStep) => setView(step === 'describe' ? 'describe' : 'setup')
+  const footerError = error ?? (view === 'plan' ? null : s.error)
 
   return (
     <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-lg border border-border bg-background">
@@ -152,7 +171,12 @@ export default function MapFromImageView({ onClose, onCreated }: Props) {
 
       <div className="min-h-0 flex-1 overflow-y-auto px-8 py-6">
         <div className="mx-auto max-w-[1480px] space-y-6">
-          {view === 'plan' ? (
+          {view === 'describe' ? (
+            <>
+              <div className="flex justify-center"><SetupSteps current="describe" onGo={goStep} disabled={creating} /></div>
+              <DescribeStep s={s} disabled={creating} />
+            </>
+          ) : view === 'plan' ? (
             <>
               <Button type="button" variant="outline" className="h-10 gap-2 bg-card" onClick={() => setView('setup')}><ArrowLeft className="h-4 w-4" />{t(`${K}.backToShape`)}</Button>
               <PlanFlow s={s} disabled={creating} onMap={{ pictureUrl: p.pictureUrl }} />
@@ -165,6 +189,7 @@ export default function MapFromImageView({ onClose, onCreated }: Props) {
                   <h1 className="text-4xl font-bold tracking-tight text-foreground">{t(`${K}.shapeTitle`)}</h1>
                 </div>
               )}
+              {!imageExpanded && <SetupSteps current="shape" onGo={goStep} disabled={creating} />}
               {!imageExpanded && (
                 <div className="inline-flex gap-1 rounded-xl border border-border bg-muted/50 p-1">
                   {modeTab('upload', t(`${K}.tabUpload`), ImageIcon, () => { if (p.blank) p.showUpload() })}
@@ -173,7 +198,7 @@ export default function MapFromImageView({ onClose, onCreated }: Props) {
               )}
               <div className={cn('grid items-start gap-6', !imageExpanded && 'lg:grid-cols-[minmax(0,2.19fr)_minmax(0,1fr)]')}>
                 <PictureEditor p={p} disabled={creating} expanded={imageExpanded} onToggleExpand={() => setImageExpanded((v) => !v)} />
-                {!imageExpanded && <PictureSettings p={p} disabled={creating} plan={{ summary: planSummary, onOpen: () => setView('plan') }} />}
+                {!imageExpanded && <PictureSettings p={p} disabled={creating} plan={{ summary: planSummary, actionLabel: t(s.plan ? `${K}.reviewPlan` : s.text.trim() ? `${K}.editDescription` : `${K}.openBrief`), onOpen: () => setView(s.plan ? 'plan' : 'describe') }} />}
               </div>
             </>
           )}
@@ -182,7 +207,9 @@ export default function MapFromImageView({ onClose, onCreated }: Props) {
 
       <div className="flex flex-wrap items-center gap-3 border-t border-border bg-card px-8 py-4 sm:justify-between">
         <div className="text-sm">
-          {error ? <p className="text-destructive">{error}</p> : (
+          {footerError ? <p className="text-destructive">{footerError}</p> : view === 'describe' ? (
+            <p className="text-muted-foreground">{t(`${K}.describeFooter`)}</p>
+          ) : s.busy && s.status ? <p className="text-muted-foreground">{s.status}</p> : (
             <>
               <p className="font-semibold">{t(p.blank ? `${K}.footerPaint` : `${K}.footerUpload`)}</p>
               <p className="text-muted-foreground">{s.plan ? t(`${K}.planKept`) : t(p.blank ? `${K}.footerPaintNote` : `${K}.footerUploadNote`)}</p>
@@ -191,12 +218,33 @@ export default function MapFromImageView({ onClose, onCreated }: Props) {
         </div>
         <div className="flex items-center gap-2">
           <Button variant="outline" className="h-10 bg-card px-5" onClick={onClose} disabled={creating}>{t('shared.cancel')}</Button>
-          <Button className="h-10 gap-2 px-5" onClick={() => { void handleCreate() }} disabled={creating || !p.mask || !p.mapName.trim() || !parseSizeKey(p.sizeKey)}>
-            {creating ? t('common.newMapDialog.creating') : t(`${K}.createMap`)}
-            {!creating && <ArrowRight className="h-4 w-4" />}
-          </Button>
+          {view === 'describe' ? (
+            <>
+              {!s.text.trim() && <Button variant="outline" className="h-10 bg-card px-5" onClick={() => setView('setup')}>{t(`${K}.skipDescription`)}</Button>}
+              <Button className="h-10 gap-2 px-5" onClick={() => setView('setup')}>{t(`${K}.continueToShape`)}<ArrowRight className="h-4 w-4" /></Button>
+            </>
+          ) : (
+            <Button className="h-10 gap-2 px-5" onClick={() => { void handleCreate() }} disabled={creating || !p.mask || !p.mapName.trim() || !parseSizeKey(p.sizeKey)}>
+              {s.busy ? t(`${K}.planning`) : creating ? t('common.newMapDialog.creating') : t(`${K}.createMap`)}
+              {!creating && <ArrowRight className="h-4 w-4" />}
+            </Button>
+          )}
         </div>
       </div>
+      <Dialog open={ask !== null} onOpenChange={(open) => { if (!open) setAsk(null) }}>
+        <DialogContent className="max-w-[540px] gap-4 rounded-2xl p-7">
+          <DialogHeader className="space-y-3 text-left">
+            <DialogTitle className="text-xl font-bold">{t(ask === 'noService' ? `${K}.confirmNoServiceTitle` : `${K}.confirmEmptyTitle`)}</DialogTitle>
+            <DialogDescription className="text-sm leading-relaxed">{t(ask === 'noService' ? `${K}.confirmNoServiceBody` : `${K}.confirmEmptyBody`)}</DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2 sm:justify-end">
+            <Button variant="outline" className="bg-card" onClick={() => { setAsk(null); void handleCreate(true) }}>{t(`${K}.confirmWithout`)}</Button>
+            <Button className="gap-2" onClick={() => { const noService = ask === 'noService'; setAsk(null); if (noService) s.setSettingsOpen(true); else setView('describe') }}>
+              {t(ask === 'noService' ? `${K}.confirmSetUp` : `${K}.confirmWrite`)}<ArrowRight className="h-4 w-4" />
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
       <TextWriterSettingsDialog open={s.settingsOpen} onOpenChange={s.setSettingsOpen} onChanged={() => void s.refreshReady()} />
     </div>
   )
