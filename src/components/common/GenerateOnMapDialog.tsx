@@ -4,6 +4,8 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Check } from '@/components/ui/icons'
+import { languageLabel } from '@/lib/languages'
 import { Dialog, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { DraggableDialogContent, DraggableDialogDragHandle } from '@/components/common/DraggableDialogContent'
 import { Button } from '@/components/ui/button'
@@ -37,6 +39,8 @@ import { usePendingPlanStore } from '@/store/usePendingPlanStore'
 import { applyPlanToMap, planToOnMapSettings } from '@/lib/rmg/plan-on-map'
 import { ALL_BIOMES, defaultOnMapSettings, type OnMapSettings } from '@/lib/rmg/on-map-settings'
 import { registerPlanResult } from '@/lib/rmg/plan-story'
+import { buildPlanReport, snapshotProject, type PlanReport } from '@/lib/rmg/plan-report'
+import { mapReadyPreview } from '@/lib/recent-preview'
 import { useScenarioStore } from '@/store/useScenarioStore'
 import { DECORATION_TYPES, TREASURE_TYPES, generateOnMap, OnMapCancelled, type OnMapResult } from '@/lib/rmg/generate-on-map'
 
@@ -122,6 +126,9 @@ export default function GenerateOnMapDialog({ open, onOpenChange }: Props) {
   const [guided, setGuided] = useState(false)
   /** What AI Map Setup added to the painting for the plan (cities), shown in the Map ready panel. */
   const [setupNotes, setSetupNotes] = useState<string[]>([])
+  /** What the plan created (read from the project and the dressed map) and a picture of the finished map, for the Map ready panel. */
+  const [report, setReport] = useState<PlanReport | null>(null)
+  const [preview, setPreview] = useState<string | null>(null)
   // A map painted from a picture: Finish derives the zones, adds portals and heroes, and fills the Regions marks. On by itself while a picture is behind the map or marks exist; the user can overrule it.
   const regionHints = useRegionHintsStore((st) => st.hints)
   const markedTiles = useRegionHintsStore((st) => st.forestTiles + st.mountainTiles)
@@ -159,7 +166,7 @@ export default function GenerateOnMapDialog({ open, onOpenChange }: Props) {
   const documentSerial = useMapDocumentStore((s) => s.documentSerial)
   useEffect(() => {
     abortRef.current?.abort()
-    setResult(null); setWarnings([]); setBalance(null); setTimings(null); setError(null); setProgress(null); setFinishMode(false); setGuided(false); setSetupNotes([]); setPaintedChoice(null); setReplaceAreas(false); setPlanned(null)
+    setResult(null); setWarnings([]); setBalance(null); setTimings(null); setError(null); setProgress(null); setFinishMode(false); setGuided(false); setSetupNotes([]); setReport(null); setPreview(null); setPaintedChoice(null); setReplaceAreas(false); setPlanned(null)
     if (beforePlan.current) setVals(beforePlan.current)
     beforePlan.current = null
     setPlanValues(null)
@@ -203,6 +210,7 @@ export default function GenerateOnMapDialog({ open, onOpenChange }: Props) {
     const abort = new AbortController()
     abortRef.current = abort
     setResult(null)
+    setReport(null)
     setWarnings([])
     setBalance(null)
     setTimings(null)
@@ -247,10 +255,13 @@ export default function GenerateOnMapDialog({ open, onOpenChange }: Props) {
         useMapContextStore.getState().setContext(extractMapContext(containerToRawBlocks(applied?.container ?? out.container)))
         // The map is the open one now: the names' texts, heroes, items and the story go into its project.
         if (applied && plannedNow) {
+          const projectBefore = snapshotProject()
           const registered = await registerPlanResult({ dressed: applied.dressed, plan: plannedNow.plan, description: plannedNow.description, withStory: plannedNow.withStory, textLang: plannedNow.textLang, mapName: plannedNow?.plan.title || useScenarioStore.getState().mapName || 'map', seed: Math.floor(Math.random() * 1e9) })
           for (const line of registered.logs) logInfo(line)
           if (registered.storyError) out.warnings.push(registered.storyError)
+          setReport(buildPlanReport({ plan: plannedNow.plan, dressed: applied.dressed, guardsScaled: applied.guardsScaled, before: projectBefore, story: registered.story, storyError: registered.storyError }))
         }
+        if (finish) setPreview(mapReadyPreview(extractMapContext(containerToRawBlocks(applied?.container ?? out.container))))
         // A finished map keeps neither the picture it was made from nor the forest and mountain marks it was filled from.
         if (finish) { useBackgroundImageStore.getState().clear(); useRegionHintsStore.getState().clear() }
         setResult(out.added)
@@ -434,34 +445,84 @@ export default function GenerateOnMapDialog({ open, onOpenChange }: Props) {
 
   if (guided) {
     const planTitle = planned?.plan.title || useScenarioStore.getState().mapName || ''
-    const rows: { label: string; lines: string[] }[] = []
-    if (result) rows.push({ label: g('aiGenerated'), lines: [t('mapGrid.generateOnMap.done', result)] })
-    if (setupNotes.length > 0) rows.push({ label: g('aiCities'), lines: setupNotes })
-    const notes = [...(balance ? [t(balance.score < BALANCE_TARGET_SCORE && balance.reasons.length > 0 ? 'rmg.fairnessWarningReasons' : 'rmg.fairnessWarning', { score: balance.score, verdict: t(`validate.balance.verdicts.${balance.verdict}` as never), reasons: balance.reasons.join('; ') })] : []), ...warnings]
-    if (notes.length > 0) rows.push({ label: g('aiNotes'), lines: notes.slice(0, 8) })
+    const list = (names: string[]) => names.join(', ')
+    const rows: { label: string; value: ReactNode }[] = []
+    if (setupNotes.length > 0) rows.push({ label: g('aiCities'), value: setupNotes.join(' ') })
+    if (report) {
+      if (report.zones.length > 0) rows.push({ label: g('aiRowZones'), value: g('aiZonesValue', { n: report.zones.length, names: list(report.zones.map((z) => z.name)) }) })
+      if (report.heroes.length > 0) rows.push({ label: g('aiRowHeroes'), value: list(report.heroes) })
+      if (report.items.length > 0) rows.push({ label: g('aiRowItems'), value: list(report.items) })
+      if (report.quests.length > 0) rows.push({ label: g('aiRowQuests'), value: list(report.quests) })
+      if (report.dialogs.length > 0) {
+        rows.push({
+          label: g('aiRowDialogs'),
+          value: (
+            <details>
+              <summary className="cursor-pointer">{g('aiDialogsValue', { n: report.dialogs.length })}</summary>
+              <div className="mt-2 space-y-2">
+                {report.dialogs.map((d) => (
+                  <div key={d.id} className="rounded-md bg-muted/50 px-3 py-2">
+                    <p className="font-mono text-[11px] text-muted-foreground">{d.id}</p>
+                    {d.texts.map((tx, i) => <p key={i} className="mt-1 text-xs">{tx}</p>)}
+                  </div>
+                ))}
+              </div>
+            </details>
+          ),
+        })
+      }
+      if (report.textCount > 0) {
+        rows.push({ label: g('aiRowTexts'), value: g('aiTextsValue', { n: report.textCount, source: g(report.textSource === 'service' ? 'aiSourceService' : 'aiSourceBuiltIn'), also: report.extraLang ? g('aiAlsoIn', { lang: languageLabel(report.extraLang) }) : '' }) })
+      }
+      if (report.guardsScaled > 0) rows.push({ label: g('aiRowGuards'), value: g('aiGuardsValue', { n: report.guardsScaled }) })
+      if (report.weeklyMonsters) rows.push({ label: g('aiRowWeekly'), value: g('aiWeeklyValue', { squads: report.weeklyMonsters.squads, weeks: report.weeklyMonsters.weeks }) })
+      if (report.goal) rows.push({ label: g('aiRowGoal'), value: g(`aiGoal_${report.goal.kind}`, { name: report.goal.name }) + (report.goal.holdDays ? g('aiGoalHold', { days: report.goal.holdDays }) : '') })
+      if (report.notIncluded.length > 0) rows.push({ label: g('aiRowNotIncluded'), value: <ul className="list-disc pl-4 space-y-0.5">{report.notIncluded.slice(0, 8).map((n) => <li key={n}>{n}</li>)}</ul> })
+    }
+    if (result) rows.push({ label: g('aiGenerated'), value: t('mapGrid.generateOnMap.done', result) })
+    const notes = [...(balance ? [t(balance.score < BALANCE_TARGET_SCORE && balance.reasons.length > 0 ? 'rmg.fairnessWarningReasons' : 'rmg.fairnessWarning', { score: balance.score, verdict: t(`validate.balance.verdicts.${balance.verdict}` as never), reasons: balance.reasons.join('; ') })] : []), ...(report?.storyError ? [report.storyError] : []), ...warnings.filter((w) => w !== report?.storyError)]
+    if (notes.length > 0) rows.push({ label: g('aiNotes'), value: <ul className="space-y-0.5">{notes.slice(0, 8).map((n) => <li key={n}>{n}</li>)}</ul> })
     return (
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DraggableDialogContent className="p-0 gap-0 overflow-hidden" defaultWidth={640} defaultHeight={520} minWidth={480} minHeight={320} storageKey="generate-on-map-ready">
-          <DraggableDialogDragHandle className="px-6 pt-6 pb-3 pr-10 border-b border-border shrink-0">
-            <DialogTitle>{busy ? planTitle : error ? g('aiFailedTitle') : g('aiReadyTitle', { name: planTitle })}</DialogTitle>
-            <DialogDescription className="text-xs">{busy ? g('aiBuildingEyebrow') : error ? error : g('aiReadyIntro')}</DialogDescription>
-          </DraggableDialogDragHandle>
-          <div className="flex-1 min-h-0 overflow-auto px-6 py-4 space-y-3">
+        <DraggableDialogContent className="p-0 gap-0 overflow-hidden" defaultWidth={760} defaultHeight={780} minWidth={520} minHeight={360} storageKey="generate-on-map-ready-v2">
+          {busy || error ? (
+            <DraggableDialogDragHandle className="px-6 pt-6 pb-3 pr-10 border-b border-border shrink-0">
+              <DialogTitle>{busy ? planTitle : g('aiFailedTitle')}</DialogTitle>
+              <DialogDescription className="text-xs">{busy ? g('aiBuildingEyebrow') : error}</DialogDescription>
+            </DraggableDialogDragHandle>
+          ) : (
+            <DraggableDialogDragHandle className="h-5 shrink-0"><DialogTitle className="sr-only">{g('aiReadyTitle', { name: planTitle })}</DialogTitle></DraggableDialogDragHandle>
+          )}
+          <div className="flex-1 min-h-0 overflow-auto px-8 pb-4 pt-2 space-y-4">
             {busy && (
               <>
                 <ProgressStatus value={progress?.pct ?? 0} label={progress?.label ?? ''} />
                 <p className="text-xs text-muted-foreground">{g('aiBuildingNote')}</p>
               </>
             )}
-            {!busy && !error && rows.map((r) => (
-              <div key={r.label} className="rounded-md border border-border bg-card px-3.5 py-2.5 space-y-1">
-                <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">{r.label}</p>
-                {r.lines.map((l) => <p key={l} className="text-xs">{l}</p>)}
-              </div>
-            ))}
-            {!busy && !error && <p className="rounded-md bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-700 dark:text-amber-300">{g('aiUntested')}</p>}
+            {!busy && !error && (
+              <>
+                {preview && <img src={preview} alt="" className="w-full max-h-52 rounded-lg object-cover" style={{ imageRendering: 'pixelated' }} />}
+                <div className="flex items-center gap-3">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"><Check className="h-4 w-4" /></span>
+                  <h2 className="text-2xl font-bold tracking-tight">{g('aiReadyTitle', { name: planTitle })}</h2>
+                </div>
+                <p className="text-sm text-muted-foreground">{g('aiReadyIntro')}</p>
+                {rows.length > 0 && (
+                  <div className="overflow-hidden rounded-lg border border-border">
+                    {rows.map((r) => (
+                      <div key={r.label} className="grid grid-cols-[130px_1fr] gap-4 px-4 py-2.5 text-sm odd:bg-muted/30">
+                        <span className="text-xs font-semibold text-muted-foreground pt-0.5">{r.label}</span>
+                        <div className="min-w-0 break-words">{r.value}</div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                <p className="rounded-md bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-700 dark:text-amber-300">{g('aiUntested')}</p>
+              </>
+            )}
           </div>
-          <div className="px-6 py-3 border-t border-border flex items-center justify-end gap-2 shrink-0">
+          <div className="px-8 py-4 border-t border-border flex items-center justify-end gap-2 shrink-0">
             {busy ? (
               <Button size="sm" variant="destructive" onClick={() => abortRef.current?.abort()}>{t('mapGrid.generateOnMap.cancel')}</Button>
             ) : (
