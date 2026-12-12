@@ -240,7 +240,7 @@ export default function MapFromImageView({ onClose, onCreated }: Props) {
             </>
           ) : (
             <Button className="h-10 gap-2 px-5" onClick={() => { void handleCreate() }} disabled={creating || !p.mask || !p.mapName.trim() || !parseSizeKey(p.sizeKey)}>
-              {s.busy ? t(`${K}.planning`) : creating ? t('common.newMapDialog.creating') : t(`${K}.createMap`)}
+              {s.busy ? t(`${K}.planning`) : creating ? t('common.newMapDialog.creating') : t(`${K}.${!s.plan && s.text.trim() && s.ready ? 'createPlan' : 'createMap'}`)}
               {!creating && <ArrowRight className="h-4 w-4" />}
             </Button>
           )}

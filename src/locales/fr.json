@@ -749,6 +749,7 @@
       "tabPaint": "Peindre depuis zéro",
       "backToShape": "Forme de la carte",
       "createMap": "Créer la carte",
+      "createPlan": "Créer le plan",
       "footerUpload": "Créer une carte à partir de l’aperçu terre et eau.",
       "footerUploadNote": "L’image de référence reste derrière la carte ; son opacité se règle dans les paramètres de la grille de carte.",
       "footerPaint": "Créer une carte à partir de votre calque peint.",

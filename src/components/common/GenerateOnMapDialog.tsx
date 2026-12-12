@@ -260,6 +260,8 @@ export default function GenerateOnMapDialog({ open, onOpenChange }: Props) {
           for (const line of registered.logs) logInfo(line)
           if (registered.storyError) out.warnings.push(registered.storyError)
           setReport(buildPlanReport({ plan: plannedNow.plan, dressed: applied.dressed, guardsScaled: applied.guardsScaled, before: projectBefore, story: registered.story, storyError: registered.storyError }))
+          // The plan is on the map now: Adjust layers and a second Generate must not apply it again (a second intro, renamed towns, heroes twice).
+          setPlanned(null)
         }
         if (finish) setPreview(mapReadyPreview(extractMapContext(containerToRawBlocks(applied?.container ?? out.container))))
         // A finished map keeps neither the picture it was made from nor the forest and mountain marks it was filled from.

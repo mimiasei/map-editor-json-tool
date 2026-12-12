@@ -739,6 +739,7 @@
       "tabPaint": "Paint from blank",
       "backToShape": "Map shape",
       "createMap": "Create map",
+      "createPlan": "Create plan",
       "footerUpload": "Create a map from the land and water preview.",
       "footerUploadNote": "The reference stays behind the map; adjust its opacity in Map Grid settings.",
       "footerPaint": "Create a map from your painted layout.",

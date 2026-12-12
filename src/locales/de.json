@@ -731,6 +731,7 @@
       "tabPaint": "Von leer malen",
       "backToShape": "Kartenform",
       "createMap": "Karte erstellen",
+      "createPlan": "Plan erstellen",
       "footerUpload": "Erstelle eine Karte aus der Land-Wasser-Vorschau.",
       "footerUploadNote": "Das Referenzbild bleibt hinter der Karte; die Deckkraft stellst du in den Kartenraster-Einstellungen ein.",
       "footerPaint": "Erstelle eine Karte aus deiner gemalten Ebene.",
