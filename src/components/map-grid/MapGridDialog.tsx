@@ -83,6 +83,7 @@ import { RENDER_PX_PER_TILE } from '@/lib/object-render/render-index'
 import { buildTexturePatterns, drawBiomeEdgeFade, textureKeyFor, textureScale, useBiomeTextures, useTextureLoadProgress, type TextureKey } from '@/lib/map-grid/terrain-textures'
 import { computeShapeChanges } from '@/lib/map-grid/river-shape'
 import { riverSid, useRiverSprites } from '@/lib/map-grid/river-tiles'
+import { lineTiles } from '@/lib/map-grid/line-tiles'
 import { buildLoneRoadTiles, buildRoadSegments, drawRoads, useRoadStrokes } from '@/lib/map-grid/road-strokes'
 import { connectedDirections } from '@/lib/map-grid/tile-connectivity'
 import { floodFillRegion } from '@/lib/map-grid/flood-fill'
@@ -615,6 +616,8 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   // Objects the eraser has swept over in the stroke still being held. They are hidden at once so the erasing is seen as it happens, and
   // deleted together on release (one undo step), see commitEraserStroke.
   const [erasedKeys, setErasedKeys] = useState<Set<string>>(new Set())
+  // Road and river tiles under the eraser's stroke so far: hidden while the stroke runs, deleted when it ends (like the objects in erasedKeys).
+  const [erasedLine, setErasedLine] = useState<Set<number>>(new Set())
 
   // Whether one object is drawn under the current filters. Each object on a stacked tile is judged on its own, so hiding the trees
   // shows the mine under one instead of an empty tile.
@@ -948,6 +951,8 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   const [roadBrush, setRoadBrush] = useState<1 | 2 | null>(null)
   const [paintRoadStaged, setPaintRoadStaged] = useState<Map<number, number>>(new Map())
   const roadPaintingRef = useRef(false)
+  /** The last tile of the road stroke, so a fast drag that skips tiles is filled in. */
+  const lastRoadNodeRef = useRef<number | null>(null)
 
   // Elevation tint, merged with any in-progress (not yet committed) Level
   // drag stroke — same merge-before-render pattern issue #195 Phase 1
@@ -1137,9 +1142,11 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   const deselectArea = () => setSelectionMask(null)
   const invertArea = () => setSelectionMask(areaMask ? invertMask(areaMask) : null)
   const eraserDragRef = useRef<Set<number> | null>(null)
-  const stopEraser = () => { setEraserActive(false); setErasedKeys((prev) => (prev.size ? new Set() : prev)) }
+  const stopEraser = () => { setEraserActive(false); setErasedKeys((prev) => (prev.size ? new Set() : prev)); setErasedLine((prev) => (prev.size ? new Set() : prev)) }
   // The tile index registers an object on every footprint cell, the same overlap rule commitEraserStroke deletes by.
   const hideErasedAt = useCallback((tiles: number[]) => {
+    const lines = tiles.filter((n) => (roadsMap[n] ?? 0) !== 0 || riverNodes.has(n))
+    if (lines.length > 0) setErasedLine((prev) => (lines.every((n) => prev.has(n)) ? prev : new Set([...prev, ...lines])))
     setErasedKeys((prev) => {
       let next: Set<string> | null = null
       for (const n of tiles) {
@@ -1151,9 +1158,10 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
       }
       return next ?? prev
     })
-  }, [tileIndex])
+  }, [tileIndex, roadsMap, riverNodes])
   const commitEraserStroke = useCallback((nodes: number[]) => {
     setErasedKeys(new Set())
+    setErasedLine(new Set())
     if (nodes.length === 0) return
     const erased = new Set(nodes)
     // Match by footprint overlap (resolveFootprintCells — the same function
@@ -2013,6 +2021,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
       roadPaintingRef.current = true
       e.currentTarget.setPointerCapture(e.pointerId)
       const node = screenToNode(e.clientX, e.clientY, e.currentTarget.getBoundingClientRect())
+      lastRoadNodeRef.current = node
       if (node !== null) stageRoadNode(node, roadBrush)
       return
     }
@@ -2334,7 +2343,13 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     }
     if (roadPaintingRef.current && roadBrush !== null) {
       const node = screenToNode(e.clientX, e.clientY, e.currentTarget.getBoundingClientRect())
-      if (node !== null) stageRoadNode(node, roadBrush)
+      if (node !== null) {
+        // The tiles the pointer skipped since the last sample are part of the road too.
+        const last = lastRoadNodeRef.current
+        if (last !== null && last !== node) for (const between of lineTiles(last, node, sizeX)) stageRoadNode(between, roadBrush)
+        else stageRoadNode(node, roadBrush)
+        lastRoadNodeRef.current = node
+      }
       setHoveredNode(node)
       return
     }
@@ -2365,7 +2380,9 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     if (riverDragRef.current) {
       const node = screenToNode(e.clientX, e.clientY, e.currentTarget.getBoundingClientRect())
       if (node !== null && inArea(node) && riverDragRef.current[riverDragRef.current.length - 1] !== node) {
-        riverDragRef.current.push(node)
+        // The tiles the pointer skipped since the last sample are part of the river too.
+        const last = riverDragRef.current[riverDragRef.current.length - 1]
+        for (const between of last === undefined ? [node] : lineTiles(last, node, sizeX)) if (inArea(between) && !riverDragRef.current.includes(between)) riverDragRef.current.push(between)
         setRiverStaged(new Set(riverDragRef.current))
       }
       setHoveredNode(node)
@@ -2625,6 +2642,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     }
     if (roadPaintingRef.current) {
       roadPaintingRef.current = false
+      lastRoadNodeRef.current = null
       if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId)
       commitRoadStroke()
       return
@@ -3270,9 +3288,9 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     if (!ctx) return
     ctx.clearRect(0, 0, canvas.width, canvas.height)
 
-    const mergedRoadId = (node: number): number => paintRoadStaged.get(node) ?? roadsMap[node] ?? 0
+    const mergedRoadId = (node: number): number => (erasedLine.has(node) ? 0 : paintRoadStaged.get(node) ?? roadsMap[node] ?? 0)
     const hasRoad = (node: number) => mergedRoadId(node) !== 0
-    const hasRiver = (node: number) => riverNodes.has(node) || riverStaged.has(node)
+    const hasRiver = (node: number) => (riverNodes.has(node) && !erasedLine.has(node)) || riverStaged.has(node)
 
     // Edge shading (user-requested, settings-flagged): darkest right at a
     // shaded edge, fading gradually toward the lighter base color at the
@@ -3412,7 +3430,8 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     const drawRiver = (node: number) => {
       const sid = (() => {
         const dirs = connectedDirections(node, hasRiver, sizeX, sizeZ)
-        const mask = riverNodes.get(node)?.s ?? (dirs.includes('E') ? 1 : 0) + (dirs.includes('W') ? 2 : 0) + (dirs.includes('N') ? 4 : 0) + (dirs.includes('S') ? 8 : 0)
+        // While the eraser runs, the pieces next to an erased tile are drawn from what is left, not from the shape stored for them.
+        const mask = (erasedLine.size === 0 ? riverNodes.get(node)?.s : undefined) ?? (dirs.includes('E') ? 1 : 0) + (dirs.includes('W') ? 2 : 0) + (dirs.includes('N') ? 4 : 0) + (dirs.includes('S') ? 8 : 0)
         return riverSid(mask, node)
       })()
       const sprite = strokedRivers ? riverSprites.get(sid) : undefined
@@ -3427,7 +3446,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
       target.drawImage(sprite, ((node % sizeX) + 0.5) * SUBPX - entry.ox * k, (sizeZ - 1 - Math.floor(node / sizeX) + 0.5) * SUBPX - entry.oy * k, sprite.width * k, sprite.height * k)
     }
     ctx.imageSmoothingQuality = 'high'
-    for (const node of riverNodes.keys()) drawRiver(node)
+    for (const node of riverNodes.keys()) if (!erasedLine.has(node)) drawRiver(node)
     for (const node of riverStaged) {
       if (!riverNodes.has(node)) drawRiver(node)
     }
@@ -3441,7 +3460,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
       }
       ctx.drawImage(riverLayer, 0, 0)
     }
-  }, [lineFeatureCanvasEl, waterSurface, settings.waterSurface, sizeX, sizeZ, roadsMap, paintRoadStaged, riverNodes, riverStaged, coveredLineNodes, iconsVisibleForSwatch, settings.lineFeatureShading, settings.lineFeatureTextures, lineTextures, roadStrokes, riverSprites, renderIndex, quality.lines])
+  }, [lineFeatureCanvasEl, waterSurface, settings.waterSurface, sizeX, sizeZ, roadsMap, paintRoadStaged, riverNodes, riverStaged, erasedLine, coveredLineNodes, iconsVisibleForSwatch, settings.lineFeatureShading, settings.lineFeatureTextures, lineTextures, roadStrokes, riverSprites, renderIndex, quality.lines])
 
   // ── Blocked-tile overlay canvas — a SEPARATE, top-stacked element (not one
   // more pass on canvasEl above) so the red tint paints over every tile
