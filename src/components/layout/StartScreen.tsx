@@ -14,7 +14,28 @@ import { cn } from '@/lib/utils'
 import { useMapContextStore } from '@/store/useMapContextStore'
 import { useViewBridgeStore } from '@/store/useViewBridgeStore'
 
-// Screenshots of maps at 100% zoom, bundled by Vite. The hero frame shows a random crop of a random one.
+// Screenshots of maps at 100% zoom, bundled by Vite. The hero frame shows a random crop of a random one. It is sized in image pixels and zoomed by 1/devicePixelRatio, so one picture pixel is one screen pixel at any display scaling (up to the cap below).
+// The smallest picture is 887 px wide and the frame is 500 CSS px, so past 887/500 device pixels per CSS pixel the picture could not cover it.
+const HERO_MAX_SCALE = 887 / 500
+
+function pickHero() {
+  return {
+    src: HERO_PICTURES[Math.floor(Math.random() * HERO_PICTURES.length)],
+    position: Math.round(Math.random() * 100) + '% ' + Math.round(Math.random() * 100) + '%',
+  }
+}
+
+function useDevicePixelRatio(): number {
+  const [ratio, setRatio] = useState(() => window.devicePixelRatio || 1)
+  // A change of display scaling or window screen fires resize.
+  useEffect(() => {
+    const onResize = () => setRatio(window.devicePixelRatio || 1)
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [])
+  return ratio
+}
+
 const HERO_PICTURES = Object.values(import.meta.glob<string>('@/assets/start-maps/*.png', { eager: true, query: '?url', import: 'default' }))
 
 const AUTHOR = 'Mikkel Syse Grøsland'
@@ -70,10 +91,8 @@ export default function StartScreen() {
   const { t, i18n } = useTranslation()
   const desktop = isTauri()
   // object-fit none keeps the picture at its own size and object-position slides it, so any percentage still covers the frame as long as the picture is larger than it (the frame is 500x165, the pictures are at least 887x475).
-  const [hero] = useState(() => ({
-    src: HERO_PICTURES[Math.floor(Math.random() * HERO_PICTURES.length)],
-    position: Math.round(Math.random() * 100) + '% ' + Math.round(Math.random() * 100) + '%',
-  }))
+  const ratio = Math.min(useDevicePixelRatio(), HERO_MAX_SCALE)
+  const [hero, setHero] = useState(pickHero)
   const [version, setVersion] = useState<string | null>(null)
   const [recent, setRecent] = useState<RecentFile[]>(() => (desktop ? getRecentFiles() : []))
   // A loaded map is still there when the Map Grid's X brought us here.
@@ -119,7 +138,7 @@ export default function StartScreen() {
               <p className="max-w-2xl text-lg text-muted-foreground">{t('startScreen.tagline')}</p>
             </div>
             {hero.src && (
-              <img src={hero.src} alt="" draggable={false} style={{ objectPosition: hero.position }} className="hidden h-[165px] w-[500px] shrink-0 rounded-xl border border-border object-none lg:block" />
+              <img src={hero.src} alt="" draggable={false} onClick={() => setHero(pickHero())} style={{ objectPosition: hero.position, width: 500 * ratio, height: 165 * ratio, zoom: 1 / ratio }} className="hidden shrink-0 cursor-pointer rounded-xl border border-border object-none lg:block" />
             )}
           </header>
 
