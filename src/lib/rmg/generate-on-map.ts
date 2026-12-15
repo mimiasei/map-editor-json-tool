@@ -538,9 +538,14 @@ async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, 
     borderSetup = { zoneIdByNode, zoneBiome, plan }
   }
 
+  // Free ground inside the area now (after the lakes), which sets how big a mountain may be and how much of it ranges may cover.
+  let areaFree = 0
+  if (area) for (let n = 0; n < tileCount; n++) if (area.mask[n] === 1 && !excluded.has(n) && !state.blocked.has(n)) areaFree++
+  const pieceLimit = area ? mountainPieceLimit(areaFree) : 3
   if (layers.regions && layers.regions.hints.length === tileCount) {
     await progress('regions', 48)
     added.regions = fillRegions({
+      maxPiece: pieceLimit, mountainTileCap: area ? Math.floor(areaFree * MOUNTAIN_COVER_CAP) : Infinity,
       hints: layers.regions.hints, forestDensity: layers.regions.forestDensity, sizeX, sizeZ, catalog, catalogById, state, tiles, excluded,
       keepClear: [...keyNodes, ...startNodes], corridors: borderSetup?.plan.corridors ?? new Set<number>(), additions, rng,
     })
@@ -643,7 +648,7 @@ async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, 
   if (deco && sceneryTypes.length > 0) {
     const scenery = scatterKeeping(state, (scratch) => scatterZoneObstacles({
       sizeX, sizeZ, zones: terrain.zones, centers: terrain.centers, tilesByZone: terrain.tilesByZone, zoneBiome: terrain.zoneBiome, catalogById,
-      mapObjects: catalog.mapObjects, excludedNodes: excluded, state: scratch, rng, density: deco.density,
+      mapObjects: pieceLimit < 3 ? catalog.mapObjects.filter((o) => !(o.id.startsWith('mountain_') && Math.max(o.sizeX ?? 1, o.sizeZ ?? 1) > pieceLimit)) : catalog.mapObjects, excludedNodes: excluded, state: scratch, rng, density: deco.density,
       crossBiomeChance: 1 - deco.biomePurity, allowHighContrastBiomes: deco.allowHighContrastBiomes, ownBiomeOnly: deco.biomePurity >= 1,
       levelsMap: levels, climbsMap: climbs, rmgEnvironmentAssets: catalog.rmgEnvironmentAssets, walkableNodes: walkable,
     }), (p) => deco.types.has(decorationTypeOf(p.sid, catalogById) as DecorationType), sizeX, sizeZ, catalogById)
@@ -823,17 +828,28 @@ async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, 
   return { container: finalContainer, added, warnings: [...layerNotes, ...fixedResult.warnings.filter((w) => !knownIssues.has(w))] }
 }
 
+/** The biggest mountain a confined run (Fill area) may place, by the free tiles it has: a 3x3 from 100 (10 x 10), a 2x2 from 36 (6 x 6), else only 1x1. A piece is then at most about a tenth of the area;
+ *  on the 21 shipped maps mountains cover a median of about 12 % of the land (4-28 %, one outlier at 42 %), which a few big pieces would exceed in a small area. */
+export function mountainPieceLimit(freeTiles: number): 1 | 2 | 3 {
+  return freeTiles >= 100 ? 3 : freeTiles >= 36 ? 2 : 1
+}
+/** Share of a confined run's free tiles that mountain ranges may take at most: about twice the typical 12 %, since a range continues one that stands at the edge. */
+const MOUNTAIN_COVER_CAP = 0.25
+
 /** Tiles around a start, a mine or a dwelling that a region leaves free: the doorstep. */
 const REGION_CLEAR_RADIUS = 5
 
 /** Trees over forest-marked tiles and ranges over mountain-marked ones, placed through the placement state so they keep off gates, roads, rivers, water and what stands there.
  *  Measured on the sample picture: filled before the layers (no gate corridors known) it added 40-100 unreachable placements; run after the gates are planned it is meant not to. */
 function fillRegions(o: {
+  /** Largest mountain piece (1-3) and most tiles the ranges may take: a small selected area gets neither a big mountain nor a wall of them. */
+  maxPiece: number; mountainTileCap: number
   hints: Uint8Array; forestDensity: number; sizeX: number; sizeZ: number; catalog: GameCatalog; catalogById: Map<string, CatalogMapObject>; state: PlacementState; tiles: number[]
   excluded: ReadonlySet<number>; keepClear: number[]; corridors: ReadonlySet<number>; additions: ZonePlacement[]; rng: () => number
 }): number {
   const { hints, sizeX, sizeZ, state, tiles, rng } = o
-  const picker = createH3DecorationPicker(o.catalog)
+  const basePicker = createH3DecorationPicker(o.catalog)
+  const picker = { ...basePicker, mountainSizes: (biome: BiomeId) => basePicker.mountainSizes(biome).filter((size) => size <= o.maxPiece) }
   const nearClear = (x: number, z: number): boolean => o.keepClear.some((k) => Math.abs((k % sizeX) - x) <= REGION_CLEAR_RADIUS && Math.abs(Math.floor(k / sizeX) - z) <= REGION_CLEAR_RADIUS)
   // One tile of margin around the gate corridors, so the approach to a gate stays open too.
   const nearCorridor = (node: number): boolean => {
@@ -852,6 +868,8 @@ function fillRegions(o: {
     if (hint === REGION_FOREST) { if (picker.hasTrees(biome) && rng() < o.forestDensity) forest.push({ x, z }) }
     else if (picker.mountainSizes(biome).length > 0) mountain.push({ x, z })
   }
+  // Over the cap, random tiles of the range are dropped (the hints already fade out with the distance from the mountains around, so this is a backstop).
+  while (mountain.length > o.mountainTileCap) mountain.splice(Math.floor(rng() * mountain.length), 1)
   const biomeAt = (cell: { x: number; z: number }): BiomeId => tiles[cell.z * sizeX + cell.x] as BiomeId
   let placed = 0
   for (const p of [...pickTreeClusterVaried(forest, biomeAt, picker, rng), ...packMountainClusterVaried(mountain, biomeAt, picker, rng)]) {

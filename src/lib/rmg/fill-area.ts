@@ -34,6 +34,8 @@ const MAX_SCALE = 3
 const SOURCE_REACH = 4
 /** How far into the area a forest or range is continued, and the chance of a tile falling off linearly to zero at that distance. */
 const CONTINUE_DEPTH = 7
+/** A small area gets a shorter reach, about half its side: in an area of 18 free tiles a mountain 7 tiles away would otherwise cover all of it. */
+const continueDepthFor = (freeTiles: number): number => Math.min(CONTINUE_DEPTH, Math.max(2, Math.round(Math.sqrt(freeTiles) / 2)))
 const FOREST_DENSITY = 0.7
 const VALLEY_CHANCE = 0.03
 
@@ -127,19 +129,20 @@ export async function fillArea(container: MapContainer, catalog: GameCatalog, ar
 
   // Forests and ranges at the edge, continued inward.
   const hints = new Uint8Array(mask.length)
+  const depth = continueDepthFor(areaFree)
   for (const o of ctx.placedObjects) {
     if (o.type !== 0 || mask[o.node] || dist[o.node] === 0 || dist[o.node] > SOURCE_REACH) continue
     const kind = resolveDecorationSubcategory(o.sid, findMapObject(catalog, o.sid)?.category)
     const hint = kind === 'trees' ? REGION_FOREST : kind === 'mountains' ? REGION_MOUNTAIN : 0
     if (hint === 0) continue
-    for (let dz = -CONTINUE_DEPTH; dz <= CONTINUE_DEPTH; dz++) for (let dx = -CONTINUE_DEPTH; dx <= CONTINUE_DEPTH; dx++) {
+    for (let dz = -depth; dz <= depth; dz++) for (let dx = -depth; dx <= depth; dx++) {
       const x = o.x + dx
       const z = o.z + dz
       if (x < 0 || x >= sizeX || z < 0 || z >= sizeZ) continue
       const n = z * sizeX + x
       if (!mask[n] || hints[n] === REGION_MOUNTAIN) continue
       const reach = Math.hypot(dx, dz)
-      if (reach < CONTINUE_DEPTH && rng() < 1 - reach / CONTINUE_DEPTH) hints[n] = hint
+      if (reach < depth && rng() < 1 - reach / depth) hints[n] = hint
     }
   }
   const anyHints = hints.some((h) => h !== 0)
