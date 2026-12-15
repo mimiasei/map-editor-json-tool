@@ -26,6 +26,7 @@ import { scatterZoneObstacles } from './zone-decoration'
 import { scatterZoneWater } from './zone-water'
 import { scatterWaterMountains } from './water-mountains'
 import type { ZoneSpec } from './zone-graph'
+import { placeRoadBridges } from './zone-bridges'
 import { createPlacementState, createZonePopulator, tryPlaceAt, type ConcreteSquadPlacement, type PlacementState, type ZonePlacement } from './zone-population'
 import { carveRiversOnMap, continueRivers, findStubs, layRoads } from './on-map-linework'
 import { placementAllowed } from '@/lib/map-grid/selection-mask'
@@ -637,6 +638,21 @@ async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, 
     additions.push(...river.placements)
     for (const node of riverNodes) { walkable.add(node); excluded.add(node); state.blocked.add(node) }
     added.rivers = river.tiles + (continuedRivers?.tiles ?? 0)
+  }
+
+  // Bridges where this run made a road cross a straight river (or a river a road), by the rule the full generator uses. Crossings that were already on the
+  // map are left alone, and so is every tile outside the area.
+  if (roadChanges.length > 0 || riverChanges.length > 0) {
+    const roadIdByNode = new Map<number, number>()
+    ctx.roadsMap.forEach((r, node) => { if (r !== 0) roadIdByNode.set(node, r) })
+    for (const c of roadChanges) if (inArea(c.node)) roadIdByNode.set(c.node, c.roadId)
+    const riverShapeByNode = new Map<number, number>()
+    for (const [node, r] of ctx.riverNodes) if (!r.isWaterfall) riverShapeByNode.set(node, r.s)
+    for (const c of riverChanges) if (!c.isWaterfall) riverShapeByNode.set(c.node, c.s)
+    const fresh = new Set<number>([...roadChanges.map((c) => c.node), ...riverChanges.map((c) => c.node)])
+    const bridges = placeRoadBridges({ sizeX, sizeZ, roadNodes: new Set(roadIdByNode.keys()), roadIdByNode, riverShapeByNode, waterNodes, catalogById, state })
+    const kept = bridges.filter((b) => fresh.has(b.node) && inArea(b.node))
+    additions.push(...kept)
   }
 
   /** `sid@node` of every wall object this run placed, to tell them from the user's objects once the map is written. */
