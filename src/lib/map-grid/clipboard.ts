@@ -114,6 +114,8 @@ const toggleMirror = (rotation: number): number => (rotation >= 10 ? rotation - 
 /** Whether a flip should set the mirrored variant: decorations and multi-tile objects; a 1x1 pile or squad looks the same mirrored. */
 function mirrorsWithFlip(item: ClipboardItem, lookup: TemplateLookup): boolean {
   if (item.type !== 0) return false
+  // Mirroring an object turned 180° or 270° makes its rendered shadow point the wrong way (seen in the editor; how the game draws it is untested), so it only moves.
+  if (item.rotation % 10 >= 2) return false
   if (item.decoration) return true
   const box = footprintBox(item.sid, 0, item.rotation, lookup)
   return box.x1 > box.x0
