@@ -244,7 +244,7 @@ function catLabelOf(id: number, t: TFunction): string {
 const swatch = (colour: Rgb) => <span className="inline-block h-2.5 w-2.5 shrink-0 rounded-full border border-border/50" style={{ backgroundColor: css(colour) }} />
 
 /** The right-hand card: name, size, ground or what to paint as, the tile result, and the way into the plan. */
-export function PictureSettings({ p, disabled, plan }: { p: PictureSession; disabled?: boolean; plan: { summary: string | null; onOpen: () => void } }) {
+export function PictureSettings({ p, disabled, plan }: { p: PictureSession; disabled?: boolean; plan: { summary: string | null; actionLabel: string; onOpen: () => void } }) {
   const { t } = useTranslation()
   const { tool, category, brush, fillTolerance, gap } = p
   const previewRef = useRef<HTMLCanvasElement>(null)
@@ -396,7 +396,7 @@ export function PictureSettings({ p, disabled, plan }: { p: PictureSession; disa
           <p className="truncate text-xs text-muted-foreground">{plan.summary ?? t(`${K}.planZonesHint`)}</p>
         </div>
         <button type="button" onClick={plan.onOpen} disabled={disabled} className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-primary hover:underline">
-          {t(plan.summary ? `${K}.reviewPlan` : `${K}.openBrief`)}
+          {plan.actionLabel}
           <ArrowRight className="h-4 w-4" />
         </button>
       </div>

@@ -140,6 +140,8 @@ import { runHistory } from '@/lib/history-actions'
 import { favoriteCategoryPool, pickFromCategory } from '@/lib/favorites/favorite-categories'
 import { FAVORITE_MENU_EVENT } from '@/components/common/AppContextMenu'
 import ReachMarkers from '@/components/map-grid/ReachMarkers'
+import PortalLinks from '@/components/map-grid/PortalLinks'
+import { buildPortalLines } from '@/lib/map-grid/portal-lines'
 import MapGridSettingsDialog, {
   loadMapGridSettings,
   TERRAIN_TEXTURE_STRENGTH,
@@ -599,6 +601,8 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     }
     return map
   }, [placedObjects, catalog])
+
+  const portalLines = useMemo(() => (settings.showPortalLinks ? buildPortalLines(placedObjects, footprintCellsByKey) : []), [settings.showPortalLinks, placedObjects, footprintCellsByKey])
 
   // The user's own arrangement of a tile's stack (info column), see stack-order.ts.
   const manualStacks = useStackOrderStore((s) => s.byNode)
@@ -6463,6 +6467,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                 {/* Blocked-tile overlay — a separate canvas stacked AFTER the
                     icon layer above, so the red tint paints on top of every
                     tile including occupied ones, not just bare terrain. */}
+                {settings.showPortalLinks && portalLines.length > 0 && <PortalLinks lines={portalLines} sizeX={sizeX} sizeZ={sizeZ} cellPx={BASE_CELL_PX} scale={transform.scale} />}
                 {reach && reachSettings.enabled && <ReachOverlay data={reach} settings={reachSettings} sizeX={sizeX} sizeZ={sizeZ} cellPx={BASE_CELL_PX} scale={transform.scale} />}
                 {areaMask && (
                   <canvas

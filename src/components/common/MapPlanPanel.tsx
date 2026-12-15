@@ -14,7 +14,7 @@ import TextWriterSettingsDialog from '@/components/story/TextWriterSettingsDialo
 import { interactableSubcategoryName } from '@/lib/map-grid/interactable-subcategories'
 import { diffPlans, type PlanChange } from '@/lib/rmg/plan-diff'
 import { pictureFromUrl } from '@/lib/rmg/plan-picture'
-import { describeError, onWriterStatus, planMapFromPrompt, refineMapPlan, textWriterReady, textWriterSupported, type TextWriterError } from '@/lib/text-writer'
+import { describeError, onWriterStatus, planMapFromPrompt, refineMapPlan, textWriterReady, textWriterSupported, type PlanPicture, type TextWriterError } from '@/lib/text-writer'
 import { useCatalogStore } from '@/store/useCatalogStore'
 import { PLAN_MAP_SIZES, validateZonePlan, zonePlanToGameTemplate, type ZonePlan } from '@/lib/rmg/zone-plan'
 import { readBundledGameTemplateJson } from '@/lib/rmg/rmg-template-catalog'
@@ -41,7 +41,7 @@ interface Props {
   disabled?: boolean
   onUse: (planned: PlannedTemplate) => void
   /** The panel sits in Generate on map: the plan is kept for the run (no template is built), and the picture behind the map can go to the service with the description. */
-  onMap?: { pictureUrl: string | null }
+  onMap?: { pictureUrl: string | null; /** A painting that has no file behind it (the blank canvas): its picture for the service, made when the plan is asked for. */ getPicture?: () => Promise<PlanPicture> }
 }
 
 /** Everything the plan screens share: the description, the service's plan, the edits, the refine round trips and the final "use". */
@@ -80,12 +80,13 @@ export function usePlanSession({ onMap, onUse, onApplied }: { onMap?: Props['onM
   // a zone picked on the schematic scrolls its card into view
   useEffect(() => { if (selected) document.getElementById(`plan-zone-${selected}`)?.scrollIntoView({ block: 'nearest' }) }, [selected])
 
-  const runPlan = async () => {
+  /** Returns the plan so a caller that goes on at once (Create) need not wait for the state to settle. */
+  const runPlan = async (): Promise<ZonePlan | null> => {
     setBusy(true)
     setError(null)
     setStatus('')
     try {
-      const picture = onMap?.pictureUrl && sendPicture ? await pictureFromUrl(onMap.pictureUrl) : undefined
+      const picture = !sendPicture ? undefined : onMap?.getPicture ? await onMap.getPicture() : onMap?.pictureUrl ? await pictureFromUrl(onMap.pictureUrl) : undefined
       const next = await planMapFromPrompt(text, picture)
       setPlan(next)
       setPlanText(text)
@@ -93,8 +94,10 @@ export function usePlanSession({ onMap, onUse, onApplied }: { onMap?: Props['onM
       setHistory([])
       setChanges(null)
       setStep('review')
+      return next
     } catch (e) {
       setError(describeError(e as TextWriterError) ?? t('common.generateRandomMapDialog.plan.failed'))
+      return null
     } finally {
       setBusy(false)
     }
@@ -146,9 +149,9 @@ export function usePlanSession({ onMap, onUse, onApplied }: { onMap?: Props['onM
     return t(`${k}.zoneField`, { name: zc.name, field: t(`${k}.field.${zc.field}`), from: shown(zc.from), to: shown(zc.to) })
   }
 
-  const applyPlan = async (): Promise<boolean> => {
-    if (!plan) return false
-    const checked = validateZonePlan(plan)
+  const applyPlan = async (planNow: ZonePlan | null = plan): Promise<boolean> => {
+    if (!planNow) return false
+    const checked = validateZonePlan(planNow)
     if ('error' in checked) { setError(checked.error); return false }
     const holdNow = checked.plan.goal.kind === 'capture' ? holdDays : 0
     const done = (p: PlannedTemplate) => { onUse(p); onApplied?.(p) }

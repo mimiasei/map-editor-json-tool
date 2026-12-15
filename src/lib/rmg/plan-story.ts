@@ -43,6 +43,30 @@ export function planStoryDef(goal: GoalTarget, description: string, title: strin
   }
 }
 
+/**
+ * An intro and nothing else, for a plan whose goal has no object a quest could point at ("enemies": the last player standing wins, which the game's Classic rule gives).
+ * The finale gives no victory for the same reason, and the intro is the only dialog.
+ */
+export function planIntroDef(description: string, title: string): StoryDef {
+  return {
+    id: 'plan', title, blurb: '', tone: 'heroic',
+    slots: [],
+    variables: [],
+    beats: [{ kind: 'intro' }, { kind: 'finale', victory: false, endings: [{}] }],
+    notes: [note(description)],
+  }
+}
+
+/** What addPlanStory did, for the log and for the "Map ready" report. */
+export interface PlanStoryInfo {
+  line: string
+  kind: 'outline' | 'goal' | 'intro'
+  /** Where the English texts came from. */
+  source: 'service' | 'built-in'
+  /** The extra language that was written besides English, or null. */
+  extraLang: string | null
+}
+
 /** Adds the story to the open project. Returns a line for the log, or throws when the story cannot be built. */
 export async function addPlanStory(args: {
   goal?: GoalTarget & { sid: string }
@@ -54,13 +78,14 @@ export async function addPlanStory(args: {
   seed: number
   /** A game language id to write the texts in besides English (the base language every text keeps), or undefined. */
   textLang?: string
-}): Promise<string> {
+}): Promise<PlanStoryInfo> {
   const fromOutline = args.story ? draftToStoryDef(args.story.draft) : null
-  if (!args.goal && !(fromOutline && 'def' in fromOutline)) throw new Error('the story outline could not be built and the plan has no goal quest to fall back on')
   const useOutline = fromOutline !== null && 'def' in fromOutline
+  // No outline and no goal object (an "enemies" goal): the intro alone.
+  const introOnly = !useOutline && !args.goal
   const goal = args.goal ?? { kind: 'capture' as const, sid: '', name: '' }
-  const def: StoryDef = useOutline ? { ...fromOutline.def, id: 'plan' } : planStoryDef(goal, args.description, args.title)
-  const slotPicks = useOutline && args.story ? args.story.binding.slots : { goal: [goal.sid] }
+  const def: StoryDef = useOutline ? { ...fromOutline.def, id: 'plan' } : introOnly ? planIntroDef(args.description, args.title) : planStoryDef(goal, args.description, args.title)
+  const slotPicks = useOutline && args.story ? args.story.binding.slots : introOnly ? {} : { goal: [goal.sid] }
   const entityNames = useOutline && args.story ? args.story.binding.names : { [goal.sid]: goal.name }
   const input: StoryInput = { slots: slotPicks, tone: def.tone, length: 'medium', seed: args.seed }
   const problems = [...validateStoryDef(def), ...validateStoryInput(def, input)]
@@ -80,6 +105,16 @@ export async function addPlanStory(args: {
     sub.triggers[0].conditions = [{ c: 'HeroKill', p: [goal.sid] }]
     if (sub.name) built.localizationTokens[sub.name] = `Defeat ${goal.name}`
   }
+  if (introOnly) {
+    // The Story Builder wants a finale, and the intro hands over to it on the next turn. With no goal quest the intro is all there is: an ending dialog on turn 2
+    // would announce a win nobody has had. Verified with a scratch build: the finale's sids all contain `_q2_finale` or `_2_ending_`.
+    const keep = (id: string) => !id.includes('_q2_finale') && !id.includes('_2_ending_')
+    built.quests = built.quests.slice(0, 1)
+    for (const sub of built.quests[0].subQuests) for (const trigger of sub.triggers) trigger.actions = trigger.actions.filter((a) => a.a !== 'NextQuest')
+    built.dialogFlows = built.dialogFlows.filter((f) => keep(f.id))
+    built.textSpecs = built.textSpecs.filter((s) => keep(s.id))
+    built.localizationTokens = Object.fromEntries(Object.entries(built.localizationTokens).filter(([k]) => keep(k)))
+  }
   let tokens = built.localizationTokens
   let source = 'built-in phrases'
   if (await textWriterReady()) {
@@ -93,9 +128,11 @@ export async function addPlanStory(args: {
   st.setLocalizationBatch(tokens)
   // The other language is translated from the English base, as the Story Builder does; a failure leaves English only.
   let langNote = ''
+  let extraLang: string | null = null
   if (args.textLang && args.textLang !== 'english' && source === 'the text service') {
     try {
       st.setTranslationBatch(args.textLang, await generateTexts(built.textSpecs.map((s) => translateRequest(s, 'english', args.textLang!, tokens[s.id]))))
+      extraLang = args.textLang
       langNote = ` Also written in ${languageLabel(args.textLang)}.`
     } catch {
       langNote = ` The ${languageLabel(args.textLang)} texts could not be written; the story is in English.`
@@ -107,8 +144,9 @@ export async function addPlanStory(args: {
   st.appendGeneratedStory({ quests: built.quests, counters: built.counters, interruptions: built.interruptions })
   const what = useOutline
     ? `a story with ${def.beats.length} beats from your description`
+    : introOnly ? 'an intro (the goal has no town, guards or hero for a quest to point at)'
     : goal.kind === 'hero' ? `an intro and a quest to defeat the enemy hero ${goal.name}` : goal.kind === 'defeat' ? `an intro and a quest to defeat the guards of ${goal.name}` : `an intro and a quest to take ${goal.name}`
-  return `Added ${what} (texts from ${source}).${langNote}`
+  return { line: `Added ${what} (texts from ${source}).${langNote}`, kind: useOutline ? 'outline' : introOnly ? 'intro' : 'goal', source: source === 'the text service' ? 'service' : 'built-in', extraLang }
 }
 
 /**
@@ -123,9 +161,10 @@ export async function registerPlanResult(args: {
   textLang: string
   mapName: string
   seed: number
-}): Promise<{ logs: string[]; storyError?: string }> {
+}): Promise<{ logs: string[]; storyError?: string; story?: PlanStoryInfo }> {
   const { dressed, plan } = args
   const logs: string[] = []
+  let story: PlanStoryInfo | undefined
   if (dressed) {
     const project = useScenarioStore.getState()
     project.setLocalizationBatch(dressed.tokens)
@@ -164,12 +203,13 @@ export async function registerPlanResult(args: {
     }
   }
   const outline = plan.story && dressed?.storyBinding ? { draft: plan.story, binding: dressed.storyBinding } : undefined
-  if (args.withStory && (outline || dressed?.goal?.sid)) {
+  if (args.withStory) {
     try {
-      logs.push(await addPlanStory({ goal: dressed?.goal?.sid ? { ...dressed.goal, sid: dressed.goal.sid } : undefined, story: outline, description: args.description, title: plan.title, mapName: args.mapName, seed: args.seed, textLang: args.textLang }))
+      story = await addPlanStory({ goal: dressed?.goal?.sid ? { ...dressed.goal, sid: dressed.goal.sid } : undefined, story: outline, description: args.description, title: plan.title, mapName: args.mapName, seed: args.seed, textLang: args.textLang })
+      logs.push(story.line)
     } catch (e) {
       return { logs, storyError: e instanceof Error ? e.message : String(e) }
     }
   }
-  return { logs }
+  return { logs, story }
 }

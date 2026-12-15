@@ -51,6 +51,8 @@ export interface MapGridSettings {
   showGridNumbers: boolean
     /** Turns on/off the tile hover border */
   showGridHover: boolean
+  /** A line between the two portals of every linked pair: solid for two-way, dotted with arrows (active to inactive) for one-way (PortalLinks). */
+  showPortalLinks: boolean
   /** Translucent red fill over every tile a hero can't walk onto — object
    *  footprints, unrampted elevation walls, and water (see passability.ts).
    *  Toggled from the header icon row now, not this popover — kept here only
@@ -127,6 +129,7 @@ export const DEFAULT_MAP_GRID_SETTINGS: MapGridSettings = {
   showGridLines: false,
   showGridNumbers: false,
   showGridHover: true,
+  showPortalLinks: false,
   showBlockedTiles: false,
   showMinimap: true,
   minimapOpacity: 1,
@@ -397,6 +400,15 @@ export default function MapGridSettingsDialog({
               id="grid-show-numbers"
               checked={settings.showGridNumbers}
               onCheckedChange={(v) => update({ showGridNumbers: v })}
+          />
+        </div>
+
+        <div className="flex items-center justify-between">
+          <LabelWithTooltip htmlFor="grid-show-portal-links" tooltip={t('mapGrid.mapGridSettingsDialog.tip.portalLinks')}>{t('mapGrid.mapGridSettingsDialog.portalLinks')}</LabelWithTooltip>
+          <Switch
+              id="grid-show-portal-links"
+              checked={settings.showPortalLinks}
+              onCheckedChange={(v) => update({ showPortalLinks: v })}
           />
         </div>
 

@@ -36,9 +36,11 @@ Maluj biomy, jeziora, rzeki, drogi, miasta (jedno miasto gracza na gracza, obiek
 - **Wypełnij automatycznie** zgaduje rodzaje terenu, lasy, góry i miasta z kolorów obrazu (dokładnie, gdy używa kolorów legendy); popraw wynik albo **Cofnij**. Kółko myszy powiększa obraz.
 - **Utwórz** odczytuje wypełnienia: rodzaje terenu, jeziora i miasta, ze strefami i portalami między lądami. Wypełnienia lasu i gór stają się podpowiedziami Regionów. Niesprawdzone w grze.
 
-## Plan w tym samym oknie {#plan-here}
+## Najpierw opis, potem kształt {#plan-here}
 
-**Zaplanuj strefy** po prawej (**Otwórz opis**) prowadzi do tych samych dwóch ekranów co przy losowej mapie: **Opis**, potem **Przegląd**. Z planem **Utwórz** robi mapę z obrazu i kończy ją przez Generuj na mapie z planem; bez planu malujesz dalej i kończysz sam.
+**Opisz** to pierwszy krok: napisz, o czym jest mapa (królestwa, jeziora, zagrożenia) i zaznacz, co dodać, albo **Pomiń**. **Dalej do kształtu** prowadzi do malowania. Wiersz **Opis** pod ustawieniami mapy pokazuje stan; **Napisz** / **Edytuj** / **Przejrzyj plan** otwierają go ponownie. **Utwórz mapę** zaplanuje opis bez planu i zapyta przed zrobieniem mapy z samego obrazu (**Napisz opis** lub **Utwórz bez planu**).
+
+Gdy plan wymienia królestwa, a malowidło nie ma dla nich miast graczy, Utwórz je dodaje, na lądzie blisko pozycji każdej strefy. Twoje malowidło się nie zmienia. Gotowa mapa otwiera panel „Mapa gotowa” z tym, co dodano: **Otwórz w Siatce mapy**, aby edytować, lub **Dostosuj warstwy** dla ustawień Generuj na mapie. Nie testowano w grze.
 
 ## Opisz mapę {#describe}
 

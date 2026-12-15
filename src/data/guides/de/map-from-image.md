@@ -36,9 +36,11 @@ Male Biome, Seen, Flüsse, Straßen, Städte (eine Spielerstadt pro Spieler, **Z
 - **Automatisch füllen** schätzt Bodenarten, Wälder, Berge und Städte aus den Farben des Bildes (genau, wenn es die Farben der Legende nutzt); bearbeite das Ergebnis oder nutze **Rückgängig**. Das Mausrad zoomt das Bild.
 - **Erstellen** liest dann die Füllungen: Bodenarten, Seen und Städte, mit Zonen und Portalen zwischen Landmassen. Wald- und Berg-Füllungen werden zu Regionen-Hinweisen. Im Spiel ungetestet.
 
-## Plan im selben Fenster {#plan-here}
+## Erst beschreiben, dann formen {#plan-here}
 
-**Zonen planen** rechts (**Beschreibung öffnen**) führt zu denselben zwei Schritten wie bei einer Zufallskarte: **Beschreibung**, dann **Prüfen**. Mit Plan erstellt **Erstellen** die Karte aus dem Bild und schließt sie dann mit Auf der Karte generieren und dem Plan ab; ohne Plan malst du weiter und schließt sie selbst ab.
+**Beschreiben** ist der erste Schritt: schreibe, worum es in der Karte geht (Königreiche, Seen, Gefahren), und hake an, was enthalten sein soll, oder **Überspringen**. **Weiter zur Form** führt zum Malen. Die Zeile **Beschreibung** unter den Karteneinstellungen zeigt den Stand; **Schreiben** / **Bearbeiten** / **Plan prüfen** öffnen sie wieder. **Karte erstellen** plant eine Beschreibung ohne Plan und fragt nach, bevor eine Karte nur aus dem Bild entsteht (**Beschreibung schreiben** oder **Ohne Plan erstellen**).
+
+Nennt der Plan Königreiche und das Bild hat keine Spielerstädte dafür, fügt Erstellen sie hinzu, auf Land nahe der Position der jeweiligen Zone. Dein Bild bleibt unverändert. Eine fertige Karte öffnet das Fenster „Karte fertig“ mit dem Hinzugefügten: **Im Kartenraster öffnen** zum Bearbeiten, oder **Ebenen anpassen** für die Einstellungen von Auf der Karte generieren. Im Spiel ungetestet.
 
 ## Die Karte beschreiben {#describe}
 
