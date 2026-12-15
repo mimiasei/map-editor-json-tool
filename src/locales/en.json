@@ -4215,7 +4215,8 @@
       "gridInvertSelection": "Invert the selection area",
       "gridPaste": "Paste copied objects",
       "gridFlip": "Flip the pasted area left-right",
-      "gridRotate": "Turn the pasted area 90°"
+      "gridRotate": "Turn the pasted area 90°",
+      "gridRepeat": "Repeat the last Select action (Fill area, Copy, Turn, Scale) on the current selection"
     },
     "groups": {
       "app": "General",

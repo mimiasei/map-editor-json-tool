@@ -4207,7 +4207,8 @@
       "gridInvertSelection": "Inverter utvalgsområdet",
       "gridPaste": "Lim inn kopierte objekter",
       "gridFlip": "Speilvend det innlimte området venstre-høyre",
-      "gridRotate": "Roter det innlimte området 90°"
+      "gridRotate": "Roter det innlimte området 90°",
+      "gridRepeat": "Gjenta forrige utvalgshandling (Fyll område, Kopier, Roter, Skaler) på gjeldende utvalg"
     },
     "groups": {
       "app": "Generelt",

@@ -4264,7 +4264,8 @@
       "gridInvertSelection": "Inverser la zone de sélection",
       "gridPaste": "Coller les objets copiés",
       "gridFlip": "Retourner la zone collée gauche-droite",
-      "gridRotate": "Tourner la zone collée de 90°"
+      "gridRotate": "Tourner la zone collée de 90°",
+      "gridRepeat": "Répéter la dernière action de sélection (Remplir la zone, Copier, Tourner, Mettre à l'échelle) sur la sélection actuelle"
     },
     "groups": {
       "app": "Général",

@@ -4322,7 +4322,8 @@
       "gridInvertSelection": "Odwróć obszar zaznaczenia",
       "gridPaste": "Wklej skopiowane obiekty",
       "gridFlip": "Odbij wklejany obszar lewo-prawo",
-      "gridRotate": "Obróć wklejany obszar o 90°"
+      "gridRotate": "Obróć wklejany obszar o 90°",
+      "gridRepeat": "Powtórz ostatnią akcję zaznaczenia (Wypełnij obszar, Kopiuj, Obróć, Skaluj) na bieżącym zaznaczeniu"
     },
     "groups": {
       "app": "Ogólne",

@@ -11,6 +11,9 @@ import { Slider } from '@/components/ui/slider'
 import { ClipboardCopy, ClipboardPaste, FlipHorizontal, Droplets, Freehand, Loader2, Percent, RectSelect, Repeat, RotateCw, Sparkles, SquareDashed, Trash2, X } from '@/components/ui/icons'
 import ToolButton from './ToolButton'
 
+/** The Select actions that work on a selection or area; the repeat key (T) runs the last one used again. */
+export type RepeatAction = 'fill' | 'copy' | 'turn' | 'scale'
+
 interface Props {
   mode: 'select' | 'paste'
   selectedCount: number
@@ -31,6 +34,8 @@ interface Props {
   /** Fills the area like Finish does; null when there is no catalog (nothing to place from). */
   onFillArea: (() => void) | null
   filling: boolean
+  /** The action the repeat key would run; its icon carries a dot. */
+  repeatAction: RepeatAction | null
   /** The prefab library icon, rendered by the caller (it owns the clipboard and paste hand-over). */
   prefabs: ReactNode
   onCopy: () => void
@@ -49,6 +54,7 @@ export default function SelectionToolRow(p: Props) {
   const { t } = useTranslation()
   const c = (key: string) => t(`mapGrid.mapGridDialog.copy.${key}` as never) as unknown as string
   const none = p.selectedCount === 0
+  const dot = (a: RepeatAction, icon: ReactNode) => (p.repeatAction === a ? <span className="relative inline-flex">{icon}<span className="absolute -right-1.5 -top-1 h-1.5 w-1.5 rounded-full bg-primary" aria-hidden /></span> : icon)
   const sep = <span className="mx-1 h-5 w-px shrink-0 bg-border" aria-hidden />
 
   return (
@@ -62,14 +68,14 @@ export default function SelectionToolRow(p: Props) {
         />
       )}
       {sep}
-      {p.mode === 'select' && <ToolButton icon={<ClipboardCopy />} label={c('copy')} hotkeyId="gridCopy" title={c('copyTitle')} disabled={none && p.areaCount === 0} onClick={p.onCopy} />}
+      {p.mode === 'select' && <ToolButton icon={dot('copy', <ClipboardCopy />)} label={c('copy')} hotkeyId="gridCopy" title={c('copyTitle')} disabled={none && p.areaCount === 0} onClick={p.onCopy} />}
       <ToolButton icon={<ClipboardPaste />} label={c('paste')} hotkeyId="gridPaste" title={c('pasteTitle')} disabled={!p.hasClipboard || p.mode === 'paste'} onClick={p.onPaste} />
       {p.mode === 'paste' && <ToolButton icon={<FlipHorizontal />} label={c('flip')} hotkeyId="gridFlip" title={c('flipTitle')} onClick={p.onFlip} />}
       {(p.mode === 'paste' || p.canEdit) && (
-        <ToolButton icon={<RotateCw />} label={c('turn')} hotkeyId="gridRotate" title={c('rotateTitle')} disabled={p.mode === 'select' && none} onClick={p.onTurn} />
+        <ToolButton icon={dot('turn', <RotateCw />)} label={c('turn')} hotkeyId="gridRotate" title={c('rotateTitle')} disabled={p.mode === 'select' && none} onClick={p.onTurn} />
       )}
       {p.prefabs}
-      {p.mode === 'select' && p.canEdit && p.canScale && <ToolButton icon={<Percent />} label={c('scale')} onClick={p.onScale} />}
+      {p.mode === 'select' && p.canEdit && p.canScale && <ToolButton icon={dot('scale', <Percent />)} label={c('scale')} onClick={p.onScale} />}
       {p.mode === 'select' && (
         <>
           {sep}
@@ -95,7 +101,7 @@ export default function SelectionToolRow(p: Props) {
             <>
               {sep}
               <ToolButton
-                icon={p.filling ? <Loader2 className="animate-spin" /> : <Sparkles />}
+                icon={p.filling ? <Loader2 className="animate-spin" /> : dot('fill', <Sparkles />)}
                 label={t('mapGrid.mapGridDialog.copy.fillArea')}
                 title={t('mapGrid.mapGridDialog.copy.fillAreaTitle')}
                 disabled={p.areaCount === 0 || p.filling || !p.canEdit}

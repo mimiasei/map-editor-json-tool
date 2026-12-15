@@ -108,7 +108,7 @@ import ToolBrushSettings from '@/components/map-grid/ToolBrushSettings'
 import ToolButton from '@/components/map-grid/ToolButton'
 import EncounterScalerDialog from '@/components/map-grid/EncounterScalerDialog'
 import PrefabLibraryPopover from '@/components/map-grid/PrefabLibraryPopover'
-import SelectionToolRow from '@/components/map-grid/SelectionToolRow'
+import SelectionToolRow, { type RepeatAction } from '@/components/map-grid/SelectionToolRow'
 import PaintToaster from '@/components/map-grid/PaintToaster'
 import MapGridMinimap from '@/components/map-grid/MapGridMinimap'
 import { PLAYER_START_SIDS } from '@/lib/map-grid/reachability-validation'
@@ -4495,6 +4495,8 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   const [batchDeleteConfirming, setBatchDeleteConfirming] = useState(false)
   // Fill area: Finish's layers inside the selection (rmg/fill-area.ts). The result replaces the container in one store write, so it is one undo step.
   const [filling, setFilling] = useState(false)
+  // The last Select action that works on a selection or area; the repeat key (T) runs it again on the current one. Kept in memory only.
+  const [repeatAction, setRepeatAction] = useState<RepeatAction | null>(null)
   const fillSelectedArea = async () => {
     const current = useMapDocumentStore.getState().container
     if (!catalog || !areaMask || !current || filling) return
@@ -4950,15 +4952,33 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     return true
   }
 
+  // The actions the repeat key can run: each acts on the current selection or area, and is only offered when its icon is enabled.
+  const canRunAction = (a: RepeatAction): boolean => {
+    if (copyMode !== 'select') return false
+    if (a === 'fill') return !!catalog && areaCount > 0 && !filling && canEditEntities
+    if (a === 'copy') return selectedKeys.size > 0 || areaCount > 0
+    if (a === 'turn') return selectedKeys.size > 0 && canEditEntities
+    return canEditEntities && scalerEncounters.fromSelection
+  }
+  const runAction = (a: RepeatAction): boolean => {
+    if (!canRunAction(a)) return false
+    setRepeatAction(a)
+    if (a === 'fill') void fillSelectedArea()
+    else if (a === 'copy') copySelection()
+    else if (a === 'turn') turnSelection()
+    else setScalerOpen(true)
+    return true
+  }
+
   useHotkeys('mapGrid', {
+    gridRepeat: () => (repeatAction ? runAction(repeatAction) : false),
     gridUndo: () => gridHistory(false),
     gridRedo: () => gridHistory(true),
     gridRedoAlt: () => gridHistory(true),
     gridDelete: deleteSelected,
     gridDeleteAlt: deleteSelected,
     gridCopy: () => {
-      if (copyMode !== 'select' || (selectedKeys.size === 0 && areaCount === 0)) return false
-      copySelection()
+      return runAction('copy')
     },
     gridMinimap: () => updateSettings({ ...settings, showMinimap: !settings.showMinimap }),
     gridDeselect: () => {
@@ -4979,8 +4999,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     },
     gridRotate: () => {
       if (copyMode === 'paste') { turnClipboard(); return }
-      if (copyMode !== 'select' || selectedKeys.size === 0 || !canEditEntities) return false
-      turnSelection()
+      return runAction('turn')
     },
     // Presses the tool's idle toolbar button; a tool that is already running has no such button, so the key then does nothing.
     ...Object.fromEntries(["toolTerrain","toolObjects","toolSpawner","toolHero","toolLandmark","toolEncounter","toolResource","toolLevel","toolRamp","toolWater","toolRiver","toolRoad","toolObstacles","toolTrees","toolWalkables","toolPlayerAreas","toolRegions","toolEraser","toolSelect","toolReach","toolFavorites","toolBlocked"].map((id) => [id, () => pressToolButton(id)])),
@@ -5901,7 +5920,8 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                   onFuzzyEdge={setFuzzyEdge}
                   onDeselectArea={deselectArea}
                   onInvertArea={invertArea}
-                  onFillArea={catalog ? () => void fillSelectedArea() : null}
+                  repeatAction={repeatAction}
+                  onFillArea={catalog ? () => { runAction('fill') } : null}
                   filling={filling}
                   prefabs={
                     <PrefabLibraryPopover
@@ -5911,11 +5931,11 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                       onUse={(clip, note) => { stopAllTools(); setClipboard(clip); setPasteAnchor(null); setCopyNote(note); setCopyMode('paste') }}
                     />
                   }
-                  onCopy={copySelection}
+                  onCopy={() => { runAction('copy') }}
                   onPaste={() => setCopyMode('paste')}
                   onFlip={flipClipboard}
-                  onTurn={copyMode === 'paste' ? turnClipboard : turnSelection}
-                  onScale={() => setScalerOpen(true)}
+                  onTurn={copyMode === 'paste' ? turnClipboard : () => { runAction('turn') }}
+                  onScale={() => { runAction('scale') }}
                   onClearSelection={() => setSelectedKeys(new Set())}
                   onDeleteConfirm={deleteSelection}
                   onDeleteCancel={() => setBatchDeleteConfirming(false)}

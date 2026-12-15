@@ -4207,7 +4207,8 @@
       "gridInvertSelection": "Auswahlbereich umkehren",
       "gridPaste": "Kopierte Objekte einfügen",
       "gridFlip": "Eingefügten Bereich links-rechts spiegeln",
-      "gridRotate": "Eingefügten Bereich um 90° drehen"
+      "gridRotate": "Eingefügten Bereich um 90° drehen",
+      "gridRepeat": "Letzte Auswahl-Aktion (Fläche füllen, Kopieren, Drehen, Skalieren) auf die aktuelle Auswahl wiederholen"
     },
     "groups": {
       "app": "Allgemein",
