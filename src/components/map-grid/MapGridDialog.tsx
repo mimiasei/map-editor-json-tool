@@ -36,7 +36,7 @@ import { isDefaultDepthOrder, isFxSid, layerOrder, orderStack } from '@/lib/map-
 import { useCatalogStore } from '@/store/useCatalogStore'
 import { useScenarioStore } from '@/store/useScenarioStore'
 import { useMapGridStore } from '@/store/useMapGridStore'
-import { combineMask, edgeBand, filterNodes, invertMask, maskCount, maskFromNodes, maskOutline, placementAllowed } from '@/lib/map-grid/selection-mask'
+import { combineMask, edgeBand, filterNodes, invertMask, maskCount, maskFromNodes, maskOutlinePath, placementAllowed } from '@/lib/map-grid/selection-mask'
 import { CatalogIcon } from '@/lib/catalog/thumbnails'
 import {
   buildTileIndex,
@@ -1104,7 +1104,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   /** Selected tiles that are within the fuzzy edge's width of the area's border (object tools place only walkable objects there). */
   const areaEdge = useMemo(() => (areaMask && fuzzyEdge ? edgeBand(areaMask, sizeX, sizeZ, fuzzyEdgeWidth) : null), [areaMask, fuzzyEdge, fuzzyEdgeWidth, sizeX, sizeZ])
   // The outline as one SVG path in the map's own pixels (the zoomed content div scales it).
-  const areaOutlinePath = useMemo(() => (areaMask ? maskOutline(areaMask, sizeX, sizeZ).map(([x1, z1, x2, z2]) => `M${x1 * BASE_CELL_PX} ${(sizeZ - z1) * BASE_CELL_PX}L${x2 * BASE_CELL_PX} ${(sizeZ - z2) * BASE_CELL_PX}`).join('') : ''), [areaMask, sizeX, sizeZ])
+  const areaOutlinePath = useMemo(() => (areaMask ? maskOutlinePath(areaMask, sizeX, sizeZ, BASE_CELL_PX) : ''), [areaMask, sizeX, sizeZ])
   // The tools' callbacks outlive a render, so they read the area through a ref.
   const areaRef = useRef<{ mask: Uint8Array; edge: Uint8Array | null; sizeX: number; sizeZ: number } | null>(null)
   areaRef.current = areaMask ? { mask: areaMask, edge: areaEdge, sizeX, sizeZ } : null
