@@ -43,8 +43,8 @@ export interface RoadOptions {
   /** Mines and dwellings: each gets a spur with `spurChance`. */
   spurPoints: RoadPoint[]
   spurChance: number
-  /** Fill area: road ends just outside the area that face into it (see `findStubs`); each is joined to the nearest other one through the free ground. */
-  stubs?: number[]
+  /** Fill area: road ends just outside the area that face into it (see `findStubs`); each is joined to the best other one through the free ground (see `stubPairs`). */
+  stubs?: Stub[]
   /** The road tiles already inside the area: a stub that has no partner joins the nearest of these when one is close. */
   stubGoals?: ReadonlySet<number>
 }
@@ -63,47 +63,116 @@ function entranceOf(point: RoadPoint, options: Pick<RoadOptions, 'sizeX' | 'size
 
 const DIRS4: [number, number][] = [[1, 0], [-1, 0], [0, 1], [0, -1]]
 
+/** A line end facing into the area: the tile, and the direction (one step) into the area. */
+export interface Stub { node: number; dx: number; dz: number }
+
 /**
  * The ends of a road or river that run up to a selected area from outside: a `line` tile outside the area, next to an area tile that carries no line, where the line
  * either ends (one neighbour) or heads straight on into the area (the tile opposite the area is part of it too). A line running along the border is not one.
  */
-export function findStubs(line: ReadonlySet<number>, mask: Uint8Array, sizeX: number, sizeZ: number): number[] {
-  const stubs: number[] = []
+export function findStubs(line: ReadonlySet<number>, mask: Uint8Array, sizeX: number, sizeZ: number): Stub[] {
+  const stubs: Stub[] = []
   for (const node of line) {
     if (mask[node]) continue
     const x = node % sizeX
     const z = Math.floor(node / sizeX)
     const neighbours = DIRS4.filter(([dx, dz]) => x + dx >= 0 && x + dx < sizeX && z + dz >= 0 && z + dz < sizeZ && line.has(node + dz * sizeX + dx)).length
-    const faces = DIRS4.some(([dx, dz]) => {
+    const heading = DIRS4.find(([dx, dz]) => {
       if (x + dx < 0 || x + dx >= sizeX || z + dz < 0 || z + dz >= sizeZ) return false
       const into = node + dz * sizeX + dx
       if (!mask[into] || line.has(into)) return false
       return neighbours === 1 || line.has(node - dz * sizeX - dx)
     })
-    if (faces) stubs.push(node)
+    if (heading) stubs.push({ node, dx: heading[0], dz: heading[1] })
   }
   return stubs
 }
 
-/** Pairs each stub with the nearest other one that is not right beside it (two stubs of one wide line), nearest pair first. */
-function pairStubs(stubs: number[], sizeX: number): [number, number][] {
-  const sq = (a: number, b: number): number => ((a % sizeX) - (b % sizeX)) ** 2 + (Math.floor(a / sizeX) - Math.floor(b / sizeX)) ** 2
-  const open = [...stubs]
-  const pairs: [number, number][] = []
-  while (open.length > 1) {
-    let best: [number, number] | null = null
-    let bestD = Infinity
-    for (let i = 0; i < open.length; i++) for (let j = i + 1; j < open.length; j++) {
-      const d = sq(open[i], open[j])
-      if (d >= 16 && d < bestD) { bestD = d; best = [i, j] }
-    }
-    if (!best) break
-    const [i, j] = best
-    pairs.push([open[i], open[j]])
-    open.splice(j, 1)
-    open.splice(i, 1)
+/**
+ * What it costs to join two stubs into one line, or Infinity when they cannot be two halves of one. A line is continuous when it goes straight on, so the cost is
+ * the distance made longer by how far each end has to turn from the straight line between them. Two ends that face the same way (both coming in from one side)
+ * are never a pair, and neither are two ends right beside each other (one wide line).
+ */
+function joinCost(a: Stub, b: Stub, sizeX: number): number {
+  if (a.dx * b.dx + a.dz * b.dz > 0) return Infinity
+  const vx = (b.node % sizeX) - (a.node % sizeX)
+  const vz = Math.floor(b.node / sizeX) - Math.floor(a.node / sizeX)
+  const d = Math.hypot(vx, vz)
+  if (d < 4) return Infinity
+  return d * (1 + (1 - (a.dx * vx + a.dz * vz) / d) + (1 - (-b.dx * vx - b.dz * vz) / d))
+}
+
+/** Leaving a stub without a partner costs more than any pair, so as many stubs as possible are joined. */
+const UNPAIRED_COST = 1000
+/** Up to this many stubs are matched exactly; beyond it the cheapest pairs are taken one by one. */
+const EXACT_MATCH_LIMIT = 16
+/** At most this many routes are tried per set of stubs; each try is a search over the map. */
+const MAX_STUB_TRIES = 40
+
+/** The cheapest way to split the stubs into pairs (some may stay single): parallel lines pair straight across, not with their neighbour or the nearest corner. */
+function bestMatching(stubs: Stub[], sizeX: number, banned: ReadonlySet<string>): [Stub, Stub][] {
+  const n = stubs.length
+  const cost = (i: number, j: number): number => banned.has(`${stubs[i].node}-${stubs[j].node}`) ? Infinity : joinCost(stubs[i], stubs[j], sizeX)
+  if (n > EXACT_MATCH_LIMIT) {
+    const all: { i: number; j: number; c: number }[] = []
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) { const c = cost(i, j); if (c < Infinity) all.push({ i, j, c }) }
+    const used = new Set<number>()
+    const out: [Stub, Stub][] = []
+    for (const { i, j } of all.sort((p, q) => p.c - q.c)) if (!used.has(i) && !used.has(j)) { used.add(i); used.add(j); out.push([stubs[i], stubs[j]]) }
+    return out
   }
-  return pairs
+  const full = (1 << n) - 1
+  const best = new Float64Array(full + 1).fill(-1)
+  const pick = new Int8Array(full + 1)
+  const solve = (done: number): number => {
+    if (done === full) return 0
+    if (best[done] >= 0) return best[done]
+    let i = 0
+    while (done & (1 << i)) i++
+    let bestCost = UNPAIRED_COST + solve(done | (1 << i))
+    let choice = -1
+    for (let j = i + 1; j < n; j++) {
+      if (done & (1 << j)) continue
+      const c = cost(i, j)
+      if (c === Infinity) continue
+      const total = c + solve(done | (1 << i) | (1 << j))
+      if (total < bestCost) { bestCost = total; choice = j }
+    }
+    best[done] = bestCost
+    pick[done] = choice
+    return bestCost
+  }
+  solve(0)
+  const out: [Stub, Stub][] = []
+  for (let done = 0; done !== full;) {
+    let i = 0
+    while (done & (1 << i)) i++
+    const j = pick[done]
+    if (j >= 0) { out.push([stubs[i], stubs[j]]); done |= (1 << i) | (1 << j) } else done |= 1 << i
+  }
+  return out
+}
+
+/**
+ * Joins the stubs in pairs: the best matching first; a route that turns out blocked is struck from the matching and the stubs still open are matched again, until
+ * every stub that can reach a partner has one. `join` tries one route and says whether it was laid.
+ */
+function joinStubs(stubs: Stub[], sizeX: number, join: (a: number, b: number) => boolean): Set<number> {
+  const paired = new Set<number>()
+  const banned = new Set<string>()
+  let open = [...stubs]
+  let tries = 0
+  while (open.length > 1 && tries < MAX_STUB_TRIES) {
+    const plan = bestMatching(open, sizeX, banned)
+    let failed = false
+    for (const [a, b] of plan) {
+      if (++tries > MAX_STUB_TRIES) break
+      if (join(a.node, b.node)) { paired.add(a.node); paired.add(b.node) } else { banned.add(`${a.node}-${b.node}`); failed = true }
+    }
+    open = open.filter((st) => !paired.has(st.node))
+    if (!failed) break
+  }
+  return paired
 }
 
 /** The new road tiles (id per node); tiles that already carry a road are left out. */
@@ -150,30 +219,30 @@ export function layRoads(options: RoadOptions): Map<number, number> {
   }
 
   // Road ends facing into the area run through it to each other, over free ground only (the roads outside are walls here, or the path would just follow them).
-  const paired = new Set<number>()
+  // Roads may cross: a crossing is a junction.
+  let paired = new Set<number>()
   if (options.stubs && options.stubs.length > 1) {
     const walls = new Set(blocked)
     for (const node of existingRoads.keys()) walls.add(node)
-    for (const [a, b] of pairStubs(options.stubs, sizeX)) {
+    paired = joinStubs(options.stubs, sizeX, (a, b) => {
       walls.delete(a)
       walls.delete(b)
       const path = shortestPath(sizeX, sizeZ, a, new Set([b]), walls, createWindingCost(sizeX, a, b, rng))
       walls.add(a)
       walls.add(b)
-      if (!path) continue
-      paired.add(a)
-      paired.add(b)
+      if (!path) return false
       const roadId = existingRoads.get(a) ?? DIRT_ROAD
       for (const node of smoothPath(path, sizeX, walls, ROAD_SMOOTH_WINDOW)) {
         if (!network.has(node)) added.set(node, roadId)
         network.add(node)
       }
-    }
+      return true
+    })
   }
 
   // A road end without a partner reaches for a road inside the area, when one is close.
   if (options.stubs && options.stubGoals && options.stubGoals.size > 0) {
-    for (const a of options.stubs) if (!paired.has(a)) lay(a, options.stubGoals, existingRoads.get(a) ?? DIRT_ROAD, STUB_REACH)
+    for (const a of options.stubs) if (!paired.has(a.node)) lay(a.node, options.stubGoals, existingRoads.get(a.node) ?? DIRT_ROAD, STUB_REACH)
   }
 
   const spurs = spurPoints.filter(() => rng() < spurChance)
@@ -284,24 +353,25 @@ export function carveRiversOnMap(options: RiverOptions): RiverResult {
  * so no waterfall is made. Returns the tile changes and the new river tiles (added to `riverNodes`).
  */
 export function continueRivers(o: {
-  sizeX: number; sizeZ: number; rng: () => number; stubs: number[]; blocked: ReadonlySet<number>; riverNodes: Set<number>; waterNodes: ReadonlySet<number>; wallNodes: ReadonlySet<number>
+  sizeX: number; sizeZ: number; rng: () => number; stubs: Stub[]; blocked: ReadonlySet<number>; riverNodes: Set<number>; waterNodes: ReadonlySet<number>; wallNodes: ReadonlySet<number>
 }): { changes: { node: number; s: number }[]; tiles: number } {
   const { sizeX, sizeZ, rng, riverNodes } = o
   const walls = new Set<number>([...o.blocked, ...o.waterNodes, ...o.wallNodes, ...riverNodes])
   const changes: { node: number; s: number }[] = []
   let tiles = 0
-  for (const [a, b] of pairStubs(o.stubs, sizeX)) {
+  joinStubs(o.stubs, sizeX, (a, b) => {
     walls.delete(a)
     walls.delete(b)
     const path = shortestPath(sizeX, sizeZ, a, new Set([b]), walls, createWindingCost(sizeX, a, b, rng))
     walls.add(a)
     walls.add(b)
-    if (!path) continue
+    if (!path) return false
     // A river that has to wander far to meet its other end is not a continuation of it.
     const crow = Math.max(Math.abs((a % sizeX) - (b % sizeX)), Math.abs(Math.floor(a / sizeX) - Math.floor(b / sizeX)))
-    if (path.length > crow * 2 + 12) continue
+    if (path.length > crow * 3 + 20) return false
     for (const node of path) { if (!riverNodes.has(node)) tiles++; riverNodes.add(node); walls.add(node) }
     for (const node of path) changes.push({ node, s: deriveRealShapeCode(classifyRiverNode(node, riverNodes, sizeX, sizeZ).dirs) })
-  }
+    return true
+  })
   return { changes, tiles }
 }

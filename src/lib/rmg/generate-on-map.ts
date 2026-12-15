@@ -341,6 +341,30 @@ async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, 
   const layerNotes: string[] = []
   const added = { regions: 0, terrain: terrainChanges.length, borders: 0, water: 0, elevation: 0, roads: 0, rivers: 0, mines: 0, treasures: 0, decorations: 0, fauna: 0, interactables: 0, encounters: 0 }
 
+  // Placeholders (squads, spawners) have no solid cells, so a road would run over them: their anchors count as blocked for it. The anchors of walkable
+  // decorations do not: nearly every tile of a forest map is one, and counting them closed every route through a wooded area.
+  const decorationAnchors = new Set(ctx.placedObjects.filter((o) => o.type === 0 && catalogById.has(o.sid) && !o.sid.startsWith('random-') && !o.sid.endsWith('-spawner')).map((o) => o.node))
+  const roadBlocked = (): Set<number> => new Set([...state.blocked, ...[...state.usedAnchors].filter((n) => !decorationAnchors.has(n))])
+  const claim = (nodes: Iterable<number>): void => { for (const node of nodes) { walkable.add(node); excluded.add(node); state.blocked.add(node) } }
+
+  // Fill area: the roads and rivers that run up to the area join through it FIRST, before lakes, hills, mines, treasures, decorations and mountain ranges take
+  // the ground, and the lines are claimed so none of them is placed across a route. A line that reaches the area and stops there is a bug the user sees at once.
+  const wallNodes = new Set<number>()
+  let continuedRivers: ReturnType<typeof continueRivers> | null = null
+  if (area && layers.roads) {
+    const existing = new Map<number, number>()
+    ctx.roadsMap.forEach((r, node) => { if (r !== 0) existing.set(node, r) })
+    const joined = layRoads({ blocked: roadBlocked(), sizeX, sizeZ, rng, catalogById, existingRoads: existing, spurChance: 0, cities: [], spurPoints: [], stubs: findStubs(roadNodes, area.mask, sizeX, sizeZ) })
+    for (const [node, roadId] of joined) { roadChanges.push({ node, roadId }); roadNodes.add(node) }
+    claim(joined.keys())
+    added.roads += joined.size
+  }
+  if (area && layers.rivers) {
+    for (let node = 0; node < tileCount; node++) if (isElevationWallTile(node, sizeX, sizeZ, levels, climbs)) wallNodes.add(node)
+    continuedRivers = continueRivers({ sizeX, sizeZ, rng, stubs: findStubs(riverNodes, area.mask, sizeX, sizeZ), blocked: new Set([...state.blocked].filter((n) => !roadNodes.has(n))), riverNodes, waterNodes, wallNodes })
+    claim(riverNodes)
+  }
+
   // Keeps lakes and hills off the things the player must be able to walk between: start cities, existing mines and dwellings, zone centres.
   const keyNodes = ctx.placedObjects.filter((o) => o.type === 0 && (o.sid === 'city-spawner' || o.sid.startsWith('mine_') || o.sid.startsWith('barracks_'))).map((o) => o.node)
   const connectNodes = [...keyNodes, ...terrain.zoneAnchorNode.values()]
@@ -489,7 +513,7 @@ async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, 
     const toPoint = (o: (typeof ctx.placedObjects)[number]) => ({ sid: o.sid, node: o.node, rotation: o.rotation })
     // Spawner placeholders (random-squad, random-item, ...) have no solid cells, so a road would run over them: their tiles count as blocked too.
     const newRoads = layRoads({
-      blocked: new Set([...state.blocked, ...state.usedAnchors]),
+      blocked: roadBlocked(),
       sizeX, sizeZ, rng, catalogById, existingRoads, spurChance: layers.roads.spurChance, stubs: area ? findStubs(roadNodes, area.mask, sizeX, sizeZ) : undefined, stubGoals: area ? new Set([...roadNodes].filter((n) => area.mask[n] === 1)) : undefined,
       cities: ctx.placedObjects.filter((o) => o.type === 0 && (o.sid === 'city-spawner' || o.isCity)).map(toPoint),
       spurPoints: [
@@ -504,7 +528,7 @@ async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, 
       excluded.add(node)
       state.blocked.add(node)
     }
-    added.roads = newRoads.size
+    added.roads += newRoads.size
   }
 
   // The gates are decided before the treasure and decoration layers run, so they keep off the corridors; the walls themselves come after them.
@@ -604,17 +628,15 @@ async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, 
 
   if (layers.rivers) {
     await progress('rivers', 62)
-    const wallNodes = new Set<number>()
+    wallNodes.clear()
     for (let node = 0; node < tileCount; node++) if (isElevationWallTile(node, sizeX, sizeZ, levels, climbs)) wallNodes.add(node)
-    // Rivers that run up to the area from outside are joined through it before any new river is carved.
-    const continued = area ? continueRivers({ sizeX, sizeZ, rng, stubs: findStubs(riverNodes, area.mask, sizeX, sizeZ), blocked: new Set([...state.blocked].filter((n) => !roadNodes.has(n))), riverNodes, waterNodes, wallNodes }) : null
     const river = carveRiversOnMap({
       sizeX, sizeZ, rng, catalog, catalogById, state, tileBiome: tiles, levels, climbs, waterNodes, wallNodes, roadNodes, riverNodes, count: layers.rivers.count,
     })
-    riverChanges = [...(continued?.changes ?? []), ...river.changes]
+    riverChanges = [...(continuedRivers?.changes ?? []), ...river.changes]
     additions.push(...river.placements)
     for (const node of riverNodes) { walkable.add(node); excluded.add(node); state.blocked.add(node) }
-    added.rivers = river.tiles + (continued?.tiles ?? 0)
+    added.rivers = river.tiles + (continuedRivers?.tiles ?? 0)
   }
 
   /** `sid@node` of every wall object this run placed, to tell them from the user's objects once the map is written. */
