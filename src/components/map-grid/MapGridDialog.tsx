@@ -84,6 +84,7 @@ import { buildTexturePatterns, drawBiomeEdgeFade, textureKeyFor, textureScale, u
 import { computeShapeChanges } from '@/lib/map-grid/river-shape'
 import { riverSid, useRiverSprites } from '@/lib/map-grid/river-tiles'
 import { lineTiles } from '@/lib/map-grid/line-tiles'
+import { planBridges } from '@/lib/map-grid/road-bridges'
 import { buildLoneRoadTiles, buildRoadSegments, drawRoads, useRoadStrokes } from '@/lib/map-grid/road-strokes'
 import { connectedDirections } from '@/lib/map-grid/tile-connectivity'
 import { floodFillRegion } from '@/lib/map-grid/flood-fill'
@@ -1561,6 +1562,17 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   // Always exactly one tile, never scaled by brushRadius (user-requested —
   // a real road is a single-tile-wide path, unlike Terrain/Level/Obstacles/
   // Trees/Ramp which are legitimately area brushes).
+  // A road or river stroke and the bridges it makes, as one undo step.
+  const applyEdits = useCallback((touched: number[], edit: MapSaveEdit, label: string, roadIds: ArrayLike<number>, riverShapes: ReadonlyMap<number, number>) => {
+    const catalogById = new Map((catalog?.mapObjects ?? []).map((o) => [o.id, o]))
+    const plan = planBridges({ sizeX, sizeZ, roadIds, riverShapes, waterMap, placedObjects, catalogById, touched })
+    if (plan.add.length === 0 && plan.remove.length === 0) { applyEdit(edit, label); return }
+    useMapDocumentStore.getState().applyEditsAsOne((apply) => {
+      apply(edit)
+      for (const r of plan.remove) apply({ kind: 'deleteObject', entityType: r.entityType, entityId: r.entityId })
+      for (const a of plan.add) apply({ kind: 'addObject', entityType: 0, sid: a.sid, node: a.node, rotation: a.rotation })
+    })
+  }, [catalog, sizeX, sizeZ, waterMap, placedObjects, applyEdit])
   const stageRoadNode = useCallback((node: number, roadId: number) => {
     if (!inArea(node) || paintRoadStaged.get(node) === roadId) return
     setPaintRoadStaged((prev) => {
@@ -1573,8 +1585,13 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     if (paintRoadStaged.size === 0) return
     const changes = [...paintRoadStaged.entries()].map(([node, roadId]) => ({ node, roadId }))
     setPaintRoadStaged(new Map())
-    applyEdit({ kind: 'paintRoad', changes }, 'paint road')
-  }, [paintRoadStaged, applyEdit])
+    // A road that now crosses a straight river gets its bridge, in the same undo step.
+    const roadIds = Array.from({ length: sizeX * sizeZ }, (_, n) => roadsMap[n] ?? 0)
+    for (const c of changes) roadIds[c.node] = c.roadId
+    const riverShapes = new Map<number, number>()
+    for (const [n, r] of riverNodes) if (!r.isWaterfall) riverShapes.set(n, r.s)
+    applyEdits(changes.map((c) => c.node), { kind: 'paintRoad', changes }, 'paint road', roadIds, riverShapes)
+  }, [paintRoadStaged, applyEdit, applyEdits])
 
   // ── Ramp — paintRampStaged declared earlier (near rampDirectionMap) so
   // that memo can merge in live-preview data without a temporal-dead-zone
@@ -1778,8 +1795,12 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
       }
     }
     const changes = computeShapeChanges(affected, mergedSet, sizeX, sizeZ)
-    applyEdit({ kind: 'paintRiver', changes }, 'paint river')
-  }, [riverNodes, sizeX, sizeZ, applyEdit])
+    // A river that now crosses a road gets the bridge too, in the same undo step.
+    const riverShapes = new Map<number, number>()
+    for (const [n, r] of riverNodes) if (!r.isWaterfall) riverShapes.set(n, r.s)
+    for (const c of changes) riverShapes.set(c.node, c.s)
+    applyEdits(newNodes, { kind: 'paintRiver', changes }, 'paint river', Array.from({ length: sizeX * sizeZ }, (_, n) => roadsMap[n] ?? 0), riverShapes)
+  }, [riverNodes, roadsMap, sizeX, sizeZ, applyEdit, applyEdits])
 
   const fitToViewport = useCallback(() => {
     if (!viewportEl || sizeX <= 0 || sizeZ <= 0) return
