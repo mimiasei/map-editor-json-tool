@@ -196,6 +196,7 @@ import {
   RectSelect,
 } from '@/components/ui/icons'
 import { sampleResource } from '@/lib/map-grid/resource-pool'
+import { cn } from '@/lib/utils'
 import { useTranslation, Trans } from 'react-i18next'
 
 // ─── Layout constants ────────────────────────────────────────────────────────
@@ -5465,7 +5466,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                state, same handlers, same stage-then-Save convention. */
 
             //bg-amber-500/10 border-y border-amber-500/20
-            <div className={`flex items-center gap-2 -mx-4 px-4 ${TOOLBAR_ROW_H} shrink-0`} data-nodrag>
+            <div className={cn(`flex items-center gap-2 -mx-4 px-4 ${TOOLBAR_ROW_H} shrink-0`, copyMode !== 'off' && 'border-y border-primary/30 bg-primary/10')} data-nodrag>
               {/* <span className="text-xs font-medium text-amber-700 dark:text-amber-500 shrink-0">Tools:</span> */}
 
               {copyMode === 'off' && (<>
@@ -5850,8 +5851,22 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
               {/* Select / copy / paste of objects (map-grid/clipboard.ts). Select: click, Ctrl+click or drag a rectangle; Ctrl+C copies, then the
                   copied area follows the cursor until Esc; click stamps it (one undo step). M flips it, R turns decoration groups. */}
               {/* Select: its actions are the icons that follow it in this row (SelectionToolRow) while it is on. */}
+              {copyMode !== 'off' ? (
+                // While the tool is on the Select button becomes a labelled chip that also leaves the tool, so the mode is named and so is the way out.
+                <button
+                  type="button"
+                  onClick={stopCopyMode}
+                  title={`${t('mapGrid.mapGridDialog.copy.select')} (Esc)`}
+                  className="flex h-7 shrink-0 items-center gap-1.5 rounded-full bg-primary pl-2.5 pr-2 text-xs font-semibold text-primary-foreground hover:bg-primary/90"
+                >
+                  <RectSelect className="h-3.5 w-3.5" />
+                  {t('mapGrid.mapGridDialog.copy.select')}
+                  {selectedKeys.size > 0 && <span className="rounded-full bg-primary-foreground/25 px-1.5 text-[10px] leading-4">{selectedKeys.size}</span>}
+                  <X className="h-3.5 w-3.5 opacity-80" />
+                </button>
+              ) : (
               <ToolButton
-                active={copyMode !== 'off'}
+                active={false}
                 icon={
                   <span className="relative inline-flex">
                     <RectSelect className="h-3.5 w-3.5" />
@@ -5863,12 +5878,12 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                 hotkeyId="toolSelect" label={t('mapGrid.mapGridDialog.copy.select')}
                 title={t('mapGrid.mapGridDialog.copy.selectTitle')}
                 onClick={() => {
-                  if (copyMode !== 'off') { stopCopyMode(); return }
                   stopAllTools()
                   setCopyNote(null)
                   setCopyMode('select')
                 }}
               />
+              )}
 
               {copyMode !== 'off' && (
                 <SelectionToolRow
