@@ -63,27 +63,33 @@ function entranceOf(point: RoadPoint, options: Pick<RoadOptions, 'sizeX' | 'size
 
 const DIRS4: [number, number][] = [[1, 0], [-1, 0], [0, 1], [0, -1]]
 
-/** A line end facing into the area: the tile, and the direction (one step) into the area. */
-export interface Stub { node: number; dx: number; dz: number }
+/** A line end that points into the area: the tile, and the direction (one step) the line would go on in. `inside`: the end is itself in the area. */
+export interface Stub { node: number; dx: number; dz: number; inside: boolean }
 
 /**
- * The ends of a road or river that run up to a selected area from outside: a `line` tile outside the area, next to an area tile that carries no line, where the line
- * either ends (one neighbour) or heads straight on into the area (the tile opposite the area is part of it too). A line running along the border is not one.
+ * The loose ends of a road or river at a selected area, of two kinds:
+ *  - a `line` tile outside the area, next to an area tile that carries no line, where the line either ends (one neighbour) or heads straight on into the area
+ *    (the tile opposite the area is part of it too); a line running along the border is not one;
+ *  - a `line` tile inside the area that has exactly one neighbour: a road or river that comes in from outside and stops somewhere in the area.
  */
 export function findStubs(line: ReadonlySet<number>, mask: Uint8Array, sizeX: number, sizeZ: number): Stub[] {
   const stubs: Stub[] = []
+  const inGrid = (x: number, z: number): boolean => x >= 0 && x < sizeX && z >= 0 && z < sizeZ
   for (const node of line) {
-    if (mask[node]) continue
     const x = node % sizeX
     const z = Math.floor(node / sizeX)
-    const neighbours = DIRS4.filter(([dx, dz]) => x + dx >= 0 && x + dx < sizeX && z + dz >= 0 && z + dz < sizeZ && line.has(node + dz * sizeX + dx)).length
+    const joined = DIRS4.filter(([dx, dz]) => inGrid(x + dx, z + dz) && line.has(node + dz * sizeX + dx))
+    if (mask[node]) {
+      if (joined.length === 1) stubs.push({ node, dx: -joined[0][0], dz: -joined[0][1], inside: true })
+      continue
+    }
     const heading = DIRS4.find(([dx, dz]) => {
-      if (x + dx < 0 || x + dx >= sizeX || z + dz < 0 || z + dz >= sizeZ) return false
+      if (!inGrid(x + dx, z + dz)) return false
       const into = node + dz * sizeX + dx
       if (!mask[into] || line.has(into)) return false
-      return neighbours === 1 || line.has(node - dz * sizeX - dx)
+      return joined.length === 1 || line.has(node - dz * sizeX - dx)
     })
-    if (heading) stubs.push({ node, dx: heading[0], dz: heading[1] })
+    if (heading) stubs.push({ node, dx: heading[0], dz: heading[1], inside: false })
   }
   return stubs
 }
@@ -91,14 +97,14 @@ export function findStubs(line: ReadonlySet<number>, mask: Uint8Array, sizeX: nu
 /**
  * What it costs to join two stubs into one line, or Infinity when they cannot be two halves of one. A line is continuous when it goes straight on, so the cost is
  * the distance made longer by how far each end has to turn from the straight line between them. Two ends that face the same way (both coming in from one side)
- * are never a pair, and neither are two ends right beside each other (one wide line).
+ * are never a pair, and neither are two ends on the same tile or the next (one wide line).
  */
 function joinCost(a: Stub, b: Stub, sizeX: number): number {
   if (a.dx * b.dx + a.dz * b.dz > 0) return Infinity
   const vx = (b.node % sizeX) - (a.node % sizeX)
   const vz = Math.floor(b.node / sizeX) - Math.floor(a.node / sizeX)
   const d = Math.hypot(vx, vz)
-  if (d < 4) return Infinity
+  if (d < 2) return Infinity
   return d * (1 + (1 - (a.dx * vx + a.dz * vz) / d) + (1 - (-b.dx * vx - b.dz * vz) / d))
 }
 
@@ -240,9 +246,9 @@ export function layRoads(options: RoadOptions): Map<number, number> {
     })
   }
 
-  // A road end without a partner reaches for a road inside the area, when one is close.
+  // A road end outside the area without a partner reaches for a road inside it, when one is close.
   if (options.stubs && options.stubGoals && options.stubGoals.size > 0) {
-    for (const a of options.stubs) if (!paired.has(a.node)) lay(a.node, options.stubGoals, existingRoads.get(a.node) ?? DIRT_ROAD, STUB_REACH)
+    for (const a of options.stubs) if (!paired.has(a.node) && !a.inside) lay(a.node, options.stubGoals, existingRoads.get(a.node) ?? DIRT_ROAD, STUB_REACH)
   }
 
   const spurs = spurPoints.filter(() => rng() < spurChance)
