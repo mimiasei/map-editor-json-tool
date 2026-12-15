@@ -10,6 +10,7 @@
 import type { GameCatalog } from '@/lib/catalog/types'
 import { extractMapContext } from '@/lib/map-extract'
 import { buildBlockedTileSet } from '@/lib/map-grid/passability'
+import { computeFootprintTiles } from '@/lib/map-grid/footprint'
 import { resolveDecorationSubcategory } from '@/lib/map-grid/decoration-subcategories'
 import { groupOf, type GridGroup } from '@/lib/map-grid/tile-index'
 import { findMapObject } from '@/lib/catalog/map-object-lookup'
@@ -27,6 +28,9 @@ const MIN_RING_TILES = 40
  *  On the 17 shipped maps the water bodies of 2 tiles or more have a median of about 22 tiles, and the smallest on the small maps (48x48) are 12-13; one-tile bodies are specks, not lakes.
  *  A smaller area would get a puddle that fills most of it. */
 const MIN_LAKE_AREA = 144
+/** The most of an area's free ground that mountain ranges are seeded to cover, whatever the surroundings hold (the generator itself caps them at 25 %). */
+const MAX_MOUNTAIN_SEED_COVER = 0.25
+
 /** One correction step, never more than this far from the defaults. */
 const MIN_SCALE = 0.25
 const MAX_SCALE = 3
@@ -120,7 +124,7 @@ export async function fillArea(container: MapContainer, catalog: GameCatalog, ar
     mines: {},
     roads: { spurChance: d.spurChance },
     rivers: { count: 0 },
-    regions: hints ? { hints, forestDensity: FOREST_DENSITY } : undefined,
+    regions: hints ? { hints, forestDensity: FOREST_DENSITY, mountainTarget } : undefined,
     treasures: { density: v.treasure, types: new Set(TREASURE_TYPES) },
     decorations: { types: new Set(DECORATION_TYPES), density: v.decoration, biomePurity: d.biomePurity, allowHighContrastBiomes: d.highContrast },
     interactables: { density: v.interactable, disabledSids: d.disabledSids },
@@ -145,7 +149,22 @@ export async function fillArea(container: MapContainer, catalog: GameCatalog, ar
       if (reach < depth && rng() < 1 - reach / depth) hints[n] = hint
     }
   }
-  const anyHints = hints.some((h) => h !== 0)
+  // Mountains inside the area, not only at its edge: the ground around the area says how much of the land is mountain (shipped maps: a median of about 12 %), and
+  // ranges are grown inside the area until it has that share. Without this a big area got mountains only within a few tiles of its border (the ordinary
+  // scenery adds few), 1-4 % against 10-19 % around it.
+  let ringLand = 0
+  let ringMountain = 0
+  for (let n = 0; n < mask.length; n++) if (!mask[n] && dist[n] > 0 && !water[n]) ringLand++
+  for (const o of ctx.placedObjects) {
+    if (o.type !== 0 || mask[o.node] || o.sid.startsWith('mountain_water') || resolveDecorationSubcategory(o.sid, findMapObject(catalog, o.sid)?.category) !== 'mountains') continue
+    for (const c of computeFootprintTiles(findMapObject(catalog, o.sid), o.x, o.z)) {
+      const n = c.z * sizeX + c.x
+      if (c.value === 1 && c.x >= 0 && c.z >= 0 && c.x < sizeX && c.z < sizeZ && !mask[n] && dist[n] > 0) ringMountain++
+    }
+  }
+  // The generator grows the ranges (it knows which tiles it may still use); this only says how many tiles they should cover.
+  const mountainTarget = ringLand >= MIN_RING_TILES ? Math.round(areaFree * Math.min(MAX_MOUNTAIN_SEED_COVER, ringMountain / ringLand)) : 0
+  const anyHints = mountainTarget > 0 || hints.some((h) => h !== 0)
 
   let measured = false
   if (ringFree >= MIN_RING_TILES && areaFree > 0) {

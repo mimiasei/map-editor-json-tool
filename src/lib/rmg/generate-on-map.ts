@@ -138,7 +138,7 @@ export interface OnMapLayers {
    *  put a portal pair between landmasses the sea cuts off, and give every player city a faction and a hero. See prepare-painted-map.ts. */
   painted?: { replaceAreas: boolean; /** The Regions tool's marks: mountain marks shape the zone borders. */ hints?: Uint8Array }
   /** Trees and mountain ranges over the areas marked with the Regions tool (one byte per tile: REGION_FOREST / REGION_MOUNTAIN), by the H3 importer's packing rules. Runs after the border gates are decided, so it keeps off them. */
-  regions?: { hints: Uint8Array; /** Share of forest-marked tiles that get a tree (0-1). */ forestDensity: number }
+  regions?: { hints: Uint8Array; /** Share of forest-marked tiles that get a tree (0-1). */ forestDensity: number; /** Tiles the mountain ranges should cover in all (Fill area): ranges are grown on free ground until the marked ones reach it. */ mountainTarget?: number }
   /** Fill area: every layer works only inside this selection (1 = in), and roads and rivers that run up to it from outside are continued through it. On the fuzzy edge band
    *  only objects that do not block are placed. No borders, terrain or fairness re-rolls with an area. */
   area?: { mask: Uint8Array; edge: Uint8Array | null }
@@ -545,7 +545,7 @@ async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, 
   if (layers.regions && layers.regions.hints.length === tileCount) {
     await progress('regions', 48)
     added.regions = fillRegions({
-      maxPiece: pieceLimit, mountainTileCap: area ? Math.floor(areaFree * MOUNTAIN_COVER_CAP) : Infinity,
+      maxPiece: pieceLimit, mountainTarget: layers.regions.mountainTarget ?? 0, mountainTileCap: area ? Math.floor(areaFree * MOUNTAIN_COVER_CAP) : Infinity,
       hints: layers.regions.hints, forestDensity: layers.regions.forestDensity, sizeX, sizeZ, catalog, catalogById, state, tiles, excluded,
       keepClear: [...keyNodes, ...startNodes], corridors: borderSetup?.plan.corridors ?? new Set<number>(), additions, rng,
     })
@@ -835,6 +835,9 @@ export function mountainPieceLimit(freeTiles: number): 1 | 2 | 3 {
 }
 /** Share of a confined run's free tiles that mountain ranges may take at most: about twice the typical 12 %, since a range continues one that stands at the edge. */
 const MOUNTAIN_COVER_CAP = 0.25
+/** Tiles in one range grown for a Fill area target. */
+const MOUNTAIN_RANGE_MIN = 8
+const MOUNTAIN_RANGE_MAX = 40
 
 /** Tiles around a start, a mine or a dwelling that a region leaves free: the doorstep. */
 const REGION_CLEAR_RADIUS = 5
@@ -843,7 +846,7 @@ const REGION_CLEAR_RADIUS = 5
  *  Measured on the sample picture: filled before the layers (no gate corridors known) it added 40-100 unreachable placements; run after the gates are planned it is meant not to. */
 function fillRegions(o: {
   /** Largest mountain piece (1-3) and most tiles the ranges may take: a small selected area gets neither a big mountain nor a wall of them. */
-  maxPiece: number; mountainTileCap: number
+  maxPiece: number; mountainTileCap: number; mountainTarget: number
   hints: Uint8Array; forestDensity: number; sizeX: number; sizeZ: number; catalog: GameCatalog; catalogById: Map<string, CatalogMapObject>; state: PlacementState; tiles: number[]
   excluded: ReadonlySet<number>; keepClear: number[]; corridors: ReadonlySet<number>; additions: ZonePlacement[]; rng: () => number
 }): number {
@@ -867,6 +870,36 @@ function fillRegions(o: {
     const biome = tiles[node] as BiomeId
     if (hint === REGION_FOREST) { if (picker.hasTrees(biome) && rng() < o.forestDensity) forest.push({ x, z }) }
     else if (picker.mountainSizes(biome).length > 0) mountain.push({ x, z })
+  }
+  // Short of the target: ranges grow from random open tiles (ones the placer would take), ragged like the real ones, a few tens of tiles each.
+  if (mountain.length < o.mountainTarget) {
+    const marked = new Set(mountain.map((c) => c.z * sizeX + c.x))
+    const open: number[] = []
+    for (let node = 0; node < tiles.length; node++) {
+      if (hints[node] !== 0 || o.excluded.has(node) || state.blocked.has(node) || state.usedAnchors.has(node) || nearCorridor(node) || nearClear(node % sizeX, Math.floor(node / sizeX))) continue
+      if (picker.mountainSizes(tiles[node] as BiomeId).length > 0) open.push(node)
+    }
+    const isOpen = new Set(open)
+    for (let tries = 0; marked.size < o.mountainTarget && open.length > 0 && tries < 400; tries++) {
+      const seed = open[Math.floor(rng() * open.length)]
+      if (marked.has(seed)) continue
+      const goal = Math.min(o.mountainTarget - marked.size, MOUNTAIN_RANGE_MIN + Math.floor(rng() * (MOUNTAIN_RANGE_MAX - MOUNTAIN_RANGE_MIN + 1)))
+      const range = [seed]
+      marked.add(seed)
+      for (let step = 0; range.length < goal && step < goal * 8; step++) {
+        const from = range[Math.floor(rng() * range.length)]
+        const [dx, dz] = [[1, 0], [-1, 0], [0, 1], [0, -1]][Math.floor(rng() * 4)]
+        const x = (from % sizeX) + dx
+        const z = Math.floor(from / sizeX) + dz
+        if (x < 0 || x >= sizeX || z < 0 || z >= sizeZ) continue
+        const n = z * sizeX + x
+        if (!isOpen.has(n) || marked.has(n)) continue
+        marked.add(n)
+        range.push(n)
+      }
+    }
+    mountain.length = 0
+    for (const n of marked) mountain.push({ x: n % sizeX, z: Math.floor(n / sizeX) })
   }
   // Over the cap, random tiles of the range are dropped (the hints already fade out with the distance from the mountains around, so this is a backstop).
   while (mountain.length > o.mountainTileCap) mountain.splice(Math.floor(rng() * mountain.length), 1)
