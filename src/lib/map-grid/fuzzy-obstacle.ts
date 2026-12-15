@@ -113,7 +113,9 @@ const NON_NATURE_ENVIRONMENT_IDS = new Set([
 ])
 
 function isNatureDecoration(id: string): boolean {
-  return !id.startsWith('campaign_') && !NON_NATURE_ENVIRONMENT_IDS.has(id)
+  // The water mountains are filed under Grass in the catalog, but they rise out of water: like the H3 importer's land ranges, the land pools never use them
+  // (water-mountains.ts places them).
+  return !id.startsWith('campaign_') && !id.startsWith('mountain_water') && !NON_NATURE_ENVIRONMENT_IDS.has(id)
 }
 
 /** Confirmed against the real catalog (Core/DB/map/objects/1_environments.json):

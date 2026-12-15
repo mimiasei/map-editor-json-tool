@@ -56,6 +56,7 @@ import { logInfo, logWarn } from '@/lib/logger'
 import { generateTerrain } from './generate-terrain'
 import { createZonePopulator, tryPlace, tryPlaceAt, ZONE_BIOMES, type ZonePlacement } from './zone-population'
 import { addPoolSurround, scatterZoneObstacles } from './zone-decoration'
+import { scatterWaterMountains } from './water-mountains'
 import { scatterMineSurroundings } from './zone-mine-surround'
 import { scatterEdgeFrame } from './zone-edge-frame'
 import { carveRivers, routeRiver, waterfallShapeCode, type RiverRoute, type RiverTerrain } from './zone-rivers'
@@ -1629,6 +1630,17 @@ export async function generateRandomMap(template: MapContainer, catalog: GameCat
     rmgEnvironmentAssets: catalog.rmgEnvironmentAssets,
     forcedMountainSpots: riverMountainSpots, walkableNodes: new Set([...roadNodes, ...riverNodes]),
   }))
+  // Water mountains, mostly on the water beside land (water-mountains.ts). They follow the obstacle density: none when scenery is off.
+  if (obstacleDensity !== 0) {
+    obstaclePlacements.push(...scatterWaterMountains({
+      sizeX, sizeZ, catalog, waterNodes: waterNodesAll, occupied: new Set([...[...state.blocked].filter((n) => !waterNodesAll.has(n)), ...roadNodes, ...riverNodes, ...obstaclePlacements.map((p) => p.node)]), rng, nextTempId: () => state.nextTempId++,
+    }))
+    // Water is already blocked in the state, so the footprints are kept from the fish and anything else that anchors on water later.
+    for (const p of obstaclePlacements) {
+      if (!p.sid.startsWith('mountain_water')) continue
+      for (const cell of computeFootprintTiles(catalogById.get(p.sid), p.node % sizeX, Math.floor(p.node / sizeX))) state.usedAnchors.add(cell.z * sizeX + cell.x)
+    }
+  }
 
   // Dedicated interactable scatter (issue #237 parts 1/2) — runs after
   // obstacles so it only fills tiles obstacles left free, same collision
@@ -1881,7 +1893,8 @@ export async function generateRandomMap(template: MapContainer, catalog: GameCat
 
   const waterCollisionResult = reclaimWaterCollisions({
     objectGroups, concreteSquads: allConcreteSquads, waterNodes: waterNodesAll,
-    waterCompatibleSids: WATER_COMPATIBLE_FAUNA_SIDS,
+    // The water mountains stand in water on purpose (water-mountains.ts); reclaiming the tile under one would turn it into a land patch.
+    waterCompatibleSids: new Set([...WATER_COMPATIBLE_FAUNA_SIDS, ...catalog.mapObjects.filter((o) => o.id.startsWith('mountain_water')).map((o) => o.id)]),
   })
   if (waterCollisionResult.reclaimedNodes.size > 0) {
     logWarn(`Random map generation: ${waterCollisionResult.reclaimedNodes.size} placed object/squad(s) ended up on a water tile — reclaimed that tile back to land`)

@@ -24,6 +24,7 @@ import { scatterZoneFauna } from './zone-fauna'
 import { scatterZoneInteractables } from './zone-interactables'
 import { scatterZoneObstacles } from './zone-decoration'
 import { scatterZoneWater } from './zone-water'
+import { scatterWaterMountains } from './water-mountains'
 import type { ZoneSpec } from './zone-graph'
 import { createPlacementState, createZonePopulator, tryPlaceAt, type ConcreteSquadPlacement, type PlacementState, type ZonePlacement } from './zone-population'
 import { carveRiversOnMap, continueRivers, findStubs, layRoads } from './on-map-linework'
@@ -648,6 +649,17 @@ async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, 
     }), (p) => deco.types.has(decorationTypeOf(p.sid, catalogById) as DecorationType), sizeX, sizeZ, catalogById)
     additions.push(...scenery)
     added.decorations = scenery.length
+  }
+  // Water mountains stand in the water, mostly beside land, so they follow the Mountains type. The tiles under existing objects and the lines are kept free.
+  if (deco?.types.has('mountains') && waterNodes.size > 0) {
+    // Objects only: the elevation-wall rule would block every shore tile, and that rule is about walking.
+    const flat = new Array(water.length).fill(0)
+    const covered = buildBlockedTileSet({ sizeX, sizeZ, placedObjects: ctx.placedObjects, levelsMap: flat, climbsMap: flat, waterMap: flat }, catalog)
+    for (const node of [...roadNodes, ...riverNodes]) covered.add(node)
+    for (const p of additions) covered.add(p.node)
+    const mountains = scatterWaterMountains({ sizeX, sizeZ, catalog, waterNodes, occupied: covered, allowed: inArea, rng, density: deco.density > 0 ? 1 : 0, nextTempId: () => state.nextTempId++ })
+    additions.push(...mountains)
+    added.decorations += mountains.length
   }
   if (deco && (deco.types.has('animals') || deco.types.has('fx'))) {
     const fauna = scatterKeeping(state, (scratch) => scatterZoneFauna({
