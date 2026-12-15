@@ -2209,6 +2209,7 @@
         "rotateTitle": "Roter 90° med klokka (R)",
         "nothingToCopy": "Ingenting å kopiere: spillerstarter, portaler og sonemarkører kopieres aldri.",
         "copied": "Kopierte {{count}} objekter. Klikk for å sette inn, M speilvender, R roterer, Esc stopper.",
+        "copiedGround": "Kopierte {{count}} objekter og vannet og høyden på {{tiles}} ruter. Klikk for å stemple, M speilvender, R roterer, Esc avslutter.",
         "pasted": "Limte inn {{placed}}; {{blocked}} blokkert; {{skipped}} egenskaper ikke overført.",
         "pasteHint": "Klikk for å plassere kopien. Esc går tilbake til å velge.",
         "copy": "Kopier",

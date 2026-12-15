@@ -62,7 +62,7 @@ export default function SelectionToolRow(p: Props) {
         />
       )}
       {sep}
-      {p.mode === 'select' && <ToolButton icon={<ClipboardCopy />} label={c('copy')} hotkeyId="gridCopy" title={c('copyTitle')} disabled={none} onClick={p.onCopy} />}
+      {p.mode === 'select' && <ToolButton icon={<ClipboardCopy />} label={c('copy')} hotkeyId="gridCopy" title={c('copyTitle')} disabled={none && p.areaCount === 0} onClick={p.onCopy} />}
       <ToolButton icon={<ClipboardPaste />} label={c('paste')} hotkeyId="gridPaste" title={c('pasteTitle')} disabled={!p.hasClipboard || p.mode === 'paste'} onClick={p.onPaste} />
       {p.mode === 'paste' && <ToolButton icon={<FlipHorizontal />} label={c('flip')} hotkeyId="gridFlip" title={c('flipTitle')} onClick={p.onFlip} />}
       {(p.mode === 'paste' || p.canEdit) && (

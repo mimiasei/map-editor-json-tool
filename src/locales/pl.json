@@ -2287,6 +2287,7 @@
         "rotateTitle": "Obróć o 90° w prawo (R)",
         "nothingToCopy": "Nic do skopiowania: starty graczy, portale i znaczniki stref nie są kopiowane.",
         "copied": "Skopiowano obiektów: {{count}}. Kliknij, aby wstawić, M odbija, R obraca, Esc przerywa.",
+        "copiedGround": "Skopiowano obiekty ({{count}}) oraz wodę i wysokość {{tiles}} pól. Kliknij, aby wstawić, M odbija, R obraca, Esc kończy.",
         "pasted": "Wklejono {{placed}}; zablokowane: {{blocked}}; nieprzeniesione właściwości: {{skipped}}.",
         "pasteHint": "Kliknij, aby wstawić kopię. Esc wraca do zaznaczania.",
         "copy": "Kopiuj",

@@ -2217,6 +2217,7 @@
         "rotateTitle": "Turn 90° clockwise (R)",
         "nothingToCopy": "Nothing to copy: player spawners, portals and zone markers are never copied.",
         "copied": "Copied {{count}} objects. Click to stamp, M flips, R turns, Esc stops.",
+        "copiedGround": "Copied {{count}} objects and the water and elevation of {{tiles}} tiles. Click to stamp, M flips, R turns, Esc stops.",
         "pasted": "Pasted {{placed}}; {{blocked}} blocked; {{skipped}} properties not carried over.",
         "pasteHint": "Click to stamp the copy. Esc goes back to selecting.",
         "copy": "Copy",

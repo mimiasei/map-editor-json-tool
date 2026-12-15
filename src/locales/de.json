@@ -2209,6 +2209,7 @@
         "rotateTitle": "Um 90° im Uhrzeigersinn drehen (R)",
         "nothingToCopy": "Nichts zu kopieren: Spielerstarts, Portale und Zonenmarker werden nie kopiert.",
         "copied": "{{count}} Objekte kopiert. Klicken zum Setzen, M spiegelt, R dreht, Esc beendet.",
+        "copiedGround": "{{count}} Objekte sowie Wasser und Höhe von {{tiles}} Feldern kopiert. Klicken zum Einfügen, M spiegelt, R dreht, Esc beendet.",
         "pasted": "{{placed}} eingefügt; {{blocked}} blockiert; {{skipped}} Eigenschaften nicht übernommen.",
         "pasteHint": "Klicken, um die Kopie zu platzieren. Esc geht zurück zum Auswählen.",
         "copy": "Kopieren",

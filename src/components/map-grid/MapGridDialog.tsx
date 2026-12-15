@@ -88,7 +88,7 @@ import { connectedDirections } from '@/lib/map-grid/tile-connectivity'
 import { floodFillRegion } from '@/lib/map-grid/flood-fill'
 import { colorForZone } from '@/lib/map-grid/zone-colors'
 import { computeRectangleBounds, nodesInRectangle, type RectangleBounds } from '@/lib/map-grid/rectangle'
-import { copyObjects, flipHorizontal, isCopyable, planPaste, rotateClockwise, rotateObjectsClockwise } from '@/lib/map-grid/clipboard'
+import { copyObjects, type GroundTile, flipHorizontal, isCopyable, planPaste, rotateClockwise, rotateObjectsClockwise } from '@/lib/map-grid/clipboard'
 import { combineSelection, keysInRectangle, keysOnNodes } from '@/lib/map-grid/selection'
 import { applyPaste, type PasteResult } from '@/lib/map-grid/paste-apply'
 import { buildFuzzyObstaclePools, buildTreePools, buildWalkablePools, computeFuzzyDistances, computeStrokeBoundingSize, mergeStrokeDecisions, rebalanceGrass, sampleFuzzyObstacles } from '@/lib/map-grid/fuzzy-obstacle'
@@ -4395,11 +4395,20 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   }
 
   const copySelection = () => {
-    const clip = copyObjects(selectedObjects, templateLookup, isDecorationSid)
+    // The selection area's water and elevation go with the objects, when the area has any: a lake or a hill is copied as it is, and pasted over what is there.
+    const ground: (GroundTile & { x: number; z: number })[] = []
+    if (areaMask) {
+      for (let node = 0; node < areaMask.length; node++) {
+        if (!areaMask[node]) continue
+        ground.push({ x: node % sizeX, z: Math.floor(node / sizeX), dx: 0, dz: 0, water: waterMap[node] ?? 0, level: levelsMap[node] ?? 0, climb: climbsMap[node] ? 1 : 0 })
+      }
+      if (!ground.some((g) => g.water !== 0 || g.level !== 0 || g.climb !== 0)) ground.length = 0
+    }
+    const clip = copyObjects(selectedObjects, templateLookup, isDecorationSid, ground)
     if (!clip) { setCopyNote(t('mapGrid.mapGridDialog.copy.nothingToCopy')); return }
     setClipboard(clip)
     setCopyMode('paste')
-    setCopyNote(t('mapGrid.mapGridDialog.copy.copied', { count: clip.items.length }))
+    setCopyNote(clip.ground ? t('mapGrid.mapGridDialog.copy.copiedGround', { count: clip.items.length, tiles: clip.ground.length }) : t('mapGrid.mapGridDialog.copy.copied', { count: clip.items.length }))
   }
 
   const flipClipboard = () => { if (clipboard) setClipboard(flipHorizontal(clipboard, templateLookup)) }
@@ -4411,14 +4420,36 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     if (copyMode !== 'paste' || !clipboard || !pasteAnchor) return null
     const originX = pasteAnchor.x - Math.floor(clipboard.width / 2)
     const originZ = pasteAnchor.z - Math.floor(clipboard.height / 2)
-    return { originX, originZ, placements: planPaste(clipboard, originX, originZ, templateLookup, sizeX, sizeZ, terrainBlockedForPaste) }
+    // Where the clipboard carries water, the pasted ground decides what is dry; elsewhere the map's own does.
+    const pastedWater = clipboard.ground ? new Map(clipboard.ground.map((g) => [(originZ + g.dz) * sizeX + originX + g.dx, g.water !== 0])) : null
+    const blocked = (node: number): boolean => pastedWater?.get(node) ?? terrainBlockedForPaste(node)
+    return { originX, originZ, placements: planPaste(clipboard, originX, originZ, templateLookup, sizeX, sizeZ, blocked) }
   }, [copyMode, clipboard, pasteAnchor, templateLookup, sizeX, sizeZ, terrainBlockedForPaste])
 
   const stampPaste = () => {
     if (!pastePlan) return
     const out: { result?: PasteResult } = {}
     try {
-      useMapDocumentStore.getState().applyEditsAsOne((apply) => { out.result = applyPaste(pastePlan.placements, sizeX, apply, new Set(placedObjects.filter((o) => o.type === 0).map((o) => `${o.sid}@${o.node}`))) })
+      useMapDocumentStore.getState().applyEditsAsOne((apply) => {
+        // Elevation first (raising a tile clears its water), then water, then ramps; only tiles that differ are written.
+        const ground = clipboard?.ground ?? []
+        const level: { node: number; level: number }[] = []
+        const water: { node: number; waterId: number }[] = []
+        const climb: { node: number; climb: 0 | 1 }[] = []
+        for (const g of ground) {
+          const x = pastePlan.originX + g.dx
+          const z = pastePlan.originZ + g.dz
+          if (x < 0 || x >= sizeX || z < 0 || z >= sizeZ) continue
+          const node = z * sizeX + x
+          if ((levelsMap[node] ?? 0) !== g.level) level.push({ node, level: g.level })
+          if ((waterMap[node] ?? 0) !== g.water) water.push({ node, waterId: g.water })
+          if ((climbsMap[node] ? 1 : 0) !== g.climb) climb.push({ node, climb: g.climb })
+        }
+        if (level.length > 0) apply({ kind: 'paintLevel', changes: level })
+        if (water.length > 0) apply({ kind: 'paintWater', changes: water })
+        if (climb.length > 0) apply({ kind: 'paintClimb', changes: climb })
+        out.result = applyPaste(pastePlan.placements, sizeX, apply, new Set(placedObjects.filter((o) => o.type === 0).map((o) => `${o.sid}@${o.node}`)))
+      })
     } catch (e) {
       logError(`Failed to paste: ${e instanceof Error ? e.message : String(e)}`)
       return
@@ -4627,7 +4658,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
       e.preventDefault()
       if (copyMode === 'paste') { setCopyMode('select'); setPasteAnchor(null) }
       else if (selectedKeys.size > 0) setSelectedKeys(new Set())
-      else if (areaMask) deselectArea()
+      // Nothing picked: Esc leaves the tool. The area stays (it limits painting); Esc with no tool on, or Deselect, clears it.
       else stopCopyMode()
     }
     window.addEventListener('keydown', handler)
@@ -4925,7 +4956,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     gridDelete: deleteSelected,
     gridDeleteAlt: deleteSelected,
     gridCopy: () => {
-      if (copyMode !== 'select' || selectedKeys.size === 0) return false
+      if (copyMode !== 'select' || (selectedKeys.size === 0 && areaCount === 0)) return false
       copySelection()
     },
     gridMinimap: () => updateSettings({ ...settings, showMinimap: !settings.showMinimap }),
