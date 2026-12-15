@@ -23,6 +23,10 @@ import { DEFAULT_DECORATION_DENSITY, defaultOnMapSettings } from './on-map-setti
 const RING = 15
 /** Fewer free tiles than this in the ring and the measurement means nothing: the default amounts are used. */
 const MIN_RING_TILES = 40
+/** Free tiles the area needs before a lake may be added. A lake takes 8-60 % of the ground it grows in (zone-water.ts), so from 144 (12 x 12) the smallest is about 12 tiles.
+ *  On the 17 shipped maps the water bodies of 2 tiles or more have a median of about 22 tiles, and the smallest on the small maps (48x48) are 12-13; one-tile bodies are specks, not lakes.
+ *  A smaller area would get a puddle that fills most of it. */
+const MIN_LAKE_AREA = 144
 /** One correction step, never more than this far from the defaults. */
 const MIN_SCALE = 0.25
 const MAX_SCALE = 3
@@ -109,7 +113,7 @@ export async function fillArea(container: MapContainer, catalog: GameCatalog, ar
   const layersWith = (v: typeof defaults, hints: Uint8Array | null): OnMapLayers => ({
     settings: { richness: d.richness, difficulty: d.difficulty },
     area: { mask, edge: area.edge },
-    water: { chance: d.waterChance },
+    water: areaFree >= MIN_LAKE_AREA ? { chance: d.waterChance } : undefined,
     elevation: { hillChance: d.hillChance, valleyChance: VALLEY_CHANCE },
     mines: {},
     roads: { spurChance: d.spurChance },
