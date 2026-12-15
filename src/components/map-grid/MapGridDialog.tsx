@@ -108,7 +108,7 @@ import ToolBrushSettings from '@/components/map-grid/ToolBrushSettings'
 import ToolButton from '@/components/map-grid/ToolButton'
 import EncounterScalerDialog from '@/components/map-grid/EncounterScalerDialog'
 import PrefabLibraryPopover from '@/components/map-grid/PrefabLibraryPopover'
-import SelectionToaster from '@/components/map-grid/SelectionToaster'
+import SelectionToolRow from '@/components/map-grid/SelectionToolRow'
 import PaintToaster from '@/components/map-grid/PaintToaster'
 import MapGridMinimap from '@/components/map-grid/MapGridMinimap'
 import { PLAYER_START_SIDS } from '@/lib/map-grid/reachability-validation'
@@ -5412,6 +5412,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
             <div className={`flex items-center gap-2 -mx-4 px-4 ${TOOLBAR_ROW_H} shrink-0`} data-nodrag>
               {/* <span className="text-xs font-medium text-amber-700 dark:text-amber-500 shrink-0">Tools:</span> */}
 
+              {copyMode === 'off' && (<>
               {paintBiome !== null ? (
                 <ToolButton
                   active
@@ -5788,9 +5789,11 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                 />
               )}
               
+              </>)}
+
               {/* Select / copy / paste of objects (map-grid/clipboard.ts). Select: click, Ctrl+click or drag a rectangle; Ctrl+C copies, then the
                   copied area follows the cursor until Esc; click stamps it (one undo step). M flips it, R turns decoration groups. */}
-              {/* Select: its actions live in the SelectionToaster at the top right of the map view. */}
+              {/* Select: its actions are the icons that follow it in this row (SelectionToolRow) while it is on. */}
               <ToolButton
                 active={copyMode !== 'off'}
                 icon={
@@ -5811,6 +5814,45 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                 }}
               />
 
+              {copyMode !== 'off' && (
+                <SelectionToolRow
+                  mode={copyMode}
+                  selectedCount={selectedKeys.size}
+                  canEdit={canEditEntities}
+                  hasClipboard={!!clipboard}
+                  canScale={scalerEncounters.fromSelection}
+                  deleteConfirming={batchDeleteConfirming}
+                  shape={selectShape}
+                  onShape={setSelectShape}
+                  areaCount={areaCount}
+                  fuzzyEdge={fuzzyEdge}
+                  fuzzyEdgeWidth={fuzzyEdgeWidth}
+                  onFuzzyEdge={setFuzzyEdge}
+                  onDeselectArea={deselectArea}
+                  onInvertArea={invertArea}
+                  onFillArea={null}
+                  filling={false}
+                  prefabs={
+                    <PrefabLibraryPopover
+                      label={t('mapGrid.mapGridDialog.library.title')}
+                      clipboard={clipboard}
+                      knowsSid={(sid, type) => type === 2 || !!findMapObject(catalog, sid)}
+                      onUse={(clip, note) => { stopAllTools(); setClipboard(clip); setPasteAnchor(null); setCopyNote(note); setCopyMode('paste') }}
+                    />
+                  }
+                  onCopy={copySelection}
+                  onPaste={() => setCopyMode('paste')}
+                  onFlip={flipClipboard}
+                  onTurn={copyMode === 'paste' ? turnClipboard : turnSelection}
+                  onScale={() => setScalerOpen(true)}
+                  onClearSelection={() => setSelectedKeys(new Set())}
+                  onDeleteConfirm={deleteSelection}
+                  onDeleteCancel={() => setBatchDeleteConfirming(false)}
+                  note={copyNote}
+                />
+              )}
+
+              {copyMode === 'off' && (<>
               {canEditEntities && scalerEncounters.list.length > 0 && (
                 <ToolButton
                   icon={<Percent className="h-3.5 w-3.5" />}
@@ -5829,6 +5871,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                   void handleLoadImageMapping()
                 }}
               />
+              </>)}
               {/* issue #195 follow-up: every tool here now applies straight
                   to the in-memory .map document — there's no more per-tool
                   or per-dialog "Save to .map" button anywhere in this view.
@@ -6605,43 +6648,6 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                 />
               )}
               {reachSettings.enabled && <ReachToaster data={reach} computing={reachComputing} settings={reachSettings} update={updateReach} onClose={() => updateReach({ enabled: false })} />}
-              {copyMode !== 'off' && (
-                <SelectionToaster
-                  mode={copyMode}
-                  selectedCount={selectedKeys.size}
-                  canEdit={canEditEntities}
-                  hasClipboard={!!clipboard}
-                  canScale={scalerEncounters.fromSelection}
-                  deleteConfirming={batchDeleteConfirming}
-                  shape={selectShape}
-                  onShape={setSelectShape}
-                  note={copyNote}
-                  areaCount={areaCount}
-                  fuzzyEdge={fuzzyEdge}
-                  fuzzyEdgeWidth={fuzzyEdgeWidth}
-                  onFuzzyEdge={setFuzzyEdge}
-                  onDeselectArea={deselectArea}
-                  onInvertArea={invertArea}
-                  prefabs={
-                    <PrefabLibraryPopover
-                      label={t('mapGrid.mapGridDialog.library.title')}
-                      clipboard={clipboard}
-                      knowsSid={(sid, type) => type === 2 || !!findMapObject(catalog, sid)}
-                      onUse={(clip, note) => { stopAllTools(); setClipboard(clip); setPasteAnchor(null); setCopyNote(note); setCopyMode('paste') }}
-                    />
-                  }
-                  onCopy={copySelection}
-                  onPaste={() => setCopyMode('paste')}
-                  onFlip={flipClipboard}
-                  onTurn={copyMode === 'paste' ? turnClipboard : turnSelection}
-                  onScale={() => setScalerOpen(true)}
-                  onClearSelection={() => setSelectedKeys(new Set())}
-                  onDelete={startDeleteSelection}
-                  onDeleteConfirm={deleteSelection}
-                  onDeleteCancel={() => setBatchDeleteConfirming(false)}
-                  onClose={stopCopyMode}
-                />
-              )}
               {portalLinkFrom && (
                 <>
                   {allPortals.filter((p) => p.key !== portalLinkFrom.key).map((p) => (

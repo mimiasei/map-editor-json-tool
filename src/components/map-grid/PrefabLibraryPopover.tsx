@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Button } from '@/components/ui/button'
+import ToolButton from './ToolButton'
 import { Input } from '@/components/ui/input'
 import { BookOpen, ClipboardPaste, Download, Trash2, Upload } from '@/components/ui/icons'
 import { usePrefabStore } from '@/store/usePrefabStore'
@@ -20,8 +21,8 @@ interface Props {
   knowsSid: (sid: string, type: 0 | 2) => boolean
   /** Puts a prefab's clip on the clipboard and starts pasting it. */
   onUse: (clip: ObjectClipboard, note: string | null) => void
-  /** A text label next to the icon, making the trigger a full-width row (the selection toaster); omitted, it is an icon button. */
-  label?: string
+  /** The tooltip of the tool-row icon that opens the library. */
+  label: string
 }
 
 export default function PrefabLibraryPopover({ clipboard, knowsSid, onUse, label }: Props) {
@@ -71,19 +72,13 @@ export default function PrefabLibraryPopover({ clipboard, knowsSid, onUse, label
   return (
     <Popover onOpenChange={(o) => { if (!o) setNote(null) }}>
       <PopoverTrigger asChild>
-        <Button
-          variant={label ? 'outline' : 'ghost'}
-          size={label ? 'sm' : 'icon'}
-          className={label ? 'h-7 w-full justify-start gap-2 px-2 text-xs' : 'h-6 w-6'}
+        <ToolButton
+          icon={<BookOpen className="h-3.5 w-3.5" />}
+          label={label}
           title={`${t('mapGrid.mapGridDialog.library.title')}: ${t('mapGrid.mapGridDialog.library.titleHint')}`}
-        >
-          <BookOpen className="h-3.5 w-3.5" />
-          {label}
-        </Button>
+        />
       </PopoverTrigger>
-      {/* From the selection toaster (z-[1000], top right of the map) it opens to its left and above it: the default z-50 sat under the toaster
-          and left the library unusable. */}
-      <PopoverContent side={label ? 'left' : 'bottom'} align="start" collisionPadding={8} className="z-[1100] w-[21rem] space-y-2 p-2" data-nodrag>
+      <PopoverContent side="bottom" align="start" collisionPadding={8} className="z-[1100] w-[21rem] space-y-2 p-2" data-nodrag>
         <div className="flex items-center justify-between gap-1">
           <Input
             value={name}
