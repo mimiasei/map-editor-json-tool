@@ -21,6 +21,8 @@ const MAX_SPUR_LENGTH = 35
 /** Share of spurs laid as stone instead of dirt, like the generator's stoneRoadChance. */
 const SPUR_STONE_CHANCE = 0.35
 const ROAD_SMOOTH_WINDOW = 12
+/** A road end facing into the fill area joins a road inside it when that is at most this many tiles away. */
+const STUB_REACH = 14
 
 export interface RoadPoint {
   sid: string
@@ -41,6 +43,10 @@ export interface RoadOptions {
   /** Mines and dwellings: each gets a spur with `spurChance`. */
   spurPoints: RoadPoint[]
   spurChance: number
+  /** Fill area: road ends just outside the area that face into it (see `findStubs`); each is joined to the nearest other one through the free ground. */
+  stubs?: number[]
+  /** The road tiles already inside the area: a stub that has no partner joins the nearest of these when one is close. */
+  stubGoals?: ReadonlySet<number>
 }
 
 /** A free tile to start a road from: an entrance cell of the object (the game's own roads end there), else its own tile. */
@@ -53,6 +59,51 @@ function entranceOf(point: RoadPoint, options: Pick<RoadOptions, 'sizeX' | 'size
     if (!blocked.has(node)) return node
   }
   return point.node
+}
+
+const DIRS4: [number, number][] = [[1, 0], [-1, 0], [0, 1], [0, -1]]
+
+/**
+ * The ends of a road or river that run up to a selected area from outside: a `line` tile outside the area, next to an area tile that carries no line, where the line
+ * either ends (one neighbour) or heads straight on into the area (the tile opposite the area is part of it too). A line running along the border is not one.
+ */
+export function findStubs(line: ReadonlySet<number>, mask: Uint8Array, sizeX: number, sizeZ: number): number[] {
+  const stubs: number[] = []
+  for (const node of line) {
+    if (mask[node]) continue
+    const x = node % sizeX
+    const z = Math.floor(node / sizeX)
+    const neighbours = DIRS4.filter(([dx, dz]) => x + dx >= 0 && x + dx < sizeX && z + dz >= 0 && z + dz < sizeZ && line.has(node + dz * sizeX + dx)).length
+    const faces = DIRS4.some(([dx, dz]) => {
+      if (x + dx < 0 || x + dx >= sizeX || z + dz < 0 || z + dz >= sizeZ) return false
+      const into = node + dz * sizeX + dx
+      if (!mask[into] || line.has(into)) return false
+      return neighbours === 1 || line.has(node - dz * sizeX - dx)
+    })
+    if (faces) stubs.push(node)
+  }
+  return stubs
+}
+
+/** Pairs each stub with the nearest other one that is not right beside it (two stubs of one wide line), nearest pair first. */
+function pairStubs(stubs: number[], sizeX: number): [number, number][] {
+  const sq = (a: number, b: number): number => ((a % sizeX) - (b % sizeX)) ** 2 + (Math.floor(a / sizeX) - Math.floor(b / sizeX)) ** 2
+  const open = [...stubs]
+  const pairs: [number, number][] = []
+  while (open.length > 1) {
+    let best: [number, number] | null = null
+    let bestD = Infinity
+    for (let i = 0; i < open.length; i++) for (let j = i + 1; j < open.length; j++) {
+      const d = sq(open[i], open[j])
+      if (d >= 16 && d < bestD) { bestD = d; best = [i, j] }
+    }
+    if (!best) break
+    const [i, j] = best
+    pairs.push([open[i], open[j]])
+    open.splice(j, 1)
+    open.splice(i, 1)
+  }
+  return pairs
 }
 
 /** The new road tiles (id per node); tiles that already carry a road are left out. */
@@ -96,6 +147,33 @@ export function layRoads(options: RoadOptions): Map<number, number> {
       if (lay(town, joined, STONE_ROAD, Infinity)) for (const node of network) joined.add(node)
       joined.add(town)
     }
+  }
+
+  // Road ends facing into the area run through it to each other, over free ground only (the roads outside are walls here, or the path would just follow them).
+  const paired = new Set<number>()
+  if (options.stubs && options.stubs.length > 1) {
+    const walls = new Set(blocked)
+    for (const node of existingRoads.keys()) walls.add(node)
+    for (const [a, b] of pairStubs(options.stubs, sizeX)) {
+      walls.delete(a)
+      walls.delete(b)
+      const path = shortestPath(sizeX, sizeZ, a, new Set([b]), walls, createWindingCost(sizeX, a, b, rng))
+      walls.add(a)
+      walls.add(b)
+      if (!path) continue
+      paired.add(a)
+      paired.add(b)
+      const roadId = existingRoads.get(a) ?? DIRT_ROAD
+      for (const node of smoothPath(path, sizeX, walls, ROAD_SMOOTH_WINDOW)) {
+        if (!network.has(node)) added.set(node, roadId)
+        network.add(node)
+      }
+    }
+  }
+
+  // A road end without a partner reaches for a road inside the area, when one is close.
+  if (options.stubs && options.stubGoals && options.stubGoals.size > 0) {
+    for (const a of options.stubs) if (!paired.has(a)) lay(a, options.stubGoals, existingRoads.get(a) ?? DIRT_ROAD, STUB_REACH)
   }
 
   const spurs = spurPoints.filter(() => rng() < spurChance)
@@ -198,4 +276,32 @@ export function carveRiversOnMap(options: RiverOptions): RiverResult {
     if (route.waterfallIndex !== null || route.mountainSource) placeMountains(route.path[0], route.mountainSource ? 2 + Math.floor(rng() * 2) : 1)
   }, () => true, DEFAULT_RIVER_CLIFF_CLEARANCE, DEFAULT_RIVER_MOUTH_WIDENING, DEFAULT_RIVER_CONFLUENCE_CHANCE)
   return result
+}
+
+/**
+ * Fill area: rivers that run up to the area from outside are joined to each other through it. Each pair's path avoids water, cliffs, objects and the other
+ * river tiles; the stub tiles themselves are repainted (their shape now has a neighbour inside). Which end is the source and which the mouth is not known,
+ * so no waterfall is made. Returns the tile changes and the new river tiles (added to `riverNodes`).
+ */
+export function continueRivers(o: {
+  sizeX: number; sizeZ: number; rng: () => number; stubs: number[]; blocked: ReadonlySet<number>; riverNodes: Set<number>; waterNodes: ReadonlySet<number>; wallNodes: ReadonlySet<number>
+}): { changes: { node: number; s: number }[]; tiles: number } {
+  const { sizeX, sizeZ, rng, riverNodes } = o
+  const walls = new Set<number>([...o.blocked, ...o.waterNodes, ...o.wallNodes, ...riverNodes])
+  const changes: { node: number; s: number }[] = []
+  let tiles = 0
+  for (const [a, b] of pairStubs(o.stubs, sizeX)) {
+    walls.delete(a)
+    walls.delete(b)
+    const path = shortestPath(sizeX, sizeZ, a, new Set([b]), walls, createWindingCost(sizeX, a, b, rng))
+    walls.add(a)
+    walls.add(b)
+    if (!path) continue
+    // A river that has to wander far to meet its other end is not a continuation of it.
+    const crow = Math.max(Math.abs((a % sizeX) - (b % sizeX)), Math.abs(Math.floor(a / sizeX) - Math.floor(b / sizeX)))
+    if (path.length > crow * 2 + 12) continue
+    for (const node of path) { if (!riverNodes.has(node)) tiles++; riverNodes.add(node); walls.add(node) }
+    for (const node of path) changes.push({ node, s: deriveRealShapeCode(classifyRiverNode(node, riverNodes, sizeX, sizeZ).dirs) })
+  }
+  return { changes, tiles }
 }

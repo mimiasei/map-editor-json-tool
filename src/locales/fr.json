@@ -2274,6 +2274,10 @@
         "invertArea": "Inverser",
         "fuzzyEdge": "Bord flou",
         "fuzzyEdgeTitle": "Le long du bord de la zone, les outils d’objets ne placent que des objets franchissables (rien qui bloque).",
+        "fillArea": "Remplir la zone",
+        "fillAreaTitle": "Remplit la sélection comme « Terminer la carte ». Elle suit la densité du terrain alentour et prolonge forêts, montagnes, routes et rivières depuis son bord. Une seule étape d’annulation.",
+        "fillAreaDone": "Zone remplie : {{objects}} objets, {{roads}} cases de route, {{rivers}} cases de rivière",
+        "fillAreaFailed": "Échec du remplissage de la zone : {{message}}",
         "edgeWidth": "Largeur du bord",
         "limitedToArea": "La peinture est limitée à la zone de sélection",
         "shapeFreehand": "Main levée"

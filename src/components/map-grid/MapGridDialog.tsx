@@ -120,7 +120,7 @@ import SetDisplayNameDialog from '@/components/tree/SetDisplayNameDialog'
 import HeroEditorDialog from '@/components/tree/HeroEditorDialog'
 import { buildEntityUsageMap, describeEntityUsage } from '@/lib/entity-usage'
 import { isTauri, openImageFile } from '@/lib/native-fs'
-import { useMapDocumentStore } from '@/store/useMapDocumentStore'
+import { useMapDocumentStore, containerToRawBlocks } from '@/store/useMapDocumentStore'
 import { useHotkeys } from '@/hooks/useHotkeys'
 import { useViewBridgeStore } from '@/store/useViewBridgeStore'
 import { useOnboardingStore } from '@/store/useOnboardingStore'
@@ -128,7 +128,10 @@ import type { SubjectKey } from '@/lib/trigger-subjects'
 import type { MapSaveEdit } from '@/lib/map-save'
 import { stepRotation } from '@/lib/map-write'
 import { randomDecorRotation } from '@/lib/h3-import/scenery-clusters'
-import { logError } from '@/lib/logger'
+import { logError, logInfo } from '@/lib/logger'
+import { fillArea } from '@/lib/rmg/fill-area'
+import { createSeededRng } from '@/lib/rmg/seeded-rng'
+import { extractMapContext } from '@/lib/map-extract'
 import UndockButton from '@/components/panels/UndockButton'
 import { BookBookmark, Footprints, SELECT_CURSOR, SELECT_CURSOR_ADD, SELECT_CURSOR_SUBTRACT } from '@/components/ui/icons'
 import { useReachStore } from '@/store/useReachStore'
@@ -4458,6 +4461,28 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
 
   // Batch delete and nudge of the selection: one undo step each.
   const [batchDeleteConfirming, setBatchDeleteConfirming] = useState(false)
+  // Fill area: Finish's layers inside the selection (rmg/fill-area.ts). The result replaces the container in one store write, so it is one undo step.
+  const [filling, setFilling] = useState(false)
+  const fillSelectedArea = async () => {
+    const current = useMapDocumentStore.getState().container
+    if (!catalog || !areaMask || !current || filling) return
+    setFilling(true)
+    setCopyNote(null)
+    // Let the busy state paint before the synchronous placement work starts.
+    await new Promise((resolve) => window.setTimeout(resolve, 30))
+    try {
+      const out = await fillArea(current, catalog, { mask: areaMask, edge: areaEdge }, createSeededRng(Math.floor(Math.random() * 2 ** 31)), (label) => setCopyNote(label))
+      useMapDocumentStore.setState({ container: out.container, mapIsDirty: true })
+      useMapContextStore.getState().setContext(extractMapContext(containerToRawBlocks(out.container)))
+      const a = out.added
+      setCopyNote(t('mapGrid.mapGridDialog.copy.fillAreaDone', { objects: a.treasures + a.decorations + a.fauna + a.interactables + a.encounters + a.mines + a.regions, roads: a.roads, rivers: a.rivers }))
+      logInfo(`Fill area: ${areaCount} tiles, amounts ${out.measured ? 'measured from the surroundings' : 'default'} (${Object.entries(out.densities).map(([k, v]) => `${k} ${v.toFixed(2)}`).join(', ')}), ${out.timings.totalMs} ms`)
+    } catch (e) {
+      setCopyNote(t('mapGrid.mapGridDialog.copy.fillAreaFailed', { message: e instanceof Error ? e.message : String(e) }))
+    } finally {
+      setFilling(false)
+    }
+  }
   // Encounter scaler: the selected random-squads when the selection holds any, else every one on the map.
   const [scalerOpen, setScalerOpen] = useState(false)
   const scalerEncounters = useMemo(() => {
@@ -5830,8 +5855,8 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                   onFuzzyEdge={setFuzzyEdge}
                   onDeselectArea={deselectArea}
                   onInvertArea={invertArea}
-                  onFillArea={null}
-                  filling={false}
+                  onFillArea={catalog ? () => void fillSelectedArea() : null}
+                  filling={filling}
                   prefabs={
                     <PrefabLibraryPopover
                       label={t('mapGrid.mapGridDialog.library.title')}

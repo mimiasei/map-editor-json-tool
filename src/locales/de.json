@@ -2234,6 +2234,10 @@
         "invertArea": "Umkehren",
         "fuzzyEdge": "Weicher Rand",
         "fuzzyEdgeTitle": "Am Rand des Bereichs setzen Objektwerkzeuge nur begehbare Objekte (nichts, was blockiert).",
+        "fillArea": "Bereich füllen",
+        "fillAreaTitle": "Füllt die Auswahl wie „Karte fertigstellen“. Es richtet sich danach, wie voll das Gelände ringsum ist, und setzt Wälder, Berge, Straßen und Flüsse vom Rand her fort. Ein Rückgängig-Schritt.",
+        "fillAreaDone": "Bereich gefüllt: {{objects}} Objekte, {{roads}} Straßenfelder, {{rivers}} Flussfelder",
+        "fillAreaFailed": "Bereich füllen fehlgeschlagen: {{message}}",
         "edgeWidth": "Randbreite",
         "limitedToArea": "Das Malen ist auf den Auswahlbereich beschränkt",
         "shapeFreehand": "Freihand"

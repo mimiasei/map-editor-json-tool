@@ -2242,6 +2242,10 @@
         "invertArea": "Invert",
         "fuzzyEdge": "Fuzzy edge",
         "fuzzyEdgeTitle": "Along the edge of the area, object tools place only walkable objects (nothing that blocks).",
+        "fillArea": "Fill area",
+        "fillAreaTitle": "Fills the selection like \"Finish the map\" does. It matches how full the ground around it is and continues forests, mountains, roads and rivers from its edge. One undo step.",
+        "fillAreaDone": "Filled the area: {{objects}} objects, {{roads}} road tiles, {{rivers}} river tiles",
+        "fillAreaFailed": "Fill area failed: {{message}}",
         "edgeWidth": "Edge width",
         "limitedToArea": "Painting is limited to the selection area",
         "shapeFreehand": "Freehand"

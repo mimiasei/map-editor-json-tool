@@ -96,8 +96,8 @@ export default function SelectionToolRow(p: Props) {
               {sep}
               <ToolButton
                 icon={p.filling ? <Loader2 className="animate-spin" /> : <Sparkles />}
-                label={c('fillArea')}
-                title={c('fillAreaTitle')}
+                label={t('mapGrid.mapGridDialog.copy.fillArea')}
+                title={t('mapGrid.mapGridDialog.copy.fillAreaTitle')}
                 disabled={p.areaCount === 0 || p.filling || !p.canEdit}
                 onClick={p.onFillArea}
               />

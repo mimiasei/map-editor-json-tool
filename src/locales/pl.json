@@ -2314,6 +2314,10 @@
         "invertArea": "Odwróć",
         "fuzzyEdge": "Miękka krawędź",
         "fuzzyEdgeTitle": "Wzdłuż krawędzi obszaru narzędzia obiektów stawiają tylko obiekty, po których można chodzić (nic, co blokuje).",
+        "fillArea": "Wypełnij obszar",
+        "fillAreaTitle": "Wypełnia zaznaczenie jak „Dokończ mapę”. Dopasowuje się do tego, jak gęsty jest teren wokół, i kontynuuje lasy, góry, drogi i rzeki od jego krawędzi. Jeden krok cofania.",
+        "fillAreaDone": "Obszar wypełniony: obiektów {{objects}}, pól drogi {{roads}}, pól rzeki {{rivers}}",
+        "fillAreaFailed": "Nie udało się wypełnić obszaru: {{message}}",
         "edgeWidth": "Szerokość krawędzi",
         "limitedToArea": "Malowanie jest ograniczone do obszaru zaznaczenia",
         "shapeFreehand": "Odręcznie"

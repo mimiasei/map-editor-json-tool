@@ -26,7 +26,8 @@ import { scatterZoneObstacles } from './zone-decoration'
 import { scatterZoneWater } from './zone-water'
 import type { ZoneSpec } from './zone-graph'
 import { createPlacementState, createZonePopulator, tryPlaceAt, type ConcreteSquadPlacement, type PlacementState, type ZonePlacement } from './zone-population'
-import { carveRiversOnMap, layRoads } from './on-map-linework'
+import { carveRiversOnMap, continueRivers, findStubs, layRoads } from './on-map-linework'
+import { placementAllowed } from '@/lib/map-grid/selection-mask'
 import { carveGates, planBorderGates, wallZoneBorders, type BorderGatePlan } from './on-map-borders'
 import { closeBorderLeaks } from './zone-boundary'
 import { pickSquadRange, randomInRange, sampleFraction } from '@/lib/map-grid/squad-pool'
@@ -62,7 +63,7 @@ const SCROLL_BOX_SIDS = new Set(['scroll_box', 'enchanted_scroll_box'])
 /** The artifact pool hands out scroll boxes too, far more often than the game's maps have them: they count as chests and only this share is kept. */
 const SCROLL_BOX_KEEP = 0.15
 
-function treasureTypeOf(sid: string, artifactSids: Set<string>): TreasureType {
+export function treasureTypeOf(sid: string, artifactSids: Set<string>): TreasureType {
   if (sid.startsWith('resource_') || sid.startsWith('storage_') || sid === 'random-res') return 'resources'
   if (sid === 'chest' || SCROLL_BOX_SIDS.has(sid)) return 'chests'
   if (sid === 'random-item' || artifactSids.has(sid)) return 'artifacts'
@@ -137,6 +138,9 @@ export interface OnMapLayers {
   painted?: { replaceAreas: boolean; /** The Regions tool's marks: mountain marks shape the zone borders. */ hints?: Uint8Array }
   /** Trees and mountain ranges over the areas marked with the Regions tool (one byte per tile: REGION_FOREST / REGION_MOUNTAIN), by the H3 importer's packing rules. Runs after the border gates are decided, so it keeps off them. */
   regions?: { hints: Uint8Array; /** Share of forest-marked tiles that get a tree (0-1). */ forestDensity: number }
+  /** Fill area: every layer works only inside this selection (1 = in), and roads and rivers that run up to it from outside are continued through it. On the fuzzy edge band
+   *  only objects that do not block are placed. No borders, terrain or fairness re-rolls with an area. */
+  area?: { mask: Uint8Array; edge: Uint8Array | null }
 }
 
 export interface OnMapResult {
@@ -208,7 +212,7 @@ export async function generateOnMap(container: MapContainer, catalog: GameCatalo
   await yieldToUI()
   checkCancelled()
   const slice = (98 - FIRST_ATTEMPT_END) / (MAX_BALANCE_ATTEMPTS - 1)
-  for (let attempt = 2; attempt <= MAX_BALANCE_ATTEMPTS && bestScore < BALANCE_TARGET_SCORE; attempt++) {
+  for (let attempt = 2; attempt <= (layers.area ? 1 : MAX_BALANCE_ATTEMPTS) && bestScore < BALANCE_TARGET_SCORE; attempt++) {
     const lo = Math.round(FIRST_ATTEMPT_END + (attempt - 2) * slice)
     const prefix = i18n.t('rmg.progress.rebalancePrefix', { attempt, max: MAX_BALANCE_ATTEMPTS, score: bestScore })
     onProgress?.(`${prefix}${i18n.t('rmg.progress.startingOver')}`, lo)
@@ -264,6 +268,10 @@ async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, 
     terrainZoneIds = painted.zoneIdByNode
   }
   const terrain = zonesFromTerrain({ sizeX, sizeZ, tilesMap: tiles, startNodes })
+  const area = layers.area
+  const inArea = (node: number): boolean => !area || area.mask[node] === 1
+  // Every scatter draws its tiles from the zones' tile lists, so cutting them to the area keeps the layers inside it.
+  if (area) for (const [zoneId, list] of terrain.tilesByZone) terrain.tilesByZone.set(zoneId, list.filter((n) => area.mask[n] === 1))
   // Every region takes part in the placers as a neutral zone; the start cities are protected by distance instead (see START_PROTECT_RADIUS).
   const placerZones = terrain.zones.map((z) => ({ ...z, kind: 'neutral' as const }))
   const nearStart = new Set<number>()
@@ -309,6 +317,8 @@ async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, 
   const waterNodes = new Set<number>()
   water.forEach((w, node) => { if (w !== 0) waterNodes.add(node) })
   const excluded = new Set<number>([...walkable, ...waterNodes])
+  // Outside the area nothing may be placed, not even a footprint reaching over its edge.
+  if (area) for (let node = 0; node < tileCount; node++) if (!area.mask[node]) { state.blocked.add(node); excluded.add(node) }
   // A portal's doorstep stays open: a wall, a lake or a hill that closes it cuts off a whole landmass (measured on a painted map: 193 unreachable placements behind one closed portal).
   const portalDoorsteps = new Set<number>()
   for (const o of ctx.placedObjects) {
@@ -479,7 +489,7 @@ async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, 
     // Spawner placeholders (random-squad, random-item, ...) have no solid cells, so a road would run over them: their tiles count as blocked too.
     const newRoads = layRoads({
       blocked: new Set([...state.blocked, ...state.usedAnchors]),
-      sizeX, sizeZ, rng, catalogById, existingRoads, spurChance: layers.roads.spurChance,
+      sizeX, sizeZ, rng, catalogById, existingRoads, spurChance: layers.roads.spurChance, stubs: area ? findStubs(roadNodes, area.mask, sizeX, sizeZ) : undefined, stubGoals: area ? new Set([...roadNodes].filter((n) => area.mask[n] === 1)) : undefined,
       cities: ctx.placedObjects.filter((o) => o.type === 0 && (o.sid === 'city-spawner' || o.isCity)).map(toPoint),
       spurPoints: [
         ...ctx.placedObjects.filter((o) => o.type === 0 && (o.sid.startsWith('mine_') || o.sid.startsWith('barracks_'))).map(toPoint),
@@ -541,7 +551,7 @@ async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, 
     for (const [zoneId, tiles] of awayFromStarts) landByZone.set(zoneId, tiles.filter((n) => !excluded.has(n)))
     const populatorOptions = {
       sizeX, sizeZ, zones: placerZones, tilesByZone: landByZone, zoneBiome: terrain.zoneBiome, catalogById, objectLogicsById: buildObjectLogicsIndex(catalog), state, rng,
-      treasureDensity: layers.treasures.density, catalog, contentCountLimits: [{ sid: 'university', maxCount: 1 }, { sid: 'pandora_box', maxCount: 0 }], richness: resolveRichness(layers.settings.richness, EMPTY_TUNING),
+      treasureDensity: layers.treasures.density, catalog, contentCountLimits: [{ sid: 'university', maxCount: area ? Math.max(0, 1 - ctx.placedObjects.filter((o) => o.type === 0 && o.sid === 'university').length) : 1 }, { sid: 'pandora_box', maxCount: 0 }], richness: resolveRichness(layers.settings.richness, EMPTY_TUNING),
       difficulty, guardTuning: EMPTY_TUNING.guards, zoneAnchorNode: terrain.zoneAnchorNode,
     }
     const artifactSids = new Set(collectArtifactSids(catalog))
@@ -590,13 +600,15 @@ async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, 
     await progress('rivers', 62)
     const wallNodes = new Set<number>()
     for (let node = 0; node < tileCount; node++) if (isElevationWallTile(node, sizeX, sizeZ, levels, climbs)) wallNodes.add(node)
+    // Rivers that run up to the area from outside are joined through it before any new river is carved.
+    const continued = area ? continueRivers({ sizeX, sizeZ, rng, stubs: findStubs(riverNodes, area.mask, sizeX, sizeZ), blocked: new Set([...state.blocked].filter((n) => !roadNodes.has(n))), riverNodes, waterNodes, wallNodes }) : null
     const river = carveRiversOnMap({
       sizeX, sizeZ, rng, catalog, catalogById, state, tileBiome: tiles, levels, climbs, waterNodes, wallNodes, roadNodes, riverNodes, count: layers.rivers.count,
     })
-    riverChanges = river.changes
+    riverChanges = [...(continued?.changes ?? []), ...river.changes]
     additions.push(...river.placements)
     for (const node of riverNodes) { walkable.add(node); excluded.add(node); state.blocked.add(node) }
-    added.rivers = river.tiles
+    added.rivers = river.tiles + (continued?.tiles ?? 0)
   }
 
   /** `sid@node` of every wall object this run placed, to tell them from the user's objects once the map is written. */
@@ -701,12 +713,16 @@ async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, 
   let block1 = container.chunks[0]
   let block2 = container.chunks[1]
   if (terrainChanges.length > 0) block2 = paintTerrainTiles(block2, terrainChanges)
-  if (waterChanges.length > 0) block2 = paintWaterTiles(block2, waterChanges)
-  if (levelChanges.length > 0) block2 = paintLevelTiles(block2, levelChanges)
-  if (climbChanges.length > 0) block2 = paintClimbTiles(block2, climbChanges)
-  if (roadChanges.length > 0) block2 = paintRoadTiles(block2, roadChanges)
+  const within = <T extends { node: number }>(list: T[]): T[] => (area ? list.filter((c) => inArea(c.node)) : list)
+  if (waterChanges.length > 0) block2 = paintWaterTiles(block2, within(waterChanges))
+  if (levelChanges.length > 0) block2 = paintLevelTiles(block2, within(levelChanges))
+  if (climbChanges.length > 0) block2 = paintClimbTiles(block2, within(climbChanges))
+  if (roadChanges.length > 0) block2 = paintRoadTiles(block2, within(roadChanges))
   if (riverChanges.length > 0) block2 = paintRiverTiles(block2, riverChanges)
-  block2 = addObjectInstances(block2, additions.map((p) => ({
+  // The area is a hard limit: whatever a layer put outside it (a guard beside an object at the edge, a wide footprint) is dropped here.
+  const keptAdditions = area ? additions.filter((p) => placementAllowed(p.sid, p.node, p.rotation, area, sizeX, sizeZ, catalog)) : additions
+  if (area) squads.splice(0, squads.length, ...squads.filter((q) => inArea(q.node)))
+  block2 = addObjectInstances(block2, keptAdditions.map((p) => ({
     sid: p.sid, node: p.node, rotation: p.rotation, randomSquadOverrides: p.randomSquadOverrides, randomItemOverrides: p.randomItemOverrides,
     randomCityOverrides: p.randomCityOverrides, randomHireOverrides: p.randomHireOverrides,
   }))).block2Chunk
@@ -725,11 +741,22 @@ async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, 
   const before = new Set(ctx.placedObjects.map((o) => o.key))
   const fresh = new Set(extractMapContext(containerToRawBlocks(committed)).placedObjects.map((o) => o.key).filter((key) => !before.has(key)))
   const knownIssues = new Set(findMapValidationIssues(ctx, catalog).map((issue) => i18n.t('validate.map.unresolved', { issue: describeMapValidationIssue(issue) })))
-  const fixedResult = runPlacementAutoFix(committed, catalog, { mayChange: (type, id) => fresh.has(`${type}:${id}`), fixElevation: !!layers.elevation })
+  const fixedResult = runPlacementAutoFix(committed, catalog, { mayChange: (type, id) => fresh.has(`${type}:${id}`), fixElevation: !!layers.elevation && !area })
   // Last word on the borders, after the auto-fix (which may delete a wall to reach a stranded pickup): walk the finished map like a hero and close every way
   // between two zones that is still open (a gap the user left, a crossing a later layer widened) with a wall plug, or with a gate-strength guard where
   // nothing can be built. Nothing runs after it, so what it closes stays closed.
   let finalContainer = fixedResult.fixed
+  // The auto-fix moves a new object to the nearest spot that works, which can be outside the area: those are taken out again.
+  if (area) {
+    const fixedCtx = extractMapContext(containerToRawBlocks(finalContainer))
+    const stray = fixedCtx.placedObjects.filter((o) => fresh.has(o.key) && (o.type === 2 ? !inArea(o.node) : !placementAllowed(o.sid, o.node, o.rotation, area, sizeX, sizeZ, catalog)))
+    if (stray.length > 0) {
+      let b1 = finalContainer.chunks[0]
+      let b2 = finalContainer.chunks[1]
+      for (const o of stray) ({ block1Chunk: b1, block2Chunk: b2 } = deleteObjectInstance(b1, b2, o.type as 0 | 2, o.id))
+      finalContainer = { ...finalContainer, chunks: [b1, b2, ...finalContainer.chunks.slice(2)] }
+    }
+  }
   const carved = new Set<number>()
   if (borderSetup && gateGuardTemplates.length > 0) {
     // Every gate has to lead all the way through: where the border's own wall objects still shut its far end, take out the ones in the way.

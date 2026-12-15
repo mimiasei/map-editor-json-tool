@@ -1,0 +1,165 @@
+// ─── Fill area: Finish, but only inside the selection ─────────────────────────
+// One click on the Select tool's area. It reads the map as it stands, then runs Generate on map's layers inside the area only (generate-on-map.ts, `layers.area`):
+//  - amounts follow the ground around the area: a dry run at the default densities is compared with the objects in a ring around the area, and the real run's
+//    densities are corrected by the difference (one step, clamped), so a sparse map is filled sparsely and a crowded one crowded;
+//  - forests and mountain ranges that stand just outside the area are continued into it, fading out with distance (the Regions layer's hints);
+//  - roads and rivers that run up to the area from outside are joined through it (on-map-linework.ts `findStubs`);
+//  - map-wide limits count what is already on the map (a university that exists is not added again).
+// Nothing outside the area changes except the repainted shape of a river tile that now has a neighbour inside it.
+
+import type { GameCatalog } from '@/lib/catalog/types'
+import { extractMapContext } from '@/lib/map-extract'
+import { buildBlockedTileSet } from '@/lib/map-grid/passability'
+import { resolveDecorationSubcategory } from '@/lib/map-grid/decoration-subcategories'
+import { groupOf, type GridGroup } from '@/lib/map-grid/tile-index'
+import { findMapObject } from '@/lib/catalog/map-object-lookup'
+import { REGION_FOREST, REGION_MOUNTAIN } from '@/store/useRegionHintsStore'
+import { containerToRawBlocks } from '@/store/useMapDocumentStore'
+import type { MapContainer } from '@/lib/map-write'
+import { DECORATION_TYPES, TREASURE_TYPES, generateOnMap, type OnMapLayers, type OnMapResult } from './generate-on-map'
+import { DEFAULT_DECORATION_DENSITY, defaultOnMapSettings } from './on-map-settings'
+
+/** How far around the area the surroundings are measured (tiles). */
+const RING = 15
+/** Fewer free tiles than this in the ring and the measurement means nothing: the default amounts are used. */
+const MIN_RING_TILES = 40
+/** One correction step, never more than this far from the defaults. */
+const MIN_SCALE = 0.25
+const MAX_SCALE = 3
+/** Trees and mountains within this many tiles outside the area are continued into it. */
+const SOURCE_REACH = 4
+/** How far into the area a forest or range is continued, and the chance of a tile falling off linearly to zero at that distance. */
+const CONTINUE_DEPTH = 7
+const FOREST_DENSITY = 0.7
+const VALLEY_CHANCE = 0.03
+
+type Density = 'treasure' | 'interactable' | 'guard' | 'decoration'
+const DENSITY_OF_GROUP: Partial<Record<GridGroup, Density>> = { artifacts: 'treasure', resources: 'treasure', interactables: 'interactable', units: 'guard', decorations: 'decoration' }
+
+const PLACEHOLDER_DENSITY: Record<string, Density> = { 'random-squad': 'guard', 'random-item': 'treasure', 'random-res': 'treasure', 'random-hire': 'treasure' }
+
+/** Tiles at 8-step distance 1..`reach` outside the mask (distance 0 = the mask itself). */
+function distanceOutside(mask: Uint8Array, sizeX: number, sizeZ: number, reach: number): Uint8Array {
+  const dist = new Uint8Array(mask.length)
+  let frontier: number[] = []
+  for (let n = 0; n < mask.length; n++) if (mask[n]) frontier.push(n)
+  for (let d = 1; d <= reach && frontier.length > 0; d++) {
+    const next: number[] = []
+    for (const n of frontier) {
+      const x = n % sizeX
+      const z = Math.floor(n / sizeX)
+      for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) {
+        const nx = x + dx
+        const nz = z + dz
+        if (nx < 0 || nx >= sizeX || nz < 0 || nz >= sizeZ) continue
+        const m = nz * sizeX + nx
+        if (mask[m] || dist[m]) continue
+        dist[m] = d
+        next.push(m)
+      }
+    }
+    frontier = next
+  }
+  return dist
+}
+
+function groupCounts(placed: { node: number; sid: string; type: number; x: number; z: number }[], where: (node: number) => boolean, catalog: GameCatalog): Record<Density, number> {
+  const counts: Record<Density, number> = { treasure: 0, interactable: 0, guard: 0, decoration: 0 }
+  for (const o of placed) {
+    if (!where(o.node) || o.sid === 'city-spawner' || o.sid === 'hero-spawner' || o.sid.startsWith('mine_')) continue
+    // The generator leaves placeholders (a squad, an item, a resource, a hire) for the game to roll; they stand for what they become.
+    const key = PLACEHOLDER_DENSITY[o.sid] ?? (o.sid.startsWith('random-') ? undefined : DENSITY_OF_GROUP[groupOf(o as never, catalog) as GridGroup])
+    if (key) counts[key]++
+  }
+  return counts
+}
+
+export interface FillAreaOptions {
+  mask: Uint8Array
+  /** The fuzzy edge band (null: off). */
+  edge: Uint8Array | null
+}
+
+export interface FillAreaResult extends OnMapResult {
+  /** Whether the amounts were measured from the ground around the area (false: the defaults, the surroundings are too empty to measure). */
+  measured: boolean
+  /** The amounts the run used (treasure and the three chances), for the log. */
+  densities: Record<Density, number>
+}
+
+export async function fillArea(container: MapContainer, catalog: GameCatalog, area: FillAreaOptions, rng: () => number, onProgress?: (label: string, pct: number) => void, signal?: AbortSignal): Promise<FillAreaResult> {
+  const ctx = extractMapContext(containerToRawBlocks(container))
+  const { sizeX, sizeZ } = ctx
+  const { mask } = area
+  if (mask.length !== sizeX * sizeZ) throw new Error('The selection does not belong to this map')
+  const solid = buildBlockedTileSet(ctx, catalog)
+  const water = ctx.waterMap
+  const freeTile = (n: number): boolean => !solid.has(n) && !(water[n] && water[n] !== 0) && !(ctx.roadsMap[n] && ctx.roadsMap[n] !== 0) && !ctx.riverNodes.has(n)
+
+  const dist = distanceOutside(mask, sizeX, sizeZ, RING)
+  let areaFree = 0
+  let ringFree = 0
+  for (let n = 0; n < mask.length; n++) {
+    if (mask[n]) { if (freeTile(n)) areaFree++ } else if (dist[n] > 0 && freeTile(n)) ringFree++
+  }
+
+  const d = defaultOnMapSettings()
+  const defaults = { treasure: d.treasureDensity, interactable: d.interactableDensity, guard: d.encounterDensity, decoration: DEFAULT_DECORATION_DENSITY }
+  const densities = { ...defaults }
+  const layersWith = (v: typeof defaults, hints: Uint8Array | null): OnMapLayers => ({
+    settings: { richness: d.richness, difficulty: d.difficulty },
+    area: { mask, edge: area.edge },
+    water: { chance: d.waterChance },
+    elevation: { hillChance: d.hillChance, valleyChance: VALLEY_CHANCE },
+    mines: {},
+    roads: { spurChance: d.spurChance },
+    rivers: { count: 0 },
+    regions: hints ? { hints, forestDensity: FOREST_DENSITY } : undefined,
+    treasures: { density: v.treasure, types: new Set(TREASURE_TYPES) },
+    decorations: { types: new Set(DECORATION_TYPES), density: v.decoration, biomePurity: d.biomePurity, allowHighContrastBiomes: d.highContrast },
+    interactables: { density: v.interactable, disabledSids: d.disabledSids },
+    encounters: { density: v.guard, guardExisting: false },
+  })
+
+  // Forests and ranges at the edge, continued inward.
+  const hints = new Uint8Array(mask.length)
+  for (const o of ctx.placedObjects) {
+    if (o.type !== 0 || mask[o.node] || dist[o.node] === 0 || dist[o.node] > SOURCE_REACH) continue
+    const kind = resolveDecorationSubcategory(o.sid, findMapObject(catalog, o.sid)?.category)
+    const hint = kind === 'trees' ? REGION_FOREST : kind === 'mountains' ? REGION_MOUNTAIN : 0
+    if (hint === 0) continue
+    for (let dz = -CONTINUE_DEPTH; dz <= CONTINUE_DEPTH; dz++) for (let dx = -CONTINUE_DEPTH; dx <= CONTINUE_DEPTH; dx++) {
+      const x = o.x + dx
+      const z = o.z + dz
+      if (x < 0 || x >= sizeX || z < 0 || z >= sizeZ) continue
+      const n = z * sizeX + x
+      if (!mask[n] || hints[n] === REGION_MOUNTAIN) continue
+      const reach = Math.hypot(dx, dz)
+      if (reach < CONTINUE_DEPTH && rng() < 1 - reach / CONTINUE_DEPTH) hints[n] = hint
+    }
+  }
+  const anyHints = hints.some((h) => h !== 0)
+
+  let measured = false
+  if (ringFree >= MIN_RING_TILES && areaFree > 0) {
+    // The dry run: what the defaults would put in the area, counted the way the ring is counted.
+    const windowedDry = (label: string, pct: number): void => onProgress?.(label, Math.round(pct * 0.4))
+    const dry = await generateOnMap(container, catalog, layersWith(defaults, anyHints ? hints : null), rng, windowedDry, signal)
+    const dryCtx = extractMapContext(containerToRawBlocks(dry.container))
+    const made = groupCounts(dryCtx.placedObjects, (n) => mask[n] === 1, catalog)
+    const before = groupCounts(ctx.placedObjects, (n) => mask[n] === 1, catalog)
+    const around = groupCounts(ctx.placedObjects, (n) => !mask[n] && dist[n] > 0, catalog)
+    for (const key of Object.keys(densities) as Density[]) {
+      const target = (around[key] / ringFree) * areaFree
+      const generated = made[key] - before[key]
+      if (generated <= 0 && target <= 0) continue
+      const scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, target / Math.max(1, generated)))
+      // Chances cannot pass 1; the treasure amount can.
+      densities[key] = key === 'treasure' ? defaults[key] * scale : Math.min(1, defaults[key] * scale)
+    }
+    measured = true
+  }
+  const from = measured ? 40 : 0
+  const result = await generateOnMap(container, catalog, layersWith(densities, anyHints ? hints : null), rng, (label, pct) => onProgress?.(label, Math.round(from + (pct / 100) * (100 - from))), signal)
+  return { ...result, measured, densities }
+}

@@ -2234,6 +2234,10 @@
         "invertArea": "Inverter",
         "fuzzyEdge": "Myk kant",
         "fuzzyEdgeTitle": "Langs kanten av området plasserer objektverktøyene bare objekter man kan gå på (ingenting som blokkerer).",
+        "fillArea": "Fyll område",
+        "fillAreaTitle": "Fyller utvalget slik «Fullfør kartet» gjør. Det følger hvor fullt terrenget rundt er, og fortsetter skog, fjell, veier og elver fra kanten. Ett angretrinn.",
+        "fillAreaDone": "Området er fylt: {{objects}} objekter, {{roads}} veiruter, {{rivers}} elveruter",
+        "fillAreaFailed": "Fyll område mislyktes: {{message}}",
         "edgeWidth": "Kantbredde",
         "limitedToArea": "Maling er begrenset til utvalgsområdet",
         "shapeFreehand": "Frihånd"
