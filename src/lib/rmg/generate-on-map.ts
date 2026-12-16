@@ -23,6 +23,8 @@ import { scatterZoneElevation, splitElevationChances } from './zone-elevation'
 import { scatterZoneFauna } from './zone-fauna'
 import { scatterZoneInteractables } from './zone-interactables'
 import { scatterZoneObstacles } from './zone-decoration'
+import { scatterEdgeFrame } from './zone-edge-frame'
+import { DEFAULT_EDGE_FRAME } from './rmg-tuning'
 import { scatterZoneWater } from './zone-water'
 import { scatterWaterMountains } from './water-mountains'
 import type { ZoneSpec } from './zone-graph'
@@ -689,6 +691,18 @@ async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, 
   if (layers.decorations) await progress('decorations', 72)
   const deco = layers.decorations
   const sceneryTypes = deco ? DECORATION_TYPES.filter((type) => deco.types.has(type) && type !== 'animals' && type !== 'fx') : []
+  // Trees and mountains fence in the map edge, by the random map generator's own pass (zone-edge-frame.ts: the game's maps block about 90 % of the outer row,
+  // thinning over four rows). Before the scenery, so the edge tiles are taken first; inside a selected area only the part of the frame that lies in it.
+  if (deco && (deco.types.has('trees') || deco.types.has('mountains'))) {
+    const frame = scatterKeeping(state, (scratch) => scatterEdgeFrame({
+      sizeX, sizeZ, zoneIdByNode: terrain.zoneIdByNode, zoneBiome: terrain.zoneBiome, catalogById,
+      mapObjects: pieceLimit < 3 ? catalog.mapObjects.filter((o) => !(o.id.startsWith('mountain_') && Math.max(o.sizeX ?? 1, o.sizeZ ?? 1) > pieceLimit)) : catalog.mapObjects,
+      state: scratch, waterNodes, walkableNodes: new Set([...roadNodes, ...riverNodes]), rng, strength: DEFAULT_EDGE_FRAME, rmgEnvironmentAssets: catalog.rmgEnvironmentAssets,
+      allowed: area ? inArea : undefined,
+    }), (p) => deco.types.has(decorationTypeOf(p.sid, catalogById) as DecorationType), sizeX, sizeZ, catalogById)
+    additions.push(...frame)
+    added.decorations += frame.length
+  }
   if (deco && sceneryTypes.length > 0) {
     const scenery = scatterKeeping(state, (scratch) => scatterZoneObstacles({
       sizeX, sizeZ, zones: terrain.zones, centers: terrain.centers, tilesByZone: terrain.tilesByZone, zoneBiome: terrain.zoneBiome, catalogById,
@@ -697,7 +711,7 @@ async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, 
       levelsMap: levels, climbsMap: climbs, rmgEnvironmentAssets: catalog.rmgEnvironmentAssets, walkableNodes: walkable,
     }), (p) => deco.types.has(decorationTypeOf(p.sid, catalogById) as DecorationType), sizeX, sizeZ, catalogById)
     additions.push(...scenery)
-    added.decorations = scenery.length
+    added.decorations += scenery.length
   }
   // Water mountains stand in the water, mostly beside land, so they follow the Mountains type. The tiles under existing objects and the lines are kept free.
   if (deco?.types.has('mountains') && waterNodes.size > 0) {
