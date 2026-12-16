@@ -124,7 +124,7 @@ export async function fillArea(container: MapContainer, catalog: GameCatalog, ar
     mines: {},
     roads: { spurChance: d.spurChance },
     rivers: { count: 0 },
-    regions: hints ? { hints, forestDensity: FOREST_DENSITY, mountainTarget } : undefined,
+    regions: hints ? { hints, forestDensity: FOREST_DENSITY, mountainTarget, forestTarget } : undefined,
     treasures: { density: v.treasure, types: new Set(TREASURE_TYPES) },
     decorations: { types: new Set(DECORATION_TYPES), density: v.decoration, biomePurity: d.biomePurity, allowHighContrastBiomes: d.highContrast },
     interactables: { density: v.interactable, disabledSids: d.disabledSids },
@@ -164,7 +164,17 @@ export async function fillArea(container: MapContainer, catalog: GameCatalog, ar
   }
   // The generator grows the ranges (it knows which tiles it may still use); this only says how many tiles they should cover.
   const mountainTarget = ringLand >= MIN_RING_TILES ? Math.round(areaFree * Math.min(MAX_MOUNTAIN_SEED_COVER, ringMountain / ringLand)) : 0
-  const anyHints = mountainTarget > 0 || hints.some((h) => h !== 0)
+  // Forests the same way, with no cap: the share of the ring's land under trees is how much of the area gets forest, edge or no edge.
+  let ringTrees = 0
+  for (const o of ctx.placedObjects) {
+    if (o.type !== 0 || mask[o.node] || resolveDecorationSubcategory(o.sid, findMapObject(catalog, o.sid)?.category) !== 'trees') continue
+    for (const c of computeFootprintTiles(findMapObject(catalog, o.sid), o.x, o.z)) {
+      const n = c.z * sizeX + c.x
+      if (c.value === 1 && c.x >= 0 && c.z >= 0 && c.x < sizeX && c.z < sizeZ && !mask[n] && dist[n] > 0) ringTrees++
+    }
+  }
+  const forestTarget = ringLand >= MIN_RING_TILES ? Math.round(areaFree * ringTrees / ringLand) : 0
+  const anyHints = mountainTarget > 0 || forestTarget > 0 || hints.some((h) => h !== 0)
 
   let measured = false
   if (ringFree >= MIN_RING_TILES && areaFree > 0) {
