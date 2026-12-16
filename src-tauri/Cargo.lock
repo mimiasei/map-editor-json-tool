@@ -145,6 +145,8 @@ dependencies = [
  "tauri-plugin-shell",
  "tauri-plugin-updater",
  "tempfile",
+ "webview2-com",
+ "windows",
  "winreg",
 ]
 

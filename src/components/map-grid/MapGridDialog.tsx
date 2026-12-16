@@ -118,7 +118,7 @@ import RenameEntitySidDialog from '@/components/tree/RenameEntitySidDialog'
 import SetDisplayNameDialog from '@/components/tree/SetDisplayNameDialog'
 import HeroEditorDialog from '@/components/tree/HeroEditorDialog'
 import { buildEntityUsageMap, describeEntityUsage } from '@/lib/entity-usage'
-import { isTauri, openImageFile } from '@/lib/native-fs'
+import { captureWindowPng, isTauri, openImageFile, saveScreenshotPng } from '@/lib/native-fs'
 import { useMapDocumentStore, containerToRawBlocks } from '@/store/useMapDocumentStore'
 import { useHotkeys } from '@/hooks/useHotkeys'
 import { useViewBridgeStore } from '@/store/useViewBridgeStore'
@@ -128,6 +128,7 @@ import type { MapSaveEdit } from '@/lib/map-save'
 import { stepRotation } from '@/lib/map-write'
 import { randomDecorRotation } from '@/lib/h3-import/scenery-clusters'
 import { logError, logInfo } from '@/lib/logger'
+import { HERO_SHOT_HEIGHT, HERO_SHOT_WIDTH, type HeroShotsRequest } from '@/components/common/DevMenuDialog'
 import { fillArea } from '@/lib/rmg/fill-area'
 import { createSeededRng } from '@/lib/rmg/seeded-rng'
 import { extractMapContext } from '@/lib/map-extract'
@@ -2839,6 +2840,65 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     () => placedObjects.filter((o) => o.type === 0 && PLAYER_START_SIDS.has(o.sid)).map((o) => ({ x: o.x, z: o.z, owner: o.spawnerInfo?.owner ?? -1 })),
     [placedObjects],
   )
+
+  // Dev menu > Hero shots: pans to random land spots and saves what the view shows there, at the current zoom, as screenshots for the start screen.
+  const [heroShotStatus, setHeroShotStatus] = useState('')
+  const heroShotsRef = useRef({ viewportEl, sizeX, sizeZ, scale: transform.scale, waterMap, centerOnTile, busy: false })
+  heroShotsRef.current = { ...heroShotsRef.current, viewportEl, sizeX, sizeZ, scale: transform.scale, waterMap, centerOnTile }
+  useEffect(() => {
+    const onRequest = (e: Event) => {
+      const request = (e as CustomEvent<HeroShotsRequest>).detail
+      const live = heroShotsRef.current
+      if (!live.viewportEl || live.busy || live.sizeX <= 0) return
+      request.handled = true
+      live.busy = true
+      void (async () => {
+        const stamp = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14)
+        let saved = 0
+        try {
+          for (let i = 1; i <= request.count; i++) {
+            const cur = heroShotsRef.current
+            const rect = cur.viewportEl!.getBoundingClientRect()
+            const halfW = HERO_SHOT_WIDTH / window.devicePixelRatio / 2 / (BASE_CELL_PX * cur.scale)
+            const halfH = HERO_SHOT_HEIGHT / window.devicePixelRatio / 2 / (BASE_CELL_PX * cur.scale)
+            const between = (min: number, max: number) => (max > min ? min + Math.random() * (max - min) : (min + max) / 2)
+            let x = 0, z = 0
+            for (let tries = 0; tries < 40; tries++) {
+              x = Math.floor(between(halfW, cur.sizeX - halfW)); z = Math.floor(between(halfH, cur.sizeZ - halfH))
+              if (!cur.waterMap[z * cur.sizeX + x]) break
+            }
+            setHeroShotStatus(`Hero shots: moving to ${i} of ${request.count}`)
+            cur.centerOnTile(x, z)
+            // Time for the icon layer and the textures to catch up with the new spot.
+            await new Promise((r) => setTimeout(r, 1800))
+            setHeroShotStatus('')
+            await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
+            const bitmap = await createImageBitmap(new Blob([await captureWindowPng()], { type: 'image/png' }))
+            const k = bitmap.width / window.innerWidth
+            const canvas = document.createElement('canvas')
+            canvas.width = HERO_SHOT_WIDTH; canvas.height = HERO_SHOT_HEIGHT
+            const sx = Math.round((rect.left + rect.width / 2) * k - HERO_SHOT_WIDTH / 2)
+            const sy = Math.round((rect.top + rect.height / 2) * k - HERO_SHOT_HEIGHT / 2)
+            canvas.getContext('2d')!.drawImage(bitmap, sx, sy, HERO_SHOT_WIDTH, HERO_SHOT_HEIGHT, 0, 0, HERO_SHOT_WIDTH, HERO_SHOT_HEIGHT)
+            bitmap.close()
+            const png = new Uint8Array(await (await new Promise<Blob>((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error('no image'))), 'image/png'))).arrayBuffer())
+            const path = await saveScreenshotPng(`hero-${stamp}-${String(i).padStart(2, '0')}.png`, png)
+            saved++
+            logInfo(`Hero shot saved: ${path} (tile ${x},${z})`)
+          }
+          setHeroShotStatus(`Hero shots: ${saved} saved in Pictures/Screenshots`)
+        } catch (err) {
+          logError(`Hero shots failed: ${err instanceof Error ? err.message : String(err)}`)
+          setHeroShotStatus(`Hero shots failed after ${saved}: ${err instanceof Error ? err.message : String(err)}`)
+        } finally {
+          live.busy = false
+          window.setTimeout(() => setHeroShotStatus(''), 6000)
+        }
+      })()
+    }
+    window.addEventListener('oe:dev-hero-shots', onRequest)
+    return () => window.removeEventListener('oe:dev-hero-shots', onRequest)
+  }, [])
 
   const zoomTo100 = useCallback(() => {
     setTransform((prev) => {
@@ -6618,6 +6678,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                   </Button>
                 </div>
               )}
+              {heroShotStatus && <div className="pointer-events-none fixed bottom-3 left-3 z-50 rounded bg-background/90 px-2 py-1 text-xs shadow">{heroShotStatus}</div>}
               {settings.showMinimap && sizeX > 0 && sizeZ > 0 && (
                 <MapGridMinimap
                   sizeX={sizeX} sizeZ={sizeZ} tilesMap={tilesMap} waterMap={waterMap} terrainOpacity={settings.terrainOpacity}
