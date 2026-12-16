@@ -1,4 +1,5 @@
-// A plan made in the map-from-image window waits here for Generate on map, which applies it to the map that window created.
+// What the map-from-image window hands to Generate on map: the plan (if the description made one) and the order to finish the map as soon as the dialog opens.
+// A map made from a picture is always finished that way, with or without a plan.
 // It belongs to one map (`serial` is that map's documentSerial); another map being loaded makes it stale and Generate on map ignores it.
 
 import { create } from 'zustand'
@@ -11,7 +12,7 @@ interface PendingPlanState {
   autoFinish: boolean
   /** What AI Map Setup already did to the painting for the plan (cities added), for the result panel. */
   notes: string[]
-  set: (planned: PlannedTemplate, serial: number, autoFinish?: boolean, notes?: string[]) => void
+  set: (planned: PlannedTemplate | null, serial: number, autoFinish?: boolean, notes?: string[]) => void
   clear: () => void
 }
 

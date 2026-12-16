@@ -1763,7 +1763,7 @@
       "regions": "Regiony",
       "painted": {
         "label": "Malowana mapa",
-        "hint": "Wyprowadź strefy z miast i mas lądu, połącz masy lądu portalami, daj każdemu miastu gracza bohatera i wypełnij obszary zaznaczone narzędziem Regiony.",
+        "hint": "Wyprowadź strefy z miast i mas lądu, połącz masy lądu portalami, daj każdemu miastu gracza bohatera i wypełnij obszary lasów i gór namalowane na obrazie.",
         "replaceAreas": "Zastąp już namalowane obszary graczy",
         "blocked": "Malowana mapa ma problem, którego strefy nie obejdą: {{issues}}",
         "zones": "Wyprowadzono {{count}} stref i namalowano je jako obszary graczy.",
@@ -2155,37 +2155,6 @@
       }
     },
     "mapGridDialog": {
-      "imageGuide": {
-        "title": "Mapa z obrazu",
-        "land": "Ląd i woda",
-        "landHint": "Gotowe: obraz dał ląd i morze",
-        "biomes": "Biomy",
-        "biomesHint": "Maluj podłoże narzędziem Teren (opcjonalnie: ląd zaczyna jako jeden biom)",
-        "regions": "Las i góry",
-        "regionsHint": "Zaznacz narzędziem Regiony, gdzie mają być lasy i góry",
-        "cities": "Miasta",
-        "citiesHint": "Postaw jedno miasto gracza na gracza i losowe miasta dla stref neutralnych",
-        "finish": "Dokończ mapę",
-        "finishHint": "Otwiera Generuj na mapie z zaznaczoną opcją Malowana mapa",
-        "close": "Ukryj ten przewodnik"
-      },
-      "regions": {
-        "title": "Regiony",
-        "toolHint": "Zaznacz obszary lasu i gór, które wypełni „Generuj na mapie”, albo maluj arktyczne podłoże (teren Śnieg)",
-        "forest": "Las",
-        "forestHint": "„Generuj na mapie” wypełni ten obszar drzewami",
-        "mountain": "Góry",
-        "mountainHint": "„Generuj na mapie” wypełni ten obszar pasmami górskimi",
-        "arctic": "Arktyka",
-        "arcticHint": "Maluje teren Śnieg (zapisywany z mapą)",
-        "erase": "Wymaż",
-        "eraseHint": "Usuwa zaznaczenia lasu i gór (teren zostaje)",
-        "counts": "Zaznaczono: {{forest}} pól lasu, {{mountain}} pól gór",
-        "hide": "Ukryj zaznaczenia",
-        "show": "Pokaż zaznaczenia",
-        "clearAll": "Wyczyść wszystko",
-        "clearAllHint": "Usuwa wszystkie zaznaczenia lasu i gór. Zaznaczenia nie są zapisywane z mapą i znikają po otwarciu innej mapy."
-      },
       "changeNode": "Zmienić węzeł?",
       "change": "Zmień",
       "closeMapGrid": "Zamknij siatkę mapy",

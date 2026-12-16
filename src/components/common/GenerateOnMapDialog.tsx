@@ -176,7 +176,7 @@ export default function GenerateOnMapDialog({ open, onOpenChange }: Props) {
   const pendingSerial = usePendingPlanStore((st) => st.serial)
   const pendingFinish = usePendingPlanStore((st) => st.autoFinish)
   useEffect(() => {
-    if (!open || !pendingPlan) return
+    if (!open || (!pendingPlan && !pendingFinish)) return
     const notes = usePendingPlanStore.getState().notes
     usePendingPlanStore.getState().clear()
     if (pendingSerial !== documentSerial) return

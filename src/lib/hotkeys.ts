@@ -71,7 +71,6 @@ export const HOTKEY_DEFS: readonly HotkeyDef[] = [
   gridTool('toolTrees', 'mapGrid.mapGridDialog.trees'),
   gridTool('toolWalkables', 'mapGrid.mapGridDialog.walkables'),
   gridTool('toolPlayerAreas', 'mapGrid.mapGridDialog.playerAreas'),
-  gridTool('toolRegions', 'mapGrid.mapGridDialog.regions.title'),
   gridTool('toolEraser', 'mapGrid.mapGridDialog.eraser'),
   gridTool('toolSelect', 'mapGrid.mapGridDialog.copy.select'),
   gridTool('toolReach', 'mapGrid.reach.title'),

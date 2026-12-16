@@ -1691,7 +1691,7 @@
       "regions": "Regioner",
       "painted": {
         "label": "Malt kart",
-        "hint": "Utled sonene fra byene og landmassene, bind landmasser sammen med portaler, gi hver spillerby en helt og fyll områdene markert med Regioner-verktøyet.",
+        "hint": "Utled sonene fra byene og landmassene, bind landmasser sammen med portaler, gi hver spillerby en helt og fyll skog- og fjellområdene som er malt i bildet.",
         "replaceAreas": "Erstatt spillerområdene som allerede er malt",
         "blocked": "Det malte kartet har et problem sonene ikke kan komme rundt: {{issues}}",
         "zones": "{{count}} soner utledet og malt som spillerområder.",
@@ -2077,37 +2077,6 @@
       }
     },
     "mapGridDialog": {
-      "imageGuide": {
-        "title": "Kart fra bilde",
-        "land": "Land og vann",
-        "landHint": "Ferdig: bildet ga land og hav",
-        "biomes": "Biomer",
-        "biomesHint": "Mal bakken med Terreng-verktøyet (valgfritt: landet starter som ett biom)",
-        "regions": "Skog og fjell",
-        "regionsHint": "Marker med Regioner-verktøyet hvor skog og fjell skal være",
-        "cities": "Byer",
-        "citiesHint": "Plasser én spillerby per spiller og tilfeldige byer for de nøytrale sonene",
-        "finish": "Fullfør kartet",
-        "finishHint": "Åpner Generer på kartet med Malt kart avkrysset",
-        "close": "Skjul denne veiledningen"
-      },
-      "regions": {
-        "title": "Regioner",
-        "toolHint": "Marker skog- og fjellområder som «Generer på kartet» fyller, eller mal arktisk grunn (Snø-terreng)",
-        "forest": "Skog",
-        "forestHint": "«Generer på kartet» fyller dette området med trær",
-        "mountain": "Fjell",
-        "mountainHint": "«Generer på kartet» fyller dette området med fjellkjeder",
-        "arctic": "Arktis",
-        "arcticHint": "Maler Snø-terreng (lagres med kartet)",
-        "erase": "Visk ut",
-        "eraseHint": "Fjerner skog- og fjellmarkeringer (terrenget blir stående)",
-        "counts": "Markert: {{forest}} skogruter, {{mountain}} fjellruter",
-        "hide": "Skjul markeringer",
-        "show": "Vis markeringer",
-        "clearAll": "Fjern alle",
-        "clearAllHint": "Fjerner alle skog- og fjellmarkeringer. Markeringene lagres ikke med kartet og går tapt når et annet kart åpnes."
-      },
       "changeNode": "Endre node?",
       "change": "Endre",
       "closeMapGrid": "Lukk Kartrutenett",

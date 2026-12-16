@@ -1699,7 +1699,7 @@
       "regions": "Regions",
       "painted": {
         "label": "Painted map",
-        "hint": "Derive the zones from the cities and landmasses, join landmasses with portals, give every player city a hero, and fill the areas marked with the Regions tool.",
+        "hint": "Derive the zones from the cities and landmasses, join landmasses with portals, give every player city a hero, and fill the forest and mountain areas painted in the picture.",
         "replaceAreas": "Replace the player areas already painted",
         "blocked": "The painted map has a problem the zones cannot work around: {{issues}}",
         "zones": "{{count}} zones derived and painted as player areas.",
@@ -2085,37 +2085,6 @@
       }
     },
     "mapGridDialog": {
-      "imageGuide": {
-        "title": "Map from image",
-        "land": "Land and water",
-        "landHint": "Done: the picture gave the land and the sea",
-        "biomes": "Biomes",
-        "biomesHint": "Paint the ground with the Terrain tool (optional: the land starts as one biome)",
-        "regions": "Forest and mountains",
-        "regionsHint": "Mark where forests and mountains go with the Regions tool",
-        "cities": "Cities",
-        "citiesHint": "Place a player city for each player and random cities for the neutral zones",
-        "finish": "Finish the map",
-        "finishHint": "Opens Generate on map with Painted map ticked",
-        "close": "Hide this guide"
-      },
-      "regions": {
-        "title": "Regions",
-        "toolHint": "Mark forest and mountain areas for Generate on map to fill, or paint arctic ground (Snow terrain)",
-        "forest": "Forest",
-        "forestHint": "Generate on map fills this area with trees",
-        "mountain": "Mountains",
-        "mountainHint": "Generate on map fills this area with mountain ranges",
-        "arctic": "Arctic",
-        "arcticHint": "Paints Snow terrain (saved with the map)",
-        "erase": "Erase",
-        "eraseHint": "Removes forest and mountain marks (terrain stays)",
-        "counts": "Marked: {{forest}} forest tiles, {{mountain}} mountain tiles",
-        "hide": "Hide marks",
-        "show": "Show marks",
-        "clearAll": "Clear all",
-        "clearAllHint": "Removes every forest and mountain mark. Marks are not saved with the map and are lost when another map is opened."
-      },
       "changeNode": "Change node?",
       "change": "Change",
       "closeMapGrid": "Close Map Grid",
