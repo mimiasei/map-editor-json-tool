@@ -276,14 +276,13 @@ export default function MapGridSettingsDialog({
 
         <div className="space-y-0.5">
           <div className="flex items-center justify-between">
-            <Label htmlFor="grid-always-objects" className="text-xs cursor-pointer">{t('mapGrid.mapGridSettingsDialog.alwaysShowObjects')}</Label>
+            <LabelWithTooltip htmlFor="grid-always-objects" tooltip={t('mapGrid.mapGridSettingsDialog.alwaysShowObjectsHint')}>{t('mapGrid.mapGridSettingsDialog.alwaysShowObjects')}</LabelWithTooltip>
             <Switch
               id="grid-always-objects"
               checked={settings.alwaysShowObjects}
               onCheckedChange={(v) => update({ alwaysShowObjects: v })}
             />
           </div>
-          <p className="text-[10px] text-muted-foreground">{t('mapGrid.mapGridSettingsDialog.alwaysShowObjectsHint')}</p>
         </div>
 
         <div className="flex items-center justify-between">
