@@ -44,9 +44,9 @@ const CONTINUE_DEPTH = 7
 const continueDepthFor = (freeTiles: number): number => Math.min(CONTINUE_DEPTH, Math.max(2, Math.round(Math.sqrt(freeTiles) / 2)))
 const FOREST_DENSITY = 0.7
 /** The least forest and mountain an area gets whatever surrounds it, as a share of its free tiles. Shipped maps (22 in the game folder): trees median 16 % of the land (p25 5 %),
- *  mountains median 13 % (p25 4 %). Mountains are scaled down for a small area (a big mountain piece fills it), reaching the full floor at FLOOR_FULL_AREA free tiles. */
+ *  mountains median 13 % (p25 4 %); 10 % each was picked by trying values on blank maps. Mountains are scaled down for a small area (a big mountain piece fills it), reaching the full floor at FLOOR_FULL_AREA free tiles. */
 const FOREST_FLOOR = 0.1
-const MOUNTAIN_FLOOR = 0.05
+const MOUNTAIN_FLOOR = 0.1
 const FLOOR_FULL_AREA = 600
 const VALLEY_CHANCE = 0.03
 
