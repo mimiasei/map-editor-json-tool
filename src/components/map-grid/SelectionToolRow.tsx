@@ -55,6 +55,8 @@ export default function SelectionToolRow(p: Props) {
   const c = (key: string) => t(`mapGrid.mapGridDialog.copy.${key}` as never) as unknown as string
   const none = p.selectedCount === 0
   const dot = (a: RepeatAction, icon: ReactNode) => (p.repeatAction === a ? <span className="relative inline-flex">{icon}<span className="absolute -right-1.5 -top-1 h-1.5 w-1.5 rounded-full bg-primary" aria-hidden /></span> : icon)
+  // A state marker, not the pressed look: `active` enlarges the icon, which made a fuzzy edge that is on by default look permanently hovered.
+  const marked = (on: boolean, icon: ReactNode) => (on ? <span className="relative inline-flex text-primary">{icon}<span className="absolute -right-1.5 -top-1 h-1.5 w-1.5 rounded-full bg-primary" aria-hidden /></span> : icon)
   const sep = <span className="mx-1 h-5 w-px shrink-0 bg-border" aria-hidden />
 
   return (
@@ -80,11 +82,11 @@ export default function SelectionToolRow(p: Props) {
         <>
           {sep}
           <ToolButton icon={<X />} label={c('clearSelection')} title={`${c('clearSelection')} (Esc)`} disabled={none} onClick={p.onClearSelection} />
-          <ToolButton icon={<SquareDashed />} label={c('deselectArea')} hotkeyId="gridDeselect" disabled={p.areaCount === 0} onClick={p.onDeselectArea} />
+          <ToolButton icon={marked(p.areaCount > 0, <SquareDashed />)} label={c('deselectArea')} hotkeyId="gridDeselect" disabled={p.areaCount === 0} onClick={p.onDeselectArea} />
           <ToolButton icon={<Repeat />} label={c('invertArea')} hotkeyId="gridInvertSelection" onClick={p.onInvertArea} />
           <Popover>
             <PopoverTrigger asChild>
-              <ToolButton icon={<Droplets />} label={c('fuzzyEdge')} title={c('fuzzyEdgeTitle')} active={p.fuzzyEdge} />
+              <ToolButton icon={marked(p.fuzzyEdge, <Droplets />)} label={c('fuzzyEdge')} title={c('fuzzyEdgeTitle')} />
             </PopoverTrigger>
             <PopoverContent side="bottom" align="start" className="z-[1100] w-48 space-y-2 p-2 text-xs" data-nodrag>
               <label className="flex items-center justify-between gap-2" title={c('fuzzyEdgeTitle')}>

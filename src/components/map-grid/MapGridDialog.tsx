@@ -5928,7 +5928,8 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                 active={false}
                 icon={
                   <span className="relative inline-flex">
-                    <RectSelect className="h-3.5 w-3.5" />
+                    <RectSelect className={`h-3.5 w-3.5 ${areaCount > 0 ? 'text-primary' : ''}`} />
+                    {areaCount > 0 && <span className="absolute -right-1.5 -top-1 h-1.5 w-1.5 rounded-full bg-primary" aria-hidden />}
                     {selectedKeys.size > 0 && (
                       <span className="absolute -right-3 -top-2 min-w-4 rounded-full bg-primary px-1 text-center text-[9px] font-bold leading-4 text-primary-foreground">{selectedKeys.size}</span>
                     )}
