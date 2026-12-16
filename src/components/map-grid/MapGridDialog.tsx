@@ -208,7 +208,6 @@ const TOOLBAR_ROW_H = 'min-h-9'
 
 const BASE_CELL_PX = 32
 const SELECT_SHAPE_KEY = 'oe-map-grid-select-shape'
-const ZOOM_SETTLE_MS = 1000
 const MIN_SCALE = 0.05
 const MAX_SCALE = 4
 
@@ -547,12 +546,9 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
 
   const [settings, setSettings] = useState(loadMapGridSettings)
   // How finely each layer is drawn (draw-quality.ts). Below iconFromPx on-screen pixels per tile icons aren't legible: canvas swatches only.
-  // With the Fast zoom setting on, the costly layers (cliffs, water, roads/rivers) are hidden with CSS while the wheel zooms and for
-  // ZOOM_SETTLE_MS after. Their canvases are left as drawn (never resized or redrawn), so a big map zooms smoothly and they reappear at once.
-  const [wheelZooming, setWheelZooming] = useState(false)
-  const wheelTimerRef = useRef<number | null>(null)
   const quality = useMemo(() => resolveDrawQuality(settings.drawQuality, settings.drawQualityCustom), [settings.drawQuality, settings.drawQualityCustom])
-  const iconLodPx = quality.objects.iconFromPx
+  // Always show objects: no zoom-out limit, so icons never give way to the swatches.
+  const iconLodPx = settings.alwaysShowObjects ? 0 : quality.objects.iconFromPx
   // Subscribing makes the grid redraw as a render job adds images; hasObjectRender/objectRender read the same store.
   const renderIndex = useObjectRenderStore((s) => s.index)
   const updateSettings = (next: typeof settings) => {
@@ -2871,11 +2867,6 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     e.preventDefault()
     const rect = e.currentTarget.getBoundingClientRect()
     const factor = Math.exp(-e.deltaY * 0.001)
-    if (settings.fastZoom) {
-      setWheelZooming(true)
-      if (wheelTimerRef.current !== null) window.clearTimeout(wheelTimerRef.current)
-      wheelTimerRef.current = window.setTimeout(() => { wheelTimerRef.current = null; setWheelZooming(false) }, ZOOM_SETTLE_MS)
-    }
     zoomAt(e.clientX - rect.left, e.clientY - rect.top, factor)
   }
 
@@ -6390,7 +6381,6 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                     width: sizeX * BASE_CELL_PX,
                     height: sizeZ * BASE_CELL_PX,
                     imageRendering: 'pixelated',
-                    visibility: wheelZooming ? 'hidden' : 'visible',
                   }}
                 />
 
@@ -6398,14 +6388,14 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                 <canvas
                   ref={setCliffCanvasEl}
                   className="absolute top-0 left-0 pointer-events-none"
-                  style={{ width: sizeX * BASE_CELL_PX, height: sizeZ * BASE_CELL_PX, visibility: wheelZooming ? 'hidden' : 'visible' }}
+                  style={{ width: sizeX * BASE_CELL_PX, height: sizeZ * BASE_CELL_PX }}
                 />
 
                 {/* Water surface — see waterCanvasEl above. After the cliff canvas, before the icon layer. */}
                 <canvas
                   ref={setWaterCanvasEl}
                   className="absolute top-0 left-0 pointer-events-none"
-                  style={{ width: sizeX * BASE_CELL_PX, height: sizeZ * BASE_CELL_PX, visibility: wheelZooming ? 'hidden' : 'visible' }}
+                  style={{ width: sizeX * BASE_CELL_PX, height: sizeZ * BASE_CELL_PX }}
                 />
 
                 {/* Interactive icon layer — windowed to the visible range, only
