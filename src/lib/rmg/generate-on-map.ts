@@ -128,7 +128,8 @@ export interface OnMapLayers {
   /** Rivers with their source mountains and end pools. */
   rivers?: { count: number }
   /** Treasure piles, artifacts, dwellings and hires with their guards, in the zones that have no start city. */
-  treasures?: { density: number; types: ReadonlySet<TreasureType> }
+  /** `kindDensity` (Fill area): artifacts and everything else are wanted in different amounts; `density` is then the larger of the two and the other kind keeps a matching share of its objects. */
+  treasures?: { density: number; types: ReadonlySet<TreasureType>; kindDensity?: { artifacts: number; resources: number } }
   /** Which decoration kinds to add. */
   /** `biomePurity` is the Map Grid brushes' slider: 1 = each region's own biome only, lower = more borrowed from other biomes. */
   decorations?: { types: ReadonlySet<DecorationType>; density: number; biomePurity: number; allowHighContrastBiomes: boolean }
@@ -601,7 +602,12 @@ async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, 
     const near = (a: number, b: number): number => Math.max(Math.abs((a % sizeX) - (b % sizeX)), Math.abs(Math.floor(a / sizeX) - Math.floor(b / sizeX)))
     const wanted = layers.treasures.types
     // One decision per object (chosen kind; scroll boxes also only SCROLL_BOX_KEEP of the time; Pandora's boxes never), so its guard can follow it.
-    const keepObject = new Map<ZonePlacement, boolean>(objects.map((o) => [o, o.sid !== 'pandora_box' && wanted.has(treasureTypeOf(o.sid, artifactSids)) && (!SCROLL_BOX_SIDS.has(o.sid) || rng() < SCROLL_BOX_KEEP)]))
+    const kindKeep = (sid: string): number => {
+      const kd = layers.treasures?.kindDensity
+      if (!kd) return 1
+      return Math.min(1, (treasureTypeOf(sid, artifactSids) === 'artifacts' ? kd.artifacts : kd.resources) / Math.max(1e-6, passDensity))
+    }
+    const keepObject = new Map<ZonePlacement, boolean>(objects.map((o) => [o, o.sid !== 'pandora_box' && wanted.has(treasureTypeOf(o.sid, artifactSids)) && (!SCROLL_BOX_SIDS.has(o.sid) || rng() < SCROLL_BOX_KEEP) && (kindKeep(o.sid) >= 1 || rng() < kindKeep(o.sid))]))
     for (const o of objects) if (keepObject.get(o) && treasureTypeOf(o.sid, artifactSids) === 'resources' && rng() >= RESOURCE_GUARD_SHARE) unguardedResourceNodes.add(o.node)
     /** Whether the treasure object nearest to a guard is kept and may keep its guard (undefined: no treasure object close by). */
     const guardedObjectWanted = (node: number): boolean | undefined => {

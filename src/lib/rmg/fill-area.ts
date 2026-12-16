@@ -50,10 +50,15 @@ const MOUNTAIN_FLOOR = 0.1
 const FLOOR_FULL_AREA = 600
 const VALLEY_CHANCE = 0.03
 
-type Density = 'treasure' | 'interactable' | 'guard' | 'decoration'
-const DENSITY_OF_GROUP: Partial<Record<GridGroup, Density>> = { artifacts: 'treasure', resources: 'treasure', interactables: 'interactable', units: 'guard', decorations: 'decoration' }
+/** Artifacts and resources (chests, camp fires, everything else the treasure loop hands out) are measured and set apart. */
+type Density = 'artifact' | 'resource' | 'interactable' | 'guard' | 'decoration'
+/** The least an area gets whatever surrounds it (picked by trying values on blank maps). Treasures: 1 = Generate on map's own amount; guards are a chance. */
+const MIN_ARTIFACT_DENSITY = 0.2
+const MIN_RESOURCE_DENSITY = 0.4
+const MIN_GUARD_CHANCE = 0.3
+const DENSITY_OF_GROUP: Partial<Record<GridGroup, Density>> = { artifacts: 'artifact', resources: 'resource', interactables: 'interactable', units: 'guard', decorations: 'decoration' }
 
-const PLACEHOLDER_DENSITY: Record<string, Density> = { 'random-squad': 'guard', 'random-item': 'treasure', 'random-res': 'treasure', 'random-hire': 'treasure' }
+const PLACEHOLDER_DENSITY: Record<string, Density> = { 'random-squad': 'guard', 'random-item': 'artifact', 'random-res': 'resource', 'random-hire': 'resource' }
 
 /** Tiles at 8-step distance 1..`reach` outside the mask (distance 0 = the mask itself). */
 function distanceOutside(mask: Uint8Array, sizeX: number, sizeZ: number, reach: number): Uint8Array {
@@ -81,7 +86,7 @@ function distanceOutside(mask: Uint8Array, sizeX: number, sizeZ: number, reach: 
 }
 
 function groupCounts(placed: { node: number; sid: string; type: number; x: number; z: number }[], where: (node: number) => boolean, catalog: GameCatalog): Record<Density, number> {
-  const counts: Record<Density, number> = { treasure: 0, interactable: 0, guard: 0, decoration: 0 }
+  const counts: Record<Density, number> = { artifact: 0, resource: 0, interactable: 0, guard: 0, decoration: 0 }
   for (const o of placed) {
     if (!where(o.node) || o.sid === 'city-spawner' || o.sid === 'hero-spawner' || o.sid.startsWith('mine_')) continue
     // The generator leaves placeholders (a squad, an item, a resource, a hire) for the game to roll; they stand for what they become.
@@ -121,7 +126,7 @@ export async function fillArea(container: MapContainer, catalog: GameCatalog, ar
   }
 
   const d = defaultOnMapSettings()
-  const defaults = { treasure: d.treasureDensity, interactable: d.interactableDensity, guard: d.encounterDensity, decoration: DEFAULT_DECORATION_DENSITY }
+  const defaults = { artifact: d.treasureDensity, resource: d.treasureDensity, interactable: d.interactableDensity, guard: d.encounterDensity, decoration: DEFAULT_DECORATION_DENSITY }
   const densities = { ...defaults }
   const layersWith = (v: typeof defaults, hints: Uint8Array | null): OnMapLayers => ({
     settings: { richness: d.richness, difficulty: d.difficulty },
@@ -132,7 +137,7 @@ export async function fillArea(container: MapContainer, catalog: GameCatalog, ar
     roads: { spurChance: d.spurChance },
     rivers: { count: 0 },
     regions: hints ? { hints, forestDensity: FOREST_DENSITY, mountainTarget, forestTarget } : undefined,
-    treasures: { density: v.treasure, types: new Set(TREASURE_TYPES) },
+    treasures: { density: Math.max(v.artifact, v.resource), kindDensity: { artifacts: v.artifact, resources: v.resource }, types: new Set(TREASURE_TYPES) },
     decorations: { types: new Set(DECORATION_TYPES), density: v.decoration, biomePurity: d.biomePurity, allowHighContrastBiomes: d.highContrast },
     interactables: { density: v.interactable, disabledSids: d.disabledSids },
     encounters: { density: v.guard, guardExisting: false },
@@ -199,10 +204,14 @@ export async function fillArea(container: MapContainer, catalog: GameCatalog, ar
       if (generated <= 0 && target <= 0) continue
       const scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, target / Math.max(1, generated)))
       // Chances cannot pass 1; the treasure amount can.
-      densities[key] = key === 'treasure' ? defaults[key] * scale : Math.min(1, defaults[key] * scale)
+      densities[key] = key === 'artifact' || key === 'resource' ? defaults[key] * scale : Math.min(1, defaults[key] * scale)
     }
     measured = true
   }
+  // However sparse the surroundings, an area gets at least these amounts.
+  densities.artifact = Math.max(densities.artifact, MIN_ARTIFACT_DENSITY)
+  densities.resource = Math.max(densities.resource, MIN_RESOURCE_DENSITY)
+  densities.guard = Math.min(1, Math.max(densities.guard, MIN_GUARD_CHANCE))
   const from = measured ? 40 : 0
   const result = await generateOnMap(container, catalog, layersWith(densities, anyHints ? hints : null), rng, (label, pct) => onProgress?.(label, Math.round(from + (pct / 100) * (100 - from))), signal)
   return { ...result, measured, densities }
