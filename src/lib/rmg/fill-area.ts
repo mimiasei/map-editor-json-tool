@@ -28,6 +28,8 @@ const MIN_RING_TILES = 40
  *  On the 17 shipped maps the water bodies of 2 tiles or more have a median of about 22 tiles, and the smallest on the small maps (48x48) are 12-13; one-tile bodies are specks, not lakes.
  *  A smaller area would get a puddle that fills most of it. */
 const MIN_LAKE_AREA = 144
+/** Fill area's own lake chance. The generator rolls min(1, 2 x chance) per neutral zone; at its default 0.4 every area of 144+ free tiles got water (27 of 27 test runs on two shipped maps). */
+const LAKE_CHANCE = 0.1
 /** The most of an area's free ground that mountain ranges are seeded to cover, whatever the surroundings hold (the generator itself caps them at 25 %). */
 const MAX_MOUNTAIN_SEED_COVER = 0.25
 
@@ -119,7 +121,7 @@ export async function fillArea(container: MapContainer, catalog: GameCatalog, ar
   const layersWith = (v: typeof defaults, hints: Uint8Array | null): OnMapLayers => ({
     settings: { richness: d.richness, difficulty: d.difficulty },
     area: { mask, edge: area.edge },
-    water: areaFree >= MIN_LAKE_AREA ? { chance: d.waterChance } : undefined,
+    water: areaFree >= MIN_LAKE_AREA ? { chance: LAKE_CHANCE } : undefined,
     elevation: { hillChance: d.hillChance, valleyChance: VALLEY_CHANCE },
     mines: {},
     roads: { spurChance: d.spurChance },
