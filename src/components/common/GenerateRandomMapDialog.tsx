@@ -16,6 +16,9 @@
 // step (generate-terrain.ts), so the same seed gives the same terrain. Nothing is locked while it runs.
 
 import { biomeName } from '@/lib/map-grid/terrain-names'
+import { BIOME_FACTION } from '@/lib/map-grid/squad-pool'
+import { factionDisplayName, factionLabel } from '@/lib/factions'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { isBiomeId } from '@/lib/map-grid/terrain-colors'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
@@ -192,6 +195,9 @@ export default function GenerateRandomMapDialog({ open, onOpenChange, onGenerate
   // Artifact sids banned on the generated map (banInfoData.bannedItems).
   const [bannedArtifactSids, setBannedArtifactSids] = useState<Set<string>>(() => new Set(saved.bannedArtifactSids))
   const [artifactPickerOpen, setArtifactPickerOpen] = useState(false)
+  // Faction sids that get no start town and no neutral town (the terrain still follows the biome toggles).
+  const factionCatalog = useCatalogStore((s) => s.catalog)
+  const [bannedFactions, setBannedFactions] = useState<Set<string>>(() => new Set(saved.bannedFactions))
   // Which of the 7 real biomes generation may use at all — a real user
   // request ("how many terrain types the RMG will use"). All on by
   // default; at least one must always stay checked (see the checkbox's
@@ -235,9 +241,9 @@ export default function GenerateRandomMapDialog({ open, onOpenChange, onGenerate
     saveRmgDialogSettings({
       mode, classic, mapName, sizeKey, limitCities, usePortals, waterContent, boundaryGuardStrength, playerCount, cityTotal, maxHeroes, waterChance, islandLandRatio, hillChance, valleyChance, obstacleDensity, interactableDensity, mountainDensity, treasureDensity, objectVariety, zoneJaggedness, zoneSpread, squadDensity, roadWindingAmplitude, roadWindingWavelength, organicTerrainBlending, decorationRoadDecayStrength, decorationCoOccurrenceStrength, decorationElevationDecayStrength, mineGoldBiomeBiasStrength,
       enabledBiomes,
-      disabledInteractableSids: [...disabledInteractableSids], bannedSpellSids: [...bannedSpellSids], bannedArtifactSids: [...bannedArtifactSids],
+      disabledInteractableSids: [...disabledInteractableSids], bannedSpellSids: [...bannedSpellSids], bannedArtifactSids: [...bannedArtifactSids], bannedFactions: [...bannedFactions],
     })
-  }, [mode, classic, mapName, sizeKey, limitCities, usePortals, waterContent, boundaryGuardStrength, playerCount, cityTotal, maxHeroes, waterChance, islandLandRatio, hillChance, valleyChance, obstacleDensity, interactableDensity, mountainDensity, treasureDensity, objectVariety, zoneJaggedness, zoneSpread, squadDensity, roadWindingAmplitude, roadWindingWavelength, organicTerrainBlending, decorationRoadDecayStrength, decorationCoOccurrenceStrength, decorationElevationDecayStrength, mineGoldBiomeBiasStrength, enabledBiomes, disabledInteractableSids, bannedSpellSids, bannedArtifactSids])
+  }, [mode, classic, mapName, sizeKey, limitCities, usePortals, waterContent, boundaryGuardStrength, playerCount, cityTotal, maxHeroes, waterChance, islandLandRatio, hillChance, valleyChance, obstacleDensity, interactableDensity, mountainDensity, treasureDensity, objectVariety, zoneJaggedness, zoneSpread, squadDensity, roadWindingAmplitude, roadWindingWavelength, organicTerrainBlending, decorationRoadDecayStrength, decorationCoOccurrenceStrength, decorationElevationDecayStrength, mineGoldBiomeBiasStrength, enabledBiomes, disabledInteractableSids, bannedSpellSids, bannedArtifactSids, bannedFactions])
   const selectedSize = parseSizeKey(sizeKey) ?? DEFAULT_MAP_SIZE
 const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.sizeZ, playerCount)
   const classicMode = mode === 'classic'
@@ -411,6 +417,7 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
         tuning: opts.tuning,
         bannedMagics: [...new Set([...(opts.tuning?.spells?.banned ?? []), ...bannedSpellSids])],
         bannedItems: [...bannedArtifactSids],
+        bannedFactions: [...bannedFactions],
         terrainOnly,
         enabledBiomes: opts.enabledBiomes,
         gameTemplateJson: gameTemplate?.json,
@@ -650,10 +657,50 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
       </Button>
     </div>
   )
+  const factionBan = (
+    <div className="space-y-1.5">
+      <div className="flex items-center gap-1.5">
+        <Label className="text-xs">{t(`${T}.bannedFactions`)}</Label>
+        <FieldInfo text={t(`${T}.factionsInfo`)} />
+      </div>
+      <Popover>
+        <PopoverTrigger asChild>
+          <Button type="button" variant="outline" className="h-9 w-full justify-between bg-background/60 text-sm font-normal">
+            {bannedFactions.size > 0 ? t(`${T}.factionsBanned`, { count: bannedFactions.size }) : t(`${T}.noneBanned`)}
+            <ChevronDown className="h-4 w-4 text-muted-foreground" />
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent align="start" className="z-[1100] w-56 space-y-1 p-2">
+          {Object.values(BIOME_FACTION).map((sid) => {
+            const banned = bannedFactions.has(sid)
+            return (
+              <button
+                key={sid}
+                type="button"
+                aria-pressed={banned}
+                onClick={() => setBannedFactions((prev) => {
+                  const next = new Set(prev)
+                  if (next.has(sid)) next.delete(sid)
+                  else if (next.size < Object.values(BIOME_FACTION).length - 1) next.add(sid)
+                  return next
+                })}
+                className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent/40"
+              >
+                <span className="min-w-0 flex-1 truncate">{factionLabel(factionDisplayName(sid, factionCatalog?.factions), factionCatalog)}</span>
+                {banned && <Check className="h-4 w-4 shrink-0 text-destructive" />}
+              </button>
+            )
+          })}
+          <p className="px-2 pt-1 text-[11px] text-muted-foreground">{t(`${T}.factionsKeepOne`)}</p>
+        </PopoverContent>
+      </Popover>
+    </div>
+  )
   const bansRow = (
-    <div className="grid gap-3 sm:grid-cols-2">
+    <div className="grid gap-3 sm:grid-cols-3">
       {banButton(t('shared.bannedSpells'), t(`${T}.spellsNobodyCanLearnOr`), bannedSpellSids.size, () => setSpellPickerOpen(true))}
       {banButton(t('shared.bannedArtifacts'), t(`${T}.artifactsThatWillNotAppear`), bannedArtifactSids.size, () => setArtifactPickerOpen(true))}
+      {factionBan}
     </div>
   )
   const seedRow = (

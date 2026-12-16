@@ -21,6 +21,7 @@ export interface PersistedRmgSettings {
   disabledInteractableSids?: string[]
   bannedSpellSids?: string[]
   bannedArtifactSids?: string[]
+  bannedFactions?: string[]
   // numbers
   playerCount?: number
   cityTotal?: number
@@ -54,7 +55,7 @@ const NUMBER_KEYS = [
   'decorationElevationDecayStrength', 'mineGoldBiomeBiasStrength',
 ] as const
 const BOOLEAN_KEYS = ['limitCities', 'usePortals'] as const
-const STRING_ARRAY_KEYS = ['disabledInteractableSids', 'bannedSpellSids', 'bannedArtifactSids'] as const
+const STRING_ARRAY_KEYS = ['disabledInteractableSids', 'bannedSpellSids', 'bannedArtifactSids', 'bannedFactions'] as const
 
 /** Reads the saved settings, dropping anything with an unexpected type (a stale or hand-edited blob must never break the dialog). */
 export function loadRmgDialogSettings(): PersistedRmgSettings {
