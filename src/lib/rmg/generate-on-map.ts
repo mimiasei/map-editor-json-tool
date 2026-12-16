@@ -873,6 +873,7 @@ export function mountainPieceLimit(freeTiles: number): 1 | 2 | 3 {
 }
 /** Share of a confined run's free tiles that mountain ranges may take at most: about twice the typical 12 %, since a range continues one that stands at the edge. */
 const MOUNTAIN_COVER_CAP = 0.25
+const FOREST_MARKS_PER_TREE_TILE = 4
 /** Tiles in one range grown for a Fill area target. */
 const MOUNTAIN_RANGE_MIN = 8
 const MOUNTAIN_RANGE_MAX = 40
@@ -942,7 +943,8 @@ function fillRegions(o: {
   }
   grow(mountain, o.mountainTarget, (biome) => picker.mountainSizes(biome).length > 0, new Set())
   // Forests take the ground the ranges did not.
-  grow(forest, o.forestTarget, (biome) => picker.hasTrees(biome), new Set(mountain.map((c) => c.z * sizeX + c.x)))
+  // forestTarget is in tree tiles; the packer ends up with about a quarter of the marked tiles as trees (measured on Fill area test runs: 17-40 new tree tiles from 140-ish marked), so more are marked.
+  grow(forest, o.forestTarget * FOREST_MARKS_PER_TREE_TILE, (biome) => picker.hasTrees(biome), new Set(mountain.map((c) => c.z * sizeX + c.x)))
   // Over the cap, random tiles of the range are dropped (the hints already fade out with the distance from the mountains around, so this is a backstop).
   while (mountain.length > o.mountainTileCap) mountain.splice(Math.floor(rng() * mountain.length), 1)
   const biomeAt = (cell: { x: number; z: number }): BiomeId => tiles[cell.z * sizeX + cell.x] as BiomeId

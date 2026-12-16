@@ -43,6 +43,11 @@ const CONTINUE_DEPTH = 7
 /** A small area gets a shorter reach, about half its side: in an area of 18 free tiles a mountain 7 tiles away would otherwise cover all of it. */
 const continueDepthFor = (freeTiles: number): number => Math.min(CONTINUE_DEPTH, Math.max(2, Math.round(Math.sqrt(freeTiles) / 2)))
 const FOREST_DENSITY = 0.7
+/** The least forest and mountain an area gets whatever surrounds it, as a share of its free tiles. Shipped maps (22 in the game folder): trees median 16 % of the land (p25 5 %),
+ *  mountains median 13 % (p25 4 %). Mountains are scaled down for a small area (a big mountain piece fills it), reaching the full floor at FLOOR_FULL_AREA free tiles. */
+const FOREST_FLOOR = 0.1
+const MOUNTAIN_FLOOR = 0.05
+const FLOOR_FULL_AREA = 600
 const VALLEY_CHANCE = 0.03
 
 type Density = 'treasure' | 'interactable' | 'guard' | 'decoration'
@@ -165,8 +170,9 @@ export async function fillArea(container: MapContainer, catalog: GameCatalog, ar
     }
   }
   // The generator grows the ranges (it knows which tiles it may still use); this only says how many tiles they should cover.
-  const mountainTarget = ringLand >= MIN_RING_TILES ? Math.round(areaFree * Math.min(MAX_MOUNTAIN_SEED_COVER, ringMountain / ringLand)) : 0
-  // Forests the same way, with no cap: the share of the ring's land under trees is how much of the area gets forest, edge or no edge.
+  const mountainShare = Math.max(ringLand >= MIN_RING_TILES ? Math.min(MAX_MOUNTAIN_SEED_COVER, ringMountain / ringLand) : 0, MOUNTAIN_FLOOR * Math.min(1, areaFree / FLOOR_FULL_AREA))
+  const mountainTarget = Math.round(areaFree * mountainShare)
+  // Forests the same way, with no cap: the share of the ring's land under trees is how much of the area gets forest, edge or no edge, and never less than the floor.
   let ringTrees = 0
   for (const o of ctx.placedObjects) {
     if (o.type !== 0 || mask[o.node] || resolveDecorationSubcategory(o.sid, findMapObject(catalog, o.sid)?.category) !== 'trees') continue
@@ -175,7 +181,7 @@ export async function fillArea(container: MapContainer, catalog: GameCatalog, ar
       if (c.value === 1 && c.x >= 0 && c.z >= 0 && c.x < sizeX && c.z < sizeZ && !mask[n] && dist[n] > 0) ringTrees++
     }
   }
-  const forestTarget = ringLand >= MIN_RING_TILES ? Math.round(areaFree * ringTrees / ringLand) : 0
+  const forestTarget = Math.round(areaFree * Math.max(ringLand >= MIN_RING_TILES ? ringTrees / ringLand : 0, FOREST_FLOOR))
   const anyHints = mountainTarget > 0 || forestTarget > 0 || hints.some((h) => h !== 0)
 
   let measured = false
