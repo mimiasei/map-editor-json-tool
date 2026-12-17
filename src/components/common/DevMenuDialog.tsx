@@ -8,9 +8,9 @@ import { Button } from '@/components/ui/button'
 import { Slider } from '@/components/ui/slider'
 import { isTauri } from '@/lib/native-fs'
 
-/** The start screen's picture frame is 500x165; shots are 10 larger each way so the frame can slide over them. */
-export const HERO_SHOT_WIDTH = 510
-export const HERO_SHOT_HEIGHT = 175
+/** The start screen's picture frame is 500x165 CSS px and is drawn at up to 2x on a 200% display (it covers the frame one picture pixel per screen pixel), plus 10 px each way so the frame can slide over the picture. Shots are physical pixels of the app window. */
+export const HERO_SHOT_WIDTH = 500 * 2 + 10
+export const HERO_SHOT_HEIGHT = 165 * 2 + 10
 
 export interface HeroShotsRequest { count: number; handled: boolean }
 
@@ -32,7 +32,7 @@ export default function DevMenuDialog({ open, onOpenChange }: { open: boolean; o
         <div className="space-y-2">
           <p className="text-sm font-medium">Hero shots for the start screen</p>
           <p className="text-xs text-muted-foreground">
-            Takes {HERO_SHOT_WIDTH}x{HERO_SHOT_HEIGHT} px screenshots of the Map Grid view (zoom as it is now) at random spots, and saves them in Pictures/Screenshots.
+            Takes {HERO_SHOT_WIDTH}x{HERO_SHOT_HEIGHT} px screenshots (enough to cover the frame on a 200% display) of the Map Grid view, zoom as it is now, at random spots, and saves them in Pictures/Screenshots. The view must be at least that big.
           </p>
           <div className="flex items-center gap-3">
             <Slider min={1} max={30} step={1} value={[count]} onValueChange={(v) => setCount(v[0])} className="flex-1" />

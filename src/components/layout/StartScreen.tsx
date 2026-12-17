@@ -15,8 +15,8 @@ import { useMapContextStore } from '@/store/useMapContextStore'
 import { useViewBridgeStore } from '@/store/useViewBridgeStore'
 
 // Screenshots of maps at 100% zoom, bundled by Vite. The hero frame shows a random crop of a random one. It is sized in image pixels and zoomed by 1/devicePixelRatio, so one picture pixel is one screen pixel at any display scaling (up to the cap below).
-// The smallest picture is 887 px wide and the frame is 500 CSS px, so past 887/500 device pixels per CSS pixel the picture could not cover it.
-const HERO_MAX_SCALE = 887 / 500
+// The pictures (dev menu > Hero shots) are 1010 px wide and the frame is 500 CSS px, so past 2 device pixels per CSS pixel the picture could not cover it.
+const HERO_MAX_SCALE = 2
 
 function pickHero() {
   return {
@@ -90,7 +90,7 @@ function OpenRow({ icon, title, text, onClick }: { icon: ReactNode; title: strin
 export default function StartScreen() {
   const { t, i18n } = useTranslation()
   const desktop = isTauri()
-  // object-fit none keeps the picture at its own size and object-position slides it, so any percentage still covers the frame as long as the picture is larger than it (the frame is 500x165, the pictures are at least 887x475).
+  // object-fit none keeps the picture at its own size and object-position slides it, so any percentage still covers the frame as long as the picture is larger than it (the frame is 500x165, the pictures are at least 1010x340).
   const ratio = Math.min(useDevicePixelRatio(), HERO_MAX_SCALE)
   const [hero, setHero] = useState(pickHero)
   const [version, setVersion] = useState<string | null>(null)

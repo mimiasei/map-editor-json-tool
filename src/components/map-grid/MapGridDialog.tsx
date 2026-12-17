@@ -2843,15 +2843,17 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
 
   // Dev menu > Hero shots: pans to random land spots and saves what the view shows there, at the current zoom, as screenshots for the start screen.
   const [heroShotStatus, setHeroShotStatus] = useState('')
-  const heroShotsRef = useRef({ viewportEl, sizeX, sizeZ, scale: transform.scale, waterMap, centerOnTile, busy: false })
-  heroShotsRef.current = { ...heroShotsRef.current, viewportEl, sizeX, sizeZ, scale: transform.scale, waterMap, centerOnTile }
+  // The busy flag has its own ref: the object below is replaced on every render, so a flag on it would be reset on a stale copy and stay set.
+  const heroShotsBusyRef = useRef(false)
+  const heroShotsRef = useRef({ viewportEl, sizeX, sizeZ, scale: transform.scale, waterMap, centerOnTile })
+  heroShotsRef.current = { viewportEl, sizeX, sizeZ, scale: transform.scale, waterMap, centerOnTile }
   useEffect(() => {
     const onRequest = (e: Event) => {
       const request = (e as CustomEvent<HeroShotsRequest>).detail
       const live = heroShotsRef.current
-      if (!live.viewportEl || live.busy || live.sizeX <= 0) return
+      if (!live.viewportEl || heroShotsBusyRef.current || live.sizeX <= 0) return
       request.handled = true
-      live.busy = true
+      heroShotsBusyRef.current = true
       void (async () => {
         const stamp = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14)
         let saved = 0
@@ -2875,6 +2877,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
             await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
             const bitmap = await createImageBitmap(new Blob([await captureWindowPng()], { type: 'image/png' }))
             const k = bitmap.width / window.innerWidth
+            if (rect.width * k < HERO_SHOT_WIDTH || rect.height * k < HERO_SHOT_HEIGHT) throw new Error(`the view is ${Math.round(rect.width * k)}x${Math.round(rect.height * k)} px, a shot needs ${HERO_SHOT_WIDTH}x${HERO_SHOT_HEIGHT}`)
             const canvas = document.createElement('canvas')
             canvas.width = HERO_SHOT_WIDTH; canvas.height = HERO_SHOT_HEIGHT
             const sx = Math.round((rect.left + rect.width / 2) * k - HERO_SHOT_WIDTH / 2)
@@ -2891,7 +2894,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
           logError(`Hero shots failed: ${err instanceof Error ? err.message : String(err)}`)
           setHeroShotStatus(`Hero shots failed after ${saved}: ${err instanceof Error ? err.message : String(err)}`)
         } finally {
-          live.busy = false
+          heroShotsBusyRef.current = false
           window.setTimeout(() => setHeroShotStatus(''), 6000)
         }
       })()
