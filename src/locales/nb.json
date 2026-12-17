@@ -688,7 +688,7 @@
       "seaColours": "Havfarger:",
       "landColours": "Landfarger:",
       "removeColour": "Fjern denne fargen",
-      "windowTitle": "AI Map Setup",
+      "windowTitle": "KI-oppsett av kart",
       "toolFill": "Fyll en form",
       "toolBrush": "Pensel",
       "toolCity": "By",
@@ -3007,7 +3007,7 @@
         "renderObjectImages": "Tegn objektbilder…",
         "importScript": "Importer skript (.json)…",
         "importH3Map": "Importer H3-kart…",
-        "mapFromImage": "AI Map Setup",
+        "mapFromImage": "KI-oppsett av kart",
         "h3ObjectMapping": "H3-objektkobling",
         "clearMap": "Tøm kartet"
       },

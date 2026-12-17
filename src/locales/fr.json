@@ -706,7 +706,7 @@
       "seaColours": "Couleurs de mer :",
       "landColours": "Couleurs de terre :",
       "removeColour": "Retirer cette couleur",
-      "windowTitle": "AI Map Setup",
+      "windowTitle": "Configuration de carte IA",
       "toolFill": "Remplir une forme",
       "toolBrush": "Pinceau",
       "toolCity": "Ville",
@@ -3052,7 +3052,7 @@
         "renderObjectImages": "Générer les images d'objets…",
         "importScript": "Importer un script (.json)…",
         "importH3Map": "Importer une carte H3…",
-        "mapFromImage": "AI Map Setup",
+        "mapFromImage": "Configuration de carte IA",
         "h3ObjectMapping": "Correspondance des objets H3",
         "clearMap": "Vider la carte"
       },

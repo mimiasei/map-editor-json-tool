@@ -688,7 +688,7 @@
       "seaColours": "Meerfarben:",
       "landColours": "Landfarben:",
       "removeColour": "Diese Farbe entfernen",
-      "windowTitle": "AI Map Setup",
+      "windowTitle": "KI-Karteneinrichtung",
       "toolFill": "Fläche füllen",
       "toolBrush": "Pinsel",
       "toolCity": "Stadt",
@@ -3007,7 +3007,7 @@
         "renderObjectImages": "Objektbilder rendern…",
         "importScript": "Skript importieren (.json)…",
         "importH3Map": "H3-Karte importieren…",
-        "mapFromImage": "AI Map Setup",
+        "mapFromImage": "KI-Karteneinrichtung",
         "h3ObjectMapping": "H3-Objektzuordnung",
         "clearMap": "Karte leeren"
       },

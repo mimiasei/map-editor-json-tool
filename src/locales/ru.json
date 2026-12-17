@@ -724,7 +724,7 @@
       "seaColours": "Цвета моря:",
       "landColours": "Цвета суши:",
       "removeColour": "Убрать этот цвет",
-      "windowTitle": "AI Map Setup",
+      "windowTitle": "Настройка карты с ИИ",
       "toolFill": "Залить фигуру",
       "toolBrush": "Кисть",
       "toolCity": "Город",
@@ -3097,7 +3097,7 @@
         "renderObjectImages": "Отрисовать изображения объектов…",
         "importScript": "Импортировать скрипт (.json)…",
         "importH3Map": "Импорт карты H3…",
-        "mapFromImage": "AI Map Setup",
+        "mapFromImage": "Настройка карты с ИИ",
         "h3ObjectMapping": "Соответствие объектов H3",
         "clearMap": "Очистить карту"
       },
