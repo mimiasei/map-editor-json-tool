@@ -12,15 +12,16 @@ import { isTauri } from '@/lib/native-fs'
 export const HERO_SHOT_WIDTH = 500 * 2 + 10
 export const HERO_SHOT_HEIGHT = 165 * 2 + 10
 
-export interface HeroShotsRequest { count: number; handled: boolean }
+/** `stay`: one shot of the middle of the view as it is, without moving the camera. */
+export interface HeroShotsRequest { count: number; stay?: boolean; handled: boolean }
 
 export default function DevMenuDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const [count, setCount] = useState(5)
   const [note, setNote] = useState('')
 
-  const start = () => {
+  const start = (stay = false) => {
     // The Map Grid answers by setting `handled`; with no grid open nothing does.
-    const request: HeroShotsRequest = { count, handled: false }
+    const request: HeroShotsRequest = { count: stay ? 1 : count, stay, handled: false }
     window.dispatchEvent(new CustomEvent<HeroShotsRequest>('oe:dev-hero-shots', { detail: request }))
     if (request.handled) { setNote(''); onOpenChange(false) } else setNote('Open the Map Grid on a map first: the shots are taken of its current view.')
   }
@@ -40,7 +41,10 @@ export default function DevMenuDialog({ open, onOpenChange }: { open: boolean; o
           </div>
           {!isTauri() && <p className="text-xs text-destructive">Desktop build only.</p>}
           {note && <p className="text-xs text-destructive">{note}</p>}
-          <Button onClick={start} disabled={!isTauri()}>Take {count} {count === 1 ? 'shot' : 'shots'}</Button>
+          <div className="flex gap-2">
+            <Button onClick={() => start()} disabled={!isTauri()}>Take {count} {count === 1 ? 'shot' : 'shots'}</Button>
+            <Button variant="outline" onClick={() => start(true)} disabled={!isTauri()}>One shot here (camera stays)</Button>
+          </div>
         </div>
       </DialogContent>
     </Dialog>

@@ -2865,14 +2865,19 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
             const halfH = HERO_SHOT_HEIGHT / window.devicePixelRatio / 2 / (BASE_CELL_PX * cur.scale)
             const between = (min: number, max: number) => (max > min ? min + Math.random() * (max - min) : (min + max) / 2)
             let x = 0, z = 0
-            for (let tries = 0; tries < 40; tries++) {
-              x = Math.floor(between(halfW, cur.sizeX - halfW)); z = Math.floor(between(halfH, cur.sizeZ - halfH))
-              if (!cur.waterMap[z * cur.sizeX + x]) break
+            if (request.stay) {
+              // Only the dev dialog fading out needs to be waited for.
+              await new Promise((r) => setTimeout(r, 400))
+            } else {
+              for (let tries = 0; tries < 40; tries++) {
+                x = Math.floor(between(halfW, cur.sizeX - halfW)); z = Math.floor(between(halfH, cur.sizeZ - halfH))
+                if (!cur.waterMap[z * cur.sizeX + x]) break
+              }
+              setHeroShotStatus(`Hero shots: moving to ${i} of ${request.count}`)
+              cur.centerOnTile(x, z)
+              // Time for the icon layer and the textures to catch up with the new spot.
+              await new Promise((r) => setTimeout(r, 1800))
             }
-            setHeroShotStatus(`Hero shots: moving to ${i} of ${request.count}`)
-            cur.centerOnTile(x, z)
-            // Time for the icon layer and the textures to catch up with the new spot.
-            await new Promise((r) => setTimeout(r, 1800))
             setHeroShotStatus('')
             await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
             const bitmap = await createImageBitmap(new Blob([await captureWindowPng()], { type: 'image/png' }))
@@ -2887,7 +2892,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
             const png = new Uint8Array(await (await new Promise<Blob>((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error('no image'))), 'image/png'))).arrayBuffer())
             const path = await saveScreenshotPng(`hero-${stamp}-${String(i).padStart(2, '0')}.png`, png)
             saved++
-            logInfo(`Hero shot saved: ${path} (tile ${x},${z})`)
+            logInfo(`Hero shot saved: ${path} (${request.stay ? 'current view' : `tile ${x},${z}`})`)
           }
           setHeroShotStatus(`Hero shots: ${saved} saved in Pictures/Screenshots`)
         } catch (err) {
