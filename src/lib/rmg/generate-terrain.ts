@@ -58,6 +58,7 @@ import { footprintForRotation, isLeftNode, mirrorAnchorNode, mirrorChanges, mirr
 import { logInfo } from '@/lib/logger'
 import { importGameTemplateTopology, deriveWaterOverrides, type ZoneLayoutOverrides, type ZoneContentValueOverrides, type ZoneContentSpec, type TemplateMainObject } from './rmg-template-import'
 import { blendZoneBordersWFC } from './terrain-wfc'
+import { scatterBiomePatches } from './zone-biome-patches'
 import { layoutZoneCenters, nearestTile, relaxZoneCenters, type ZoneCenter } from './zone-layout'
 import { assignTilesToZonesPenrose } from './zone-shape-penrose'
 import { assignZoneBiomes, createPlacementState, ZONE_BIOMES, type PlacementState } from './zone-population'
@@ -418,10 +419,15 @@ export function generateTerrain(
 
   let container = buildBlankMap(template, { sizeX, sizeZ, biomeId: ZONE_BIOMES[0], players })
 
-  const perNodeBiome = organicTerrainBlending > 0
+  const blendedBiome = organicTerrainBlending > 0
     ? blendZoneBordersWFC({ sizeX, sizeZ, zoneIdByNode, zoneBiome, rng, ...organicBlendParams(organicTerrainBlending) })
     : null
-  if (mirror && perNodeBiome) {
+  // Small patches of a related biome inside the zones (zone-biome-patches.ts): the official maps are not one flat colour per zone.
+  const perNodeBiome = scatterBiomePatches(
+    blendedBiome ?? Array.from({ length: tileCount }, (_, node) => zoneBiome.get(zoneIdByNode[node]) ?? ZONE_BIOMES[0]),
+    zoneIdByNode, zoneBiome, sizeX, sizeZ, players.map((p) => p.node), rng,
+  )
+  if (mirror) {
     for (let node = 0; node < tileCount; node++) if (!isLeftNode(node, sizeX)) perNodeBiome[node] = perNodeBiome[mirrorNode(node, sizeX)]
   }
   const terrainChanges: { node: number; biomeId: number }[] = new Array(tileCount)

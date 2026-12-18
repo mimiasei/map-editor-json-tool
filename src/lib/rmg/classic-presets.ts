@@ -49,9 +49,9 @@ export const COMPLEXITY_LEVELS: { id: RmgComplexity; label: string; scale: numbe
 
 export const WATER_LEVELS: { id: RmgWaterLevel; label: string; waterContent: 'none' | 'normal' | 'islands'; waterChance: number }[] = [
   { id: 'none', label: 'None', waterContent: 'none', waterChance: 0 },
-  { id: 'few', label: 'Few lakes', waterContent: 'normal', waterChance: 0.15 },
-  { id: 'some', label: 'Some lakes', waterContent: 'normal', waterChance: 0.4 },
-  { id: 'many', label: 'Many lakes', waterContent: 'normal', waterChance: 0.8 },
+  { id: 'few', label: 'Few lakes', waterContent: 'normal', waterChance: 0.3 },
+  { id: 'some', label: 'Some lakes', waterContent: 'normal', waterChance: 0.8 },
+  { id: 'many', label: 'Many lakes', waterContent: 'normal', waterChance: 1 },
   { id: 'islands', label: 'Islands', waterContent: 'islands', waterChance: 0.4 },
 ]
 

@@ -378,6 +378,9 @@ export function computeStrokeBoundingSize(nodes: number[], sizeX: number): { wid
 }
 
 export interface FuzzyObstacleOptions {
+  /** 0-1: chance a plain obstacle pick is a tree from `treesByBiome` instead (the obstacle lists hold no trees: they live in buildTreePools). Unset = never. */
+  treeShare?: number
+  treesByBiome?: Partial<Record<BiomeId, string[]>>
   /** How strongly obstacle probability drops with distance (0-1). Default
    *  0.7 — even at the furthest edge, a ~15% floor chance of a full
    *  obstacle remains (see pObstacleFloor), matching "not a hard rule." */
@@ -496,7 +499,8 @@ export function sampleFuzzyObstacles(
       } else if (pool.pools.length > 0 && rng() < effectivePoolChance) {
         addition = { sid: pickWeighted(pool.pools, rng, biomeWeights) }
       } else if (pool.obstacles.length > 0) {
-        addition = { sid: pickWeighted(pool.obstacles, rng, biomeWeights) }
+        const trees = options.treesByBiome?.[biomeId] ?? []
+        addition = { sid: pickWeighted(trees.length > 0 && rng() < (options.treeShare ?? 0) ? trees : pool.obstacles, rng, biomeWeights) }
       } else if (pool.mountains.length > 0) {
         addition = { sid: pickWeighted(pool.mountains, rng, biomeWeights) }
       } else {

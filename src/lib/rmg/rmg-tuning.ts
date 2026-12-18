@@ -139,7 +139,7 @@ export const DEFAULT_RIVER_CONFLUENCE_CHANCE = 0.5
 /** Average chance per river-bank tile of a stone, tuft or reed, 0-1 (clumped). */
 export const DEFAULT_RIVER_BANK_DENSITY = 0.25
 /** Density of the tree and mountain frame along the map edge, 0-1. */
-export const DEFAULT_EDGE_FRAME = 1
+export const DEFAULT_EDGE_FRAME = 0.1
 export const DEFAULT_CLI_USE_SEED = false
 
 /** Most neutral cities one neutral zone gets. */

@@ -95,4 +95,6 @@ export const GUARD_VALUE_CUTOFF = 400
  *  carefully calibrated against real maps' own median/max last session
  *  (see `value-model.ts`'s `MINE_GUARD_VALUE_SCALE`); adding a second
  *  multiplier on top risked re-breaking that tuning for an untested gain. */
-export const PLAYER_ZONE_GUARD_MULTIPLIER = 0.7
+/** Was 0.7 (game templates' spawn-zone softening). Set to 1 with the start kit guards rolled from the Normal band: Beltway and Tale of Two Lands (official, Dec 2026) guard
+ *  the buildings near a start with a median 7-12k, not the 1-3k the old Easy x 0.7 gave. */
+export const PLAYER_ZONE_GUARD_MULTIPLIER = 1

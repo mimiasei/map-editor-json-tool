@@ -48,9 +48,9 @@ import type { ZoneSpec } from './zone-graph'
 // for treasure placement.
 // Raised from 10.0 along with the bird share going from 30% to 15%: the non-bird animals double
 // (7 -> 14 per 1000 land tiles, 16.5 x 0.85) and birds drop slightly (3 -> 2.5).
-const ANIMAL_PER_1000_LAND_TILES = 16.5
-const FISH_PER_1000_WATER_TILES = 2.35
-const FX_PER_1000_TOTAL_TILES = 10.66
+const ANIMAL_PER_1000_LAND_TILES = 36
+const FISH_PER_1000_WATER_TILES = 13.6
+const FX_PER_1000_TOTAL_TILES = 17.5
 
 /** Non-fish/bird animal candidates from the target zone's own biome are
  *  weighted this many times over an animal whose home biome is elsewhere —

@@ -35,16 +35,22 @@ export interface DenyRule extends DecorationMatcher {
 
 export type DecorationRule = BorrowRule | DenyRule
 
-/** Grass, Autumn and Dirt borrow each other's decorations (5 % each way) — the
- *  mixing the generator always did between these three. Sand, Snow, Lava and
- *  Deathland use only their own unless a rule below says otherwise. */
+/** Grass, Autumn, Dirt and Deathland borrow each other's decorations. Measured on Beltway and Tale of Two Lands (official, Dec 2026): on Dirt tiles
+ *  about 60 % of the biome-tagged decoration is Grass's, on Grass tiles 20-27 % is Dirt's, on Autumn tiles 16-29 % Grass's and 27-42 % Dirt's or
+ *  Deathland's, on Lava tiles 50-75 % is Deathland's. Snow, Sand and Lava objects hardly ever stand on another biome in those maps, so they
+ *  stay isolated. Sand, Snow and Lava use only their own unless a rule below says otherwise. */
 export const BIOME_DECORATION_RULES: DecorationRule[] = [
   { into: 'Grass', from: 'Autumn', chance: 0.1 },
-  { into: 'Grass', from: 'Dirt', chance: 0.2 },
-  { into: 'Autumn', from: 'Grass', chance: 0.2 },
-  { into: 'Autumn', from: 'Dirt', chance: 0.2 },
-  { into: 'Dirt', from: 'Grass', chance: 0.2 },
+  { into: 'Grass', from: 'Dirt', chance: 0.25 },
+  { into: 'Grass', from: 'Deathland', chance: 0.1 },
+  { into: 'Autumn', from: 'Grass', chance: 0.25 },
+  { into: 'Autumn', from: 'Dirt', chance: 0.25 },
+  { into: 'Autumn', from: 'Deathland', chance: 0.25 },
+  { into: 'Dirt', from: 'Grass', chance: 0.55 },
   { into: 'Dirt', from: 'Autumn', chance: 0.1 },
+  { into: 'Dirt', from: 'Deathland', chance: 0.3 },
+  { into: 'Deathland', from: 'Grass', chance: 0.15 },
+  { into: 'Lava', from: 'Deathland', chance: 0.25 },
   // Lava also gets some Deathland scenery: mountains, mushroom trees and withered pines.
   // (The two tree rules add up: 20 % of Lava's tree picks.)
   { into: 'Lava', from: 'Deathland', type: 'mountain', chance: 0.15 },

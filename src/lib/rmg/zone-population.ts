@@ -121,13 +121,13 @@ const MINE_SPACING = 6
 // resource piles + storages 10.9, chests 2.0, scroll boxes 3.1 vs classic before this: 0.14, 2.1, 0.8, 0.08, 0.10.
 // Scroll boxes are deliberately brought only to ~0.8 (a quarter of the template figure). Re-measure after changing these.
 /** Multiplier on a neutral zone's treasure slot count. */
-const CLASSIC_TREASURE_COUNT_SCALE = 7.5
+const CLASSIC_TREASURE_COUNT_SCALE = 9.75
 /** Of the non-resource slots: share that is a random-item (artifact) and share that is a random-hire; the rest rolls the building pool. */
 const CLASSIC_ARTIFACT_SHARE = 0.56
 const CLASSIC_HIRE_SHARE = 0.30
 /** Share of classic random-hire rolls that are placed. The templates' per-map hire count is skewed by a few hire-heavy ones (mean 65, median 48 on 128x128);
  *  classic at the default settings gave 92 on 128x128 (2 players, no water), so this brings it to the median. Re-measure after changing the shares above. */
-const CLASSIC_HIRE_KEEP = 0.55
+const CLASSIC_HIRE_KEEP = 1
 /** Random hires per 1000 tiles that classic's treasure loop yields at that keep share (48 on 128x128: the template median). The hires placed beside the player
  *  starts come out of this total, so the loop's keep share is cut by their share of it. */
 const CLASSIC_HIRES_PER_1000_TILES = 2.93
@@ -143,8 +143,10 @@ const CLASSIC_SCROLL_BOX_DROP = 0.6
 const CLASSIC_RANDOM_RESOURCE_SHARE = 0.3
 /** Share of classic resource-pile and chest rolls that are placed; the rest are dropped. Measured over 15 templates against classic at the same size and
  *  player count (per 1000 tiles): piles incl. storage 10.9 vs 9.1 with the pile share at 0.7, chests 2.0 vs 2.8 before any drop. */
-const CLASSIC_RESOURCE_PILE_KEEP = 0.8
+const CLASSIC_RESOURCE_PILE_KEEP = 1
 const CLASSIC_CHEST_KEEP = 0.7
+/** Share of classic resource-pile rolls that become a chest instead. Beltway and Tale of Two Lands (official, Dec 2026) have 1.05 chests per 100 tiles against 1.3 piles, 18% of their gameplay objects; classic gave 0.1 per 100. */
+const CLASSIC_PILE_TO_CHEST_SHARE = 0.4
 /** Neutral cities per 1000 map tiles when the user gives no total. Over the 59 game templates the city count follows the map area (correlation
  *  0.50) far more than the neutral zone count (0.25) or the player count (0.06): 0.31 per 1000 tiles pooled, 3.3 cities under 10k tiles, 10.6 at 30-50k. */
 const AUTO_CITIES_PER_1000_TILES = 0.31
@@ -783,7 +785,7 @@ export function createZonePopulator(options: PopulateZonesOptions): ZonePopulato
     resource_dust: randomInRange(3, 8, rng),
     extraMine: rng() < mines.player.extraMineChance ? pickWeightedMine(mines.playerExtraTypeWeights, rng) : null,
     extraMineDistance: randomInRange(9, 17, rng),
-    guardRange: pickSquadRange(['Easy'], RMG_GUARD_DIFFICULTY_RANGES, RMG_GUARD_RANDOM_WEIGHTS, rng),
+    guardRange: pickSquadRange(['Normal'], RMG_GUARD_DIFFICULTY_RANGES, RMG_GUARD_RANDOM_WEIGHTS, rng),
     guardRoll: rng(),
     hireCount: randomInRange(1, 3, rng),
     extraDwellingTiers: pickDistinctTiers(START_EXTRA_DWELLINGS, rng),
@@ -820,7 +822,7 @@ export function createZonePopulator(options: PopulateZonesOptions): ZonePopulato
    *  storage-or-resource, 0.55 for artifact+interactable+hire combined)
    *  since nothing in the real data suggests a different top-level split;
    *  only the WITHIN-branch distribution is now real instead of guessed. */
-  const RESOURCE_POOL_SHARE = 0.56
+  const RESOURCE_POOL_SHARE = 0.85
   /** Within the "building" branch, how often this slot rolls from the real
    *  GUARDED pool (gets its own guard below) vs. the UNGUARDED one — real
    *  data (`template_pools_random_t2.json` vs `..._unguarded_t2.json`,
@@ -876,9 +878,11 @@ export function createZonePopulator(options: PopulateZonesOptions): ZonePopulato
         const sid = rollContentPool(catalog, `content_pool_general_resources_treasure_zone_${currentRichnessLabel}`, rng, isExcluded)
         if (sid) {
           if (isClassicLoot && (sid.startsWith('resource_') ? rng() >= CLASSIC_RESOURCE_PILE_KEEP : sid === 'chest' && rng() >= CLASSIC_CHEST_KEEP)) return
-          recordContentPlacement(sid)
-          if (isClassicLoot && sid.startsWith('resource_') && rng() < CLASSIC_RANDOM_RESOURCE_SHARE) place('random-res', tiles)
-          else place(sid, tiles)
+          // A share of the piles becomes a chest: the official maps of Dec 2026 have about as many chests as piles, the pool rarely rolls one.
+          const lootSid = isClassicLoot && sid.startsWith('resource_') && rng() < CLASSIC_PILE_TO_CHEST_SHARE ? 'chest' : sid
+          recordContentPlacement(lootSid)
+          if (isClassicLoot && lootSid.startsWith('resource_') && rng() < CLASSIC_RANDOM_RESOURCE_SHARE) place('random-res', tiles)
+          else place(lootSid, tiles)
           return
         }
       } else {
