@@ -3744,6 +3744,7 @@
       "needsTheTextWriterSet": "Needs the text writer. Set it up above to use this.",
       "aYoungHeirHasVanished": "A young heir has vanished from a haunted moor. The player follows rumours to three old places, then must decide whom to trust…",
       "addStepsInTheOrder": "Add steps in the order they should happen. An ending is added for you.",
+      "startsWithPrevious": "Starts together with the previous step (the next step waits for both)",
       "openAMapFileFirst": "Open a .map file first so places on your map can be picked. You can also type object names.",
       "tone": "Tone",
       "textLength": "Text length",
@@ -3897,6 +3898,7 @@
         "cursed_moor": "The Cursed Moor",
         "long_siege": "The Long Siege",
         "border_oath": "The Border Oath",
+        "three_roads": "Three Roads",
         "my_story": "My story",
         "my_idea": "My story"
       },
@@ -3904,6 +3906,7 @@
         "cursed_moor": "Strange lights and a missing heir. Follow the clues, then name the culprit.",
         "long_siege": "An enemy is coming. Decide how to prepare, then hold out until help arrives.",
         "border_oath": "Take a border town, choose how to treat its people, and face the warlord beyond.",
+        "three_roads": "Three leads, followed in any order. When all three are done, make the call.",
         "my_story": "A story you put together from beats.",
         "my_idea": "Built from your own idea."
       },
@@ -3912,7 +3915,10 @@
         "showdown": "Showdown location",
         "stronghold": "Your stronghold",
         "border_town": "Border town",
-        "warlord": "Warlord's army"
+        "warlord": "Warlord's army",
+        "road_visit": "First lead: a place to visit",
+        "road_town": "Second lead: a town to take",
+        "road_army": "Third lead: an army to defeat"
       },
       "customSlots": {
         "visit": "Places to visit (part {{n}})",

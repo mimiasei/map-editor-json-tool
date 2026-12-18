@@ -18,6 +18,7 @@ import {
 } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
 import { Badge } from '@/components/ui/badge'
 import { Textarea } from '@/components/ui/textarea'
@@ -568,6 +569,17 @@ export default function StoryBuilderDialog({ open, onOpenChange, onDraftChange, 
                       <p className="text-sm">{beatLabel(b.kind)}</p>
                       <p className="text-xs text-muted-foreground">{beatHint(b.kind)}</p>
                     </div>
+                    {i > 0 && (
+                      <label className="flex basis-full cursor-pointer items-center gap-2 text-xs text-muted-foreground">
+                        <Checkbox
+                          checked={!!b.together}
+                          onCheckedChange={(v) =>
+                            setCustomBeats((beats) => beats.map((x, idx) => (idx === i ? { ...x, together: v === true } : x)))
+                          }
+                        />
+                        {t('story.storyBuilderDialog.startsWithPrevious')}
+                      </label>
+                    )}
                     {isAmountKind(b.kind) && (
                       <div className="flex items-center gap-1.5">
                         <Label className="text-xs">{t(`story.storyBuilderDialog.amounts.${b.kind}`)}</Label>

@@ -141,7 +141,41 @@ const borderOath: StoryDef = {
   ],
 }
 
-export const STORY_LIBRARY: StoryDef[] = [cursedMoor, longSiege, borderOath]
+// Three leads run side by side (the game starts all three quests at once); the verdict waits for all of them.
+const threeRoads: StoryDef = {
+  id: 'three_roads',
+  title: 'Three Roads',
+  blurb: 'Three leads, followed in any order. When all three are done, make the call.',
+  tone: 'heroic',
+  slots: [
+    { id: 'road_visit', label: 'First lead: a place to visit', cardinality: 'one', min: 1, entityKind: 'object' },
+    { id: 'road_town', label: 'Second lead: a town to take', cardinality: 'one', min: 1, entityKind: 'town' },
+    { id: 'road_army', label: 'Third lead: an army to defeat', cardinality: 'one', min: 1, entityKind: 'squad' },
+  ],
+  variables: [
+    { key: 'visited', label: 'Place visited', kind: 'progress', min: 0 },
+    { key: 'verdict', label: 'Verdict', kind: 'choice', min: 0, max: 4 },
+    { key: 'mercy', label: 'Mercy', kind: 'score', min: 0, max: 1 },
+  ],
+  beats: [
+    { kind: 'intro' },
+    { kind: 'visit', slot: 'road_visit', variable: 'visited', after: [0] },
+    { kind: 'capture', slot: 'road_town', after: [0] },
+    { kind: 'defeat', slot: 'road_army', after: [0] },
+    {
+      kind: 'choice',
+      variable: 'verdict',
+      after: [1, 2, 3],
+      answers: [
+        { intent: 'merciful', consequences: [{ kind: 'score', variable: 'mercy', amount: 1 }] },
+        { intent: 'bold', consequences: [{ kind: 'resource', resource: 'gold', amount: 500 }] },
+      ],
+    },
+    { kind: 'finale', victory: true, endings: [{ when: { variable: 'mercy', op: '>=', value: 1 } }, {}] },
+  ],
+}
+
+export const STORY_LIBRARY: StoryDef[] = [cursedMoor, longSiege, borderOath, threeRoads]
 
 export function getStory(id: string): StoryDef | undefined {
   return STORY_LIBRARY.find((s) => s.id === id)

@@ -17,6 +17,8 @@ export interface CustomBeat {
   preset?: ChoicePreset
   /** gold amount for resources / reward, number of days for timer */
   amount?: number
+  /** Starts at the same time as the previous step; the step after waits for both. Ignored on the first step. */
+  together?: boolean
 }
 
 export const DEFAULT_AMOUNTS: Partial<Record<CustomBeatKind, number>> = {
@@ -84,6 +86,12 @@ export function buildCustomStory(beats: CustomBeat[], tone: Tone): StoryDef {
   const next = (k: string) => (counts[k] = (counts[k] ?? 0) + 1)
   const scoreKeys: string[] = []
 
+  // Steps that start together form a stage; a stage waits for every step of the stage before it.
+  const stageOf: number[] = []
+  beats.forEach((b, i) => stageOf.push(i > 0 && b.together ? stageOf[i - 1] : (stageOf[i - 1] ?? -1) + 1))
+  const anyTogether = stageOf.some((s, i) => i > 0 && s === stageOf[i - 1])
+  const inStage = (s: number) => stageOf.map((v, i) => (v === s ? i : -1)).filter((i) => i >= 0)
+
   for (const b of beats) {
     switch (b.kind) {
       case 'intro':
@@ -144,6 +152,13 @@ export function buildCustomStory(beats: CustomBeat[], tone: Tone): StoryDef {
     {},
   ]
   def.push({ kind: 'finale', endings, victory: true })
+  // Without parallel steps `after` stays unset, so the story is the plain chain it always was.
+  if (anyTogether) {
+    def.forEach((beat, i) => {
+      const s = i < stageOf.length ? stageOf[i] : (stageOf[stageOf.length - 1] ?? -1) + 1
+      beat.after = s === 0 ? [] : inStage(s - 1)
+    })
+  }
 
   return {
     id: 'my_story',

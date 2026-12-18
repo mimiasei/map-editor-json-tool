@@ -20,6 +20,10 @@ Velg en av de ferdige historiene, **Bygg min egen**, eller **Jeg har min egen id
 - **Bygg min egen** lar deg stable trinn: en innledning, besøke steder, erobre en by, beseire en hær, samle gull, vente ut et antall dager, en belønning og spillervalg. En avslutning legges til for deg og reagerer på valgene.
 - **Jeg har min egen idé** gjør noen få setninger fra deg selv, på et hvilket som helst språk, om til en historie av samme slag. Den krever tekstskriveren (se nedenfor).
 
+## Trinn som går samtidig
+
+Huk av **Starter samtidig med forrige trinn (neste trinn venter på begge)** på et trinn i **Bygg min egen** for å kjøre det samtidig med trinnet over. Trinnet etter en gruppe starter først når alle trinnene i gruppen er ferdige. Et sted som besøkes før trinnet har startet, teller ikke. Ikke testet i spillet.
+
 ## Peke på kartet ditt
 
 Hver historie ber om noen ting fra kartet ditt, for eksempel en by å erobre eller steder å besøke. Veiviseren fyller inn forslag slik at du bare kan godta dem. For å endre ett, søk etter navn eller bruk knappen med nålen for å klikke på det i Kartrutenettet.

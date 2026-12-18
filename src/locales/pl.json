@@ -3843,6 +3843,7 @@
       "needsTheTextWriterSet": "Wymaga pisarza tekstów. Skonfiguruj go powyżej, aby z tego skorzystać.",
       "aYoungHeirHasVanished": "Młody dziedzic zniknął z nawiedzonych wrzosowisk. Gracz podąża za plotkami do trzech starych miejsc, a potem musi zdecydować, komu zaufać…",
       "addStepsInTheOrder": "Dodawaj kroki w kolejności, w jakiej mają się wydarzyć. Zakończenie zostanie dodane za Ciebie.",
+      "startsWithPrevious": "Zaczyna się razem z poprzednim krokiem (następny krok czeka na oba)",
       "openAMapFileFirst": "Najpierw otwórz plik .map, aby można było wybierać miejsca na mapie. Możesz też wpisać nazwy obiektów.",
       "tone": "Ton",
       "textLength": "Długość tekstu",
@@ -4004,6 +4005,7 @@
         "cursed_moor": "Przeklęte wrzosowiska",
         "long_siege": "Długie oblężenie",
         "border_oath": "Przysięga pogranicza",
+        "three_roads": "Trzy drogi",
         "my_story": "Moja historia",
         "my_idea": "Moja historia"
       },
@@ -4011,6 +4013,7 @@
         "cursed_moor": "Dziwne światła i zaginiony dziedzic. Podążaj za wskazówkami, a potem wskaż winnego.",
         "long_siege": "Nadciąga wróg. Zdecyduj, jak się przygotować, a potem trwaj do przybycia pomocy.",
         "border_oath": "Zdobądź miasto na pograniczu, zdecyduj, jak traktować jego mieszkańców, i stawiaj czoła watażce, który czeka dalej.",
+        "three_roads": "Trzy tropy, które można podążać w dowolnej kolejności. Gdy wszystkie trzy są zakończone, podejmij decyzję.",
         "my_story": "Historia złożona przez Ciebie z kroków.",
         "my_idea": "Zbudowana z Twojego własnego pomysłu."
       },
@@ -4019,7 +4022,10 @@
         "showdown": "Miejsce rozstrzygnięcia",
         "stronghold": "Twoja twierdza",
         "border_town": "Miasto na pograniczu",
-        "warlord": "Armia watażki"
+        "warlord": "Armia watażki",
+        "road_visit": "Pierwszy trop: miejsce do odwiedzenia",
+        "road_town": "Drugi trop: miasto do zdobycia",
+        "road_army": "Trzeci trop: armia do pokonania"
       },
       "customSlots": {
         "visit": "Miejsca do odwiedzenia (część {{n}})",

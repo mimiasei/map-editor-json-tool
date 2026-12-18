@@ -20,6 +20,10 @@ Wählen Sie eine der fertigen Geschichten, **Eigene bauen** oder **Ich habe eine
 - **Eigene bauen** lässt Sie Schritte stapeln: eine Einleitung, Orte besuchen, eine Stadt erobern, eine Armee besiegen, Gold sammeln, eine Anzahl Tage abwarten, eine Belohnung und Spielerentscheidungen. Ein Ende wird für Sie hinzugefügt und reagiert auf die Entscheidungen.
 - **Ich habe eine eigene Idee** macht aus ein paar eigenen Sätzen in beliebiger Sprache dieselbe Art von Geschichte. Sie erfordert den Textschreiber (siehe unten).
 
+## Schritte, die gleichzeitig laufen
+
+Haken Sie bei einem Schritt in **Eigene bauen** **Startet zusammen mit dem vorherigen Schritt (der nächste Schritt wartet auf beide)** an, damit er zugleich mit dem Schritt darüber läuft. Der Schritt nach einer Gruppe beginnt erst, wenn alle Schritte der Gruppe erledigt sind. Ein Ort, der vor dem Start seines Schritts besucht wird, zählt nicht. Im Spiel nicht getestet.
+
 ## Auf Ihre Karte zeigen
 
 Jede Geschichte verlangt ein paar Dinge von Ihrer Karte, etwa eine zu erobernde Stadt oder Orte zum Besuchen. Der Assistent füllt Vorschläge aus, die Sie einfach übernehmen können. Um einen zu ändern, suchen Sie nach Namen oder klicken Sie mit der Pin-Schaltfläche darauf im Kartenraster.

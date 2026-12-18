@@ -3789,6 +3789,7 @@
       "needsTheTextWriterSet": "Nécessite le rédacteur de texte. Configurez-le ci-dessus pour l'utiliser.",
       "aYoungHeirHasVanished": "Un jeune héritier a disparu d'une lande hantée. Le joueur suit des rumeurs jusqu'à trois lieux anciens, puis doit décider à qui faire confiance…",
       "addStepsInTheOrder": "Ajoutez les étapes dans l'ordre où elles doivent se dérouler. Une fin est ajoutée pour vous.",
+      "startsWithPrevious": "Démarre en même temps que l'étape précédente (l'étape suivante attend les deux)",
       "openAMapFileFirst": "Ouvrez d'abord un fichier .map pour pouvoir choisir des lieux de votre carte. Vous pouvez aussi saisir des noms d'objets.",
       "tone": "Ton",
       "textLength": "Longueur du texte",
@@ -3946,6 +3947,7 @@
         "cursed_moor": "La Lande maudite",
         "long_siege": "Le Long Siège",
         "border_oath": "Le Serment de la frontière",
+        "three_roads": "Trois chemins",
         "my_story": "Mon histoire",
         "my_idea": "Mon histoire"
       },
@@ -3953,6 +3955,7 @@
         "cursed_moor": "Des lueurs étranges et un héritier disparu. Suivez les indices, puis désignez le coupable.",
         "long_siege": "Un ennemi approche. Décidez comment vous préparer, puis tenez bon jusqu'à l'arrivée des renforts.",
         "border_oath": "Prenez une ville frontalière, choisissez comment traiter ses habitants, puis affrontez le seigneur de guerre au-delà.",
+        "three_roads": "Trois pistes à suivre dans l'ordre de votre choix. Quand les trois sont terminées, tranchez.",
         "my_story": "Une histoire que vous assemblez à partir d'étapes.",
         "my_idea": "Construite à partir de votre propre idée."
       },
@@ -3961,7 +3964,10 @@
         "showdown": "Lieu de l'affrontement",
         "stronghold": "Votre forteresse",
         "border_town": "Ville frontalière",
-        "warlord": "Armée du seigneur de guerre"
+        "warlord": "Armée du seigneur de guerre",
+        "road_visit": "Première piste : un lieu à visiter",
+        "road_town": "Deuxième piste : une ville à prendre",
+        "road_army": "Troisième piste : une armée à vaincre"
       },
       "customSlots": {
         "visit": "Lieux à visiter (partie {{n}})",

@@ -20,6 +20,10 @@ Pick one of the ready-made stories, **Build my own**, or **I have my own idea**.
 - **Build my own** lets you stack steps: an introduction, visiting places, capturing a town, defeating an army, gathering gold, waiting out a number of days, a reward, and player choices. An ending is added for you and reacts to the choices.
 - **I have my own idea** turns a few sentences of your own, in any language, into the same kind of story. It needs the text writer (see below).
 
+## Steps that run together
+
+Tick **Starts together with the previous step (the next step waits for both)** on a step in **Build my own** to run it at the same time as the step above it. The step after a group starts only when every step in the group is done. A place visited before its step has started does not count. Untested in the game.
+
 ## Pointing at your map
 
 Each story asks for a few things from your map, such as a town to capture or places to visit. The wizard fills in suggestions so you can just accept them. To change one, search by name or use the pin button to click it on the Map Grid.

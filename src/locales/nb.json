@@ -3736,6 +3736,7 @@
       "needsTheTextWriterSet": "Krever tekstskriveren. Sett den opp ovenfor for å bruke dette.",
       "aYoungHeirHasVanished": "En ung arving har forsvunnet fra en hjemsøkt myr. Spilleren følger rykter til tre gamle steder, og må så bestemme hvem han kan stole på…",
       "addStepsInTheOrder": "Legg til trinn i den rekkefølgen de skal skje. En avslutning legges til for deg.",
+      "startsWithPrevious": "Starter samtidig med forrige trinn (neste trinn venter på begge)",
       "openAMapFileFirst": "Åpne en .map-fil først slik at steder på kartet kan velges. Du kan også skrive inn objektnavn.",
       "tone": "Tone",
       "textLength": "Tekstlengde",
@@ -3889,6 +3890,7 @@
         "cursed_moor": "Den forbannede myren",
         "long_siege": "Den lange beleiringen",
         "border_oath": "Grenseeden",
+        "three_roads": "Tre veier",
         "my_story": "Min historie",
         "my_idea": "Min historie"
       },
@@ -3896,6 +3898,7 @@
         "cursed_moor": "Merkelige lys og en forsvunnet arving. Følg sporene, og navngi så den skyldige.",
         "long_siege": "En fiende er på vei. Bestem hvordan du forbereder deg, og hold ut til hjelp kommer.",
         "border_oath": "Ta en grenseby, velg hvordan du behandler folkene der, og møt krigsherren bak.",
+        "three_roads": "Tre spor som kan følges i hvilken som helst rekkefølge. Når alle tre er ferdige, tar du avgjørelsen.",
         "my_story": "En historie du setter sammen av trinn.",
         "my_idea": "Bygget ut fra din egen idé."
       },
@@ -3904,7 +3907,10 @@
         "showdown": "Oppgjørssted",
         "stronghold": "Din festning",
         "border_town": "Grenseby",
-        "warlord": "Krigsherrens hær"
+        "warlord": "Krigsherrens hær",
+        "road_visit": "Første spor: et sted å besøke",
+        "road_town": "Andre spor: en by å ta",
+        "road_army": "Tredje spor: en hær å beseire"
       },
       "customSlots": {
         "visit": "Steder å besøke (del {{n}})",
