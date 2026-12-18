@@ -210,6 +210,13 @@ export function assignZoneBiomes(zones: ZoneSpec[], rng: () => number, enabledBi
   const neutralPool = neutralBiomes.length > 0 ? neutralBiomes : NEUTRAL_ZONE_BIOMES
   const biomeByZone = new Map<number, BiomeId>()
   let playerIndex = 0
+  // Shuffled once per map: walking the list in fixed order gave 4-player maps Temple, Necropolis, Schism and Grove every time, and
+  // Hive and Dungeon (the last two entries) only appeared with 5-6 players.
+  const shuffledPlayerPool = [...playerPool]
+  for (let i = shuffledPlayerPool.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1))
+    ;[shuffledPlayerPool[i], shuffledPlayerPool[j]] = [shuffledPlayerPool[j], shuffledPlayerPool[i]]
+  }
   for (const zone of zones) {
     const templateBiome = templateBiomeByZoneId?.get(zone.id)
     if (zone.kind === 'player') {
@@ -221,7 +228,7 @@ export function assignZoneBiomes(zones: ZoneSpec[], rng: () => number, enabledBi
       // With a random starting faction the land is not tied to a faction, so a
       // player zone may take any enabled biome (repeats allowed).
       const freePool = [...new Set([...playerPool, ...neutralPool])]
-      const cycled = freePlayerBiomes ? freePool[Math.floor(rng() * freePool.length)] : playerPool[playerIndex++ % playerPool.length]
+      const cycled = freePlayerBiomes ? freePool[Math.floor(rng() * freePool.length)] : shuffledPlayerPool[playerIndex++ % shuffledPlayerPool.length]
       biomeByZone.set(zone.id, templateBiome ?? cycled)
     } else {
       biomeByZone.set(zone.id, templateBiome ?? neutralPool[Math.floor(rng() * neutralPool.length)])
