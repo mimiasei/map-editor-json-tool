@@ -422,3 +422,22 @@ export async function pickCoreZip(): Promise<string | null> {
   })
   return typeof path === 'string' ? path : null
 }
+
+// ─── Dev screenshots ──────────────────────────────────────────────────────────
+
+/** PNG of what the app window shows now (desktop build, Windows only). */
+export async function captureWindowPng(): Promise<Uint8Array> {
+  const { invoke } = await import('@tauri-apps/api/core')
+  return new Uint8Array(await invoke<ArrayBuffer>('capture_webview'))
+}
+
+/** Writes a PNG into the system's screenshot folder (Pictures/Screenshots, where Print Screen saves), and returns the path. */
+export async function saveScreenshotPng(fileName: string, png: Uint8Array): Promise<string> {
+  const { pictureDir, join } = await import('@tauri-apps/api/path')
+  const { mkdir, writeFile } = await import('@tauri-apps/plugin-fs')
+  const dir = await join(await pictureDir(), 'Screenshots')
+  await mkdir(dir, { recursive: true })
+  const path = await join(dir, fileName)
+  await writeFile(path, png)
+  return path
+}

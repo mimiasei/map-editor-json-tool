@@ -145,8 +145,9 @@ export default function MapFromImageView({ onClose, onCreated }: Props) {
         if (hints.forest.length > 0) store.paint(hints.forest, REGION_FOREST, hints.sizeX, hints.sizeZ)
         if (hints.mountain.length > 0) store.paint(hints.mountain, REGION_MOUNTAIN, hints.sizeX, hints.sizeZ)
       }
-      if (planned.current) usePendingPlanStore.getState().set(planned.current, useMapDocumentStore.getState().documentSerial, true, cityNotes)
-      logInfo(`Created map from image: ${result.name} (${p.size.sizeX}x${p.size.sizeZ}, ${p.mask.stats.waterPct}% water${painted ? ', with fills' : ''}${planned.current ? ', plan sent to Generate on map to finish' : ''})`)
+      // The map is finished by Generate on map right away, with the plan when there is one: what was painted in this window is the last word on the land.
+      usePendingPlanStore.getState().set(planned.current, useMapDocumentStore.getState().documentSerial, true, cityNotes)
+      logInfo(`Created map from image: ${result.name} (${p.size.sizeX}x${p.size.sizeZ}, ${p.mask.stats.waterPct}% water${painted ? ', with fills' : ''}${planned.current ? ', plan sent to Generate on map to finish' : ', sent to Generate on map to finish'})`)
       for (const note of cityNotes) logInfo(note)
       onCreated({ name: result.name, warnings: result.warnings })
       onClose()

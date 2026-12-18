@@ -52,6 +52,7 @@ export const HOTKEY_DEFS: readonly HotkeyDef[] = [
   { id: 'gridInvertSelection', scope: 'mapGrid', group: 'mapClipboard', defaultCombo: 'mod+shift+i' },
   { id: 'gridFlip', scope: 'mapGrid', group: 'mapClipboard', defaultCombo: 'x' },
   { id: 'gridRotate', scope: 'mapGrid', group: 'mapClipboard', defaultCombo: 'r' },
+  { id: 'gridRepeat', scope: 'mapGrid', group: 'mapClipboard', defaultCombo: 't' },
   // Unbound by default: no key is free for it. The label is the minimap's own title.
   { id: 'gridMinimap', scope: 'mapGrid', group: 'mapTools', defaultCombo: 'm', labelKey: 'mapGrid.minimap.title' },
   gridTool('toolTerrain', 'mapGrid.mapGridDialog.terrain'),
@@ -70,7 +71,6 @@ export const HOTKEY_DEFS: readonly HotkeyDef[] = [
   gridTool('toolTrees', 'mapGrid.mapGridDialog.trees'),
   gridTool('toolWalkables', 'mapGrid.mapGridDialog.walkables'),
   gridTool('toolPlayerAreas', 'mapGrid.mapGridDialog.playerAreas'),
-  gridTool('toolRegions', 'mapGrid.mapGridDialog.regions.title'),
   gridTool('toolEraser', 'mapGrid.mapGridDialog.eraser'),
   gridTool('toolSelect', 'mapGrid.mapGridDialog.copy.select'),
   gridTool('toolReach', 'mapGrid.reach.title'),

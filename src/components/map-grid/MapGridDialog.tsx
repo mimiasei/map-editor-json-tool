@@ -14,9 +14,6 @@
 import { biomeName, waterTypeName, roadTypeName } from '@/lib/map-grid/terrain-names'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useBackgroundImageStore } from '@/store/useBackgroundImageStore'
-import { useRegionHintsStore, REGION_FOREST, REGION_MOUNTAIN } from '@/store/useRegionHintsStore'
-import { useRegionTool, SNOW_BIOME, type RegionKind } from './useRegionTool'
-import ImageMapGuide from './ImageMapGuide'
 import { findMapObject } from '@/lib/catalog/map-object-lookup'
 import { localName } from '@/lib/catalog/local-name'
 import type { PointerEvent as ReactPointerEvent, WheelEvent as ReactWheelEvent, MouseEvent as ReactMouseEvent } from 'react'
@@ -36,7 +33,7 @@ import { isDefaultDepthOrder, isFxSid, layerOrder, orderStack } from '@/lib/map-
 import { useCatalogStore } from '@/store/useCatalogStore'
 import { useScenarioStore } from '@/store/useScenarioStore'
 import { useMapGridStore } from '@/store/useMapGridStore'
-import { combineMask, edgeBand, filterNodes, invertMask, maskCount, maskFromNodes, maskOutline, placementAllowed } from '@/lib/map-grid/selection-mask'
+import { combineMask, edgeBand, filterNodes, invertMask, maskCount, maskFromNodes, maskOutlinePath, placementAllowed } from '@/lib/map-grid/selection-mask'
 import { CatalogIcon } from '@/lib/catalog/thumbnails'
 import {
   buildTileIndex,
@@ -83,12 +80,14 @@ import { RENDER_PX_PER_TILE } from '@/lib/object-render/render-index'
 import { buildTexturePatterns, drawBiomeEdgeFade, textureKeyFor, textureScale, useBiomeTextures, useTextureLoadProgress, type TextureKey } from '@/lib/map-grid/terrain-textures'
 import { computeShapeChanges } from '@/lib/map-grid/river-shape'
 import { riverSid, useRiverSprites } from '@/lib/map-grid/river-tiles'
+import { lineTiles } from '@/lib/map-grid/line-tiles'
+import { planBridges } from '@/lib/map-grid/road-bridges'
 import { buildLoneRoadTiles, buildRoadSegments, drawRoads, useRoadStrokes } from '@/lib/map-grid/road-strokes'
 import { connectedDirections } from '@/lib/map-grid/tile-connectivity'
 import { floodFillRegion } from '@/lib/map-grid/flood-fill'
 import { colorForZone } from '@/lib/map-grid/zone-colors'
 import { computeRectangleBounds, nodesInRectangle, type RectangleBounds } from '@/lib/map-grid/rectangle'
-import { copyObjects, flipHorizontal, isCopyable, planPaste, rotateClockwise, rotateObjectsClockwise } from '@/lib/map-grid/clipboard'
+import { copyObjects, type GroundTile, flipHorizontal, isCopyable, planPaste, rotateClockwise, rotateObjectsClockwise } from '@/lib/map-grid/clipboard'
 import { combineSelection, keysInRectangle, keysOnNodes } from '@/lib/map-grid/selection'
 import { applyPaste, type PasteResult } from '@/lib/map-grid/paste-apply'
 import { buildFuzzyObstaclePools, buildTreePools, buildWalkablePools, computeFuzzyDistances, computeStrokeBoundingSize, mergeStrokeDecisions, rebalanceGrass, sampleFuzzyObstacles } from '@/lib/map-grid/fuzzy-obstacle'
@@ -108,7 +107,7 @@ import ToolBrushSettings from '@/components/map-grid/ToolBrushSettings'
 import ToolButton from '@/components/map-grid/ToolButton'
 import EncounterScalerDialog from '@/components/map-grid/EncounterScalerDialog'
 import PrefabLibraryPopover from '@/components/map-grid/PrefabLibraryPopover'
-import SelectionToaster from '@/components/map-grid/SelectionToaster'
+import SelectionToolRow, { type RepeatAction } from '@/components/map-grid/SelectionToolRow'
 import PaintToaster from '@/components/map-grid/PaintToaster'
 import MapGridMinimap from '@/components/map-grid/MapGridMinimap'
 import { PLAYER_START_SIDS } from '@/lib/map-grid/reachability-validation'
@@ -119,8 +118,8 @@ import RenameEntitySidDialog from '@/components/tree/RenameEntitySidDialog'
 import SetDisplayNameDialog from '@/components/tree/SetDisplayNameDialog'
 import HeroEditorDialog from '@/components/tree/HeroEditorDialog'
 import { buildEntityUsageMap, describeEntityUsage } from '@/lib/entity-usage'
-import { isTauri, openImageFile } from '@/lib/native-fs'
-import { useMapDocumentStore } from '@/store/useMapDocumentStore'
+import { captureWindowPng, isTauri, openImageFile, saveScreenshotPng } from '@/lib/native-fs'
+import { useMapDocumentStore, containerToRawBlocks } from '@/store/useMapDocumentStore'
 import { useHotkeys } from '@/hooks/useHotkeys'
 import { useViewBridgeStore } from '@/store/useViewBridgeStore'
 import { useOnboardingStore } from '@/store/useOnboardingStore'
@@ -128,7 +127,11 @@ import type { SubjectKey } from '@/lib/trigger-subjects'
 import type { MapSaveEdit } from '@/lib/map-save'
 import { stepRotation } from '@/lib/map-write'
 import { randomDecorRotation } from '@/lib/h3-import/scenery-clusters'
-import { logError } from '@/lib/logger'
+import { logError, logInfo } from '@/lib/logger'
+import { HERO_SHOT_HEIGHT, HERO_SHOT_WIDTH, type HeroShotsRequest } from '@/components/common/DevMenuDialog'
+import { fillArea } from '@/lib/rmg/fill-area'
+import { createSeededRng } from '@/lib/rmg/seeded-rng'
+import { extractMapContext } from '@/lib/map-extract'
 import UndockButton from '@/components/panels/UndockButton'
 import { BookBookmark, Footprints, SELECT_CURSOR, SELECT_CURSOR_ADD, SELECT_CURSOR_SUBTRACT } from '@/components/ui/icons'
 import { useReachStore } from '@/store/useReachStore'
@@ -172,7 +175,6 @@ import {
     Milestone,
     Waves,
     Trees,
-    MountainSnow,
     Flower2,
     Loader2,
     TrendingUpDown,
@@ -193,6 +195,7 @@ import {
   RectSelect,
 } from '@/components/ui/icons'
 import { sampleResource } from '@/lib/map-grid/resource-pool'
+import { cn } from '@/lib/utils'
 import { useTranslation, Trans } from 'react-i18next'
 
 // ─── Layout constants ────────────────────────────────────────────────────────
@@ -202,7 +205,6 @@ const TOOLBAR_ROW_H = 'min-h-9'
 
 const BASE_CELL_PX = 32
 const SELECT_SHAPE_KEY = 'oe-map-grid-select-shape'
-const ZOOM_SETTLE_MS = 1000
 const MIN_SCALE = 0.05
 const MAX_SCALE = 4
 
@@ -371,9 +373,6 @@ const mapBadgeOwner = (o: PlacedObject): number | undefined =>
 const isSingleTileSid = (sid: string | null): boolean =>
   sid === 'city-spawner' || sid === 'hero-spawner' || sid === 'random-hero'
 
-const REGION_SWATCH: Record<RegionKind, string> = { forest: '#228b22', mountain: '#7a7a7a', arctic: '#dbe9ff', erase: '#c04040' }
-const REGION_HINT_COLOR: Record<number, string | undefined> = { [REGION_FOREST]: 'rgba(34,139,34,0.5)', [REGION_MOUNTAIN]: 'rgba(120,120,120,0.6)' }
-const REGION_STAGED_COLOR: Record<RegionKind, string> = { forest: 'rgba(34,139,34,0.5)', mountain: 'rgba(120,120,120,0.6)', arctic: 'rgba(219,233,255,0.6)', erase: 'rgba(192,64,64,0.35)' }
 
 export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }: Props) {
   const { t } = useTranslation()
@@ -541,12 +540,9 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
 
   const [settings, setSettings] = useState(loadMapGridSettings)
   // How finely each layer is drawn (draw-quality.ts). Below iconFromPx on-screen pixels per tile icons aren't legible: canvas swatches only.
-  // With the Fast zoom setting on, the costly layers (cliffs, water, roads/rivers) are hidden with CSS while the wheel zooms and for
-  // ZOOM_SETTLE_MS after. Their canvases are left as drawn (never resized or redrawn), so a big map zooms smoothly and they reappear at once.
-  const [wheelZooming, setWheelZooming] = useState(false)
-  const wheelTimerRef = useRef<number | null>(null)
   const quality = useMemo(() => resolveDrawQuality(settings.drawQuality, settings.drawQualityCustom), [settings.drawQuality, settings.drawQualityCustom])
-  const iconLodPx = quality.objects.iconFromPx
+  // Always show objects: no zoom-out limit, so icons never give way to the swatches.
+  const iconLodPx = settings.alwaysShowObjects ? 0 : quality.objects.iconFromPx
   // Subscribing makes the grid redraw as a render job adds images; hasObjectRender/objectRender read the same store.
   const renderIndex = useObjectRenderStore((s) => s.index)
   const updateSettings = (next: typeof settings) => {
@@ -611,6 +607,8 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   // Objects the eraser has swept over in the stroke still being held. They are hidden at once so the erasing is seen as it happens, and
   // deleted together on release (one undo step), see commitEraserStroke.
   const [erasedKeys, setErasedKeys] = useState<Set<string>>(new Set())
+  // Road and river tiles under the eraser's stroke so far: hidden while the stroke runs, deleted when it ends (like the objects in erasedKeys).
+  const [erasedLine, setErasedLine] = useState<Set<number>>(new Set())
 
   // Whether one object is drawn under the current filters. Each object on a stacked tile is judged on its own, so hiding the trees
   // shows the mine under one instead of an empty tile.
@@ -862,7 +860,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   // (checked first in onPointerDown) since a rectangle and a flood-fill are
   // two different selection shapes for the same "batch of nodes" concept.
   const [interactionMode, setInteractionMode] = useState<'freehand' | 'rectangle'>('freehand')
-  const rectangleDragRef = useRef<{ tool: 'terrain' | 'level' | 'obstacles' | 'trees' | 'interactable' | 'squad' | 'eraser' | 'resource' | 'zone' | 'regions' | 'objects' | 'select'; startX: number; startZ: number } | null>(null)
+  const rectangleDragRef = useRef<{ tool: 'terrain' | 'level' | 'obstacles' | 'trees' | 'interactable' | 'squad' | 'eraser' | 'resource' | 'zone' | 'objects' | 'select'; startX: number; startZ: number } | null>(null)
   const [rectanglePreview, setRectanglePreview] = useState<RectangleBounds | null>(null)
   // Shift (square) and Alt (from the centre) change a rectangle while it is dragged; the chip beside the rectangle shows them lit, and
   // pressing one without moving the mouse still updates it (the last pointer tile is kept for that).
@@ -944,6 +942,8 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   const [roadBrush, setRoadBrush] = useState<1 | 2 | null>(null)
   const [paintRoadStaged, setPaintRoadStaged] = useState<Map<number, number>>(new Map())
   const roadPaintingRef = useRef(false)
+  /** The last tile of the road stroke, so a fast drag that skips tiles is filled in. */
+  const lastRoadNodeRef = useRef<number | null>(null)
 
   // Elevation tint, merged with any in-progress (not yet committed) Level
   // drag stroke — same merge-before-render pattern issue #195 Phase 1
@@ -1100,7 +1100,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   /** Selected tiles that are within the fuzzy edge's width of the area's border (object tools place only walkable objects there). */
   const areaEdge = useMemo(() => (areaMask && fuzzyEdge ? edgeBand(areaMask, sizeX, sizeZ, fuzzyEdgeWidth) : null), [areaMask, fuzzyEdge, fuzzyEdgeWidth, sizeX, sizeZ])
   // The outline as one SVG path in the map's own pixels (the zoomed content div scales it).
-  const areaOutlinePath = useMemo(() => (areaMask ? maskOutline(areaMask, sizeX, sizeZ).map(([x1, z1, x2, z2]) => `M${x1 * BASE_CELL_PX} ${(sizeZ - z1) * BASE_CELL_PX}L${x2 * BASE_CELL_PX} ${(sizeZ - z2) * BASE_CELL_PX}`).join('') : ''), [areaMask, sizeX, sizeZ])
+  const areaOutlinePath = useMemo(() => (areaMask ? maskOutlinePath(areaMask, sizeX, sizeZ, BASE_CELL_PX) : ''), [areaMask, sizeX, sizeZ])
   // The tools' callbacks outlive a render, so they read the area through a ref.
   const areaRef = useRef<{ mask: Uint8Array; edge: Uint8Array | null; sizeX: number; sizeZ: number } | null>(null)
   areaRef.current = areaMask ? { mask: areaMask, edge: areaEdge, sizeX, sizeZ } : null
@@ -1133,9 +1133,11 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   const deselectArea = () => setSelectionMask(null)
   const invertArea = () => setSelectionMask(areaMask ? invertMask(areaMask) : null)
   const eraserDragRef = useRef<Set<number> | null>(null)
-  const stopEraser = () => { setEraserActive(false); setErasedKeys((prev) => (prev.size ? new Set() : prev)) }
+  const stopEraser = () => { setEraserActive(false); setErasedKeys((prev) => (prev.size ? new Set() : prev)); setErasedLine((prev) => (prev.size ? new Set() : prev)) }
   // The tile index registers an object on every footprint cell, the same overlap rule commitEraserStroke deletes by.
   const hideErasedAt = useCallback((tiles: number[]) => {
+    const lines = tiles.filter((n) => (roadsMap[n] ?? 0) !== 0 || riverNodes.has(n))
+    if (lines.length > 0) setErasedLine((prev) => (lines.every((n) => prev.has(n)) ? prev : new Set([...prev, ...lines])))
     setErasedKeys((prev) => {
       let next: Set<string> | null = null
       for (const n of tiles) {
@@ -1147,9 +1149,10 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
       }
       return next ?? prev
     })
-  }, [tileIndex])
+  }, [tileIndex, roadsMap, riverNodes])
   const commitEraserStroke = useCallback((nodes: number[]) => {
     setErasedKeys(new Set())
+    setErasedLine(new Set())
     if (nodes.length === 0) return
     const erased = new Set(nodes)
     // Match by footprint overlap (resolveFootprintCells — the same function
@@ -1308,20 +1311,6 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     applyEdit({ kind: 'paintZone', changes }, 'paint player area')
   }, [paintZoneStaged, applyEdit])
 
-  // ── Regions tool: forest / mountain hints and Snow terrain (see useRegionTool.ts) ──
-  const regions = useRegionTool({
-    sizeX, sizeZ,
-    paintArctic: (nodes) => applyEdit({ kind: 'paintTerrain', changes: nodes.map((node) => ({ node, biomeId: SNOW_BIOME })) }, 'paint arctic'),
-  })
-  const stageRegionNode = (node: number, armed: RegionKind) =>
-    regions.stage(limitToArea(tilesInRadius(node % sizeX, Math.floor(node / sizeX), brushRadius, sizeX, sizeZ, brushDisperse)), armed)
-  const regionHints = useRegionHintsStore((st) => st.hints)
-  const regionHintsVisible = useRegionHintsStore((st) => st.visible)
-  const regionTileCount = useRegionHintsStore((st) => st.forestTiles + st.mountainTiles)
-  const [imageGuideClosed, setImageGuideClosed] = useState(false)
-  useEffect(() => { setImageGuideClosed(false) }, [backgroundImageUrl])
-  const cityCount = useMemo(() => placedObjects.filter((o) => o.sid === 'city-spawner' || o.sid === 'random-city').length, [placedObjects])
-
   // Bucket fill boundary (user-specified, 2026-09-14): flows through
   // unpainted tiles AND tiles already in the SAME zone id (so bucket-filling
   // can "top up" a zone without swallowing a neighbor), stops at any
@@ -1403,7 +1392,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     }
     return false
   }, [levelsMap, sizeX, sizeZ])
-  const applyRectangleFill = useCallback((tool: 'terrain' | 'level' | 'obstacles' | 'trees' | 'interactable' | 'squad' | 'eraser' | 'resource' | 'zone' | 'regions', bounds: RectangleBounds) => {
+  const applyRectangleFill = useCallback((tool: 'terrain' | 'level' | 'obstacles' | 'trees' | 'interactable' | 'squad' | 'eraser' | 'resource' | 'zone', bounds: RectangleBounds) => {
     const nodes = limitToArea(nodesInRectangle(bounds, sizeX))
     if (nodes.length === 0) return
     if (tool === 'obstacles') {
@@ -1466,10 +1455,6 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
       return
     }
 
-    if (tool === 'regions') {
-      if (regions.kind !== null) regions.applyNodes(nodes, regions.kind)
-      return
-    }
     if (tool === 'zone' && paintZone !== null) {
       applyEdit({ kind: 'paintZone', changes: nodes.map((n) => ({ node: n, zoneId: paintZone })) }, 'paint player area')
       return
@@ -1485,7 +1470,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
       applyEdit({ kind: 'paintLevel', changes }, 'paint level')
       spreadWaterOver(changes)
     }
-  }, [sizeX, sizeZ, paintBiome, levelBrush, paintZone, regions.kind, regions.applyNodes, applyEdit, spreadWaterOver, commitObstacleStroke, commitTreeStroke, commitEraserStroke, interactablePools, interactableBiomePurity, interactableAllowHighContrast, squadDifficulties, settings.squadDifficultyRanges, settings.squadRandomWeights, squadBiomePurity, squadPlaceResourceAbove, resourceGuardBelow, tilesMap])
+  }, [sizeX, sizeZ, paintBiome, levelBrush, paintZone, applyEdit, spreadWaterOver, commitObstacleStroke, commitTreeStroke, commitEraserStroke, interactablePools, interactableBiomePurity, interactableAllowHighContrast, squadDifficulties, settings.squadDifficultyRanges, settings.squadRandomWeights, squadBiomePurity, squadPlaceResourceAbove, resourceGuardBelow, tilesMap])
 
   // True while an elevation (Level or Ramp) stroke is down. The cliff pieces are heavy to draw and every pointer move changes the staged
   // elevation, so the cliff layer is left as it was (not redrawn) for the stroke and redrawn once when the button is released; the tiles being
@@ -1549,6 +1534,17 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   // Always exactly one tile, never scaled by brushRadius (user-requested —
   // a real road is a single-tile-wide path, unlike Terrain/Level/Obstacles/
   // Trees/Ramp which are legitimately area brushes).
+  // A road or river stroke and the bridges it makes, as one undo step.
+  const applyEdits = useCallback((touched: number[], edit: MapSaveEdit, label: string, roadIds: ArrayLike<number>, riverShapes: ReadonlyMap<number, number>) => {
+    const catalogById = new Map((catalog?.mapObjects ?? []).map((o) => [o.id, o]))
+    const plan = planBridges({ sizeX, sizeZ, roadIds, riverShapes, waterMap, placedObjects, catalogById, touched })
+    if (plan.add.length === 0 && plan.remove.length === 0) { applyEdit(edit, label); return }
+    useMapDocumentStore.getState().applyEditsAsOne((apply) => {
+      apply(edit)
+      for (const r of plan.remove) apply({ kind: 'deleteObject', entityType: r.entityType, entityId: r.entityId })
+      for (const a of plan.add) apply({ kind: 'addObject', entityType: 0, sid: a.sid, node: a.node, rotation: a.rotation })
+    })
+  }, [catalog, sizeX, sizeZ, waterMap, placedObjects, applyEdit])
   const stageRoadNode = useCallback((node: number, roadId: number) => {
     if (!inArea(node) || paintRoadStaged.get(node) === roadId) return
     setPaintRoadStaged((prev) => {
@@ -1561,8 +1557,13 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     if (paintRoadStaged.size === 0) return
     const changes = [...paintRoadStaged.entries()].map(([node, roadId]) => ({ node, roadId }))
     setPaintRoadStaged(new Map())
-    applyEdit({ kind: 'paintRoad', changes }, 'paint road')
-  }, [paintRoadStaged, applyEdit])
+    // A road that now crosses a straight river gets its bridge, in the same undo step.
+    const roadIds = Array.from({ length: sizeX * sizeZ }, (_, n) => roadsMap[n] ?? 0)
+    for (const c of changes) roadIds[c.node] = c.roadId
+    const riverShapes = new Map<number, number>()
+    for (const [n, r] of riverNodes) if (!r.isWaterfall) riverShapes.set(n, r.s)
+    applyEdits(changes.map((c) => c.node), { kind: 'paintRoad', changes }, 'paint road', roadIds, riverShapes)
+  }, [paintRoadStaged, applyEdit, applyEdits])
 
   // ── Ramp — paintRampStaged declared earlier (near rampDirectionMap) so
   // that memo can merge in live-preview data without a temporal-dead-zone
@@ -1766,8 +1767,12 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
       }
     }
     const changes = computeShapeChanges(affected, mergedSet, sizeX, sizeZ)
-    applyEdit({ kind: 'paintRiver', changes }, 'paint river')
-  }, [riverNodes, sizeX, sizeZ, applyEdit])
+    // A river that now crosses a road gets the bridge too, in the same undo step.
+    const riverShapes = new Map<number, number>()
+    for (const [n, r] of riverNodes) if (!r.isWaterfall) riverShapes.set(n, r.s)
+    for (const c of changes) riverShapes.set(c.node, c.s)
+    applyEdits(newNodes, { kind: 'paintRiver', changes }, 'paint river', Array.from({ length: sizeX * sizeZ }, (_, n) => roadsMap[n] ?? 0), riverShapes)
+  }, [riverNodes, roadsMap, sizeX, sizeZ, applyEdit, applyEdits])
 
   const fitToViewport = useCallback(() => {
     if (!viewportEl || sizeX <= 0 || sizeZ <= 0) return
@@ -1955,22 +1960,6 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
       if (node !== null) stageZoneNode(node, paintZone)
       return
     }
-    // Regions — freehand or Rectangle, like Player Areas.
-    if (regions.kind !== null) {
-      const node = screenToNode(e.clientX, e.clientY, e.currentTarget.getBoundingClientRect())
-      if (interactionMode === 'rectangle') {
-        if (node !== null) {
-          e.currentTarget.setPointerCapture(e.pointerId)
-          rectangleDragRef.current = { tool: 'regions', startX: node % sizeX, startZ: Math.floor(node / sizeX) }
-          setRectanglePreview({ minX: node % sizeX, maxX: node % sizeX, minZ: Math.floor(node / sizeX), maxZ: Math.floor(node / sizeX) })
-        }
-        return
-      }
-      regions.paintingRef.current = true
-      e.currentTarget.setPointerCapture(e.pointerId)
-      if (node !== null) stageRegionNode(node, regions.kind)
-      return
-    }
     // Same freehand-stroke idea for the Level brush.
     if (levelBrush !== null) {
       if (interactionMode === 'rectangle') {
@@ -2009,6 +1998,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
       roadPaintingRef.current = true
       e.currentTarget.setPointerCapture(e.pointerId)
       const node = screenToNode(e.clientX, e.clientY, e.currentTarget.getBoundingClientRect())
+      lastRoadNodeRef.current = node
       if (node !== null) stageRoadNode(node, roadBrush)
       return
     }
@@ -2316,12 +2306,6 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
       setHoveredNode(node)
       return
     }
-    if (regions.paintingRef.current && regions.kind !== null) {
-      const node = screenToNode(e.clientX, e.clientY, e.currentTarget.getBoundingClientRect())
-      if (node !== null) stageRegionNode(node, regions.kind)
-      setHoveredNode(node)
-      return
-    }
     if (levelPaintingRef.current && levelBrush !== null) {
       const node = screenToNode(e.clientX, e.clientY, e.currentTarget.getBoundingClientRect())
       if (node !== null) stageLevelNode(node, levelBrush)
@@ -2330,7 +2314,13 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     }
     if (roadPaintingRef.current && roadBrush !== null) {
       const node = screenToNode(e.clientX, e.clientY, e.currentTarget.getBoundingClientRect())
-      if (node !== null) stageRoadNode(node, roadBrush)
+      if (node !== null) {
+        // The tiles the pointer skipped since the last sample are part of the road too.
+        const last = lastRoadNodeRef.current
+        if (last !== null && last !== node) for (const between of lineTiles(last, node, sizeX)) stageRoadNode(between, roadBrush)
+        else stageRoadNode(node, roadBrush)
+        lastRoadNodeRef.current = node
+      }
       setHoveredNode(node)
       return
     }
@@ -2361,7 +2351,9 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     if (riverDragRef.current) {
       const node = screenToNode(e.clientX, e.clientY, e.currentTarget.getBoundingClientRect())
       if (node !== null && inArea(node) && riverDragRef.current[riverDragRef.current.length - 1] !== node) {
-        riverDragRef.current.push(node)
+        // The tiles the pointer skipped since the last sample are part of the river too.
+        const last = riverDragRef.current[riverDragRef.current.length - 1]
+        for (const between of last === undefined ? [node] : lineTiles(last, node, sizeX)) if (inArea(between) && !riverDragRef.current.includes(between)) riverDragRef.current.push(between)
         setRiverStaged(new Set(riverDragRef.current))
       }
       setHoveredNode(node)
@@ -2606,12 +2598,6 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
       commitZoneStroke()
       return
     }
-    if (regions.paintingRef.current) {
-      regions.paintingRef.current = false
-      if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId)
-      regions.commit()
-      return
-    }
     if (levelPaintingRef.current) {
       levelPaintingRef.current = false
       setElevationStroke(false)
@@ -2621,6 +2607,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     }
     if (roadPaintingRef.current) {
       roadPaintingRef.current = false
+      lastRoadNodeRef.current = null
       if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId)
       commitRoadStroke()
       return
@@ -2828,11 +2815,6 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     e.preventDefault()
     const rect = e.currentTarget.getBoundingClientRect()
     const factor = Math.exp(-e.deltaY * 0.001)
-    if (settings.fastZoom) {
-      setWheelZooming(true)
-      if (wheelTimerRef.current !== null) window.clearTimeout(wheelTimerRef.current)
-      wheelTimerRef.current = window.setTimeout(() => { wheelTimerRef.current = null; setWheelZooming(false) }, ZOOM_SETTLE_MS)
-    }
     zoomAt(e.clientX - rect.left, e.clientY - rect.top, factor)
   }
 
@@ -2858,6 +2840,73 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     () => placedObjects.filter((o) => o.type === 0 && PLAYER_START_SIDS.has(o.sid)).map((o) => ({ x: o.x, z: o.z, owner: o.spawnerInfo?.owner ?? -1 })),
     [placedObjects],
   )
+
+  // Dev menu > Hero shots: pans to random land spots and saves what the view shows there, at the current zoom, as screenshots for the start screen.
+  const [heroShotStatus, setHeroShotStatus] = useState('')
+  // The busy flag has its own ref: the object below is replaced on every render, so a flag on it would be reset on a stale copy and stay set.
+  const heroShotsBusyRef = useRef(false)
+  const heroShotsRef = useRef({ viewportEl, sizeX, sizeZ, scale: transform.scale, waterMap, centerOnTile })
+  heroShotsRef.current = { viewportEl, sizeX, sizeZ, scale: transform.scale, waterMap, centerOnTile }
+  useEffect(() => {
+    const onRequest = (e: Event) => {
+      const request = (e as CustomEvent<HeroShotsRequest>).detail
+      const live = heroShotsRef.current
+      if (!live.viewportEl || heroShotsBusyRef.current || live.sizeX <= 0) return
+      request.handled = true
+      heroShotsBusyRef.current = true
+      void (async () => {
+        const stamp = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14)
+        let saved = 0
+        try {
+          for (let i = 1; i <= request.count; i++) {
+            const cur = heroShotsRef.current
+            const rect = cur.viewportEl!.getBoundingClientRect()
+            const halfW = HERO_SHOT_WIDTH / window.devicePixelRatio / 2 / (BASE_CELL_PX * cur.scale)
+            const halfH = HERO_SHOT_HEIGHT / window.devicePixelRatio / 2 / (BASE_CELL_PX * cur.scale)
+            const between = (min: number, max: number) => (max > min ? min + Math.random() * (max - min) : (min + max) / 2)
+            let x = 0, z = 0
+            if (request.stay) {
+              // Only the dev dialog fading out needs to be waited for.
+              await new Promise((r) => setTimeout(r, 400))
+            } else {
+              for (let tries = 0; tries < 40; tries++) {
+                x = Math.floor(between(halfW, cur.sizeX - halfW)); z = Math.floor(between(halfH, cur.sizeZ - halfH))
+                if (!cur.waterMap[z * cur.sizeX + x]) break
+              }
+              setHeroShotStatus(`Hero shots: moving to ${i} of ${request.count}`)
+              cur.centerOnTile(x, z)
+              // Time for the icon layer and the textures to catch up with the new spot.
+              await new Promise((r) => setTimeout(r, 1800))
+            }
+            setHeroShotStatus('')
+            await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
+            const bitmap = await createImageBitmap(new Blob([await captureWindowPng()], { type: 'image/png' }))
+            const k = bitmap.width / window.innerWidth
+            if (rect.width * k < HERO_SHOT_WIDTH || rect.height * k < HERO_SHOT_HEIGHT) throw new Error(`the view is ${Math.round(rect.width * k)}x${Math.round(rect.height * k)} px, a shot needs ${HERO_SHOT_WIDTH}x${HERO_SHOT_HEIGHT}`)
+            const canvas = document.createElement('canvas')
+            canvas.width = HERO_SHOT_WIDTH; canvas.height = HERO_SHOT_HEIGHT
+            const sx = Math.round((rect.left + rect.width / 2) * k - HERO_SHOT_WIDTH / 2)
+            const sy = Math.round((rect.top + rect.height / 2) * k - HERO_SHOT_HEIGHT / 2)
+            canvas.getContext('2d')!.drawImage(bitmap, sx, sy, HERO_SHOT_WIDTH, HERO_SHOT_HEIGHT, 0, 0, HERO_SHOT_WIDTH, HERO_SHOT_HEIGHT)
+            bitmap.close()
+            const png = new Uint8Array(await (await new Promise<Blob>((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error('no image'))), 'image/png'))).arrayBuffer())
+            const path = await saveScreenshotPng(`hero-${stamp}-${String(i).padStart(2, '0')}.png`, png)
+            saved++
+            logInfo(`Hero shot saved: ${path} (${request.stay ? 'current view' : `tile ${x},${z}`})`)
+          }
+          setHeroShotStatus(`Hero shots: ${saved} saved in Pictures/Screenshots`)
+        } catch (err) {
+          logError(`Hero shots failed: ${err instanceof Error ? err.message : String(err)}`)
+          setHeroShotStatus(`Hero shots failed after ${saved}: ${err instanceof Error ? err.message : String(err)}`)
+        } finally {
+          heroShotsBusyRef.current = false
+          window.setTimeout(() => setHeroShotStatus(''), 6000)
+        }
+      })()
+    }
+    window.addEventListener('oe:dev-hero-shots', onRequest)
+    return () => window.removeEventListener('oe:dev-hero-shots', onRequest)
+  }, [])
 
   const zoomTo100 = useCallback(() => {
     setTransform((prev) => {
@@ -3266,9 +3315,9 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     if (!ctx) return
     ctx.clearRect(0, 0, canvas.width, canvas.height)
 
-    const mergedRoadId = (node: number): number => paintRoadStaged.get(node) ?? roadsMap[node] ?? 0
+    const mergedRoadId = (node: number): number => (erasedLine.has(node) ? 0 : paintRoadStaged.get(node) ?? roadsMap[node] ?? 0)
     const hasRoad = (node: number) => mergedRoadId(node) !== 0
-    const hasRiver = (node: number) => riverNodes.has(node) || riverStaged.has(node)
+    const hasRiver = (node: number) => (riverNodes.has(node) && !erasedLine.has(node)) || riverStaged.has(node)
 
     // Edge shading (user-requested, settings-flagged): darkest right at a
     // shaded edge, fading gradually toward the lighter base color at the
@@ -3408,7 +3457,8 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     const drawRiver = (node: number) => {
       const sid = (() => {
         const dirs = connectedDirections(node, hasRiver, sizeX, sizeZ)
-        const mask = riverNodes.get(node)?.s ?? (dirs.includes('E') ? 1 : 0) + (dirs.includes('W') ? 2 : 0) + (dirs.includes('N') ? 4 : 0) + (dirs.includes('S') ? 8 : 0)
+        // While the eraser runs, the pieces next to an erased tile are drawn from what is left, not from the shape stored for them.
+        const mask = (erasedLine.size === 0 ? riverNodes.get(node)?.s : undefined) ?? (dirs.includes('E') ? 1 : 0) + (dirs.includes('W') ? 2 : 0) + (dirs.includes('N') ? 4 : 0) + (dirs.includes('S') ? 8 : 0)
         return riverSid(mask, node)
       })()
       const sprite = strokedRivers ? riverSprites.get(sid) : undefined
@@ -3423,7 +3473,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
       target.drawImage(sprite, ((node % sizeX) + 0.5) * SUBPX - entry.ox * k, (sizeZ - 1 - Math.floor(node / sizeX) + 0.5) * SUBPX - entry.oy * k, sprite.width * k, sprite.height * k)
     }
     ctx.imageSmoothingQuality = 'high'
-    for (const node of riverNodes.keys()) drawRiver(node)
+    for (const node of riverNodes.keys()) if (!erasedLine.has(node)) drawRiver(node)
     for (const node of riverStaged) {
       if (!riverNodes.has(node)) drawRiver(node)
     }
@@ -3437,7 +3487,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
       }
       ctx.drawImage(riverLayer, 0, 0)
     }
-  }, [lineFeatureCanvasEl, waterSurface, settings.waterSurface, sizeX, sizeZ, roadsMap, paintRoadStaged, riverNodes, riverStaged, coveredLineNodes, iconsVisibleForSwatch, settings.lineFeatureShading, settings.lineFeatureTextures, lineTextures, roadStrokes, riverSprites, renderIndex, quality.lines])
+  }, [lineFeatureCanvasEl, waterSurface, settings.waterSurface, sizeX, sizeZ, roadsMap, paintRoadStaged, riverNodes, riverStaged, erasedLine, coveredLineNodes, iconsVisibleForSwatch, settings.lineFeatureShading, settings.lineFeatureTextures, lineTextures, roadStrokes, riverSprites, renderIndex, quality.lines])
 
   // ── Blocked-tile overlay canvas — a SEPARATE, top-stacked element (not one
   // more pass on canvasEl above) so the red tint paints over every tile
@@ -3556,26 +3606,6 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     }
     ctx.globalAlpha = 1
   }, [zoneCanvasEl, sizeX, sizeZ, settings.showPlayerAreas, customAreasPainting, paintZoneStaged])
-
-  // Regions hints: translucent green (forest) and grey (mountains), plus the stroke being drawn. Shown while a Regions brush is armed, or when the toggle is on.
-  const [regionCanvasEl, setRegionCanvasEl] = useState<HTMLCanvasElement | null>(null)
-  useEffect(() => {
-    if (!regionCanvasEl || sizeX <= 0 || sizeZ <= 0) return
-    regionCanvasEl.width = sizeX
-    regionCanvasEl.height = sizeZ
-    const ctx = regionCanvasEl.getContext('2d')
-    if (!ctx) return
-    ctx.clearRect(0, 0, sizeX, sizeZ)
-    // Hide hides the committed marks even while a brush is armed; the stroke being drawn always shows.
-    const own = regionHintsVisible && regionHints.length === sizeX * sizeZ
-    for (let node = 0; node < sizeX * sizeZ; node++) {
-      const armed = regions.staged.get(node)
-      const color = armed ? REGION_STAGED_COLOR[armed] : own ? REGION_HINT_COLOR[regionHints[node]] : undefined
-      if (!color) continue
-      ctx.fillStyle = color
-      ctx.fillRect(node % sizeX, sizeZ - 1 - Math.floor(node / sizeX), 1, 1)
-    }
-  }, [regionCanvasEl, sizeX, sizeZ, regionHints, regionHintsVisible, regions.kind, regions.staged])
 
   // ── Terrain-paint "pending" indicator canvas (issue #167 Phase D, redone
   // for issue #195 Phase 1) — the base canvasEl pass above now already
@@ -4392,11 +4422,20 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   }
 
   const copySelection = () => {
-    const clip = copyObjects(selectedObjects, templateLookup, isDecorationSid)
+    // The selection area's water and elevation go with the objects, when the area has any: a lake or a hill is copied as it is, and pasted over what is there.
+    const ground: (GroundTile & { x: number; z: number })[] = []
+    if (areaMask) {
+      for (let node = 0; node < areaMask.length; node++) {
+        if (!areaMask[node]) continue
+        ground.push({ x: node % sizeX, z: Math.floor(node / sizeX), dx: 0, dz: 0, water: waterMap[node] ?? 0, level: levelsMap[node] ?? 0, climb: climbsMap[node] ? 1 : 0 })
+      }
+      if (!ground.some((g) => g.water !== 0 || g.level !== 0 || g.climb !== 0)) ground.length = 0
+    }
+    const clip = copyObjects(selectedObjects, templateLookup, isDecorationSid, ground)
     if (!clip) { setCopyNote(t('mapGrid.mapGridDialog.copy.nothingToCopy')); return }
     setClipboard(clip)
     setCopyMode('paste')
-    setCopyNote(t('mapGrid.mapGridDialog.copy.copied', { count: clip.items.length }))
+    setCopyNote(clip.ground ? t('mapGrid.mapGridDialog.copy.copiedGround', { count: clip.items.length, tiles: clip.ground.length }) : t('mapGrid.mapGridDialog.copy.copied', { count: clip.items.length }))
   }
 
   const flipClipboard = () => { if (clipboard) setClipboard(flipHorizontal(clipboard, templateLookup)) }
@@ -4408,14 +4447,36 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     if (copyMode !== 'paste' || !clipboard || !pasteAnchor) return null
     const originX = pasteAnchor.x - Math.floor(clipboard.width / 2)
     const originZ = pasteAnchor.z - Math.floor(clipboard.height / 2)
-    return { originX, originZ, placements: planPaste(clipboard, originX, originZ, templateLookup, sizeX, sizeZ, terrainBlockedForPaste) }
+    // Where the clipboard carries water, the pasted ground decides what is dry; elsewhere the map's own does.
+    const pastedWater = clipboard.ground ? new Map(clipboard.ground.map((g) => [(originZ + g.dz) * sizeX + originX + g.dx, g.water !== 0])) : null
+    const blocked = (node: number): boolean => pastedWater?.get(node) ?? terrainBlockedForPaste(node)
+    return { originX, originZ, placements: planPaste(clipboard, originX, originZ, templateLookup, sizeX, sizeZ, blocked) }
   }, [copyMode, clipboard, pasteAnchor, templateLookup, sizeX, sizeZ, terrainBlockedForPaste])
 
   const stampPaste = () => {
     if (!pastePlan) return
     const out: { result?: PasteResult } = {}
     try {
-      useMapDocumentStore.getState().applyEditsAsOne((apply) => { out.result = applyPaste(pastePlan.placements, sizeX, apply, new Set(placedObjects.filter((o) => o.type === 0).map((o) => `${o.sid}@${o.node}`))) })
+      useMapDocumentStore.getState().applyEditsAsOne((apply) => {
+        // Elevation first (raising a tile clears its water), then water, then ramps; only tiles that differ are written.
+        const ground = clipboard?.ground ?? []
+        const level: { node: number; level: number }[] = []
+        const water: { node: number; waterId: number }[] = []
+        const climb: { node: number; climb: 0 | 1 }[] = []
+        for (const g of ground) {
+          const x = pastePlan.originX + g.dx
+          const z = pastePlan.originZ + g.dz
+          if (x < 0 || x >= sizeX || z < 0 || z >= sizeZ) continue
+          const node = z * sizeX + x
+          if ((levelsMap[node] ?? 0) !== g.level) level.push({ node, level: g.level })
+          if ((waterMap[node] ?? 0) !== g.water) water.push({ node, waterId: g.water })
+          if ((climbsMap[node] ? 1 : 0) !== g.climb) climb.push({ node, climb: g.climb })
+        }
+        if (level.length > 0) apply({ kind: 'paintLevel', changes: level })
+        if (water.length > 0) apply({ kind: 'paintWater', changes: water })
+        if (climb.length > 0) apply({ kind: 'paintClimb', changes: climb })
+        out.result = applyPaste(pastePlan.placements, sizeX, apply, new Set(placedObjects.filter((o) => o.type === 0).map((o) => `${o.sid}@${o.node}`)))
+      })
     } catch (e) {
       logError(`Failed to paste: ${e instanceof Error ? e.message : String(e)}`)
       return
@@ -4425,7 +4486,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   }
 
   // Every other tool off, so only one is ever active: the start of every tool, of Select and of pasting a library prefab.
-  const stopAllTools = () => { stopPlacing(); stopPlacingCreature(); setObjectBrowserOpen(false); setSpawnerSelectorOpen(false); stopPainting(); stopLevelPainting(); stopWaterPainting(); stopRoadPainting(); stopRampPainting(); stopInteractablePainting(); stopSquadPainting(); stopResourcePainting(); stopZonePainting(); stopRiverPainting(); stopPlacingZone(); stopObstaclePainting(); stopTreePainting(); stopEraser(); regions.stop() }
+  const stopAllTools = () => { stopPlacing(); stopPlacingCreature(); setObjectBrowserOpen(false); setSpawnerSelectorOpen(false); stopPainting(); stopLevelPainting(); stopWaterPainting(); stopRoadPainting(); stopRampPainting(); stopInteractablePainting(); stopSquadPainting(); stopResourcePainting(); stopZonePainting(); stopRiverPainting(); stopPlacingZone(); stopObstaclePainting(); stopTreePainting(); stopEraser() }
 
   const stopCopyMode = () => { setCopyMode('off'); setSelectedKeys(new Set()); setPasteAnchor(null); setCopyNote(null) }
 
@@ -4458,6 +4519,30 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
 
   // Batch delete and nudge of the selection: one undo step each.
   const [batchDeleteConfirming, setBatchDeleteConfirming] = useState(false)
+  // Fill area: Finish's layers inside the selection (rmg/fill-area.ts). The result replaces the container in one store write, so it is one undo step.
+  const [filling, setFilling] = useState(false)
+  // The last Select action that works on a selection or area; the repeat key (T) runs it again on the current one. Kept in memory only.
+  const [repeatAction, setRepeatAction] = useState<RepeatAction | null>(null)
+  const fillSelectedArea = async () => {
+    const current = useMapDocumentStore.getState().container
+    if (!catalog || !areaMask || !current || filling) return
+    setFilling(true)
+    setCopyNote(null)
+    // Let the busy state paint before the synchronous placement work starts.
+    await new Promise((resolve) => window.setTimeout(resolve, 30))
+    try {
+      const out = await fillArea(current, catalog, { mask: areaMask, edge: areaEdge }, createSeededRng(Math.floor(Math.random() * 2 ** 31)), (label) => setCopyNote(label))
+      useMapDocumentStore.setState({ container: out.container, mapIsDirty: true })
+      useMapContextStore.getState().setContext(extractMapContext(containerToRawBlocks(out.container)))
+      const a = out.added
+      setCopyNote(t('mapGrid.mapGridDialog.copy.fillAreaDone', { objects: a.treasures + a.decorations + a.fauna + a.interactables + a.encounters + a.mines + a.regions, roads: a.roads, rivers: a.rivers }))
+      logInfo(`Fill area: ${areaCount} tiles, amounts ${out.measured ? 'measured from the surroundings' : 'default'} (${Object.entries(out.densities).map(([k, v]) => `${k} ${v.toFixed(2)}`).join(', ')}), ${out.timings.totalMs} ms`)
+    } catch (e) {
+      setCopyNote(t('mapGrid.mapGridDialog.copy.fillAreaFailed', { message: e instanceof Error ? e.message : String(e) }))
+    } finally {
+      setFilling(false)
+    }
+  }
   // Encounter scaler: the selected random-squads when the selection holds any, else every one on the map.
   const [scalerOpen, setScalerOpen] = useState(false)
   const scalerEncounters = useMemo(() => {
@@ -4587,7 +4672,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   }, [rectDragging, sizeX, sizeZ])
 
   // Ends when another tool starts, so a stale Select cannot swallow that tool's clicks.
-  const otherToolActive = !!placingSid || !!placingCreatureId || !!placingZoneSid || paintBiome !== null || levelBrush !== null || waterBrush !== null || roadBrush !== null || rampActive || interactableActive || squadActive || riverActive || obstacleBrushActive || treesActive || eraserActive || resourceActive || paintZone !== null || regions.kind !== null || !!moveState || !!portalLinkFrom
+  const otherToolActive = !!placingSid || !!placingCreatureId || !!placingZoneSid || paintBiome !== null || levelBrush !== null || waterBrush !== null || roadBrush !== null || rampActive || interactableActive || squadActive || riverActive || obstacleBrushActive || treesActive || eraserActive || resourceActive || paintZone !== null || !!moveState || !!portalLinkFrom
   useEffect(() => {
     if (copyMode !== 'off' && otherToolActive) stopCopyMode()
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -4602,7 +4687,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
       e.preventDefault()
       if (copyMode === 'paste') { setCopyMode('select'); setPasteAnchor(null) }
       else if (selectedKeys.size > 0) setSelectedKeys(new Set())
-      else if (areaMask) deselectArea()
+      // Nothing picked: Esc leaves the tool. The area stays (it limits painting); Esc with no tool on, or Deselect, clears it.
       else stopCopyMode()
     }
     window.addEventListener('keydown', handler)
@@ -4825,7 +4910,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   }, [showIcons, moveState, sizeX, sizeZ])
 
   useEffect(() => {
-    if (!open || (!placingSid && !placingCreatureId && !placingZoneSid && !objectBrowserOpen && paintBiome === null && levelBrush === null && waterBrush === null && roadBrush === null && !rampActive && !interactableActive && !squadActive && !riverActive && !obstacleBrushActive && !treesActive && !eraserActive && paintZone === null && regions.kind === null && !moveState && !portalLinkFrom)) return
+    if (!open || (!placingSid && !placingCreatureId && !placingZoneSid && !objectBrowserOpen && paintBiome === null && levelBrush === null && waterBrush === null && roadBrush === null && !rampActive && !interactableActive && !squadActive && !riverActive && !obstacleBrushActive && !treesActive && !eraserActive && paintZone === null && !moveState && !portalLinkFrom)) return
     const handler = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
       // Defer to a focused text field's own Escape handling (e.g. the
@@ -4859,12 +4944,11 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
       else if (eraserActive) stopEraser()
       else if (resourceActive) stopResourcePainting()
       else if (paintZone !== null) stopZonePainting()
-      else if (regions.kind !== null) regions.stop()
       else setObjectBrowserOpen(false)
     }
     window.addEventListener('keydown', handler)
     return () => window.removeEventListener('keydown', handler)
-  }, [open, placingSid, placingCreatureId, placingZoneSid, objectBrowserOpen, paintBiome, levelBrush, waterBrush, roadBrush, rampActive, interactableActive, squadActive, riverActive, obstacleBrushActive, treesActive, eraserActive, resourceActive, paintZone, regions.kind, regions.stop, moveState, portalLinkFrom, paintObjectStaged])
+  }, [open, placingSid, placingCreatureId, placingZoneSid, objectBrowserOpen, paintBiome, levelBrush, waterBrush, roadBrush, rampActive, interactableActive, squadActive, riverActive, obstacleBrushActive, treesActive, eraserActive, resourceActive, paintZone, moveState, portalLinkFrom, paintObjectStaged])
 
   // Ctrl+Z / Cmd+Z undoes the last edit applied to the in-memory .map
   // document (issue #195 follow-up: useMapDocumentStore's own zundo
@@ -4893,15 +4977,33 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     return true
   }
 
+  // The actions the repeat key can run: each acts on the current selection or area, and is only offered when its icon is enabled.
+  const canRunAction = (a: RepeatAction): boolean => {
+    if (copyMode !== 'select') return false
+    if (a === 'fill') return !!catalog && areaCount > 0 && !filling && canEditEntities
+    if (a === 'copy') return selectedKeys.size > 0 || areaCount > 0
+    if (a === 'turn') return selectedKeys.size > 0 && canEditEntities
+    return canEditEntities && scalerEncounters.fromSelection
+  }
+  const runAction = (a: RepeatAction): boolean => {
+    if (!canRunAction(a)) return false
+    setRepeatAction(a)
+    if (a === 'fill') void fillSelectedArea()
+    else if (a === 'copy') copySelection()
+    else if (a === 'turn') turnSelection()
+    else setScalerOpen(true)
+    return true
+  }
+
   useHotkeys('mapGrid', {
+    gridRepeat: () => (repeatAction ? runAction(repeatAction) : false),
     gridUndo: () => gridHistory(false),
     gridRedo: () => gridHistory(true),
     gridRedoAlt: () => gridHistory(true),
     gridDelete: deleteSelected,
     gridDeleteAlt: deleteSelected,
     gridCopy: () => {
-      if (copyMode !== 'select' || selectedKeys.size === 0) return false
-      copySelection()
+      return runAction('copy')
     },
     gridMinimap: () => updateSettings({ ...settings, showMinimap: !settings.showMinimap }),
     gridDeselect: () => {
@@ -4922,11 +5024,10 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     },
     gridRotate: () => {
       if (copyMode === 'paste') { turnClipboard(); return }
-      if (copyMode !== 'select' || selectedKeys.size === 0 || !canEditEntities) return false
-      turnSelection()
+      return runAction('turn')
     },
     // Presses the tool's idle toolbar button; a tool that is already running has no such button, so the key then does nothing.
-    ...Object.fromEntries(["toolTerrain","toolObjects","toolSpawner","toolHero","toolLandmark","toolEncounter","toolResource","toolLevel","toolRamp","toolWater","toolRiver","toolRoad","toolObstacles","toolTrees","toolWalkables","toolPlayerAreas","toolRegions","toolEraser","toolSelect","toolReach","toolFavorites","toolBlocked"].map((id) => [id, () => pressToolButton(id)])),
+    ...Object.fromEntries(["toolTerrain","toolObjects","toolSpawner","toolHero","toolLandmark","toolEncounter","toolResource","toolLevel","toolRamp","toolWater","toolRiver","toolRoad","toolObstacles","toolTrees","toolWalkables","toolPlayerAreas","toolEraser","toolSelect","toolReach","toolFavorites","toolBlocked"].map((id) => [id, () => pressToolButton(id)])),
   }, open)
 
 
@@ -4970,7 +5071,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     (paintZone !== null && zoneBucketMode) ||
     (placingSid !== null && !isSingleTileSid(placingSid) && objectsBucketMode)
 
-  const brushToolActive = interactionMode === 'freehand' && !activeToolIsBucket && (paintBiome !== null || levelBrush !== null || obstacleBrushActive || treesActive || eraserActive || paintZone !== null || regions.kind !== null || (placingSid !== null && !isSingleTileSid(placingSid)) || interactableActive || squadActive || resourceActive)
+  const brushToolActive = interactionMode === 'freehand' && !activeToolIsBucket && (paintBiome !== null || levelBrush !== null || obstacleBrushActive || treesActive || eraserActive || paintZone !== null || (placingSid !== null && !isSingleTileSid(placingSid)) || interactableActive || squadActive || resourceActive)
   const brushPreviewTiles = useMemo(() => {
     if (!brushToolActive || hoveredNode === null) return []
     return limitToArea(tilesInRadius(hoveredNode % sizeX, Math.floor(hoveredNode / sizeX), brushRadius, sizeX, sizeZ, brushDisperse))
@@ -5120,33 +5221,6 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
           bucket={{ value: zoneBucketMode, onChange: setZoneBucketMode, brushTitle: paintTitles.brushTitle, bucketTitle: t('mapGrid.mapGridDialog.bucketFillClickToFill2') }}
           shape={shape} brush={brush} staged={paintZoneStaged.size}
         />
-      )
-    }
-    if (regions.kind !== null) {
-      const hints = useRegionHintsStore.getState()
-      return (
-        <PaintToaster
-          title={t('mapGrid.mapGridDialog.regions.title')}
-          onClose={regions.stop}
-          kinds={{
-            options: (['forest', 'mountain', 'arctic', 'erase'] as const).map((k) => ({
-              value: k, label: t(`mapGrid.mapGridDialog.regions.${k}`), title: t(`mapGrid.mapGridDialog.regions.${k}Hint`), swatch: REGION_SWATCH[k],
-            })),
-            value: regions.kind,
-            onChange: (v) => regions.setKind(v as RegionKind),
-          }}
-          shape={shape} brush={brush} staged={regions.staged.size}
-        >
-          <p className="text-muted-foreground">{t('mapGrid.mapGridDialog.regions.counts', { forest: hints.forestTiles, mountain: hints.mountainTiles })}</p>
-          <div className="flex gap-1">
-            <Button variant="outline" size="sm" className="h-6 px-2 text-xs" onClick={() => useRegionHintsStore.getState().setVisible(!regionHintsVisible)}>
-              {regionHintsVisible ? t('mapGrid.mapGridDialog.regions.hide') : t('mapGrid.mapGridDialog.regions.show')}
-            </Button>
-            <Button variant="outline" size="sm" className="h-6 px-2 text-xs" title={t('mapGrid.mapGridDialog.regions.clearAllHint')} onClick={() => { useRegionHintsStore.getState().clear(); regions.discard() }}>
-              {t('mapGrid.mapGridDialog.regions.clearAll')}
-            </Button>
-          </div>
-        </PaintToaster>
       )
     }
     if (eraserActive) return <PaintToaster title={t('mapGrid.mapGridDialog.eraser')} onClose={stopEraser} shape={shape} brush={brush} />
@@ -5409,9 +5483,10 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                state, same handlers, same stage-then-Save convention. */
 
             //bg-amber-500/10 border-y border-amber-500/20
-            <div className={`flex items-center gap-2 -mx-4 px-4 ${TOOLBAR_ROW_H} shrink-0`} data-nodrag>
+            <div className={cn(`flex items-center gap-2 -mx-4 px-4 ${TOOLBAR_ROW_H} shrink-0`, copyMode !== 'off' && 'border-y border-primary/30 bg-primary/10')} data-nodrag>
               {/* <span className="text-xs font-medium text-amber-700 dark:text-amber-500 shrink-0">Tools:</span> */}
 
+              {copyMode === 'off' && (<>
               {paintBiome !== null ? (
                 <ToolButton
                   active
@@ -5756,13 +5831,6 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                             onClick={() => { stopAllTools(); setPaintZone((existingZoneIds[existingZoneIds.length - 1] ?? 0) + 1) }} />
               )}
               
-              {regions.kind !== null ? (
-                <ToolButton active icon={<MountainSnow className="h-3.5 w-3.5" />} hotkeyId="toolRegions" label={t('mapGrid.mapGridDialog.regions.title')} title={t('mapGrid.mapGridDialog.stopEsc')} onClick={regions.stop} />
-              ) : (
-                <ToolButton icon={<MountainSnow className="h-3.5 w-3.5" />} hotkeyId="toolRegions" label={t('mapGrid.mapGridDialog.regions.title')} title={t('mapGrid.mapGridDialog.regions.toolHint')}
-                            onClick={() => { stopAllTools(); regions.setKind('forest') }} />
-              )}
-
               {/* Eraser (issue #195 follow-up) — deletes non-terrain
                   content (objects/units/zones) under the brush; drag
                   (brush-size, via eraserDragRef) or Rectangle-mode select,
@@ -5788,14 +5856,31 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                 />
               )}
               
+              </>)}
+
               {/* Select / copy / paste of objects (map-grid/clipboard.ts). Select: click, Ctrl+click or drag a rectangle; Ctrl+C copies, then the
                   copied area follows the cursor until Esc; click stamps it (one undo step). M flips it, R turns decoration groups. */}
-              {/* Select: its actions live in the SelectionToaster at the top right of the map view. */}
+              {/* Select: its actions are the icons that follow it in this row (SelectionToolRow) while it is on. */}
+              {copyMode !== 'off' ? (
+                // While the tool is on the Select button becomes a labelled chip that also leaves the tool, so the mode is named and so is the way out.
+                <button
+                  type="button"
+                  onClick={stopCopyMode}
+                  title={`${t('mapGrid.mapGridDialog.copy.select')} (Esc)`}
+                  className="flex h-7 shrink-0 items-center gap-1.5 rounded-full bg-primary pl-2.5 pr-2 text-xs font-semibold text-primary-foreground hover:bg-primary/90"
+                >
+                  <RectSelect className="h-3.5 w-3.5" />
+                  {t('mapGrid.mapGridDialog.copy.select')}
+                  {selectedKeys.size > 0 && <span className="rounded-full bg-primary-foreground/25 px-1.5 text-[10px] leading-4">{selectedKeys.size}</span>}
+                  <X className="h-3.5 w-3.5 opacity-80" />
+                </button>
+              ) : (
               <ToolButton
-                active={copyMode !== 'off'}
+                active={false}
                 icon={
                   <span className="relative inline-flex">
-                    <RectSelect className="h-3.5 w-3.5" />
+                    <RectSelect className={`h-3.5 w-3.5 ${areaCount > 0 ? 'text-primary' : ''}`} />
+                    {areaCount > 0 && <span className="absolute -right-1.5 -top-1 h-1.5 w-1.5 rounded-full bg-primary" aria-hidden />}
                     {selectedKeys.size > 0 && (
                       <span className="absolute -right-3 -top-2 min-w-4 rounded-full bg-primary px-1 text-center text-[9px] font-bold leading-4 text-primary-foreground">{selectedKeys.size}</span>
                     )}
@@ -5804,13 +5889,53 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                 hotkeyId="toolSelect" label={t('mapGrid.mapGridDialog.copy.select')}
                 title={t('mapGrid.mapGridDialog.copy.selectTitle')}
                 onClick={() => {
-                  if (copyMode !== 'off') { stopCopyMode(); return }
                   stopAllTools()
                   setCopyNote(null)
                   setCopyMode('select')
                 }}
               />
+              )}
 
+              {copyMode !== 'off' && (
+                <SelectionToolRow
+                  mode={copyMode}
+                  selectedCount={selectedKeys.size}
+                  canEdit={canEditEntities}
+                  hasClipboard={!!clipboard}
+                  canScale={scalerEncounters.fromSelection}
+                  deleteConfirming={batchDeleteConfirming}
+                  shape={selectShape}
+                  onShape={setSelectShape}
+                  areaCount={areaCount}
+                  fuzzyEdge={fuzzyEdge}
+                  fuzzyEdgeWidth={fuzzyEdgeWidth}
+                  onFuzzyEdge={setFuzzyEdge}
+                  onDeselectArea={deselectArea}
+                  onInvertArea={invertArea}
+                  repeatAction={repeatAction}
+                  onFillArea={catalog ? () => { runAction('fill') } : null}
+                  filling={filling}
+                  prefabs={
+                    <PrefabLibraryPopover
+                      label={t('mapGrid.mapGridDialog.library.title')}
+                      clipboard={clipboard}
+                      knowsSid={(sid, type) => type === 2 || !!findMapObject(catalog, sid)}
+                      onUse={(clip, note) => { stopAllTools(); setClipboard(clip); setPasteAnchor(null); setCopyNote(note); setCopyMode('paste') }}
+                    />
+                  }
+                  onCopy={() => { runAction('copy') }}
+                  onPaste={() => setCopyMode('paste')}
+                  onFlip={flipClipboard}
+                  onTurn={copyMode === 'paste' ? turnClipboard : () => { runAction('turn') }}
+                  onScale={() => { runAction('scale') }}
+                  onClearSelection={() => setSelectedKeys(new Set())}
+                  onDeleteConfirm={deleteSelection}
+                  onDeleteCancel={() => setBatchDeleteConfirming(false)}
+                  note={copyNote}
+                />
+              )}
+
+              {copyMode === 'off' && (<>
               {canEditEntities && scalerEncounters.list.length > 0 && (
                 <ToolButton
                   icon={<Percent className="h-3.5 w-3.5" />}
@@ -5829,6 +5954,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                   void handleLoadImageMapping()
                 }}
               />
+              </>)}
               {/* issue #195 follow-up: every tool here now applies straight
                   to the in-memory .map document — there's no more per-tool
                   or per-dialog "Save to .map" button anywhere in this view.
@@ -6045,16 +6171,6 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
           </div>
           )}
         </div>
-        {backgroundImageUrl && !imageGuideClosed && canEditEntities && (
-          <ImageMapGuide
-            regionTiles={regionTileCount}
-            cities={cityCount}
-            onTool={(id) => { stopAllTools(); setGridMode('paint'); window.setTimeout(() => pressToolButton(id), 0) }}
-            onFinish={() => window.dispatchEvent(new Event('oe:generate-on-map'))}
-            onClose={() => setImageGuideClosed(true)}
-          />
-        )}
-
         <Group orientation="horizontal" className="flex-1 min-h-0">
         <Panel id="map-grid-viewport" defaultSize="100%" minSize="40%">
         <div className="relative h-full overflow-hidden bg-muted/30">
@@ -6076,7 +6192,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
               className={`absolute inset-0 touch-none select-none ${
                 isPanning || moveState
                   ? 'cursor-move'
-                  : placingSid || placingCreatureId || placingZoneSid || paintBiome !== null || levelBrush !== null || waterBrush !== null || roadBrush !== null || rampActive || interactableActive || squadActive || riverActive || obstacleBrushActive || treesActive || eraserActive || paintZone !== null || regions.kind !== null
+                  : placingSid || placingCreatureId || placingZoneSid || paintBiome !== null || levelBrush !== null || waterBrush !== null || roadBrush !== null || rampActive || interactableActive || squadActive || riverActive || obstacleBrushActive || treesActive || eraserActive || paintZone !== null
                     ? 'cursor-crosshair'
                     : 'cursor-default'
               }`}
@@ -6198,12 +6314,6 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                   }}
                 />
 
-                <canvas
-                  ref={setRegionCanvasEl}
-                  className="absolute top-0 left-0 pointer-events-none"
-                  style={{ width: sizeX * BASE_CELL_PX, height: sizeZ * BASE_CELL_PX, imageRendering: 'pixelated' }}
-                />
-
                 {/* Road/river line features — sub-tile resolution, see
                     lineFeatureCanvasEl's own doc comment above. Stacked
                     right after the base terrain canvas, before the icon
@@ -6215,7 +6325,6 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                     width: sizeX * BASE_CELL_PX,
                     height: sizeZ * BASE_CELL_PX,
                     imageRendering: 'pixelated',
-                    visibility: wheelZooming ? 'hidden' : 'visible',
                   }}
                 />
 
@@ -6223,14 +6332,14 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                 <canvas
                   ref={setCliffCanvasEl}
                   className="absolute top-0 left-0 pointer-events-none"
-                  style={{ width: sizeX * BASE_CELL_PX, height: sizeZ * BASE_CELL_PX, visibility: wheelZooming ? 'hidden' : 'visible' }}
+                  style={{ width: sizeX * BASE_CELL_PX, height: sizeZ * BASE_CELL_PX }}
                 />
 
                 {/* Water surface — see waterCanvasEl above. After the cliff canvas, before the icon layer. */}
                 <canvas
                   ref={setWaterCanvasEl}
                   className="absolute top-0 left-0 pointer-events-none"
-                  style={{ width: sizeX * BASE_CELL_PX, height: sizeZ * BASE_CELL_PX, visibility: wheelZooming ? 'hidden' : 'visible' }}
+                  style={{ width: sizeX * BASE_CELL_PX, height: sizeZ * BASE_CELL_PX }}
                 />
 
                 {/* Interactive icon layer — windowed to the visible range, only
@@ -6577,6 +6686,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                   </Button>
                 </div>
               )}
+              {heroShotStatus && <div className="pointer-events-none fixed bottom-3 left-3 z-50 rounded bg-background/90 px-2 py-1 text-xs shadow">{heroShotStatus}</div>}
               {settings.showMinimap && sizeX > 0 && sizeZ > 0 && (
                 <MapGridMinimap
                   sizeX={sizeX} sizeZ={sizeZ} tilesMap={tilesMap} waterMap={waterMap} terrainOpacity={settings.terrainOpacity}
@@ -6605,43 +6715,6 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                 />
               )}
               {reachSettings.enabled && <ReachToaster data={reach} computing={reachComputing} settings={reachSettings} update={updateReach} onClose={() => updateReach({ enabled: false })} />}
-              {copyMode !== 'off' && (
-                <SelectionToaster
-                  mode={copyMode}
-                  selectedCount={selectedKeys.size}
-                  canEdit={canEditEntities}
-                  hasClipboard={!!clipboard}
-                  canScale={scalerEncounters.fromSelection}
-                  deleteConfirming={batchDeleteConfirming}
-                  shape={selectShape}
-                  onShape={setSelectShape}
-                  note={copyNote}
-                  areaCount={areaCount}
-                  fuzzyEdge={fuzzyEdge}
-                  fuzzyEdgeWidth={fuzzyEdgeWidth}
-                  onFuzzyEdge={setFuzzyEdge}
-                  onDeselectArea={deselectArea}
-                  onInvertArea={invertArea}
-                  prefabs={
-                    <PrefabLibraryPopover
-                      label={t('mapGrid.mapGridDialog.library.title')}
-                      clipboard={clipboard}
-                      knowsSid={(sid, type) => type === 2 || !!findMapObject(catalog, sid)}
-                      onUse={(clip, note) => { stopAllTools(); setClipboard(clip); setPasteAnchor(null); setCopyNote(note); setCopyMode('paste') }}
-                    />
-                  }
-                  onCopy={copySelection}
-                  onPaste={() => setCopyMode('paste')}
-                  onFlip={flipClipboard}
-                  onTurn={copyMode === 'paste' ? turnClipboard : turnSelection}
-                  onScale={() => setScalerOpen(true)}
-                  onClearSelection={() => setSelectedKeys(new Set())}
-                  onDelete={startDeleteSelection}
-                  onDeleteConfirm={deleteSelection}
-                  onDeleteCancel={() => setBatchDeleteConfirming(false)}
-                  onClose={stopCopyMode}
-                />
-              )}
               {portalLinkFrom && (
                 <>
                   {allPortals.filter((p) => p.key !== portalLinkFrom.key).map((p) => (

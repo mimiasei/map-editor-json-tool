@@ -290,7 +290,7 @@ export default function Toolbar({
   }, [pendingGeneratedWarnings, clearGeneratedWarnings])
 
   // A plan came with the picture (Map from image or description): Generate on map opens, picks it up and finishes the map.
-  const planWaiting = usePendingPlanStore((st) => st.planned !== null && st.autoFinish)
+  const planWaiting = usePendingPlanStore((st) => st.autoFinish)
   useEffect(() => { if (planWaiting) setGenerateOnMapOpen(true) }, [planWaiting])
 
   // ── Manual update check ──────────────────────────────────────────────────────

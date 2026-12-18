@@ -41,8 +41,22 @@ export interface ClipboardItem {
   props: ClipboardProps
 }
 
+/** One tile of the copied area's water and elevation; offsets from the area's bottom-left corner, like the items. */
+export interface GroundTile {
+  dx: number
+  dz: number
+  /** waterMap value (0 = dry). */
+  water: number
+  /** levelsMap value (0 = ground level). */
+  level: number
+  /** climbsMap value: a ramp tile. */
+  climb: 0 | 1
+}
+
 export interface ObjectClipboard {
   items: ClipboardItem[]
+  /** Water and elevation of the tiles of the selection area, when the area has any (absent: the paste leaves the ground alone). */
+  ground?: GroundTile[]
   /** Size of the copied area's footprint box, in tiles. */
   width: number
   height: number
@@ -86,17 +100,19 @@ function propsOf(o: PlacedObject): ClipboardProps {
 }
 
 /** The copy of `objects` (spawners, portals and markers are dropped), or null when nothing is left. */
-export function copyObjects(objects: PlacedObject[], lookup: TemplateLookup, isDecoration: (sid: string) => boolean): ObjectClipboard | null {
+export function copyObjects(objects: PlacedObject[], lookup: TemplateLookup, isDecoration: (sid: string) => boolean, ground: (GroundTile & { x: number; z: number })[] = []): ObjectClipboard | null {
   const usable = objects.filter(isCopyable)
-  if (usable.length === 0) return null
+  if (usable.length === 0 && ground.length === 0) return null
   const boxes = usable.map((o) => footprintBox(o.sid, o.type as 0 | 2, o.rotation ?? 0, lookup))
-  const minX = Math.min(...usable.map((o, i) => o.x + boxes[i].x0))
-  const maxX = Math.max(...usable.map((o, i) => o.x + boxes[i].x1))
-  const minZ = Math.min(...usable.map((o, i) => o.z + boxes[i].z0))
-  const maxZ = Math.max(...usable.map((o, i) => o.z + boxes[i].z1))
+  // The box covers the objects and the ground tiles, so the two keep their places to each other.
+  const minX = Math.min(...usable.map((o, i) => o.x + boxes[i].x0), ...ground.map((g) => g.x))
+  const maxX = Math.max(...usable.map((o, i) => o.x + boxes[i].x1), ...ground.map((g) => g.x))
+  const minZ = Math.min(...usable.map((o, i) => o.z + boxes[i].z0), ...ground.map((g) => g.z))
+  const maxZ = Math.max(...usable.map((o, i) => o.z + boxes[i].z1), ...ground.map((g) => g.z))
   return {
     width: maxX - minX + 1,
     height: maxZ - minZ + 1,
+    ...(ground.length > 0 ? { ground: ground.map((g) => ({ dx: g.x - minX, dz: g.z - minZ, water: g.water, level: g.level, climb: g.climb })) } : {}),
     items: usable.map((o) => ({
       type: o.type as 0 | 2,
       sid: o.sid,
@@ -114,6 +130,8 @@ const toggleMirror = (rotation: number): number => (rotation >= 10 ? rotation - 
 /** Whether a flip should set the mirrored variant: decorations and multi-tile objects; a 1x1 pile or squad looks the same mirrored. */
 function mirrorsWithFlip(item: ClipboardItem, lookup: TemplateLookup): boolean {
   if (item.type !== 0) return false
+  // Mirroring an object turned 180° or 270° makes its rendered shadow point the wrong way (seen in the editor; how the game draws it is untested), so it only moves.
+  if (item.rotation % 10 >= 2) return false
   if (item.decoration) return true
   const box = footprintBox(item.sid, 0, item.rotation, lookup)
   return box.x1 > box.x0
@@ -123,6 +141,7 @@ function mirrorsWithFlip(item: ClipboardItem, lookup: TemplateLookup): boolean {
 export function flipHorizontal(clip: ObjectClipboard, lookup: TemplateLookup): ObjectClipboard {
   return {
     ...clip,
+    ground: clip.ground?.map((g) => ({ ...g, dx: clip.width - 1 - g.dx })),
     items: clip.items.map((item) => {
       const rotation = mirrorsWithFlip(item, lookup) ? toggleMirror(item.rotation) : item.rotation
       const before = footprintBox(item.sid, item.type, item.rotation, lookup)
@@ -144,6 +163,7 @@ export function rotateClockwise(clip: ObjectClipboard): ObjectClipboard {
   return {
     width: clip.height,
     height: clip.width,
+    ground: clip.ground?.map((g) => ({ ...g, dx: g.dz, dz: clip.width - 1 - g.dx })),
     items: clip.items.map((item) => ({
       ...item,
       dx: item.dz,

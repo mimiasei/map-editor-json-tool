@@ -609,6 +609,8 @@ export interface PopulateZonesOptions {
    *  placed here must have a different faction from. Replaces the default
    *  "differ from every player" rule for zones with real data. */
   neutralCityExclusionsByZoneId?: Map<number, Set<number>>
+  /** Faction sids no town may have (a start town of a banned one is not made here, see start-heroes.ts); neutral towns pick among the others. */
+  bannedFactions?: ReadonlySet<string>
   /** A game template's main objects per zone: when given, its neutral `City` entries are the cities (counts, factions, guards) and
    *  `randomCityCount` is not used. */
   mainObjectsByZoneId?: Map<number, TemplateMainObject[]>
@@ -664,7 +666,7 @@ export interface ZonePopulator {
 export function createZonePopulator(options: PopulateZonesOptions): ZonePopulator {
   const {
     sizeX, sizeZ, zones, tilesByZone, zoneBiome, catalogById, objectLogicsById, state, rng: posRng, treasureDensity = 1, catalog, objectVariety = 0.4, randomCityCount, contentCountLimits = [],
-    guardCutoffValueByZoneId, zoneContentValueByZoneId, contentCountLimitsByZoneId, neutralCityExclusionsByZoneId, mainObjectsByZoneId, zoneContentSpecByZoneId, templateValueScale = 1,
+    guardCutoffValueByZoneId, zoneContentValueByZoneId, contentCountLimitsByZoneId, neutralCityExclusionsByZoneId, mainObjectsByZoneId, zoneContentSpecByZoneId, templateValueScale = 1, bannedFactions,
     mineGoldBiomeBiasStrength = 0, disabledInteractableSids, richness, difficulty, guardTuning, mines = DEFAULT_MINE_DISTRIBUTION, zoneAnchorNode, symmetricZones = false,
   } = options
   // `rng` is the CONTENT stream (what gets rolled: pool picks, guard values,
@@ -1118,6 +1120,12 @@ export function createZonePopulator(options: PopulateZonesOptions): ZonePopulato
     if (counts.length > 0) meanNeutralTilesByRole.set(role, Math.round(counts.reduce((a, b) => a + b, 0) / counts.length))
   }
   const zoneContentRng = new Map<number, () => number>()
+  /** The factions a town may have: all of them minus the banned ones (all of them when every one is banned, which the dialog does not allow). */
+  const allowedFactions = (): string[] => {
+    const all = ZONE_BIOMES.map((b) => BIOME_FACTION[b]).filter((f): f is string => !!f)
+    const ok = all.filter((f) => !bannedFactions?.has(f))
+    return ok.length > 0 ? ok : all
+  }
   const result = (): PopulateZonesResult => ({ placements, concreteSquads, decidedNodes, templateContentZoneIds, mandatoryReport })
 
   /** A game template's neutral cities: each non-owned `City` main object of each zone, with the template's own faction rule and guard.
@@ -1126,7 +1134,7 @@ export function createZonePopulator(options: PopulateZonesOptions): ZonePopulato
    *  not modelled: those cities go anywhere in the zone. */
   const placeTemplateCities = (): void => {
     if (!mainObjectsByZoneId) return
-    const allFactions = ZONE_BIOMES.map((b) => BIOME_FACTION[b]).filter((f): f is string => !!f)
+    const allFactions = allowedFactions()
     const playerFactions = new Set(zones.filter((z) => z.kind === 'player').map((z) => BIOME_FACTION[zoneBiome.get(z.id) ?? 1]).filter((f): f is string => !!f))
     const chosen = new Map<string, string | undefined>()
     const resolving = new Set<string>()
@@ -1137,7 +1145,10 @@ export function createZonePopulator(options: PopulateZonesOptions): ZonePopulato
       if (!mo || resolving.has(key)) return undefined
       resolving.add(key)
       let faction: string | undefined
-      if (mo.type !== 'City' || mo.owned) faction = BIOME_FACTION[zoneBiome.get(zoneId) ?? 1]
+      if (mo.type !== 'City' || mo.owned) {
+        faction = BIOME_FACTION[zoneBiome.get(zoneId) ?? 1]
+        if (faction && bannedFactions?.has(faction)) faction = allFactions[Math.floor(rng() * allFactions.length)]
+      }
       else if (mo.faction?.kind === 'match') faction = factionOf(mo.faction.ref.zoneId, mo.faction.ref.index)
       if (faction === undefined && mo.type === 'City' && !mo.owned) {
         const banned = mo.faction?.kind === 'different'
@@ -1323,7 +1334,7 @@ export function createZonePopulator(options: PopulateZonesOptions): ZonePopulato
       const playerFactions = new Set(
         zones.filter((z) => z.kind === 'player').map((z) => BIOME_FACTION[zoneBiome.get(z.id) ?? 1]).filter((f): f is string => !!f),
       )
-      const allFactions = ZONE_BIOMES.map((b) => BIOME_FACTION[b]).filter((f): f is string => !!f)
+      const allFactions = allowedFactions()
       contentRng = posRng
       // One city per neutral zone first (random order), then a second and a
       // third round, so extra cities spread out before any zone gets crowded.

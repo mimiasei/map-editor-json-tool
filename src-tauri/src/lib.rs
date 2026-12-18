@@ -208,6 +208,59 @@ fn writer_status(app: &tauri::AppHandle) -> impl Fn(&str) + Sync + '_ {
 }
 
 /// Which model will be used (looked up in the service's model list).
+/// PNG of what the main window shows right now (canvases and icons included), for the dev screenshot tool. The webview captures itself, so
+/// nothing has to be re-drawn; Windows only because that is the WebView2 API.
+#[tauri::command]
+async fn capture_webview(window: tauri::WebviewWindow) -> Result<tauri::ipc::Response, String> {
+    #[cfg(windows)]
+    {
+        let (tx, rx) = std::sync::mpsc::channel::<Result<Vec<u8>, String>>();
+        window
+            .with_webview(move |webview| {
+                let result = unsafe { capture_png(&webview) };
+                let _ = tx.send(result);
+            })
+            .map_err(|e| e.to_string())?;
+        let bytes = tauri::async_runtime::spawn_blocking(move || rx.recv().map_err(|e| e.to_string())?)
+            .await
+            .map_err(|e| e.to_string())??;
+        Ok(tauri::ipc::Response::new(bytes))
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = window;
+        Err("Screenshots are only available on Windows".to_string())
+    }
+}
+
+#[cfg(windows)]
+unsafe fn capture_png(webview: &tauri::webview::PlatformWebview) -> Result<Vec<u8>, String> {
+    use webview2_com::CapturePreviewCompletedHandler;
+    use webview2_com::Microsoft::Web::WebView2::Win32::COREWEBVIEW2_CAPTURE_PREVIEW_IMAGE_FORMAT_PNG;
+    use windows::Win32::System::Com::{IStream, STREAM_SEEK_SET};
+    use windows::Win32::UI::Shell::SHCreateMemStream;
+    let core = webview.controller().CoreWebView2().map_err(|e| e.to_string())?;
+    let stream: IStream = SHCreateMemStream(None).ok_or("could not create a memory stream")?;
+    let target = stream.clone();
+    CapturePreviewCompletedHandler::wait_for_async_operation(
+        Box::new(move |handler| core.CapturePreview(COREWEBVIEW2_CAPTURE_PREVIEW_IMAGE_FORMAT_PNG, &target, &handler).map_err(webview2_com::Error::WindowsError)),
+        Box::new(|error_code| error_code),
+    )
+    .map_err(|e| format!("{e:?}"))?;
+    stream.Seek(0, STREAM_SEEK_SET, None).map_err(|e| e.to_string())?;
+    let mut out = Vec::new();
+    let mut buf = vec![0u8; 1 << 16];
+    loop {
+        let mut read = 0u32;
+        let hr = stream.Read(buf.as_mut_ptr().cast(), buf.len() as u32, Some(&mut read));
+        if hr.is_err() || read == 0 {
+            break;
+        }
+        out.extend_from_slice(&buf[..read as usize]);
+    }
+    Ok(out)
+}
+
 #[tauri::command]
 async fn text_writer_check(app: tauri::AppHandle, provider: Provider) -> Result<String, WriterError> {
     text_writer::check(provider, &writer_status(&app)).await
@@ -618,7 +671,8 @@ pub fn run() {
             map_plan,
             map_plan_refine,
             set_recent_files,
-            set_menu_labels
+            set_menu_labels,
+            capture_webview
         ])
         .setup(|app| {
             // ── Auto-update (desktop only) ───────────────────────────────────

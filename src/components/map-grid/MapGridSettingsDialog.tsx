@@ -40,8 +40,8 @@ export interface MapGridSettings {
   objectCountEnabled: boolean
   /** When true, a ground texture fades into the neighbouring biome's along land-to-land borders. */
   biomeEdgeFade: boolean
-  /** While the mouse wheel zooms, hide cliff edges, the water layer and road/river textures, and show them again a second after. */
-  fastZoom: boolean
+  /** Objects keep their icons however far the map is zoomed out; off, they turn into plain blocks below the draw quality's icon size. */
+  alwaysShowObjects: boolean
   /** How finely each layer is drawn: a preset, or 'custom' with the numbers in drawQualityCustom (draw-quality.ts). */
   drawQuality: DrawQualityChoice
   drawQualityCustom: DrawQuality
@@ -123,7 +123,7 @@ export const DEFAULT_MAP_GRID_SETTINGS: MapGridSettings = {
   rotationNumberEnabled: true,
   objectCountEnabled: true,
   biomeEdgeFade: true,
-  fastZoom: true,
+  alwaysShowObjects: false,
   drawQuality: 'high',
   drawQualityCustom: DRAW_QUALITY_PRESETS.high,
   showGridLines: false,
@@ -276,14 +276,13 @@ export default function MapGridSettingsDialog({
 
         <div className="space-y-0.5">
           <div className="flex items-center justify-between">
-            <Label htmlFor="grid-fast-zoom" className="text-xs cursor-pointer">{t('mapGrid.mapGridSettingsDialog.fastZoom')}</Label>
+            <LabelWithTooltip htmlFor="grid-always-objects" tooltip={t('mapGrid.mapGridSettingsDialog.alwaysShowObjectsHint')}>{t('mapGrid.mapGridSettingsDialog.alwaysShowObjects')}</LabelWithTooltip>
             <Switch
-              id="grid-fast-zoom"
-              checked={settings.fastZoom}
-              onCheckedChange={(v) => update({ fastZoom: v })}
+              id="grid-always-objects"
+              checked={settings.alwaysShowObjects}
+              onCheckedChange={(v) => update({ alwaysShowObjects: v })}
             />
           </div>
-          <p className="text-[10px] text-muted-foreground">{t('mapGrid.mapGridSettingsDialog.hidesGPUHeavyLayersWhile')}</p>
         </div>
 
         <div className="flex items-center justify-between">

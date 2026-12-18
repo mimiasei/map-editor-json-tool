@@ -3,7 +3,7 @@
 // list) and travel between machines as a small JSON file. Imported files are untrusted: every field is rebuilt from known, type-checked values, and
 // objects whose sid the current game data lacks are dropped when the prefab is put on the clipboard.
 
-import type { ClipboardItem, ClipboardProps, ObjectClipboard } from '@/lib/map-grid/clipboard'
+import type { ClipboardItem, ClipboardProps, GroundTile, ObjectClipboard } from '@/lib/map-grid/clipboard'
 
 export interface Prefab {
   id: string
@@ -45,10 +45,16 @@ function cleanItem(raw: unknown): ClipboardItem | null {
   return { type: raw.type, sid: raw.sid, dx: raw.dx, dz: raw.dz, rotation: raw.rotation, decoration: raw.decoration === true, props: cleanProps(raw.props) }
 }
 
+function cleanGround(raw: unknown): GroundTile[] {
+  if (!Array.isArray(raw)) return []
+  return raw.flatMap((g): GroundTile[] => (isObject(g) && isInt(g.dx) && isInt(g.dz) && isInt(g.water) && isInt(g.level) && (g.climb === 0 || g.climb === 1) ? [{ dx: g.dx, dz: g.dz, water: g.water, level: g.level, climb: g.climb }] : []))
+}
+
 function cleanClip(raw: unknown): ObjectClipboard | null {
   if (!isObject(raw) || !Array.isArray(raw.items) || !isInt(raw.width) || !isInt(raw.height) || raw.width < 1 || raw.height < 1) return null
   const items = raw.items.map(cleanItem).filter((i): i is ClipboardItem => i !== null)
-  return items.length > 0 ? { items, width: raw.width, height: raw.height } : null
+  const ground = cleanGround(raw.ground)
+  return items.length > 0 || ground.length > 0 ? { items, width: raw.width, height: raw.height, ...(ground.length > 0 ? { ground } : {}) } : null
 }
 
 function cleanPrefab(raw: unknown): Prefab | null {
@@ -90,5 +96,5 @@ export function parsePrefabFile(text: string): Prefab[] | null {
 /** The clip without objects whose sid is unknown to the loaded game data, plus how many were dropped. Offsets stay as saved. */
 export function usableClip(clip: ObjectClipboard, knowsSid: (sid: string, type: 0 | 2) => boolean): { clip: ObjectClipboard | null; dropped: number } {
   const items = clip.items.filter((i) => knowsSid(i.sid, i.type))
-  return { clip: items.length > 0 ? { ...clip, items } : null, dropped: clip.items.length - items.length }
+  return { clip: items.length > 0 || clip.ground ? { ...clip, items } : null, dropped: clip.items.length - items.length }
 }

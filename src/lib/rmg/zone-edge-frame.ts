@@ -47,10 +47,12 @@ export interface ScatterEdgeFrameOptions {
   /** 0 = no frame, 1 = as dense as the handcrafted maps (the default). */
   strength: number
   rmgEnvironmentAssets?: CatalogEnvironmentBiome[]
+  /** Only these tiles are framed and counted (Generate on map inside a selected area: the tiles outside it are blocked, and must not count towards the shares). */
+  allowed?: (node: number) => boolean
 }
 
 export function scatterEdgeFrame(options: ScatterEdgeFrameOptions): ZonePlacement[] {
-  const { sizeX, sizeZ, zoneIdByNode, zoneBiome, catalogById, mapObjects, state, waterNodes, walkableNodes, rng, strength, rmgEnvironmentAssets } = options
+  const { sizeX, sizeZ, zoneIdByNode, zoneBiome, catalogById, mapObjects, state, waterNodes, walkableNodes, rng, strength, rmgEnvironmentAssets, allowed } = options
   const placements: ZonePlacement[] = []
   if (strength <= 0 || sizeX < 16 || sizeZ < 16) return placements
 
@@ -74,7 +76,7 @@ export function scatterEdgeFrame(options: ScatterEdgeFrameOptions): ZonePlacemen
   for (let z = 0; z < sizeZ; z++) {
     for (let x = 0; x < sizeX; x++) {
       const d = Math.min(x, z, sizeX - 1 - x, sizeZ - 1 - z)
-      if (d < bands.length) bands[d].push(z * sizeX + x)
+      if (d < bands.length && (!allowed || allowed(z * sizeX + x))) bands[d].push(z * sizeX + x)
     }
   }
 

@@ -22,6 +22,8 @@ export function assignStartFactionsAndHeroes(options: {
   starts: PlayerStart[]
   /** Every start gets the random faction and a random hero (the game picks) instead of the faction of its land. */
   randomFaction: boolean
+  /** Faction sids a start may not get: a start whose land belongs to one (or that is random) gets a random allowed faction instead; a faction the user chose is kept. */
+  banned?: ReadonlySet<string>
   rng: () => number
 }): { block1: Uint8Array; block2: Uint8Array } {
   const { catalog, starts, randomFaction, rng } = options
@@ -42,7 +44,11 @@ export function assignStartFactionsAndHeroes(options: {
   const usedHeroSids = new Set<string>()
   for (const { spawnerId, biome, faction: chosen } of starts) {
     // Random faction: the city (and its starting hero) stay "random" for the game to pick.
-    const faction = chosen ?? (randomFaction ? '' : BIOME_FACTION[biome])
+    let faction = chosen ?? (randomFaction ? '' : BIOME_FACTION[biome])
+    if (chosen === undefined && options.banned && options.banned.size > 0 && faction !== undefined && (faction === '' || options.banned.has(faction))) {
+      const allowed = Object.values(BIOME_FACTION).filter((f) => !options.banned?.has(f))
+      if (allowed.length > 0) faction = allowed[Math.floor(rng() * allowed.length)]
+    }
     if (faction === undefined) continue
     const result = setCityFaction(block1, block2, 0, spawnerId, faction)
     block1 = result.block1Chunk

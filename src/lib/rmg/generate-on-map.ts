@@ -23,10 +23,15 @@ import { scatterZoneElevation, splitElevationChances } from './zone-elevation'
 import { scatterZoneFauna } from './zone-fauna'
 import { scatterZoneInteractables } from './zone-interactables'
 import { scatterZoneObstacles } from './zone-decoration'
+import { scatterEdgeFrame } from './zone-edge-frame'
+import { DEFAULT_EDGE_FRAME } from './rmg-tuning'
 import { scatterZoneWater } from './zone-water'
+import { scatterWaterMountains } from './water-mountains'
 import type { ZoneSpec } from './zone-graph'
+import { placeRoadBridges } from './zone-bridges'
 import { createPlacementState, createZonePopulator, tryPlaceAt, type ConcreteSquadPlacement, type PlacementState, type ZonePlacement } from './zone-population'
-import { carveRiversOnMap, layRoads } from './on-map-linework'
+import { carveRiversOnMap, continueRivers, findStubs, layRoads } from './on-map-linework'
+import { placementAllowed } from '@/lib/map-grid/selection-mask'
 import { carveGates, planBorderGates, wallZoneBorders, type BorderGatePlan } from './on-map-borders'
 import { closeBorderLeaks } from './zone-boundary'
 import { pickSquadRange, randomInRange, sampleFraction } from '@/lib/map-grid/squad-pool'
@@ -62,7 +67,7 @@ const SCROLL_BOX_SIDS = new Set(['scroll_box', 'enchanted_scroll_box'])
 /** The artifact pool hands out scroll boxes too, far more often than the game's maps have them: they count as chests and only this share is kept. */
 const SCROLL_BOX_KEEP = 0.15
 
-function treasureTypeOf(sid: string, artifactSids: Set<string>): TreasureType {
+export function treasureTypeOf(sid: string, artifactSids: Set<string>): TreasureType {
   if (sid.startsWith('resource_') || sid.startsWith('storage_') || sid === 'random-res') return 'resources'
   if (sid === 'chest' || SCROLL_BOX_SIDS.has(sid)) return 'chests'
   if (sid === 'random-item' || artifactSids.has(sid)) return 'artifacts'
@@ -125,7 +130,8 @@ export interface OnMapLayers {
   /** Rivers with their source mountains and end pools. */
   rivers?: { count: number }
   /** Treasure piles, artifacts, dwellings and hires with their guards, in the zones that have no start city. */
-  treasures?: { density: number; types: ReadonlySet<TreasureType> }
+  /** `kindDensity` (Fill area): artifacts and everything else are wanted in different amounts; `density` is then the larger of the two and the other kind keeps a matching share of its objects. */
+  treasures?: { density: number; types: ReadonlySet<TreasureType>; kindDensity?: { artifacts: number; resources: number } }
   /** Which decoration kinds to add. */
   /** `biomePurity` is the Map Grid brushes' slider: 1 = each region's own biome only, lower = more borrowed from other biomes. */
   decorations?: { types: ReadonlySet<DecorationType>; density: number; biomePurity: number; allowHighContrastBiomes: boolean }
@@ -136,7 +142,10 @@ export interface OnMapLayers {
    *  put a portal pair between landmasses the sea cuts off, and give every player city a faction and a hero. See prepare-painted-map.ts. */
   painted?: { replaceAreas: boolean; /** The Regions tool's marks: mountain marks shape the zone borders. */ hints?: Uint8Array }
   /** Trees and mountain ranges over the areas marked with the Regions tool (one byte per tile: REGION_FOREST / REGION_MOUNTAIN), by the H3 importer's packing rules. Runs after the border gates are decided, so it keeps off them. */
-  regions?: { hints: Uint8Array; /** Share of forest-marked tiles that get a tree (0-1). */ forestDensity: number }
+  regions?: { hints: Uint8Array; /** Share of forest-marked tiles that get a tree (0-1). */ forestDensity: number; /** Tiles the mountain ranges should cover in all (Fill area): ranges are grown on free ground until the marked ones reach it. */ mountainTarget?: number; /** Tiles the forests should cover in all (Fill area): forests are grown on free ground until the marked ones reach it. */ forestTarget?: number }
+  /** Fill area: every layer works only inside this selection (1 = in), and roads and rivers that run up to it from outside are continued through it. On the fuzzy edge band
+   *  only objects that do not block are placed. No borders, terrain or fairness re-rolls with an area. */
+  area?: { mask: Uint8Array; edge: Uint8Array | null }
 }
 
 export interface OnMapResult {
@@ -208,7 +217,7 @@ export async function generateOnMap(container: MapContainer, catalog: GameCatalo
   await yieldToUI()
   checkCancelled()
   const slice = (98 - FIRST_ATTEMPT_END) / (MAX_BALANCE_ATTEMPTS - 1)
-  for (let attempt = 2; attempt <= MAX_BALANCE_ATTEMPTS && bestScore < BALANCE_TARGET_SCORE; attempt++) {
+  for (let attempt = 2; attempt <= (layers.area ? 1 : MAX_BALANCE_ATTEMPTS) && bestScore < BALANCE_TARGET_SCORE; attempt++) {
     const lo = Math.round(FIRST_ATTEMPT_END + (attempt - 2) * slice)
     const prefix = i18n.t('rmg.progress.rebalancePrefix', { attempt, max: MAX_BALANCE_ATTEMPTS, score: bestScore })
     onProgress?.(`${prefix}${i18n.t('rmg.progress.startingOver')}`, lo)
@@ -264,6 +273,10 @@ async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, 
     terrainZoneIds = painted.zoneIdByNode
   }
   const terrain = zonesFromTerrain({ sizeX, sizeZ, tilesMap: tiles, startNodes })
+  const area = layers.area
+  const inArea = (node: number): boolean => !area || area.mask[node] === 1
+  // Every scatter draws its tiles from the zones' tile lists, so cutting them to the area keeps the layers inside it.
+  if (area) for (const [zoneId, list] of terrain.tilesByZone) terrain.tilesByZone.set(zoneId, list.filter((n) => area.mask[n] === 1))
   // Every region takes part in the placers as a neutral zone; the start cities are protected by distance instead (see START_PROTECT_RADIUS).
   const placerZones = terrain.zones.map((z) => ({ ...z, kind: 'neutral' as const }))
   const nearStart = new Set<number>()
@@ -309,6 +322,8 @@ async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, 
   const waterNodes = new Set<number>()
   water.forEach((w, node) => { if (w !== 0) waterNodes.add(node) })
   const excluded = new Set<number>([...walkable, ...waterNodes])
+  // Outside the area nothing may be placed, not even a footprint reaching over its edge.
+  if (area) for (let node = 0; node < tileCount; node++) if (!area.mask[node]) { state.blocked.add(node); excluded.add(node) }
   // A portal's doorstep stays open: a wall, a lake or a hill that closes it cuts off a whole landmass (measured on a painted map: 193 unreachable placements behind one closed portal).
   const portalDoorsteps = new Set<number>()
   for (const o of ctx.placedObjects) {
@@ -329,6 +344,30 @@ async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, 
   /** Layers that found no room on this map, so "added 0" has a reason in the report. */
   const layerNotes: string[] = []
   const added = { regions: 0, terrain: terrainChanges.length, borders: 0, water: 0, elevation: 0, roads: 0, rivers: 0, mines: 0, treasures: 0, decorations: 0, fauna: 0, interactables: 0, encounters: 0 }
+
+  // Placeholders (squads, spawners) have no solid cells, so a road would run over them: their anchors count as blocked for it. The anchors of walkable
+  // decorations do not: nearly every tile of a forest map is one, and counting them closed every route through a wooded area.
+  const decorationAnchors = new Set(ctx.placedObjects.filter((o) => o.type === 0 && catalogById.has(o.sid) && !o.sid.startsWith('random-') && !o.sid.endsWith('-spawner')).map((o) => o.node))
+  const roadBlocked = (): Set<number> => new Set([...state.blocked, ...[...state.usedAnchors].filter((n) => !decorationAnchors.has(n))])
+  const claim = (nodes: Iterable<number>): void => { for (const node of nodes) { walkable.add(node); excluded.add(node); state.blocked.add(node) } }
+
+  // Fill area: the roads and rivers that run up to the area join through it FIRST, before lakes, hills, mines, treasures, decorations and mountain ranges take
+  // the ground, and the lines are claimed so none of them is placed across a route. A line that reaches the area and stops there is a bug the user sees at once.
+  const wallNodes = new Set<number>()
+  let continuedRivers: ReturnType<typeof continueRivers> | null = null
+  if (area && layers.roads) {
+    const existing = new Map<number, number>()
+    ctx.roadsMap.forEach((r, node) => { if (r !== 0) existing.set(node, r) })
+    const joined = layRoads({ blocked: roadBlocked(), sizeX, sizeZ, rng, catalogById, existingRoads: existing, spurChance: 0, cities: [], spurPoints: [], stubs: findStubs(roadNodes, area.mask, sizeX, sizeZ) })
+    for (const [node, roadId] of joined) { roadChanges.push({ node, roadId }); roadNodes.add(node) }
+    claim(joined.keys())
+    added.roads += joined.size
+  }
+  if (area && layers.rivers) {
+    for (let node = 0; node < tileCount; node++) if (isElevationWallTile(node, sizeX, sizeZ, levels, climbs)) wallNodes.add(node)
+    continuedRivers = continueRivers({ sizeX, sizeZ, rng, stubs: findStubs(riverNodes, area.mask, sizeX, sizeZ), blocked: new Set([...state.blocked].filter((n) => !roadNodes.has(n))), riverNodes, waterNodes, wallNodes })
+    claim(riverNodes)
+  }
 
   // Keeps lakes and hills off the things the player must be able to walk between: start cities, existing mines and dwellings, zone centres.
   const keyNodes = ctx.placedObjects.filter((o) => o.type === 0 && (o.sid === 'city-spawner' || o.sid.startsWith('mine_') || o.sid.startsWith('barracks_'))).map((o) => o.node)
@@ -478,8 +517,8 @@ async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, 
     const toPoint = (o: (typeof ctx.placedObjects)[number]) => ({ sid: o.sid, node: o.node, rotation: o.rotation })
     // Spawner placeholders (random-squad, random-item, ...) have no solid cells, so a road would run over them: their tiles count as blocked too.
     const newRoads = layRoads({
-      blocked: new Set([...state.blocked, ...state.usedAnchors]),
-      sizeX, sizeZ, rng, catalogById, existingRoads, spurChance: layers.roads.spurChance,
+      blocked: roadBlocked(),
+      sizeX, sizeZ, rng, catalogById, existingRoads, spurChance: layers.roads.spurChance, stubs: area ? findStubs(roadNodes, area.mask, sizeX, sizeZ) : undefined, stubGoals: area ? new Set([...roadNodes].filter((n) => area.mask[n] === 1)) : undefined,
       cities: ctx.placedObjects.filter((o) => o.type === 0 && (o.sid === 'city-spawner' || o.isCity)).map(toPoint),
       spurPoints: [
         ...ctx.placedObjects.filter((o) => o.type === 0 && (o.sid.startsWith('mine_') || o.sid.startsWith('barracks_'))).map(toPoint),
@@ -493,7 +532,7 @@ async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, 
       excluded.add(node)
       state.blocked.add(node)
     }
-    added.roads = newRoads.size
+    added.roads += newRoads.size
   }
 
   // The gates are decided before the treasure and decoration layers run, so they keep off the corridors; the walls themselves come after them.
@@ -527,9 +566,14 @@ async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, 
     borderSetup = { zoneIdByNode, zoneBiome, plan }
   }
 
+  // Free ground inside the area now (after the lakes), which sets how big a mountain may be and how much of it ranges may cover.
+  let areaFree = 0
+  if (area) for (let n = 0; n < tileCount; n++) if (area.mask[n] === 1 && !excluded.has(n) && !state.blocked.has(n)) areaFree++
+  const pieceLimit = area ? mountainPieceLimit(areaFree) : 3
   if (layers.regions && layers.regions.hints.length === tileCount) {
     await progress('regions', 48)
     added.regions = fillRegions({
+      maxPiece: pieceLimit, mountainTarget: layers.regions.mountainTarget ?? 0, forestTarget: layers.regions.forestTarget ?? 0, mountainTileCap: area ? Math.floor(areaFree * MOUNTAIN_COVER_CAP) : Infinity,
       hints: layers.regions.hints, forestDensity: layers.regions.forestDensity, sizeX, sizeZ, catalog, catalogById, state, tiles, excluded,
       keepClear: [...keyNodes, ...startNodes], corridors: borderSetup?.plan.corridors ?? new Set<number>(), additions, rng,
     })
@@ -541,7 +585,7 @@ async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, 
     for (const [zoneId, tiles] of awayFromStarts) landByZone.set(zoneId, tiles.filter((n) => !excluded.has(n)))
     const populatorOptions = {
       sizeX, sizeZ, zones: placerZones, tilesByZone: landByZone, zoneBiome: terrain.zoneBiome, catalogById, objectLogicsById: buildObjectLogicsIndex(catalog), state, rng,
-      treasureDensity: layers.treasures.density, catalog, contentCountLimits: [{ sid: 'university', maxCount: 1 }, { sid: 'pandora_box', maxCount: 0 }], richness: resolveRichness(layers.settings.richness, EMPTY_TUNING),
+      treasureDensity: layers.treasures.density, catalog, contentCountLimits: [{ sid: 'university', maxCount: area ? Math.max(0, 1 - ctx.placedObjects.filter((o) => o.type === 0 && o.sid === 'university').length) : 1 }, { sid: 'pandora_box', maxCount: 0 }], richness: resolveRichness(layers.settings.richness, EMPTY_TUNING),
       difficulty, guardTuning: EMPTY_TUNING.guards, zoneAnchorNode: terrain.zoneAnchorNode,
     }
     const artifactSids = new Set(collectArtifactSids(catalog))
@@ -560,7 +604,12 @@ async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, 
     const near = (a: number, b: number): number => Math.max(Math.abs((a % sizeX) - (b % sizeX)), Math.abs(Math.floor(a / sizeX) - Math.floor(b / sizeX)))
     const wanted = layers.treasures.types
     // One decision per object (chosen kind; scroll boxes also only SCROLL_BOX_KEEP of the time; Pandora's boxes never), so its guard can follow it.
-    const keepObject = new Map<ZonePlacement, boolean>(objects.map((o) => [o, o.sid !== 'pandora_box' && wanted.has(treasureTypeOf(o.sid, artifactSids)) && (!SCROLL_BOX_SIDS.has(o.sid) || rng() < SCROLL_BOX_KEEP)]))
+    const kindKeep = (sid: string): number => {
+      const kd = layers.treasures?.kindDensity
+      if (!kd) return 1
+      return Math.min(1, (treasureTypeOf(sid, artifactSids) === 'artifacts' ? kd.artifacts : kd.resources) / Math.max(1e-6, passDensity))
+    }
+    const keepObject = new Map<ZonePlacement, boolean>(objects.map((o) => [o, o.sid !== 'pandora_box' && wanted.has(treasureTypeOf(o.sid, artifactSids)) && (!SCROLL_BOX_SIDS.has(o.sid) || rng() < SCROLL_BOX_KEEP) && (kindKeep(o.sid) >= 1 || rng() < kindKeep(o.sid))]))
     for (const o of objects) if (keepObject.get(o) && treasureTypeOf(o.sid, artifactSids) === 'resources' && rng() >= RESOURCE_GUARD_SHARE) unguardedResourceNodes.add(o.node)
     /** Whether the treasure object nearest to a guard is kept and may keep its guard (undefined: no treasure object close by). */
     const guardedObjectWanted = (node: number): boolean | undefined => {
@@ -588,15 +637,30 @@ async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, 
 
   if (layers.rivers) {
     await progress('rivers', 62)
-    const wallNodes = new Set<number>()
+    wallNodes.clear()
     for (let node = 0; node < tileCount; node++) if (isElevationWallTile(node, sizeX, sizeZ, levels, climbs)) wallNodes.add(node)
     const river = carveRiversOnMap({
       sizeX, sizeZ, rng, catalog, catalogById, state, tileBiome: tiles, levels, climbs, waterNodes, wallNodes, roadNodes, riverNodes, count: layers.rivers.count,
     })
-    riverChanges = river.changes
+    riverChanges = [...(continuedRivers?.changes ?? []), ...river.changes]
     additions.push(...river.placements)
     for (const node of riverNodes) { walkable.add(node); excluded.add(node); state.blocked.add(node) }
-    added.rivers = river.tiles
+    added.rivers = river.tiles + (continuedRivers?.tiles ?? 0)
+  }
+
+  // Bridges where this run made a road cross a straight river (or a river a road), by the rule the full generator uses. Crossings that were already on the
+  // map are left alone, and so is every tile outside the area.
+  if (roadChanges.length > 0 || riverChanges.length > 0) {
+    const roadIdByNode = new Map<number, number>()
+    ctx.roadsMap.forEach((r, node) => { if (r !== 0) roadIdByNode.set(node, r) })
+    for (const c of roadChanges) if (inArea(c.node)) roadIdByNode.set(c.node, c.roadId)
+    const riverShapeByNode = new Map<number, number>()
+    for (const [node, r] of ctx.riverNodes) if (!r.isWaterfall) riverShapeByNode.set(node, r.s)
+    for (const c of riverChanges) if (!c.isWaterfall) riverShapeByNode.set(c.node, c.s)
+    const fresh = new Set<number>([...roadChanges.map((c) => c.node), ...riverChanges.map((c) => c.node)])
+    const bridges = placeRoadBridges({ sizeX, sizeZ, roadNodes: new Set(roadIdByNode.keys()), roadIdByNode, riverShapeByNode, waterNodes, catalogById, state })
+    const kept = bridges.filter((b) => fresh.has(b.node) && inArea(b.node))
+    additions.push(...kept)
   }
 
   /** `sid@node` of every wall object this run placed, to tell them from the user's objects once the map is written. */
@@ -627,15 +691,38 @@ async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, 
   if (layers.decorations) await progress('decorations', 72)
   const deco = layers.decorations
   const sceneryTypes = deco ? DECORATION_TYPES.filter((type) => deco.types.has(type) && type !== 'animals' && type !== 'fx') : []
+  // Trees and mountains fence in the map edge, by the random map generator's own pass (zone-edge-frame.ts: the game's maps block about 90 % of the outer row,
+  // thinning over four rows). Before the scenery, so the edge tiles are taken first; inside a selected area only the part of the frame that lies in it.
+  if (deco && (deco.types.has('trees') || deco.types.has('mountains'))) {
+    const frame = scatterKeeping(state, (scratch) => scatterEdgeFrame({
+      sizeX, sizeZ, zoneIdByNode: terrain.zoneIdByNode, zoneBiome: terrain.zoneBiome, catalogById,
+      mapObjects: pieceLimit < 3 ? catalog.mapObjects.filter((o) => !(o.id.startsWith('mountain_') && Math.max(o.sizeX ?? 1, o.sizeZ ?? 1) > pieceLimit)) : catalog.mapObjects,
+      state: scratch, waterNodes, walkableNodes: new Set([...roadNodes, ...riverNodes]), rng, strength: DEFAULT_EDGE_FRAME, rmgEnvironmentAssets: catalog.rmgEnvironmentAssets,
+      allowed: area ? inArea : undefined,
+    }), (p) => deco.types.has(decorationTypeOf(p.sid, catalogById) as DecorationType), sizeX, sizeZ, catalogById)
+    additions.push(...frame)
+    added.decorations += frame.length
+  }
   if (deco && sceneryTypes.length > 0) {
     const scenery = scatterKeeping(state, (scratch) => scatterZoneObstacles({
       sizeX, sizeZ, zones: terrain.zones, centers: terrain.centers, tilesByZone: terrain.tilesByZone, zoneBiome: terrain.zoneBiome, catalogById,
-      mapObjects: catalog.mapObjects, excludedNodes: excluded, state: scratch, rng, density: deco.density,
+      mapObjects: pieceLimit < 3 ? catalog.mapObjects.filter((o) => !(o.id.startsWith('mountain_') && Math.max(o.sizeX ?? 1, o.sizeZ ?? 1) > pieceLimit)) : catalog.mapObjects, excludedNodes: excluded, state: scratch, rng, density: deco.density,
       crossBiomeChance: 1 - deco.biomePurity, allowHighContrastBiomes: deco.allowHighContrastBiomes, ownBiomeOnly: deco.biomePurity >= 1,
       levelsMap: levels, climbsMap: climbs, rmgEnvironmentAssets: catalog.rmgEnvironmentAssets, walkableNodes: walkable,
     }), (p) => deco.types.has(decorationTypeOf(p.sid, catalogById) as DecorationType), sizeX, sizeZ, catalogById)
     additions.push(...scenery)
-    added.decorations = scenery.length
+    added.decorations += scenery.length
+  }
+  // Water mountains stand in the water, mostly beside land, so they follow the Mountains type. The tiles under existing objects and the lines are kept free.
+  if (deco?.types.has('mountains') && waterNodes.size > 0) {
+    // Objects only: the elevation-wall rule would block every shore tile, and that rule is about walking.
+    const flat = new Array(water.length).fill(0)
+    const covered = buildBlockedTileSet({ sizeX, sizeZ, placedObjects: ctx.placedObjects, levelsMap: flat, climbsMap: flat, waterMap: flat }, catalog)
+    for (const node of [...roadNodes, ...riverNodes]) covered.add(node)
+    for (const p of additions) covered.add(p.node)
+    const mountains = scatterWaterMountains({ sizeX, sizeZ, catalog, waterNodes, occupied: covered, allowed: inArea, rng, density: deco.density > 0 ? 1 : 0, nextTempId: () => state.nextTempId++ })
+    additions.push(...mountains)
+    added.decorations += mountains.length
   }
   if (deco && (deco.types.has('animals') || deco.types.has('fx'))) {
     const fauna = scatterKeeping(state, (scratch) => scatterZoneFauna({
@@ -701,12 +788,16 @@ async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, 
   let block1 = container.chunks[0]
   let block2 = container.chunks[1]
   if (terrainChanges.length > 0) block2 = paintTerrainTiles(block2, terrainChanges)
-  if (waterChanges.length > 0) block2 = paintWaterTiles(block2, waterChanges)
-  if (levelChanges.length > 0) block2 = paintLevelTiles(block2, levelChanges)
-  if (climbChanges.length > 0) block2 = paintClimbTiles(block2, climbChanges)
-  if (roadChanges.length > 0) block2 = paintRoadTiles(block2, roadChanges)
+  const within = <T extends { node: number }>(list: T[]): T[] => (area ? list.filter((c) => inArea(c.node)) : list)
+  if (waterChanges.length > 0) block2 = paintWaterTiles(block2, within(waterChanges))
+  if (levelChanges.length > 0) block2 = paintLevelTiles(block2, within(levelChanges))
+  if (climbChanges.length > 0) block2 = paintClimbTiles(block2, within(climbChanges))
+  if (roadChanges.length > 0) block2 = paintRoadTiles(block2, within(roadChanges))
   if (riverChanges.length > 0) block2 = paintRiverTiles(block2, riverChanges)
-  block2 = addObjectInstances(block2, additions.map((p) => ({
+  // The area is a hard limit: whatever a layer put outside it (a guard beside an object at the edge, a wide footprint) is dropped here.
+  const keptAdditions = area ? additions.filter((p) => placementAllowed(p.sid, p.node, p.rotation, area, sizeX, sizeZ, catalog)) : additions
+  if (area) squads.splice(0, squads.length, ...squads.filter((q) => inArea(q.node)))
+  block2 = addObjectInstances(block2, keptAdditions.map((p) => ({
     sid: p.sid, node: p.node, rotation: p.rotation, randomSquadOverrides: p.randomSquadOverrides, randomItemOverrides: p.randomItemOverrides,
     randomCityOverrides: p.randomCityOverrides, randomHireOverrides: p.randomHireOverrides,
   }))).block2Chunk
@@ -725,11 +816,22 @@ async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, 
   const before = new Set(ctx.placedObjects.map((o) => o.key))
   const fresh = new Set(extractMapContext(containerToRawBlocks(committed)).placedObjects.map((o) => o.key).filter((key) => !before.has(key)))
   const knownIssues = new Set(findMapValidationIssues(ctx, catalog).map((issue) => i18n.t('validate.map.unresolved', { issue: describeMapValidationIssue(issue) })))
-  const fixedResult = runPlacementAutoFix(committed, catalog, { mayChange: (type, id) => fresh.has(`${type}:${id}`), fixElevation: !!layers.elevation })
+  const fixedResult = runPlacementAutoFix(committed, catalog, { mayChange: (type, id) => fresh.has(`${type}:${id}`), fixElevation: !!layers.elevation && !area })
   // Last word on the borders, after the auto-fix (which may delete a wall to reach a stranded pickup): walk the finished map like a hero and close every way
   // between two zones that is still open (a gap the user left, a crossing a later layer widened) with a wall plug, or with a gate-strength guard where
   // nothing can be built. Nothing runs after it, so what it closes stays closed.
   let finalContainer = fixedResult.fixed
+  // The auto-fix moves a new object to the nearest spot that works, which can be outside the area: those are taken out again.
+  if (area) {
+    const fixedCtx = extractMapContext(containerToRawBlocks(finalContainer))
+    const stray = fixedCtx.placedObjects.filter((o) => fresh.has(o.key) && (o.type === 2 ? !inArea(o.node) : !placementAllowed(o.sid, o.node, o.rotation, area, sizeX, sizeZ, catalog)))
+    if (stray.length > 0) {
+      let b1 = finalContainer.chunks[0]
+      let b2 = finalContainer.chunks[1]
+      for (const o of stray) ({ block1Chunk: b1, block2Chunk: b2 } = deleteObjectInstance(b1, b2, o.type as 0 | 2, o.id))
+      finalContainer = { ...finalContainer, chunks: [b1, b2, ...finalContainer.chunks.slice(2)] }
+    }
+  }
   const carved = new Set<number>()
   if (borderSetup && gateGuardTemplates.length > 0) {
     // Every gate has to lead all the way through: where the border's own wall objects still shut its far end, take out the ones in the way.
@@ -784,17 +886,31 @@ async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, 
   return { container: finalContainer, added, warnings: [...layerNotes, ...fixedResult.warnings.filter((w) => !knownIssues.has(w))] }
 }
 
+/** The biggest mountain a confined run (Fill area) may place, by the free tiles it has: a 3x3 from 100 (10 x 10), a 2x2 from 36 (6 x 6), else only 1x1. A piece is then at most about a tenth of the area;
+ *  on the 21 shipped maps mountains cover a median of about 12 % of the land (4-28 %, one outlier at 42 %), which a few big pieces would exceed in a small area. */
+export function mountainPieceLimit(freeTiles: number): 1 | 2 | 3 {
+  return freeTiles >= 100 ? 3 : freeTiles >= 36 ? 2 : 1
+}
+/** Share of a confined run's free tiles that mountain ranges may take at most: about twice the typical 12 %, since a range continues one that stands at the edge. */
+const MOUNTAIN_COVER_CAP = 0.25
+/** Tiles in one range grown for a Fill area target. */
+const MOUNTAIN_RANGE_MIN = 8
+const MOUNTAIN_RANGE_MAX = 40
+
 /** Tiles around a start, a mine or a dwelling that a region leaves free: the doorstep. */
 const REGION_CLEAR_RADIUS = 5
 
 /** Trees over forest-marked tiles and ranges over mountain-marked ones, placed through the placement state so they keep off gates, roads, rivers, water and what stands there.
  *  Measured on the sample picture: filled before the layers (no gate corridors known) it added 40-100 unreachable placements; run after the gates are planned it is meant not to. */
 function fillRegions(o: {
+  /** Largest mountain piece (1-3) and most tiles the ranges may take: a small selected area gets neither a big mountain nor a wall of them. */
+  maxPiece: number; mountainTileCap: number; mountainTarget: number; forestTarget: number
   hints: Uint8Array; forestDensity: number; sizeX: number; sizeZ: number; catalog: GameCatalog; catalogById: Map<string, CatalogMapObject>; state: PlacementState; tiles: number[]
   excluded: ReadonlySet<number>; keepClear: number[]; corridors: ReadonlySet<number>; additions: ZonePlacement[]; rng: () => number
 }): number {
   const { hints, sizeX, sizeZ, state, tiles, rng } = o
-  const picker = createH3DecorationPicker(o.catalog)
+  const basePicker = createH3DecorationPicker(o.catalog)
+  const picker = { ...basePicker, mountainSizes: (biome: BiomeId) => basePicker.mountainSizes(biome).filter((size) => size <= o.maxPiece) }
   const nearClear = (x: number, z: number): boolean => o.keepClear.some((k) => Math.abs((k % sizeX) - x) <= REGION_CLEAR_RADIUS && Math.abs(Math.floor(k / sizeX) - z) <= REGION_CLEAR_RADIUS)
   // One tile of margin around the gate corridors, so the approach to a gate stays open too.
   const nearCorridor = (node: number): boolean => {
@@ -813,6 +929,43 @@ function fillRegions(o: {
     if (hint === REGION_FOREST) { if (picker.hasTrees(biome) && rng() < o.forestDensity) forest.push({ x, z }) }
     else if (picker.mountainSizes(biome).length > 0) mountain.push({ x, z })
   }
+  // Short of the target: ranges and forests grow from random open tiles (ones the placer would take), ragged like the real ones, a few tens of tiles each.
+  const grow = (cells: { x: number; z: number }[], target: number, fits: (biome: BiomeId) => boolean, taken: ReadonlySet<number>): void => {
+    if (cells.length >= target) return
+    const marked = new Set(cells.map((c) => c.z * sizeX + c.x))
+    const open: number[] = []
+    for (let node = 0; node < tiles.length; node++) {
+      if (hints[node] !== 0 || taken.has(node) || o.excluded.has(node) || state.blocked.has(node) || state.usedAnchors.has(node) || nearCorridor(node) || nearClear(node % sizeX, Math.floor(node / sizeX))) continue
+      if (fits(tiles[node] as BiomeId)) open.push(node)
+    }
+    const isOpen = new Set(open)
+    for (let tries = 0; marked.size < target && open.length > 0 && tries < 400; tries++) {
+      const seed = open[Math.floor(rng() * open.length)]
+      if (marked.has(seed)) continue
+      const goal = Math.min(target - marked.size, MOUNTAIN_RANGE_MIN + Math.floor(rng() * (MOUNTAIN_RANGE_MAX - MOUNTAIN_RANGE_MIN + 1)))
+      const range = [seed]
+      marked.add(seed)
+      for (let step = 0; range.length < goal && step < goal * 8; step++) {
+        const from = range[Math.floor(rng() * range.length)]
+        const [dx, dz] = [[1, 0], [-1, 0], [0, 1], [0, -1]][Math.floor(rng() * 4)]
+        const x = (from % sizeX) + dx
+        const z = Math.floor(from / sizeX) + dz
+        if (x < 0 || x >= sizeX || z < 0 || z >= sizeZ) continue
+        const n = z * sizeX + x
+        if (!isOpen.has(n) || marked.has(n)) continue
+        marked.add(n)
+        range.push(n)
+      }
+    }
+    cells.length = 0
+    for (const n of marked) cells.push({ x: n % sizeX, z: Math.floor(n / sizeX) })
+  }
+  grow(mountain, o.mountainTarget, (biome) => picker.mountainSizes(biome).length > 0, new Set())
+  // Forests take the ground the ranges did not.
+  // Marked tiles are tree tiles one to one: on open ground nearly every marked tile gets a tree (a 10 % target gave 11 % trees on blank maps); busy ground gives less.
+  grow(forest, o.forestTarget, (biome) => picker.hasTrees(biome), new Set(mountain.map((c) => c.z * sizeX + c.x)))
+  // Over the cap, random tiles of the range are dropped (the hints already fade out with the distance from the mountains around, so this is a backstop).
+  while (mountain.length > o.mountainTileCap) mountain.splice(Math.floor(rng() * mountain.length), 1)
   const biomeAt = (cell: { x: number; z: number }): BiomeId => tiles[cell.z * sizeX + cell.x] as BiomeId
   let placed = 0
   for (const p of [...pickTreeClusterVaried(forest, biomeAt, picker, rng), ...packMountainClusterVaried(mountain, biomeAt, picker, rng)]) {

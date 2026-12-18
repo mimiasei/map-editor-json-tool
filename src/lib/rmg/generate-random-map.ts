@@ -56,6 +56,7 @@ import { logInfo, logWarn } from '@/lib/logger'
 import { generateTerrain } from './generate-terrain'
 import { createZonePopulator, tryPlace, tryPlaceAt, ZONE_BIOMES, type ZonePlacement } from './zone-population'
 import { addPoolSurround, scatterZoneObstacles } from './zone-decoration'
+import { scatterWaterMountains } from './water-mountains'
 import { scatterMineSurroundings } from './zone-mine-surround'
 import { scatterEdgeFrame } from './zone-edge-frame'
 import { carveRivers, routeRiver, waterfallShapeCode, type RiverRoute, type RiverTerrain } from './zone-rivers'
@@ -198,6 +199,8 @@ export interface GenerateRandomMapOptions {
   winOptions?: WinOptions
   /** Players start with a random faction and any terrain (unset = a faction matching each start's land). */
   randomPlayerFaction?: boolean
+  /** Faction sids no player start town and no neutral town may have (classic and advanced alike). A start on the land of a banned faction gets a random allowed one; the terrain is not touched. */
+  bannedFactions?: string[]
   /** A left-right mirror image map for an even player count (zone-mirror.ts): the right half copies the left. Not with a game template, islands or portals. */
   mirrored?: boolean
   /** Interactable picks favour weak objects over strong ones by power tier (object-power.ts); the Quality setting turns it on above Fast. */
@@ -345,6 +348,7 @@ export interface GenerateRandomMapResult {
 
 export async function generateRandomMap(template: MapContainer, catalog: GameCatalog, options: GenerateRandomMapOptions): Promise<GenerateRandomMapResult> {
   const { sizeX, sizeZ, playerCount, playerSpawnerSid, waterContent: requestedWater = 'normal', waterChance = 0.4, islandsIncludePlayerZones = false, islandLandRatio = 0.4, hillChance = 0, valleyChance = 0, obstacleDensity, obstacleScale, sceneryKeep, interactableDensity, mountainDensity = 0.35, treasureDensity, objectVariety, usePortals: requestedPortals = false, zoneJaggedness = 0.5, zoneSpread = 1, layoutArchetype, boundaryGuardStrength = 'strong', squadDensity = 0.45, roadWindingAmplitude = 3, roadWindingWavelength = 50, rng = Math.random, terrainOnly = false, enabledBiomes, randomPlayerFaction = false, mirrored = false, powerAwareInteractables = false, randomCityCount, contentCountLimits = [{ sid: 'university', maxCount: 1 }], stoneRoadChance = 0.35, roadPointOfInterestChance = 0.8, roadFullConnectivityChance = 0.8, gameTemplateJson, organicTerrainBlending = 0, decorationRoadDecayStrength = 0, decorationCoOccurrenceStrength = 0, decorationElevationDecayStrength = 0, mineGoldBiomeBiasStrength = 0, disabledInteractableSids, includePandoraBox = false, richness, difficulty, tuning = EMPTY_TUNING, onProgress } = options
+  const bannedFactionSet: ReadonlySet<string> = new Set(options.bannedFactions)
   if (mirrored && gameTemplateJson) throw new Error('A mirrored map cannot use a game template')
   // Islands and portals link zones across water in ways that are not mirrored, so a mirrored map has neither.
   const waterContent = mirrored && requestedWater === 'islands' ? 'normal' : requestedWater
@@ -460,7 +464,7 @@ export async function generateRandomMap(template: MapContainer, catalog: GameCat
   const zonePopulator = createZonePopulator({
     sizeX, sizeZ, zones: graph.zones, tilesByZone: populateTilesByZone, zoneBiome, catalogById, objectLogicsById, state, rng, treasureDensity, catalog, objectVariety, randomCityCount, contentCountLimits,
     guardCutoffValueByZoneId, zoneContentValueByZoneId, contentCountLimitsByZoneId, neutralCityExclusionsByZoneId, mainObjectsByZoneId, zoneContentSpecByZoneId, templateValueScale,
-    mineGoldBiomeBiasStrength, disabledInteractableSids: disabledInteractableSidSet,
+    mineGoldBiomeBiasStrength, disabledInteractableSids: disabledInteractableSidSet, bannedFactions: bannedFactionSet,
     // The template's pools and value budgets are its richness; the game has no override for them.
     richness: richness && !gameTemplateJson ? resolveRichness(richness, tuning) : undefined,
     difficulty: difficultyValues,
@@ -1629,6 +1633,17 @@ export async function generateRandomMap(template: MapContainer, catalog: GameCat
     rmgEnvironmentAssets: catalog.rmgEnvironmentAssets,
     forcedMountainSpots: riverMountainSpots, walkableNodes: new Set([...roadNodes, ...riverNodes]),
   }))
+  // Water mountains, mostly on the water beside land (water-mountains.ts). They follow the obstacle density: none when scenery is off.
+  if (obstacleDensity !== 0) {
+    obstaclePlacements.push(...scatterWaterMountains({
+      sizeX, sizeZ, catalog, waterNodes: waterNodesAll, occupied: new Set([...[...state.blocked].filter((n) => !waterNodesAll.has(n)), ...roadNodes, ...riverNodes, ...obstaclePlacements.map((p) => p.node)]), rng, nextTempId: () => state.nextTempId++,
+    }))
+    // Water is already blocked in the state, so the footprints are kept from the fish and anything else that anchors on water later.
+    for (const p of obstaclePlacements) {
+      if (!p.sid.startsWith('mountain_water')) continue
+      for (const cell of computeFootprintTiles(catalogById.get(p.sid), p.node % sizeX, Math.floor(p.node / sizeX))) state.usedAnchors.add(cell.z * sizeX + cell.x)
+    }
+  }
 
   // Dedicated interactable scatter (issue #237 parts 1/2) — runs after
   // obstacles so it only fills tiles obstacles left free, same collision
@@ -1881,7 +1896,8 @@ export async function generateRandomMap(template: MapContainer, catalog: GameCat
 
   const waterCollisionResult = reclaimWaterCollisions({
     objectGroups, concreteSquads: allConcreteSquads, waterNodes: waterNodesAll,
-    waterCompatibleSids: WATER_COMPATIBLE_FAUNA_SIDS,
+    // The water mountains stand in water on purpose (water-mountains.ts); reclaiming the tile under one would turn it into a land patch.
+    waterCompatibleSids: new Set([...WATER_COMPATIBLE_FAUNA_SIDS, ...catalog.mapObjects.filter((o) => o.id.startsWith('mountain_water')).map((o) => o.id)]),
   })
   if (waterCollisionResult.reclaimedNodes.size > 0) {
     logWarn(`Random map generation: ${waterCollisionResult.reclaimedNodes.size} placed object/squad(s) ended up on a water tile — reclaimed that tile back to land`)
@@ -2095,7 +2111,7 @@ export async function generateRandomMap(template: MapContainer, catalog: GameCat
   if (playerSpawnerSid === 'city-spawner') {
     // The faction and named hero every start needs (see start-heroes.ts for why; an empty propHeroes froze the game).
     const started = assignStartFactionsAndHeroes({
-      block1: finalBlock1, block2: finalBlock2, catalog, randomFaction: randomPlayerFaction, rng,
+      block1: finalBlock1, block2: finalBlock2, catalog, randomFaction: randomPlayerFaction, banned: bannedFactionSet, rng,
       starts: [...playerZoneIndex].map(([zoneId, playerId]) => ({ spawnerId: playerId, biome: zoneBiome.get(zoneId) ?? ZONE_BIOMES[0] })),
     })
     finalBlock1 = started.block1

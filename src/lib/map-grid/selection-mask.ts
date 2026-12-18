@@ -106,6 +106,53 @@ export function maskOutline(mask: Uint8Array, sizeX: number, sizeZ: number): [nu
   return runs
 }
 
+/**
+ * The boundary as SVG path data in screen pixels (z up in the mask, y down on screen), one closed loop per outline, every loop running clockwise on screen
+ * (the selected tiles on its right). A dashed stroke animated along the path then runs round the area; separate unit segments (as `maskOutline` gives) each
+ * run their own way, so their dashes went right on every horizontal side and up on every vertical one.
+ */
+export function maskOutlinePath(mask: Uint8Array, sizeX: number, sizeZ: number, cellPx: number): string {
+  const sel = (x: number, r: number): boolean => x >= 0 && r >= 0 && x < sizeX && r < sizeZ && mask[(sizeZ - 1 - r) * sizeX + x] === 1
+  const W = sizeX + 1
+  const next = new Map<number, number[]>() // vertex (y * W + x) -> the vertices its edges lead to
+  const add = (x1: number, y1: number, x2: number, y2: number): void => {
+    const key = y1 * W + x1
+    const list = next.get(key)
+    if (list) list.push(y2 * W + x2); else next.set(key, [y2 * W + x2])
+  }
+  for (let r = 0; r < sizeZ; r++) for (let x = 0; x < sizeX; x++) {
+    if (!sel(x, r)) continue
+    if (!sel(x, r - 1)) add(x, r, x + 1, r)
+    if (!sel(x + 1, r)) add(x + 1, r, x + 1, r + 1)
+    if (!sel(x, r + 1)) add(x + 1, r + 1, x, r + 1)
+    if (!sel(x - 1, r)) add(x, r + 1, x, r)
+  }
+  let d = ''
+  for (const [start] of next) {
+    while ((next.get(start)?.length ?? 0) > 0) {
+      const corners: number[] = [start]
+      let at = start
+      for (;;) {
+        const list = next.get(at) as number[]
+        const to = list.pop() as number
+        if (to === start && corners.length > 1) break
+        corners.push(to)
+        at = to
+        if (!next.get(at)?.length) break
+      }
+      // Only the corners: a vertex between two collinear edges adds nothing.
+      const pts = corners.map((v) => [v % W, Math.floor(v / W)])
+      const keep = pts.filter((p, i) => {
+        const a = pts[(i + pts.length - 1) % pts.length]
+        const b = pts[(i + 1) % pts.length]
+        return (p[0] - a[0]) * (b[1] - p[1]) !== (p[1] - a[1]) * (b[0] - p[0])
+      })
+      d += keep.map((p, i) => `${i === 0 ? 'M' : 'L'}${p[0] * cellPx} ${p[1] * cellPx}`).join('') + 'Z'
+    }
+  }
+  return d
+}
+
 export interface PaintArea {
   mask: Uint8Array
   /** The fuzzy edge band (null when the fuzzy edge is off). */

@@ -47,6 +47,7 @@ import CommandPalette from '@/components/common/CommandPalette'
 import TimelineDialog from '@/components/common/TimelineDialog'
 import QuestFlowDialog from '@/components/common/QuestFlowDialog'
 import StatsDialog from '@/components/common/StatsDialog'
+import DevMenuDialog from '@/components/common/DevMenuDialog'
 import DialogEditor from '@/components/dialogs/DialogEditor'
 import LocalizationDialog from '@/components/dialogs/LocalizationDialog'
 import GuidesDialog from '@/components/guides/GuidesDialog'
@@ -137,6 +138,7 @@ export default function AppShell() {
   const mapIsDirty = useMapDocumentStore((s) => s.mapIsDirty)
 
   const [paletteOpen,   setPaletteOpen]   = useState(false)
+  const [devMenuOpen,   setDevMenuOpen]   = useState(false)
   const [timelineOpen,  setTimelineOpen]  = useState(false)
   const [diagramOpen,   setDiagramOpen]   = useState(false)
   const [statsOpen,     setStatsOpen]     = useState(false)
@@ -194,6 +196,22 @@ export default function AppShell() {
   const setupOpenRef = useRef(false)
   // Welcome: open from the first render on every launch until "Don't show this again" is ticked. The Tutorials button on the start screen
   // and the More menu open it again through oe:welcome.
+  // Dev menu: hold Ctrl+Alt and type l, u, f, f, e. Letters are read from the physical key so AltGr layouts work; letting go of either modifier starts over.
+  useEffect(() => {
+    const CODE = ['KeyL', 'KeyU', 'KeyF', 'KeyF', 'KeyE']
+    let typed = 0
+    const onKey = (e: KeyboardEvent) => {
+      if (!e.ctrlKey || !e.altKey) { typed = 0; return }
+      if (e.code.startsWith('Control') || e.code.startsWith('Alt') || e.repeat) return
+      typed = e.code === CODE[typed] ? typed + 1 : e.code === CODE[0] ? 1 : 0
+      if (typed === CODE.length) { typed = 0; e.preventDefault(); setDevMenuOpen(true) }
+    }
+    const onUp = (e: KeyboardEvent) => { if (e.code.startsWith('Control') || e.code.startsWith('Alt')) typed = 0 }
+    window.addEventListener('keydown', onKey)
+    window.addEventListener('keyup', onUp)
+    return () => { window.removeEventListener('keydown', onKey); window.removeEventListener('keyup', onUp) }
+  }, [])
+
   // The manual (Guides) from anywhere: oe:manual, optionally with { article, section } to open a given place.
   useEffect(() => {
     const onManual = (e: Event) => {
@@ -837,6 +855,7 @@ export default function AppShell() {
         onUndock={() => { setDiagramOpen(false); handleUndock('flow') }}
         undocked={isUndocked('flow')}
       />
+      <DevMenuDialog open={devMenuOpen} onOpenChange={setDevMenuOpen} />
       <StatsDialog
         open={statsOpen}
         onOpenChange={setStatsOpen}

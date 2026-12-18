@@ -176,7 +176,7 @@ export default function GenerateOnMapDialog({ open, onOpenChange }: Props) {
   const pendingSerial = usePendingPlanStore((st) => st.serial)
   const pendingFinish = usePendingPlanStore((st) => st.autoFinish)
   useEffect(() => {
-    if (!open || !pendingPlan) return
+    if (!open || (!pendingPlan && !pendingFinish)) return
     const notes = usePendingPlanStore.getState().notes
     usePendingPlanStore.getState().clear()
     if (pendingSerial !== documentSerial) return
@@ -577,10 +577,9 @@ export default function GenerateOnMapDialog({ open, onOpenChange }: Props) {
                     <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] font-medium text-muted-foreground">{g('paintedBadge')}</span>
                   </label>
                   <p className="text-xs text-muted-foreground">{t('mapGrid.generateOnMap.painted.hint')}</p>
-                  {(pictureBehind || markedTiles > 0) && (
+                  {pictureBehind && (
                     <div className="flex flex-wrap gap-1.5">
                       {pictureBehind && <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-2 py-0.5 text-[11px]"><span className="size-1.5 rounded-full bg-emerald-600" />{g('chipPicture')}</span>}
-                      {markedTiles > 0 && <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-2 py-0.5 text-[11px]"><span className="size-1.5 rounded-full bg-emerald-600" />{g('chipRegions')}</span>}
                     </div>
                   )}
                   {painted && definedAreaCount > 0 && (
