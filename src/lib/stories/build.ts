@@ -8,6 +8,7 @@ import i18n from '@/lib/i18n'
 import { slotLabel } from './story-display'
 import type { Quest, Counter, Trigger, Action, Condition, SubQuest } from '@/types/scenario'
 import type { DialogFlow, DialogAnswer, DialogSlide } from '@/types/dialog'
+import { beatDeps } from '@/types/story'
 import type {
   BeatDef,
   Consequence,
@@ -71,6 +72,19 @@ export function validateStoryDef(def: StoryDef): string[] {
   })
   if (def.beats.length > 0 && def.beats[def.beats.length - 1].kind !== 'finale')
     errors.push('The last beat should be a finale.')
+  // Dependencies: only earlier beats (which also rules out cycles), every beat leads to the finale, the finale waits for every loose end.
+  const n = def.beats.length
+  const needed = new Set<number>()
+  def.beats.forEach((beat, i) => {
+    for (const d of beat.after ?? []) {
+      if (!Number.isInteger(d) || d < 0 || d >= i) errors.push(`Beat ${i + 1} (${beat.kind}): "after" must name earlier beats.`)
+    }
+    for (const d of beatDeps(def.beats, i)) needed.add(d)
+  })
+  def.beats.forEach((beat, i) => {
+    if (i < n - 1 && !needed.has(i)) errors.push(`Beat ${i + 1} (${beat.kind}) leads nowhere: no later beat waits for it.`)
+    if (beat.kind === 'finale' && i < n - 1) errors.push(`Beat ${i + 1}: a finale must be the last beat.`)
+  })
   return errors
 }
 

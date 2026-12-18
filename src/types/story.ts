@@ -112,11 +112,14 @@ export interface ChoiceAnswerDef {
 /** An ending shown by a finale beat, picked by a counter condition (first match
  *  wins, so order the specific ones first). `when` undefined = the fallback. */
 export interface EndingDef {
+  /** 'victory' sets the story's win counter, 'defeat' its lose counter. Unset follows the finale's `victory` flag. */
+  outcome?: 'victory' | 'defeat'
   when?: { variable: string; op: '=' | '>' | '<' | '>=' | '<='; value: number }
   speaker?: string
 }
 
-export type BeatDef =
+/** What a beat does. `BeatDef` adds when it unlocks. */
+export type BeatKindDef =
   | { kind: 'intro' }
   | { kind: 'visit'; slot: string; variable: string }
   | { kind: 'capture'; slot: string }
@@ -133,6 +136,17 @@ export type BeatDef =
       answers: ChoiceAnswerDef[]
     }
   | { kind: 'finale'; endings: EndingDef[]; victory: boolean }
+
+export type BeatDef = BeatKindDef & {
+  /** Indexes of the beats that must all be done before this one starts. Unset = the previous beat (none for the first),
+   *  which is the old strictly linear chain. */
+  after?: number[]
+}
+
+/** The beats a beat waits for. */
+export function beatDeps(beats: readonly BeatDef[], i: number): number[] {
+  return beats[i].after ?? (i > 0 ? [i - 1] : [])
+}
 
 /** A story variable declared by the story; beats refer to it by `key`. */
 export interface StoryVariableDef {
