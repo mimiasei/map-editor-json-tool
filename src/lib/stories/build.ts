@@ -12,6 +12,7 @@ import { beatDeps } from '@/types/story'
 import type {
   BeatDef,
   Consequence,
+  EndingDef,
   GeneratedStory,
   StoryDef,
   StoryEnv,
@@ -142,6 +143,47 @@ export function buildStory(
 
   const questSids = def.beats.map((b, i) => namer.quest(`q${i + 1}_${b.kind}`))
 
+  // Beat dependencies. A beat that waits only for its predecessor, which nothing else waits for, keeps the plain NextQuest chain.
+  // Every other beat is switched on by its own hidden logic quest once its dependencies' done counters are set (Dead_City
+  // pattern: NextQuest disables the quest it runs in, so a shared logic quest could only unlock one beat).
+  const deps = def.beats.map((_, i) => beatDeps(def.beats, i))
+  const dependents = def.beats.map(() => [] as number[])
+  deps.forEach((ds, j) => ds.forEach((d) => dependents[d].push(j)))
+  const chained = (j: number) => j > 0 && deps[j].length === 1 && deps[j][0] === j - 1 && dependents[j - 1].length === 1
+  const doneSid = def.beats.map((_, i) => (dependents[i].some((j) => !chained(j)) ? namer.counter(`beat_${i + 1}_done`) : undefined))
+  const logicSid = def.beats.map((_, j) => (deps[j].length > 0 && !chained(j) ? namer.quest(`q${j + 1}_logic`) : undefined))
+  const extraQuests: Quest[] = []
+  doneSid.forEach((sid, i) => {
+    if (sid) out.counters.push({ sid, value: 0, minValue: 0, maxValue: 1, comment: `${COMMENT}: beat ${i + 1} is done` })
+  })
+  logicSid.forEach((sid, j) => {
+    if (!sid) return
+    extraQuests.push({
+      sid,
+      main: false,
+      hidden: true,
+      activeOnStart: true,
+      name: '',
+      desc: '',
+      sharing: 'Clone',
+      comment: `${COMMENT}: starts beat ${j + 1} when beats ${deps[j].map((d) => d + 1).join(', ')} are done`,
+      subQuests: [
+        {
+          sid: '1',
+          name: '',
+          activeOnStart: true,
+          comment: COMMENT,
+          triggers: [
+            {
+              conditions: deps[j].map((d): Condition => ({ c: 'Counter', p: [doneSid[d]!, '>=', '1'] })),
+              actions: [{ a: 'NextQuest', p: [questSids[j]] }],
+            },
+          ],
+        },
+      ],
+    } as Quest)
+  })
+
   /** Creates a text token with the offline English text and records its spec. */
   function text(
     kind: TextKind,
@@ -189,10 +231,14 @@ export function buildStory(
     return actions
   }
 
-  const advance = (i: number): Action[] => [
-    { a: 'CurrentSubQuestDone', p: [] },
-    { a: 'NextQuest', p: i < def.beats.length - 1 ? [questSids[i + 1]] : [] },
-  ]
+  const advance = (i: number): Action[] => {
+    const next = dependents[i].find((j) => chained(j))
+    return [
+      { a: 'CurrentSubQuestDone', p: [] },
+      ...(doneSid[i] ? [{ a: 'CounterSet', p: [doneSid[i]!, '1'] }] : []),
+      { a: 'NextQuest', p: next !== undefined ? [questSids[next]] : [] },
+    ]
+  }
   const now: Condition = { c: 'StartTurn', p: [] }
 
   function objectiveText(beat: BeatDef, place: string): string {
@@ -327,10 +373,44 @@ export function buildStory(
       }
       case 'finale': {
         const actions: Action[] = [{ a: 'CurrentSubQuestDone', p: [] }]
+        // Win and lose go through counters watched by one hidden quest, as in Dead_City: the ending slide sets the counter and
+        // the watcher calls GameVictory / GameLose.
+        const outcomeOf = (e: EndingDef) => e.outcome ?? (beat.victory ? 'victory' : undefined)
+        const outcomes = new Set(beat.endings.map(outcomeOf))
+        const endCounter = (name: string) => {
+          const sid = namer.counter(name)
+          out.counters.push({ sid, value: 0, minValue: 0, maxValue: 1, comment: `${COMMENT}: 1 = ${name === 'win_condition' ? 'the player wins' : 'the player loses'}` })
+          return sid
+        }
+        const winSid = outcomes.has('victory') ? endCounter('win_condition') : undefined
+        const loseSid = outcomes.has('defeat') ? endCounter('lose_condition') : undefined
+        if (winSid || loseSid) {
+          const watcher = (sid: string, counter: string, action: string, label: string): SubQuest => ({
+            sid,
+            name: '',
+            activeOnStart: true,
+            comment: `${COMMENT}: ${label}`,
+            triggers: [{ conditions: [{ c: 'Counter', p: [counter, '=', '1'] }], actions: [{ a: action, p: [] }] }],
+          })
+          extraQuests.push({
+            sid: namer.quest('win_lose_conditions'),
+            main: false,
+            hidden: true,
+            activeOnStart: true,
+            name: '',
+            desc: '',
+            sharing: 'Clone',
+            comment: COMMENT,
+            subQuests: [
+              ...(loseSid ? [watcher('lose', loseSid, 'GameLose', 'defeat')] : []),
+              ...(winSid ? [watcher('win', winSid, 'GameVictory', 'victory')] : []),
+            ],
+          } as Quest)
+        }
         beat.endings.forEach((ending, k) => {
-          const extra: Partial<DialogSlide> = beat.victory
-            ? { closeMapActions: [{ a: 'GameVictory', p: [] }] }
-            : {}
+          const o = outcomeOf(ending)
+          const counter = o === 'victory' ? winSid : o === 'defeat' ? loseSid : undefined
+          const extra: Partial<DialogSlide> = counter ? { mapActions: [{ a: 'CounterSet', p: [counter, '1'] }] } : {}
           const d = simpleDialog(`${i + 1}_ending_${k + 1}`, 'finale', baseVals, extra)
           if (ending.when) {
             const w = ending.when
@@ -353,7 +433,7 @@ export function buildStory(
       sid: questSid,
       name: text('quest_name', questSid, baseVals),
       desc: text('quest_desc', questSid, baseVals),
-      activeOnStart: i === 0,
+      activeOnStart: deps[i].length === 0,
       sharing: 'Clone',
       comment: COMMENT,
       subQuests: [subQuest],
@@ -361,5 +441,6 @@ export function buildStory(
   }
 
   def.beats.forEach((beat, i) => out.quests.push(buildQuest(i, beat)))
+  out.quests.push(...extraQuests)
   return out
 }
