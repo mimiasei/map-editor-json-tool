@@ -66,6 +66,7 @@ import { buildInteractableRarity } from './interactable-rarity'
 import { scatterZoneFauna, WATER_COMPATIBLE_FAUNA_SIDS } from './zone-fauna'
 import { scatterBeaches } from './zone-beaches'
 import { scatterRiverBanks } from './zone-river-banks'
+import { scatterCoastMarsh } from './zone-coast-marsh'
 import { sidBiome, violatesIsolation, violatesIsolationFor } from './biome-isolation'
 import { placeRoadBridges } from './zone-bridges'
 import { computeRoadDistanceField, createRoadAvoidanceCost, createWindingCost, computeZoneBorderDistance, createZoneConfinementCost, nearestNode, shortestPath, smoothPath } from './zone-connections'
@@ -1708,6 +1709,10 @@ export async function generateRandomMap(template: MapContainer, catalog: GameCat
     density: tuning.rivers?.bankDecoration ?? DEFAULT_RIVER_BANK_DENSITY,
     mouthNodes: riverMouths, waterNodes: waterNodesAll,
   })
+  // Weed and reeds on the other shorelines too; counted with the bank decoration from here on.
+  bankPlacements.push(...scatterCoastMarsh({
+    sizeX, sizeZ, waterNodes: waterNodesAll, excludedNodes: new Set([...roadNodes, ...riverNodes]), zoneIdByNode, zoneBiome, catalogById, state, rng,
+  }))
 
   // Proximity guards — LAST of the object passes, so every guardable object
   // exists: zone population's mines/dwellings/resources/artifacts AND the
