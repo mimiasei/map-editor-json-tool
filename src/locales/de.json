@@ -3712,6 +3712,11 @@
   },
   "story": {
     "slotPicker": {
+      "wrongKind": {
+        "town": "{{name}} kann nicht erobert werden (keine Stadt, Mine oder Behausung), daher würde dieser Schritt nie abgeschlossen.",
+        "squad": "{{name}} ist keine Armee und kann nicht besiegt werden, daher würde dieser Schritt nie abgeschlossen.",
+        "object": "{{name}} ist eine Armee oder eine Zonenmarkierung, nichts, was ein Held besuchen kann, daher würde dieser Schritt nie abgeschlossen."
+      },
       "addAnother": "Weitere hinzufügen",
       "pickOne": "{{what}} von der Karte wählen. Vorschläge werden für Sie ausgefüllt.",
       "pickMany": "Mindestens {{min}} wählen, jeweils {{what}}, von der Karte. Vorschläge werden für Sie ausgefüllt.",

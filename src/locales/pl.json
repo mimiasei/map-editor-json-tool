@@ -3819,6 +3819,11 @@
   },
   "story": {
     "slotPicker": {
+      "wrongKind": {
+        "town": "{{name}} nie może zostać zdobyty (to nie miasto, kopalnia ani siedziba), więc ten krok nigdy by się nie zakończył.",
+        "squad": "{{name}} nie jest armią i nie można go pokonać, więc ten krok nigdy by się nie zakończył.",
+        "object": "{{name}} to armia lub znacznik strefy, nie coś, co bohater może odwiedzić, więc ten krok nigdy by się nie zakończył."
+      },
       "addAnother": "Dodaj kolejne",
       "pickOne": "Wybierz z mapy: {{what}}. Podpowiedzi zostały uzupełnione za Ciebie.",
       "pickMany": "Wybierz z mapy co najmniej {{min}}, każde: {{what}}. Podpowiedzi zostały uzupełnione za Ciebie.",

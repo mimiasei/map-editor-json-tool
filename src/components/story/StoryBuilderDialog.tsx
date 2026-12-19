@@ -678,6 +678,7 @@ export default function StoryBuilderDialog({ open, onOpenChange, onDraftChange, 
                   values={slots[slot.id] ?? ['']}
                   onChange={(v) => setSlots((s) => ({ ...s, [slot.id]: v }))}
                   requestMapPick={mapContext ? requestMapPick : undefined}
+                  mapContext={mapContext}
                 />
               ))}
               {inputErrors.map((err) => (

@@ -3712,6 +3712,11 @@
   },
   "story": {
     "slotPicker": {
+      "wrongKind": {
+        "town": "{{name}} kan ikke erobres (det er ikke en by, gruve eller bolig), så dette steget ville aldri bli ferdig.",
+        "squad": "{{name}} er ikke en hær og kan ikke beseires, så dette steget ville aldri bli ferdig.",
+        "object": "{{name}} er en hær eller en sonemarkør, ikke noe en helt kan besøke, så dette steget ville aldri bli ferdig."
+      },
       "addAnother": "Legg til en til",
       "pickOne": "Velg {{what}} fra kartet. Forslag fylles inn for deg.",
       "pickMany": "Velg minst {{min}}, hver {{what}}, fra kartet. Forslag fylles inn for deg.",

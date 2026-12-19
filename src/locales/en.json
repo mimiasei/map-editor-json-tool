@@ -3720,6 +3720,11 @@
   },
   "story": {
     "slotPicker": {
+      "wrongKind": {
+        "town": "{{name}} can't be captured (it is not a town, mine or dwelling), so this step would never finish.",
+        "squad": "{{name}} is not an army, so it can't be defeated and this step would never finish.",
+        "object": "{{name}} is an army or a zone marker, not something a hero can visit, so this step would never finish."
+      },
       "addAnother": "Add another",
       "pickOne": "Pick {{what}} from the map. Suggestions are filled in for you.",
       "pickMany": "Pick at least {{min}}, each {{what}}, from the map. Suggestions are filled in for you.",

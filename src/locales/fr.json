@@ -3765,6 +3765,11 @@
   },
   "story": {
     "slotPicker": {
+      "wrongKind": {
+        "town": "{{name}} ne peut pas être capturé (ce n'est ni une ville, ni une mine, ni une habitation) : cette étape ne se terminerait jamais.",
+        "squad": "{{name}} n'est pas une armée et ne peut pas être vaincu : cette étape ne se terminerait jamais.",
+        "object": "{{name}} est une armée ou un marqueur de zone, pas quelque chose qu'un héros peut visiter : cette étape ne se terminerait jamais."
+      },
       "addAnother": "Ajouter une autre",
       "pickOne": "Choisissez {{what}} sur la carte. Des suggestions sont préremplies pour vous.",
       "pickMany": "Choisissez au moins {{min}}, chacun étant {{what}}, sur la carte. Des suggestions sont préremplies pour vous.",

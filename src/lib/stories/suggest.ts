@@ -47,6 +47,19 @@ export function entityOptions(ctx: MapContext | null, kind: StorySlotDef['entity
   return result
 }
 
+/** Pickups that nobody owns: a capture step on one of them can never fire. */
+const NOT_CAPTURABLE = /^(chest|pandora_box|random-item|random-res|resource_|camp_fire)/
+
+/** Whether a picked entity cannot do what its slot needs, so the step would never finish (found on a test map where chests were picked for a capture and a defeat step).
+ *  Returns the slot kind the message is about, or null when the pick is fine or unknown. */
+export function slotPickProblem(ctx: MapContext | null, sid: string, kind: StorySlotDef['entityKind']): StorySlotDef['entityKind'] | null {
+  const placed = ctx?.placedObjects.find((p) => p.entitySid === sid)
+  if (!placed) return null
+  if (kind === 'squad') return placed.type === 2 ? null : kind
+  if (kind === 'town') return placed.type === 2 || placed.type === 1 || (!placed.isCity && NOT_CAPTURABLE.test(placed.sid)) ? kind : null
+  return placed.type === 0 ? null : kind
+}
+
 /** Pre-fills every slot with distinct suggestions so the user can just accept. */
 export function suggestSlots(def: StoryDef, ctx: MapContext | null): Record<string, string[]> {
   const used = new Set<string>()
