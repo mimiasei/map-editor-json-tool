@@ -150,7 +150,15 @@ export function buildStory(
   const dependents = def.beats.map(() => [] as number[])
   deps.forEach((ds, j) => ds.forEach((d) => dependents[d].push(j)))
   const chained = (j: number) => j > 0 && deps[j].length === 1 && deps[j][0] === j - 1 && dependents[j - 1].length === 1
-  const doneSid = def.beats.map((_, i) => (dependents[i].some((j) => !chained(j)) ? namer.counter(`beat_${i + 1}_done`) : undefined))
+  // A beat that is only a dialog (no object to interact with) would wait for the next turn start if it used StartTurn, which reads as
+  // stuck when the beat was unlocked in the middle of a turn (seen in the game). Unless it opens the story, it fires on the done
+  // counters of the beats it waits for instead.
+  const dialogOnly = (j: number): boolean => {
+    const b = def.beats[j]
+    return b.kind === 'intro' || b.kind === 'reward' || b.kind === 'finale' || (b.kind === 'choice' && !b.slot)
+  }
+  const fromCounters = (j: number): boolean => dialogOnly(j) && deps[j].length > 0
+  const doneSid = def.beats.map((_, i) => (dependents[i].some((j) => !chained(j) || fromCounters(j)) ? namer.counter(`beat_${i + 1}_done`) : undefined))
   const logicSid = def.beats.map((_, j) => (deps[j].length > 0 && !chained(j) ? namer.quest(`q${j + 1}_logic`) : undefined))
   const extraQuests: Quest[] = []
   doneSid.forEach((sid, i) => {
@@ -239,7 +247,9 @@ export function buildStory(
       { a: 'NextQuest', p: next !== undefined ? [questSids[next]] : [] },
     ]
   }
-  const now: Condition = { c: 'StartTurn', p: [] }
+  /** When a dialog-only beat fires: at the start of a turn for the first beat, else as soon as the beats it waits for are done. */
+  const unlocked = (i: number): Condition[] =>
+    fromCounters(i) ? deps[i].map((d): Condition => ({ c: 'Counter', p: [doneSid[d]!, '>=', '1'] })) : [{ c: 'StartTurn', p: [] }]
 
   function objectiveText(beat: BeatDef, place: string): string {
     switch (beat.kind) {
@@ -274,7 +284,7 @@ export function buildStory(
     switch (beat.kind) {
       case 'intro': {
         const d = simpleDialog(`${i + 1}_intro`, 'intro', baseVals)
-        triggers.push({ conditions: [now], actions: [{ a: 'Dialog', p: [d] }, ...advance(i)] })
+        triggers.push({ conditions: unlocked(i), actions: [{ a: 'Dialog', p: [d] }, ...advance(i)] })
         break
       }
       case 'visit': {
@@ -325,7 +335,7 @@ export function buildStory(
       case 'reward': {
         const d = simpleDialog(`${i + 1}_reward`, 'reward', baseVals)
         triggers.push({
-          conditions: [now],
+          conditions: unlocked(i),
           actions: [
             { a: 'GiveRes', p: [beat.resource, String(beat.amount)] },
             { a: 'Dialog', p: [d] },
@@ -362,7 +372,7 @@ export function buildStory(
         } as DialogFlow)
         const slotTarget = beat.slot ? picks(beat.slot)[0] : undefined
         triggers.push({
-          conditions: [slotTarget ? { c: 'ObjectInteractionBefore', p: [slotTarget, ''] } : now],
+          conditions: slotTarget ? [{ c: 'ObjectInteractionBefore', p: [slotTarget, ''] }] : unlocked(i),
           actions: [{ a: 'Dialog', p: [dialogSid] }],
         })
         triggers.push({
@@ -419,7 +429,7 @@ export function buildStory(
             actions.push({ a: 'Dialog', p: [d] })
           }
         })
-        triggers.push({ conditions: [now], actions })
+        triggers.push({ conditions: unlocked(i), actions })
         break
       }
     }
