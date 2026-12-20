@@ -2749,7 +2749,7 @@
       "revertTo": "Rétablir {{name}}"
     },
     "scriptTemplateDialog": {
-      "intro": "Génère du script de quêtes/déclencheurs prêt à l'emploi à partir d'objets déjà présents sur votre carte : un moyen de reproduire des objets de carte classiques pour lesquels Olden Era n'a pas d'équivalent natif.",
+      "intro": "Générez des quêtes, des déclencheurs et des dialogues à partir de quelques choix. Le résultat est ajouté à votre projet ; rien n'est remplacé.",
       "triggerCount_one": "{{count}} déclencheur",
       "triggerCount_many": "{{count}} déclencheurs",
       "triggerCount_other": "{{count}} déclencheurs",
@@ -2762,7 +2762,22 @@
       "addToProject": "Ajouter au projet",
       "scriptTemplates": "Modèles de script",
       "searchPlacedObjects": "Rechercher parmi les objets placés…",
-      "addSlot": "+ Ajouter : {{what}}"
+      "addSlot": "+ Ajouter : {{what}}",
+      "search": "Rechercher un modèle…",
+      "all": "Tous",
+      "noResults": "Aucun modèle ne correspond à votre recherche.",
+      "tagPlacesObjects": "Place des objets",
+      "tagWritesText": "Texte rédigé pour vous",
+      "selected": "{{name}} sélectionné",
+      "nextHint": "Ensuite : renseignez les détails.",
+      "next": "Suivant",
+      "footerSummary": "Ajoute 1 quête · {{triggers}} · {{actions}}",
+      "footerSummaryHidden": "Ajoute 1 quête cachée · {{triggers}} · {{actions}}",
+      "readyHint": "Prêt à ajouter. Vous pourrez tout modifier plus tard dans l'arbre.",
+      "categories": {
+        "questGenerator": "Générateur de quêtes",
+        "classicObjects": "Objets classiques de HoMM3"
+      }
     },
     "rewardSlotEditor": {
       "kinds": {
@@ -2928,7 +2943,12 @@
         "reRoll": "Relancer",
         "onFirstVisit": "À la première visite",
         "onReward": "À la récompense",
-        "theTextIsSavedAs": "Le texte est enregistré sous forme de jetons de localisation ; vous pouvez donc encore le modifier dans l'éditeur de localisation."
+        "theTextIsSavedAs": "Le texte est enregistré sous forme de jetons de localisation ; vous pouvez donc encore le modifier dans l'éditeur de localisation.",
+        "step1": "Qui donne la quête ?",
+        "step1Hint": "Choisissez l'objet sur la carte et donnez-lui un nom pour le texte.",
+        "step2": "Que doit faire le héros ?",
+        "step3": "Quelle est la récompense ?",
+        "step4": "Quel ton adopter ?"
       }
     }
   },
@@ -4016,25 +4036,47 @@
       "load": "Charger le modèle",
       "loading": "Chargement…",
       "loadFailed": "Échec du chargement du modèle : {{errors}}",
-      "quickAdd": "Ajout rapide (conserve votre projet)",
       "add": "Ajouter au projet",
+      "subtitle": "Ajoutez un élément prêt à l'emploi au projet ouvert, ou démarrez un nouveau projet à partir d'un exemple.",
+      "addToProject": "Ajouter à ce projet",
+      "keepsWork": "Conserve votre travail",
+      "startFromExample": "Démarrer un nouveau projet à partir d'un exemple",
+      "replacesProject": "Remplace le projet ouvert",
+      "replaceWarning": "Charger « {{name}} » remplace votre projet ouvert. Enregistrez d'abord si besoin.",
+      "setUp": "Configurer",
       "message": {
         "name": "Message",
-        "description": "Affiche un dialogue de texte à la semaine et au jour choisis, avec en option un portrait comme orateur. Crée la quête, le déclencheur, le dialogue et le texte en une fois.",
-        "text": "Texte du message",
+        "description": "Affiche un dialogue de texte à un tour choisi, avec en option un portrait comme orateur. Crée la quête, le déclencheur, le dialogue et le texte en une fois.",
+        "subtitle": "Affiche un dialogue de texte à un tour choisi.",
+        "text": "Que doit-il dire ?",
         "textPlaceholder": "Que doit dire le dialogue ?",
-        "whenToShow": "Quand l'afficher",
+        "characters": "Caractères : {{count}}",
+        "whenToShow": "Afficher au début de",
+        "month": "Mois",
+        "week": "Semaine",
+        "day": "Jour",
+        "any": "Tout",
+        "monthN": "Mois {{n}}",
         "weekN": "Semaine {{n}}",
         "dayN": "Jour {{n}}",
-        "whenHint": "Affiché au début de ce tour. Le jeu ne gère que les semaines 1 à 4 du premier mois.",
-        "showPortrait": "Afficher un portrait comme orateur (à gauche)",
+        "everyTurn": "chaque tour",
+        "whenHint": "Compté depuis le début de la partie. Choisissez « Tout » pour répéter, p. ex. tout mois, semaine 1, jour 1 = chaque mois.",
+        "addSpeaker": "Ajouter un orateur",
+        "addSpeakerHint": "Son portrait apparaît à gauche.",
+        "speakerName": "Nom affiché au-dessus du texte",
         "choosePortrait": "Choisir un portrait…",
         "changePortrait": "Changer de portrait…",
         "portraitTitle": "Choisir l'orateur",
-        "speakerName": "Nom de l'orateur",
         "loadCoreZip": "Chargez Core.zip via le dossier du jeu pour parcourir les portraits.",
+        "previewTitle": "Aperçu",
+        "previewHint": "tel qu'il s'affiche dans le jeu",
+        "previewNote": "Aperçu en direct. Le texte et le portrait se mettent à jour pendant la saisie.",
+        "previewEmpty": "Votre message apparaît ici.",
+        "summary": "Affiché au début de {{when}}",
+        "summaryAdds": "Ajoute 1 quête cachée, 1 dialogue et son texte. Modifiez-les plus tard dans l'arbre.",
         "errorText": "Écrivez le texte du message.",
-        "errorPortrait": "Choisissez un portrait, ou désactivez le portrait."
+        "errorPortrait": "Choisissez un portrait, ou désactivez l'orateur.",
+        "errorMonth": "Le mois doit être 1 ou plus, ou « Tout »."
       }
     },
     "categories": {

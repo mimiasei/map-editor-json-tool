@@ -2706,7 +2706,7 @@
       "revertTo": "Tilbakestill til {{name}}"
     },
     "scriptTemplateDialog": {
-      "intro": "Generer ferdig oppdrags-/utløserskripting fra objekter som allerede ligger på kartet ditt — en måte å gjenskape klassiske kartobjekter Olden Era ikke har noen innebygd tilsvarighet til.",
+      "intro": "Lag oppdrag, utløsere og dialoger fra noen få valg. Resultatet legges til i prosjektet ditt; ingenting erstattes.",
       "triggerCount_one": "{{count}} utløser",
       "triggerCount_other": "{{count}} utløsere",
       "actionCount_one": "{{count}} handling",
@@ -2717,7 +2717,22 @@
       "addToProject": "Legg til i prosjektet",
       "scriptTemplates": "Skriptmaler",
       "searchPlacedObjects": "Søk i plasserte objekter…",
-      "addSlot": "+ Legg til {{what}}"
+      "addSlot": "+ Legg til {{what}}",
+      "search": "Søk etter maler…",
+      "all": "Alle",
+      "noResults": "Ingen mal passer til søket.",
+      "tagPlacesObjects": "Plasserer objekter",
+      "tagWritesText": "Tekst skrevet for deg",
+      "selected": "{{name}} valgt",
+      "nextHint": "Neste: fyll ut detaljene.",
+      "next": "Neste",
+      "footerSummary": "Legger til 1 oppdrag · {{triggers}} · {{actions}}",
+      "footerSummaryHidden": "Legger til 1 skjult oppdrag · {{triggers}} · {{actions}}",
+      "readyHint": "Klar til å legges til. Du kan redigere alt senere i treet.",
+      "categories": {
+        "questGenerator": "Oppdragsgenerator",
+        "classicObjects": "Klassiske HoMM3-objekter"
+      }
     },
     "rewardSlotEditor": {
       "kinds": {
@@ -2773,7 +2788,12 @@
         "reRoll": "Trekk på nytt",
         "onFirstVisit": "Ved første besøk",
         "onReward": "Ved belønning",
-        "theTextIsSavedAs": "Teksten lagres som lokaliseringstokens, så du kan fortsatt redigere den i Lokaliseringsredigereren."
+        "theTextIsSavedAs": "Teksten lagres som lokaliseringstokens, så du kan fortsatt redigere den i Lokaliseringsredigereren.",
+        "step1": "Hvem gir oppdraget?",
+        "step1Hint": "Velg objektet på kartet og gi det et navn til teksten.",
+        "step2": "Hva må helten gjøre?",
+        "step3": "Hva er belønningen?",
+        "step4": "Hvordan skal det høres ut?"
       },
       "options": {
         "requirement": {
@@ -3959,25 +3979,47 @@
       "load": "Last inn mal",
       "loading": "Laster…",
       "loadFailed": "Kunne ikke laste malen: {{errors}}",
-      "quickAdd": "Rask tilføyelse (beholder prosjektet)",
       "add": "Legg til i prosjektet",
+      "subtitle": "Legg et ferdig element til prosjektet du har åpent, eller start et nytt prosjekt fra et eksempel.",
+      "addToProject": "Legg til i dette prosjektet",
+      "keepsWork": "Beholder arbeidet ditt",
+      "startFromExample": "Start et nytt prosjekt fra et eksempel",
+      "replacesProject": "Erstatter det åpne prosjektet",
+      "replaceWarning": "Å laste «{{name}}» erstatter det åpne prosjektet. Lagre først om du trenger det.",
+      "setUp": "Sett opp",
       "message": {
         "name": "Melding",
-        "description": "Viser en tekstdialog på en valgt uke og dag, eventuelt med et portrett som taler. Lager oppdrag, utløser, dialog og tekst i én omgang.",
-        "text": "Meldingstekst",
+        "description": "Viser en tekstdialog på en valgt runde, eventuelt med et portrett som taler. Lager oppdrag, utløser, dialog og tekst i én omgang.",
+        "subtitle": "Viser en tekstdialog på en valgt runde.",
+        "text": "Hva skal den si?",
         "textPlaceholder": "Hva skal dialogen si?",
-        "whenToShow": "Når den skal vises",
+        "characters": "Tegn: {{count}}",
+        "whenToShow": "Vis ved starten av",
+        "month": "Måned",
+        "week": "Uke",
+        "day": "Dag",
+        "any": "Alle",
+        "monthN": "Måned {{n}}",
         "weekN": "Uke {{n}}",
         "dayN": "Dag {{n}}",
-        "whenHint": "Vises ved starten av den runden. Spillet støtter bare uke 1–4 i første måned.",
-        "showPortrait": "Vis et portrett som taler (til venstre)",
+        "everyTurn": "hver runde",
+        "whenHint": "Telles fra spillstart. Velg «Alle» for å gjenta, f.eks. alle måneder, uke 1, dag 1 = hver måned.",
+        "addSpeaker": "Legg til en taler",
+        "addSpeakerHint": "Portrettet vises til venstre.",
+        "speakerName": "Navn vist over teksten",
         "choosePortrait": "Velg portrett…",
         "changePortrait": "Bytt portrett…",
         "portraitTitle": "Velg taleren",
-        "speakerName": "Talerens navn",
         "loadCoreZip": "Last inn Core.zip via spillmappen for å bla gjennom portretter.",
+        "previewTitle": "Forhåndsvisning",
+        "previewHint": "slik det vises i spillet",
+        "previewNote": "Live forhåndsvisning. Teksten og portrettet oppdateres mens du skriver.",
+        "previewEmpty": "Meldingen din vises her.",
+        "summary": "Vises ved starten av {{when}}",
+        "summaryAdds": "Legger til 1 skjult oppdrag, 1 dialog og teksten. Rediger dem senere i treet.",
         "errorText": "Skriv meldingsteksten.",
-        "errorPortrait": "Velg et portrett, eller slå av portrettet."
+        "errorPortrait": "Velg et portrett, eller slå av taleren.",
+        "errorMonth": "Måneden må være 1 eller høyere, eller «Alle»."
       }
     },
     "categories": {

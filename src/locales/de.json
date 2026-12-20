@@ -2706,7 +2706,7 @@
       "revertTo": "Auf {{name}} zurücksetzen"
     },
     "scriptTemplateDialog": {
-      "intro": "Erzeugt fertiges Aufgaben-/Auslöser-Scripting aus Objekten, die bereits auf Ihrer Karte liegen — eine Möglichkeit, klassische Kartenobjekte nachzubilden, für die Olden Era kein natives Gegenstück hat.",
+      "intro": "Erzeuge Quests, Auslöser und Dialoge aus wenigen Angaben. Das Ergebnis wird deinem Projekt hinzugefügt; nichts wird ersetzt.",
       "triggerCount_one": "{{count}} Auslöser",
       "triggerCount_other": "{{count}} Auslöser",
       "actionCount_one": "{{count}} Aktion",
@@ -2717,7 +2717,22 @@
       "addToProject": "Zum Projekt hinzufügen",
       "scriptTemplates": "Skriptvorlagen",
       "searchPlacedObjects": "Platzierte Objekte suchen…",
-      "addSlot": "+ {{what}} hinzufügen"
+      "addSlot": "+ {{what}} hinzufügen",
+      "search": "Vorlagen suchen…",
+      "all": "Alle",
+      "noResults": "Keine Vorlage passt zur Suche.",
+      "tagPlacesObjects": "Platziert Objekte",
+      "tagWritesText": "Text wird für dich geschrieben",
+      "selected": "{{name}} ausgewählt",
+      "nextHint": "Weiter: Details ausfüllen.",
+      "next": "Weiter",
+      "footerSummary": "Fügt 1 Quest hinzu · {{triggers}} · {{actions}}",
+      "footerSummaryHidden": "Fügt 1 verborgene Quest hinzu · {{triggers}} · {{actions}}",
+      "readyHint": "Bereit zum Hinzufügen. Du kannst alles später im Baum bearbeiten.",
+      "categories": {
+        "questGenerator": "Quest-Generator",
+        "classicObjects": "Klassische HoMM3-Objekte"
+      }
     },
     "rewardSlotEditor": {
       "kinds": {
@@ -2773,7 +2788,12 @@
         "reRoll": "Neu würfeln",
         "onFirstVisit": "Beim ersten Besuch",
         "onReward": "Bei Belohnung",
-        "theTextIsSavedAs": "Der Text wird als Lokalisierungstoken gespeichert, Sie können ihn also weiterhin im Lokalisierungseditor bearbeiten."
+        "theTextIsSavedAs": "Der Text wird als Lokalisierungstoken gespeichert, Sie können ihn also weiterhin im Lokalisierungseditor bearbeiten.",
+        "step1": "Wer gibt die Quest?",
+        "step1Hint": "Wähle das Objekt auf der Karte und gib ihm einen Namen für den Text.",
+        "step2": "Was muss der Held tun?",
+        "step3": "Was ist die Belohnung?",
+        "step4": "Wie soll es klingen?"
       },
       "options": {
         "requirement": {
@@ -3959,25 +3979,47 @@
       "load": "Vorlage laden",
       "loading": "Wird geladen…",
       "loadFailed": "Vorlage konnte nicht geladen werden: {{errors}}",
-      "quickAdd": "Schnell hinzufügen (Projekt bleibt erhalten)",
       "add": "Zum Projekt hinzufügen",
+      "subtitle": "Füge dem geöffneten Projekt einen fertigen Baustein hinzu oder starte ein neues Projekt aus einem Beispiel.",
+      "addToProject": "Zu diesem Projekt hinzufügen",
+      "keepsWork": "Dein Projekt bleibt erhalten",
+      "startFromExample": "Neues Projekt aus einem Beispiel starten",
+      "replacesProject": "Ersetzt das geöffnete Projekt",
+      "replaceWarning": "Beim Laden von „{{name}}“ wird dein geöffnetes Projekt ersetzt. Speichere vorher, falls nötig.",
+      "setUp": "Einrichten",
       "message": {
         "name": "Nachricht",
-        "description": "Zeigt einen Textdialog in einer gewählten Woche und an einem gewählten Tag, optional mit einem Porträt als Sprecher. Erstellt Quest, Auslöser, Dialog und Text in einem Schritt.",
-        "text": "Nachrichtentext",
+        "description": "Zeigt zu einem gewählten Zeitpunkt einen Textdialog, optional mit einem Porträt als Sprecher. Erstellt Quest, Auslöser, Dialog und Text in einem Schritt.",
+        "subtitle": "Zeigt zu einem gewählten Zeitpunkt einen Textdialog.",
+        "text": "Was soll er sagen?",
         "textPlaceholder": "Was soll der Dialog sagen?",
-        "whenToShow": "Wann anzeigen",
+        "characters": "Zeichen: {{count}}",
+        "whenToShow": "Anzeigen zu Beginn von",
+        "month": "Monat",
+        "week": "Woche",
+        "day": "Tag",
+        "any": "Beliebig",
+        "monthN": "Monat {{n}}",
         "weekN": "Woche {{n}}",
         "dayN": "Tag {{n}}",
-        "whenHint": "Wird zu Beginn dieses Zuges angezeigt. Das Spiel unterstützt nur die Wochen 1–4 des ersten Monats.",
-        "showPortrait": "Porträt als Sprecher anzeigen (links)",
+        "everyTurn": "jedem Zug",
+        "whenHint": "Gezählt ab Spielbeginn. „Beliebig“ wiederholt die Nachricht, z. B. Beliebiger Monat, Woche 1, Tag 1 = jeden Monat.",
+        "addSpeaker": "Sprecher hinzufügen",
+        "addSpeakerHint": "Sein Porträt erscheint links.",
+        "speakerName": "Name über dem Text",
         "choosePortrait": "Porträt wählen…",
         "changePortrait": "Porträt ändern…",
         "portraitTitle": "Sprecher wählen",
-        "speakerName": "Name des Sprechers",
         "loadCoreZip": "Lade Core.zip über den Spielordner, um Porträts zu durchsuchen.",
+        "previewTitle": "Vorschau",
+        "previewHint": "wie im Spiel",
+        "previewNote": "Live-Vorschau. Text und Porträt aktualisieren sich beim Tippen.",
+        "previewEmpty": "Deine Nachricht erscheint hier.",
+        "summary": "Wird angezeigt zu Beginn von {{when}}",
+        "summaryAdds": "Fügt 1 verborgene Quest, 1 Dialog und seinen Text hinzu. Bearbeite sie später im Baum.",
         "errorText": "Schreibe den Nachrichtentext.",
-        "errorPortrait": "Wähle ein Porträt oder schalte das Porträt aus."
+        "errorPortrait": "Wähle ein Porträt oder schalte den Sprecher aus.",
+        "errorMonth": "Der Monat muss 1 oder höher oder „Beliebig“ sein."
       }
     },
     "categories": {

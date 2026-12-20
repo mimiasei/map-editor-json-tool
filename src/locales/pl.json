@@ -2792,7 +2792,7 @@
       "revertTo": "Przywróć: {{name}}"
     },
     "scriptTemplateDialog": {
-      "intro": "Generuj gotowe skrypty zadań/wyzwalaczy z obiektów, które już są na Twojej mapie — sposób na odtworzenie klasycznych obiektów map, dla których Olden Era nie ma natywnego odpowiednika.",
+      "intro": "Twórz zadania, wyzwalacze i dialogi z kilku wyborów. Wynik zostanie dodany do projektu; nic nie jest zastępowane.",
       "triggerCount_one": "{{count}} wyzwalacz",
       "triggerCount_few": "{{count}} wyzwalacze",
       "triggerCount_many": "{{count}} wyzwalaczy",
@@ -2807,7 +2807,22 @@
       "addToProject": "Dodaj do projektu",
       "scriptTemplates": "Szablony skryptów",
       "searchPlacedObjects": "Szukaj postawionych obiektów…",
-      "addSlot": "+ Dodaj: {{what}}"
+      "addSlot": "+ Dodaj: {{what}}",
+      "search": "Szukaj szablonów…",
+      "all": "Wszystkie",
+      "noResults": "Żaden szablon nie pasuje do wyszukiwania.",
+      "tagPlacesObjects": "Umieszcza obiekty",
+      "tagWritesText": "Tekst napisany za Ciebie",
+      "selected": "Wybrano: {{name}}",
+      "nextHint": "Dalej: uzupełnij szczegóły.",
+      "next": "Dalej",
+      "footerSummary": "Dodaje 1 zadanie · {{triggers}} · {{actions}}",
+      "footerSummaryHidden": "Dodaje 1 ukryte zadanie · {{triggers}} · {{actions}}",
+      "readyHint": "Gotowe do dodania. Wszystko możesz później edytować w drzewie.",
+      "categories": {
+        "questGenerator": "Generator zadań",
+        "classicObjects": "Klasyczne obiekty HoMM3"
+      }
     },
     "rewardSlotEditor": {
       "kinds": {
@@ -2863,7 +2878,12 @@
         "reRoll": "Losuj ponownie",
         "onFirstVisit": "Przy pierwszych odwiedzinach",
         "onReward": "Przy nagrodzie",
-        "theTextIsSavedAs": "Tekst jest zapisywany jako tokeny lokalizacji, więc nadal możesz go edytować w edytorze lokalizacji."
+        "theTextIsSavedAs": "Tekst jest zapisywany jako tokeny lokalizacji, więc nadal możesz go edytować w edytorze lokalizacji.",
+        "step1": "Kto daje zadanie?",
+        "step1Hint": "Wybierz obiekt na mapie i nadaj mu imię do tekstu.",
+        "step2": "Co musi zrobić bohater?",
+        "step3": "Jaka jest nagroda?",
+        "step4": "Jak ma to brzmieć?"
       },
       "options": {
         "requirement": {
@@ -4074,25 +4094,47 @@
       "load": "Wczytaj szablon",
       "loading": "Wczytywanie…",
       "loadFailed": "Nie udało się wczytać szablonu: {{errors}}",
-      "quickAdd": "Szybkie dodawanie (zachowuje projekt)",
       "add": "Dodaj do projektu",
+      "subtitle": "Dodaj gotowy element do otwartego projektu albo zacznij nowy projekt od przykładu.",
+      "addToProject": "Dodaj do tego projektu",
+      "keepsWork": "Zachowuje Twoją pracę",
+      "startFromExample": "Zacznij nowy projekt od przykładu",
+      "replacesProject": "Zastępuje otwarty projekt",
+      "replaceWarning": "Wczytanie „{{name}}” zastąpi otwarty projekt. W razie potrzeby najpierw go zapisz.",
+      "setUp": "Skonfiguruj",
       "message": {
         "name": "Wiadomość",
-        "description": "Pokazuje dialog tekstowy w wybranym tygodniu i dniu, opcjonalnie z portretem jako mówcą. Tworzy zadanie, wyzwalacz, dialog i tekst za jednym razem.",
-        "text": "Treść wiadomości",
+        "description": "Pokazuje dialog tekstowy w wybranej turze, opcjonalnie z portretem jako mówcą. Tworzy zadanie, wyzwalacz, dialog i tekst za jednym razem.",
+        "subtitle": "Pokazuje dialog tekstowy w wybranej turze.",
+        "text": "Co ma powiedzieć?",
         "textPlaceholder": "Co ma mówić dialog?",
-        "whenToShow": "Kiedy pokazać",
+        "characters": "Znaki: {{count}}",
+        "whenToShow": "Pokaż na początku",
+        "month": "Miesiąc",
+        "week": "Tydzień",
+        "day": "Dzień",
+        "any": "Dowolny",
+        "monthN": "Miesiąc {{n}}",
         "weekN": "Tydzień {{n}}",
         "dayN": "Dzień {{n}}",
-        "whenHint": "Pokazywany na początku tej tury. Gra obsługuje tylko tygodnie 1–4 pierwszego miesiąca.",
-        "showPortrait": "Pokaż portret jako mówcę (po lewej)",
+        "everyTurn": "każdej tury",
+        "whenHint": "Liczone od początku gry. Wybierz „Dowolny”, aby powtarzać, np. dowolny miesiąc, tydzień 1, dzień 1 = co miesiąc.",
+        "addSpeaker": "Dodaj mówcę",
+        "addSpeakerHint": "Jego portret pojawia się po lewej.",
+        "speakerName": "Imię widoczne nad tekstem",
         "choosePortrait": "Wybierz portret…",
         "changePortrait": "Zmień portret…",
         "portraitTitle": "Wybierz mówcę",
-        "speakerName": "Imię mówcy",
         "loadCoreZip": "Wczytaj Core.zip przez folder gry, aby przeglądać portrety.",
+        "previewTitle": "Podgląd",
+        "previewHint": "tak jak w grze",
+        "previewNote": "Podgląd na żywo. Treść i portret aktualizują się podczas pisania.",
+        "previewEmpty": "Tutaj pojawi się Twoja wiadomość.",
+        "summary": "Pokazywana na początku: {{when}}",
+        "summaryAdds": "Dodaje 1 ukryte zadanie, 1 dialog i jego tekst. Edytuj je później w drzewie.",
         "errorText": "Wpisz treść wiadomości.",
-        "errorPortrait": "Wybierz portret albo wyłącz portret."
+        "errorPortrait": "Wybierz portret albo wyłącz mówcę.",
+        "errorMonth": "Miesiąc musi wynosić co najmniej 1 albo być „Dowolny”."
       }
     },
     "categories": {

@@ -166,6 +166,7 @@ export const keyLockTemplate: ScriptTemplateDef = {
   description:
     "Visiting a Keymaster's Tent lets heroes pass every Border Guard of its colour: the classic HoMM3 coloured gate. Pick a colour and the tile of each guard and tent; the objects and the texts are made for you.",
   category: 'Classic HoMM3 Objects',
+  tags: ['placesObjects'],
   // The guards and tents are tile lists the custom form below fills in; the slots only give the dialog its empty starting rows.
   slots: [
     { id: 'guards', label: 'Border Guards', cardinality: 'many' },

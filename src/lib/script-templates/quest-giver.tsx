@@ -8,7 +8,6 @@
 // seers-hut.tsx (see the header there). Not offered: a "not done yet" reminder
 // dialog, because the trigger model cannot negate a condition.
 
-import { Fragment } from 'react'
 import type { Quest, SubQuest, Trigger, Action } from '@/types/scenario'
 import type { DialogFlow } from '@/types/dialog'
 import type { ScriptTemplateDef, ScriptTemplateInput, ScriptTemplateFieldsProps } from '@/types/script-template'
@@ -17,6 +16,8 @@ import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { RefreshCw } from '@/components/ui/icons'
 import MapEntityPickField from '@/components/common/MapEntityPickField'
+import StepCard from '@/components/common/StepCard'
+import { cn } from '@/lib/utils'
 import {
   Field,
   EnumSelect,
@@ -100,80 +101,96 @@ function renderFields(props: ScriptTemplateFieldsProps) {
   const rewardType = (field(input, 'rewardType') || 'resources') as RewardType
   const text = generateQuestText(toneOf(input), describeParts(input), seedOf(input))
 
+  const q = 'tree.scriptTemplateForms.questGiver.'
   return (
-    <Fragment>
-      <Field label={i18n.t('tree.scriptTemplateForms.questGiver.questGiverObject')}>
-        <MapEntityPickField
-          value={field(input, 'giverSid')}
-          onChange={(v) => setField(setInput, 'giverSid', v)}
-          placeholder={i18n.t('tree.scriptTemplateDialog.searchPlacedObjects')}
-          label={i18n.t('tree.scriptTemplateForms.questGiver.questGiverObject')}
-          requestMapPick={props.requestMapPick}
-        />
-      </Field>
-      <Field label={i18n.t('tree.scriptTemplateForms.questGiver.questGiverNameUsedIn')}>
-        <Input
-          value={field(input, 'giverName')}
-          onChange={(e) => setField(setInput, 'giverName', e.target.value)}
-          placeholder={i18n.t('tree.scriptTemplateForms.questGiver.eGTheHermit')}
-        />
-      </Field>
-
-      <Field label={i18n.t('tree.scriptTemplateForms.seersHut.requirement')}>
-        <EnumSelect
-          value={requirementType}
-          onChange={(v) => setField(setInput, 'requirementType', v)}
-          options={REQUIREMENT_OPTIONS}
-        />
-      </Field>
-      <RequirementFields {...props} />
-
-      <Field label={i18n.t('story.storyBuilderDialog.kinds.reward')}>
-        <EnumSelect
-          value={rewardType}
-          onChange={(v) => setField(setInput, 'rewardType', v)}
-          options={REWARD_OPTIONS}
-        />
-      </Field>
-      <RewardFields {...props} />
-
-      <Field label={i18n.t('story.storyBuilderDialog.tone')}>
-        <EnumSelect
-          value={toneOf(input)}
-          onChange={(v) => setField(setInput, 'tone', v)}
-          options={TONES.map((t) => ({ id: t, label: toneLabel(t) }))}
-        />
-      </Field>
-
-      <div className="space-y-2 rounded-md border border-border p-3">
-        <div className="flex items-center justify-between">
-          <p className="text-xs font-medium">{i18n.t('tree.scriptTemplateForms.questGiver.generatedTextPreview')}</p>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => setField(setInput, 'seed', String(1 + Math.floor(Math.random() * 999_999)))}
-          >
-            <RefreshCw className="mr-1 h-3 w-3" /> {i18n.t('tree.scriptTemplateForms.questGiver.reRoll')}
-          </Button>
+    <div className="space-y-3.5">
+      <StepCard n={1} title={i18n.t(`${q}step1`)} hint={i18n.t(`${q}step1Hint`)}>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field label={i18n.t('tree.scriptTemplateForms.questGiver.questGiverObject')}>
+            <MapEntityPickField
+              value={field(input, 'giverSid')}
+              onChange={(v) => setField(setInput, 'giverSid', v)}
+              placeholder={i18n.t('tree.scriptTemplateDialog.searchPlacedObjects')}
+              label={i18n.t('tree.scriptTemplateForms.questGiver.questGiverObject')}
+              requestMapPick={props.requestMapPick}
+            />
+          </Field>
+          <Field label={i18n.t('tree.scriptTemplateForms.questGiver.questGiverNameUsedIn')}>
+            <Input
+              value={field(input, 'giverName')}
+              onChange={(e) => setField(setInput, 'giverName', e.target.value)}
+              placeholder={i18n.t('tree.scriptTemplateForms.questGiver.eGTheHermit')}
+            />
+          </Field>
         </div>
-        <PreviewLine label={i18n.t('mapGrid.mapGameSettingsDialog.title')} value={text.title} />
-        <PreviewLine label={i18n.t('mapGrid.mapGameSettingsDialog.description')} value={text.desc} />
-        <PreviewLine label={i18n.t('tree.scriptTemplateForms.questGiver.onFirstVisit')} value={text.intro} />
-        <PreviewLine label={i18n.t('tree.scriptTemplateForms.questGiver.onReward')} value={text.success} />
-        <p className="text-xs text-muted-foreground">
-          {i18n.t('tree.scriptTemplateForms.questGiver.theTextIsSavedAs')}
-        </p>
-      </div>
-    </Fragment>
+      </StepCard>
+
+      <StepCard n={2} title={i18n.t(`${q}step2`)}>
+        <Field label={i18n.t('tree.scriptTemplateForms.seersHut.requirement')}>
+          <EnumSelect
+            value={requirementType}
+            onChange={(v) => setField(setInput, 'requirementType', v)}
+            options={REQUIREMENT_OPTIONS}
+          />
+        </Field>
+        <RequirementFields {...props} />
+      </StepCard>
+
+      <StepCard n={3} title={i18n.t(`${q}step3`)}>
+        <Field label={i18n.t('story.storyBuilderDialog.kinds.reward')}>
+          <EnumSelect
+            value={rewardType}
+            onChange={(v) => setField(setInput, 'rewardType', v)}
+            options={REWARD_OPTIONS}
+          />
+        </Field>
+        <RewardFields {...props} />
+      </StepCard>
+
+      <StepCard n={4} title={i18n.t(`${q}step4`)} hint={i18n.t('tree.scriptTemplateForms.questGiver.theTextIsSavedAs')}>
+        <div className="flex flex-wrap gap-2" role="group" aria-label={i18n.t('story.storyBuilderDialog.tone')}>
+          {TONES.map((tone) => (
+            <button
+              key={tone}
+              type="button"
+              aria-pressed={toneOf(input) === tone}
+              onClick={() => setField(setInput, 'tone', tone)}
+              className={cn(
+                'rounded-md border px-3.5 py-1.5 text-xs font-medium transition-colors',
+                toneOf(input) === tone ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-muted hover:border-primary/50',
+              )}
+            >
+              {toneLabel(tone)}
+            </button>
+          ))}
+        </div>
+        <div className="space-y-2 rounded-md border border-border bg-muted p-3.5">
+          <div className="flex items-center justify-between">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{i18n.t('tree.scriptTemplateForms.questGiver.generatedTextPreview')}</p>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setField(setInput, 'seed', String(1 + Math.floor(Math.random() * 999_999)))}
+            >
+              <RefreshCw className="mr-1 h-3 w-3" /> {i18n.t('tree.scriptTemplateForms.questGiver.reRoll')}
+            </Button>
+          </div>
+          <PreviewLine label={i18n.t('mapGrid.mapGameSettingsDialog.title')} value={text.title} />
+          <PreviewLine label={i18n.t('mapGrid.mapGameSettingsDialog.description')} value={text.desc} />
+          <PreviewLine label={i18n.t('tree.scriptTemplateForms.questGiver.onFirstVisit')} value={text.intro} />
+          <PreviewLine label={i18n.t('tree.scriptTemplateForms.questGiver.onReward')} value={text.success} />
+        </div>
+      </StepCard>
+    </div>
   )
 }
 
 function PreviewLine({ label, value }: { label: string; value: string }) {
   return (
-    <p className="text-xs">
-      <span className="text-muted-foreground">{label}: </span>
-      {value}
+    <p className="flex gap-2.5 text-xs">
+      <span className="w-20 shrink-0 text-muted-foreground">{label}</span>
+      <span className="flex-1">{value}</span>
     </p>
   )
 }
@@ -257,6 +274,7 @@ export const questGiverTemplate: ScriptTemplateDef = {
   description:
     'A visible quest handed out at an object, with the quest log title, description and the intro/reward dialogs written for you in a tone you pick (heroic, grim, humorous, mysterious). Re-roll until you like the wording; edit it later in the Localization editor.',
   category: 'Quest Generator',
+  tags: ['writesText'],
   slots: [],
   renderFields,
   validate: (input) => validate(input),
