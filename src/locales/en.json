@@ -3966,7 +3966,27 @@
       "title": "New from Template",
       "load": "Load Template",
       "loading": "Loading…",
-      "loadFailed": "Failed to load template: {{errors}}"
+      "loadFailed": "Failed to load template: {{errors}}",
+      "quickAdd": "Quick add (keeps your project)",
+      "add": "Add to project",
+      "message": {
+        "name": "Message",
+        "description": "Show a text dialog on a chosen week and day, optionally with a portrait as the speaker. Makes the quest, trigger, dialog and text in one go.",
+        "text": "Message text",
+        "textPlaceholder": "What should the dialog say?",
+        "whenToShow": "When to show it",
+        "weekN": "Week {{n}}",
+        "dayN": "Day {{n}}",
+        "whenHint": "Shown at the start of that turn. The game only supports weeks 1–4 of the first month.",
+        "showPortrait": "Show a portrait as the speaker (on the left)",
+        "choosePortrait": "Choose portrait…",
+        "changePortrait": "Change portrait…",
+        "portraitTitle": "Choose the speaker",
+        "speakerName": "Speaker name",
+        "loadCoreZip": "Load Core.zip via the game folder to browse portraits.",
+        "errorText": "Write the message text.",
+        "errorPortrait": "Choose a portrait, or switch the portrait off."
+      }
     },
     "categories": {
       "start": "Start",
