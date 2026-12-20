@@ -3958,7 +3958,27 @@
       "title": "Neu aus Vorlage",
       "load": "Vorlage laden",
       "loading": "Wird geladen…",
-      "loadFailed": "Vorlage konnte nicht geladen werden: {{errors}}"
+      "loadFailed": "Vorlage konnte nicht geladen werden: {{errors}}",
+      "quickAdd": "Schnell hinzufügen (Projekt bleibt erhalten)",
+      "add": "Zum Projekt hinzufügen",
+      "message": {
+        "name": "Nachricht",
+        "description": "Zeigt einen Textdialog in einer gewählten Woche und an einem gewählten Tag, optional mit einem Porträt als Sprecher. Erstellt Quest, Auslöser, Dialog und Text in einem Schritt.",
+        "text": "Nachrichtentext",
+        "textPlaceholder": "Was soll der Dialog sagen?",
+        "whenToShow": "Wann anzeigen",
+        "weekN": "Woche {{n}}",
+        "dayN": "Tag {{n}}",
+        "whenHint": "Wird zu Beginn dieses Zuges angezeigt. Das Spiel unterstützt nur die Wochen 1–4 des ersten Monats.",
+        "showPortrait": "Porträt als Sprecher anzeigen (links)",
+        "choosePortrait": "Porträt wählen…",
+        "changePortrait": "Porträt ändern…",
+        "portraitTitle": "Sprecher wählen",
+        "speakerName": "Name des Sprechers",
+        "loadCoreZip": "Lade Core.zip über den Spielordner, um Porträts zu durchsuchen.",
+        "errorText": "Schreibe den Nachrichtentext.",
+        "errorPortrait": "Wähle ein Porträt oder schalte das Porträt aus."
+      }
     },
     "categories": {
       "start": "Start",

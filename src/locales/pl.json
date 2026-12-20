@@ -4073,7 +4073,27 @@
       "title": "Nowy z szablonu",
       "load": "Wczytaj szablon",
       "loading": "Wczytywanie…",
-      "loadFailed": "Nie udało się wczytać szablonu: {{errors}}"
+      "loadFailed": "Nie udało się wczytać szablonu: {{errors}}",
+      "quickAdd": "Szybkie dodawanie (zachowuje projekt)",
+      "add": "Dodaj do projektu",
+      "message": {
+        "name": "Wiadomość",
+        "description": "Pokazuje dialog tekstowy w wybranym tygodniu i dniu, opcjonalnie z portretem jako mówcą. Tworzy zadanie, wyzwalacz, dialog i tekst za jednym razem.",
+        "text": "Treść wiadomości",
+        "textPlaceholder": "Co ma mówić dialog?",
+        "whenToShow": "Kiedy pokazać",
+        "weekN": "Tydzień {{n}}",
+        "dayN": "Dzień {{n}}",
+        "whenHint": "Pokazywany na początku tej tury. Gra obsługuje tylko tygodnie 1–4 pierwszego miesiąca.",
+        "showPortrait": "Pokaż portret jako mówcę (po lewej)",
+        "choosePortrait": "Wybierz portret…",
+        "changePortrait": "Zmień portret…",
+        "portraitTitle": "Wybierz mówcę",
+        "speakerName": "Imię mówcy",
+        "loadCoreZip": "Wczytaj Core.zip przez folder gry, aby przeglądać portrety.",
+        "errorText": "Wpisz treść wiadomości.",
+        "errorPortrait": "Wybierz portret albo wyłącz portret."
+      }
     },
     "categories": {
       "start": "Start",

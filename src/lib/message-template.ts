@@ -46,17 +46,19 @@ export function generateMessage(
   const titleSid = `${dialogSid}_title`
 
   const localizationTokens: Record<string, string> = { [textSid]: input.text.trim() }
-  if (input.portrait) localizationTokens[titleSid] = input.speaker.trim()
+  if (input.portrait && input.speaker.trim()) localizationTokens[titleSid] = input.speaker.trim()
 
   const dialogFlow: DialogFlow = {
     id: dialogSid,
+    // The first version left this out and the game showed the text sid instead of the text (seen in-game). Every working generator and Core.zip set it; the fix itself is not yet played.
+    localization: true,
     slides: [
       {
         id: 'start',
         text: textSid,
         end: true,
         ...(input.portrait && {
-          title: { sid: titleSid, position: 1 },
+          ...(input.speaker.trim() && { title: { sid: titleSid, position: 1 } }),
           avatars: [{ position: 1, icon: input.icon, isForeground: 'true' as const }],
         }),
       },

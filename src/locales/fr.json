@@ -4015,7 +4015,27 @@
       "title": "Nouveau à partir d'un modèle",
       "load": "Charger le modèle",
       "loading": "Chargement…",
-      "loadFailed": "Échec du chargement du modèle : {{errors}}"
+      "loadFailed": "Échec du chargement du modèle : {{errors}}",
+      "quickAdd": "Ajout rapide (conserve votre projet)",
+      "add": "Ajouter au projet",
+      "message": {
+        "name": "Message",
+        "description": "Affiche un dialogue de texte à la semaine et au jour choisis, avec en option un portrait comme orateur. Crée la quête, le déclencheur, le dialogue et le texte en une fois.",
+        "text": "Texte du message",
+        "textPlaceholder": "Que doit dire le dialogue ?",
+        "whenToShow": "Quand l'afficher",
+        "weekN": "Semaine {{n}}",
+        "dayN": "Jour {{n}}",
+        "whenHint": "Affiché au début de ce tour. Le jeu ne gère que les semaines 1 à 4 du premier mois.",
+        "showPortrait": "Afficher un portrait comme orateur (à gauche)",
+        "choosePortrait": "Choisir un portrait…",
+        "changePortrait": "Changer de portrait…",
+        "portraitTitle": "Choisir l'orateur",
+        "speakerName": "Nom de l'orateur",
+        "loadCoreZip": "Chargez Core.zip via le dossier du jeu pour parcourir les portraits.",
+        "errorText": "Écrivez le texte du message.",
+        "errorPortrait": "Choisissez un portrait, ou désactivez le portrait."
+      }
     },
     "categories": {
       "start": "Démarrer",

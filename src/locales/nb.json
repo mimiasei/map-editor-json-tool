@@ -3958,7 +3958,27 @@
       "title": "Ny fra mal",
       "load": "Last inn mal",
       "loading": "Laster…",
-      "loadFailed": "Kunne ikke laste malen: {{errors}}"
+      "loadFailed": "Kunne ikke laste malen: {{errors}}",
+      "quickAdd": "Rask tilføyelse (beholder prosjektet)",
+      "add": "Legg til i prosjektet",
+      "message": {
+        "name": "Melding",
+        "description": "Viser en tekstdialog på en valgt uke og dag, eventuelt med et portrett som taler. Lager oppdrag, utløser, dialog og tekst i én omgang.",
+        "text": "Meldingstekst",
+        "textPlaceholder": "Hva skal dialogen si?",
+        "whenToShow": "Når den skal vises",
+        "weekN": "Uke {{n}}",
+        "dayN": "Dag {{n}}",
+        "whenHint": "Vises ved starten av den runden. Spillet støtter bare uke 1–4 i første måned.",
+        "showPortrait": "Vis et portrett som taler (til venstre)",
+        "choosePortrait": "Velg portrett…",
+        "changePortrait": "Bytt portrett…",
+        "portraitTitle": "Velg taleren",
+        "speakerName": "Talerens navn",
+        "loadCoreZip": "Last inn Core.zip via spillmappen for å bla gjennom portretter.",
+        "errorText": "Skriv meldingsteksten.",
+        "errorPortrait": "Velg et portrett, eller slå av portrettet."
+      }
     },
     "categories": {
       "start": "Start",

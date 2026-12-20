@@ -57,7 +57,7 @@ export default function MessageTemplateForm({ value, onChange }: Props) {
           <div className="flex items-center gap-3 rounded-md border border-border p-2">
             {value.icon && <PortraitThumb iconId={value.icon} name={value.speaker} size={56} />}
             <div className="flex-1 space-y-1.5">
-              {value.icon && <Input value={value.speaker} onChange={(e) => set({ speaker: e.target.value })} placeholder={t(`${p}speakerName`)} />}
+              <Input value={value.speaker} onChange={(e) => set({ speaker: e.target.value })} placeholder={t(`${p}speakerName`)} />
               <Button type="button" variant="outline" size="sm" disabled={!portraitsLoaded} title={portraitsLoaded ? undefined : t(`${p}loadCoreZip`)} onClick={() => setPickerOpen(true)}>
                 {value.icon ? t(`${p}changePortrait`) : t(`${p}choosePortrait`)}
               </Button>
