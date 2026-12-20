@@ -69,7 +69,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { AlertTriangle, Loader2 } from '@/components/ui/icons'
 import type { MapEntity } from '@/types/map-context'
-import { saveMapFile } from '@/lib/map-save'
+import { useMapDocumentStore } from '@/store/useMapDocumentStore'
 import { mintCustomHeroSid } from '@/lib/zip-export'
 import { useScenarioStore } from '@/store/useScenarioStore'
 import { useCatalogStore } from '@/store/useCatalogStore'
@@ -82,7 +82,6 @@ interface SetDisplayNameDialogProps {
   onOpenChange: (open: boolean) => void
   /** The entity whose object gets the display name. Dialog renders nothing when null. */
   entity: MapEntity | null
-  mapFilePath: string | null
   /** Every known entity SID and localization SID — used to avoid a generated
    *  or manually-typed SID colliding with anything else. */
   existingSids: string[]
@@ -96,7 +95,6 @@ export default function SetDisplayNameDialog({
   open,
   onOpenChange,
   entity,
-  mapFilePath,
   existingSids,
 }: SetDisplayNameDialogProps) {
   const { t } = useTranslation()
@@ -143,25 +141,30 @@ export default function SetDisplayNameDialog({
   const nameField = useLocalizedTextField({
     autoManageLoc,
     existingSids: existingSids.filter((s) => s !== previousSid),
+    autoSid: { base: entity?.sid ?? '', suffix: 'n' },
   })
   const descField = useLocalizedTextField({
     autoManageLoc,
     existingSids: existingSids.filter((s) => s !== previousDescSid),
     suffix: 'desc_sid',
     optional: true,
+    autoSid: { base: entity?.sid ?? '', suffix: 'd' },
   })
   const mottoField = useLocalizedTextField({
     autoManageLoc,
     existingSids: existingSids.filter((s) => s !== previousMottoSid),
     suffix: 'motto_sid',
     optional: true,
+    autoSid: { base: entity?.sid ?? '', suffix: 'm' },
   })
 
   useEffect(() => {
     if (open && entity) {
-      nameField.reset(previousSid, previousSid ? (localization[previousSid] ?? '') : '')
-      descField.reset(previousDescSid, previousDescSid ? (localization[previousDescSid] ?? '') : '')
-      mottoField.reset(previousMottoSid, previousMottoSid ? (localization[previousMottoSid] ?? '') : '')
+      // A hero's current name/description/motto SIDs are the game's own tokens (not in this map's localization): never reuse them for the clone, or its text would replace the base hero's. They get generated SIDs instead.
+      const own = (sid: string) => (isHero && !(sid in localization) ? '' : sid)
+      nameField.reset(own(previousSid), previousSid ? (localization[previousSid] ?? '') : '')
+      descField.reset(own(previousDescSid), previousDescSid ? (localization[previousDescSid] ?? '') : '')
+      mottoField.reset(own(previousMottoSid), previousMottoSid ? (localization[previousMottoSid] ?? '') : '')
       // Default matches what's already true of the current value: no prior
       // value, or a prior value already backed by a real token, means this
       // dialog should keep managing it. A prior value with NO token (raw
@@ -183,6 +186,8 @@ export default function SetDisplayNameDialog({
   const handleAutoManageChange = (checked: boolean) => {
     setAutoManageLoc(checked)
     if (checked) {
+      // A raw value with no token behind it must not become a token key unseen: the SID field is hidden now, so make a generated one.
+      for (const f of [nameField, descField, mottoField]) if (f.sidValue && !(f.sidValue in localization)) f.regenerateSid()
       nameField.setTextIfEmpty(localization[nameField.sidValue] ?? '')
       descField.setTextIfEmpty(localization[descField.sidValue] ?? '')
       mottoField.setTextIfEmpty(localization[mottoField.sidValue] ?? '')
@@ -210,14 +215,14 @@ export default function SetDisplayNameDialog({
     : mottoField.trimmedSid === previousMottoSid)
   const isUnchanged = nameUnchanged && descUnchanged && mottoUnchanged
 
-  const isEmpty = nameField.trimmedSid === ''
+  // With the SID generated, the text is what the user has to give.
+  const isEmpty = nameField.trimmedSid === '' || (autoManageLoc && nameField.trimmedText === '')
   const canSave =
     !isEmpty &&
     !isUnchanged &&
     !isDuplicateSid &&
     !isDuplicateDescSid &&
     !isDuplicateMottoSid &&
-    !!mapFilePath &&
     !(isHero && (heroHasNoBase || heroCatalogMissing))
 
   const manageToken = (previous: string, next: string, text: string) => {
@@ -233,7 +238,7 @@ export default function SetDisplayNameDialog({
   }
 
   const handleSave = async () => {
-    if (!mapFilePath || !canSave) return
+    if (!canSave) return
     setSaving(true)
     setError(null)
     try {
@@ -257,7 +262,7 @@ export default function SetDisplayNameDialog({
           motto: mottoField.trimmedSid,
         }
 
-        await saveMapFile(mapFilePath, {
+        useMapDocumentStore.getState().applyEdit({
           kind: 'setHeroSid',
           entityType,
           entityId: entity.id,
@@ -278,7 +283,7 @@ export default function SetDisplayNameDialog({
           manageToken(previousMottoSid, mottoField.trimmedSid, mottoField.trimmedText)
         }
       } else if (entity.isCitySpawner) {
-        await saveMapFile(mapFilePath, {
+        useMapDocumentStore.getState().applyEdit({
           kind: 'setCityName',
           entityType,
           entityId: entity.id,
@@ -286,7 +291,7 @@ export default function SetDisplayNameDialog({
         })
         if (autoManageLoc) manageToken(previousSid, nameField.trimmedSid, nameField.trimmedText)
       } else {
-        await saveMapFile(mapFilePath, {
+        useMapDocumentStore.getState().applyEdit({
           kind: 'setDisplayName',
           entityType,
           entityId: entity.id,
@@ -303,12 +308,12 @@ export default function SetDisplayNameDialog({
   }
 
   const handleRevert = async () => {
-    if (!mapFilePath || !existingCustomHero) return
+    if (!existingCustomHero) return
     setReverting(true)
     setError(null)
     try {
       const entityType = Number(entity.type)
-      await saveMapFile(mapFilePath, {
+      useMapDocumentStore.getState().applyEdit({
         kind: 'setHeroSid',
         entityType,
         entityId: entity.id,
@@ -396,6 +401,7 @@ export default function SetDisplayNameDialog({
                 isDuplicate={isDuplicateSid}
                 showFirstTimeNote={isFirstTime}
                 autoFocus
+                hideSid={autoManageLoc}
               />
 
               {isHero && (
@@ -413,6 +419,7 @@ export default function SetDisplayNameDialog({
                     isDuplicate={isDuplicateDescSid}
                     optional
                     bordered
+                    hideSid={autoManageLoc}
                   />
 
                   <LocalizedTextField
@@ -428,6 +435,7 @@ export default function SetDisplayNameDialog({
                     isDuplicate={isDuplicateMottoSid}
                     optional
                     bordered
+                    hideSid={autoManageLoc}
                   />
                 </>
               )}

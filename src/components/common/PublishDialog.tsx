@@ -5,7 +5,7 @@ import { exportProjectJson } from '@/lib/export'
 import { buildMapZipBlob, mapZipFileName } from '@/lib/zip-export'
 import { resolvePublishTargets, targetsReady } from '@/lib/publish'
 import { useMapDocumentStore } from '@/store/useMapDocumentStore'
-import { writeMapChunks } from '@/lib/map-save'
+import { commitMapWithPathPrompt } from '@/lib/map-file'
 import type { PublishTargets } from '@/lib/publish'
 import { pickSavePath, saveToPath, writeBinaryFile } from '@/lib/native-fs'
 import { validateScenario } from '@/lib/validate'
@@ -145,22 +145,34 @@ export default function PublishDialog({ open, onOpenChange }: Props) {
     }
   }, [targets, mapName])
 
+  // A map that was never saved has no file for the quests to go into: Publish saves it first (asks where), then continues.
+  const hasMapDoc = useMapDocumentStore((s) => !!s.container)
+  const mapNeedsSave = hasMapDoc && !mapFilePath
+
   const handlePublish = async () => {
-    if (!targets || !targetsReady(targets)) return
+    let target = targets
+    if (!target || !(targetsReady(target) || (mapNeedsSave && !!target.zip.path))) return
     setPhase('working')
     setError(null)
     try {
+      if (mapNeedsSave) {
+        if ((await commitMapWithPathPrompt()) === 'cancelled') { setPhase('confirm'); return }
+        const st = useScenarioStore.getState()
+        target = await resolvePublishTargets({ sidecarPath: st.sidecarPath, currentFilePath: st.currentFilePath, mapName: st.mapName })
+        setTargets(target)
+        if (!targetsReady(target)) throw new Error(target.json.reason ?? target.zip.reason ?? 'Publish target unknown')
+      }
       // Scenario JSON first — it is the file the game needs to load the map at all.
       const json = exportProjectJson(scenario, mapName, dialogs, localization, translations, customHeroes, customMapObjects, customArtifacts, customBuffs)
-      await saveToPath(targets.json.path!, json)
+      await saveToPath(target.json.path!, json)
 
       // The game runs a map's quests from Block 4 of the .map and ignores this JSON, so the quests
       // have to be embedded in the .map itself or published quests never trigger.
-      const mapContainer = useMapDocumentStore.getState().container
-      if (mapFilePath && mapContainer) await writeMapChunks(mapFilePath, mapContainer, scenario)
+      const savedMapPath = useScenarioStore.getState().mapFilePath
+      if (savedMapPath && useMapDocumentStore.getState().container) await useMapDocumentStore.getState().commitToDisk(savedMapPath, scenario)
 
       const blob = await buildMapZipBlob(mapName, dialogs, localization, translations, customHeroes, customMapObjects, customArtifacts, customBuffs)
-      await writeBinaryFile(targets.zip.path!, new Uint8Array(await blob.arrayBuffer()))
+      await writeBinaryFile(target.zip.path!, new Uint8Array(await blob.arrayBuffer()))
 
       markClean()
       markZipPublished()
@@ -174,7 +186,7 @@ export default function PublishDialog({ open, onOpenChange }: Props) {
     }
   }
 
-  const ready = !!targets && targetsReady(targets)
+  const ready = !!targets && (targetsReady(targets) || (mapNeedsSave && !!targets.zip.path))
   const blocked = validation.errors.length > 0
 
   return (

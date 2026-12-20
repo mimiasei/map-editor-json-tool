@@ -6,7 +6,7 @@
 // paired presentational component.
 
 import { useState } from 'react'
-import { generateDisplayNameSid } from '@/lib/slugify'
+import { generateDisplayNameSid, generateNamingSid } from '@/lib/slugify'
 
 interface UseLocalizedTextFieldOptions {
   /** Whether this dialog is currently managing a localization token for this
@@ -26,9 +26,11 @@ interface UseLocalizedTextFieldOptions {
    *  default "name" placeholder — a required field (e.g. the primary display
    *  name) always gets a generated SID, even from empty text. */
   optional?: boolean
+  /** Entity-bound names: the SID is made once as `<base>_<4 random chars>_<suffix>` and does not follow the text. */
+  autoSid?: { base: string; suffix: string }
 }
 
-export function useLocalizedTextField({ autoManageLoc, existingSids, suffix = 'name_sid', optional }: UseLocalizedTextFieldOptions) {
+export function useLocalizedTextField({ autoManageLoc, existingSids, suffix = 'name_sid', optional, autoSid }: UseLocalizedTextFieldOptions) {
   const [sidValue, setSidValueRaw] = useState('')
   const [textValue, setTextValueRaw] = useState('')
   // Tracks whether the user has directly typed into the SID field — while
@@ -40,14 +42,27 @@ export function useLocalizedTextField({ autoManageLoc, existingSids, suffix = 'n
   /** Re-seed all three pieces of state, e.g. when the dialog opens for a
    *  different entity. An existing SID is never auto-reflowed; only a
    *  genuinely blank, first-time field starts in "follow the text" mode. */
+  const newAutoSid = () => (autoSid ? generateNamingSid(autoSid.base, existingSids, autoSid.suffix) : '')
+
   const reset = (sid: string, text: string) => {
-    setSidValueRaw(sid)
+    const made = !sid && autoSid && (!optional || text.trim()) ? newAutoSid() : sid
+    setSidValueRaw(made)
     setTextValueRaw(text)
-    setSidTouched(!!sid)
+    setSidTouched(!!made)
   }
+
+  /** Makes a fresh generated SID (when the field is switched to auto-managed and holds a raw value). */
+  const regenerateSid = () => { if (autoSid) setSidValueRaw(newAutoSid()) }
 
   const handleTextChange = (text: string) => {
     setTextValueRaw(text)
+    if (autoSid) {
+      if (autoManageLoc && optional) {
+        if (!text.trim()) setSidValueRaw('')
+        else if (!sidValue) setSidValueRaw(newAutoSid())
+      }
+      return
+    }
     if (!sidTouched && autoManageLoc) {
       if (optional && !text.trim()) {
         setSidValueRaw('')
@@ -78,6 +93,7 @@ export function useLocalizedTextField({ autoManageLoc, existingSids, suffix = 'n
     handleTextChange,
     handleSidChange,
     setTextIfEmpty,
+    regenerateSid,
   }
 }
 

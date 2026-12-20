@@ -11,6 +11,8 @@
 import { isTauri } from '@/lib/native-fs'
 import { logError, logInfo, logWarn } from '@/lib/logger'
 import { writeSessionHandoff } from '@/lib/session-handoff'
+import { commitMapWithPathPrompt } from '@/lib/map-file'
+import { useMapDocumentStore } from '@/store/useMapDocumentStore'
 
 export interface AvailableUpdate {
   /** Version being offered, e.g. "0.6.6". */
@@ -114,6 +116,11 @@ export async function installUpdate(onProgress?: ProgressCallback): Promise<void
   const update = await check()
   if (!update) {
     throw new Error('The update is no longer available — try checking again.')
+  }
+
+  // The hand-off holds the scenario only, not the in-memory .map: unsaved map edits (or a map never saved) would be gone after the restart. Save them first; a cancelled save cancels the update.
+  if (useMapDocumentStore.getState().mapIsDirty && (await commitMapWithPathPrompt()) === 'cancelled') {
+    throw new Error('The map has unsaved changes and was not saved, so the update was not installed.')
   }
 
   // Must happen before downloadAndInstall: on Windows we never get control back.

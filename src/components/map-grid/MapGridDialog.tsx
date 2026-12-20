@@ -379,7 +379,6 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   const context = useMapContextStore((s) => s.context)
   const catalog = useCatalogStore((s) => s.catalog)
   const scenario = useScenarioStore((s) => s.scenario)
-  const mapFilePath = useScenarioStore((s) => s.mapFilePath)
   const localization = useScenarioStore((s) => s.localization)
   const dialogs = useScenarioStore((s) => s.dialogs)
   const addQuest = useScenarioStore((s) => s.addQuest)
@@ -7133,7 +7132,6 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
       usageDescriptions={
         renameTarget ? (entityUsageListMap.get(renameTarget.sid) ?? []).map(describeEntityUsage) : []
       }
-      mapFilePath={mapFilePath}
     />
 
     <SetDisplayNameDialog
@@ -7141,7 +7139,6 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
       onOpenChange={(o) => { if (!o) setDisplayNameTarget(null) }}
       entity={displayNameTarget}
       existingSids={existingSidsAndLocTokens}
-      mapFilePath={mapFilePath}
     />
 
     <HeroEditorDialog
@@ -7149,7 +7146,6 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
       onOpenChange={(o) => { if (!o) setHeroEditorTarget(null) }}
       entity={heroEditorTarget}
       existingSids={existingSidsAndLocTokens}
-      mapFilePath={mapFilePath}
     />
     </>
   )

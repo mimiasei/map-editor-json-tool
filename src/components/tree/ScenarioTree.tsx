@@ -279,7 +279,6 @@ export default function ScenarioTree() {
     dialogs,
     mapName,
     setMapName,
-    mapFilePath,
     localization,
     addCounter,
     removeCounter,
@@ -1002,7 +1001,7 @@ export default function ScenarioTree() {
                       // Their display name is a separate, safe-to-edit field though
                       // (propsName, same as any other object — issue #133), so only
                       // the rename-SID button stays gated off for heroes.
-                      const canRenameSid = isTauri() && entity.source !== 'heroSpawner' && !!mapFilePath
+                      const canRenameSid = isTauri() && entity.source !== 'heroSpawner'
                       // issue #160: HeroEditorDialog ("Edit full hero") now covers
                       // name/description/motto too (plus everything else), so the
                       // quick display-name dialog would be a second, overlapping
@@ -1010,8 +1009,8 @@ export default function ScenarioTree() {
                       // objects/artifacts complaint the issue raised. Hidden for
                       // heroSpawner rows only; every other entity type still only
                       // has this quick path, unchanged.
-                      const canSetDisplayName = isTauri() && !!mapFilePath && entity.source !== 'heroSpawner'
-                      const canEditFullHero = isTauri() && !!mapFilePath && entity.source === 'heroSpawner'
+                      const canSetDisplayName = isTauri() && entity.source !== 'heroSpawner'
+                      const canEditFullHero = isTauri() && entity.source === 'heroSpawner'
                       return (
                         <div
                           key={sid}
@@ -1099,7 +1098,6 @@ export default function ScenarioTree() {
             ? (entityUsageListMap.get(renameTarget.sid) ?? []).map(describeEntityUsage)
             : []
         }
-        mapFilePath={mapFilePath}
       />
 
       <SetDisplayNameDialog
@@ -1107,7 +1105,6 @@ export default function ScenarioTree() {
         onOpenChange={(open) => { if (!open) setDisplayNameTarget(null) }}
         entity={displayNameTarget}
         existingSids={[...entities.map((e) => e.sid), ...Object.keys(localization)]}
-        mapFilePath={mapFilePath}
       />
 
       <HeroEditorDialog
@@ -1122,7 +1119,6 @@ export default function ScenarioTree() {
         entity={heroEditorTarget}
         editingHeroSid={customHeroEditorId}
         existingSids={[...entities.map((e) => e.sid), ...Object.keys(localization)]}
-        mapFilePath={mapFilePath}
       />
 
       <CustomObjectEditorDialog
