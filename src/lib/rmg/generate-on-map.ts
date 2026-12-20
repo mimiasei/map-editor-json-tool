@@ -79,7 +79,7 @@ export function treasureTypeOf(sid: string, artifactSids: Set<string>): Treasure
 const GUARD_TIE_RADIUS = 4
 
 /** Same stand-in as the full generator: classic zone/treasure guards are scaled up so their total value matches the game templates. */
-const CLASSIC_ZONE_GUARD_SCALE = 1.8
+const CLASSIC_ZONE_GUARD_SCALE = 1
 /** An existing object with a squad this close (tiles) already counts as guarded. */
 const GUARDED_RADIUS = 3
 /** Water, hills, treasure and interactables keep this far from a start city: a hand-made map is often one big biome region around all its starts, so "the

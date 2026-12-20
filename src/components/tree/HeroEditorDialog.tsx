@@ -5,7 +5,7 @@
 // whichever hero definition the spawner currently uses (or an already-
 // customized clone's own definition), let the user edit it, repoint
 // objectsProperties.propHeroes.heroSid at the (new or existing) clone via
-// saveMapFile({kind:'setHeroSid'}), and store the definition in
+// applyEdit({kind:'setHeroSid'}) on the in-memory map, and store the definition in
 // useScenarioStore's customHeroes (shipped later by zip-export.ts to
 // DB/heroes/custom_maps/{heroSid}.json — the same real mechanism a shipped
 // map already uses, see plans/testItems-props-reference.md).
@@ -41,7 +41,7 @@
 // (hero-authoring.ts) — so "scratch" needed no new derivation logic, only
 // relaxed gating on what used to require a base definition to render at all.
 // A standalone-authored hero writes only to the `customHeroes` store slice,
-// same as objects/artifacts — never `saveMapFile`, which only makes sense
+// same as objects/artifacts — never a map edit, which only makes sense
 // when repointing an actual placed spawner (`entity` present).
 
 import { biomeNameFromEnglish } from '@/lib/map-grid/terrain-names'
@@ -77,7 +77,7 @@ import type {
   HeroMagicEntry,
   HeroStats,
 } from '@/types/hero-definition'
-import { saveMapFile } from '@/lib/map-save'
+import { useMapDocumentStore } from '@/store/useMapDocumentStore'
 import { mintCustomHeroSid } from '@/lib/zip-export'
 import { getMeshOptions, getMountForFraction, getSkillsRollVariant, getDefaultStatsAndRolls, isHeroIdTaken } from '@/lib/hero-authoring'
 import { BIOME_NAMES } from '@/lib/map-grid/terrain-colors'
@@ -100,7 +100,6 @@ interface HeroEditorDialogProps {
    *  custom hero standalone (via the sidebar's "Custom Heroes" section) —
    *  see `editingHeroSid` for which case applies then. */
   entity: MapEntity | null
-  mapFilePath: string | null
   existingSids: string[]
   /** Only meaningful when `entity` is null: an existing customHeroes key to
    *  edit, or null/undefined to author a brand new one. */
@@ -208,7 +207,6 @@ export default function HeroEditorDialog({
   open,
   onOpenChange,
   entity,
-  mapFilePath,
   existingSids,
   editingHeroSid,
 }: HeroEditorDialogProps) {
@@ -405,7 +403,6 @@ export default function HeroEditorDialog({
     : FALLBACK_FRACTIONS.map((f) => ({ id: f, label: f }))
 
   const canSave =
-    (!entity || !!mapFilePath) &&
     !heroHasNoBase &&
     !catalogMissing &&
     readyToEdit &&
@@ -463,7 +460,7 @@ export default function HeroEditorDialog({
         if (!Number.isFinite(entityType)) {
           throw new Error(`Entity has a non-numeric type ("${entity.type}") — cannot target it`)
         }
-        await saveMapFile(mapFilePath!, {
+        useMapDocumentStore.getState().applyEdit({
           kind: 'setHeroSid',
           entityType,
           entityId: entity.id,

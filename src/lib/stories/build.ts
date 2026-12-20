@@ -8,9 +8,11 @@ import i18n from '@/lib/i18n'
 import { slotLabel } from './story-display'
 import type { Quest, Counter, Trigger, Action, Condition, SubQuest } from '@/types/scenario'
 import type { DialogFlow, DialogAnswer, DialogSlide } from '@/types/dialog'
+import { beatDeps } from '@/types/story'
 import type {
   BeatDef,
   Consequence,
+  EndingDef,
   GeneratedStory,
   StoryDef,
   StoryEnv,
@@ -71,6 +73,19 @@ export function validateStoryDef(def: StoryDef): string[] {
   })
   if (def.beats.length > 0 && def.beats[def.beats.length - 1].kind !== 'finale')
     errors.push('The last beat should be a finale.')
+  // Dependencies: only earlier beats (which also rules out cycles), every beat leads to the finale, the finale waits for every loose end.
+  const n = def.beats.length
+  const needed = new Set<number>()
+  def.beats.forEach((beat, i) => {
+    for (const d of beat.after ?? []) {
+      if (!Number.isInteger(d) || d < 0 || d >= i) errors.push(`Beat ${i + 1} (${beat.kind}): "after" must name earlier beats.`)
+    }
+    for (const d of beatDeps(def.beats, i)) needed.add(d)
+  })
+  def.beats.forEach((beat, i) => {
+    if (i < n - 1 && !needed.has(i)) errors.push(`Beat ${i + 1} (${beat.kind}) leads nowhere: no later beat waits for it.`)
+    if (beat.kind === 'finale' && i < n - 1) errors.push(`Beat ${i + 1}: a finale must be the last beat.`)
+  })
   return errors
 }
 
@@ -128,6 +143,55 @@ export function buildStory(
 
   const questSids = def.beats.map((b, i) => namer.quest(`q${i + 1}_${b.kind}`))
 
+  // Beat dependencies. A beat that waits only for its predecessor, which nothing else waits for, keeps the plain NextQuest chain.
+  // Every other beat is switched on by its own hidden logic quest once its dependencies' done counters are set (Dead_City
+  // pattern: NextQuest disables the quest it runs in, so a shared logic quest could only unlock one beat).
+  const deps = def.beats.map((_, i) => beatDeps(def.beats, i))
+  const dependents = def.beats.map(() => [] as number[])
+  deps.forEach((ds, j) => ds.forEach((d) => dependents[d].push(j)))
+  const chained = (j: number) => j > 0 && deps[j].length === 1 && deps[j][0] === j - 1 && dependents[j - 1].length === 1
+  // A beat that is only a dialog (no object to interact with) would wait for the next turn start if it used StartTurn, which reads as
+  // stuck when the beat was unlocked in the middle of a turn (seen in the game). Unless it opens the story, it fires on the done
+  // counters of the beats it waits for instead.
+  const dialogOnly = (j: number): boolean => {
+    const b = def.beats[j]
+    return b.kind === 'intro' || b.kind === 'reward' || b.kind === 'finale' || (b.kind === 'choice' && !b.slot)
+  }
+  const fromCounters = (j: number): boolean => dialogOnly(j) && deps[j].length > 0
+  const doneSid = def.beats.map((_, i) => (dependents[i].some((j) => !chained(j) || fromCounters(j)) ? namer.counter(`beat_${i + 1}_done`) : undefined))
+  const logicSid = def.beats.map((_, j) => (deps[j].length > 0 && !chained(j) ? namer.quest(`q${j + 1}_logic`) : undefined))
+  const extraQuests: Quest[] = []
+  doneSid.forEach((sid, i) => {
+    if (sid) out.counters.push({ sid, value: 0, minValue: 0, maxValue: 1, comment: `${COMMENT}: beat ${i + 1} is done` })
+  })
+  logicSid.forEach((sid, j) => {
+    if (!sid) return
+    extraQuests.push({
+      sid,
+      main: false,
+      hidden: true,
+      activeOnStart: true,
+      name: '',
+      desc: '',
+      sharing: 'Clone',
+      comment: `${COMMENT}: starts beat ${j + 1} when beats ${deps[j].map((d) => d + 1).join(', ')} are done`,
+      subQuests: [
+        {
+          sid: '1',
+          name: '',
+          activeOnStart: true,
+          comment: COMMENT,
+          triggers: [
+            {
+              conditions: deps[j].map((d): Condition => ({ c: 'Counter', p: [doneSid[d]!, '>=', '1'] })),
+              actions: [{ a: 'NextQuest', p: [questSids[j]] }],
+            },
+          ],
+        },
+      ],
+    } as Quest)
+  })
+
   /** Creates a text token with the offline English text and records its spec. */
   function text(
     kind: TextKind,
@@ -175,11 +239,17 @@ export function buildStory(
     return actions
   }
 
-  const advance = (i: number): Action[] => [
-    { a: 'CurrentSubQuestDone', p: [] },
-    { a: 'NextQuest', p: i < def.beats.length - 1 ? [questSids[i + 1]] : [] },
-  ]
-  const now: Condition = { c: 'StartTurn', p: [] }
+  const advance = (i: number): Action[] => {
+    const next = dependents[i].find((j) => chained(j))
+    return [
+      { a: 'CurrentSubQuestDone', p: [] },
+      ...(doneSid[i] ? [{ a: 'CounterSet', p: [doneSid[i]!, '1'] }] : []),
+      { a: 'NextQuest', p: next !== undefined ? [questSids[next]] : [] },
+    ]
+  }
+  /** When a dialog-only beat fires: at the start of a turn for the first beat, else as soon as the beats it waits for are done. */
+  const unlocked = (i: number): Condition[] =>
+    fromCounters(i) ? deps[i].map((d): Condition => ({ c: 'Counter', p: [doneSid[d]!, '>=', '1'] })) : [{ c: 'StartTurn', p: [] }]
 
   function objectiveText(beat: BeatDef, place: string): string {
     switch (beat.kind) {
@@ -214,7 +284,7 @@ export function buildStory(
     switch (beat.kind) {
       case 'intro': {
         const d = simpleDialog(`${i + 1}_intro`, 'intro', baseVals)
-        triggers.push({ conditions: [now], actions: [{ a: 'Dialog', p: [d] }, ...advance(i)] })
+        triggers.push({ conditions: unlocked(i), actions: [{ a: 'Dialog', p: [d] }, ...advance(i)] })
         break
       }
       case 'visit': {
@@ -265,7 +335,7 @@ export function buildStory(
       case 'reward': {
         const d = simpleDialog(`${i + 1}_reward`, 'reward', baseVals)
         triggers.push({
-          conditions: [now],
+          conditions: unlocked(i),
           actions: [
             { a: 'GiveRes', p: [beat.resource, String(beat.amount)] },
             { a: 'Dialog', p: [d] },
@@ -302,7 +372,7 @@ export function buildStory(
         } as DialogFlow)
         const slotTarget = beat.slot ? picks(beat.slot)[0] : undefined
         triggers.push({
-          conditions: [slotTarget ? { c: 'ObjectInteractionBefore', p: [slotTarget, ''] } : now],
+          conditions: slotTarget ? [{ c: 'ObjectInteractionBefore', p: [slotTarget, ''] }] : unlocked(i),
           actions: [{ a: 'Dialog', p: [dialogSid] }],
         })
         triggers.push({
@@ -313,10 +383,44 @@ export function buildStory(
       }
       case 'finale': {
         const actions: Action[] = [{ a: 'CurrentSubQuestDone', p: [] }]
+        // Win and lose go through counters watched by one hidden quest, as in Dead_City: the ending slide sets the counter and
+        // the watcher calls GameVictory / GameLose.
+        const outcomeOf = (e: EndingDef) => e.outcome ?? (beat.victory ? 'victory' : undefined)
+        const outcomes = new Set(beat.endings.map(outcomeOf))
+        const endCounter = (name: string) => {
+          const sid = namer.counter(name)
+          out.counters.push({ sid, value: 0, minValue: 0, maxValue: 1, comment: `${COMMENT}: 1 = ${name === 'win_condition' ? 'the player wins' : 'the player loses'}` })
+          return sid
+        }
+        const winSid = outcomes.has('victory') ? endCounter('win_condition') : undefined
+        const loseSid = outcomes.has('defeat') ? endCounter('lose_condition') : undefined
+        if (winSid || loseSid) {
+          const watcher = (sid: string, counter: string, action: string, label: string): SubQuest => ({
+            sid,
+            name: '',
+            activeOnStart: true,
+            comment: `${COMMENT}: ${label}`,
+            triggers: [{ conditions: [{ c: 'Counter', p: [counter, '=', '1'] }], actions: [{ a: action, p: [] }] }],
+          })
+          extraQuests.push({
+            sid: namer.quest('win_lose_conditions'),
+            main: false,
+            hidden: true,
+            activeOnStart: true,
+            name: '',
+            desc: '',
+            sharing: 'Clone',
+            comment: COMMENT,
+            subQuests: [
+              ...(loseSid ? [watcher('lose', loseSid, 'GameLose', 'defeat')] : []),
+              ...(winSid ? [watcher('win', winSid, 'GameVictory', 'victory')] : []),
+            ],
+          } as Quest)
+        }
         beat.endings.forEach((ending, k) => {
-          const extra: Partial<DialogSlide> = beat.victory
-            ? { closeMapActions: [{ a: 'GameVictory', p: [] }] }
-            : {}
+          const o = outcomeOf(ending)
+          const counter = o === 'victory' ? winSid : o === 'defeat' ? loseSid : undefined
+          const extra: Partial<DialogSlide> = counter ? { mapActions: [{ a: 'CounterSet', p: [counter, '1'] }] } : {}
           const d = simpleDialog(`${i + 1}_ending_${k + 1}`, 'finale', baseVals, extra)
           if (ending.when) {
             const w = ending.when
@@ -325,7 +429,7 @@ export function buildStory(
             actions.push({ a: 'Dialog', p: [d] })
           }
         })
-        triggers.push({ conditions: [now], actions })
+        triggers.push({ conditions: unlocked(i), actions })
         break
       }
     }
@@ -339,7 +443,7 @@ export function buildStory(
       sid: questSid,
       name: text('quest_name', questSid, baseVals),
       desc: text('quest_desc', questSid, baseVals),
-      activeOnStart: i === 0,
+      activeOnStart: deps[i].length === 0,
       sharing: 'Clone',
       comment: COMMENT,
       subQuests: [subQuest],
@@ -347,5 +451,6 @@ export function buildStory(
   }
 
   def.beats.forEach((beat, i) => out.quests.push(buildQuest(i, beat)))
+  out.quests.push(...extraQuests)
   return out
 }

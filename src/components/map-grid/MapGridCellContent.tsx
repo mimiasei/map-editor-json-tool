@@ -11,6 +11,7 @@
 import { localName, localNameById } from '@/lib/catalog/local-name'
 import { useEffect, useState } from 'react'
 import { useViewBridgeStore } from '@/store/useViewBridgeStore'
+import { useScenarioStore } from '@/store/useScenarioStore'
 import { CatalogIcon, PortraitThumb, heroPortraitPath } from '@/lib/catalog/thumbnails'
 import { groupOf } from '@/lib/map-grid/tile-index'
 import { resolveGridCellVisual } from '@/lib/map-grid/cell-visual'
@@ -276,6 +277,12 @@ export default function MapGridCellContent({
   onMoveInStack,
 }: MapGridCellContentProps) {
   const { t } = useTranslation()
+  const localization = useScenarioStore((s) => s.localization)
+  /** The name the author typed for a naming SID, with the SID after it: "Wicked Tower (wicked_tower_k3x9_n)". Just the SID when no text is known for it. */
+  const nameWithSid = (key: string): string => {
+    const text = localization[key]?.trim()
+    return text && text !== key ? `${text} (${key})` : key
+  }
   const openDatabaseItem = useViewBridgeStore((s) => s.openDatabaseItem)
   const [selectedKey, setSelectedKey] = useState<string | null>(items[0]?.key ?? null)
   const [newSidInput, setNewSidInput] = useState('')
@@ -358,7 +365,7 @@ export default function MapGridCellContent({
         )}
         {items.map((item) => {
           const group = groupOf(item, catalog)
-          const name = item.displayName || item.entitySid || item.sid
+          const name = item.displayName ? (localization[item.displayName]?.trim() || item.displayName) : (item.entitySid || item.sid)
           const isSelected = item.key === selected?.key
           const index = items.indexOf(item)
           return (
@@ -553,7 +560,7 @@ export default function MapGridCellContent({
               <p className="text-xs text-muted-foreground">
                 {isCitySpawner ? t('mapGrid.mapGridCellContent.cityName') : t('mapGrid.mapGridCellContent.displayName')}
               </p>
-              <p className="text-xs truncate">{selected.displayName}</p>
+              <p className="text-xs truncate" title={nameWithSid(selected.displayName)}>{nameWithSid(selected.displayName)}</p>
             </div>
           )}
           {selected && canManageEntity && renameEntity && onRename && (

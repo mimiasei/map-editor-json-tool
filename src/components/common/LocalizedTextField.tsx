@@ -30,6 +30,8 @@ interface LocalizedTextFieldProps {
   /** Adds the `border-t pt-3` divider this dialog family uses between
    *  stacked fields — omit for the first field in a section. */
   bordered?: boolean
+  /** Hides the SID input (the SID is generated and not meant to be edited). */
+  hideSid?: boolean
 }
 
 export default function LocalizedTextField({
@@ -48,30 +50,36 @@ export default function LocalizedTextField({
   showFirstTimeNote,
   autoFocus,
   bordered,
+  hideSid,
 }: LocalizedTextFieldProps) {
   const { t } = useTranslation()
   return (
     <div className={bordered ? 'border-t border-border pt-3 space-y-1.5' : 'space-y-1.5'}>
-      <Label htmlFor={`${idPrefix}-sid`}>
-        {autoManageLoc ? managedSidLabel : unmanagedLabel}
-        {sidLabelSuffix}
-        {optional && <span className="text-muted-foreground font-normal"> {t('common.localizedTextField.optional')}</span>}
-      </Label>
-      <Input
-        id={`${idPrefix}-sid`}
-        value={sidValue}
-        onChange={(e) => onSidChange(e.target.value)}
-        className="font-mono"
-        autoFocus={autoFocus}
-      />
+      {!hideSid && (
+        <>
+          <Label htmlFor={`${idPrefix}-sid`}>
+            {autoManageLoc ? managedSidLabel : unmanagedLabel}
+            {sidLabelSuffix}
+            {optional && <span className="text-muted-foreground font-normal"> {t('common.localizedTextField.optional')}</span>}
+          </Label>
+          <Input
+            id={`${idPrefix}-sid`}
+            value={sidValue}
+            onChange={(e) => onSidChange(e.target.value)}
+            className="font-mono"
+            autoFocus={autoFocus}
+          />
+        </>
+      )}
 
       {autoManageLoc && (
         <div className="space-y-1.5">
-          <Label htmlFor={`${idPrefix}-text`}>{textLabel}</Label>
+          <Label htmlFor={`${idPrefix}-text`}>{textLabel}{hideSid && optional && <span className="text-muted-foreground font-normal"> {t('common.localizedTextField.optional')}</span>}</Label>
           <Input
             id={`${idPrefix}-text`}
             value={textValue}
             onChange={(e) => onTextChange(e.target.value)}
+            autoFocus={hideSid && autoFocus}
           />
         </div>
       )}

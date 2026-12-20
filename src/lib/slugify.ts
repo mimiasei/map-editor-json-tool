@@ -25,6 +25,18 @@ export function generateDisplayNameSid(text: string, existingSids: string[], suf
   return dedupeSid(base, existingSids)
 }
 
+/** `<entitySid>_<4 random chars>_<suffix>`, e.g. wicked_tower_k3x9_n. The random part keeps two objects that share an entity sid (or a sid renamed later) from colliding, and tells a generated token from a hand-written one. Re-rolls until it is free. */
+export function generateNamingSid(entitySid: string, existingSids: string[], suffix = 'n'): string {
+  const base = entitySid.trim().replace(/[^a-zA-Z0-9_]/g, '_').toLowerCase() || 'object'
+  const chars = 'abcdefghijklmnopqrstuvwxyz0123456789'
+  for (;;) {
+    let hash = ''
+    for (let i = 0; i < 4; i++) hash += chars[Math.floor(Math.random() * chars.length)]
+    const sid = `${base}_${hash}_${suffix}`
+    if (!existingSids.includes(sid)) return sid
+  }
+}
+
 /** Appends a numeric suffix (_2, _3, ...) until `base` no longer collides with `existingSids`. */
 export function dedupeSid(base: string, existingSids: string[]): string {
   if (!existingSids.includes(base)) return base

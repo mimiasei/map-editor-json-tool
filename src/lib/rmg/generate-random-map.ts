@@ -66,6 +66,7 @@ import { buildInteractableRarity } from './interactable-rarity'
 import { scatterZoneFauna, WATER_COMPATIBLE_FAUNA_SIDS } from './zone-fauna'
 import { scatterBeaches } from './zone-beaches'
 import { scatterRiverBanks } from './zone-river-banks'
+import { scatterCoastMarsh, WATER_PLANT_SIDS } from './zone-coast-marsh'
 import { sidBiome, violatesIsolation, violatesIsolationFor } from './biome-isolation'
 import { placeRoadBridges } from './zone-bridges'
 import { computeRoadDistanceField, createRoadAvoidanceCost, createWindingCost, computeZoneBorderDistance, createZoneConfinementCost, nearestNode, shortestPath, smoothPath } from './zone-connections'
@@ -372,7 +373,7 @@ export async function generateRandomMap(template: MapContainer, catalog: GameCat
   // Difficulty is the player's own lobby setting in the game, so it still scales a template's guards (on top of its guardMultiplier).
   // Classic zone/treasure guards came out at 0.34x the total value of the game templates' maps over 15 templates (count 0.5x);
   // with the larger treasure count above, 1.8x brings the total value level. Border and city guards keep the schema values.
-  const CLASSIC_ZONE_GUARD_SCALE = 1.8
+  const CLASSIC_ZONE_GUARD_SCALE = 1
   const baseDifficulty = difficulty ? rmgSchema.difficulties[difficultyIndex(difficulty)] : undefined
   const difficultyValues = baseDifficulty && !gameTemplateJson ? { ...baseDifficulty, zoneGuardMultiplier: baseDifficulty.zoneGuardMultiplier * CLASSIC_ZONE_GUARD_SCALE } : baseDifficulty
   const elevationMinSpan = tuning.elevation.minAreaSpan
@@ -1702,12 +1703,25 @@ export async function generateRandomMap(template: MapContainer, catalog: GameCat
   // Later placements (river banks, guards) must see the beach sand.
   if (state.tileBiome) for (const change of beachResult.terrainChanges) state.tileBiome[change.node] = change.biomeId
 
-  // River banks — walkable stones, tufts and reeds in clumps along every river.
+  // Water tiles that already hold something (a water mountain, a bridge, a road, a river): weed and reeds stay off them.
+  const waterTaken = new Set<number>([...roadNodes, ...riverNodes])
+  for (const placement of [...placements, ...obstaclePlacements, ...interactablePlacements, ...bridgePlacements, ...boundaryResult.wallPlacements]) {
+    for (const cell of computeFootprintTiles(catalogById.get(placement.sid), placement.node % sizeX, Math.floor(placement.node / sizeX))) {
+      if (cell.value !== 0 && cell.x >= 0 && cell.x < sizeX && cell.z >= 0 && cell.z < sizeZ) waterTaken.add(cell.z * sizeX + cell.x)
+    }
+  }
+
+  // River banks — walkable stones and tufts in clumps along every river, plus the water plants at river mouths.
   const bankPlacements = scatterRiverBanks({
     sizeX, sizeZ, riverNodes, excludedNodes: new Set([...roadNodes, ...waterNodesAll]), zoneIdByNode, zoneBiome, catalogById, state, rng,
     density: tuning.rivers?.bankDecoration ?? DEFAULT_RIVER_BANK_DENSITY,
-    mouthNodes: riverMouths, waterNodes: waterNodesAll,
+    mouthNodes: riverMouths, waterNodes: waterNodesAll, waterTaken,
   })
+  // Weed and reeds in the water along the other shorelines too; counted with the bank decoration from here on.
+  bankPlacements.push(...scatterCoastMarsh({
+    sizeX, sizeZ, waterNodes: waterNodesAll, excludedNodes: new Set([...roadNodes, ...riverNodes]), zoneIdByNode, zoneBiome, catalogById, taken: waterTaken,
+    nextTempId: () => state.nextTempId++, rng,
+  }))
 
   // Proximity guards — LAST of the object passes, so every guardable object
   // exists: zone population's mines/dwellings/resources/artifacts AND the
@@ -1897,7 +1911,7 @@ export async function generateRandomMap(template: MapContainer, catalog: GameCat
   const waterCollisionResult = reclaimWaterCollisions({
     objectGroups, concreteSquads: allConcreteSquads, waterNodes: waterNodesAll,
     // The water mountains stand in water on purpose (water-mountains.ts); reclaiming the tile under one would turn it into a land patch.
-    waterCompatibleSids: new Set([...WATER_COMPATIBLE_FAUNA_SIDS, ...catalog.mapObjects.filter((o) => o.id.startsWith('mountain_water')).map((o) => o.id)]),
+    waterCompatibleSids: new Set([...WATER_COMPATIBLE_FAUNA_SIDS, ...WATER_PLANT_SIDS, ...catalog.mapObjects.filter((o) => o.id.startsWith('mountain_water')).map((o) => o.id)]),
   })
   if (waterCollisionResult.reclaimedNodes.size > 0) {
     logWarn(`Random map generation: ${waterCollisionResult.reclaimedNodes.size} placed object/squad(s) ended up on a water tile — reclaimed that tile back to land`)

@@ -21,7 +21,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { AlertTriangle, Loader2 } from '@/components/ui/icons'
 import type { MapEntity } from '@/types/map-context'
-import { saveMapFile } from '@/lib/map-save'
+import { useMapDocumentStore } from '@/store/useMapDocumentStore'
 import { useTranslation, Trans } from 'react-i18next'
 
 interface RenameEntitySidDialogProps {
@@ -33,7 +33,6 @@ interface RenameEntitySidDialogProps {
   existingSids: string[]
   /** Human-readable "trigger [0, 1, 2]"-style descriptions of every place entity.sid is referenced. */
   usageDescriptions: string[]
-  mapFilePath: string | null
 }
 
 export default function RenameEntitySidDialog({
@@ -42,7 +41,6 @@ export default function RenameEntitySidDialog({
   entity,
   existingSids,
   usageDescriptions,
-  mapFilePath,
 }: RenameEntitySidDialogProps) {
   const { t } = useTranslation()
   const [value, setValue] = useState('')
@@ -66,14 +64,14 @@ export default function RenameEntitySidDialog({
   const isEmpty = trimmed === ''
   const isDuplicate = !isUnchanged && !isEmpty && existingSids.includes(trimmed)
   const hasUsages = usageDescriptions.length > 0
-  const canSave = !isEmpty && !isDuplicate && !isUnchanged && !!mapFilePath && (!hasUsages || confirmedReferenced)
+  const canSave = !isEmpty && !isDuplicate && !isUnchanged && (!hasUsages || confirmedReferenced)
 
   const handleSave = async () => {
-    if (!mapFilePath || !canSave) return
+    if (!canSave) return
     setSaving(true)
     setError(null)
     try {
-      await saveMapFile(mapFilePath, { kind: 'renameSid', oldSid: entity.sid, newSid: trimmed })
+      useMapDocumentStore.getState().applyEdit({ kind: 'renameSid', oldSid: entity.sid, newSid: trimmed })
       onOpenChange(false)
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))

@@ -1405,9 +1405,9 @@
     "mottoText": "Texte de la devise",
     "basedOn": "Basé sur : <v>{{name}}</v>",
     "basedOnCustomized": "Basé sur : <v>{{name}}</v> (déjà personnalisé)",
-    "saveToMap": "Enregistrer dans le .map",
-    "writesToMap": "Écrit directement dans le fichier <code>.map</code> chargé. Une sauvegarde unique est conservée à côté, dans <code>.map.bak</code>.",
-    "writesToMapAndProject": "Écrit directement dans le fichier <code>.map</code> chargé et dans les données de projet de cette carte. Une sauvegarde unique est conservée à côté, dans <code>.map.bak</code>.",
+    "saveToMap": "Appliquer à la carte",
+    "writesToMap": "S'applique à la carte ouverte. Cela arrive dans le fichier <code>.map</code> quand vous enregistrez la carte.",
+    "writesToMapAndProject": "S'applique à la carte ouverte et aux données de projet de cette carte. Cela arrive dans le fichier <code>.map</code> quand vous enregistrez la carte.",
     "sID": "SID",
     "sharing": "Partage",
     "developerComment": "Commentaire du développeur",
@@ -3765,6 +3765,11 @@
   },
   "story": {
     "slotPicker": {
+      "wrongKind": {
+        "town": "{{name}} ne peut pas être capturé (ce n'est ni une ville, ni une mine, ni une habitation) : cette étape ne se terminerait jamais.",
+        "squad": "{{name}} n'est pas une armée et ne peut pas être vaincu : cette étape ne se terminerait jamais.",
+        "object": "{{name}} est une armée ou un marqueur de zone, pas quelque chose qu'un héros peut visiter : cette étape ne se terminerait jamais."
+      },
       "addAnother": "Ajouter une autre",
       "pickOne": "Choisissez {{what}} sur la carte. Des suggestions sont préremplies pour vous.",
       "pickMany": "Choisissez au moins {{min}}, chacun étant {{what}}, sur la carte. Des suggestions sont préremplies pour vous.",
@@ -3789,6 +3794,7 @@
       "needsTheTextWriterSet": "Nécessite le rédacteur de texte. Configurez-le ci-dessus pour l'utiliser.",
       "aYoungHeirHasVanished": "Un jeune héritier a disparu d'une lande hantée. Le joueur suit des rumeurs jusqu'à trois lieux anciens, puis doit décider à qui faire confiance…",
       "addStepsInTheOrder": "Ajoutez les étapes dans l'ordre où elles doivent se dérouler. Une fin est ajoutée pour vous.",
+      "startsWithPrevious": "Démarre en même temps que l'étape précédente (l'étape suivante attend les deux)",
       "openAMapFileFirst": "Ouvrez d'abord un fichier .map pour pouvoir choisir des lieux de votre carte. Vous pouvez aussi saisir des noms d'objets.",
       "tone": "Ton",
       "textLength": "Longueur du texte",
@@ -3946,6 +3952,7 @@
         "cursed_moor": "La Lande maudite",
         "long_siege": "Le Long Siège",
         "border_oath": "Le Serment de la frontière",
+        "three_roads": "Trois chemins",
         "my_story": "Mon histoire",
         "my_idea": "Mon histoire"
       },
@@ -3953,6 +3960,7 @@
         "cursed_moor": "Des lueurs étranges et un héritier disparu. Suivez les indices, puis désignez le coupable.",
         "long_siege": "Un ennemi approche. Décidez comment vous préparer, puis tenez bon jusqu'à l'arrivée des renforts.",
         "border_oath": "Prenez une ville frontalière, choisissez comment traiter ses habitants, puis affrontez le seigneur de guerre au-delà.",
+        "three_roads": "Trois pistes à suivre dans l'ordre de votre choix. Quand les trois sont terminées, tranchez.",
         "my_story": "Une histoire que vous assemblez à partir d'étapes.",
         "my_idea": "Construite à partir de votre propre idée."
       },
@@ -3961,7 +3969,10 @@
         "showdown": "Lieu de l'affrontement",
         "stronghold": "Votre forteresse",
         "border_town": "Ville frontalière",
-        "warlord": "Armée du seigneur de guerre"
+        "warlord": "Armée du seigneur de guerre",
+        "road_visit": "Première piste : un lieu à visiter",
+        "road_town": "Deuxième piste : une ville à prendre",
+        "road_army": "Troisième piste : une armée à vaincre"
       },
       "customSlots": {
         "visit": "Lieux à visiter (partie {{n}})",

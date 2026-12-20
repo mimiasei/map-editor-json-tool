@@ -1379,9 +1379,9 @@
     "mottoText": "Motto text",
     "basedOn": "Based on: <v>{{name}}</v>",
     "basedOnCustomized": "Based on: <v>{{name}}</v> (already customized)",
-    "saveToMap": "Save to .map",
-    "writesToMap": "Writes directly to the loaded <code>.map</code> file. A one-time backup is kept at <code>.map.bak</code> next to it.",
-    "writesToMapAndProject": "Writes directly to the loaded <code>.map</code> file and this map's project data. A one-time backup is kept at <code>.map.bak</code> next to it.",
+    "saveToMap": "Apply to map",
+    "writesToMap": "Applies to the open map. It reaches the <code>.map</code> file when you save the map.",
+    "writesToMapAndProject": "Applies to the open map and this map's project data. It reaches the <code>.map</code> file when you save the map.",
     "sID": "SID",
     "sharing": "Sharing",
     "developerComment": "Developer comment",
@@ -3720,6 +3720,11 @@
   },
   "story": {
     "slotPicker": {
+      "wrongKind": {
+        "town": "{{name}} can't be captured (it is not a town, mine or dwelling), so this step would never finish.",
+        "squad": "{{name}} is not an army, so it can't be defeated and this step would never finish.",
+        "object": "{{name}} is an army or a zone marker, not something a hero can visit, so this step would never finish."
+      },
       "addAnother": "Add another",
       "pickOne": "Pick {{what}} from the map. Suggestions are filled in for you.",
       "pickMany": "Pick at least {{min}}, each {{what}}, from the map. Suggestions are filled in for you.",
@@ -3744,6 +3749,7 @@
       "needsTheTextWriterSet": "Needs the text writer. Set it up above to use this.",
       "aYoungHeirHasVanished": "A young heir has vanished from a haunted moor. The player follows rumours to three old places, then must decide whom to trust…",
       "addStepsInTheOrder": "Add steps in the order they should happen. An ending is added for you.",
+      "startsWithPrevious": "Starts together with the previous step (the next step waits for both)",
       "openAMapFileFirst": "Open a .map file first so places on your map can be picked. You can also type object names.",
       "tone": "Tone",
       "textLength": "Text length",
@@ -3897,6 +3903,7 @@
         "cursed_moor": "The Cursed Moor",
         "long_siege": "The Long Siege",
         "border_oath": "The Border Oath",
+        "three_roads": "Three Roads",
         "my_story": "My story",
         "my_idea": "My story"
       },
@@ -3904,6 +3911,7 @@
         "cursed_moor": "Strange lights and a missing heir. Follow the clues, then name the culprit.",
         "long_siege": "An enemy is coming. Decide how to prepare, then hold out until help arrives.",
         "border_oath": "Take a border town, choose how to treat its people, and face the warlord beyond.",
+        "three_roads": "Three leads, followed in any order. When all three are done, make the call.",
         "my_story": "A story you put together from beats.",
         "my_idea": "Built from your own idea."
       },
@@ -3912,7 +3920,10 @@
         "showdown": "Showdown location",
         "stronghold": "Your stronghold",
         "border_town": "Border town",
-        "warlord": "Warlord's army"
+        "warlord": "Warlord's army",
+        "road_visit": "First lead: a place to visit",
+        "road_town": "Second lead: a town to take",
+        "road_army": "Third lead: an army to defeat"
       },
       "customSlots": {
         "visit": "Places to visit (part {{n}})",

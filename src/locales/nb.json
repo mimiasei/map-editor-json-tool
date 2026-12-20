@@ -1371,9 +1371,9 @@
     "mottoText": "Slagordtekst",
     "basedOn": "Basert på: <v>{{name}}</v>",
     "basedOnCustomized": "Basert på: <v>{{name}}</v> (allerede tilpasset)",
-    "saveToMap": "Lagre til .map",
-    "writesToMap": "Skriver direkte til den innlastede <code>.map</code>-filen. En engangssikkerhetskopi lagres som <code>.map.bak</code> ved siden av.",
-    "writesToMapAndProject": "Skriver direkte til den innlastede <code>.map</code>-filen og dette kartets prosjektdata. En engangssikkerhetskopi lagres som <code>.map.bak</code> ved siden av.",
+    "saveToMap": "Bruk på kartet",
+    "writesToMap": "Gjelder det åpne kartet. Det havner i <code>.map</code>-filen når du lagrer kartet.",
+    "writesToMapAndProject": "Gjelder det åpne kartet og kartets prosjektdata. Det havner i <code>.map</code>-filen når du lagrer kartet.",
     "sID": "SID",
     "sharing": "Deling",
     "developerComment": "Utviklerkommentar",
@@ -3712,6 +3712,11 @@
   },
   "story": {
     "slotPicker": {
+      "wrongKind": {
+        "town": "{{name}} kan ikke erobres (det er ikke en by, gruve eller bolig), så dette steget ville aldri bli ferdig.",
+        "squad": "{{name}} er ikke en hær og kan ikke beseires, så dette steget ville aldri bli ferdig.",
+        "object": "{{name}} er en hær eller en sonemarkør, ikke noe en helt kan besøke, så dette steget ville aldri bli ferdig."
+      },
       "addAnother": "Legg til en til",
       "pickOne": "Velg {{what}} fra kartet. Forslag fylles inn for deg.",
       "pickMany": "Velg minst {{min}}, hver {{what}}, fra kartet. Forslag fylles inn for deg.",
@@ -3736,6 +3741,7 @@
       "needsTheTextWriterSet": "Krever tekstskriveren. Sett den opp ovenfor for å bruke dette.",
       "aYoungHeirHasVanished": "En ung arving har forsvunnet fra en hjemsøkt myr. Spilleren følger rykter til tre gamle steder, og må så bestemme hvem han kan stole på…",
       "addStepsInTheOrder": "Legg til trinn i den rekkefølgen de skal skje. En avslutning legges til for deg.",
+      "startsWithPrevious": "Starter samtidig med forrige trinn (neste trinn venter på begge)",
       "openAMapFileFirst": "Åpne en .map-fil først slik at steder på kartet kan velges. Du kan også skrive inn objektnavn.",
       "tone": "Tone",
       "textLength": "Tekstlengde",
@@ -3889,6 +3895,7 @@
         "cursed_moor": "Den forbannede myren",
         "long_siege": "Den lange beleiringen",
         "border_oath": "Grenseeden",
+        "three_roads": "Tre veier",
         "my_story": "Min historie",
         "my_idea": "Min historie"
       },
@@ -3896,6 +3903,7 @@
         "cursed_moor": "Merkelige lys og en forsvunnet arving. Følg sporene, og navngi så den skyldige.",
         "long_siege": "En fiende er på vei. Bestem hvordan du forbereder deg, og hold ut til hjelp kommer.",
         "border_oath": "Ta en grenseby, velg hvordan du behandler folkene der, og møt krigsherren bak.",
+        "three_roads": "Tre spor som kan følges i hvilken som helst rekkefølge. Når alle tre er ferdige, tar du avgjørelsen.",
         "my_story": "En historie du setter sammen av trinn.",
         "my_idea": "Bygget ut fra din egen idé."
       },
@@ -3904,7 +3912,10 @@
         "showdown": "Oppgjørssted",
         "stronghold": "Din festning",
         "border_town": "Grenseby",
-        "warlord": "Krigsherrens hær"
+        "warlord": "Krigsherrens hær",
+        "road_visit": "Første spor: et sted å besøke",
+        "road_town": "Andre spor: en by å ta",
+        "road_army": "Tredje spor: en hær å beseire"
       },
       "customSlots": {
         "visit": "Steder å besøke (del {{n}})",

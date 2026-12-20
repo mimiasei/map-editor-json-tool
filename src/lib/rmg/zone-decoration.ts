@@ -84,6 +84,10 @@ const INDEPENDENT_PHASE_POOL_BASE_CHANCE = 0.03
  *  has a real nonzero baseline (0.05) regardless of co-occurrence, so it's
  *  passed straight to `biasedChance` rather than gated. */
 const INDEPENDENT_PHASE_MOUNTAIN_BASE_CHANCE = 0.05
+/** Share of the single obstacle picks that are trees: trees are about a third of the decoration in Beltway and Tale of Two Lands (official, Dec 2026). */
+const INDEPENDENT_PHASE_TREE_SHARE = 1
+/** Obstacle chance falls with distance from the zone centre by this much (the sampler default is 0.7); lower keeps more trees and rocks and fewer ground tufts out to the zone edge. */
+const INDEPENDENT_PHASE_EDGE_FALLOFF = 0.15
 
 function clamp01(value: number): number {
   return Math.max(0, Math.min(1, value))
@@ -160,7 +164,7 @@ function categoryOf(sid: string, pool: FuzzyObstaclePool): DecorationCategory {
  *  same total decoration budget (each cluster's own member count/size is
  *  unchanged) on more INDIVIDUAL clumps instead of fewer bigger ones, which
  *  is what actually reads as "less dispersed" on screen. */
-const CLUSTER_SEED_SPACING = 45
+const CLUSTER_SEED_SPACING = 28
 const CLUSTER_MIN_SIZE = 3
 const CLUSTER_MAX_SIZE = 10
 /** Tight enough that a cluster reads as one clump on screen. */
@@ -171,7 +175,7 @@ const CLUSTER_RADIUS = 3
  *  stand at its base, or vice versa). Zero real mountain entries for a
  *  biome (mirrors `sampleFuzzyObstacles`' own `mountainChance` doc comment)
  *  makes every cluster obstacle-heavy regardless of this weight. */
-export const CLUSTER_MOUNTAIN_HEAVY_CHANCE = 0.4
+export const CLUSTER_MOUNTAIN_HEAVY_CHANCE = 0.2
 /** Within one cluster, the split between its own dominant pool, an accent
  *  drawn from the OTHER family (the real "mountain_green_big + pinetree" /
  *  "grass_desert + palms" cross-family pattern), and plain clutter. */
@@ -194,7 +198,7 @@ const EIGHT_NEIGHBOR_OFFSETS: [number, number][] = [
  *  map data. Zero real tree entries for a biome (Sand has none) makes every
  *  cluster fall through to plain obstacle-heavy regardless, same spirit as
  *  `CLUSTER_MOUNTAIN_HEAVY_CHANCE`'s own zero-mountains fallback. */
-const CLUSTER_FOREST_HEAVY_CHANCE = 0.6
+const CLUSTER_FOREST_HEAVY_CHANCE = 0.8
 /** A forest cluster seeded near an already-placed mountain cluster is this
  *  much MORE likely to actually become forest-heavy — a direct user design
  *  request ("forests commonly sit next to mountain clusters"), not measured
@@ -320,7 +324,7 @@ function splitMountainsBySize(mountains: string[]): { big: string[]; small: stri
  *  and finally the full combined pool so a biome with no real size split at
  *  all still gets a mountain, just with no gradient (a disclosed real-data
  *  limitation, not a bug). */
-const MOUNTAIN_CLUSTER_INNER_RADIUS = 1.5
+const MOUNTAIN_CLUSTER_INNER_RADIUS = 3.5
 function pickGradientMountainPool(distFromSeed: number, big: string[], small: string[], other: string[], fullPool: string[]): string[] {
   const preferred = distFromSeed <= MOUNTAIN_CLUSTER_INNER_RADIUS ? big : small
   if (preferred.length > 0) return preferred
@@ -927,7 +931,7 @@ export function scatterZoneObstacles(options: ScatterObstaclesOptions): ZonePlac
     sampleFuzzyObstacles(nodeDistances, () => biome, pools, {
       // Cross-biome mixing is done by the lists themselves (biome-decoration-mix.ts); an explicit chance adds per-node borrowing on top.
       crossBiomeChance: options.crossBiomeChance ?? 0, allowHighContrastBiomes: options.allowHighContrastBiomes ?? true,
-      mountainChance: 0.05, rng, mountainChanceFor, poolChanceFor, weights: environmentWeights,
+      mountainChance: 0.05, rng, mountainChanceFor, poolChanceFor, weights: environmentWeights, edgeFalloff: INDEPENDENT_PHASE_EDGE_FALLOFF, treeShare: INDEPENDENT_PHASE_TREE_SHARE, treesByBiome: { [biome]: treePool },
       onDecided: (node, addition) => {
         if (!addition) return
         if (!tryPlaceAt(addition.sid, node, sizeX, sizeZ, catalogById, state)) return

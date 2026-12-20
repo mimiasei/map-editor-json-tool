@@ -20,6 +20,10 @@ Wybierz jedną z gotowych opowieści, **Build my own** albo **I have my own idea
 - **Build my own** pozwala układać kroki: wprowadzenie, odwiedzanie miejsc, zdobycie miasta, pokonanie armii, zebranie złota, przeczekanie określonej liczby dni, nagrodę i wybory gracza. Zakończenie jest dodawane za ciebie i reaguje na wybory.
 - **I have my own idea** zamienia kilka twoich zdań, w dowolnym języku, w opowieść tego samego rodzaju. Wymaga pisarza tekstu (patrz niżej).
 
+## Kroki wykonywane razem
+
+Zaznacz **Zaczyna się razem z poprzednim krokiem (następny krok czeka na oba)** przy kroku w **Zbuduj własną**, aby działał równocześnie z krokiem powyżej. Krok po grupie zaczyna się dopiero, gdy wszystkie kroki grupy są ukończone. Miejsce odwiedzone przed rozpoczęciem swojego kroku się nie liczy. Nie przetestowano w grze.
+
 ## Wskazywanie miejsc na mapie
 
 Każda opowieść prosi o kilka rzeczy z twojej mapy, takich jak miasto do zdobycia czy miejsca do odwiedzenia. Kreator podpowiada propozycje, które możesz po prostu zaakceptować. Aby którąś zmienić, wyszukaj ją po nazwie albo użyj przycisku pinezki, by kliknąć ją na Siatce mapy.

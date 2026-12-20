@@ -1439,9 +1439,9 @@
     "mottoText": "Tekst motta",
     "basedOn": "Na podstawie: <v>{{name}}</v>",
     "basedOnCustomized": "Na podstawie: <v>{{name}}</v> (już zmodyfikowany)",
-    "saveToMap": "Zapisz do .map",
-    "writesToMap": "Zapisuje bezpośrednio do wczytanego pliku <code>.map</code>. Jednorazowa kopia zapasowa jest przechowywana obok jako <code>.map.bak</code>.",
-    "writesToMapAndProject": "Zapisuje bezpośrednio do wczytanego pliku <code>.map</code> oraz do danych projektu tej mapy. Jednorazowa kopia zapasowa jest przechowywana obok jako <code>.map.bak</code>.",
+    "saveToMap": "Zastosuj do mapy",
+    "writesToMap": "Dotyczy otwartej mapy. Trafia do pliku <code>.map</code> po zapisaniu mapy.",
+    "writesToMapAndProject": "Dotyczy otwartej mapy i danych projektu tej mapy. Trafia do pliku <code>.map</code> po zapisaniu mapy.",
     "sID": "SID",
     "sharing": "Udostępnianie",
     "developerComment": "Komentarz dewelopera",
@@ -3819,6 +3819,11 @@
   },
   "story": {
     "slotPicker": {
+      "wrongKind": {
+        "town": "{{name}} nie może zostać zdobyty (to nie miasto, kopalnia ani siedziba), więc ten krok nigdy by się nie zakończył.",
+        "squad": "{{name}} nie jest armią i nie można go pokonać, więc ten krok nigdy by się nie zakończył.",
+        "object": "{{name}} to armia lub znacznik strefy, nie coś, co bohater może odwiedzić, więc ten krok nigdy by się nie zakończył."
+      },
       "addAnother": "Dodaj kolejne",
       "pickOne": "Wybierz z mapy: {{what}}. Podpowiedzi zostały uzupełnione za Ciebie.",
       "pickMany": "Wybierz z mapy co najmniej {{min}}, każde: {{what}}. Podpowiedzi zostały uzupełnione za Ciebie.",
@@ -3843,6 +3848,7 @@
       "needsTheTextWriterSet": "Wymaga pisarza tekstów. Skonfiguruj go powyżej, aby z tego skorzystać.",
       "aYoungHeirHasVanished": "Młody dziedzic zniknął z nawiedzonych wrzosowisk. Gracz podąża za plotkami do trzech starych miejsc, a potem musi zdecydować, komu zaufać…",
       "addStepsInTheOrder": "Dodawaj kroki w kolejności, w jakiej mają się wydarzyć. Zakończenie zostanie dodane za Ciebie.",
+      "startsWithPrevious": "Zaczyna się razem z poprzednim krokiem (następny krok czeka na oba)",
       "openAMapFileFirst": "Najpierw otwórz plik .map, aby można było wybierać miejsca na mapie. Możesz też wpisać nazwy obiektów.",
       "tone": "Ton",
       "textLength": "Długość tekstu",
@@ -4004,6 +4010,7 @@
         "cursed_moor": "Przeklęte wrzosowiska",
         "long_siege": "Długie oblężenie",
         "border_oath": "Przysięga pogranicza",
+        "three_roads": "Trzy drogi",
         "my_story": "Moja historia",
         "my_idea": "Moja historia"
       },
@@ -4011,6 +4018,7 @@
         "cursed_moor": "Dziwne światła i zaginiony dziedzic. Podążaj za wskazówkami, a potem wskaż winnego.",
         "long_siege": "Nadciąga wróg. Zdecyduj, jak się przygotować, a potem trwaj do przybycia pomocy.",
         "border_oath": "Zdobądź miasto na pograniczu, zdecyduj, jak traktować jego mieszkańców, i stawiaj czoła watażce, który czeka dalej.",
+        "three_roads": "Trzy tropy, które można podążać w dowolnej kolejności. Gdy wszystkie trzy są zakończone, podejmij decyzję.",
         "my_story": "Historia złożona przez Ciebie z kroków.",
         "my_idea": "Zbudowana z Twojego własnego pomysłu."
       },
@@ -4019,7 +4027,10 @@
         "showdown": "Miejsce rozstrzygnięcia",
         "stronghold": "Twoja twierdza",
         "border_town": "Miasto na pograniczu",
-        "warlord": "Armia watażki"
+        "warlord": "Armia watażki",
+        "road_visit": "Pierwszy trop: miejsce do odwiedzenia",
+        "road_town": "Drugi trop: miasto do zdobycia",
+        "road_army": "Trzeci trop: armia do pokonania"
       },
       "customSlots": {
         "visit": "Miejsca do odwiedzenia (część {{n}})",

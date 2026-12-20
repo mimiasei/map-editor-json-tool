@@ -77,8 +77,9 @@ export function guardCategoryOf(sid: string, artifactSids: Set<string>): GuardCa
 }
 
 function difficultyLabelsForDepth(depth: number): string[] {
-  if (depth <= 0) return ['Easy']
-  if (depth === 1) return ['Easy', 'Normal']
+  // Beltway and Tale of Two Lands (official, Dec 2026): guards within about 4-17 tiles of a start have a median of 7-12k, the next band 13-16k.
+  if (depth <= 0) return ['Normal']
+  if (depth === 1) return ['Normal', 'Difficult']
   return ['Random']
 }
 

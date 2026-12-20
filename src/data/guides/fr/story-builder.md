@@ -20,6 +20,10 @@ Choisissez l'une des histoires toutes faites, **Créer la mienne**, ou **J'ai ma
 - **Créer la mienne** vous permet d'empiler des étapes : une introduction, la visite de lieux, la capture d'une ville, la défaite d'une armée, la collecte d'or, l'attente d'un nombre de jours, une récompense et des choix du joueur. Une fin est ajoutée pour vous et réagit aux choix.
 - **J'ai ma propre idée** transforme quelques phrases de votre cru, dans n'importe quelle langue, en une histoire du même genre. Cela exige l'auteur de texte (voir plus bas).
 
+## Des étapes simultanées
+
+Cochez **Démarre en même temps que l'étape précédente (l'étape suivante attend les deux)** sur une étape de **Créer la mienne** pour la lancer en même temps que celle du dessus. L'étape qui suit un groupe ne démarre que lorsque toutes les étapes du groupe sont terminées. Un lieu visité avant le début de son étape ne compte pas. Non testé dans le jeu.
+
 ## Désigner des éléments de votre carte
 
 Chaque histoire demande quelques éléments de votre carte, comme une ville à capturer ou des lieux à visiter. L'assistant remplit des suggestions que vous pouvez simplement accepter. Pour en changer une, cherchez par nom ou utilisez le bouton épingle pour cliquer sur l'élément dans la grille de carte.

@@ -1371,9 +1371,9 @@
     "mottoText": "Mottotext",
     "basedOn": "Basiert auf: <v>{{name}}</v>",
     "basedOnCustomized": "Basiert auf: <v>{{name}}</v> (bereits angepasst)",
-    "saveToMap": "In .map speichern",
-    "writesToMap": "Schreibt direkt in die geladene <code>.map</code>-Datei. Eine einmalige Sicherung wird daneben unter <code>.map.bak</code> aufbewahrt.",
-    "writesToMapAndProject": "Schreibt direkt in die geladene <code>.map</code>-Datei und die Projektdaten dieser Karte. Eine einmalige Sicherung wird daneben unter <code>.map.bak</code> aufbewahrt.",
+    "saveToMap": "Auf Karte anwenden",
+    "writesToMap": "Gilt für die geöffnete Karte. Es landet in der <code>.map</code>-Datei, sobald du die Karte speicherst.",
+    "writesToMapAndProject": "Gilt für die geöffnete Karte und deren Projektdaten. Es landet in der <code>.map</code>-Datei, sobald du die Karte speicherst.",
     "sID": "SID",
     "sharing": "Teilen",
     "developerComment": "Entwicklerkommentar",
@@ -3712,6 +3712,11 @@
   },
   "story": {
     "slotPicker": {
+      "wrongKind": {
+        "town": "{{name}} kann nicht erobert werden (keine Stadt, Mine oder Behausung), daher würde dieser Schritt nie abgeschlossen.",
+        "squad": "{{name}} ist keine Armee und kann nicht besiegt werden, daher würde dieser Schritt nie abgeschlossen.",
+        "object": "{{name}} ist eine Armee oder eine Zonenmarkierung, nichts, was ein Held besuchen kann, daher würde dieser Schritt nie abgeschlossen."
+      },
       "addAnother": "Weitere hinzufügen",
       "pickOne": "{{what}} von der Karte wählen. Vorschläge werden für Sie ausgefüllt.",
       "pickMany": "Mindestens {{min}} wählen, jeweils {{what}}, von der Karte. Vorschläge werden für Sie ausgefüllt.",
@@ -3736,6 +3741,7 @@
       "needsTheTextWriterSet": "Benötigt den Textschreiber. Richten Sie ihn oben ein, um dies zu nutzen.",
       "aYoungHeirHasVanished": "Ein junger Erbe ist aus einem verwunschenen Moor verschwunden. Der Spieler folgt Gerüchten zu drei alten Orten und muss dann entscheiden, wem er vertraut…",
       "addStepsInTheOrder": "Fügen Sie Schritte in der Reihenfolge hinzu, in der sie geschehen sollen. Ein Ende wird für Sie hinzugefügt.",
+      "startsWithPrevious": "Startet zusammen mit dem vorherigen Schritt (der nächste Schritt wartet auf beide)",
       "openAMapFileFirst": "Öffnen Sie zuerst eine .map-Datei, damit Orte Ihrer Karte gewählt werden können. Sie können auch Objektnamen eingeben.",
       "tone": "Ton",
       "textLength": "Textlänge",
@@ -3889,6 +3895,7 @@
         "cursed_moor": "Das verfluchte Moor",
         "long_siege": "Die lange Belagerung",
         "border_oath": "Der Grenzeid",
+        "three_roads": "Drei Wege",
         "my_story": "Meine Geschichte",
         "my_idea": "Meine Geschichte"
       },
@@ -3896,6 +3903,7 @@
         "cursed_moor": "Seltsame Lichter und ein verschwundener Erbe. Folgen Sie den Hinweisen und benennen Sie dann den Schuldigen.",
         "long_siege": "Ein Feind naht. Entscheiden Sie, wie Sie sich vorbereiten, und halten Sie dann durch, bis Hilfe eintrifft.",
         "border_oath": "Nehmen Sie eine Grenzstadt ein, entscheiden Sie, wie Sie ihre Bewohner behandeln, und stellen Sie sich dem Kriegsherrn dahinter.",
+        "three_roads": "Drei Spuren, in beliebiger Reihenfolge. Wenn alle drei erledigt sind, fällen Sie die Entscheidung.",
         "my_story": "Eine Geschichte, die Sie aus Bausteinen zusammengestellt haben.",
         "my_idea": "Aus Ihrer eigenen Idee gebaut."
       },
@@ -3904,7 +3912,10 @@
         "showdown": "Ort der Entscheidung",
         "stronghold": "Ihre Festung",
         "border_town": "Grenzstadt",
-        "warlord": "Armee des Kriegsherrn"
+        "warlord": "Armee des Kriegsherrn",
+        "road_visit": "Erste Spur: ein Ort zum Besuchen",
+        "road_town": "Zweite Spur: eine Stadt zum Einnehmen",
+        "road_army": "Dritte Spur: eine Armee zum Besiegen"
       },
       "customSlots": {
         "visit": "Zu besuchende Orte (Teil {{n}})",
