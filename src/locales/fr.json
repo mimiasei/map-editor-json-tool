@@ -3783,6 +3783,19 @@
     }
   },
   "actions": {
+    "squadUnits": {
+      "sizeLabel": "Taille de l'escouade",
+      "modeUnits": "Unités",
+      "modeStrength": "Valeur de force",
+      "unitsTotal": "unités au total (min. {{min}})",
+      "quick": "Rapide :",
+      "noteSingle": "Un nombre exact de créatures. Enregistré comme petit modèle d'escouade dans le zip de votre carte. Non ajusté à la difficulté.",
+      "noteMulti": "Au moins une créature de chaque type, donc le minimum est {{min}}. La façon dont le jeu répartit un nombre plus grand entre les types dépend du jeu (non testé). Enregistré comme petit modèle d'escouade dans le zip de votre carte.",
+      "belowMin": "Il en faut au moins {{min}} : une par type de créature. Relevé à {{min}} quand vous quittez le champ.",
+      "exampleTitle": "Exemple de résultat",
+      "estimate": "estimation",
+      "exampleScaled": "La mise à l'échelle de la difficulté est activée : la difficulté du lobby multiplie la valeur, le nombre réel peut être plus élevé."
+    },
     "actionPicker": {
       "title": "Choisir une action",
       "subtitle": "Que doit-il se passer ? Choisissez-en une. Vous pourrez la changer plus tard.",

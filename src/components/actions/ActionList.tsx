@@ -47,6 +47,7 @@ export default function ActionList({ actions, onAdd, onUpdate, onRemove, typeFil
           typeFilter={typeFilter}
           onPickFromMap={pickFromMap(i)}
           siblingActions={actions}
+          allowUnits
           onDuplicate={(copy) => onAdd(copy)}
         />
       ))}

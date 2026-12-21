@@ -171,7 +171,7 @@ export default function PublishDialog({ open, onOpenChange }: Props) {
       const savedMapPath = useScenarioStore.getState().mapFilePath
       if (savedMapPath && useMapDocumentStore.getState().container) await useMapDocumentStore.getState().commitToDisk(savedMapPath, scenario)
 
-      const blob = await buildMapZipBlob(mapName, dialogs, localization, translations, customHeroes, customMapObjects, customArtifacts, customBuffs)
+      const blob = await buildMapZipBlob(mapName, dialogs, localization, translations, customHeroes, customMapObjects, customArtifacts, customBuffs, scenario)
       await writeBinaryFile(target.zip.path!, new Uint8Array(await blob.arrayBuffer()))
 
       markClean()

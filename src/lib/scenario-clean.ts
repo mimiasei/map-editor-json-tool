@@ -13,6 +13,9 @@ import type { ParamDef } from '@/schema/conditions'
 import { useCatalogStore } from '@/store/useCatalogStore'
 import type { DialogFlow } from '@/types/dialog'
 import { RANDOM_SQUAD_SID, pickRandomSquadTemplate, hash } from '@/lib/random-squad-template'
+import { unitSquadSid, unitsToValue } from '@/lib/squad-units'
+import { mapNameSnakeCase } from '@/lib/zip-export'
+import { useScenarioStore } from '@/store/useScenarioStore'
 
 const isBlank = (v: string | undefined) => v === undefined || v === ''
 
@@ -97,8 +100,28 @@ function withRandomSquad(action: Action): Action {
   return { ...action, p: p.map((v, i) => (i === index ? sid : v)) }
 }
 
+/** "Units" mode: the generated squad template (requiredValue 0, shipped in the map's zip) and the value that gives that many creatures,
+ *  with difficulty scaling off so the count stays exact. Without a catalog template or a creature value the action keeps what was typed. */
+function withUnitCount(action: Action): Action {
+  const { units, ...rest } = action
+  if (units === undefined) return action
+  const params = ACTION_REGISTRY[action.a]?.params
+  const squadIndex = params?.findIndex((param) => param.squadSid) ?? -1
+  const valueIndex = params?.findIndex((param) => param.squadValue) ?? -1
+  const p = action.p ?? []
+  const catalog = useCatalogStore.getState().catalog
+  const template = catalog?.squadTemplates.find((t) => t.id === p[squadIndex])
+  const value = template && catalog ? unitsToValue(template, units, catalog.creatures) : undefined
+  if (squadIndex < 0 || valueIndex < 0 || !template || value === undefined) return rest
+  const filled = [...p]
+  filled[squadIndex] = unitSquadSid(mapNameSnakeCase(useScenarioStore.getState().mapName), template.id)
+  filled[valueIndex] = String(value)
+  filled[valueIndex + 1] = 'false'
+  return { ...rest, p: filled }
+}
+
 export function cleanAction(raw: Action, seed?: string): Action {
-  const action = withSpawnSlots(withSquadValue(withRandomSquad(withVfxEntity(raw))), seed)
+  const action = withSpawnSlots(withSquadValue(withRandomSquad(withUnitCount(withVfxEntity(raw)))), seed)
   const p = trimParams(action.p, ACTION_REGISTRY[action.a]?.params)
   return p === raw.p ? action : { ...action, p }
 }

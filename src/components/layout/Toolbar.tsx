@@ -647,7 +647,7 @@ export default function Toolbar({
 
   const handleExportZip = async () => {
     try {
-      const langs = await exportMapZip(mapName, dialogs, localization, translations, customHeroes, customMapObjects, customArtifacts, customBuffs)
+      const langs = await exportMapZip(mapName, dialogs, localization, translations, customHeroes, customMapObjects, customArtifacts, customBuffs, scenario)
       // Name the language files that landed — a missing translation used to be silent.
       if (langs) {
         logInfo(`Exported ZIP: ${langs.length} language file(s) — ${langs.join(', ')}`)

@@ -3837,6 +3837,19 @@
     }
   },
   "actions": {
+    "squadUnits": {
+      "sizeLabel": "Wielkość oddziału",
+      "modeUnits": "Jednostki",
+      "modeStrength": "Wartość siły",
+      "unitsTotal": "jednostek łącznie (min. {{min}})",
+      "quick": "Szybko:",
+      "noteSingle": "Dokładna liczba stworzeń. Zapisywana jako mały szablon oddziału w pliku zip mapy. Bez skalowania poziomem trudności.",
+      "noteMulti": "Co najmniej jedno stworzenie każdego typu, więc minimum to {{min}}. Jak gra dzieli większą liczbę między typy, zależy od gry (nie testowano). Zapisywana jako mały szablon oddziału w pliku zip mapy.",
+      "belowMin": "Potrzeba co najmniej {{min}}: po jednym na każdy typ stworzenia. Po opuszczeniu pola zostanie podniesione do {{min}}.",
+      "exampleTitle": "Przykładowy wynik",
+      "estimate": "szacunek",
+      "exampleScaled": "Skalowanie trudnością jest włączone: trudność z lobby mnoży wartość, więc rzeczywista liczba może być wyższa."
+    },
     "actionPicker": {
       "title": "Wybierz akcję",
       "subtitle": "Co ma się stać? Wybierz jedną. Możesz ją później zmienić.",

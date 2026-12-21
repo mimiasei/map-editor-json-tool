@@ -3738,6 +3738,19 @@
     }
   },
   "actions": {
+    "squadUnits": {
+      "sizeLabel": "Size of the squad",
+      "modeUnits": "Units",
+      "modeStrength": "Strength value",
+      "unitsTotal": "units in total (min {{min}})",
+      "quick": "Quick:",
+      "noteSingle": "An exact number of creatures. Saved as a small squad template in your map's zip. Not scaled by difficulty.",
+      "noteMulti": "At least one of each creature type, so the minimum is {{min}}. How the game divides a larger number between the types is up to the game (untested). Saved as a small squad template in your map's zip.",
+      "belowMin": "Needs at least {{min}}: one for each creature type. Raised to {{min}} when you leave the field.",
+      "exampleTitle": "Example result",
+      "estimate": "estimate",
+      "exampleScaled": "Difficulty scaling is on, so the lobby difficulty multiplies the value and the real count can be higher."
+    },
     "actionPicker": {
       "title": "Choose an action",
       "subtitle": "What should happen? Pick one. You can change it later.",

@@ -3730,6 +3730,19 @@
     }
   },
   "actions": {
+    "squadUnits": {
+      "sizeLabel": "Größe der Truppe",
+      "modeUnits": "Einheiten",
+      "modeStrength": "Stärkewert",
+      "unitsTotal": "Einheiten insgesamt (min. {{min}})",
+      "quick": "Schnell:",
+      "noteSingle": "Eine genaue Anzahl Kreaturen. Wird als kleine Truppenvorlage in der ZIP-Datei deiner Karte gespeichert. Nicht nach Schwierigkeit skaliert.",
+      "noteMulti": "Mindestens eine Kreatur je Kreaturentyp, daher ist das Minimum {{min}}. Wie das Spiel eine größere Zahl auf die Typen verteilt, entscheidet das Spiel (ungetestet). Wird als kleine Truppenvorlage in der ZIP-Datei deiner Karte gespeichert.",
+      "belowMin": "Mindestens {{min}} nötig: eine für jeden Kreaturentyp. Wird auf {{min}} angehoben, wenn du das Feld verlässt.",
+      "exampleTitle": "Beispielergebnis",
+      "estimate": "Schätzung",
+      "exampleScaled": "Die Skalierung nach Schwierigkeit ist an: Die Schwierigkeit der Lobby multipliziert den Wert, die echte Anzahl kann höher sein."
+    },
     "actionPicker": {
       "title": "Aktion wählen",
       "subtitle": "Was soll passieren? Wähle eine Aktion. Du kannst sie später ändern.",

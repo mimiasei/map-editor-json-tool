@@ -3730,6 +3730,19 @@
     }
   },
   "actions": {
+    "squadUnits": {
+      "sizeLabel": "Størrelse på troppen",
+      "modeUnits": "Enheter",
+      "modeStrength": "Styrkeverdi",
+      "unitsTotal": "enheter totalt (min. {{min}})",
+      "quick": "Hurtig:",
+      "noteSingle": "Et nøyaktig antall skapninger. Lagres som en liten tropp-mal i kartets zip. Ikke skalert etter vanskelighetsgrad.",
+      "noteMulti": "Minst én av hver skapningstype, så minimum er {{min}}. Hvordan spillet fordeler et større tall mellom typene, bestemmer spillet (ikke testet). Lagres som en liten tropp-mal i kartets zip.",
+      "belowMin": "Trenger minst {{min}}: én for hver skapningstype. Økes til {{min}} når du forlater feltet.",
+      "exampleTitle": "Eksempelresultat",
+      "estimate": "estimat",
+      "exampleScaled": "Skalering etter vanskelighetsgrad er på: vanskelighetsgraden i lobbyen multipliserer verdien, så det reelle antallet kan bli høyere."
+    },
     "actionPicker": {
       "title": "Velg en handling",
       "subtitle": "Hva skal skje? Velg én. Du kan endre den senere.",

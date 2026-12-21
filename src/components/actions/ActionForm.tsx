@@ -25,6 +25,8 @@ import EntityCombobox from '@/components/common/EntityCombobox'
 import { RANDOM_SQUAD_SID, defaultParamValues } from '@/lib/random-squad-template'
 import MapEntityCombobox from '@/components/common/MapEntityCombobox'
 import HelpTooltip from '@/components/ui/HelpTooltip'
+import SquadUnitsField from '@/components/actions/SquadUnitsField'
+import { estimateCounts, minUnits } from '@/lib/squad-units'
 import ActionPickerDialog, { CUSTOM_ACTION_TYPE } from '@/components/actions/ActionPickerDialog'
 import { getActionCategoryIcon } from '@/lib/trigger-visual'
 import { useTooltips } from '@/hooks/useGuideData'
@@ -53,9 +55,12 @@ interface Props {
   onDuplicate?: (copy: Action) => void
   /** Actions beside this one that are not yet in the scenario (a draft), so the copy's new names avoid theirs too. */
   siblingActions?: Action[]
+  /** Offers "Units" for spawn-squad actions. Only where the zip is built from the scenario and dialogs (the generated squad template
+   *  ships there); actions stored in the map's own objects have no such path. */
+  allowUnits?: boolean
 }
 
-export default function ActionForm({ action, onChange, onRemove, onPickFromMap, typeFilter, onDuplicate, siblingActions }: Props) {
+export default function ActionForm({ action, onChange, onRemove, onPickFromMap, typeFilter, onDuplicate, siblingActions, allowUnits }: Props) {
   const { t } = useTranslation()
   const def = ACTION_REGISTRY[action.a]
   const isCustom = !def
@@ -110,7 +115,20 @@ export default function ActionForm({ action, onChange, onRemove, onPickFromMap, 
   const updateParam = (i: number, val: string) => {
     const p = [...(action.p ?? [])]
     p[i] = val
-    onChange({ ...action, p })
+    const next: Action = { ...action, p }
+    // A count belongs to the chosen squad: a new squad keeps it if it still fits, and "Random" has no template to count creatures in.
+    if (i === squadSidIndex && action.units !== undefined) {
+      const tpl = catalog?.squadTemplates.find((x) => x.id === val)
+      if (tpl) next.units = Math.max(action.units, minUnits(tpl))
+      else delete next.units
+    }
+    onChange(next)
+  }
+
+  const setUnits = (units: number | undefined) => {
+    const next: Action = { ...action, units }
+    if (units === undefined) delete next.units
+    onChange(next)
   }
 
   const addParam = () => onChange({ ...action, p: [...(action.p ?? []), ''] })
@@ -198,6 +216,56 @@ export default function ActionForm({ action, onChange, onRemove, onPickFromMap, 
       {def && def.params.length > 0 && (
         <div className="flex flex-wrap gap-2">
           {def.params.map((param, i) => {
+            const valueIndex = def.params.findIndex((x) => x.squadValue)
+            // In Units mode the count replaces the strength value, and scaling by difficulty is off so the count stays exact.
+            if (action.units !== undefined && i === valueIndex + 1) return null
+            if (allowUnits && param.squadValue && chosenSquad) {
+              return (
+                <SquadUnitsField
+                  key={i}
+                  template={chosenSquad}
+                  creatures={catalog?.creatures ?? []}
+                  units={action.units}
+                  onUnits={setUnits}
+                  strengthInput={
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-1">
+                        <Label className="text-xs">{param.label}</Label>
+                        <HelpTooltip category="actions" id={action.a} paramIndex={i} />
+                      </div>
+                      <Input
+                        type="number"
+                        value={(action.p ?? [])[i] ?? ''}
+                        onChange={(e) => updateParam(i, e.target.value)}
+                        placeholder={t('actions.actionForm.squadValueDefault', { value: chosenSquad.requiredValue })}
+                      />
+                      <span className="text-[10px] text-muted-foreground">
+                        {t('actions.actionForm.squadValueRange', { min: chosenSquad.requiredValue, max: chosenSquad.maxValue })}
+                      </span>
+                      {(() => {
+                        const counts = estimateCounts(chosenSquad, Number((action.p ?? [])[i]), catalog?.creatures ?? [])
+                        if (!counts) return null
+                        const scaled = (action.p ?? [])[i + 1] !== 'false'
+                        return (
+                          <div className="space-y-1.5 rounded-md border border-border bg-background p-3">
+                            <div className="flex items-center justify-between">
+                              <span className="text-xs font-semibold">{t('actions.squadUnits.exampleTitle')}</span>
+                              <span className="rounded bg-amber-500/15 px-2 py-0.5 text-[11px] font-medium text-amber-500">{t('actions.squadUnits.estimate')}</span>
+                            </div>
+                            {counts.map((c) => (
+                              <div key={c.sid} className="text-sm">
+                                <span className="font-semibold tabular-nums">{`≈ ${c.count}`}</span>{` × ${c.name}`}
+                              </div>
+                            ))}
+                            {scaled && <p className="text-[11px] text-muted-foreground">{t('actions.squadUnits.exampleScaled')}</p>}
+                          </div>
+                        )
+                      })()}
+                    </div>
+                  }
+                />
+              )
+            }
             const isBuildingLevelParam = buildingSidIndex >= 0 && i === buildingSidIndex + 1
             const buildingLevelOptions =
               isBuildingLevelParam && buildingLevelNames.length > 0
