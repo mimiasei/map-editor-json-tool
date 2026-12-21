@@ -308,13 +308,13 @@
     "SpawnSquad": {
       "summary": "Tworzy neutralny oddział w węźle.",
       "params": {
-        "4": "Opcjonalna nazwa utworzonego oddziału, dzięki której inne warunki i akcje mogą się do niego odwoływać. Jeśli pole jest puste, edytor wygeneruje nazwę (spawn_<oddział>_<węzeł>) przy eksporcie."
+        "4": "Opcjonalna nazwa utworzonego oddziału, dzięki której inne warunki i akcje mogą się do niego odwoływać. Jeśli pole jest puste, edytor wygeneruje nazwę (spawn_<oddział>_<węzeł>_xxxx) przy eksporcie."
       }
     },
     "SpawnSquadNPC": {
       "summary": "Tworzy oddział NPC w węźle. Interakcja nie rozpoczyna walki.",
       "params": {
-        "4": "Opcjonalna nazwa utworzonego oddziału, dzięki której inne warunki i akcje mogą się do niego odwoływać. Jeśli pole jest puste, edytor wygeneruje nazwę (spawn_<oddział>_<węzeł>) przy eksporcie."
+        "4": "Opcjonalna nazwa utworzonego oddziału, dzięki której inne warunki i akcje mogą się do niego odwoływać. Jeśli pole jest puste, edytor wygeneruje nazwę (spawn_<oddział>_<węzeł>_xxxx) przy eksporcie."
       }
     },
     "SpawnObject": {

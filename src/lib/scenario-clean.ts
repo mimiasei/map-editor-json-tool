@@ -41,6 +41,13 @@ function withVfxEntity(action: Action): Action {
  *  Blank slots get the enum's default and a generated entity name. */
 const SPAWN_FULL_SLOTS = new Set(['SpawnSquad', 'SpawnSquadNPC', 'SpawnObject', 'SpawnMapObject'])
 
+const SUFFIX_CHARS = 'abcdefghijklmnopqrstuvwxyz0123456789'
+
+/** Entity names are global to the map, and two spawns of one squad at one node would otherwise get the same name. */
+function randomSuffix(): string {
+  return Array.from({ length: 4 }, () => SUFFIX_CHARS[Math.floor(Math.random() * SUFFIX_CHARS.length)]).join('')
+}
+
 function withSpawnSlots(action: Action): Action {
   const params = ACTION_REGISTRY[action.a]?.params
   const p = action.p ?? []
@@ -48,7 +55,7 @@ function withSpawnSlots(action: Action): Action {
   const filled = params.map((param, i) => {
     if (!isBlank(p[i])) return p[i]
     if (param.type === 'enum' && param.options?.length) return param.options[0]
-    return param.defines ? `spawn_${p[0]}_${p[1]}` : ''
+    return param.defines ? `spawn_${p[0]}_${p[1]}_${randomSuffix()}` : ''
   })
   return filled.every((v, i) => v === p[i]) ? action : { ...action, p: filled }
 }

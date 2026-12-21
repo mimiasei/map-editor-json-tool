@@ -280,7 +280,7 @@ export default function ActionForm({ action, onChange, onRemove, onPickFromMap, 
                   refType={param.ref}
                   placeholder={param.hint}
                 />
-              ) : param.mapEntity ? (
+              ) : param.mapEntity && !param.defines ? (
                 <>
                   <div className="flex items-center gap-1">
                     <div className="flex-1 min-w-0">

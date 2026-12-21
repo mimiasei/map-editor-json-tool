@@ -308,13 +308,13 @@
     "SpawnSquad": {
       "summary": "Spawner en nøytral tropp ved en node.",
       "params": {
-        "4": "Valgfritt navn på den spawnede troppen, slik at andre betingelser og handlinger kan referere til den. Hvis feltet er tomt, lager editoren et (spawn_<tropp>_<node>) ved eksport."
+        "4": "Valgfritt navn på den spawnede troppen, slik at andre betingelser og handlinger kan referere til den. Hvis feltet er tomt, lager editoren et (spawn_<tropp>_<node>_xxxx) ved eksport."
       }
     },
     "SpawnSquadNPC": {
       "summary": "Spawner en NPC-tropp ved en node. Interaksjon starter ikke kamp.",
       "params": {
-        "4": "Valgfritt navn på den spawnede troppen, slik at andre betingelser og handlinger kan referere til den. Hvis feltet er tomt, lager editoren et (spawn_<tropp>_<node>) ved eksport."
+        "4": "Valgfritt navn på den spawnede troppen, slik at andre betingelser og handlinger kan referere til den. Hvis feltet er tomt, lager editoren et (spawn_<tropp>_<node>_xxxx) ved eksport."
       }
     },
     "SpawnObject": {

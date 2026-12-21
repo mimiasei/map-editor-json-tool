@@ -308,13 +308,13 @@
     "SpawnSquad": {
       "summary": "Spawns a neutral squad at a node.",
       "params": {
-        "4": "Optional name for this spawned squad, so other conditions and actions can refer to it. If left blank, the editor generates one (spawn_<squad>_<node>) on export."
+        "4": "Optional name for this spawned squad, so other conditions and actions can refer to it. If left blank, the editor generates one (spawn_<squad>_<node>_xxxx) on export."
       }
     },
     "SpawnSquadNPC": {
       "summary": "Spawns an NPC squad at a node. Interacting with it does not start combat.",
       "params": {
-        "4": "Optional name for this spawned squad, so other conditions and actions can refer to it. If left blank, the editor generates one (spawn_<squad>_<node>) on export."
+        "4": "Optional name for this spawned squad, so other conditions and actions can refer to it. If left blank, the editor generates one (spawn_<squad>_<node>_xxxx) on export."
       }
     },
     "SpawnObject": {

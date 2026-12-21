@@ -308,13 +308,13 @@
     "SpawnSquad": {
       "summary": "Lässt einen neutralen Trupp an einem Knoten erscheinen.",
       "params": {
-        "4": "Optionaler Name für den erzeugten Trupp, damit andere Bedingungen und Aktionen ihn ansprechen können. Bleibt das Feld leer, erzeugt der Editor beim Export einen (spawn_<Trupp>_<Knoten>)."
+        "4": "Optionaler Name für den erzeugten Trupp, damit andere Bedingungen und Aktionen ihn ansprechen können. Bleibt das Feld leer, erzeugt der Editor beim Export einen (spawn_<Trupp>_<Knoten>_xxxx)."
       }
     },
     "SpawnSquadNPC": {
       "summary": "Lässt einen NPC-Trupp an einem Knoten erscheinen. Durch Interaktion wird kein Kampf gestartet.",
       "params": {
-        "4": "Optionaler Name für den erzeugten Trupp, damit andere Bedingungen und Aktionen ihn ansprechen können. Bleibt das Feld leer, erzeugt der Editor beim Export einen (spawn_<Trupp>_<Knoten>)."
+        "4": "Optionaler Name für den erzeugten Trupp, damit andere Bedingungen und Aktionen ihn ansprechen können. Bleibt das Feld leer, erzeugt der Editor beim Export einen (spawn_<Trupp>_<Knoten>_xxxx)."
       }
     },
     "SpawnObject": {
