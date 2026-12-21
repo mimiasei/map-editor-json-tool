@@ -3865,7 +3865,7 @@
       "chipEndSlide": "Dodaje slajd końcowy",
       "templates": {
         "attackAfterLine": {
-          "name": "Zasadzka smoka: atak po tekście",
+          "name": "Zasadzka oddziału: atak po tekście",
           "blurb": "Tworzy oddział, a potem rozpoczyna z nim walkę, gdy gracz zamknie ten slajd."
         },
         "rewardOnClose": {

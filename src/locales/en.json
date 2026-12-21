@@ -3766,7 +3766,7 @@
       "chipEndSlide": "Adds an end slide",
       "templates": {
         "attackAfterLine": {
-          "name": "Dragon ambush: attack after the line",
+          "name": "Squad ambush: attack after the line",
           "blurb": "Spawns a squad, then starts combat with it once the player closes this slide."
         },
         "rewardOnClose": {

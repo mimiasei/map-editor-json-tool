@@ -3811,7 +3811,7 @@
       "chipEndSlide": "Ajoute une diapositive finale",
       "templates": {
         "attackAfterLine": {
-          "name": "Embuscade de dragon : attaque après le texte",
+          "name": "Embuscade d'escouade : attaque après le texte",
           "blurb": "Fait apparaître une escouade, puis lance le combat quand le joueur ferme cette diapositive."
         },
         "rewardOnClose": {

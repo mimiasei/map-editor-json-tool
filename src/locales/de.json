@@ -3758,7 +3758,7 @@
       "chipEndSlide": "Fügt eine Endfolie hinzu",
       "templates": {
         "attackAfterLine": {
-          "name": "Drachenhinterhalt: Angriff nach dem Text",
+          "name": "Truppen-Hinterhalt: Angriff nach dem Text",
           "blurb": "Erzeugt eine Truppe und startet den Kampf, sobald der Spieler diese Folie schließt."
         },
         "rewardOnClose": {

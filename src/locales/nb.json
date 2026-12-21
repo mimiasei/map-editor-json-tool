@@ -3758,7 +3758,7 @@
       "chipEndSlide": "Legger til et sluttlysbilde",
       "templates": {
         "attackAfterLine": {
-          "name": "Drakehinderhold: angrep etter teksten",
+          "name": "Troppehinderhold: angrep etter teksten",
           "blurb": "Skaper en tropp og starter kamp med den når spilleren lukker dette lysbildet."
         },
         "rewardOnClose": {
