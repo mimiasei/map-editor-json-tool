@@ -438,13 +438,9 @@ export const ACTION_REGISTRY: Record<string, ActionDef> = {
     category: 'UI',
     description: 'Forcibly opens the specified interface. Possible values: LevelUp, HeroUI, HeroWithHero, MagicBook, MagicBookBattle.',
     params: [
-      {
-        label: 'UI SID',
-        hint: 'e.g. LevelUp',
-        required: true,
-        type: 'enum',
-        options: ['LevelUp', 'HeroUI', 'HeroWithHero', 'MagicBook', 'MagicBookBattle'],
-      },
+      // TEMPORARY free text so other sids than the guide's five can be tried in the game (no shipped map uses OpenUI, so none is confirmed).
+      // Back to an enum of the five once the test is done.
+      { label: 'UI SID', hint: 'LevelUp, HeroUI, HeroWithHero, MagicBook, MagicBookBattle, or a sid to test', required: true },
     ],
   },
   Guide: {
