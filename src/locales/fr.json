@@ -3784,6 +3784,7 @@
   },
   "actions": {
     "workflow": {
+      "missing": "À remplir : {{fields}}",
       "button": "Modèle de flux…",
       "title": "Modèles de flux",
       "subtitle": "Des enchaînements d'actions prêts à l'emploi. Le dialogue et son texte restent inchangés.",

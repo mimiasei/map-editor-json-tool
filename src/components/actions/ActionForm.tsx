@@ -60,9 +60,11 @@ interface Props {
   allowUnits?: boolean
   /** A workflow template's setup form: only these parameters, no type selector, no Break flag. */
   presetParams?: number[]
+  /** Parameters to mark as missing (red outline), used by the workflow setup form. */
+  invalidParams?: number[]
 }
 
-export default function ActionForm({ action, onChange, onRemove, onPickFromMap, typeFilter, onDuplicate, siblingActions, allowUnits, presetParams }: Props) {
+export default function ActionForm({ action, onChange, onRemove, onPickFromMap, typeFilter, onDuplicate, siblingActions, allowUnits, presetParams, invalidParams }: Props) {
   const { t } = useTranslation()
   const def = ACTION_REGISTRY[action.a]
   const isCustom = !def
@@ -277,7 +279,7 @@ export default function ActionForm({ action, onChange, onRemove, onPickFromMap, 
                 ? buildingLevelNames.map((name, idx) => ({ value: String(idx + 1), label: name }))
                 : undefined
             return (
-            <div key={i} className={`space-y-1 min-w-[160px] basis-40 ${FIXED_WIDTH(param) ? 'grow-0' : 'grow'}`}>
+            <div key={i} className={`space-y-1 min-w-[160px] basis-40 ${FIXED_WIDTH(param) ? 'grow-0' : 'grow'}${invalidParams?.includes(i) ? ' rounded-md p-1.5 ring-1 ring-destructive' : ''}`}>
               <div className="flex items-center gap-1">
                 <Label className="text-xs">{param.label}</Label>
                 <HelpTooltip category="actions" id={action.a} paramIndex={i} />

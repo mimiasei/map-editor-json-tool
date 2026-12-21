@@ -3739,6 +3739,7 @@
   },
   "actions": {
     "workflow": {
+      "missing": "Fill in: {{fields}}",
       "button": "Workflow template…",
       "title": "Workflow templates",
       "subtitle": "Ready-made action setups. The dialog and its text stay as they are.",

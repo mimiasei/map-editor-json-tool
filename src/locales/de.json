@@ -3731,6 +3731,7 @@
   },
   "actions": {
     "workflow": {
+      "missing": "Ausfüllen: {{fields}}",
       "button": "Ablauf-Vorlage…",
       "title": "Ablauf-Vorlagen",
       "subtitle": "Fertige Aktionsabläufe. Der Dialog und sein Text bleiben unverändert.",

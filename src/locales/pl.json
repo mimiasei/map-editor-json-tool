@@ -3838,6 +3838,7 @@
   },
   "actions": {
     "workflow": {
+      "missing": "Uzupełnij: {{fields}}",
       "button": "Szablon przebiegu…",
       "title": "Szablony przebiegu",
       "subtitle": "Gotowe zestawy akcji. Dialog i jego tekst pozostają bez zmian.",

@@ -75,9 +75,12 @@ function Body({ context, onClose }: { context: WorkflowContext; onClose: () => v
   const result = template.build(drafts, timing)
 
   const blocked = context.inSlide && result.endSlide.length > 0 && context.endSlideBlocked
-  const missing = template.expose.some((indexes, di) =>
-    indexes.some((pi) => ACTION_REGISTRY[drafts[di]?.a]?.params[pi]?.required && !(drafts[di]?.p?.[pi] ?? '').trim()),
+  const missingFields = template.expose.flatMap((indexes, di) =>
+    indexes
+      .filter((pi) => ACTION_REGISTRY[drafts[di]?.a]?.params[pi]?.required && !(drafts[di]?.p?.[pi] ?? '').trim())
+      .map((pi) => ({ di, pi, label: ACTION_REGISTRY[drafts[di].a].params[pi].label })),
   )
+  const missing = missingFields.length > 0
 
   const pickFromMap = (di: number) => (paramIndex: number, kind: 'mapEntity' | 'hero' | 'node') => {
     const action = drafts[di]
@@ -165,6 +168,7 @@ function Body({ context, onClose }: { context: WorkflowContext; onClose: () => v
                 onChange={(a) => setDraft(di, a)}
                 onRemove={() => undefined}
                 presetParams={indexes}
+                invalidParams={missingFields.filter((m) => m.di === di).map((m) => m.pi)}
                 allowUnits
                 onPickFromMap={pickFromMap(di)}
               />
@@ -204,6 +208,7 @@ function Body({ context, onClose }: { context: WorkflowContext; onClose: () => v
       </div>
 
       <div className="flex items-center justify-end gap-3 border-t px-6 py-3">
+        {missing && <p className="mr-auto text-xs text-destructive">{t(`${P}missing`, { fields: missingFields.map((m) => m.label).join(', ') })}</p>}
         <Button variant="outline" onClick={onClose}>
           {t('actions.actionPicker.cancel')}
         </Button>
