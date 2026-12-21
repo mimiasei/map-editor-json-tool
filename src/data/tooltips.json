@@ -305,6 +305,179 @@
         "0": "Entity SID of the object to remove. Set via the Entity field in the Map Editor's properties panel for the placed object."
       }
     },
+    "SpawnSquad": {
+      "summary": "Spawns a neutral squad at a node.",
+      "params": {
+        "2": "Army value of the squad. Optional: if left blank, the editor uses the base value of the chosen squad (for a T7 dragon, one dragon) on export.",
+        "4": "Optional name for this spawned squad, so other conditions and actions can refer to it. If left blank, the editor generates one (spawn_<squad>_<node>_xxxx) on export."
+      }
+    },
+    "SpawnSquadNPC": {
+      "summary": "Spawns an NPC squad at a node. Interacting with it does not start combat.",
+      "params": {
+        "2": "Army value of the squad. Optional: if left blank, the editor uses the base value of the chosen squad (for a T7 dragon, one dragon) on export.",
+        "4": "Optional name for this spawned squad, so other conditions and actions can refer to it. If left blank, the editor generates one (spawn_<squad>_<node>_xxxx) on export."
+      }
+    },
+    "NextQuestAfterGroup": {
+      "summary": "Enables a quest once every subquest in a group is done."
+    },
+    "NextSubGroupAfterGroup": {
+      "summary": "Enables a second subquest group once every subquest in the first group is done."
+    },
+    "TriggerClear": {
+      "summary": "Makes all conditions of a trigger forget that they were met, so it can fire again."
+    },
+    "AutoSave": {
+      "summary": "Makes the game create an autosave. Actions right after it are not saved."
+    },
+    "BreakInterruptions": {
+      "summary": "Stops the current interruption so normal game flow can resume. Used in dialogs together with Step Back."
+    },
+    "StoryCounterPlus": {
+      "summary": "Adds to a campaign story counter. Campaign maps only."
+    },
+    "StoryCounterMinus": {
+      "summary": "Subtracts from a campaign story counter. Campaign maps only."
+    },
+    "StoryCounterSet": {
+      "summary": "Sets a campaign story counter to a value. Campaign maps only."
+    },
+    "DialogIfHero": {
+      "summary": "Shows a dialog only if the selected hero is a specific hero."
+    },
+    "DialogIfRes": {
+      "summary": "Shows a dialog only if the player's resource meets a limit."
+    },
+    "DialogIfCounter": {
+      "summary": "Shows a dialog only if a local counter meets a limit."
+    },
+    "DialogIfItem": {
+      "summary": "Shows a dialog only if the selected hero carries a specific item."
+    },
+    "DialogOne": {
+      "summary": "Shows a dialog, but only once for the rest of the game."
+    },
+    "DialogOneIfHero": {
+      "summary": "Shows a dialog once, and only if the selected hero is a specific hero."
+    },
+    "DialogOneIfRes": {
+      "summary": "Shows a dialog once, and only if the player's resource meets a limit."
+    },
+    "DialogOneIfCounter": {
+      "summary": "Shows a dialog once, and only if a local counter meets a limit."
+    },
+    "ShowFloatingUI": {
+      "summary": "Shows a small fading icon with text above the selected hero."
+    },
+    "OpenUI": {
+      "summary": "Forces a game screen open, such as level-up or the spellbook."
+    },
+    "Guide": {
+      "summary": "Opens a tutorial window made of slides."
+    },
+    "SideLose": {
+      "summary": "Makes a player lose: defeat message, heroes removed, objects become neutral."
+    },
+    "AddGlobalBuff": {
+      "summary": "Applies a map-wide effect, for a set time or permanently."
+    },
+    "RemoveGlobalBuff": {
+      "summary": "Turns off a map-wide effect."
+    },
+    "MoveCameraToSelectHero": {
+      "summary": "Moves the camera to the selected hero."
+    },
+    "CreateFogOfWar": {
+      "summary": "Covers the area around a node in fog of war."
+    },
+    "UnlockSpell": {
+      "summary": "Unlocks a spell in the player's magic observatory."
+    },
+    "UnlockBuildingCity": {
+      "summary": "Allows a castle to build a building that was locked."
+    },
+    "CreateBuildingCity": {
+      "summary": "Builds a building in a castle straight away."
+    },
+    "CaptureObject": {
+      "summary": "Gives an object on the map to a player."
+    },
+    "LoseObject": {
+      "summary": "Makes an object neutral again, removing its owner."
+    },
+    "EventBankRefresh": {
+      "summary": "Refills a bank building that was already visited."
+    },
+    "DeleteMarkerByNode": {
+      "summary": "Removes one trigger zone at a node."
+    },
+    "SetFlagEscape": {
+      "summary": "Allows or forbids the squad from fleeing instead of fighting."
+    },
+    "SetFlagAutobattle": {
+      "summary": "Allows or forbids resolving the squad's fight automatically."
+    },
+    "ChangeCampaignDiplomacy": {
+      "summary": "Turns guaranteed free joining on or off for a squad."
+    },
+    "ChangeAlwaysDiplomacy": {
+      "summary": "Allows or forbids the squad to offer to join through diplomacy."
+    },
+    "ChangeSquadReactionType": {
+      "summary": "Changes a squad's mood, which changes how likely it is to offer to join."
+    },
+    "ReduceStrengthSquad": {
+      "summary": "Shrinks a squad by a percentage. It never goes below size 1."
+    },
+    "GiveUnitHeroPerMonth": {
+      "summary": "Gives a hero units equal to an amount times the current month number."
+    },
+    "GiveManaHero": {
+      "summary": "Adds mana to a hero. A negative amount removes mana, down to 0."
+    },
+    "AddSkillAll": {
+      "summary": "Gives a skill to all heroes of a player who have a free slot."
+    },
+    "RemoveItem": {
+      "summary": "Removes the first item with a given id found on any of a player's heroes."
+    },
+    "StepBack": {
+      "summary": "Moves the selected hero back to the tile it came from. Used with Break Interruptions to avoid a fight."
+    },
+    "InitiateInteract": {
+      "summary": "Makes the selected hero interact with a squad or object, no matter how far away."
+    },
+    "InitiateAttack": {
+      "summary": "Starts a fight between the selected hero and a squad, no matter how far away."
+    },
+    "ForceLastInteractObject": {
+      "summary": "Makes the selected hero interact again with the last object the player used."
+    },
+    "ForceLastInteractSquad": {
+      "summary": "Makes the selected hero interact again with the last squad the player used."
+    },
+    "HeroInteractWorldObject": {
+      "summary": "Sends a hero to the nearest available object and interacts with it. A technical helper."
+    },
+    "AiClearBanArea": {
+      "summary": "Unblocks every area the AI was banned from."
+    },
+    "AiOnSelectHero": {
+      "summary": "Makes the AI plan its objectives again, as at the start of a day."
+    },
+    "DisableAIHero": {
+      "summary": "Takes a hero out of the AI's control. Do this before moving an AI hero by script."
+    },
+    "EnableAIHero": {
+      "summary": "Gives a hero back to the AI after it was disabled."
+    },
+    "EnableAiResurrect": {
+      "summary": "Turns on automatic resurrection for a hero. Campaign AI only."
+    },
+    "DisableAiResurrect": {
+      "summary": "Turns off automatic resurrection for a hero. Campaign AI only."
+    },
     "SpawnObject": {
       "summary": "Spawns an interactable object at a node.",
       "params": {

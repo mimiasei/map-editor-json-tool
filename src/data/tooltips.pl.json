@@ -305,6 +305,179 @@
         "0": "SID encji obiektu do usunięcia. Ustaw go w polu Encja w panelu właściwości edytora mapy dla umieszczonego obiektu."
       }
     },
+    "SpawnSquad": {
+      "summary": "Tworzy neutralny oddział w węźle.",
+      "params": {
+        "2": "Wartość armii oddziału. Opcjonalnie: jeśli pole jest puste, edytor użyje przy eksporcie wartości bazowej wybranego oddziału (dla smoka T7 jeden smok).",
+        "4": "Opcjonalna nazwa utworzonego oddziału, dzięki której inne warunki i akcje mogą się do niego odwoływać. Jeśli pole jest puste, edytor wygeneruje nazwę (spawn_<oddział>_<węzeł>_xxxx) przy eksporcie."
+      }
+    },
+    "SpawnSquadNPC": {
+      "summary": "Tworzy oddział NPC w węźle. Interakcja nie rozpoczyna walki.",
+      "params": {
+        "2": "Wartość armii oddziału. Opcjonalnie: jeśli pole jest puste, edytor użyje przy eksporcie wartości bazowej wybranego oddziału (dla smoka T7 jeden smok).",
+        "4": "Opcjonalna nazwa utworzonego oddziału, dzięki której inne warunki i akcje mogą się do niego odwoływać. Jeśli pole jest puste, edytor wygeneruje nazwę (spawn_<oddział>_<węzeł>_xxxx) przy eksporcie."
+      }
+    },
+    "NextQuestAfterGroup": {
+      "summary": "Włącza zadanie, gdy wszystkie podzadania grupy są ukończone."
+    },
+    "NextSubGroupAfterGroup": {
+      "summary": "Włącza drugą grupę podzadań, gdy wszystkie podzadania pierwszej grupy są ukończone."
+    },
+    "TriggerClear": {
+      "summary": "Sprawia, że wszystkie warunki wyzwalacza zapominają, że były spełnione, więc może zadziałać ponownie."
+    },
+    "AutoSave": {
+      "summary": "Każe grze utworzyć autozapis. Akcje tuż po nim nie są zapisywane."
+    },
+    "BreakInterruptions": {
+      "summary": "Przerywa bieżące przerwanie, aby gra toczyła się dalej normalnie. W dialogach używane razem z Krokiem wstecz."
+    },
+    "StoryCounterPlus": {
+      "summary": "Dodaje do licznika fabuły kampanii. Tylko mapy kampanii."
+    },
+    "StoryCounterMinus": {
+      "summary": "Odejmuje od licznika fabuły kampanii. Tylko mapy kampanii."
+    },
+    "StoryCounterSet": {
+      "summary": "Ustawia licznik fabuły kampanii na wartość. Tylko mapy kampanii."
+    },
+    "DialogIfHero": {
+      "summary": "Pokazuje dialog tylko wtedy, gdy wybrany bohater to konkretny bohater."
+    },
+    "DialogIfRes": {
+      "summary": "Pokazuje dialog tylko wtedy, gdy zasób gracza spełnia limit."
+    },
+    "DialogIfCounter": {
+      "summary": "Pokazuje dialog tylko wtedy, gdy lokalny licznik spełnia limit."
+    },
+    "DialogIfItem": {
+      "summary": "Pokazuje dialog tylko wtedy, gdy wybrany bohater niesie konkretny przedmiot."
+    },
+    "DialogOne": {
+      "summary": "Pokazuje dialog, ale tylko raz do końca gry."
+    },
+    "DialogOneIfHero": {
+      "summary": "Pokazuje dialog raz i tylko wtedy, gdy wybrany bohater to konkretny bohater."
+    },
+    "DialogOneIfRes": {
+      "summary": "Pokazuje dialog raz i tylko wtedy, gdy zasób gracza spełnia limit."
+    },
+    "DialogOneIfCounter": {
+      "summary": "Pokazuje dialog raz i tylko wtedy, gdy lokalny licznik spełnia limit."
+    },
+    "ShowFloatingUI": {
+      "summary": "Pokazuje małą, zanikającą ikonę z tekstem nad wybranym bohaterem."
+    },
+    "OpenUI": {
+      "summary": "Wymusza otwarcie ekranu gry, np. awansu na poziom lub księgi zaklęć."
+    },
+    "Guide": {
+      "summary": "Otwiera okno samouczka złożone ze slajdów."
+    },
+    "SideLose": {
+      "summary": "Sprawia, że gracz przegrywa: komunikat o porażce, bohaterowie usunięci, obiekty stają się neutralne."
+    },
+    "AddGlobalBuff": {
+      "summary": "Nakłada efekt na całą mapę, na określony czas lub na stałe."
+    },
+    "RemoveGlobalBuff": {
+      "summary": "Wyłącza efekt działający na całej mapie."
+    },
+    "MoveCameraToSelectHero": {
+      "summary": "Przesuwa kamerę na wybranego bohatera."
+    },
+    "CreateFogOfWar": {
+      "summary": "Pokrywa obszar wokół węzła mgłą wojny."
+    },
+    "UnlockSpell": {
+      "summary": "Odblokowuje zaklęcie w obserwatorium magii gracza."
+    },
+    "UnlockBuildingCity": {
+      "summary": "Pozwala zamkowi zbudować zablokowany budynek."
+    },
+    "CreateBuildingCity": {
+      "summary": "Od razu buduje budynek w zamku."
+    },
+    "CaptureObject": {
+      "summary": "Daje graczowi obiekt na mapie."
+    },
+    "LoseObject": {
+      "summary": "Znów robi obiekt neutralnym, usuwając jego właściciela."
+    },
+    "EventBankRefresh": {
+      "summary": "Napełnia ponownie bank, który już odwiedzono."
+    },
+    "DeleteMarkerByNode": {
+      "summary": "Usuwa jedną strefę wyzwalającą w węźle."
+    },
+    "SetFlagEscape": {
+      "summary": "Pozwala lub zabrania oddziałowi uciekać zamiast walczyć."
+    },
+    "SetFlagAutobattle": {
+      "summary": "Pozwala lub zabrania automatycznego rozstrzygania walki oddziału."
+    },
+    "ChangeCampaignDiplomacy": {
+      "summary": "Włącza lub wyłącza gwarantowane darmowe dołączenie oddziału."
+    },
+    "ChangeAlwaysDiplomacy": {
+      "summary": "Pozwala lub zabrania oddziałowi proponować dołączenie przez dyplomację."
+    },
+    "ChangeSquadReactionType": {
+      "summary": "Zmienia nastrój oddziału, a z nim szansę, że zaproponuje dołączenie."
+    },
+    "ReduceStrengthSquad": {
+      "summary": "Zmniejsza oddział o procent. Nigdy nie spada poniżej rozmiaru 1."
+    },
+    "GiveUnitHeroPerMonth": {
+      "summary": "Daje bohaterowi jednostki równe ilości razy numer bieżącego miesiąca."
+    },
+    "GiveManaHero": {
+      "summary": "Dodaje bohaterowi manę. Ujemna ilość odbiera manę, najwyżej do 0."
+    },
+    "AddSkillAll": {
+      "summary": "Daje umiejętność wszystkim bohaterom gracza, którzy mają wolne miejsce."
+    },
+    "RemoveItem": {
+      "summary": "Usuwa pierwszy przedmiot o danym id znaleziony u bohaterów gracza."
+    },
+    "StepBack": {
+      "summary": "Cofa wybranego bohatera na pole, z którego przyszedł. Używane z Przerwij przerwania, by uniknąć walki."
+    },
+    "InitiateInteract": {
+      "summary": "Sprawia, że wybrany bohater wchodzi w interakcję z oddziałem lub obiektem, bez względu na odległość."
+    },
+    "InitiateAttack": {
+      "summary": "Rozpoczyna walkę wybranego bohatera z oddziałem, bez względu na odległość."
+    },
+    "ForceLastInteractObject": {
+      "summary": "Sprawia, że wybrany bohater ponownie wchodzi w interakcję z ostatnim obiektem użytym przez gracza."
+    },
+    "ForceLastInteractSquad": {
+      "summary": "Sprawia, że wybrany bohater ponownie wchodzi w interakcję z ostatnim oddziałem użytym przez gracza."
+    },
+    "HeroInteractWorldObject": {
+      "summary": "Wysyła bohatera do najbliższego dostępnego obiektu i każe mu z nim wejść w interakcję. Pomocnicza akcja techniczna."
+    },
+    "AiClearBanArea": {
+      "summary": "Odblokowuje wszystkie obszary zakazane dla SI."
+    },
+    "AiOnSelectHero": {
+      "summary": "Każe SI ponownie zaplanować cele, jak na początku dnia."
+    },
+    "DisableAIHero": {
+      "summary": "Odbiera bohatera spod kontroli SI. Zrób to przed ruszeniem bohatera SI skryptem."
+    },
+    "EnableAIHero": {
+      "summary": "Oddaje bohatera SI po tym, jak został wyłączony."
+    },
+    "EnableAiResurrect": {
+      "summary": "Włącza automatyczne wskrzeszanie bohatera. Tylko SI kampanii."
+    },
+    "DisableAiResurrect": {
+      "summary": "Wyłącza automatyczne wskrzeszanie bohatera. Tylko SI kampanii."
+    },
     "SpawnObject": {
       "summary": "Tworzy w węźle obiekt, z którym można wchodzić w interakcję.",
       "params": {

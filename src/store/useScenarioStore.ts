@@ -287,12 +287,15 @@ interface ScenarioStore {
 
   // ── UI modal state ───────────────────────────────────────────────────────────
   dialogEditorOpenId: string | null
+  /** Slide the dialog editor opens (and scrolls to) first; the editor keeps it up to date with the last slide the user opened. */
+  dialogEditorFocusSlide: string | null
   localizationDialogOpen: boolean
   /** Set by openLocalizationFor(); LocalizationDialog reads this once on open to
    *  pre-filter to a specific token, then clears it so a later manual open isn't
    *  still filtered. */
   localizationFocusSid: string | null
-  openDialogEditor: (id: string) => void
+  openDialogEditor: (id: string, slideId?: string) => void
+  setDialogEditorFocusSlide: (slideId: string) => void
   closeDialogEditor: () => void
   setLocalizationDialogOpen: (open: boolean) => void
   /** Open the Localization panel already filtered to a single token — used by the
@@ -343,6 +346,7 @@ export const useScenarioStore = create<ScenarioStore>()(
   customArtifacts: {},
   customBuffs: {},
   dialogEditorOpenId: null,
+  dialogEditorFocusSlide: null,
   localizationDialogOpen: false,
   localizationFocusSid: null,
   selectedType: null,
@@ -1040,7 +1044,8 @@ export const useScenarioStore = create<ScenarioStore>()(
 
   clearSelection: () => set({ selectedType: null, selectedPath: [] }),
 
-  openDialogEditor: (id) => set({ dialogEditorOpenId: id }),
+  openDialogEditor: (id, slideId) => set({ dialogEditorOpenId: id, dialogEditorFocusSlide: slideId ?? null }),
+  setDialogEditorFocusSlide: (slideId) => set({ dialogEditorFocusSlide: slideId }),
   closeDialogEditor: () => set({ dialogEditorOpenId: null }),
   setLocalizationDialogOpen: (open) => set({ localizationDialogOpen: open }),
 

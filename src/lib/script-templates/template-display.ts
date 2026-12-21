@@ -17,3 +17,9 @@ export const templateSlotDescription = (t: { id: string }, slot: { id: string; d
 export const templateParamLabel = (t: { id: string }, param: { id: string; label: string }): string => lookup(t.id, `params.${param.id}.label`, param.label)
 export const templateParamPlaceholder = (t: { id: string }, param: { id: string; placeholder?: string }): string | undefined =>
   param.placeholder === undefined ? undefined : lookup(t.id, `params.${param.id}.placeholder`, param.placeholder)
+
+const CATEGORY_KEYS: Record<string, string> = { 'Quest Generator': 'questGenerator', 'Classic HoMM3 Objects': 'classicObjects' }
+export function templateCategory(category: string): string {
+  const key = CATEGORY_KEYS[category] && `tree.scriptTemplateDialog.categories.${CATEGORY_KEYS[category]}`
+  return key && i18n.exists(key) ? i18n.t(key as 'tree.scriptTemplateDialog.categories.questGenerator') : category
+}

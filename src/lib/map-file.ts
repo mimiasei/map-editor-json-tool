@@ -270,7 +270,7 @@ export async function loadParsedMapFile(name: string, mapPath: string | null, bu
  */
 export async function commitMapWithPathPrompt(options?: { forceNewPath?: boolean }): Promise<'saved' | 'cancelled'> {
   const forceNewPath = options?.forceNewPath ?? false
-  const { mapIsDirty, container, commitToDisk } = useMapDocumentStore.getState()
+  const { mapIsDirty, container } = useMapDocumentStore.getState()
   if (forceNewPath ? !container : !mapIsDirty) return 'saved'
   const scenarioState = useScenarioStore.getState()
   let mapPath = scenarioState.mapFilePath
@@ -281,7 +281,9 @@ export async function commitMapWithPathPrompt(options?: { forceNewPath?: boolean
     mapPath = await pickSavePath(myMaps ? myMapsPath(myMaps, fileName) : fileName,{ name: i18n.t('shared.fileFilters.mapFile'), extensions: ['map'] }, i18n.t('shared.fileDialogs.saveMap'))
     if (!mapPath) return 'cancelled' // user cancelled — leave the in-memory edits dirty
   }
-  await commitToDisk(mapPath, scenarioState.scenario)
+  // A map saved under a new file name is a new map to the game; the old hash would make it collide with the file it was copied from.
+  if (mapPath !== scenarioState.mapFilePath) useMapDocumentStore.getState().assignFreshHash()
+  await useMapDocumentStore.getState().commitToDisk(mapPath, scenarioState.scenario)
   captureRecentPreview(mapPath)
   if (mapPath !== scenarioState.mapFilePath) {
     const name = mapPath.replace(/\\/g, '/').split('/').pop() ?? mapPath

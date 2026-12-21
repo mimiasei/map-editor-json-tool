@@ -23,6 +23,9 @@ export interface ScriptTemplateExistingSids {
   dialogs: string[]
 }
 
+/** 'placesObjects': the result puts new objects on the map; 'writesText': the wording is written for you. */
+export type ScriptTemplateTag = 'placesObjects' | 'writesText'
+
 export type SlotCardinality = 'one' | 'many'
 
 export interface ScriptTemplateSlot {
@@ -104,6 +107,8 @@ export interface ScriptTemplateDef {
   name: string
   description: string
   category: string
+  /** Facts shown as small tags in the picker; only things the generator really does. */
+  tags?: ScriptTemplateTag[]
   /** Generic slot pickers (mapEntity lists), rendered automatically by ScriptTemplateDialog.
    *  Leave empty ([]) for templates that render everything via renderFields instead. */
   slots: ScriptTemplateSlot[]

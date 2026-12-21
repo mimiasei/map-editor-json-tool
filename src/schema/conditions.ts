@@ -34,6 +34,8 @@ export interface ParamDef {
   defines?: true
   /** A squad template SID (Core.zip DB/squads). Rendered as the squad picker with a "Random" choice (`random`), which is the default. */
   squadSid?: true
+  /** The army value of a spawn-squad action: optional, blank means the chosen squad template's own base value (`requiredValue`). */
+  squadValue?: true
 }
 
 export interface ConditionDef {

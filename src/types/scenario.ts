@@ -80,6 +80,9 @@ export interface Action {
   break?: boolean
   /** Shipped files carry "" here; generated actions use it to mark themselves (src/lib/hero-start-items.ts). */
   comment?: string
+  /** Editor-only: the squad has exactly this many creatures (spawn-squad actions). Turned into a generated squad template and a value
+   *  by cleanAction; never written to a game file (src/lib/squad-units.ts). */
+  units?: number
 }
 
 // ─── Selection state ────────────────────────────────────────────────────────────

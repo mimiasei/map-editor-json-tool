@@ -146,6 +146,12 @@ export default function InterruptionEditor({ index, interruption }: Props) {
       <div className="space-y-2">
         <Label>{t('common.statsDialog.actions')}</Label>
         <ActionList
+          workflow={{
+            key: `interruption:${index}`,
+            apply: (r) => r.actions.forEach((a) => addInterruptionAction(index, a)),
+            inSlide: false,
+            listKind: 'list',
+          }}
           actions={interruption.actions}
           onAdd={(action) => addInterruptionAction(index, action)}
           onUpdate={(ai, action) => updateInterruptionAction(index, ai, action)}

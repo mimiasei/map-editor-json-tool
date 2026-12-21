@@ -5,6 +5,10 @@ import type { CustomMapObjectDefinition } from '@/types/custom-map-object'
 import type { CustomArtifactDefinition } from '@/types/custom-artifact'
 import type { CustomBuffDefinition } from '@/types/custom-buff'
 import { serializeDialogFile } from '@/lib/dialog-file'
+import { cleanDialogFlow } from '@/lib/scenario-clean'
+import { collectUnitSquadBases, unitSquadFile, unitSquadSid } from '@/lib/squad-units'
+import { useCatalogStore } from '@/store/useCatalogStore'
+import type { ScenarioFile } from '@/types/scenario'
 import {
   BASE_LANGUAGE,
   resolveToken,
@@ -212,6 +216,7 @@ export async function buildMapZipBlob(
   customMapObjects: Record<string, CustomMapObjectDefinition> = {},
   customArtifacts: Record<string, CustomArtifactDefinition> = {},
   customBuffs: Record<string, CustomBuffDefinition> = {},
+  scenario?: ScenarioFile,
 ): Promise<Blob> {
   if (!mapName.trim()) {
     throw new Error('Map name is required to export a ZIP.')
@@ -222,7 +227,15 @@ export async function buildMapZipBlob(
   // ── Dialog files ───────────────────────────────────────────────────────────
   const dialogBase = `DB/dialogs/dialogs/custom_maps/${mapName}`
   for (const [id, flow] of Object.entries(dialogs)) {
-    zip.file(`${dialogBase}/${id}.json`, serializeDialogFile(flow))
+    zip.file(`${dialogBase}/${id}.json`, serializeDialogFile(cleanDialogFlow(flow)))
+  }
+
+  // ── Squad templates for "units" actions ─────────────────────────────────────
+  // A template with requiredValue 0 per squad the user gave a creature count; verified in the game to load from an addon zip and to give
+  // exact counts (src/lib/squad-units.ts). Foldered per map like the shipped custom-map squads (DB/squads/squads_custom_maps/cm_*).
+  for (const base of collectUnitSquadBases(scenario, dialogs, useCatalogStore.getState().catalog)) {
+    const sid = unitSquadSid(mapNameSnakeCase(mapName), base.id)
+    zip.file(`DB/squads/squads_custom_maps/${mapNameSnakeCase(mapName)}/${sid}.json`, BOM + JSON.stringify(unitSquadFile(sid, base), null, '\t'))
   }
 
   // ── Custom hero files (issue #139) ──────────────────────────────────────────
@@ -319,8 +332,9 @@ export async function exportMapZip(
   customMapObjects: Record<string, CustomMapObjectDefinition> = {},
   customArtifacts: Record<string, CustomArtifactDefinition> = {},
   customBuffs: Record<string, CustomBuffDefinition> = {},
+  scenario?: ScenarioFile,
 ): Promise<string[] | null> {
-  const blob = await buildMapZipBlob(mapName, dialogs, localization, translations, customHeroes, customMapObjects, customArtifacts, customBuffs)
+  const blob = await buildMapZipBlob(mapName, dialogs, localization, translations, customHeroes, customMapObjects, customArtifacts, customBuffs, scenario)
   const filename = mapZipFileName(mapName)
 
   // Check for Tauri at runtime — dynamic import avoids bundling issues

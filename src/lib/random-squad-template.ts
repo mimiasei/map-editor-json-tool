@@ -10,7 +10,8 @@ export const RANDOM_SQUAD_SID = 'random'
 // Campaign-only templates (squad_c_*, squad_M5_*) are not meant for custom maps.
 const CAMPAIGN_TEMPLATE = /^squad_(c|m[0-9]+)_/i
 
-function hash(seed: string): number {
+/** 0 up to 1, the same for the same text. */
+export function hash(seed: string): number {
   let h = 2166136261
   for (let i = 0; i < seed.length; i++) h = Math.imul(h ^ seed.charCodeAt(i), 16777619)
   return (h >>> 0) / 4294967296

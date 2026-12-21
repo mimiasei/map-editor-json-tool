@@ -115,6 +115,7 @@ export default function TriggerInspectorPanel({
               }}
               onPickFromMap={onPickFromMap}
               siblingActions={trigger.actions}
+              allowUnits
               onDuplicate={
                 onDuplicateAction
                   ? (copy) => {
