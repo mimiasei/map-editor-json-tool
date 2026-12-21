@@ -3,6 +3,33 @@
 /** The five actions shown first. A judgment of what people reach for most, not measured usage. */
 export const TOP_ACTION_TYPES = ['Dialog', 'GiveRes', 'SpawnSquad', 'CounterPlus', 'GameVictory']
 
+/** Everyday words people type for an action whose name or description does not contain them ("give gold" for Give Resources).
+ *  English only, like the schema's technical description; added to the text that tier 3 searches. */
+export const ACTION_KEYWORDS: Record<string, string> = {
+  GiveRes: 'gold money currency reward pay income add',
+  RemoveRes: 'gold money currency take away cost charge fee',
+  Dialog: 'message text speak talk conversation story npc popup',
+  GameVictory: 'win won finish end game success',
+  GameLose: 'lose lost defeat fail game over',
+  SpawnSquad: 'monster enemy creature guard army fight create add',
+  SpawnSquadNPC: 'monster creature friendly talk create add',
+  DeleteSquad: 'remove monster enemy kill despawn',
+  SpawnHero: 'create add character',
+  DeleteHero: 'remove kill despawn',
+  GiveItemHero: 'artifact equipment reward loot',
+  GiveExpHero: 'experience level xp reward',
+  GiveUnitHero: 'troops army creatures reward recruit',
+  InitiateAttack: 'fight battle combat attack start',
+  HeroToHero: 'fight battle combat meet trade',
+  TeleportHero: 'move jump warp send',
+  CounterPlus: 'add increase variable score number',
+  CounterMinus: 'subtract decrease variable score number',
+  CounterSet: 'variable score number value',
+  RevealFogOfWar: 'uncover show map explore',
+  CreateFogOfWar: 'hide cover map',
+  MoveCamera: 'look scroll view focus',
+}
+
 export interface SearchableAction {
   type: string
   label: string
@@ -19,6 +46,8 @@ function tierOf(item: SearchableAction, words: string[]): MatchTier | 0 {
   if (all(item.label)) return 1
   if (all(item.type)) return 2
   if (all(item.blurb) || all(item.description)) return 3
+  // Words may be spread over the name, the descriptions and the everyday keywords ("give" in the name, "gold" in the keywords).
+  if (all(`${item.label} ${item.blurb} ${item.description} ${ACTION_KEYWORDS[item.type] ?? ''}`)) return 3
   return 0
 }
 
