@@ -58,9 +58,11 @@ interface Props {
   /** Offers "Units" for spawn-squad actions. Only where the zip is built from the scenario and dialogs (the generated squad template
    *  ships there); actions stored in the map's own objects have no such path. */
   allowUnits?: boolean
+  /** A workflow template's setup form: only these parameters, no type selector, no Break flag. */
+  presetParams?: number[]
 }
 
-export default function ActionForm({ action, onChange, onRemove, onPickFromMap, typeFilter, onDuplicate, siblingActions, allowUnits }: Props) {
+export default function ActionForm({ action, onChange, onRemove, onPickFromMap, typeFilter, onDuplicate, siblingActions, allowUnits, presetParams }: Props) {
   const { t } = useTranslation()
   const def = ACTION_REGISTRY[action.a]
   const isCustom = !def
@@ -141,6 +143,7 @@ export default function ActionForm({ action, onChange, onRemove, onPickFromMap, 
   return (
     <div className="rounded-md border border-border bg-card p-3 space-y-3">
       {/* Type selector */}
+      {!presetParams && (
       <div className="flex items-start gap-2">
         <div className="flex-1 space-y-1">
           <div className="flex items-center gap-1">
@@ -211,11 +214,13 @@ export default function ActionForm({ action, onChange, onRemove, onPickFromMap, 
           <Trash2 className="h-3.5 w-3.5" />
         </Button>
       </div>
+      )}
 
       {/* Known params */}
       {def && def.params.length > 0 && (
         <div className="flex flex-wrap gap-2">
           {def.params.map((param, i) => {
+            if (presetParams && !presetParams.includes(i)) return null
             const valueIndex = def.params.findIndex((x) => x.squadValue)
             // In Units mode the count replaces the strength value, and scaling by difficulty is off so the count stays exact.
             if (action.units !== undefined && i === valueIndex + 1) return null
@@ -492,6 +497,7 @@ export default function ActionForm({ action, onChange, onRemove, onPickFromMap, 
       )}
 
       {/* Break flag */}
+      {!presetParams && (
       <label className="flex items-center gap-2 cursor-pointer">
         <Checkbox
           checked={action.break ?? false}
@@ -503,6 +509,7 @@ export default function ActionForm({ action, onChange, onRemove, onPickFromMap, 
           {t('actions.actionForm.breakStopExecutingSubsequentActions')}
         </span>
       </label>
+      )}
     </div>
   )
 }

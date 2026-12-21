@@ -3730,6 +3730,50 @@
     }
   },
   "actions": {
+    "workflow": {
+      "button": "Ablauf-Vorlage…",
+      "title": "Ablauf-Vorlagen",
+      "subtitle": "Fertige Aktionsabläufe. Der Dialog und sein Text bleiben unverändert.",
+      "searchPlaceholder": "Ablauf-Vorlagen suchen…",
+      "noResults": "Keine Vorlage passt.",
+      "triggerNote": "In einem Quest-Auslöser oder einer Unterbrechung werden Vorlagen ausgeblendet, die eine Folie oder Schließen-Aktionen hinzufügen.",
+      "setupTitle": "Einrichten: {{name}}",
+      "setupHint": "Nur die Aktionsparameter. Kein Dialogtext, keine Porträts.",
+      "timingLabel": "Angriff starten",
+      "timingClose": "Wenn der Spieler diese Folie schließt",
+      "timingNow": "Sofort",
+      "timingHint": "Sofort blendet den Text aus, weil der Kampf gleich beginnt. Deshalb ist es nicht die Vorgabe.",
+      "changesTitle": "Was geändert wird",
+      "tagOpens": "ÖFFNEN",
+      "tagCloses": "SCHLIESSEN",
+      "tagList": "NEU",
+      "tagNext": "WEITER",
+      "tagNewSlide": "NEUE FOLIE",
+      "nextNote": "diese Folie führt jetzt zur neuen Endfolie",
+      "newSlideRow": "{{id}} · Endfolie ohne Text (invokeOnlyActions)",
+      "whyTwoSlides": "Warum eine zweite Folie: Ein Angriff auf derselben Folie wie der Text startet den Kampf sofort und verdeckt den Text. Die leere Endfolie löst aus, nachdem der Spieler den Text geschlossen hat (im Spiel funktioniert).",
+      "blocked": "Hier nicht möglich: Diese Folie führt zu einer weiteren Folie oder hat Antworten. Öffne sie von der letzten Folie des Dialogs aus oder wähle „Sofort“.",
+      "add": "Aktionen hinzufügen",
+      "chipEndSlide": "Fügt eine Endfolie hinzu",
+      "templates": {
+        "attackAfterLine": {
+          "name": "Drachenhinterhalt: Angriff nach dem Text",
+          "blurb": "Erzeugt eine Truppe und startet den Kampf, sobald der Spieler diese Folie schließt."
+        },
+        "rewardOnClose": {
+          "name": "Belohnung beim Schließen der Folie",
+          "blurb": "Gibt Gold, einen Gegenstand oder Erfahrung, nachdem der Spieler diese Folie schließt."
+        },
+        "revealGuard": {
+          "name": "Wächter enthüllen",
+          "blurb": "Erzeugt eine Truppe, lichtet den Nebel um sie und bewegt die Kamera dorthin."
+        },
+        "panAndReturn": {
+          "name": "Schwenken und zurück",
+          "blurb": "Bewegt die Kamera zu einem Ort und beim Schließen der Folie zurück zum Helden."
+        }
+      }
+    },
     "squadUnits": {
       "sizeLabel": "Größe der Truppe",
       "modeUnits": "Einheiten",

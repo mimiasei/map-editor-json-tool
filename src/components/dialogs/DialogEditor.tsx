@@ -8,6 +8,7 @@ import { useViewBridgeStore } from '@/store/useViewBridgeStore'
 import type { DialogFlow, DialogSlide, DialogAnswer } from '@/types/dialog'
 import { RESULT_DIALOG_VALUES, AVATAR_POSITIONS } from '@/types/dialog'
 import type { Action } from '@/types/scenario'
+import type { WorkflowResult } from '@/lib/workflow-templates'
 import type { DialogCondition } from '@/types/dialog'
 import { Dialog, DialogTitle } from '@/components/ui/dialog'
 import {
@@ -49,6 +50,14 @@ function nextSlideId(slides: DialogSlide[]): string {
     .filter((n) => !isNaN(n))
   const max = nums.length > 0 ? Math.max(...nums) : 0
   return String(max + 1)
+}
+
+/** "fight", or "fight_2" when that id is taken. */
+function freeSlideId(slides: string[], base: string): string {
+  if (!slides.includes(base)) return base
+  let n = 2
+  while (slides.includes(`${base}_${n}`)) n++
+  return `${base}_${n}`
 }
 
 function defaultTextSid(dialogId: string, slideIndex: number): string {
@@ -451,6 +460,7 @@ function SlideEditor({
   localization,
   allSlideIds,
   onChange,
+  onWorkflowSlide,
 }: {
   slide: DialogSlide
   slideIndex: number
@@ -458,6 +468,8 @@ function SlideEditor({
   localization: Record<string, string>
   allSlideIds: string[]
   onChange: (slide: DialogSlide) => void
+  /** Saves this slide and a new slide right after it (a workflow template's text-less end slide). */
+  onWorkflowSlide: (slide: DialogSlide, after: DialogSlide) => void
 }) {
   const { t } = useTranslation()
   const [advancedOpen, setAdvancedOpen] = useState(false)
@@ -620,6 +632,21 @@ function SlideEditor({
   const actionsKey = actionsTab === 'open' ? 'mapActions' : 'closeMapActions'
   const tabActions = slide[actionsKey] ?? []
   const setTabActions = (next: Action[]) => onChange({ ...slide, [actionsKey]: next })
+
+  // Workflow templates (Figma screen L): actions go where the user pressed "Add action"; a template that fires after the line is closed
+  // adds a text-less end slide (the pattern that worked in the game) and points this slide at it. The text is never touched.
+  const endSlideId = freeSlideId(allSlideIds, 'fight')
+  const applyWorkflow = (r: WorkflowResult) => {
+    let next: DialogSlide = { ...slide, [actionsKey]: [...tabActions, ...r.actions] }
+    if (r.onClose.length > 0) next = { ...next, closeMapActions: [...(next.closeMapActions ?? []), ...r.onClose] }
+    if (r.endSlide.length === 0) {
+      onChange(next)
+      return
+    }
+    next = { ...next, next: endSlideId }
+    delete next.end
+    onWorkflowSlide(next, { id: endSlideId, fon: '', text: '', mapActions: r.endSlide, invokeOnlyActions: true, end: true })
+  }
 
   return (
     <div className="space-y-3">
@@ -877,6 +904,14 @@ function SlideEditor({
           {actionsTab === 'open' ? t('dialogs.dialogEditor.fireWhenTheSlideOpens') : t('dialogs.dialogEditor.storyCountersGoInGlobal')}
         </p>
         <ActionList
+          workflow={{
+            key: `slide:${dialogId}:${slide.id}`,
+            apply: applyWorkflow,
+            inSlide: true,
+            listKind: actionsTab === 'open' ? 'opens' : 'closes',
+            endSlideBlocked: (slide.answers?.length ?? 0) > 0 || (!!slide.next && !slide.end),
+            newSlideId: endSlideId,
+          }}
           actions={tabActions}
           typeFilter={(ty) => !isStoryCounterType(ty)}
           onAdd={(pasted) => setTabActions([...tabActions, pasted ?? (actionsTab === 'open' ? { a: 'Dialog', p: [''] } : NEW_MAP_ACTION())])}
@@ -1182,6 +1217,13 @@ export default function DialogEditor() {
     updateFlow({ slides })
   }
 
+  const updateSlideAndAddAfter = (i: number, slide: DialogSlide, after: DialogSlide) => {
+    const slides = [...currentFlow.slides]
+    slides[i] = slide
+    slides.splice(i + 1, 0, after)
+    updateFlow({ slides })
+  }
+
   const removeSlide = (i: number) => {
     updateFlow({ slides: currentFlow.slides.filter((_, j) => j !== i) })
   }
@@ -1314,6 +1356,7 @@ export default function DialogEditor() {
                     localization={localization}
                     allSlideIds={allSlideIds}
                     onChange={(s) => updateSlide(selectedIndex, s)}
+                    onWorkflowSlide={(s, after) => updateSlideAndAddAfter(selectedIndex, s, after)}
                   />
                 </div>
                 <div className="sticky top-0 w-72 shrink-0">

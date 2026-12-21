@@ -3837,6 +3837,50 @@
     }
   },
   "actions": {
+    "workflow": {
+      "button": "Szablon przebiegu…",
+      "title": "Szablony przebiegu",
+      "subtitle": "Gotowe zestawy akcji. Dialog i jego tekst pozostają bez zmian.",
+      "searchPlaceholder": "Szukaj szablonów…",
+      "noResults": "Żaden szablon nie pasuje.",
+      "triggerNote": "W wyzwalaczu zadania lub przerwaniu lista ukrywa szablony dodające slajd lub akcje zamknięcia.",
+      "setupTitle": "Ustawienia: {{name}}",
+      "setupHint": "Tylko parametry akcji. Bez tekstu dialogu i portretów.",
+      "timingLabel": "Rozpocznij atak",
+      "timingClose": "Gdy gracz zamknie ten slajd",
+      "timingNow": "Od razu",
+      "timingHint": "„Od razu” ukrywa tekst, bo walka zaczyna się natychmiast. Dlatego nie jest to wartość domyślna.",
+      "changesTitle": "Co się zmieni",
+      "tagOpens": "OTWARCIE",
+      "tagCloses": "ZAMKNIĘCIE",
+      "tagList": "DODANO",
+      "tagNext": "DALEJ",
+      "tagNewSlide": "NOWY SLAJD",
+      "nextNote": "ten slajd prowadzi teraz do nowego slajdu końcowego",
+      "newSlideRow": "{{id}} · slajd końcowy bez tekstu (invokeOnlyActions)",
+      "whyTwoSlides": "Dlaczego drugi slajd: atak na tym samym slajdzie co tekst natychmiast zaczyna walkę i ukrywa tekst. Pusty slajd końcowy uruchamia się po zamknięciu tekstu przez gracza (zadziałało w grze).",
+      "blocked": "Tu niemożliwe: ten slajd prowadzi do innego slajdu lub ma odpowiedzi. Otwórz go z ostatniego slajdu dialogu albo wybierz „Od razu”.",
+      "add": "Dodaj akcje",
+      "chipEndSlide": "Dodaje slajd końcowy",
+      "templates": {
+        "attackAfterLine": {
+          "name": "Zasadzka smoka: atak po tekście",
+          "blurb": "Tworzy oddział, a potem rozpoczyna z nim walkę, gdy gracz zamknie ten slajd."
+        },
+        "rewardOnClose": {
+          "name": "Nagroda po zamknięciu slajdu",
+          "blurb": "Daje złoto, przedmiot lub doświadczenie po zamknięciu tego slajdu."
+        },
+        "revealGuard": {
+          "name": "Ujawnij strażnika",
+          "blurb": "Tworzy oddział, odsłania mgłę wokół niego i przesuwa tam kamerę."
+        },
+        "panAndReturn": {
+          "name": "Przesuń i wróć",
+          "blurb": "Przesuwa kamerę w miejsce, a po zamknięciu slajdu z powrotem do bohatera."
+        }
+      }
+    },
     "squadUnits": {
       "sizeLabel": "Wielkość oddziału",
       "modeUnits": "Jednostki",

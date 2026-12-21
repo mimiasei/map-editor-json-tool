@@ -3730,6 +3730,50 @@
     }
   },
   "actions": {
+    "workflow": {
+      "button": "Arbeidsflytmal…",
+      "title": "Arbeidsflytmaler",
+      "subtitle": "Ferdige oppsett av handlinger. Dialogen og teksten beholdes som de er.",
+      "searchPlaceholder": "Søk i arbeidsflytmaler…",
+      "noResults": "Ingen mal passer.",
+      "triggerNote": "I en oppdragsutløser eller et avbrudd skjules maler som legger til et lysbilde eller lukkehandlinger.",
+      "setupTitle": "Sett opp: {{name}}",
+      "setupHint": "Bare handlingsparametrene. Ingen dialogtekst, ingen portretter.",
+      "timingLabel": "Start angrepet",
+      "timingClose": "Når spilleren lukker dette lysbildet",
+      "timingNow": "Med en gang",
+      "timingHint": "«Med en gang» skjuler teksten, fordi kampen starter med en gang. Derfor er det ikke standard.",
+      "changesTitle": "Hva som endres",
+      "tagOpens": "ÅPNER",
+      "tagCloses": "LUKKER",
+      "tagList": "LEGGES TIL",
+      "tagNext": "NESTE",
+      "tagNewSlide": "NYTT LYSBILDE",
+      "nextNote": "dette lysbildet fortsetter nå til det nye sluttlysbildet",
+      "newSlideRow": "{{id}} · sluttlysbilde uten tekst (invokeOnlyActions)",
+      "whyTwoSlides": "Hvorfor et andre lysbilde: et angrep på samme lysbilde som teksten starter kampen med en gang og skjuler teksten. Det tomme sluttlysbildet utløses etter at spilleren har lukket teksten (fungerte i spillet).",
+      "blocked": "Ikke mulig her: dette lysbildet fortsetter til et annet lysbilde eller har svar. Åpne det fra det siste lysbildet i dialogen, eller velg «Med en gang».",
+      "add": "Legg til handlinger",
+      "chipEndSlide": "Legger til et sluttlysbilde",
+      "templates": {
+        "attackAfterLine": {
+          "name": "Drakehinderhold: angrep etter teksten",
+          "blurb": "Skaper en tropp og starter kamp med den når spilleren lukker dette lysbildet."
+        },
+        "rewardOnClose": {
+          "name": "Belønning når lysbildet lukkes",
+          "blurb": "Gir gull, en gjenstand eller erfaring når spilleren lukker dette lysbildet."
+        },
+        "revealGuard": {
+          "name": "Avslør en vokter",
+          "blurb": "Skaper en tropp, fjerner tåken rundt den og flytter kameraet dit."
+        },
+        "panAndReturn": {
+          "name": "Panorer og tilbake",
+          "blurb": "Flytter kameraet til et sted, og tilbake til helten når lysbildet lukkes."
+        }
+      }
+    },
     "squadUnits": {
       "sizeLabel": "Størrelse på troppen",
       "modeUnits": "Enheter",

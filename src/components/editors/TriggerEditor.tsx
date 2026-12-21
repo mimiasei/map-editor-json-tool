@@ -167,6 +167,12 @@ export default function TriggerEditor({
               </span>
             </Label>
             <ActionList
+              workflow={{
+                key: `trigger:${questIndex}:${subQuestIndex}:${triggerIndex}`,
+                apply: (r) => r.actions.forEach((a) => addAction(questIndex, subQuestIndex, triggerIndex, a)),
+                inSlide: false,
+                listKind: 'list',
+              }}
               actions={trigger.actions}
               onAdd={(action) => addAction(questIndex, subQuestIndex, triggerIndex, action)}
               onUpdate={(ai, action) =>

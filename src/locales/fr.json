@@ -3783,6 +3783,50 @@
     }
   },
   "actions": {
+    "workflow": {
+      "button": "Modèle de flux…",
+      "title": "Modèles de flux",
+      "subtitle": "Des enchaînements d'actions prêts à l'emploi. Le dialogue et son texte restent inchangés.",
+      "searchPlaceholder": "Rechercher un modèle…",
+      "noResults": "Aucun modèle ne correspond.",
+      "triggerNote": "Dans un déclencheur de quête ou une interruption, la liste masque les modèles qui ajoutent une diapositive ou des actions de fermeture.",
+      "setupTitle": "Configurer : {{name}}",
+      "setupHint": "Seulement les paramètres des actions. Pas de texte de dialogue, pas de portraits.",
+      "timingLabel": "Lancer l'attaque",
+      "timingClose": "Quand le joueur ferme cette diapositive",
+      "timingNow": "Tout de suite",
+      "timingHint": "« Tout de suite » masque le texte, car le combat commence aussitôt. Ce n'est donc pas le choix par défaut.",
+      "changesTitle": "Ce qui change",
+      "tagOpens": "OUVERTURE",
+      "tagCloses": "FERMETURE",
+      "tagList": "AJOUT",
+      "tagNext": "SUITE",
+      "tagNewSlide": "NOUVELLE DIAPO",
+      "nextNote": "cette diapositive mène maintenant à la nouvelle diapositive finale",
+      "newSlideRow": "{{id}} · diapositive finale sans texte (invokeOnlyActions)",
+      "whyTwoSlides": "Pourquoi une seconde diapositive : une attaque lancée sur la même diapositive que le texte démarre le combat aussitôt et masque le texte. La diapositive finale vide se déclenche après la fermeture du texte (a fonctionné dans le jeu).",
+      "blocked": "Impossible ici : cette diapositive mène à une autre ou a des réponses. Ouvrez-la depuis la dernière diapositive du dialogue, ou choisissez « Tout de suite ».",
+      "add": "Ajouter les actions",
+      "chipEndSlide": "Ajoute une diapositive finale",
+      "templates": {
+        "attackAfterLine": {
+          "name": "Embuscade de dragon : attaque après le texte",
+          "blurb": "Fait apparaître une escouade, puis lance le combat quand le joueur ferme cette diapositive."
+        },
+        "rewardOnClose": {
+          "name": "Récompense à la fermeture",
+          "blurb": "Donne de l'or, un objet ou de l'expérience quand le joueur ferme cette diapositive."
+        },
+        "revealGuard": {
+          "name": "Révéler un gardien",
+          "blurb": "Fait apparaître une escouade, dissipe le brouillard autour et y déplace la caméra."
+        },
+        "panAndReturn": {
+          "name": "Panoramique et retour",
+          "blurb": "Déplace la caméra vers un lieu, puis vers le héros à la fermeture."
+        }
+      }
+    },
     "squadUnits": {
       "sizeLabel": "Taille de l'escouade",
       "modeUnits": "Unités",

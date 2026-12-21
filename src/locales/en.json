@@ -3738,6 +3738,50 @@
     }
   },
   "actions": {
+    "workflow": {
+      "button": "Workflow template…",
+      "title": "Workflow templates",
+      "subtitle": "Ready-made action setups. The dialog and its text stay as they are.",
+      "searchPlaceholder": "Search workflow templates…",
+      "noResults": "No template matches.",
+      "triggerNote": "In a quest trigger or an interruption the list hides templates that add a slide or close actions.",
+      "setupTitle": "Set up: {{name}}",
+      "setupHint": "Only the action parameters. No dialog text, no portraits.",
+      "timingLabel": "Start the attack",
+      "timingClose": "When the player closes this slide",
+      "timingNow": "Right away",
+      "timingHint": "Right away hides the line, because the battle starts at once. That is why it is not the default.",
+      "changesTitle": "What gets changed",
+      "tagOpens": "OPENS",
+      "tagCloses": "CLOSES",
+      "tagList": "ADDS",
+      "tagNext": "NEXT",
+      "tagNewSlide": "NEW SLIDE",
+      "nextNote": "this slide now continues to the new end slide",
+      "newSlideRow": "{{id}} · end slide with no text (invokeOnlyActions)",
+      "whyTwoSlides": "Why a second slide: an attack fired on the same slide as the line starts the battle at once and hides the text. The empty end slide fires after the player closes the line (worked in the game).",
+      "blocked": "Not possible here: this slide continues to another slide or has answers. Open it from the last slide of the dialog, or choose \"Right away\".",
+      "add": "Add actions",
+      "chipEndSlide": "Adds an end slide",
+      "templates": {
+        "attackAfterLine": {
+          "name": "Dragon ambush: attack after the line",
+          "blurb": "Spawns a squad, then starts combat with it once the player closes this slide."
+        },
+        "rewardOnClose": {
+          "name": "Reward when the slide closes",
+          "blurb": "Gives gold, an item or experience after the player closes this slide."
+        },
+        "revealGuard": {
+          "name": "Reveal a guard",
+          "blurb": "Spawns a squad, lifts the fog around it and moves the camera to it."
+        },
+        "panAndReturn": {
+          "name": "Pan and return",
+          "blurb": "Moves the camera to a place, then back to the hero when the slide closes."
+        }
+      }
+    },
     "squadUnits": {
       "sizeLabel": "Size of the squad",
       "modeUnits": "Units",
