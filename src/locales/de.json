@@ -3730,6 +3730,32 @@
     }
   },
   "actions": {
+    "actionPicker": {
+      "title": "Aktion wählen",
+      "subtitle": "Was soll passieren? Wähle eine Aktion. Du kannst sie später ändern.",
+      "searchPlaceholder": "Suche nach dem, was du tun willst, z. B. „Kampf“, „Ressource“ oder „Zähler“",
+      "mostUsed": "Am häufigsten genutzt",
+      "recentlyUsed": "Zuletzt verwendet",
+      "recentNote": "Das siehst nur du. Die Liste füllt sich, wenn du Aktionen benutzt.",
+      "recentEmpty": "Noch nichts. Aktionen, die du benutzt, erscheinen hier.",
+      "categories": "Kategorien",
+      "showResultsIn": "Ergebnisse in",
+      "allCategories": "Alle Kategorien",
+      "resultCount": "Ergebnisse: {{count}}",
+      "noResults": "Keine Aktion passt. Versuche andere Wörter.",
+      "searchNote": "Die Suche liest auch die Beschreibungen, daher findet „Kampf“ Aktionen, deren Name das Wort nicht enthält.",
+      "inSentence": "Als Satz",
+      "fillIn": "Das trägst du ein",
+      "optional": "optional",
+      "details": "Technische Details",
+      "useAction": "{{name}} verwenden",
+      "cancel": "Abbrechen",
+      "customType": "Eine Aktion eingeben, die der Editor nicht kennt…",
+      "change": "Ändern",
+      "chooseAction": "Aktion wählen",
+      "keysHint": "Enter wählt die markierte Aktion. Pfeiltasten bewegen die Auswahl.",
+      "filteredNote": "Diese Liste nimmt nur bestimmte Aktionen an, deshalb werden nur diese gezeigt."
+    },
     "actionForm": {
       "actionType": "Aktionstyp",
       "randomSquad": "Zufällig",

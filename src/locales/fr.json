@@ -3783,6 +3783,32 @@
     }
   },
   "actions": {
+    "actionPicker": {
+      "title": "Choisir une action",
+      "subtitle": "Que doit-il se passer ? Choisissez-en une. Vous pourrez la changer plus tard.",
+      "searchPlaceholder": "Cherchez ce que vous voulez faire, p. ex. « combat », « ressource » ou « compteur »",
+      "mostUsed": "Les plus utilisées",
+      "recentlyUsed": "Utilisées récemment",
+      "recentNote": "Vous seul voyez ceci. La liste se remplit au fil de vos actions.",
+      "recentEmpty": "Rien pour l'instant. Les actions que vous utilisez apparaîtront ici.",
+      "categories": "Catégories",
+      "showResultsIn": "Afficher les résultats dans",
+      "allCategories": "Toutes les catégories",
+      "resultCount": "Résultats : {{count}}",
+      "noResults": "Aucune action ne correspond. Essayez d'autres mots.",
+      "searchNote": "La recherche lit aussi les descriptions : « combat » trouve des actions dont le nom n'a pas ce mot.",
+      "inSentence": "En une phrase",
+      "fillIn": "À renseigner",
+      "optional": "facultatif",
+      "details": "Détails techniques",
+      "useAction": "Utiliser {{name}}",
+      "cancel": "Annuler",
+      "customType": "Saisir une action que l'éditeur ne connaît pas…",
+      "change": "Changer",
+      "chooseAction": "Choisir une action",
+      "keysHint": "Entrée choisit l'action en surbrillance. Les flèches déplacent la sélection.",
+      "filteredNote": "Cette liste n'accepte que certaines actions, seules celles-ci sont affichées."
+    },
     "actionForm": {
       "actionType": "Type d'action",
       "randomSquad": "Aléatoire",

@@ -3837,6 +3837,32 @@
     }
   },
   "actions": {
+    "actionPicker": {
+      "title": "Wybierz akcję",
+      "subtitle": "Co ma się stać? Wybierz jedną. Możesz ją później zmienić.",
+      "searchPlaceholder": "Szukaj tego, co chcesz zrobić, np. „walk”, „zasób” lub „licznik”",
+      "mostUsed": "Najczęściej używane",
+      "recentlyUsed": "Ostatnio używane",
+      "recentNote": "Widzisz to tylko ty. Lista wypełnia się w miarę używania akcji.",
+      "recentEmpty": "Na razie nic. Używane akcje pojawią się tutaj.",
+      "categories": "Kategorie",
+      "showResultsIn": "Pokaż wyniki w",
+      "allCategories": "Wszystkie kategorie",
+      "resultCount": "Wyniki: {{count}}",
+      "noResults": "Żadna akcja nie pasuje. Spróbuj innych słów.",
+      "searchNote": "Wyszukiwanie czyta też opisy, więc „walka” znajdzie akcje, których nazwa nie zawiera tego słowa.",
+      "inSentence": "W jednym zdaniu",
+      "fillIn": "Do uzupełnienia",
+      "optional": "opcjonalnie",
+      "details": "Szczegóły techniczne",
+      "useAction": "Użyj: {{name}}",
+      "cancel": "Anuluj",
+      "customType": "Wpisz akcję, której edytor nie zna…",
+      "change": "Zmień",
+      "chooseAction": "Wybierz akcję",
+      "keysHint": "Enter wybiera zaznaczoną akcję. Strzałki przesuwają zaznaczenie.",
+      "filteredNote": "Ta lista przyjmuje tylko niektóre akcje, więc pokazano tylko je."
+    },
     "actionForm": {
       "actionType": "Typ akcji",
       "randomSquad": "Losowy",

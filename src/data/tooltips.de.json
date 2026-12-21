@@ -319,6 +319,165 @@
         "4": "Optionaler Name für den erzeugten Trupp, damit andere Bedingungen und Aktionen ihn ansprechen können. Bleibt das Feld leer, erzeugt der Editor beim Export einen (spawn_<Trupp>_<Knoten>_xxxx)."
       }
     },
+    "NextQuestAfterGroup": {
+      "summary": "Aktiviert eine Quest, sobald alle Unterquests einer Gruppe erledigt sind."
+    },
+    "NextSubGroupAfterGroup": {
+      "summary": "Aktiviert eine zweite Unterquest-Gruppe, sobald alle Unterquests der ersten erledigt sind."
+    },
+    "TriggerClear": {
+      "summary": "Lässt alle Bedingungen eines Triggers vergessen, dass sie erfüllt waren, damit er erneut auslösen kann."
+    },
+    "AutoSave": {
+      "summary": "Lässt das Spiel einen Autosave anlegen. Aktionen direkt danach werden nicht gespeichert."
+    },
+    "BreakInterruptions": {
+      "summary": "Beendet die aktuelle Unterbrechung, damit der normale Spielablauf weiterläuft. In Dialogen zusammen mit „Schritt zurück“ verwendet."
+    },
+    "StoryCounterPlus": {
+      "summary": "Erhöht einen Kampagnen-Story-Zähler. Nur für Kampagnenkarten."
+    },
+    "StoryCounterMinus": {
+      "summary": "Verringert einen Kampagnen-Story-Zähler. Nur für Kampagnenkarten."
+    },
+    "StoryCounterSet": {
+      "summary": "Setzt einen Kampagnen-Story-Zähler auf einen Wert. Nur für Kampagnenkarten."
+    },
+    "DialogIfHero": {
+      "summary": "Zeigt einen Dialog nur, wenn der gewählte Held ein bestimmter Held ist."
+    },
+    "DialogIfRes": {
+      "summary": "Zeigt einen Dialog nur, wenn die Ressource des Spielers eine Grenze erreicht."
+    },
+    "DialogIfCounter": {
+      "summary": "Zeigt einen Dialog nur, wenn ein lokaler Zähler eine Grenze erreicht."
+    },
+    "DialogIfItem": {
+      "summary": "Zeigt einen Dialog nur, wenn der gewählte Held einen bestimmten Gegenstand trägt."
+    },
+    "DialogOne": {
+      "summary": "Zeigt einen Dialog, aber nur einmal im weiteren Spiel."
+    },
+    "DialogOneIfHero": {
+      "summary": "Zeigt einen Dialog einmal, und nur wenn der gewählte Held ein bestimmter Held ist."
+    },
+    "DialogOneIfRes": {
+      "summary": "Zeigt einen Dialog einmal, und nur wenn die Ressource des Spielers eine Grenze erreicht."
+    },
+    "DialogOneIfCounter": {
+      "summary": "Zeigt einen Dialog einmal, und nur wenn ein lokaler Zähler eine Grenze erreicht."
+    },
+    "ShowFloatingUI": {
+      "summary": "Zeigt ein kleines, verblassendes Symbol mit Text über dem gewählten Helden."
+    },
+    "OpenUI": {
+      "summary": "Öffnet erzwungen ein Spielfenster, etwa Stufenaufstieg oder Zauberbuch."
+    },
+    "Guide": {
+      "summary": "Öffnet ein Tutorial-Fenster aus Folien."
+    },
+    "SideLose": {
+      "summary": "Lässt einen Spieler verlieren: Niederlagenmeldung, Helden entfernt, Objekte werden neutral."
+    },
+    "AddGlobalBuff": {
+      "summary": "Wendet einen kartenweiten Effekt an, zeitlich begrenzt oder dauerhaft."
+    },
+    "RemoveGlobalBuff": {
+      "summary": "Schaltet einen kartenweiten Effekt ab."
+    },
+    "MoveCameraToSelectHero": {
+      "summary": "Bewegt die Kamera zum gewählten Helden."
+    },
+    "CreateFogOfWar": {
+      "summary": "Bedeckt das Gebiet um einen Knoten mit Nebel des Krieges."
+    },
+    "UnlockSpell": {
+      "summary": "Schaltet einen Zauber im magischen Observatorium des Spielers frei."
+    },
+    "UnlockBuildingCity": {
+      "summary": "Erlaubt einer Burg, ein gesperrtes Gebäude zu bauen."
+    },
+    "CreateBuildingCity": {
+      "summary": "Baut sofort ein Gebäude in einer Burg."
+    },
+    "CaptureObject": {
+      "summary": "Gibt einem Spieler ein Objekt auf der Karte."
+    },
+    "LoseObject": {
+      "summary": "Macht ein Objekt wieder neutral und entfernt seinen Besitzer."
+    },
+    "EventBankRefresh": {
+      "summary": "Füllt ein bereits besuchtes Bankgebäude wieder auf."
+    },
+    "DeleteMarkerByNode": {
+      "summary": "Entfernt eine Triggerzone an einem Knoten."
+    },
+    "SetFlagEscape": {
+      "summary": "Erlaubt oder verbietet dem Trupp, zu fliehen statt zu kämpfen."
+    },
+    "SetFlagAutobattle": {
+      "summary": "Erlaubt oder verbietet, den Kampf des Trupps automatisch auszuwerten."
+    },
+    "ChangeCampaignDiplomacy": {
+      "summary": "Schaltet garantiertes freies Anwerben für einen Trupp ein oder aus."
+    },
+    "ChangeAlwaysDiplomacy": {
+      "summary": "Erlaubt oder verbietet dem Trupp, per Diplomatie einen Beitritt anzubieten."
+    },
+    "ChangeSquadReactionType": {
+      "summary": "Ändert die Stimmung eines Trupps und damit, wie wahrscheinlich er einen Beitritt anbietet."
+    },
+    "ReduceStrengthSquad": {
+      "summary": "Verkleinert einen Trupp um einen Prozentsatz. Er sinkt nie unter Größe 1."
+    },
+    "GiveUnitHeroPerMonth": {
+      "summary": "Gibt einem Helden Einheiten in Höhe eines Betrags mal der aktuellen Monatsnummer."
+    },
+    "GiveManaHero": {
+      "summary": "Fügt einem Helden Mana hinzu. Ein negativer Betrag entzieht Mana, höchstens bis 0."
+    },
+    "AddSkillAll": {
+      "summary": "Gibt allen Helden eines Spielers mit freiem Platz eine Fertigkeit."
+    },
+    "RemoveItem": {
+      "summary": "Entfernt den ersten Gegenstand mit einer bestimmten ID bei den Helden eines Spielers."
+    },
+    "StepBack": {
+      "summary": "Bewegt den gewählten Helden auf das Feld zurück, von dem er kam. Mit „Unterbrechungen abbrechen“ verwendet, um einen Kampf zu vermeiden."
+    },
+    "InitiateInteract": {
+      "summary": "Lässt den gewählten Helden mit einem Trupp oder Objekt interagieren, egal wie weit entfernt."
+    },
+    "InitiateAttack": {
+      "summary": "Startet einen Kampf zwischen dem gewählten Helden und einem Trupp, egal wie weit entfernt."
+    },
+    "ForceLastInteractObject": {
+      "summary": "Lässt den gewählten Helden erneut mit dem zuletzt benutzten Objekt des Spielers interagieren."
+    },
+    "ForceLastInteractSquad": {
+      "summary": "Lässt den gewählten Helden erneut mit dem zuletzt benutzten Trupp des Spielers interagieren."
+    },
+    "HeroInteractWorldObject": {
+      "summary": "Schickt einen Helden zum nächsten erreichbaren Objekt und lässt ihn damit interagieren. Technische Hilfsaktion."
+    },
+    "AiClearBanArea": {
+      "summary": "Hebt alle Sperrgebiete der KI auf."
+    },
+    "AiOnSelectHero": {
+      "summary": "Lässt die KI ihre Ziele neu planen, wie zu Beginn eines Tages."
+    },
+    "DisableAIHero": {
+      "summary": "Nimmt einen Helden aus der Kontrolle der KI. Vor dem Bewegen eines KI-Helden per Skript aufrufen."
+    },
+    "EnableAIHero": {
+      "summary": "Gibt einen Helden an die KI zurück, nachdem er deaktiviert wurde."
+    },
+    "EnableAiResurrect": {
+      "summary": "Schaltet die automatische Wiederbelebung für einen Helden ein. Nur Kampagnen-KI."
+    },
+    "DisableAiResurrect": {
+      "summary": "Schaltet die automatische Wiederbelebung für einen Helden aus. Nur Kampagnen-KI."
+    },
     "SpawnObject": {
       "summary": "Lässt ein interaktives Objekt an einem Knoten erscheinen.",
       "params": {

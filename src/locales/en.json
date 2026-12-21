@@ -3738,6 +3738,32 @@
     }
   },
   "actions": {
+    "actionPicker": {
+      "title": "Choose an action",
+      "subtitle": "What should happen? Pick one. You can change it later.",
+      "searchPlaceholder": "Search by what you want to do, e.g. \"fight\", \"resources\" or \"counter\"",
+      "mostUsed": "Most used",
+      "recentlyUsed": "Recently used",
+      "recentNote": "Only you see this. It fills as you use actions.",
+      "recentEmpty": "Nothing yet. Actions you use will show up here.",
+      "categories": "Categories",
+      "showResultsIn": "Show results in",
+      "allCategories": "All categories",
+      "resultCount": "Results: {{count}}",
+      "noResults": "No action matches. Try other words.",
+      "searchNote": "Search also reads the descriptions, so \"fight\" finds actions without that word in their name.",
+      "inSentence": "In a sentence",
+      "fillIn": "You will fill in",
+      "optional": "optional",
+      "details": "Technical details",
+      "useAction": "Use {{name}}",
+      "cancel": "Cancel",
+      "customType": "Type an action the editor does not know…",
+      "change": "Change",
+      "chooseAction": "Choose an action",
+      "keysHint": "Enter picks the highlighted action. Arrow keys move.",
+      "filteredNote": "This list only accepts some actions, so only those are shown."
+    },
     "actionForm": {
       "actionType": "Action type",
       "randomSquad": "Random",

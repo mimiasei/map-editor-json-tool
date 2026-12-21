@@ -319,6 +319,165 @@
         "4": "Nom facultatif du peloton généré, pour que d'autres conditions et actions puissent y faire référence. Laissé vide, l'éditeur en génère un (spawn_<peloton>_<nœud>_xxxx) à l'export."
       }
     },
+    "NextQuestAfterGroup": {
+      "summary": "Active une quête dès que toutes les sous-quêtes d'un groupe sont terminées."
+    },
+    "NextSubGroupAfterGroup": {
+      "summary": "Active un second groupe de sous-quêtes dès que toutes celles du premier groupe sont terminées."
+    },
+    "TriggerClear": {
+      "summary": "Fait oublier à toutes les conditions d'un déclencheur qu'elles ont été remplies, pour qu'il puisse se redéclencher."
+    },
+    "AutoSave": {
+      "summary": "Fait créer une sauvegarde automatique au jeu. Les actions juste après ne sont pas sauvegardées."
+    },
+    "BreakInterruptions": {
+      "summary": "Arrête l'interruption en cours pour que le jeu reprenne son cours normal. Utilisé dans les dialogues avec Pas en arrière."
+    },
+    "StoryCounterPlus": {
+      "summary": "Ajoute à un compteur d'histoire de campagne. Cartes de campagne uniquement."
+    },
+    "StoryCounterMinus": {
+      "summary": "Retire d'un compteur d'histoire de campagne. Cartes de campagne uniquement."
+    },
+    "StoryCounterSet": {
+      "summary": "Fixe un compteur d'histoire de campagne à une valeur. Cartes de campagne uniquement."
+    },
+    "DialogIfHero": {
+      "summary": "Affiche un dialogue seulement si le héros sélectionné est un héros précis."
+    },
+    "DialogIfRes": {
+      "summary": "Affiche un dialogue seulement si la ressource du joueur atteint une limite."
+    },
+    "DialogIfCounter": {
+      "summary": "Affiche un dialogue seulement si un compteur local atteint une limite."
+    },
+    "DialogIfItem": {
+      "summary": "Affiche un dialogue seulement si le héros sélectionné porte un objet précis."
+    },
+    "DialogOne": {
+      "summary": "Affiche un dialogue, mais une seule fois pour le reste de la partie."
+    },
+    "DialogOneIfHero": {
+      "summary": "Affiche un dialogue une seule fois, et seulement si le héros sélectionné est un héros précis."
+    },
+    "DialogOneIfRes": {
+      "summary": "Affiche un dialogue une seule fois, et seulement si la ressource du joueur atteint une limite."
+    },
+    "DialogOneIfCounter": {
+      "summary": "Affiche un dialogue une seule fois, et seulement si un compteur local atteint une limite."
+    },
+    "ShowFloatingUI": {
+      "summary": "Affiche une petite icône qui s'estompe, avec du texte, au-dessus du héros sélectionné."
+    },
+    "OpenUI": {
+      "summary": "Force l'ouverture d'un écran du jeu, comme la montée de niveau ou le grimoire."
+    },
+    "Guide": {
+      "summary": "Ouvre une fenêtre de tutoriel faite de diapositives."
+    },
+    "SideLose": {
+      "summary": "Fait perdre un joueur : message de défaite, héros retirés, objets devenant neutres."
+    },
+    "AddGlobalBuff": {
+      "summary": "Applique un effet sur toute la carte, pour une durée donnée ou en permanence."
+    },
+    "RemoveGlobalBuff": {
+      "summary": "Désactive un effet sur toute la carte."
+    },
+    "MoveCameraToSelectHero": {
+      "summary": "Déplace la caméra sur le héros sélectionné."
+    },
+    "CreateFogOfWar": {
+      "summary": "Couvre de brouillard de guerre la zone autour d'un nœud."
+    },
+    "UnlockSpell": {
+      "summary": "Débloque un sort dans l'observatoire magique du joueur."
+    },
+    "UnlockBuildingCity": {
+      "summary": "Permet à un château de construire un bâtiment verrouillé."
+    },
+    "CreateBuildingCity": {
+      "summary": "Construit immédiatement un bâtiment dans un château."
+    },
+    "CaptureObject": {
+      "summary": "Donne un objet de la carte à un joueur."
+    },
+    "LoseObject": {
+      "summary": "Rend un objet de nouveau neutre en retirant son propriétaire."
+    },
+    "EventBankRefresh": {
+      "summary": "Recharge un bâtiment de banque déjà visité."
+    },
+    "DeleteMarkerByNode": {
+      "summary": "Supprime une zone de déclenchement à un nœud."
+    },
+    "SetFlagEscape": {
+      "summary": "Autorise ou interdit au peloton de fuir au lieu de combattre."
+    },
+    "SetFlagAutobattle": {
+      "summary": "Autorise ou interdit de résoudre automatiquement le combat du peloton."
+    },
+    "ChangeCampaignDiplomacy": {
+      "summary": "Active ou désactive le ralliement libre garanti pour un peloton."
+    },
+    "ChangeAlwaysDiplomacy": {
+      "summary": "Autorise ou interdit au peloton de proposer de se rallier par la diplomatie."
+    },
+    "ChangeSquadReactionType": {
+      "summary": "Change l'humeur d'un peloton, donc la probabilité qu'il propose de se rallier."
+    },
+    "ReduceStrengthSquad": {
+      "summary": "Réduit un peloton d'un pourcentage. Il ne descend jamais sous la taille 1."
+    },
+    "GiveUnitHeroPerMonth": {
+      "summary": "Donne à un héros un nombre d'unités égal à une quantité fois le numéro du mois en cours."
+    },
+    "GiveManaHero": {
+      "summary": "Ajoute de la mana à un héros. Une quantité négative en retire, jusqu'à 0."
+    },
+    "AddSkillAll": {
+      "summary": "Donne une compétence à tous les héros d'un joueur qui ont un emplacement libre."
+    },
+    "RemoveItem": {
+      "summary": "Retire le premier objet portant un identifiant donné parmi les héros d'un joueur."
+    },
+    "StepBack": {
+      "summary": "Ramène le héros sélectionné sur la case d'où il venait. Utilisé avec Interrompre les interruptions pour éviter un combat."
+    },
+    "InitiateInteract": {
+      "summary": "Fait interagir le héros sélectionné avec un peloton ou un objet, quelle que soit la distance."
+    },
+    "InitiateAttack": {
+      "summary": "Lance un combat entre le héros sélectionné et un peloton, quelle que soit la distance."
+    },
+    "ForceLastInteractObject": {
+      "summary": "Fait interagir de nouveau le héros sélectionné avec le dernier objet utilisé par le joueur."
+    },
+    "ForceLastInteractSquad": {
+      "summary": "Fait interagir de nouveau le héros sélectionné avec le dernier peloton utilisé par le joueur."
+    },
+    "HeroInteractWorldObject": {
+      "summary": "Envoie un héros vers l'objet disponible le plus proche et le fait interagir avec. Aide technique."
+    },
+    "AiClearBanArea": {
+      "summary": "Débloque toutes les zones interdites à l'IA."
+    },
+    "AiOnSelectHero": {
+      "summary": "Fait replanifier ses objectifs à l'IA, comme au début d'une journée."
+    },
+    "DisableAIHero": {
+      "summary": "Retire un héros du contrôle de l'IA. À faire avant de déplacer un héros IA par script."
+    },
+    "EnableAIHero": {
+      "summary": "Rend un héros à l'IA après qu'il a été désactivé."
+    },
+    "EnableAiResurrect": {
+      "summary": "Active la résurrection automatique pour un héros. IA de campagne uniquement."
+    },
+    "DisableAiResurrect": {
+      "summary": "Désactive la résurrection automatique pour un héros. IA de campagne uniquement."
+    },
     "SpawnObject": {
       "summary": "Fait apparaître un objet interactif à un nœud.",
       "params": {

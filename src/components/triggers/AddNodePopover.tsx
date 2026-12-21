@@ -10,10 +10,9 @@ import {
   CommandList,
 } from '@/components/ui/command'
 import { CONDITION_LIST } from '@/schema/conditions'
-import { ACTION_LIST, ACTION_CATEGORIES } from '@/schema/actions'
+import ActionPickerDialog from '@/components/actions/ActionPickerDialog'
 import {
   CONDITION_UI_CATEGORIES,
-  getActionCategoryIcon,
   getRecentTypes,
   recordRecentType,
   HIDDEN_CONDITION_TYPES,
@@ -66,50 +65,67 @@ function matchTier(item: Item, q: string): MatchTier {
   return 0
 }
 
-export default function AddNodePopover({ kind, onPick, children, subjectKey }: Props) {
+/** Actions are chosen in the full picker dialog (the same one ActionForm uses); conditions keep this small search popover. */
+export default function AddNodePopover(props: Props) {
+  return props.kind === 'action' ? <AddActionButton {...props} /> : <AddConditionPopover {...props} />
+}
+
+function AddActionButton({ onPick, children, subjectKey }: Props) {
+  const { t } = useTranslation()
+  const [open, setOpen] = useState(false)
+  const suggested = useMemo(() => {
+    if (!subjectKey) return undefined
+    return {
+      heading: t(`triggers.subjects.${subjectKey}`),
+      items: SUBJECT_DEFS[subjectKey].verbs.filter((v) => v.kind === 'action').map((v) => ({ type: v.type, paramIndex: v.paramIndex })),
+    }
+  }, [subjectKey, t])
+  return (
+    <>
+      <span className="contents" onClick={() => setOpen(true)}>
+        {children}
+      </span>
+      <ActionPickerDialog open={open} onOpenChange={setOpen} onPick={onPick} hiddenTypes={HIDDEN_ACTION_TYPES} suggested={suggested} />
+    </>
+  )
+}
+
+function AddConditionPopover({ onPick, children, subjectKey }: Props) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
 
-  const groups = useMemo<Group[]>(() => {
-    if (kind === 'condition') {
-      return CONDITION_UI_CATEGORIES.map((cat) => ({
+  const groups = useMemo<Group[]>(
+    () =>
+      CONDITION_UI_CATEGORIES.map((cat) => ({
         label: t(`triggers.conditionCategories.${cat.id}`),
         icon: cat.icon,
         items: CONDITION_LIST.filter((c) => cat.types.includes(c.type) && !HIDDEN_CONDITION_TYPES.has(c.type)).map(toItem),
-      }))
-    }
-    return ACTION_CATEGORIES.map((cat) => ({
-      label: cat,
-      icon: getActionCategoryIcon(cat),
-      items: ACTION_LIST.filter((a) => a.category === cat && !HIDDEN_ACTION_TYPES.has(a.type)).map(toItem),
-    }))
-  }, [kind, t])
+      })),
+    [t],
+  )
 
   const recent = useMemo<Item[]>(() => {
     if (!open) return []
-    const all = kind === 'condition' ? CONDITION_LIST : ACTION_LIST
-    const hidden = kind === 'condition' ? HIDDEN_CONDITION_TYPES : HIDDEN_ACTION_TYPES
-    return getRecentTypes(kind)
-      .map((type) => all.find((d) => d.type === type))
-      .filter((d): d is (typeof all)[number] => !!d && !hidden.has(d.type))
+    return getRecentTypes('condition')
+      .map((type) => CONDITION_LIST.find((d) => d.type === type))
+      .filter((d): d is (typeof CONDITION_LIST)[number] => !!d && !HIDDEN_CONDITION_TYPES.has(d.type))
       .map(toItem)
-  }, [kind, open])
+  }, [open])
 
   const suggested = useMemo<Item[]>(() => {
     if (!subjectKey) return []
-    const all = kind === 'condition' ? CONDITION_LIST : ACTION_LIST
     return SUBJECT_DEFS[subjectKey].verbs
-      .filter((v) => v.kind === kind)
+      .filter((v) => v.kind === 'condition')
       .map((v): Item | null => {
-        const def = all.find((d) => d.type === v.type)
+        const def = CONDITION_LIST.find((d) => d.type === v.type)
         return def ? { ...toItem(def), paramIndex: v.paramIndex } : null
       })
       .filter((item): item is Item => !!item)
-  }, [kind, subjectKey])
+  }, [subjectKey])
 
   const handlePick = (type: string, prefillParamIndex?: number) => {
-    recordRecentType(kind, type)
+    recordRecentType('condition', type)
     onPick(type, prefillParamIndex)
     setOpen(false)
   }
@@ -147,7 +163,7 @@ export default function AddNodePopover({ kind, onPick, children, subjectKey }: P
       <PopoverTrigger asChild>{children}</PopoverTrigger>
       <PopoverContent className="w-80 p-0" align="start">
         <Command shouldFilter={false}>
-          <CommandInput placeholder={t(kind === 'condition' ? 'triggers.addNodePopover.searchConditions' : 'triggers.addNodePopover.searchActions')} value={query} onValueChange={setQuery} />
+          <CommandInput placeholder={t('triggers.addNodePopover.searchConditions')} value={query} onValueChange={setQuery} />
           <CommandList className="max-h-80">
             <CommandEmpty>{t('catalog.gameDatabaseDialog.noMatches')}</CommandEmpty>
             {shownSuggested.length > 0 && subjectKey && (

@@ -319,6 +319,165 @@
         "4": "Valgfritt navn på den spawnede troppen, slik at andre betingelser og handlinger kan referere til den. Hvis feltet er tomt, lager editoren et (spawn_<tropp>_<node>_xxxx) ved eksport."
       }
     },
+    "NextQuestAfterGroup": {
+      "summary": "Aktiverer et oppdrag når alle underoppdragene i en gruppe er ferdige."
+    },
+    "NextSubGroupAfterGroup": {
+      "summary": "Aktiverer en ny gruppe underoppdrag når alle underoppdragene i den første gruppen er ferdige."
+    },
+    "TriggerClear": {
+      "summary": "Får alle betingelsene i en trigger til å glemme at de var oppfylt, slik at den kan utløses igjen."
+    },
+    "AutoSave": {
+      "summary": "Får spillet til å lage en autolagring. Handlinger rett etter blir ikke lagret."
+    },
+    "BreakInterruptions": {
+      "summary": "Stopper det pågående avbruddet slik at spillet går videre som vanlig. Brukes i dialoger sammen med Ett steg tilbake."
+    },
+    "StoryCounterPlus": {
+      "summary": "Legger til en kampanjehistorie-teller. Bare for kampanjekart."
+    },
+    "StoryCounterMinus": {
+      "summary": "Trekker fra en kampanjehistorie-teller. Bare for kampanjekart."
+    },
+    "StoryCounterSet": {
+      "summary": "Setter en kampanjehistorie-teller til en verdi. Bare for kampanjekart."
+    },
+    "DialogIfHero": {
+      "summary": "Viser en dialog bare hvis den valgte helten er en bestemt helt."
+    },
+    "DialogIfRes": {
+      "summary": "Viser en dialog bare hvis spillerens ressurs oppfyller en grense."
+    },
+    "DialogIfCounter": {
+      "summary": "Viser en dialog bare hvis en lokal teller oppfyller en grense."
+    },
+    "DialogIfItem": {
+      "summary": "Viser en dialog bare hvis den valgte helten bærer en bestemt gjenstand."
+    },
+    "DialogOne": {
+      "summary": "Viser en dialog, men bare én gang resten av spillet."
+    },
+    "DialogOneIfHero": {
+      "summary": "Viser en dialog én gang, og bare hvis den valgte helten er en bestemt helt."
+    },
+    "DialogOneIfRes": {
+      "summary": "Viser en dialog én gang, og bare hvis spillerens ressurs oppfyller en grense."
+    },
+    "DialogOneIfCounter": {
+      "summary": "Viser en dialog én gang, og bare hvis en lokal teller oppfyller en grense."
+    },
+    "ShowFloatingUI": {
+      "summary": "Viser et lite ikon som toner ut, med tekst, over den valgte helten."
+    },
+    "OpenUI": {
+      "summary": "Tvinger åpning av en skjerm i spillet, som nivåoppgang eller trylleboken."
+    },
+    "Guide": {
+      "summary": "Åpner et opplæringsvindu satt sammen av lysbilder."
+    },
+    "SideLose": {
+      "summary": "Får en spiller til å tape: tapsmelding, helter fjernes, objekter blir nøytrale."
+    },
+    "AddGlobalBuff": {
+      "summary": "Bruker en effekt på hele kartet, for en bestemt tid eller for alltid."
+    },
+    "RemoveGlobalBuff": {
+      "summary": "Slår av en effekt på hele kartet."
+    },
+    "MoveCameraToSelectHero": {
+      "summary": "Flytter kameraet til den valgte helten."
+    },
+    "CreateFogOfWar": {
+      "summary": "Dekker området rundt en node med krigståke."
+    },
+    "UnlockSpell": {
+      "summary": "Låser opp en trylleformel i spillerens magiske observatorium."
+    },
+    "UnlockBuildingCity": {
+      "summary": "Lar en borg bygge en bygning som var låst."
+    },
+    "CreateBuildingCity": {
+      "summary": "Bygger en bygning i en borg med en gang."
+    },
+    "CaptureObject": {
+      "summary": "Gir et objekt på kartet til en spiller."
+    },
+    "LoseObject": {
+      "summary": "Gjør et objekt nøytralt igjen og fjerner eieren."
+    },
+    "EventBankRefresh": {
+      "summary": "Fyller opp en bank som allerede er besøkt."
+    },
+    "DeleteMarkerByNode": {
+      "summary": "Fjerner én triggersone ved en node."
+    },
+    "SetFlagEscape": {
+      "summary": "Tillater eller forbyr at troppen flykter i stedet for å slåss."
+    },
+    "SetFlagAutobattle": {
+      "summary": "Tillater eller forbyr at troppens kamp avgjøres automatisk."
+    },
+    "ChangeCampaignDiplomacy": {
+      "summary": "Slår garantert gratis tilslutning av eller på for en tropp."
+    },
+    "ChangeAlwaysDiplomacy": {
+      "summary": "Tillater eller forbyr at troppen tilbyr å bli med gjennom diplomati."
+    },
+    "ChangeSquadReactionType": {
+      "summary": "Endrer stemningen til en tropp, som endrer hvor sannsynlig det er at den tilbyr å bli med."
+    },
+    "ReduceStrengthSquad": {
+      "summary": "Krymper en tropp med en prosent. Den går aldri under størrelse 1."
+    },
+    "GiveUnitHeroPerMonth": {
+      "summary": "Gir en helt enheter lik et antall ganger månedsnummeret."
+    },
+    "GiveManaHero": {
+      "summary": "Legger til mana hos en helt. Et negativt tall fjerner mana, ned til 0."
+    },
+    "AddSkillAll": {
+      "summary": "Gir en ferdighet til alle heltene til en spiller som har en ledig plass."
+    },
+    "RemoveItem": {
+      "summary": "Fjerner den første gjenstanden med en gitt id hos heltene til en spiller."
+    },
+    "StepBack": {
+      "summary": "Flytter den valgte helten tilbake til ruten den kom fra. Brukes med Avbryt avbrudd for å unngå en kamp."
+    },
+    "InitiateInteract": {
+      "summary": "Får den valgte helten til å samhandle med en tropp eller et objekt, uansett avstand."
+    },
+    "InitiateAttack": {
+      "summary": "Starter en kamp mellom den valgte helten og en tropp, uansett avstand."
+    },
+    "ForceLastInteractObject": {
+      "summary": "Får den valgte helten til å samhandle igjen med det siste objektet spilleren brukte."
+    },
+    "ForceLastInteractSquad": {
+      "summary": "Får den valgte helten til å samhandle igjen med den siste troppen spilleren brukte."
+    },
+    "HeroInteractWorldObject": {
+      "summary": "Sender en helt til det nærmeste tilgjengelige objektet og lar den samhandle med det. En teknisk hjelpehandling."
+    },
+    "AiClearBanArea": {
+      "summary": "Opphever alle områder KI-en var utestengt fra."
+    },
+    "AiOnSelectHero": {
+      "summary": "Får KI-en til å planlegge målene sine på nytt, som ved starten av en dag."
+    },
+    "DisableAIHero": {
+      "summary": "Tar en helt ut av KI-ens kontroll. Gjør dette før en KI-helt flyttes med skript."
+    },
+    "EnableAIHero": {
+      "summary": "Gir en helt tilbake til KI-en etter at den var slått av."
+    },
+    "EnableAiResurrect": {
+      "summary": "Slår på automatisk gjenoppliving for en helt. Bare kampanje-KI."
+    },
+    "DisableAiResurrect": {
+      "summary": "Slår av automatisk gjenoppliving for en helt. Bare kampanje-KI."
+    },
     "SpawnObject": {
       "summary": "Spawner et interaktivt objekt ved en node.",
       "params": {

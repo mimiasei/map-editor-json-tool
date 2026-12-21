@@ -1,19 +1,17 @@
 import type { Action } from '@/types/scenario'
-import { ACTION_REGISTRY, ACTION_LIST, ACTION_CATEGORIES } from '@/schema/actions'
+import { ACTION_REGISTRY } from '@/schema/actions'
 import { useScenarioStore } from '@/store/useScenarioStore'
 import { useMapContextStore } from '@/store/useMapContextStore'
 import { useCatalogStore } from '@/store/useCatalogStore'
 import { resolveCastleFaction, getBuildingOptions, getBuildingLevelNames } from '@/lib/building-options'
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import type { ParamDef } from '@/schema/conditions'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import {
   Select,
   SelectContent,
-  SelectGroup,
   SelectItem,
-  SelectLabel,
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
@@ -27,6 +25,9 @@ import EntityCombobox from '@/components/common/EntityCombobox'
 import { RANDOM_SQUAD_SID, defaultParamValues } from '@/lib/random-squad-template'
 import MapEntityCombobox from '@/components/common/MapEntityCombobox'
 import HelpTooltip from '@/components/ui/HelpTooltip'
+import ActionPickerDialog, { CUSTOM_ACTION_TYPE } from '@/components/actions/ActionPickerDialog'
+import { getActionCategoryIcon } from '@/lib/trigger-visual'
+import { useTooltips } from '@/hooks/useGuideData'
 import { duplicateAction, definedEntityNames } from '@/lib/action-duplicate'
 import { useDialogActionCascadeGuard } from '@/hooks/useDialogActionCascadeGuard'
 import { useTranslation } from 'react-i18next'
@@ -64,6 +65,8 @@ export default function ActionForm({ action, onChange, onRemove, onPickFromMap, 
   const scenario = useScenarioStore((s) => s.scenario)
   const placedObjects = useMapContextStore((s) => s.context?.placedObjects)
   const catalog = useCatalogStore((s) => s.catalog)
+  const tooltips = useTooltips()
+  const [pickerOpen, setPickerOpen] = useState(false)
   const entityCoordsMap = useMemo(() => {
     const map = new Map<string, string>()
     for (const e of entities ?? []) {
@@ -96,7 +99,7 @@ export default function ActionForm({ action, onChange, onRemove, onPickFromMap, 
   const randomSquadEntries = useMemo(() => [{ id: RANDOM_SQUAD_SID, label: t('actions.actionForm.randomSquad') }], [t])
 
   const updateType = (type: string) => {
-    if (type === '__custom__') {
+    if (type === CUSTOM_ACTION_TYPE) {
       onChange({ a: '', p: [] })
     } else {
       const newDef = ACTION_REGISTRY[type]
@@ -114,7 +117,8 @@ export default function ActionForm({ action, onChange, onRemove, onPickFromMap, 
   const removeParam = (i: number) =>
     onChange({ ...action, p: (action.p ?? []).filter((_, j) => j !== i) })
 
-  const selectValue = isCustom ? '__custom__' : action.a
+  const CategoryIcon = getActionCategoryIcon(def?.category ?? '')
+  const blurb = def ? (tooltips.actions[def.type]?.summary ?? def.description) : ''
 
   return (
     <div className="rounded-md border border-border bg-card p-3 space-y-3">
@@ -126,33 +130,28 @@ export default function ActionForm({ action, onChange, onRemove, onPickFromMap, 
             {!isCustom && <HelpTooltip category="actions" id={action.a} />}
           </div>
           <div className="flex gap-2">
-            <Select value={selectValue} onValueChange={updateType}>
-              <SelectTrigger className="w-56">
-                <SelectValue placeholder={t('dialogs.dialogConditionForm.selectType')} />
-              </SelectTrigger>
-              <SelectContent>
-                {ACTION_CATEGORIES.map((cat) => {
-                  const inCategory = ACTION_LIST.filter(
-                    (a) => a.category === cat && (!typeFilter || typeFilter(a.type)),
-                  )
-                  if (inCategory.length === 0) return null
-                  return (
-                    <SelectGroup key={cat}>
-                      <SelectLabel>{cat}</SelectLabel>
-                      {inCategory.map((a) => (
-                        <SelectItem key={a.type} value={a.type}>
-                          {a.label}
-                        </SelectItem>
-                      ))}
-                    </SelectGroup>
-                  )
-                })}
-                <SelectGroup>
-                  <SelectLabel>{t('mapGrid.objectBrowserPanel.sizeOther')}</SelectLabel>
-                  <SelectItem value="__custom__">{t('dialogs.dialogConditionForm.customUnknownType')}</SelectItem>
-                </SelectGroup>
-              </SelectContent>
-            </Select>
+            <button
+              type="button"
+              onClick={() => setPickerOpen(true)}
+              className={`flex min-w-0 items-center gap-3 rounded-md border border-input bg-background px-3 py-2 text-left transition-colors hover:bg-accent/50 ${isCustom ? 'w-72 shrink-0' : 'flex-1'}`}
+            >
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+                <CategoryIcon className="h-[18px] w-[18px]" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-semibold">{def ? def.label : t('dialogs.dialogConditionForm.customUnknownType')}</span>
+                {blurb && <span className="line-clamp-2 text-xs text-muted-foreground">{blurb}</span>}
+              </span>
+              <span className="shrink-0 rounded-md bg-muted px-2.5 py-1 text-xs font-medium">{t('actions.actionPicker.change')}</span>
+            </button>
+            <ActionPickerDialog
+              open={pickerOpen}
+              onOpenChange={setPickerOpen}
+              current={isCustom ? undefined : action.a}
+              onPick={(type) => updateType(type)}
+              typeFilter={typeFilter}
+              allowCustom
+            />
             {isCustom && (
               <Input
                 value={action.a}
@@ -162,9 +161,6 @@ export default function ActionForm({ action, onChange, onRemove, onPickFromMap, 
               />
             )}
           </div>
-          {def && (
-            <p className="text-xs text-muted-foreground">{def.description}</p>
-          )}
         </div>
         {onDuplicate && (
           <Button

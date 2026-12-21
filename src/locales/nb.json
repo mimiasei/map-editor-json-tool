@@ -3730,6 +3730,32 @@
     }
   },
   "actions": {
+    "actionPicker": {
+      "title": "Velg en handling",
+      "subtitle": "Hva skal skje? Velg én. Du kan endre den senere.",
+      "searchPlaceholder": "Søk etter det du vil gjøre, f.eks. «kamp», «ressurs» eller «teller»",
+      "mostUsed": "Mest brukt",
+      "recentlyUsed": "Nylig brukt",
+      "recentNote": "Bare du ser dette. Listen fylles når du bruker handlinger.",
+      "recentEmpty": "Ingenting ennå. Handlinger du bruker vises her.",
+      "categories": "Kategorier",
+      "showResultsIn": "Vis resultater i",
+      "allCategories": "Alle kategorier",
+      "resultCount": "Treff: {{count}}",
+      "noResults": "Ingen handling passer. Prøv andre ord.",
+      "searchNote": "Søket leser også beskrivelsene, så «kamp» finner handlinger uten det ordet i navnet.",
+      "inSentence": "I en setning",
+      "fillIn": "Du fyller inn",
+      "optional": "valgfritt",
+      "details": "Tekniske detaljer",
+      "useAction": "Bruk {{name}}",
+      "cancel": "Avbryt",
+      "customType": "Skriv inn en handling editoren ikke kjenner…",
+      "change": "Endre",
+      "chooseAction": "Velg en handling",
+      "keysHint": "Enter velger den merkede handlingen. Piltaster flytter.",
+      "filteredNote": "Denne listen tar bare imot noen handlinger, så bare de vises."
+    },
     "actionForm": {
       "actionType": "Handlingstype",
       "randomSquad": "Tilfeldig",
