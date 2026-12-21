@@ -7,11 +7,14 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import MessageTemplateForm from '@/components/guides/MessageTemplateForm'
-import { AlertTriangle, ArrowLeft, ArrowRight, MessageSquare, ScrollText } from '@/components/ui/icons'
+import ConversationTemplateForm from '@/components/guides/ConversationTemplateForm'
+import { AlertTriangle, ArrowLeft, ArrowRight, GitBranch, MessageSquare, ScrollText } from '@/components/ui/icons'
 import { EMPTY_MESSAGE, generateMessage, validateMessage, whenParts, type MessageInput } from '@/lib/message-template'
+import { emptyConversation, generateConversation, treeStats, validateConversation, type ConversationInput } from '@/lib/conversation-template'
 import { cn } from '@/lib/utils'
 
 const MESSAGE_ID = '__message'
+const CONVERSATION_ID = '__conversation'
 
 interface Props {
   open: boolean
@@ -29,6 +32,11 @@ export default function TemplatePickerDialog({ open, onOpenChange }: Props) {
   const [message, setMessage] = useState<MessageInput>(EMPTY_MESSAGE)
   const isMessage = selectedId === MESSAGE_ID
   const messageErrors = validateMessage(message)
+  const [conversation, setConversation] = useState<ConversationInput>(emptyConversation)
+  const isConversation = selectedId === CONVERSATION_ID
+  const conversationErrors = validateConversation(conversation)
+  // Both quick templates share the header, footer and back button.
+  const isQuick = isMessage || isConversation
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -42,6 +50,17 @@ export default function TemplatePickerDialog({ open, onOpenChange }: Props) {
     setDialogFlow(result.dialogFlow.id, result.dialogFlow)
     appendGeneratedContent(result.quest, [])
     setMessage(EMPTY_MESSAGE)
+    setSelectedId(null)
+    onOpenChange(false)
+  }
+
+  const handleAddConversation = () => {
+    const { scenario, dialogs, mapName, appendGeneratedContent } = useScenarioStore.getState()
+    const result = generateConversation(conversation, mapName, { quests: scenario.quests.map((q) => q.sid), dialogs: Object.keys(dialogs) })
+    setLocalizationBatch(result.localizationTokens)
+    setDialogFlow(result.dialogFlow.id, result.dialogFlow)
+    appendGeneratedContent(result.quest, [])
+    setConversation(emptyConversation())
     setSelectedId(null)
     onOpenChange(false)
   }
@@ -131,21 +150,23 @@ export default function TemplatePickerDialog({ open, onOpenChange }: Props) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className={cn('max-h-[90vh] grid-rows-[auto_minmax(0,1fr)_auto] gap-0 overflow-hidden p-0', isMessage ? 'max-w-4xl' : 'max-w-3xl')}>
+      <DialogContent className={cn('max-h-[90vh] grid-rows-[auto_minmax(0,1fr)_auto] gap-0 overflow-hidden p-0', isConversation ? 'max-w-5xl' : isMessage ? 'max-w-4xl' : 'max-w-3xl')}>
         <DialogHeader className="flex-row items-center gap-3.5 space-y-0 px-7 py-5 text-left">
-          {isMessage && (
+          {isQuick && (
             <Button variant="outline" size="icon" className="h-8 w-8 shrink-0" onClick={() => setSelectedId(null)} aria-label={t('tree.scriptTemplateDialog.back')}>
               <ArrowLeft className="h-4 w-4" />
             </Button>
           )}
           <div className="space-y-0.5">
-            <DialogTitle className="text-xl">{isMessage ? t(`${P}message.name`) : t(`${P}title`)}</DialogTitle>
-            <DialogDescription>{isMessage ? t(`${P}message.subtitle`) : t(`${P}subtitle`)}</DialogDescription>
+            <DialogTitle className="text-xl">{isConversation ? t(`${P}conversation.name`) : isMessage ? t(`${P}message.name`) : t(`${P}title`)}</DialogTitle>
+            <DialogDescription>{isConversation ? t(`${P}conversation.subtitle`) : isMessage ? t(`${P}message.subtitle`) : t(`${P}subtitle`)}</DialogDescription>
           </div>
         </DialogHeader>
 
         <div className="space-y-5 overflow-y-auto px-7 pb-5 pt-1">
-          {isMessage ? (
+          {isConversation ? (
+            <ConversationTemplateForm value={conversation} onChange={setConversation} />
+          ) : isMessage ? (
             <MessageTemplateForm value={message} onChange={setMessage} />
           ) : (
             <>
@@ -154,6 +175,7 @@ export default function TemplatePickerDialog({ open, onOpenChange }: Props) {
                   <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{t(`${P}addToProject`)}</span>
                   <span className="rounded-full bg-accent px-2 py-0.5 text-[11px] font-medium text-accent-foreground">{t(`${P}keepsWork`)}</span>
                 </p>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <button
                   type="button"
                   onClick={() => setSelectedId(MESSAGE_ID)}
@@ -170,6 +192,23 @@ export default function TemplatePickerDialog({ open, onOpenChange }: Props) {
                     {t(`${P}setUp`)} <ArrowRight className="h-3.5 w-3.5" />
                   </span>
                 </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedId(CONVERSATION_ID)}
+                  className="flex w-full flex-col gap-2.5 rounded-lg border border-border bg-card p-3.5 text-left transition-colors hover:border-primary/50"
+                >
+                  <span className="flex items-center gap-2.5">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground">
+                      <GitBranch className="h-4 w-4" />
+                    </span>
+                    <span className="text-sm font-semibold">{t(`${P}conversation.name`)}</span>
+                  </span>
+                  <span className="text-xs leading-[17px] text-muted-foreground">{t(`${P}conversation.description`)}</span>
+                  <span className="flex items-center gap-1.5 text-sm font-medium text-accent-foreground">
+                    {t(`${P}setUp`)} <ArrowRight className="h-3.5 w-3.5" />
+                  </span>
+                </button>
+                </div>
               </section>
 
               <div className="h-px bg-border" />
@@ -197,7 +236,16 @@ export default function TemplatePickerDialog({ open, onOpenChange }: Props) {
 
         <div className="flex items-center gap-3 border-t border-border bg-card px-7 py-4">
           <div className="min-w-0 flex-1">
-            {isMessage ? (
+            {isConversation ? (
+              <>
+                <p className="text-xs font-medium">{t(`${P}message.summary`, { when: whenParts(conversation, t) })}</p>
+                <p className="text-[11px] text-muted-foreground">
+                  {conversationErrors.length > 0
+                    ? t(`${P}conversation.${conversationErrors[0]}`)
+                    : t(`${P}conversation.summaryAdds`, { slides: treeStats(conversation.root).lines })}
+                </p>
+              </>
+            ) : isMessage ? (
               <>
                 <p className="text-xs font-medium">{t(`${P}message.summary`, { when: whenParts(message, t) })}</p>
                 <p className="text-[11px] text-muted-foreground">{messageErrors.length > 0 ? t(`${P}message.${messageErrors[0]}`) : t(`${P}message.summaryAdds`)}</p>
@@ -211,7 +259,7 @@ export default function TemplatePickerDialog({ open, onOpenChange }: Props) {
               )
             )}
           </div>
-          {isMessage && (
+          {isQuick && (
             <Button variant="outline" data-skin-large onClick={() => setSelectedId(null)}>
               {t('tree.scriptTemplateDialog.back')}
             </Button>
@@ -219,7 +267,11 @@ export default function TemplatePickerDialog({ open, onOpenChange }: Props) {
           <Button variant="outline" data-skin-large onClick={() => onOpenChange(false)}>
             {t('shared.cancel')}
           </Button>
-          {isMessage ? (
+          {isConversation ? (
+            <Button data-skin-large onClick={handleAddConversation} disabled={conversationErrors.length > 0}>
+              {t(`${P}add`)}
+            </Button>
+          ) : isMessage ? (
             <Button data-skin-large onClick={handleAddMessage} disabled={messageErrors.length > 0}>
               {t(`${P}add`)}
             </Button>

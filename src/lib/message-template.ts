@@ -37,17 +37,39 @@ export function validateMessage(input: MessageInput): MessageError[] {
   return errors
 }
 
+/** First `<map>_<kind>_<n>` that no quest or dialog uses. Every sid starts with the map's name so two maps' dialogs never overwrite each other in the game (CLAUDE.md). */
+export function freeTemplateSid(kind: string, mapName: string, existing: { quests: string[]; dialogs: string[] }): string {
+  const prefix = `${mapNameSnakeCase(mapName)}_${kind}_`
+  const taken = new Set([...existing.quests, ...existing.dialogs])
+  let n = 1
+  while (taken.has(`${prefix}${n}`) || taken.has(`${prefix}${n}_dialog`)) n++
+  return `${prefix}${n}`
+}
+
+/** Hidden quest that opens `dialogSid` at the chosen turn start. */
+export function turnQuest(questSid: string, dialogSid: string, when: Pick<MessageInput, 'month' | 'week' | 'day'>, comment: string): Quest {
+  return {
+    sid: questSid,
+    hidden: true,
+    activeOnStart: true,
+    comment,
+    subQuests: [
+      {
+        sid: '1',
+        activeOnStart: true,
+        comment,
+        triggers: [{ conditions: [{ c: 'AnyStartTurn', p: [when.month, when.week, when.day] }], actions: [{ a: 'Dialog', p: [dialogSid] }] }],
+      },
+    ],
+  }
+}
+
 export function generateMessage(
   input: MessageInput,
   mapName: string,
   existing: { quests: string[]; dialogs: string[] },
 ): { quest: Quest; dialogFlow: DialogFlow; localizationTokens: Record<string, string> } {
-  // Every sid starts with the map's name so two maps' dialogs never overwrite each other in the game (CLAUDE.md).
-  const prefix = `${mapNameSnakeCase(mapName)}_message_`
-  const taken = new Set([...existing.quests, ...existing.dialogs])
-  let n = 1
-  while (taken.has(`${prefix}${n}`) || taken.has(`${prefix}${n}_dialog`)) n++
-  const questSid = `${prefix}${n}`
+  const questSid = freeTemplateSid('message', mapName, existing)
   const dialogSid = `${questSid}_dialog`
   const textSid = `${dialogSid}_text`
   const titleSid = `${dialogSid}_title`
@@ -72,22 +94,7 @@ export function generateMessage(
     ],
   }
 
-  const quest: Quest = {
-    sid: questSid,
-    hidden: true,
-    activeOnStart: true,
-    comment: COMMENT,
-    subQuests: [
-      {
-        sid: '1',
-        activeOnStart: true,
-        comment: COMMENT,
-        triggers: [{ conditions: [{ c: 'AnyStartTurn', p: [input.month, input.week, input.day] }], actions: [{ a: 'Dialog', p: [dialogSid] }] }],
-      },
-    ],
-  }
-
-  return { quest, dialogFlow, localizationTokens }
+  return { quest: turnQuest(questSid, dialogSid, input, COMMENT), dialogFlow, localizationTokens }
 }
 
 const MESSAGE_KEYS = 'guides.templatePickerDialog.message.'
