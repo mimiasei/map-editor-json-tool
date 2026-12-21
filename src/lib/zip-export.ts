@@ -5,6 +5,7 @@ import type { CustomMapObjectDefinition } from '@/types/custom-map-object'
 import type { CustomArtifactDefinition } from '@/types/custom-artifact'
 import type { CustomBuffDefinition } from '@/types/custom-buff'
 import { serializeDialogFile } from '@/lib/dialog-file'
+import { cleanDialogFlow } from '@/lib/scenario-clean'
 import {
   BASE_LANGUAGE,
   resolveToken,
@@ -222,7 +223,7 @@ export async function buildMapZipBlob(
   // ── Dialog files ───────────────────────────────────────────────────────────
   const dialogBase = `DB/dialogs/dialogs/custom_maps/${mapName}`
   for (const [id, flow] of Object.entries(dialogs)) {
-    zip.file(`${dialogBase}/${id}.json`, serializeDialogFile(flow))
+    zip.file(`${dialogBase}/${id}.json`, serializeDialogFile(cleanDialogFlow(flow)))
   }
 
   // ── Custom hero files (issue #139) ──────────────────────────────────────────
