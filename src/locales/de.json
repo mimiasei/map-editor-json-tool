@@ -4043,6 +4043,8 @@
         "addAnswer": "Antwort hinzufügen",
         "removeAnswer": "Antwort entfernen",
         "endsHere": "Das Gespräch endet nach dieser Zeile. Füge eine Antwort hinzu, um es fortzusetzen.",
+        "openEditorHere": "Aktion im Dialogeditor hinzufügen",
+        "openEditorSet": "Der Dialogeditor öffnet sich nach dem Hinzufügen hier",
         "discardReply": "Diese Erwiderung und alles darunter entfernen?",
         "limits": "Bis zu {{answers}} Antworten pro Zeile und {{depth}} Ebenen tief.",
         "previewTitle": "Vorschau",

@@ -28,7 +28,11 @@ export interface ConvLine {
   answers: ConvAnswer[]
 }
 
-export type ConversationInput = Omit<MessageInput, 'text'> & { root: ConvLine }
+export type ConversationInput = Omit<MessageInput, 'text'> & {
+  root: ConvLine
+  /** Id of a closing line (no answers) whose slide the dialog editor should open on after adding, to give it an action. */
+  openEditorOn: string | null
+}
 
 /** Index of the answer taken at each step, starting at the opening line. */
 export type LinePath = number[]
@@ -43,6 +47,7 @@ export function emptyConversation(): ConversationInput {
   return {
     month: '1', week: '1', day: '1', portrait: false, icon: '', speaker: '',
     root: { ...newLine(), answers: [newAnswer(), newAnswer()] },
+    openEditorOn: null,
   }
 }
 
@@ -104,7 +109,7 @@ export function generateConversation(
   input: ConversationInput,
   mapName: string,
   existing: { quests: string[]; dialogs: string[] },
-): { quest: Quest; dialogFlow: DialogFlow; localizationTokens: Record<string, string> } {
+): { quest: Quest; dialogFlow: DialogFlow; localizationTokens: Record<string, string>; focusSlide: string | null } {
   const questSid = freeTemplateSid('conversation', mapName, existing)
   const dialogSid = `${questSid}_dialog`
   const titleSid = `${dialogSid}_title`
@@ -145,5 +150,12 @@ export function generateConversation(
 
   // `localization: true` is what makes the game resolve the text sids (see generateMessage).
   const dialogFlow: DialogFlow = { id: dialogSid, localization: true, slides }
-  return { quest: turnQuest(questSid, dialogSid, input, COMMENT), dialogFlow, localizationTokens }
+  // Only a closing line qualifies: the choice may have been given answers after it was marked.
+  const focusLine = order.find((l) => l.id === input.openEditorOn && l.answers.length === 0)
+  return {
+    quest: turnQuest(questSid, dialogSid, input, COMMENT),
+    dialogFlow,
+    localizationTokens,
+    focusSlide: focusLine ? (slideIds.get(focusLine) as string) : null,
+  }
 }

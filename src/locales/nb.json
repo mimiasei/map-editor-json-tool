@@ -4043,6 +4043,8 @@
         "addAnswer": "Legg til svar",
         "removeAnswer": "Fjern svar",
         "endsHere": "Samtalen slutter etter denne replikken. Legg til et svar for å fortsette.",
+        "openEditorHere": "Legg til en handling i dialogredigereren",
+        "openEditorSet": "Dialogredigereren åpnes her etter at du har lagt til",
         "discardReply": "Fjerne denne replikken og alt under den?",
         "limits": "Opptil {{answers}} svar per replikk og {{depth}} nivåer dypt.",
         "previewTitle": "Forhåndsvisning",

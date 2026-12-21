@@ -4158,6 +4158,8 @@
         "addAnswer": "Dodaj odpowiedź",
         "removeAnswer": "Usuń odpowiedź",
         "endsHere": "Rozmowa kończy się po tej kwestii. Dodaj odpowiedź, aby ją kontynuować.",
+        "openEditorHere": "Dodaj akcję w edytorze dialogów",
+        "openEditorSet": "Edytor dialogów otworzy się tutaj po dodaniu",
         "discardReply": "Usunąć tę replikę i wszystko pod nią?",
         "limits": "Do {{answers}} odpowiedzi na kwestię i {{depth}} poziomy w głąb.",
         "previewTitle": "Podgląd",

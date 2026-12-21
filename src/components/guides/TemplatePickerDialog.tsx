@@ -60,6 +60,8 @@ export default function TemplatePickerDialog({ open, onOpenChange }: Props) {
     setLocalizationBatch(result.localizationTokens)
     setDialogFlow(result.dialogFlow.id, result.dialogFlow)
     appendGeneratedContent(result.quest, [])
+    // The closing line the user marked: hand over to the dialog editor so they can add an action to it.
+    if (result.focusSlide) useScenarioStore.getState().openDialogEditor(result.dialogFlow.id, result.focusSlide)
     setConversation(emptyConversation())
     setSelectedId(null)
     onOpenChange(false)

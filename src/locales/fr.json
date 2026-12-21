@@ -4100,6 +4100,8 @@
         "addAnswer": "Ajouter une réponse",
         "removeAnswer": "Supprimer la réponse",
         "endsHere": "La conversation se termine après cette réplique. Ajoutez une réponse pour la poursuivre.",
+        "openEditorHere": "Ajouter une action dans l’éditeur de dialogue",
+        "openEditorSet": "L’éditeur de dialogue s’ouvrira ici après l’ajout",
         "discardReply": "Supprimer cette réplique et tout ce qui suit ?",
         "limits": "Jusqu’à {{answers}} réponses par réplique et {{depth}} niveaux de profondeur.",
         "previewTitle": "Aperçu",

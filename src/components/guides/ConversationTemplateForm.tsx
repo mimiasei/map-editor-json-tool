@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
-import { Plus, X } from '@/components/ui/icons'
+import { Check, PenLine, Plus, X } from '@/components/ui/icons'
 import { PortraitThumb } from '@/lib/catalog/thumbnails'
 import { SpeakerCard, WhenFields } from '@/components/guides/TemplateFormParts'
 import { whenParts } from '@/lib/message-template'
@@ -123,7 +123,21 @@ export default function ConversationTemplateForm({ value, onChange }: Props) {
         })}
         {/* The opening line without answers is an error (validateConversation), so the hint is for replies only. */}
         {depth > 0 && line.answers.length === 0 && (
-          <p className="rounded-md bg-amber-500/15 px-2.5 py-1.5 text-xs font-medium text-amber-600 dark:text-amber-400">{t(`${P}endsHere`)}</p>
+          <div className="space-y-1.5 rounded-md bg-amber-500/15 px-2.5 py-2">
+            <p className="text-xs font-medium text-amber-600 dark:text-amber-400">{t(`${P}endsHere`)}</p>
+            <button
+              type="button"
+              aria-pressed={value.openEditorOn === line.id}
+              onClick={() => set({ openEditorOn: value.openEditorOn === line.id ? null : line.id })}
+              className={cn(
+                'flex items-center gap-1.5 rounded border px-2 py-1 text-xs font-medium',
+                value.openEditorOn === line.id ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-card text-foreground hover:border-primary/50',
+              )}
+            >
+              {value.openEditorOn === line.id ? <Check className="h-3 w-3" /> : <PenLine className="h-3 w-3" />}
+              {value.openEditorOn === line.id ? t(`${P}openEditorSet`) : t(`${P}openEditorHere`)}
+            </button>
+          </div>
         )}
         {line.answers.length < MAX_ANSWERS && (
           <button

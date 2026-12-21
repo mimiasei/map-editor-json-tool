@@ -4051,6 +4051,8 @@
         "addAnswer": "Add answer",
         "removeAnswer": "Remove answer",
         "endsHere": "The talk ends after this line. Add an answer to continue it.",
+        "openEditorHere": "Add an action in the dialog editor",
+        "openEditorSet": "The dialog editor opens here after adding",
         "discardReply": "Remove this reply and everything below it?",
         "limits": "Up to {{answers}} answers per line and {{depth}} levels deep.",
         "previewTitle": "Preview",
