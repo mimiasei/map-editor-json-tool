@@ -4050,6 +4050,7 @@
         "depthLimit": "The reply levels are used up.",
         "addAnswer": "Add answer",
         "removeAnswer": "Remove answer",
+        "endsHere": "The talk ends after this line. Add an answer to continue it.",
         "discardReply": "Remove this reply and everything below it?",
         "limits": "Up to {{answers}} answers per line and {{depth}} levels deep.",
         "previewTitle": "Preview",

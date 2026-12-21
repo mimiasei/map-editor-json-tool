@@ -4099,6 +4099,7 @@
         "depthLimit": "Les niveaux de réplique sont épuisés.",
         "addAnswer": "Ajouter une réponse",
         "removeAnswer": "Supprimer la réponse",
+        "endsHere": "La conversation se termine après cette réplique. Ajoutez une réponse pour la poursuivre.",
         "discardReply": "Supprimer cette réplique et tout ce qui suit ?",
         "limits": "Jusqu’à {{answers}} réponses par réplique et {{depth}} niveaux de profondeur.",
         "previewTitle": "Aperçu",

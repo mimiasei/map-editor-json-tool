@@ -4042,6 +4042,7 @@
         "depthLimit": "Die Ebenen für Erwiderungen sind aufgebraucht.",
         "addAnswer": "Antwort hinzufügen",
         "removeAnswer": "Antwort entfernen",
+        "endsHere": "Das Gespräch endet nach dieser Zeile. Füge eine Antwort hinzu, um es fortzusetzen.",
         "discardReply": "Diese Erwiderung und alles darunter entfernen?",
         "limits": "Bis zu {{answers}} Antworten pro Zeile und {{depth}} Ebenen tief.",
         "previewTitle": "Vorschau",

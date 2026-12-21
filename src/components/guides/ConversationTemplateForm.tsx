@@ -121,6 +121,10 @@ export default function ConversationTemplateForm({ value, onChange }: Props) {
             </div>
           )
         })}
+        {/* The opening line without answers is an error (validateConversation), so the hint is for replies only. */}
+        {depth > 0 && line.answers.length === 0 && (
+          <p className="rounded-md bg-amber-500/15 px-2.5 py-1.5 text-xs font-medium text-amber-600 dark:text-amber-400">{t(`${P}endsHere`)}</p>
+        )}
         {line.answers.length < MAX_ANSWERS && (
           <button
             type="button"

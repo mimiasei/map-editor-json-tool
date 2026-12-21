@@ -4157,6 +4157,7 @@
         "depthLimit": "Wykorzystano wszystkie poziomy replik.",
         "addAnswer": "Dodaj odpowiedź",
         "removeAnswer": "Usuń odpowiedź",
+        "endsHere": "Rozmowa kończy się po tej kwestii. Dodaj odpowiedź, aby ją kontynuować.",
         "discardReply": "Usunąć tę replikę i wszystko pod nią?",
         "limits": "Do {{answers}} odpowiedzi na kwestię i {{depth}} poziomy w głąb.",
         "previewTitle": "Podgląd",
