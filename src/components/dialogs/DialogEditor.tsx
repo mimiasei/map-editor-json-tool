@@ -634,11 +634,10 @@ function SlideEditor({
   const setTabActions = (next: Action[]) => onChange({ ...slide, [actionsKey]: next })
 
   // Workflow templates (Figma screen L): actions go where the user pressed "Add action"; a template that fires after the line is closed
-  // adds a text-less end slide (the pattern that worked in the game) and points this slide at it. The text is never touched.
+  // adds a text-less end slide (the pattern that worked in the game, unlike closeMapActions) and points this slide at it. The text is never touched.
   const endSlideId = freeSlideId(allSlideIds, 'fight')
   const applyWorkflow = (r: WorkflowResult) => {
     let next: DialogSlide = { ...slide, [actionsKey]: [...tabActions, ...r.actions] }
-    if (r.onClose.length > 0) next = { ...next, closeMapActions: [...(next.closeMapActions ?? []), ...r.onClose] }
     if (r.endSlide.length === 0) {
       onChange(next)
       return

@@ -2,9 +2,10 @@
 // user pressed "Add action". The dialog and its text already exist, so a template never asks for text; it only fills in action parameters and
 // links the names the actions share (the squad name that the spawn creates and the attack uses).
 //
-// Only "attackAfterLine" is based on something played in the game (2026-12-21, map "replies"): an InitiateAttack in the same slide as the line
-// starts the battle at once and hides the text, while the same action in a text-less end slide (`invokeOnlyActions`, as in the official guide's
-// example) fires after the player closes the line. The other templates are plain compositions of single actions and are untested.
+// Played in the game (2026-12-21, map "replies"): an InitiateAttack in the same slide as the line starts the battle at once and hides the
+// text, while the same action in a text-less end slide (`invokeOnlyActions`, as in the official guide's example) fires after the player
+// closes the line. The same map showed that a GiveRes in the `closeMapActions` of the last text slide never ran (no gold, no log line), so
+// "after the line" always means an end slide here, never `closeMapActions`. "revealGuard" is a plain composition and is untested.
 
 import type { Action } from '@/types/scenario'
 import { useScenarioStore } from '@/store/useScenarioStore'
@@ -16,8 +17,6 @@ export type WorkflowTiming = 'close' | 'now'
 export interface WorkflowResult {
   /** Goes into the list the user pressed "Add action" in. */
   actions: Action[]
-  /** Goes into the slide's "when this slide closes" list (dialogs only). */
-  onClose: Action[]
   /** The opening actions of a new text-less end slide that follows the slide (dialogs only). */
   endSlide: Action[]
 }
@@ -48,8 +47,8 @@ export const WORKFLOW_TEMPLATES: WorkflowTemplate[] = [
     build: ([spawn], timing) => {
       const attack: Action = { a: 'InitiateAttack', p: [spawn.p?.[4] ?? ''] }
       return timing === 'close'
-        ? { actions: [spawn], onClose: [], endSlide: [attack] }
-        : { actions: [spawn, attack], onClose: [], endSlide: [] }
+        ? { actions: [spawn], endSlide: [attack] }
+        : { actions: [spawn, attack], endSlide: [] }
     },
   },
   {
@@ -57,7 +56,7 @@ export const WORKFLOW_TEMPLATES: WorkflowTemplate[] = [
     namePrefix: 'reward',
     draft: () => [{ a: 'GiveRes', p: ['gold', ''] }],
     expose: [[0, 1]],
-    build: ([give]) => ({ actions: [], onClose: [give], endSlide: [] }),
+    build: ([give]) => ({ actions: [], endSlide: [give] }),
   },
   {
     id: 'revealGuard',
@@ -68,7 +67,6 @@ export const WORKFLOW_TEMPLATES: WorkflowTemplate[] = [
       const node = spawn.p?.[1] ?? ''
       return {
         actions: [spawn, { a: 'RevealFogOfWar', p: [node, reveal.p?.[1] ?? '3'] }, { a: 'MoveCamera', p: [node] }],
-        onClose: [],
         endSlide: [],
       }
     },
@@ -78,7 +76,7 @@ export const WORKFLOW_TEMPLATES: WorkflowTemplate[] = [
     namePrefix: 'pan',
     draft: () => [{ a: 'MoveCamera', p: [''] }],
     expose: [[0]],
-    build: ([camera]) => ({ actions: [camera], onClose: [{ a: 'MoveCameraToSelectHero', p: [] }], endSlide: [] }),
+    build: ([camera]) => ({ actions: [camera], endSlide: [{ a: 'MoveCameraToSelectHero', p: [] }] }),
   },
 ]
 
@@ -86,10 +84,10 @@ export const getWorkflowTemplate = (id: WorkflowTemplateId): WorkflowTemplate =>
 
 export const defaultTiming = (template: WorkflowTemplate): WorkflowTiming => (template.hasTiming ? 'close' : 'now')
 
-/** Needs a dialog slide: it writes close actions or adds an end slide, so a quest trigger or interruption cannot take it. */
+/** Needs a dialog slide: it adds an end slide, so a quest trigger or interruption cannot take it. */
 export function needsSlide(template: WorkflowTemplate, timing: WorkflowTiming): boolean {
   const r = template.build(template.draft(''), timing)
-  return r.onClose.length > 0 || r.endSlide.length > 0
+  return r.endSlide.length > 0
 }
 
 /** Map prefix plus random characters, like the other generated sids. */

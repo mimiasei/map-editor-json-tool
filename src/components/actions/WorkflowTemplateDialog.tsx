@@ -26,7 +26,7 @@ export interface WorkflowContext {
   /** Identifies the list, so the draft in the store comes back to the right one after a map pick. */
   key: string
   apply: (result: WorkflowResult) => void
-  /** A dialog slide: templates that write close actions or add an end slide are offered. */
+  /** A dialog slide: templates that add an end slide are offered. */
   inSlide: boolean
   listKind: WorkflowListKind
   /** The slide continues to another slide or has answers, so no end slide can follow it. */
@@ -99,14 +99,13 @@ function Body({ context, onClose }: { context: WorkflowContext; onClose: () => v
 
   const chips = (tpl: WorkflowTemplate): string[] => {
     const r = tpl.build(tpl.draft(''), tpl.hasTiming ? 'close' : 'now')
-    const labels = [...r.actions, ...r.onClose, ...r.endSlide].map((a) => ACTION_REGISTRY[a.a]?.label ?? a.a)
+    const labels = [...r.actions, ...r.endSlide].map((a) => ACTION_REGISTRY[a.a]?.label ?? a.a)
     return [...new Set(labels)]
   }
 
   const rows: { tag: string; text: string; indent?: boolean }[] = []
   const listTag = context.listKind === 'closes' ? 'tagCloses' : context.listKind === 'opens' ? 'tagOpens' : 'tagList'
   for (const a of result.actions) rows.push({ tag: t(`${P}${listTag}`), text: `+ ${describe(a)}` })
-  for (const a of result.onClose) rows.push({ tag: t(`${P}tagCloses`), text: `+ ${describe(a)}` })
   if (result.endSlide.length > 0) {
     rows.push({ tag: t(`${P}tagNext`), text: t(`${P}nextNote`) })
     rows.push({ tag: t(`${P}tagNewSlide`), text: t(`${P}newSlideRow`, { id: context.newSlideId ?? 'fight' }) })
