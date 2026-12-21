@@ -97,7 +97,41 @@ export function generateMessage(
   return { quest: turnQuest(questSid, dialogSid, input, COMMENT), dialogFlow, localizationTokens }
 }
 
-const MESSAGE_KEYS = 'guides.templatePickerDialog.message.'
+/** "Reward" quick template: the Message plus a gold amount. */
+export type RewardInput = MessageInput & { gold: string }
+
+export const EMPTY_REWARD: RewardInput = { ...EMPTY_MESSAGE, gold: '' }
+
+export type RewardError = MessageError | 'errorGold'
+
+export function validateReward(input: RewardInput): RewardError[] {
+  const errors: RewardError[] = validateMessage(input)
+  if (!(Number.isInteger(Number(input.gold)) && Number(input.gold) >= 1)) errors.push('errorGold')
+  return errors
+}
+
+/**
+ * The gold goes in a text-less end slide after the message, not in `closeMapActions`: played 2026-12-21 on the map "replies", a GiveRes in
+ * `closeMapActions` of the last text slide never ran, while an InitiateAttack in such an end slide did. The GiveRes in an end slide is
+ * the official guide's own pattern but is not yet played.
+ */
+export function generateReward(
+  input: RewardInput,
+  mapName: string,
+  existing: { quests: string[]; dialogs: string[] },
+): ReturnType<typeof generateMessage> {
+  const result = generateMessage(input, mapName, existing)
+  const [first] = result.dialogFlow.slides
+  const rest = { ...first }
+  delete rest.end
+  result.dialogFlow.slides = [
+    { ...rest, next: 'reward' },
+    { id: 'reward', fon: '', text: '', invokeOnlyActions: true, end: true, mapActions: [{ a: 'GiveRes', p: ['gold', String(Number(input.gold))] }] },
+  ]
+  return result
+}
+
+const MESSAGE_KEYS ='guides.templatePickerDialog.message.'
 
 /** "Month 1, Week 2, Day 3"; "Week 2" when the others are Any; "every turn" when all three are. */
 export function whenParts(value: Pick<MessageInput, 'month' | 'week' | 'day'>, t: TFunction): string {

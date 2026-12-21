@@ -4135,7 +4135,16 @@
         "summaryAdds": "Adds 1 hidden quest, 1 dialog and its text. Edit them later in the tree.",
         "errorText": "Write the message text.",
         "errorPortrait": "Choose a portrait, or switch the speaker off.",
-        "errorMonth": "The month must be 1 or higher, or Any."
+        "errorMonth": "The month must be 1 or higher, or Any.",
+        "goldLabel": "Gold to give",
+        "goldHint": "Given to the player after they close the message.",
+        "errorGold": "Enter a gold amount of 1 or more."
+      },
+      "reward": {
+        "name": "Reward",
+        "description": "Show a message and give the player gold when it is closed. Makes the quest, trigger, dialog, text and the gold action in one go.",
+        "subtitle": "Show a message, then give gold.",
+        "summaryAdds": "Adds 1 hidden quest, 1 dialog with an end slide that gives the gold, and its text."
       },
       "conversation": {
         "name": "Conversation",

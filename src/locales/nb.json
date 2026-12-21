@@ -4127,7 +4127,16 @@
         "summaryAdds": "Legger til 1 skjult oppdrag, 1 dialog og teksten. Rediger dem senere i treet.",
         "errorText": "Skriv meldingsteksten.",
         "errorPortrait": "Velg et portrett, eller slå av taleren.",
-        "errorMonth": "Måneden må være 1 eller høyere, eller «Alle»."
+        "errorMonth": "Måneden må være 1 eller høyere, eller «Alle».",
+        "goldLabel": "Gull som gis",
+        "goldHint": "Spilleren får det etter at meldingen er lukket.",
+        "errorGold": "Skriv inn en gullmengde på 1 eller mer."
+      },
+      "reward": {
+        "name": "Belønning",
+        "description": "Viser en melding og gir spilleren gull når den lukkes. Lager oppdrag, utløser, dialog, tekst og gullhandlingen i ett.",
+        "subtitle": "Vis en melding, og gi deretter gull.",
+        "summaryAdds": "Legger til 1 skjult oppdrag, 1 dialog med et sluttbilde som gir gullet, og teksten."
       },
       "conversation": {
         "name": "Samtale",

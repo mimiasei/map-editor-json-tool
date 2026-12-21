@@ -4127,7 +4127,16 @@
         "summaryAdds": "Fügt 1 verborgene Quest, 1 Dialog und seinen Text hinzu. Bearbeite sie später im Baum.",
         "errorText": "Schreibe den Nachrichtentext.",
         "errorPortrait": "Wähle ein Porträt oder schalte den Sprecher aus.",
-        "errorMonth": "Der Monat muss 1 oder höher oder „Beliebig“ sein."
+        "errorMonth": "Der Monat muss 1 oder höher oder „Beliebig“ sein.",
+        "goldLabel": "Gold als Belohnung",
+        "goldHint": "Der Spieler erhält es, nachdem er die Nachricht geschlossen hat.",
+        "errorGold": "Gib eine Goldmenge von mindestens 1 ein."
+      },
+      "reward": {
+        "name": "Belohnung",
+        "description": "Zeigt eine Nachricht und gibt dem Spieler beim Schließen Gold. Erstellt Quest, Auslöser, Dialog, Text und die Gold-Aktion in einem Schritt.",
+        "subtitle": "Eine Nachricht zeigen, dann Gold geben.",
+        "summaryAdds": "Fügt 1 versteckte Quest, 1 Dialog mit einer Endfolie, die das Gold gibt, und den Text hinzu."
       },
       "conversation": {
         "name": "Gespräch",
