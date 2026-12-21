@@ -679,7 +679,7 @@ function SlideEditor({
               <div className="min-w-0 flex-1 space-y-2">
                 <div className="grid grid-cols-[minmax(0,1fr)_9.5rem] gap-2">
                   <div className="space-y-1">
-                    <div className="flex items-center gap-1">
+                    <div className="flex h-4 items-center gap-1">
                       <Label className="text-xs text-muted-foreground">
                         {t('dialogs.dialogEditor.speakerName')}
                         <span className="ml-1 text-muted-foreground/70">{t('dialogs.dialogEditor.shownInGame')}</span>
@@ -695,7 +695,9 @@ function SlideEditor({
                     />
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-xs text-muted-foreground">{t('dialogs.dialogEditor.speakerPosition')}</Label>
+                    <div className="flex h-4 items-center">
+                      <Label className="text-xs text-muted-foreground">{t('dialogs.dialogEditor.speakerPosition')}</Label>
+                    </div>
                     <Select
                       disabled={!titleSid}
                       value={slide.title?.position ? String(slide.title.position) : '__unset__'}
