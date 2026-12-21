@@ -60,6 +60,21 @@ function withSpawnSlots(action: Action): Action {
   return filled.every((v, i) => v === p[i]) ? action : { ...action, p: filled }
 }
 
+/** A blank army value becomes the squad template's own base value (requiredValue, the smallest value the template is used for; for
+ *  squad_dungeon_one_unit_t7_1 it equals baseSquad's 25007). That the game spawns the template's base squad for that value is an assumption. */
+function withSquadValue(action: Action): Action {
+  const params = ACTION_REGISTRY[action.a]?.params
+  const valueIndex = params?.findIndex((param) => param.squadValue) ?? -1
+  const squadIndex = params?.findIndex((param) => param.squadSid) ?? -1
+  const p = action.p ?? []
+  if (valueIndex < 0 || squadIndex < 0 || !isBlank(p[valueIndex])) return action
+  const template = useCatalogStore.getState().catalog?.squadTemplates.find((t) => t.id === p[squadIndex])
+  if (!template) return action
+  const filled = [...p]
+  filled[valueIndex] = String(template.requiredValue)
+  return { ...action, p: filled }
+}
+
 /** SpawnSquad / SpawnSquadNPC with the "Random" choice get a real squad template (the game has no random sid there). */
 function withRandomSquad(action: Action): Action {
   const p = action.p ?? []
@@ -71,7 +86,7 @@ function withRandomSquad(action: Action): Action {
 }
 
 export function cleanAction(raw: Action): Action {
-  const action = withSpawnSlots(withRandomSquad(withVfxEntity(raw)))
+  const action = withSpawnSlots(withSquadValue(withRandomSquad(withVfxEntity(raw))))
   const p = trimParams(action.p, ACTION_REGISTRY[action.a]?.params)
   return p === raw.p ? action : { ...action, p }
 }

@@ -3786,6 +3786,8 @@
     "actionForm": {
       "actionType": "Type d'action",
       "randomSquad": "Aléatoire",
+      "squadValueDefault": "facultatif, défaut {{value}}",
+      "squadValueRange": "Adapté à ce peloton : {{min}} à {{max}}",
       "duplicateAction": "Dupliquer l'action",
       "pickAHeroSpawnerFrom": "Choisir un point d'apparition de héros sur la carte",
       "pickANodeFromThe": "Choisir un nœud sur la carte",

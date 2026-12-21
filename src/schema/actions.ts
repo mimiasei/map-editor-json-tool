@@ -792,7 +792,7 @@ export const ACTION_REGISTRY: Record<string, ActionDef> = {
     params: [
       { label: 'Squad SID', hint: 'e.g. wolf_raiders', required: true, squadSid: true },
       { label: 'Node index', hint: 'e.g. 1234', required: true, nodeIndex: true },
-      { label: 'Value (strength)', hint: 'e.g. 1000', required: true, type: 'number' },
+      { label: 'Value (strength)', hint: 'optional', required: false, type: 'number', squadValue: true },
       { label: 'Scale by difficulty?', hint: 'true', required: false, type: 'enum', options: ['true', 'false'] },
       { label: 'Entity SID', hint: 'blank = named automatically', required: false, mapEntity: true, defines: true },
     ],
@@ -805,7 +805,7 @@ export const ACTION_REGISTRY: Record<string, ActionDef> = {
     params: [
       { label: 'Squad SID', hint: 'e.g. wolf_raiders', required: true, squadSid: true },
       { label: 'Node index', hint: 'e.g. 1234', required: true, nodeIndex: true },
-      { label: 'Value (strength)', hint: 'e.g. 1000', required: true, type: 'number' },
+      { label: 'Value (strength)', hint: 'optional', required: false, type: 'number', squadValue: true },
       { label: 'Scale by difficulty?', hint: 'true', required: false, type: 'enum', options: ['true', 'false'] },
       { label: 'Entity SID', hint: 'blank = named automatically', required: false, mapEntity: true, defines: true },
     ],

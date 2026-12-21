@@ -89,6 +89,10 @@ export default function ActionForm({ action, onChange, onRemove, onPickFromMap, 
     [catalog, selectedBuildingSid, castleFaction],
   )
 
+  // The spawn actions' army value is optional: blank falls back to the chosen squad template's base value (see withSquadValue).
+  const squadSidIndex = def?.params.findIndex((p) => p.squadSid) ?? -1
+  const chosenSquad = squadSidIndex >= 0 ? catalog?.squadTemplates.find((tpl) => tpl.id === (action.p ?? [])[squadSidIndex]) : undefined
+
   const randomSquadEntries = useMemo(() => [{ id: RANDOM_SQUAD_SID, label: t('actions.actionForm.randomSquad') }], [t])
 
   const updateType = (type: string) => {
@@ -360,8 +364,17 @@ export default function ActionForm({ action, onChange, onRemove, onPickFromMap, 
                   type={param.type === 'number' ? 'number' : 'text'}
                   value={(action.p ?? [])[i] ?? ''}
                   onChange={(e) => updateParam(i, e.target.value)}
-                  placeholder={param.hint}
+                  placeholder={
+                    param.squadValue && chosenSquad
+                      ? t('actions.actionForm.squadValueDefault', { value: chosenSquad.requiredValue })
+                      : param.hint
+                  }
                 />
+              )}
+              {param.squadValue && chosenSquad && (
+                <span className="text-[10px] text-muted-foreground">
+                  {t('actions.actionForm.squadValueRange', { min: chosenSquad.requiredValue, max: chosenSquad.maxValue })}
+                </span>
               )}
               {/* "Edit dialog →" button shown next to any populated dialog-ref param */}
               {param.ref === 'dialog' && (action.p ?? [])[i] && (

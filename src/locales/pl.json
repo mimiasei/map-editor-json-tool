@@ -3840,6 +3840,8 @@
     "actionForm": {
       "actionType": "Typ akcji",
       "randomSquad": "Losowy",
+      "squadValueDefault": "opcjonalnie, domyślnie {{value}}",
+      "squadValueRange": "Pasuje do tego oddziału: od {{min}} do {{max}}",
       "duplicateAction": "Duplikuj akcję",
       "pickAHeroSpawnerFrom": "Wybierz punkt startowy bohatera z mapy",
       "pickANodeFromThe": "Wybierz węzeł z mapy",

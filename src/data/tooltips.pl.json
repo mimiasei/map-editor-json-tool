@@ -308,12 +308,14 @@
     "SpawnSquad": {
       "summary": "Tworzy neutralny oddział w węźle.",
       "params": {
+        "2": "Wartość armii oddziału. Opcjonalnie: jeśli pole jest puste, edytor użyje przy eksporcie wartości bazowej wybranego oddziału (dla smoka T7 jeden smok).",
         "4": "Opcjonalna nazwa utworzonego oddziału, dzięki której inne warunki i akcje mogą się do niego odwoływać. Jeśli pole jest puste, edytor wygeneruje nazwę (spawn_<oddział>_<węzeł>_xxxx) przy eksporcie."
       }
     },
     "SpawnSquadNPC": {
       "summary": "Tworzy oddział NPC w węźle. Interakcja nie rozpoczyna walki.",
       "params": {
+        "2": "Wartość armii oddziału. Opcjonalnie: jeśli pole jest puste, edytor użyje przy eksporcie wartości bazowej wybranego oddziału (dla smoka T7 jeden smok).",
         "4": "Opcjonalna nazwa utworzonego oddziału, dzięki której inne warunki i akcje mogą się do niego odwoływać. Jeśli pole jest puste, edytor wygeneruje nazwę (spawn_<oddział>_<węzeł>_xxxx) przy eksporcie."
       }
     },

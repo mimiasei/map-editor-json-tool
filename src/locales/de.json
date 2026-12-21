@@ -3733,6 +3733,8 @@
     "actionForm": {
       "actionType": "Aktionstyp",
       "randomSquad": "Zufällig",
+      "squadValueDefault": "optional, Standard {{value}}",
+      "squadValueRange": "Passt zu diesem Trupp: {{min}} bis {{max}}",
       "duplicateAction": "Aktion duplizieren",
       "pickAHeroSpawnerFrom": "Einen Helden-Startpunkt von der Karte wählen",
       "pickANodeFromThe": "Einen Knoten von der Karte wählen",

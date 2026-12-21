@@ -3840,6 +3840,8 @@
     "actionForm": {
       "actionType": "Тип действия",
       "randomSquad": "Случайный",
+      "squadValueDefault": "необязательно, по умолчанию {{value}}",
+      "squadValueRange": "Подходит для этого отряда: от {{min}} до {{max}}",
       "duplicateAction": "Дублировать действие",
       "pickAHeroSpawnerFrom": "Выбрать точку появления героя на карте",
       "pickANodeFromThe": "Выбрать узел на карте",

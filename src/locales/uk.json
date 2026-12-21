@@ -3840,6 +3840,8 @@
     "actionForm": {
       "actionType": "Тип дії",
       "randomSquad": "Випадковий",
+      "squadValueDefault": "необов'язково, типово {{value}}",
+      "squadValueRange": "Підходить для цього загону: від {{min}} до {{max}}",
       "duplicateAction": "Дублювати дію",
       "pickAHeroSpawnerFrom": "Вибрати точку появи героя на мапі",
       "pickANodeFromThe": "Вибрати вузол на мапі",

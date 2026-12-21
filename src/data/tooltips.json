@@ -308,12 +308,14 @@
     "SpawnSquad": {
       "summary": "Spawns a neutral squad at a node.",
       "params": {
+        "2": "Army value of the squad. Optional: if left blank, the editor uses the base value of the chosen squad (for a T7 dragon, one dragon) on export.",
         "4": "Optional name for this spawned squad, so other conditions and actions can refer to it. If left blank, the editor generates one (spawn_<squad>_<node>_xxxx) on export."
       }
     },
     "SpawnSquadNPC": {
       "summary": "Spawns an NPC squad at a node. Interacting with it does not start combat.",
       "params": {
+        "2": "Army value of the squad. Optional: if left blank, the editor uses the base value of the chosen squad (for a T7 dragon, one dragon) on export.",
         "4": "Optional name for this spawned squad, so other conditions and actions can refer to it. If left blank, the editor generates one (spawn_<squad>_<node>_xxxx) on export."
       }
     },

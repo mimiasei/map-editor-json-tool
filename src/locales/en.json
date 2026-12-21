@@ -3741,6 +3741,8 @@
     "actionForm": {
       "actionType": "Action type",
       "randomSquad": "Random",
+      "squadValueDefault": "optional, default {{value}}",
+      "squadValueRange": "Fits this squad: {{min}} to {{max}}",
       "duplicateAction": "Duplicate action",
       "pickAHeroSpawnerFrom": "Pick a hero spawner from the map",
       "pickANodeFromThe": "Pick a node from the map",

@@ -308,12 +308,14 @@
     "SpawnSquad": {
       "summary": "Fait apparaître un peloton neutre à un nœud.",
       "params": {
+        "2": "Valeur d'armée du peloton. Facultatif : laissé vide, l'éditeur utilise à l'export la valeur de base du peloton choisi (pour un dragon T7, un dragon).",
         "4": "Nom facultatif du peloton généré, pour que d'autres conditions et actions puissent y faire référence. Laissé vide, l'éditeur en génère un (spawn_<peloton>_<nœud>_xxxx) à l'export."
       }
     },
     "SpawnSquadNPC": {
       "summary": "Fait apparaître un peloton PNJ à un nœud. L'interaction ne déclenche pas de combat.",
       "params": {
+        "2": "Valeur d'armée du peloton. Facultatif : laissé vide, l'éditeur utilise à l'export la valeur de base du peloton choisi (pour un dragon T7, un dragon).",
         "4": "Nom facultatif du peloton généré, pour que d'autres conditions et actions puissent y faire référence. Laissé vide, l'éditeur en génère un (spawn_<peloton>_<nœud>_xxxx) à l'export."
       }
     },

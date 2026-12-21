@@ -308,12 +308,14 @@
     "SpawnSquad": {
       "summary": "Spawner en nøytral tropp ved en node.",
       "params": {
+        "2": "Hærverdi for troppen. Valgfritt: hvis feltet er tomt, bruker editoren grunnverdien til den valgte troppen ved eksport (for en T7-drage, én drage).",
         "4": "Valgfritt navn på den spawnede troppen, slik at andre betingelser og handlinger kan referere til den. Hvis feltet er tomt, lager editoren et (spawn_<tropp>_<node>_xxxx) ved eksport."
       }
     },
     "SpawnSquadNPC": {
       "summary": "Spawner en NPC-tropp ved en node. Interaksjon starter ikke kamp.",
       "params": {
+        "2": "Hærverdi for troppen. Valgfritt: hvis feltet er tomt, bruker editoren grunnverdien til den valgte troppen ved eksport (for en T7-drage, én drage).",
         "4": "Valgfritt navn på den spawnede troppen, slik at andre betingelser og handlinger kan referere til den. Hvis feltet er tomt, lager editoren et (spawn_<tropp>_<node>_xxxx) ved eksport."
       }
     },

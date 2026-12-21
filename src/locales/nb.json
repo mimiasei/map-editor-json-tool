@@ -3733,6 +3733,8 @@
     "actionForm": {
       "actionType": "Handlingstype",
       "randomSquad": "Tilfeldig",
+      "squadValueDefault": "valgfritt, standard {{value}}",
+      "squadValueRange": "Passer for denne troppen: {{min}} til {{max}}",
       "duplicateAction": "Dupliser handling",
       "pickAHeroSpawnerFrom": "Velg en helte-spawner fra kartet",
       "pickANodeFromThe": "Velg en node fra kartet",
