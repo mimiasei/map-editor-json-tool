@@ -1,3 +1,6 @@
+// Dialog editor. Layout from the Figma redesign (file "TSE – Template dialogs", screen G): a slide outline on the left,
+// the selected slide as sections in the middle (text, speaker, what happens next, actions) and a live preview on the
+// right. The selected slide is `dialogEditorFocusSlide` in the store, so it survives the editor hiding itself for a map pick.
 import { useState, useCallback, useEffect, useRef } from 'react'
 import { useScenarioStore } from '@/store/useScenarioStore'
 import { useCatalogStore } from '@/store/useCatalogStore'
@@ -13,10 +16,10 @@ import {
 } from '@/components/common/DraggableDialogContent'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
 import { Checkbox } from '@/components/ui/checkbox'
 import { ScrollArea } from '@/components/ui/scroll-area'
-import { Badge } from '@/components/ui/badge'
 import {
   Select,
   SelectContent,
@@ -30,9 +33,12 @@ import AvatarStrip from './AvatarStrip'
 import AssetCombobox from './AssetCombobox'
 import HeroPickerDialog from '@/components/catalog/HeroPickerDialog'
 import FieldInfo from '@/components/common/FieldInfo'
-import { Plus, Trash2, ChevronDown, ChevronRight, ArrowRight, AlertTriangle, PenLine, LayoutGrid } from '@/components/ui/icons'
+import { PortraitThumb } from '@/lib/catalog/thumbnails'
+import { Plus, Trash2, ChevronDown, ChevronRight, AlertTriangle, PenLine, RefreshCw, UserRound } from '@/components/ui/icons'
 import { useTranslation, Trans } from 'react-i18next'
 import { avatarPositionName } from '@/lib/game-labels'
+import { cn } from '@/lib/utils'
+import type { ReactNode } from 'react'
 
 // ─── Helpers ────────────────────────────────────────────────────────────────────
 
@@ -69,6 +75,172 @@ const isRestrictedDialogActionType = (t: string) => RESTRICTED_DIALOG_ACTION_TYP
 /** The guide explicitly calls out (3x) that Story Counters must go in the
  *  restricted "Global" block instead when used inside a dialog — not here. */
 const isStoryCounterType = (t: string) => t.startsWith('StoryCounter')
+
+/** Where a slide leads: the ids it goes to, and whether any path ends the dialog. */
+function slideTargets(slide: DialogSlide): { ids: string[]; ends: boolean } {
+  const ids: string[] = []
+  let ends = false
+  if (slide.answers && slide.answers.length > 0) {
+    for (const a of slide.answers) {
+      const go = a.actions.find((x) => x.a === 'Go')
+      if (go?.p?.[0]) ids.push(go.p[0])
+      else ends = true
+    }
+  } else if (slide.next) ids.push(slide.next)
+  else ends = true
+  return { ids: [...new Set(ids)], ends }
+}
+
+/** Depth of each slide in the flow, from the first slide; indents replies in the outline. */
+function slideDepths(slides: DialogSlide[]): number[] {
+  const depth = new Map<string, number>()
+  if (slides.length > 0) {
+    depth.set(slides[0].id, 0)
+    const queue = [slides[0]]
+    while (queue.length > 0) {
+      const s = queue.shift() as DialogSlide
+      for (const id of slideTargets(s).ids) {
+        const target = slides.find((x) => x.id === id)
+        if (target && !depth.has(id)) {
+          depth.set(id, (depth.get(s.id) ?? 0) + 1)
+          queue.push(target)
+        }
+      }
+    }
+  }
+  return slides.map((s) => Math.min(depth.get(s.id) ?? 0, 4))
+}
+
+// ─── Small building blocks ──────────────────────────────────────────────────────
+
+function Section({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
+  return (
+    <section className="space-y-2.5 rounded-lg border border-border bg-card p-3.5">
+      <p className="flex items-baseline gap-2">
+        <span className="text-sm font-semibold">{title}</span>
+        {hint && <span className="text-xs text-muted-foreground">{hint}</span>}
+      </p>
+      {children}
+    </section>
+  )
+}
+
+function Segmented<T extends string>({
+  items,
+  value,
+  onChange,
+  label,
+}: {
+  items: { value: T; label: string }[]
+  value: T
+  onChange: (v: T) => void
+  label: string
+}) {
+  return (
+    <div className="inline-flex gap-0.5 rounded-md border border-border bg-muted p-0.5" role="group" aria-label={label}>
+      {items.map((item) => (
+        <button
+          key={item.value}
+          type="button"
+          aria-pressed={item.value === value}
+          onClick={() => item.value !== value && onChange(item.value)}
+          className={cn(
+            'rounded px-3 py-1 text-xs font-medium transition-colors',
+            item.value === value ? 'bg-primary text-primary-foreground' : 'hover:bg-background',
+          )}
+        >
+          {item.label}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+const NONE = '__none__'
+const END = '__end__'
+
+/** Picks one of the dialog's other slides. `allowEnd` adds "End dialog" (answers can end the dialog, a next-slide link cannot). */
+function SlideSelect({
+  value,
+  ids,
+  onChange,
+  allowEnd,
+  className,
+}: {
+  value: string
+  ids: string[]
+  onChange: (v: string) => void
+  allowEnd?: boolean
+  className?: string
+}) {
+  const { t } = useTranslation()
+  const missing = value && value !== END && !ids.includes(value)
+  return (
+    <Select value={value || NONE} onValueChange={(v) => onChange(v === NONE ? '' : v)}>
+      <SelectTrigger className={cn('h-8 font-mono text-xs', className)}>
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        {!value && <SelectItem value={NONE} className="text-xs">{t('dialogs.dialogEditor.chooseSlide')}</SelectItem>}
+        {allowEnd && <SelectItem value={END} className="text-xs">{t('dialogs.dialogEditor.endDialog')}</SelectItem>}
+        {missing && <SelectItem value={value} className="font-mono text-xs">{t('dialogs.dialogEditor.slideMissing', { id: value })}</SelectItem>}
+        {ids.map((id) => (
+          <SelectItem key={id} value={id} className="font-mono text-xs">{id}</SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  )
+}
+
+/** A text that lives in the localization table: edited right here, with its token id one click away. */
+function LocalizedText({
+  sid,
+  defaultSid,
+  localization,
+  onSidChange,
+  multiline,
+  placeholder,
+}: {
+  sid: string
+  defaultSid: string
+  localization: Record<string, string>
+  onSidChange: (sid: string) => void
+  multiline?: boolean
+  placeholder: string
+}) {
+  const { t } = useTranslation()
+  const setLocalizationToken = useScenarioStore((s) => s.setLocalizationToken)
+  const [editingId, setEditingId] = useState(false)
+  const value = sid ? (localization[sid] ?? '') : ''
+
+  const handleText = (text: string) => {
+    // A slide without a token yet gets the default one as soon as the user types.
+    const target = sid || defaultSid
+    setLocalizationToken(target, text)
+    if (!sid) onSidChange(target)
+  }
+
+  return (
+    <div className="space-y-1.5">
+      {multiline ? (
+        <Textarea rows={3} value={value} placeholder={placeholder} onChange={(e) => handleText(e.target.value)} />
+      ) : (
+        <Input value={value} placeholder={placeholder} onChange={(e) => handleText(e.target.value)} className="h-8 text-sm" />
+      )}
+      <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+        <span>{t('dialogs.dialogEditor.textId')}</span>
+        {editingId ? (
+          <Input value={sid} placeholder={defaultSid} onChange={(e) => onSidChange(e.target.value)} className="h-6 flex-1 font-mono text-[11px]" />
+        ) : (
+          <code className="truncate font-mono">{sid || defaultSid}</code>
+        )}
+        <button type="button" className="shrink-0 text-primary hover:underline" onClick={() => setEditingId((v) => !v)}>
+          {editingId ? t('shared.done') : t('dialogs.dialogEditor.editId')}
+        </button>
+      </div>
+    </div>
+  )
+}
 
 // ─── And/Or selector, shared by slides and answers ──────────────────────────────
 
@@ -120,8 +292,6 @@ function AnswerEditor({
   onRemove: () => void
 }) {
   const { t } = useTranslation()
-  const locText = answer.text ? localization[answer.text] : undefined
-  const openLocalizationFor = useScenarioStore((s) => s.openLocalizationFor)
 
   // Per the mapmaking guide, an answer's "actions" is Go/End (picking where it
   // leads) plus optionally Guide/StoryCounter* actions alongside — but neither
@@ -148,177 +318,126 @@ function AnswerEditor({
   const updateRestActions = (next: Action[]) =>
     onChange({ ...answer, actions: [primary ?? { a: 'End' }, ...next] })
 
+  const extras = [
+    (answer.requests?.length ?? 0) > 0 && t('dialogs.dialogEditor.requirements'),
+    (answer.mapActions?.length ?? 0) > 0 && t('dialogs.dialogEditor.mapActions'),
+    restActions.length > 0 && t('dialogs.dialogEditor.additionalActions'),
+  ].filter(Boolean) as string[]
+  const [detailsOpen, setDetailsOpen] = useState(false)
+
   return (
-    <div className="rounded border border-border bg-background p-2 space-y-2">
-      <div className="flex items-center gap-2">
-        <span className="text-xs text-muted-foreground shrink-0">{t('dialogs.dialogEditor.answerN', { n: answerIndex + 1 })}</span>
-        <div className="flex-1 space-y-1">
-          <Input
-            value={answer.text}
-            onChange={(e) => onChange({ ...answer, text: e.target.value })}
-            placeholder={defaultAnswerTextSid(dialogId, slideIndex, answerIndex)}
-            className="h-7 text-xs font-mono"
+    <div className="space-y-2 rounded-md border border-border bg-background p-2">
+      <div className="flex items-start gap-2">
+        <span className="mt-1 flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full bg-accent text-[11px] font-semibold text-accent-foreground" title={t('dialogs.dialogEditor.answerN', { n: answerIndex + 1 })}>
+          {answerIndex + 1}
+        </span>
+        <div className="min-w-0 flex-1">
+          <LocalizedText
+            sid={answer.text}
+            defaultSid={defaultAnswerTextSid(dialogId, slideIndex, answerIndex)}
+            localization={localization}
+            onSidChange={(text) => onChange({ ...answer, text })}
+            placeholder={t('dialogs.dialogEditor.answerPlaceholder')}
           />
-          {answer.text && (
-            <button
-              type="button"
-              onClick={() => openLocalizationFor(answer.text)}
-              className="flex w-full items-center gap-1 text-left text-xs text-muted-foreground italic hover:text-foreground hover:not-italic"
-              title={t('dialogs.dialogEditor.editThisTextInLocalization')}
-            >
-              <PenLine className="h-3 w-3 shrink-0 not-italic" />
-              <span className="truncate">
-                {locText || <span className="text-amber-500">{t('dialogs.dialogEditor.missingTranslationClickToAdd')}</span>}
-              </span>
-            </button>
-          )}
         </div>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="h-6 w-6 shrink-0 text-muted-foreground hover:text-destructive"
-          onClick={onRemove}
-        >
-          <Trash2 className="h-3 w-3" />
+        <div className="w-36 shrink-0">
+          <SlideSelect
+            allowEnd
+            value={isGoTo ? goTarget : END}
+            ids={allSlideIds.filter((id) => id !== slideId)}
+            onChange={(v) => (v === END ? setEndDialog(endBreak) : setGoTarget(v))}
+          />
+        </div>
+        <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0 text-muted-foreground hover:text-destructive" onClick={onRemove}>
+          <Trash2 className="h-3.5 w-3.5" />
         </Button>
       </div>
 
-      {/* Where picking this answer leads */}
-      <div className="space-y-1">
-        <Label className="text-xs text-muted-foreground">{t('dialogs.dialogEditor.leadsTo')}</Label>
-        <div className="flex items-center gap-4 text-xs">
-          <label className="flex items-center gap-1.5 cursor-pointer">
-            <input
-              type="radio"
-              checked={isGoTo}
-              onChange={() => setGoTarget(goTarget)}
-              className="accent-primary"
-            />
-            {t('dialogs.dialogEditor.goToSlide')}
-          </label>
-          <label className="flex items-center gap-1.5 cursor-pointer">
-            <input
-              type="radio"
-              checked={!isGoTo}
-              onChange={() => setEndDialog(endBreak)}
-              className="accent-primary"
-            />
-            {t('dialogs.dialogEditor.endDialog')}
-          </label>
-        </div>
-        {isGoTo ? (
-          <>
-            <Input
-              value={goTarget}
-              onChange={(e) => setGoTarget(e.target.value)}
-              placeholder={allSlideIds.find((id) => id !== slideId) ?? ''}
-              className="h-7 text-xs font-mono"
-              list={`answer-slides-${slideIndex}-${answerIndex}`}
-            />
-            <datalist id={`answer-slides-${slideIndex}-${answerIndex}`}>
-              {allSlideIds
-                .filter((id) => id !== slideId)
-                .map((id) => (
-                  <option key={id} value={id} />
-                ))}
-            </datalist>
-          </>
-        ) : (
-          <label className="flex items-center gap-2 cursor-pointer">
-            <Checkbox
-              checked={endBreak}
-              onCheckedChange={(checked) => setEndDialog(checked === true)}
-            />
-            <span className="text-xs">{t('dialogs.dialogEditor.interruptSubsequentGameLogicAfter')}</span>
-          </label>
-        )}
+      <button
+        type="button"
+        onClick={() => setDetailsOpen((v) => !v)}
+        className="flex items-center gap-1 pl-[30px] text-xs text-primary hover:underline"
+      >
+        {detailsOpen ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
+        {t('dialogs.dialogEditor.details')}
+        {!detailsOpen && extras.length > 0 && <span className="text-muted-foreground">· {extras.join(', ')}</span>}
+      </button>
 
-        {/* Secondary actions the guide allows alongside Go/End — rare in practice
-            (unused in every real Fun and Graves answer) so kept low-profile. */}
-        {restActions.length > 0 ? (
-          <div className="space-y-1 pt-1">
-            <Label className="text-xs text-muted-foreground">
-              {t('dialogs.dialogEditor.additionalActions')}
-              <span className="ml-1 text-muted-foreground/70">{t('dialogs.dialogEditor.guideStoryCounters')}</span>
-            </Label>
-            <ActionList
-              actions={restActions}
-              typeFilter={isRestrictedDialogActionType}
-              onAdd={(pasted) => updateRestActions([...restActions, pasted ?? { a: 'Guide', p: [] }])}
-              onUpdate={(i, action) => {
-                const next = [...restActions]
-                next[i] = action
-                updateRestActions(next)
+      {detailsOpen && (
+        <div className="space-y-3 border-t border-border pl-[30px] pt-2">
+          {!isGoTo && (
+            <label className="flex cursor-pointer items-center gap-2">
+              <Checkbox checked={endBreak} onCheckedChange={(checked) => setEndDialog(checked === true)} />
+              <span className="text-xs">{t('dialogs.dialogEditor.interruptSubsequentGameLogicAfter')}</span>
+            </label>
+          )}
+
+          {/* Availability conditions — the game hides the answer when these fail */}
+          <div className="space-y-1">
+            <div className="flex items-center gap-2">
+              <Label className="text-xs text-muted-foreground">{t('dialogs.dialogEditor.requirements')}</Label>
+              {(answer.requests?.length ?? 0) > 1 && (
+                <LogicToggle value={answer.conditionsLogic} onChange={(conditionsLogic) => onChange({ ...answer, conditionsLogic })} />
+              )}
+            </div>
+            <DialogConditionList
+              conditions={answer.requests ?? []}
+              onAdd={(pasted) => onChange({ ...answer, requests: [...(answer.requests ?? []), pasted ?? NEW_DIALOG_CONDITION()] })}
+              onUpdate={(i, condition) => {
+                const requests = [...(answer.requests ?? [])]
+                requests[i] = condition
+                onChange({ ...answer, requests })
               }}
-              onRemove={(i) => updateRestActions(restActions.filter((_, j) => j !== i))}
+              onRemove={(i) => onChange({ ...answer, requests: (answer.requests ?? []).filter((_, j) => j !== i) })}
             />
           </div>
-        ) : (
-          <button
-            type="button"
-            className="text-xs text-primary hover:underline"
-            onClick={() => updateRestActions([{ a: 'Guide', p: [] }])}
-          >
-            {t('dialogs.dialogEditor.addGuideStoryCounterAction')}
-          </button>
-        )}
-      </div>
 
-      {/* Availability conditions — the game hides the answer when these fail */}
-      <div className="space-y-1">
-        <div className="flex items-center gap-2">
-          <Label className="text-xs text-muted-foreground">{t('dialogs.dialogEditor.requirements')}</Label>
-          {(answer.requests?.length ?? 0) > 1 && (
-            <LogicToggle
-              value={answer.conditionsLogic}
-              onChange={(conditionsLogic) => onChange({ ...answer, conditionsLogic })}
+          {/* Map actions fired when this answer is picked */}
+          <div className="space-y-1">
+            <Label className="text-xs text-muted-foreground">
+              {t('dialogs.dialogEditor.mapActions')}
+              <span className="ml-1 text-muted-foreground/70">{t('dialogs.dialogEditor.storyCountersGoInAdditional')}</span>
+            </Label>
+            <ActionList
+              actions={answer.mapActions ?? []}
+              typeFilter={(t) => !isStoryCounterType(t)}
+              onAdd={(pasted) => onChange({ ...answer, mapActions: [...(answer.mapActions ?? []), pasted ?? NEW_MAP_ACTION()] })}
+              onUpdate={(i, action) => {
+                const mapActions = [...(answer.mapActions ?? [])]
+                mapActions[i] = action
+                onChange({ ...answer, mapActions })
+              }}
+              onRemove={(i) => onChange({ ...answer, mapActions: (answer.mapActions ?? []).filter((_, j) => j !== i) })}
             />
+          </div>
+
+          {/* Secondary actions the guide allows alongside Go/End — rare in practice
+              (unused in every real Fun and Graves answer) so kept low-profile. */}
+          {restActions.length > 0 ? (
+            <div className="space-y-1">
+              <Label className="text-xs text-muted-foreground">
+                {t('dialogs.dialogEditor.additionalActions')}
+                <span className="ml-1 text-muted-foreground/70">{t('dialogs.dialogEditor.guideStoryCounters')}</span>
+              </Label>
+              <ActionList
+                actions={restActions}
+                typeFilter={isRestrictedDialogActionType}
+                onAdd={(pasted) => updateRestActions([...restActions, pasted ?? { a: 'Guide', p: [] }])}
+                onUpdate={(i, action) => {
+                  const next = [...restActions]
+                  next[i] = action
+                  updateRestActions(next)
+                }}
+                onRemove={(i) => updateRestActions(restActions.filter((_, j) => j !== i))}
+              />
+            </div>
+          ) : (
+            <button type="button" className="text-xs text-primary hover:underline" onClick={() => updateRestActions([{ a: 'Guide', p: [] }])}>
+              {t('dialogs.dialogEditor.addGuideStoryCounterAction')}
+            </button>
           )}
         </div>
-        <DialogConditionList
-          conditions={answer.requests ?? []}
-          onAdd={(pasted) =>
-            onChange({
-              ...answer,
-              requests: [...(answer.requests ?? []), pasted ?? NEW_DIALOG_CONDITION()],
-            })
-          }
-          onUpdate={(i, condition) => {
-            const requests = [...(answer.requests ?? [])]
-            requests[i] = condition
-            onChange({ ...answer, requests })
-          }}
-          onRemove={(i) =>
-            onChange({ ...answer, requests: (answer.requests ?? []).filter((_, j) => j !== i) })
-          }
-        />
-      </div>
-
-      {/* Map actions fired when this answer is picked */}
-      <div className="space-y-1">
-        <Label className="text-xs text-muted-foreground">
-          {t('dialogs.dialogEditor.mapActions')}
-          <span className="ml-1 text-muted-foreground/70">{t('dialogs.dialogEditor.storyCountersGoInAdditional')}</span>
-        </Label>
-        <ActionList
-          actions={answer.mapActions ?? []}
-          typeFilter={(t) => !isStoryCounterType(t)}
-          onAdd={(pasted) =>
-            onChange({ ...answer, mapActions: [...(answer.mapActions ?? []), pasted ?? NEW_MAP_ACTION()] })
-          }
-          onUpdate={(i, action) => {
-            const mapActions = [...(answer.mapActions ?? [])]
-            mapActions[i] = action
-            onChange({ ...answer, mapActions })
-          }}
-          onRemove={(i) =>
-            onChange({
-              ...answer,
-              mapActions: (answer.mapActions ?? []).filter((_, j) => j !== i),
-            })
-          }
-        />
-      </div>
+      )}
     </div>
   )
 }
@@ -332,7 +451,6 @@ function SlideEditor({
   localization,
   allSlideIds,
   onChange,
-  onRemove,
 }: {
   slide: DialogSlide
   slideIndex: number
@@ -340,38 +458,24 @@ function SlideEditor({
   localization: Record<string, string>
   allSlideIds: string[]
   onChange: (slide: DialogSlide) => void
-  onRemove: () => void
 }) {
   const { t } = useTranslation()
-  // The slide that was last open (or that a template asked for) opens again after the editor hid itself for a map pick.
-  const focusSlide = useScenarioStore((s) => s.dialogEditorFocusSlide)
-  const isFocus = !!slide.id && slide.id === focusSlide
-  const [open, setOpen] = useState(slideIndex === 0 || isFocus)
-  const rootRef = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    // Only on mount: the focus slide has just been opened for the user, so bring it into view.
-    if (isFocus) rootRef.current?.scrollIntoView({ block: 'nearest' })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
   const [advancedOpen, setAdvancedOpen] = useState(false)
+  const [speakerIdOpen, setSpeakerIdOpen] = useState(false)
+  const [actionsTab, setActionsTab] = useState<'open' | 'close'>('open')
   const catalog = useCatalogStore((s) => s.catalog)
-  const locText = slide.text ? localization[slide.text] : undefined
-  const hasIssues = slide.text && !localization[slide.text]
 
   const speakerSuggestions = (catalog?.speakerTitles ?? []).map((st) => ({
     value: st.sid,
     label: st.name,
   }))
 
-  // Fields hidden behind "Advanced" that are already set — surfaced in the summary
-  // so nothing silently disappears from view.
   // ── Speaker label ───────────────────────────────────────────────────────────
   // The name above the dialog text comes from title.sid's localization token, and
   // is independent of the portrait — so a hero's portrait can speak under any name.
   // Renaming only works with a SID of your own: the engine ignores map overrides of
   // its own tokens (tested: redefining "dungeon_hero_5" leaves the hero as Mouaren).
   const setLocalizationToken = useScenarioStore((s) => s.setLocalizationToken)
-  const openLocalizationFor = useScenarioStore((s) => s.openLocalizationFor)
   const [speakerPickerOpen, setSpeakerPickerOpen] = useState(false)
   const heroesLoaded = (catalog?.heroes?.length ?? 0) > 0
   /** "Character" (a speaker with a name/portrait) vs "Narrator" (plain
@@ -466,7 +570,6 @@ function SlideEditor({
     slide.dialogPlayConditions?.length ? 'play conditions' : null,
     slide.actions?.length ? 'global actions' : null,
     slide.closeActions?.length ? 'global close actions' : null,
-    slide.closeMapActions?.length ? 'close actions' : null,
     slide.showAnimationsImmediately ? 'animation timing' : null,
   ].filter(Boolean) as string[]
 
@@ -513,187 +616,157 @@ function SlideEditor({
     onChange({ ...slide, answers: (slide.answers ?? []).filter((_, j) => j !== i) })
   }
 
-  const updateMapAction = (i: number, action: Action) => {
-    const mapActions = [...(slide.mapActions ?? [])]
-    mapActions[i] = action
-    onChange({ ...slide, mapActions })
-  }
+  const otherSlideIds = allSlideIds.filter((id) => id !== slide.id)
+  const actionsKey = actionsTab === 'open' ? 'mapActions' : 'closeMapActions'
+  const tabActions = slide[actionsKey] ?? []
+  const setTabActions = (next: Action[]) => onChange({ ...slide, [actionsKey]: next })
 
   return (
-    <div ref={rootRef} className="rounded-md border border-border bg-card">
-      {/* Header row */}
-      <div
-        className="flex items-center gap-2 px-3 py-2 cursor-pointer hover:bg-accent/50"
-        onClick={() => {
-          if (!open && slide.id) useScenarioStore.getState().setDialogEditorFocusSlide(slide.id)
-          setOpen((v) => !v)
-        }}
-      >
-        {open ? <ChevronDown className="h-3.5 w-3.5 shrink-0" /> : <ChevronRight className="h-3.5 w-3.5 shrink-0" />}
-        <span className="font-mono text-xs font-semibold text-primary">{slide.id || t('dialogs.dialogEditor.noId')}</span>
-        {slide.text && (
-          <span className="text-xs text-muted-foreground truncate flex-1">
-            {locText ? locText : <span className="text-amber-500">{t('dialogs.dialogEditor.missing', { text: slide.text })}</span>}
-          </span>
-        )}
-        {hasIssues && <Badge variant="secondary" className="text-amber-500 text-xs">!</Badge>}
-        {(slide.avatars?.length ?? 0) > 0 && (
-          <Badge variant="secondary" className="text-xs shrink-0">
-            {t('dialogs.dialogEditor.avatarCount', { count: slide.avatars!.length })}
-          </Badge>
-        )}
-        {flowMode === 'end' && <Badge variant="secondary" className="text-xs">{t('dialogs.dialogEditor.eND')}</Badge>}
-        {flowMode === 'answers' && (
-          <Badge variant="secondary" className="text-xs">{t('dialogs.dialogEditor.choiceCount', { count: slide.answers?.length ?? 0 })}</Badge>
-        )}
-        {flowMode === 'next' && slide.next && (
-          <span className="text-xs text-muted-foreground flex items-center gap-0.5">
-            <ArrowRight className="h-3 w-3" /> {slide.next}
-          </span>
-        )}
-        <Button
-          variant="ghost"
-          size="icon"
-          className="h-6 w-6 ml-auto shrink-0 text-muted-foreground hover:text-destructive"
-          onClick={(e) => { e.stopPropagation(); onRemove() }}
-        >
-          <Trash2 className="h-3 w-3" />
-        </Button>
-      </div>
+    <div className="space-y-3">
+      {/* What is said */}
+      <Section title={t('dialogs.dialogEditor.whatIsSaid')} hint={t('dialogs.dialogEditor.whatIsSaidHint')}>
+        <LocalizedText
+          multiline
+          sid={slide.text ?? ''}
+          defaultSid={defaultTextSid(dialogId, slideIndex)}
+          localization={localization}
+          onSidChange={(text) => onChange({ ...slide, text: text || undefined })}
+          placeholder={t('dialogs.dialogEditor.textPlaceholder')}
+        />
+        <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
+          <span className="shrink-0">{t('dialogs.dialogEditor.slideID')}</span>
+          <Input
+            value={slide.id}
+            onChange={(e) => {
+              useScenarioStore.getState().setDialogEditorFocusSlide(e.target.value)
+              onChange({ ...slide, id: e.target.value })
+            }}
+            className="h-6 w-40 font-mono text-[11px]"
+            placeholder={t('dialogs.dialogEditor.start')}
+          />
+        </div>
+      </Section>
 
-      {open && (
-        <div className="px-3 pb-3 space-y-3 border-t border-border pt-3">
-          {/* Slide ID + Text SID */}
-          <div className="grid grid-cols-2 gap-2">
-            <div className="space-y-1">
-              <Label className="text-xs">{t('dialogs.dialogEditor.slideID')}</Label>
-              <Input
-                value={slide.id}
-                onChange={(e) => onChange({ ...slide, id: e.target.value })}
-                className="h-7 text-xs font-mono"
-                placeholder={t('dialogs.dialogEditor.start')}
-              />
-            </div>
-            <div className="space-y-1">
-              <Label className="text-xs">{t('dialogs.dialogEditor.textSID')}</Label>
-              <Input
-                value={slide.text ?? ''}
-                onChange={(e) => onChange({ ...slide, text: e.target.value || undefined })}
-                className="h-7 text-xs font-mono"
-                placeholder={defaultTextSid(dialogId, slideIndex)}
-              />
-            </div>
-          </div>
+      {/* Who speaks */}
+      <Section title={t('dialogs.dialogEditor.whoSpeaks')}>
+        <Segmented
+          label={t('dialogs.dialogEditor.dialogType')}
+          value={hasSpeaker ? 'character' : 'narrator'}
+          items={[
+            { value: 'narrator', label: t('dialogs.dialogEditor.narrator') },
+            { value: 'character', label: t('dialogs.dialogEditor.character') },
+          ]}
+          onChange={(v) => {
+            if (v === 'character') {
+              onChange({ ...slide, title: { sid: '', position: defaultTitlePosition() } })
+              return
+            }
+            // Clear the speaker's own portrait too — otherwise it keeps showing
+            // in the avatar strip below even though "no speaker" was chosen.
+            const oldPos = slide.title?.position
+            const avatars = oldPos != null ? speakerAvatars.filter((a) => a.position !== oldPos) : slide.avatars
+            onChange({ ...slide, title: undefined, avatars })
+          }}
+        />
+        {!hasSpeaker && <p className="text-[11px] text-muted-foreground">{t('dialogs.dialogEditor.plainInformationalTextNoSpeaker')}</p>}
 
-          {/* Loc preview — clickable straight into Localization instead of requiring
-              More menu -> Localization and a manual search for the SID. */}
-          {slide.text && (
-            <button
-              type="button"
-              onClick={() => openLocalizationFor(slide.text!)}
-              className="flex w-full items-center gap-1.5 rounded border-l-2 border-border pl-2 py-0.5 text-left text-xs text-muted-foreground italic hover:border-primary hover:text-foreground hover:not-italic"
-              title={t('dialogs.dialogEditor.editThisTextInLocalization')}
-            >
-              <PenLine className="h-3 w-3 shrink-0 not-italic" />
-              <span className="truncate">
-                {locText || <span className="text-amber-500">{t('dialogs.dialogEditor.missingTranslationClickToAdd')}</span>}
-              </span>
-            </button>
-          )}
-
-          {/* Character vs Narrator */}
-          <div className="space-y-1">
-            <Label className="text-xs">{t('dialogs.dialogEditor.dialogType')}</Label>
-            <div className="flex items-center gap-4 text-sm">
-              <label className="flex items-center gap-1.5 cursor-pointer">
-                <input
-                  type="radio"
-                  checked={hasSpeaker}
-                  onChange={() => onChange({ ...slide, title: { sid: '', position: defaultTitlePosition() } })}
-                  className="accent-primary"
-                />
-                {t('dialogs.dialogEditor.character')}
-              </label>
-              <label className="flex items-center gap-1.5 cursor-pointer">
-                <input
-                  type="radio"
-                  checked={!hasSpeaker}
-                  onChange={() => {
-                    // Clear the speaker's own portrait too — otherwise it keeps showing
-                    // in the avatar strip below even though "no speaker" was chosen.
-                    const oldPos = slide.title?.position
-                    const avatars =
-                      oldPos != null ? speakerAvatars.filter((a) => a.position !== oldPos) : slide.avatars
-                    onChange({ ...slide, title: undefined, avatars })
-                  }}
-                  className="accent-primary"
-                />
-                {t('dialogs.dialogEditor.narrator')}
-              </label>
-            </div>
-            {!hasSpeaker && (
-              <p className="text-[10px] text-muted-foreground">
-                {t('dialogs.dialogEditor.plainInformationalTextNoSpeaker')}
-              </p>
-            )}
-          </div>
-
-          {/* Title / Speaker */}
-          {hasSpeaker && (
-          <div className="space-y-2">
-            <div className="grid grid-cols-2 gap-2">
-              <div className="space-y-1">
-                <div className="flex items-center gap-1">
-                  <Label className="text-xs">{t('dialogs.dialogEditor.speakerSIDTitleSid')}</Label>
-                  <FieldInfo text={t('dialogs.dialogEditor.theLocalizationTokenIdFor')} />
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <div className="flex-1 min-w-0">
-                    <AssetCombobox
-                      value={titleSid}
-                      onChange={(sid) =>
-                        onChange({
-                          ...slide,
-                          title: sid ? { ...(slide.title ?? {}), sid } : undefined,
-                        })
-                      }
-                      suggestions={speakerSuggestions}
-                      placeholder={t('dialogs.dialogEditor.dialogueTitleHeroDungeon')}
+        {hasSpeaker && (
+          <div className="space-y-2.5">
+            <div className="flex items-start gap-3">
+              <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-md border border-border bg-muted">
+                {speakerAvatarAtPos?.icon ? <PortraitThumb iconId={speakerAvatarAtPos.icon} name={speakerName} size={64} /> : <UserRound className="h-6 w-6 text-muted-foreground" />}
+              </div>
+              <div className="min-w-0 flex-1 space-y-2">
+                <div className="grid grid-cols-[minmax(0,1fr)_9.5rem] gap-2">
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-1">
+                      <Label className="text-xs text-muted-foreground">
+                        {t('dialogs.dialogEditor.speakerName')}
+                        <span className="ml-1 text-muted-foreground/70">{t('dialogs.dialogEditor.shownInGame')}</span>
+                      </Label>
+                      <FieldInfo text={t('dialogs.dialogEditor.theTextShownAboveThe')} />
+                    </div>
+                    <Input
+                      value={speakerName}
+                      onChange={(e) => onSpeakerNameChange(e.target.value)}
+                      className="h-8 text-sm"
+                      placeholder={isBuiltInSpeaker ? t('dialogs.dialogEditor.fromTheBaseGame') : t('dialogs.dialogEditor.mouaren')}
+                      disabled={isBuiltInSpeaker}
                     />
                   </div>
+                  <div className="space-y-1">
+                    <Label className="text-xs text-muted-foreground">{t('dialogs.dialogEditor.speakerPosition')}</Label>
+                    <Select
+                      disabled={!titleSid}
+                      value={slide.title?.position ? String(slide.title.position) : '__unset__'}
+                      onValueChange={(v) => {
+                        if (!slide.title) return
+                        const pos = v === '__unset__' ? undefined : parseInt(v)
+                        const oldPos = slide.title.position
+                        // Move the speaker's own portrait along with the position change —
+                        // swapping with whatever was already in the new slot, if anything —
+                        // rather than leaving it behind in the old box.
+                        const avatars =
+                          pos != null && oldPos != null && oldPos !== pos && speakerAvatars.some((a) => a.position === oldPos)
+                            ? speakerAvatars
+                                .map((a) => {
+                                  if (a.position === oldPos) return { ...a, position: pos }
+                                  if (a.position === pos) return { ...a, position: oldPos }
+                                  return a
+                                })
+                                .sort((a, b) => a.position - b.position)
+                            : speakerAvatars
+                        onChange({ ...slide, title: { ...slide.title, position: pos }, avatars })
+                      }}
+                    >
+                      <SelectTrigger className="h-8 text-xs">
+                        <SelectValue placeholder={titleSid ? t('dialogs.dialogEditor.none') : t('dialogs.dialogEditor.setASpeakerSIDFirst')} />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="__unset__">{t('dialogs.dialogEditor.none')}</SelectItem>
+                        {AVATAR_POSITIONS.map((position) => (
+                          <SelectItem key={position} value={String(position)}>
+                            {avatarPositionName(position)}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                   <Button
+                    type="button"
                     variant="outline"
                     size="sm"
-                    className="h-7 shrink-0 gap-1 px-2 text-xs"
-                    onClick={() => setSpeakerPickerOpen(true)}
                     disabled={!heroesLoaded}
+                    title={heroesLoaded ? t('dialogs.dialogEditor.browsePortraitsToNameThis') : t('dialogs.dialogEditor.loadCoreZipViaGame')}
+                    onClick={() => setSpeakerPickerOpen(true)}
+                  >
+                    <RefreshCw className="mr-1.5 h-3.5 w-3.5" />
+                    {speakerAvatarAtPos?.icon ? t('dialogs.dialogEditor.changePortrait') : t('dialogs.dialogEditor.choosePortrait')}
+                  </Button>
+                  <label
+                    className={cn('flex items-center gap-2', titleSid && slide.title?.position != null ? 'cursor-pointer' : 'cursor-not-allowed opacity-60')}
                     title={
-                      heroesLoaded
-                        ? t('dialogs.dialogEditor.browsePortraitsToNameThis')
-                        : t('dialogs.dialogEditor.loadCoreZipViaGame')
+                      hasAvatarAtSpeakerPos
+                        ? t('dialogs.dialogEditor.removeThePortraitAtThis')
+                        : lastPortraitIcon
+                          ? t('dialogs.dialogEditor.showThePortraitAgain')
+                          : t('dialogs.dialogEditor.pickAPortraitToShow')
                     }
                   >
-                    <LayoutGrid className="h-3.5 w-3.5" />
-                    {t('dialogs.dialogEditor.portraits')}
-                  </Button>
-                  <FieldInfo text={t('dialogs.dialogEditor.opensAVisualBrowserOf')} />
+                    <Checkbox
+                      checked={!!titleSid && slide.title?.position != null && !hasAvatarAtSpeakerPos}
+                      disabled={!titleSid || slide.title?.position == null}
+                      onCheckedChange={(checked) => {
+                        if (checked) clearSpeakerAvatar()
+                        else if (lastPortraitIcon) restoreSpeakerAvatar()
+                        else setSpeakerPickerOpen(true)
+                      }}
+                    />
+                    <span className="text-xs">{t('dialogs.dialogEditor.nameOnlyNoPortrait')}</span>
+                  </label>
                 </div>
-              </div>
-              <div className="space-y-1">
-                <div className="flex items-center gap-1">
-                  <Label className="text-xs">
-                    {t('dialogs.dialogEditor.speakerName')}
-                    <span className="ml-1 text-muted-foreground/70">{t('dialogs.dialogEditor.shownInGame')}</span>
-                  </Label>
-                  <FieldInfo text={t('dialogs.dialogEditor.theTextShownAboveThe')} />
-                </div>
-                <Input
-                  value={speakerName}
-                  onChange={(e) => onSpeakerNameChange(e.target.value)}
-                  className="h-7 text-xs"
-                  placeholder={isBuiltInSpeaker ? t('dialogs.dialogEditor.fromTheBaseGame') : t('dialogs.dialogEditor.mouaren')}
-                  disabled={isBuiltInSpeaker}
-                />
               </div>
             </div>
 
@@ -705,468 +778,348 @@ function SlideEditor({
                 <span className="flex-1">
                   <Trans i18nKey={builtInSpeakerName ? 'dialogs.dialogEditor.builtInSpeakerNamed' : 'dialogs.dialogEditor.builtInSpeaker'} values={{ sid: titleSid, name: builtInSpeakerName }} components={{ c: <code className="font-mono" /> }} />
                 </span>
-                <button
-                  type="button"
-                  className="shrink-0 font-medium underline underline-offset-2 hover:no-underline"
-                  onClick={useCustomSpeakerSid}
-                >
+                <button type="button" className="shrink-0 font-medium underline underline-offset-2 hover:no-underline" onClick={useCustomSpeakerSid}>
                   {t('dialogs.dialogEditor.useACustomName')}
                 </button>
               </p>
             )}
 
+            <div className="space-y-1">
+              <button type="button" className="flex items-center gap-1 text-[11px] text-primary hover:underline" onClick={() => setSpeakerIdOpen((v) => !v)}>
+                {speakerIdOpen ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
+                {t('dialogs.dialogEditor.speakerSIDTitleSid')}
+              </button>
+              {speakerIdOpen && (
+                <div className="flex items-center gap-1.5">
+                  <div className="min-w-0 flex-1">
+                    <AssetCombobox
+                      value={titleSid}
+                      onChange={(sid) => onChange({ ...slide, title: sid ? { ...(slide.title ?? {}), sid } : undefined })}
+                      suggestions={speakerSuggestions}
+                      placeholder={t('dialogs.dialogEditor.dialogueTitleHeroDungeon')}
+                    />
+                  </div>
+                  <FieldInfo text={t('dialogs.dialogEditor.theLocalizationTokenIdFor')} />
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+        <HeroPickerDialog
+          open={speakerPickerOpen}
+          onOpenChange={setSpeakerPickerOpen}
+          mode="portrait"
+          title={t('dialogs.dialogEditor.chooseAPortraitToName')}
+          onSelect={(entry) => pickSpeakerPortrait(entry.name, entry.icon)}
+        />
+      </Section>
+
+      {/* What happens next */}
+      <Section title={t('dialogs.dialogEditor.whatNext')}>
+        <Segmented
+          label={t('dialogs.dialogEditor.flow')}
+          value={flowMode}
+          items={[
+            { value: 'next', label: t('dialogs.dialogEditor.nextSlide') },
+            { value: 'end', label: t('dialogs.dialogEditor.endDialog') },
+            { value: 'answers', label: t('dialogs.dialogEditor.playerChoices') },
+          ]}
+          onChange={(v) => (v === 'answers' ? addAnswer() : switchFlowMode(v))}
+        />
+        {flowMode === 'next' && (
+          <div className="flex items-center gap-2">
+            <Label className="shrink-0 text-xs text-muted-foreground">{t('dialogs.dialogEditor.nextSlideID')}</Label>
+            <SlideSelect className="w-48" value={slide.next ?? ''} ids={otherSlideIds} onChange={(v) => onChange({ ...slide, next: v || undefined })} />
+          </div>
+        )}
+        {flowMode === 'answers' && (
+          <div className="space-y-2">
+            {(slide.answers ?? []).map((answer, ai) => (
+              <AnswerEditor
+                key={ai}
+                answer={answer}
+                answerIndex={ai}
+                slideIndex={slideIndex}
+                slideId={slide.id}
+                allSlideIds={allSlideIds}
+                dialogId={dialogId}
+                localization={localization}
+                onChange={(a) => updateAnswer(ai, a)}
+                onRemove={() => removeAnswer(ai)}
+              />
+            ))}
+            <button
+              type="button"
+              onClick={addAnswer}
+              className="flex w-full items-center gap-1.5 rounded-md border border-dashed border-border px-2.5 py-1.5 text-xs font-medium text-muted-foreground hover:border-primary/50 hover:text-foreground"
+            >
+              <Plus className="h-3 w-3" />
+              {t('dialogs.dialogEditor.addChoice')}
+            </button>
+          </div>
+        )}
+      </Section>
+
+      {/* Actions */}
+      <Section title={t('dialogs.dialogEditor.actionsHeading')}>
+        <Segmented
+          label={t('dialogs.dialogEditor.actionsHeading')}
+          value={actionsTab}
+          items={[
+            { value: 'open', label: `${t('dialogs.dialogEditor.whenOpens')}${(slide.mapActions?.length ?? 0) > 0 ? ` (${slide.mapActions!.length})` : ''}` },
+            { value: 'close', label: `${t('dialogs.dialogEditor.whenCloses')}${(slide.closeMapActions?.length ?? 0) > 0 ? ` (${slide.closeMapActions!.length})` : ''}` },
+          ]}
+          onChange={setActionsTab}
+        />
+        <p className="text-[11px] text-muted-foreground">
+          {actionsTab === 'open' ? t('dialogs.dialogEditor.fireWhenTheSlideOpens') : t('dialogs.dialogEditor.storyCountersGoInGlobal')}
+        </p>
+        <ActionList
+          actions={tabActions}
+          typeFilter={(ty) => !isStoryCounterType(ty)}
+          onAdd={(pasted) => setTabActions([...tabActions, pasted ?? (actionsTab === 'open' ? { a: 'Dialog', p: [''] } : NEW_MAP_ACTION())])}
+          onUpdate={(i, action) => setTabActions(tabActions.map((a, j) => (j === i ? action : a)))}
+          onRemove={(i) => setTabActions(tabActions.filter((_, j) => j !== i))}
+        />
+        <div className="flex items-center gap-2 pt-1">
+          <Checkbox
+            id={`invoke-only-${slide.id}`}
+            checked={slide.invokeOnlyActions ?? false}
+            onCheckedChange={(v) => onChange({ ...slide, invokeOnlyActions: !!v || undefined })}
+          />
+          <Label htmlFor={`invoke-only-${slide.id}`} className="text-xs">
+            {t('dialogs.dialogEditor.invokeOnlyActionsSilentSlide')}
+          </Label>
+        </div>
+      </Section>
+
+      {/* ── Advanced ───────────────────────────────────────────────────── */}
+      <div className="rounded-lg border border-border/60">
+        <button
+          type="button"
+          className="flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-accent/40"
+          onClick={() => setAdvancedOpen((v) => !v)}
+        >
+          {advancedOpen ? <ChevronDown className="h-3 w-3 shrink-0" /> : <ChevronRight className="h-3 w-3 shrink-0" />}
+          <span className="text-xs font-medium text-muted-foreground">{t('common.generateRandomMapDialog.advanced')}</span>
+          {!advancedOpen && advancedInUse.length > 0 && (
+            <span className="truncate text-[10px] text-muted-foreground/70">{advancedInUse.join(', ')}</span>
+          )}
+        </button>
+
+        {advancedOpen && (
+          <div className="space-y-3 border-t border-border/60 p-3">
+            {/* No background (fon) field: the game ships no usable dialogue
+                backdrops. Of 5468 shipped slides, 5466 carry "fon" and exactly
+                one is non-empty — in test dialogues/_test_dialog_hub.json,
+                pointing at an asset that renders plain grey. The field is still
+                written as "" by serializeDialogFile in case the engine expects
+                the key, and any value in an imported file round-trips untouched. */}
+            <div className="space-y-1">
+              <Label className="text-xs">{t('dialogs.dialogEditor.voiceLineSound')}</Label>
+              <Input
+                value={slide.sound ?? ''}
+                onChange={(e) => onChange({ ...slide, sound: e.target.value || undefined })}
+                className="h-7 text-xs font-mono"
+                placeholder={t('dialogs.dialogEditor.soundsLocaleDialogs')}
+              />
+            </div>
+
             <div className="grid grid-cols-2 gap-2">
               <div className="space-y-1">
-                <Label className="text-xs">{t('dialogs.dialogEditor.speakerPosition')}</Label>
+                <Label className="text-xs">{t('dialogs.dialogEditor.notification')}</Label>
+                <Input
+                  value={slide.notification ?? ''}
+                  onChange={(e) => onChange({ ...slide, notification: e.target.value || undefined })}
+                  className="h-7 text-xs font-mono"
+                  placeholder={t('dialogs.dialogEditor.start')}
+                />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs">{t('dialogs.dialogEditor.durationSeconds')}</Label>
+                <Input
+                  type="number"
+                  value={slide.notificationDuration ?? ''}
+                  onChange={(e) => onChange({ ...slide, notificationDuration: e.target.value ? parseInt(e.target.value) : undefined })}
+                  className="h-7 text-xs"
+                  placeholder="10"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
+              <div className="space-y-1">
+                <Label className="text-xs">{t('dialogs.dialogEditor.result')}</Label>
                 <Select
-                  disabled={!titleSid}
-                  value={slide.title?.position ? String(slide.title.position) : '__unset__'}
-                  onValueChange={(v) => {
-                    if (!slide.title) return
-                    const pos = v === '__unset__' ? undefined : parseInt(v)
-                    const oldPos = slide.title.position
-                    // Move the speaker's own portrait along with the position change —
-                    // swapping with whatever was already in the new slot, if anything —
-                    // rather than leaving it behind in the old box.
-                    const avatars =
-                      pos != null && oldPos != null && oldPos !== pos && speakerAvatars.some((a) => a.position === oldPos)
-                        ? speakerAvatars
-                            .map((a) => {
-                              if (a.position === oldPos) return { ...a, position: pos }
-                              if (a.position === pos) return { ...a, position: oldPos }
-                              return a
-                            })
-                            .sort((a, b) => a.position - b.position)
-                        : speakerAvatars
-                    onChange({ ...slide, title: { ...slide.title, position: pos }, avatars })
-                  }}
+                  value={slide.resultDialog ?? 'unset'}
+                  onValueChange={(v) => onChange({ ...slide, resultDialog: v === 'unset' ? undefined : v })}
                 >
                   <SelectTrigger className="h-7 text-xs">
-                    <SelectValue placeholder={titleSid ? t('dialogs.dialogEditor.none') : t('dialogs.dialogEditor.setASpeakerSIDFirst')} />
+                    <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="__unset__">{t('dialogs.dialogEditor.none')}</SelectItem>
-                    {AVATAR_POSITIONS.map((position) => (
-                      <SelectItem key={position} value={String(position)}>
-                        {avatarPositionName(position)}
+                    <SelectItem value="unset" className="text-xs">{t('dialogs.dialogEditor.notSet')}</SelectItem>
+                    {RESULT_DIALOG_VALUES.map((v) => (
+                      <SelectItem key={v} value={v} className="text-xs">
+                        {v}
+                        {v === 'Interrupt' ? t('dialogs.dialogEditor.haltQueuedLogic') : ''}
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
               </div>
+              <div className="flex items-end pb-1">
+                <div className="flex items-center gap-2">
+                  <Checkbox
+                    id={`anim-now-${slide.id}`}
+                    checked={slide.showAnimationsImmediately ?? false}
+                    onCheckedChange={(v) => onChange({ ...slide, showAnimationsImmediately: !!v || undefined })}
+                  />
+                  <Label htmlFor={`anim-now-${slide.id}`} className="text-xs">
+                    {t('dialogs.dialogEditor.playAnimationsImmediately')}
+                  </Label>
+                </div>
+              </div>
             </div>
 
-            <label
-              className={`flex items-center gap-2 ${
-                titleSid && slide.title?.position != null ? 'cursor-pointer' : 'cursor-not-allowed opacity-60'
-              }`}
-              title={
-                hasAvatarAtSpeakerPos
-                  ? t('dialogs.dialogEditor.removeThePortraitAtThis')
-                  : lastPortraitIcon
-                    ? t('dialogs.dialogEditor.showThePortraitAgain')
-                    : t('dialogs.dialogEditor.pickAPortraitToShow')
-              }
-            >
-              <Checkbox
-                checked={!!titleSid && slide.title?.position != null && !hasAvatarAtSpeakerPos}
-                disabled={!titleSid || slide.title?.position == null}
-                onCheckedChange={(checked) => {
-                  if (checked) clearSpeakerAvatar()
-                  else if (lastPortraitIcon) restoreSpeakerAvatar()
-                  else setSpeakerPickerOpen(true)
-                }}
+            {/* Avatars */}
+            <div className="space-y-1">
+              <Label className="text-xs">{t('dialogs.dialogEditor.avatars')}</Label>
+              <AvatarStrip
+                avatars={slide.avatars ?? []}
+                onChange={(avatars) => onChange({ ...slide, avatars: avatars.length > 0 ? avatars : undefined })}
+                speakerPosition={slide.title?.position}
+                onSpeakerPositionChange={(position) =>
+                  onChange({ ...slide, title: { sid: titleSid || defaultTitleSid(dialogId, slideIndex), position } })
+                }
               />
-              <span className="text-xs">{t('dialogs.dialogEditor.nameOnlyNoPortrait')}</span>
-            </label>
-          </div>
-          )}
-
-          <HeroPickerDialog
-            open={speakerPickerOpen}
-            onOpenChange={setSpeakerPickerOpen}
-            mode="portrait"
-            title={t('dialogs.dialogEditor.chooseAPortraitToName')}
-            onSelect={(entry) => pickSpeakerPortrait(entry.name, entry.icon)}
-          />
-
-          {/* Flow mode */}
-          <div className="space-y-2">
-            <Label className="text-xs">{t('dialogs.dialogEditor.flow')}</Label>
-            <div className="flex items-center gap-4 text-sm">
-              <label className="flex items-center gap-1.5 cursor-pointer">
-                <input
-                  type="radio"
-                  checked={flowMode === 'next'}
-                  onChange={() => switchFlowMode('next')}
-                  className="accent-primary"
-                />
-                {t('dialogs.dialogEditor.nextSlide')}
-              </label>
-              <label className="flex items-center gap-1.5 cursor-pointer">
-                <input
-                  type="radio"
-                  checked={flowMode === 'end'}
-                  onChange={() => switchFlowMode('end')}
-                  className="accent-primary"
-                />
-                {t('dialogs.dialogEditor.endDialog')}
-              </label>
-              <label className="flex items-center gap-1.5 cursor-pointer">
-                <input
-                  type="radio"
-                  checked={flowMode === 'answers'}
-                  onChange={addAnswer}
-                  className="accent-primary"
-                />
-                {t('dialogs.dialogEditor.playerChoices')}
-              </label>
             </div>
 
-            {flowMode === 'next' && (
-              <div className="space-y-1">
-                <Label className="text-xs">{t('dialogs.dialogEditor.nextSlideID')}</Label>
-                <Input
-                  value={slide.next ?? ''}
-                  onChange={(e) => onChange({ ...slide, next: e.target.value || undefined })}
-                  className="h-7 text-xs font-mono"
-                  placeholder={allSlideIds.find((id) => id !== slide.id) ?? ''}
-                  list={`slides-${slide.id}`}
-                />
-                <datalist id={`slides-${slide.id}`}>
-                  {allSlideIds
-                    .filter((id) => id !== slide.id)
-                    .map((id) => (
-                      <option key={id} value={id} />
-                    ))}
-                </datalist>
+            {/* Play conditions */}
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <Label className="text-xs">
+                  {t('dialogs.dialogEditor.playConditions')}
+                  <span className="ml-1 text-muted-foreground/70">{t('dialogs.dialogEditor.slideIsSkippedWhenThese')}</span>
+                </Label>
+                {(slide.dialogPlayConditions?.length ?? 0) > 1 && (
+                  <LogicToggle value={slide.conditionsLogic} onChange={(conditionsLogic) => onChange({ ...slide, conditionsLogic })} />
+                )}
               </div>
-            )}
-          </div>
-
-          {/* Answers */}
-          {flowMode === 'answers' && (
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <Label className="text-xs">{t('dialogs.dialogEditor.playerChoices')}</Label>
-                <Button variant="ghost" size="sm" className="h-6 text-xs gap-1" onClick={addAnswer}>
-                  <Plus className="h-3 w-3" /> {t('dialogs.dialogEditor.addChoice')}
-                </Button>
-              </div>
-              {(slide.answers ?? []).map((answer, ai) => (
-                <AnswerEditor
-                  key={ai}
-                  answer={answer}
-                  answerIndex={ai}
-                  slideIndex={slideIndex}
-                  slideId={slide.id}
-                  allSlideIds={allSlideIds}
-                  dialogId={dialogId}
-                  localization={localization}
-                  onChange={(a) => updateAnswer(ai, a)}
-                  onRemove={() => removeAnswer(ai)}
-                />
-              ))}
+              <DialogConditionList
+                conditions={slide.dialogPlayConditions ?? []}
+                onAdd={(pasted) =>
+                  onChange({ ...slide, dialogPlayConditions: [...(slide.dialogPlayConditions ?? []), pasted ?? NEW_DIALOG_CONDITION()] })
+                }
+                onUpdate={(i, condition) => {
+                  const dialogPlayConditions = [...(slide.dialogPlayConditions ?? [])]
+                  dialogPlayConditions[i] = condition
+                  onChange({ ...slide, dialogPlayConditions })
+                }}
+                onRemove={(i) =>
+                  onChange({ ...slide, dialogPlayConditions: (slide.dialogPlayConditions ?? []).filter((_, j) => j !== i) })
+                }
+              />
             </div>
-          )}
 
-          {/* Map actions */}
-          <div className="space-y-1">
-            <Label className="text-xs text-muted-foreground">
-              {t('dialogs.dialogEditor.mapActions')}
-              <span className="ml-1 text-muted-foreground/70">
-                {t('dialogs.dialogEditor.fireWhenTheSlideOpens')}
-              </span>
-            </Label>
-            <ActionList
-              actions={slide.mapActions ?? []}
-              typeFilter={(t) => !isStoryCounterType(t)}
-              onAdd={(pasted) => onChange({ ...slide, mapActions: [...(slide.mapActions ?? []), pasted ?? { a: 'Dialog', p: [''] }] })}
-              onUpdate={(i, action) => updateMapAction(i, action)}
-              onRemove={(i) => onChange({ ...slide, mapActions: (slide.mapActions ?? []).filter((_, j) => j !== i) })}
-            />
+            {/* Global actions on show — the restricted Guide/StoryCounter vocabulary */}
+            <div className="space-y-1">
+              <Label className="text-xs text-muted-foreground">
+                {t('dialogs.dialogEditor.globalActions')}
+                <span className="ml-1 text-muted-foreground/70">{t('dialogs.dialogEditor.guideStoryCountersOnlyFire')}</span>
+              </Label>
+              <ActionList
+                actions={slide.actions ?? []}
+                typeFilter={isRestrictedDialogActionType}
+                onAdd={(pasted) => onChange({ ...slide, actions: [...(slide.actions ?? []), pasted ?? { a: 'StoryCounterPlus', p: [] }] })}
+                onUpdate={(i, action) => {
+                  const actions = [...(slide.actions ?? [])]
+                  actions[i] = action
+                  onChange({ ...slide, actions })
+                }}
+                onRemove={(i) => onChange({ ...slide, actions: (slide.actions ?? []).filter((_, j) => j !== i) })}
+              />
+            </div>
+
+            {/* Global actions on close — same restricted vocabulary as above */}
+            <div className="space-y-1">
+              <Label className="text-xs text-muted-foreground">
+                {t('dialogs.dialogEditor.globalActionsOnClose')}
+                <span className="ml-1 text-muted-foreground/70">{t('dialogs.dialogEditor.guideStoryCountersOnly')}</span>
+              </Label>
+              <ActionList
+                actions={slide.closeActions ?? []}
+                typeFilter={isRestrictedDialogActionType}
+                onAdd={(pasted) => onChange({ ...slide, closeActions: [...(slide.closeActions ?? []), pasted ?? { a: 'StoryCounterPlus', p: [] }] })}
+                onUpdate={(i, action) => {
+                  const closeActions = [...(slide.closeActions ?? [])]
+                  closeActions[i] = action
+                  onChange({ ...slide, closeActions })
+                }}
+                onRemove={(i) => onChange({ ...slide, closeActions: (slide.closeActions ?? []).filter((_, j) => j !== i) })}
+              />
+            </div>
           </div>
+        )}
+      </div>
+    </div>
+  )
+}
 
-          {/* invokeOnlyActions */}
-          <div className="flex items-center gap-2">
-            <Checkbox
-              id={`invoke-only-${slide.id}`}
-              checked={slide.invokeOnlyActions ?? false}
-              onCheckedChange={(v) =>
-                onChange({ ...slide, invokeOnlyActions: !!v || undefined })
-              }
-            />
-            <Label htmlFor={`invoke-only-${slide.id}`} className="text-xs">
-              {t('dialogs.dialogEditor.invokeOnlyActionsSilentSlide')}
-            </Label>
+// ─── Preview ─────────────────────────────────────────────────────────────────────
+
+function SlidePreview({ slide, localization }: { slide: DialogSlide; localization: Record<string, string> }) {
+  const { t } = useTranslation()
+  const catalog = useCatalogStore((s) => s.catalog)
+  const titleSid = slide.title?.sid ?? ''
+  const speaker = (catalog?.speakerTitles ?? []).find((st) => st.sid === titleSid)?.name ?? localization[titleSid] ?? ''
+  const avatar = (slide.avatars ?? []).find((a) => a.position === slide.title?.position) ?? slide.avatars?.[0]
+  const text = slide.text ? localization[slide.text] : undefined
+  const answers = slide.answers ?? []
+  const { ids, ends } = slideTargets(slide)
+
+  return (
+    <div className="space-y-3">
+      <p className="flex items-baseline gap-2 text-[11px]">
+        <span className="font-semibold uppercase tracking-wider text-muted-foreground">{t('dialogs.dialogEditor.previewTitle')}</span>
+        <code className="truncate font-mono text-muted-foreground">{slide.id}</code>
+      </p>
+      {/* Fixed dark palette on purpose: it imitates the game's own dialog, not the editor theme. */}
+      <div className="relative flex min-h-[20rem] flex-col justify-end overflow-hidden rounded-lg border border-border bg-gradient-to-br from-slate-800 to-slate-950 p-3">
+        {avatar?.icon && (
+          <div className="absolute left-3 top-0 h-44 w-32 overflow-hidden">
+            <PortraitThumb iconId={avatar.icon} name={speaker} size={128} height={176} />
           </div>
-
-          {/* ── Advanced ───────────────────────────────────────────────────── */}
-          <div className="rounded border border-border/60">
-            <button
-              type="button"
-              className="flex w-full items-center gap-2 px-2 py-1.5 text-left hover:bg-accent/40"
-              onClick={() => setAdvancedOpen((v) => !v)}
-            >
-              {advancedOpen ? (
-                <ChevronDown className="h-3 w-3 shrink-0" />
-              ) : (
-                <ChevronRight className="h-3 w-3 shrink-0" />
-              )}
-              <span className="text-xs text-muted-foreground">{t('common.generateRandomMapDialog.advanced')}</span>
-              {!advancedOpen && advancedInUse.length > 0 && (
-                <span className="truncate text-[10px] text-muted-foreground/70">
-                  {advancedInUse.join(', ')}
-                </span>
-              )}
-            </button>
-
-            {advancedOpen && (
-              <div className="space-y-3 border-t border-border/60 p-2">
-                {/* No background (fon) field: the game ships no usable dialogue
-                    backdrops. Of 5468 shipped slides, 5466 carry "fon" and exactly
-                    one is non-empty — in test dialogues/_test_dialog_hub.json,
-                    pointing at an asset that renders plain grey. The field is still
-                    written as "" by serializeDialogFile in case the engine expects
-                    the key, and any value in an imported file round-trips untouched. */}
-                <div className="space-y-1">
-                  <Label className="text-xs">{t('dialogs.dialogEditor.voiceLineSound')}</Label>
-                  <Input
-                    value={slide.sound ?? ''}
-                    onChange={(e) => onChange({ ...slide, sound: e.target.value || undefined })}
-                    className="h-7 text-xs font-mono"
-                    placeholder={t('dialogs.dialogEditor.soundsLocaleDialogs')}
-                  />
-                </div>
-
-                <div className="grid grid-cols-2 gap-2">
-                  <div className="space-y-1">
-                    <Label className="text-xs">{t('dialogs.dialogEditor.notification')}</Label>
-                    <Input
-                      value={slide.notification ?? ''}
-                      onChange={(e) =>
-                        onChange({ ...slide, notification: e.target.value || undefined })
-                      }
-                      className="h-7 text-xs font-mono"
-                      placeholder={t('dialogs.dialogEditor.start')}
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <Label className="text-xs">{t('dialogs.dialogEditor.durationSeconds')}</Label>
-                    <Input
-                      type="number"
-                      value={slide.notificationDuration ?? ''}
-                      onChange={(e) =>
-                        onChange({
-                          ...slide,
-                          notificationDuration: e.target.value
-                            ? parseInt(e.target.value)
-                            : undefined,
-                        })
-                      }
-                      className="h-7 text-xs"
-                      placeholder="10"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-2">
-                  <div className="space-y-1">
-                    <Label className="text-xs">{t('dialogs.dialogEditor.result')}</Label>
-                    <Select
-                      value={slide.resultDialog ?? 'unset'}
-                      onValueChange={(v) =>
-                        onChange({ ...slide, resultDialog: v === 'unset' ? undefined : v })
-                      }
-                    >
-                      <SelectTrigger className="h-7 text-xs">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="unset" className="text-xs">
-                          {t('dialogs.dialogEditor.notSet')}
-                        </SelectItem>
-                        {RESULT_DIALOG_VALUES.map((v) => (
-                          <SelectItem key={v} value={v} className="text-xs">
-                            {v}
-                            {v === 'Interrupt' ? t('dialogs.dialogEditor.haltQueuedLogic') : ''}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="flex items-end pb-1">
-                    <div className="flex items-center gap-2">
-                      <Checkbox
-                        id={`anim-now-${slide.id}`}
-                        checked={slide.showAnimationsImmediately ?? false}
-                        onCheckedChange={(v) =>
-                          onChange({ ...slide, showAnimationsImmediately: !!v || undefined })
-                        }
-                      />
-                      <Label htmlFor={`anim-now-${slide.id}`} className="text-xs">
-                        {t('dialogs.dialogEditor.playAnimationsImmediately')}
-                      </Label>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Avatars */}
-                <div className="space-y-1">
-                  <Label className="text-xs">{t('dialogs.dialogEditor.avatars')}</Label>
-                  <AvatarStrip
-                    avatars={slide.avatars ?? []}
-                    onChange={(avatars) =>
-                      onChange({ ...slide, avatars: avatars.length > 0 ? avatars : undefined })
-                    }
-                    speakerPosition={slide.title?.position}
-                    onSpeakerPositionChange={(position) =>
-                      onChange({
-                        ...slide,
-                        title: { sid: titleSid || defaultTitleSid(dialogId, slideIndex), position },
-                      })
-                    }
-                  />
-                </div>
-
-                {/* Play conditions */}
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <Label className="text-xs">
-                      {t('dialogs.dialogEditor.playConditions')}
-                      <span className="ml-1 text-muted-foreground/70">
-                        {t('dialogs.dialogEditor.slideIsSkippedWhenThese')}
-                      </span>
-                    </Label>
-                    {(slide.dialogPlayConditions?.length ?? 0) > 1 && (
-                      <LogicToggle
-                        value={slide.conditionsLogic}
-                        onChange={(conditionsLogic) => onChange({ ...slide, conditionsLogic })}
-                      />
-                    )}
-                  </div>
-                  <DialogConditionList
-                    conditions={slide.dialogPlayConditions ?? []}
-                    onAdd={(pasted) =>
-                      onChange({
-                        ...slide,
-                        dialogPlayConditions: [
-                          ...(slide.dialogPlayConditions ?? []),
-                          pasted ?? NEW_DIALOG_CONDITION(),
-                        ],
-                      })
-                    }
-                    onUpdate={(i, condition) => {
-                      const dialogPlayConditions = [...(slide.dialogPlayConditions ?? [])]
-                      dialogPlayConditions[i] = condition
-                      onChange({ ...slide, dialogPlayConditions })
-                    }}
-                    onRemove={(i) =>
-                      onChange({
-                        ...slide,
-                        dialogPlayConditions: (slide.dialogPlayConditions ?? []).filter(
-                          (_, j) => j !== i,
-                        ),
-                      })
-                    }
-                  />
-                </div>
-
-                {/* Global actions on show — the restricted Guide/StoryCounter vocabulary */}
-                <div className="space-y-1">
-                  <Label className="text-xs text-muted-foreground">
-                    {t('dialogs.dialogEditor.globalActions')}
-                    <span className="ml-1 text-muted-foreground/70">
-                      {t('dialogs.dialogEditor.guideStoryCountersOnlyFire')}
-                    </span>
-                  </Label>
-                  <ActionList
-                    actions={slide.actions ?? []}
-                    typeFilter={isRestrictedDialogActionType}
-                    onAdd={(pasted) =>
-                      onChange({
-                        ...slide,
-                        actions: [...(slide.actions ?? []), pasted ?? { a: 'StoryCounterPlus', p: [] }],
-                      })
-                    }
-                    onUpdate={(i, action) => {
-                      const actions = [...(slide.actions ?? [])]
-                      actions[i] = action
-                      onChange({ ...slide, actions })
-                    }}
-                    onRemove={(i) =>
-                      onChange({
-                        ...slide,
-                        actions: (slide.actions ?? []).filter((_, j) => j !== i),
-                      })
-                    }
-                  />
-                </div>
-
-                {/* Global actions on close — same restricted vocabulary as above */}
-                <div className="space-y-1">
-                  <Label className="text-xs text-muted-foreground">
-                    {t('dialogs.dialogEditor.globalActionsOnClose')}
-                    <span className="ml-1 text-muted-foreground/70">{t('dialogs.dialogEditor.guideStoryCountersOnly')}</span>
-                  </Label>
-                  <ActionList
-                    actions={slide.closeActions ?? []}
-                    typeFilter={isRestrictedDialogActionType}
-                    onAdd={(pasted) =>
-                      onChange({
-                        ...slide,
-                        closeActions: [...(slide.closeActions ?? []), pasted ?? { a: 'StoryCounterPlus', p: [] }],
-                      })
-                    }
-                    onUpdate={(i, action) => {
-                      const closeActions = [...(slide.closeActions ?? [])]
-                      closeActions[i] = action
-                      onChange({ ...slide, closeActions })
-                    }}
-                    onRemove={(i) =>
-                      onChange({
-                        ...slide,
-                        closeActions: (slide.closeActions ?? []).filter((_, j) => j !== i),
-                      })
-                    }
-                  />
-                </div>
-
-                {/* Map actions on close — general vocabulary, Story Counters excluded */}
-                <div className="space-y-1">
-                  <Label className="text-xs text-muted-foreground">
-                    {t('dialogs.dialogEditor.mapActionsOnClose')}
-                    <span className="ml-1 text-muted-foreground/70">
-                      {t('dialogs.dialogEditor.storyCountersGoInGlobal')}
-                    </span>
-                  </Label>
-                  <ActionList
-                    actions={slide.closeMapActions ?? []}
-                    typeFilter={(t) => !isStoryCounterType(t)}
-                    onAdd={(pasted) =>
-                      onChange({
-                        ...slide,
-                        closeMapActions: [...(slide.closeMapActions ?? []), pasted ?? NEW_MAP_ACTION()],
-                      })
-                    }
-                    onUpdate={(i, action) => {
-                      const closeMapActions = [...(slide.closeMapActions ?? [])]
-                      closeMapActions[i] = action
-                      onChange({ ...slide, closeMapActions })
-                    }}
-                    onRemove={(i) =>
-                      onChange({
-                        ...slide,
-                        closeMapActions: (slide.closeMapActions ?? []).filter((_, j) => j !== i),
-                      })
-                    }
-                  />
-                </div>
-              </div>
-            )}
-          </div>
+        )}
+        {speaker && <span className="relative mb-[-1px] w-fit rounded-t bg-[#b8a17f] px-3 py-0.5 text-xs font-semibold text-[#261a0f]">{speaker}</span>}
+        <div className="relative space-y-2 rounded-md border border-slate-600 bg-[#12172e] p-3">
+          <p className={cn('whitespace-pre-wrap text-[13px] leading-[19px]', text?.trim() ? 'font-medium text-slate-100' : 'text-slate-500')}>
+            {text?.trim() || t('dialogs.dialogEditor.previewEmpty')}
+          </p>
+          {answers.map((a, i) => (
+            <p key={i} className="rounded bg-[#28305a] px-2 py-1.5 text-xs text-slate-200">{'▸ '}{localization[a.text]?.trim() || '…'}</p>
+          ))}
         </div>
-      )}
+      </div>
+      <div className="space-y-1 rounded-lg border border-border bg-card p-3 text-xs">
+        <p className="text-sm font-semibold">{t('dialogs.dialogEditor.leadsHeading')}</p>
+        {answers.length > 0 ? (
+          answers.map((a, i) => {
+            const go = a.actions.find((x) => x.a === 'Go')?.p?.[0]
+            return (
+              <p key={i} className="flex gap-1.5">
+                <span className="truncate">{localization[a.text]?.trim() || '…'}</span>
+                <span className="shrink-0 text-muted-foreground">→</span>
+                <code className="shrink-0 font-mono">{go || t('dialogs.dialogEditor.endDialog')}</code>
+              </p>
+            )
+          })
+        ) : (
+          <p className="text-muted-foreground">
+            {ids.length > 0 ? `→ ${ids.join(', ')}` : ends ? t('dialogs.dialogEditor.endDialog') : ''}
+          </p>
+        )}
+      </div>
     </div>
   )
 }
@@ -1177,6 +1130,8 @@ export default function DialogEditor() {
   const { t } = useTranslation()
   const {
     dialogEditorOpenId,
+    dialogEditorFocusSlide,
+    setDialogEditorFocusSlide,
     dialogs,
     localization,
     closeDialogEditor,
@@ -1216,6 +1171,7 @@ export default function DialogEditor() {
       end: true,
     }
     updateFlow({ slides: [...currentFlow.slides, newSlide] })
+    setDialogEditorFocusSlide(newId)
   }
 
   const updateSlide = (i: number, slide: DialogSlide) => {
@@ -1229,23 +1185,39 @@ export default function DialogEditor() {
   }
 
   const allSlideIds = currentFlow.slides.map((s) => s.id)
+  const depths = slideDepths(currentFlow.slides)
+  const foundIndex = currentFlow.slides.findIndex((s) => s.id === dialogEditorFocusSlide)
+  const selectedIndex = foundIndex >= 0 ? foundIndex : 0
+  const selected = currentFlow.slides[selectedIndex]
+
+  // Bring the slide a template asked for into view in the outline (once per open).
+  const outlineRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    outlineRef.current?.querySelector('[aria-current="true"]')?.scrollIntoView({ block: 'nearest' })
+  }, [id, picking])
 
   return (
     <Dialog open={!!id && !picking} onOpenChange={(open) => !open && closeDialogEditor()}>
       <DraggableDialogContent
         className="p-0 gap-0 overflow-hidden"
-        defaultWidth={900}
-        defaultHeight={700}
-        minWidth={560}
-        minHeight={400}
-        storageKey="dialog-editor"
+        defaultWidth={1180}
+        defaultHeight={780}
+        minWidth={1000}
+        minHeight={460}
+        storageKey="dialog-editor-v2"
         onCloseAutoFocus={(e) => e.preventDefault()}
       >
         {/* Header — the drag handle. pr-10 keeps the Dialog ID input clear of the
             close button the draggable content renders at right-4 top-3.5. */}
-        <DraggableDialogDragHandle className="px-6 pt-6 pb-3 pr-10 border-b border-border shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="flex-1 space-y-1">
+        <DraggableDialogDragHandle className="shrink-0 border-b border-border px-6 pb-3 pr-10 pt-5">
+          <div className="flex items-center gap-4">
+            <div className="min-w-0 flex-1 space-y-0.5">
+              <DialogTitle className="text-lg">{t('dialogs.dialogEditor.dialogEditor')}</DialogTitle>
+              <p className="truncate text-[11px] text-muted-foreground">
+                {t('dialogs.dialogEditor.fileLabel')} <code>{t('dialogs.dialogEditor.dBDialogsDialogsCustomMaps', { id: currentFlow.id })}</code>
+              </p>
+            </div>
+            <div className="w-80 space-y-1">
               <Label className="text-xs text-muted-foreground">{t('dialogs.dialogEditor.dialogID')}</Label>
               <Input
                 value={currentFlow.id}
@@ -1256,48 +1228,108 @@ export default function DialogEditor() {
                     removeDialogFlow(id)
                     setDialogFlow(newId, { ...currentFlow, id: newId })
                     // The modal is keyed on dialogEditorOpenId, so we re-open with new id
-                    useScenarioStore.getState().openDialogEditor(newId)
+                    useScenarioStore.getState().openDialogEditor(newId, selected?.id)
                   }
                 }}
                 className="font-mono h-8"
                 placeholder={t('dialogs.dialogEditor.myMapIntro')}
               />
             </div>
-            <DialogTitle className="sr-only">{t('dialogs.dialogEditor.dialogEditor')}</DialogTitle>
           </div>
-          <p className="text-xs text-muted-foreground mt-1">
-            {t('dialogs.dialogEditor.fileLabel')} <code>{t('dialogs.dialogEditor.dBDialogsDialogsCustomMaps', { id: currentFlow.id })}</code>
-          </p>
         </DraggableDialogDragHandle>
 
-        {/* min-h-0 is what makes the scrollbar appear: without it flex-1 keeps
-            min-height:auto and the area grows past the dialog instead of scrolling. */}
-        <ScrollArea className="flex-1 min-h-0 px-6">
-          <div className="py-4 space-y-3">
+        <div className="flex min-h-0 flex-1">
+          {/* Slide outline: replies are indented under the slide that leads to them. */}
+          <div ref={outlineRef} className="flex w-64 shrink-0 flex-col gap-1.5 overflow-y-auto border-r border-border bg-card p-3">
+            <p className="px-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{t('dialogs.dialogEditor.slidesHeading')}</p>
             {currentFlow.slides.length === 0 && (
-              <p className="text-sm text-muted-foreground text-center py-8">
-                {t('dialogs.dialogEditor.noSlidesYetAddOne')}
-              </p>
+              <p className="px-1 py-4 text-xs text-muted-foreground">{t('dialogs.dialogEditor.noSlidesYetAddOne')}</p>
             )}
-            {currentFlow.slides.map((slide, i) => (
-              <SlideEditor
-                key={i}
-                slide={slide}
-                slideIndex={i}
-                dialogId={currentFlow.id}
-                localization={localization}
-                allSlideIds={allSlideIds}
-                onChange={(s) => updateSlide(i, s)}
-                onRemove={() => removeSlide(i)}
-              />
-            ))}
+            {currentFlow.slides.map((slide, i) => {
+              const text = slide.text ? localization[slide.text] : undefined
+              const { ids, ends } = slideTargets(slide)
+              const isSelected = i === selectedIndex
+              return (
+                <div
+                  key={i}
+                  role="button"
+                  tabIndex={0}
+                  aria-current={isSelected}
+                  onClick={() => setDialogEditorFocusSlide(slide.id)}
+                  onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && setDialogEditorFocusSlide(slide.id)}
+                  style={{ marginLeft: depths[i] * 10 }}
+                  className={cn(
+                    'group cursor-pointer space-y-0.5 rounded-md border px-2.5 py-2 text-left',
+                    isSelected ? 'border-primary bg-accent' : 'border-transparent hover:bg-accent/50',
+                  )}
+                >
+                  <div className="flex items-center gap-2">
+                    <span className={cn('font-mono text-xs font-semibold', isSelected ? 'text-accent-foreground' : 'text-primary')}>{slide.id || t('dialogs.dialogEditor.noId')}</span>
+                    <span className="flex-1 text-[11px] text-muted-foreground">
+                      {(slide.answers?.length ?? 0) > 0 ? t('dialogs.dialogEditor.choiceCount', { count: slide.answers!.length }) : slide.end ? t('dialogs.dialogEditor.eND') : ''}
+                    </span>
+                    <button
+                      type="button"
+                      aria-label={t('dialogs.dialogEditor.removeSlide')}
+                      className="rounded p-0.5 text-muted-foreground opacity-0 hover:text-destructive focus:opacity-100 group-hover:opacity-100"
+                      onClick={(e) => { e.stopPropagation(); removeSlide(i) }}
+                    >
+                      <Trash2 className="h-3 w-3" />
+                    </button>
+                  </div>
+                  <p className="line-clamp-2 text-xs text-muted-foreground">
+                    {text ?? (slide.text ? <span className="text-amber-500">{t('dialogs.dialogEditor.missing', { text: slide.text })}</span> : '')}
+                  </p>
+                  {(ids.length > 0 || (ends && (slide.answers?.length ?? 0) > 0)) && (
+                    <p className="font-mono text-[11px] text-muted-foreground">
+                      {ids.length > 0 && `→ ${ids.join(', ')}`}{ids.length > 0 && ends && ' · '}{ends && (slide.answers?.length ?? 0) > 0 && t('dialogs.dialogEditor.eND').toLowerCase()}
+                    </p>
+                  )}
+                </div>
+              )
+            })}
+            <button
+              type="button"
+              onClick={addSlide}
+              className="mt-1 flex items-center justify-center gap-1.5 rounded-md border border-dashed border-border px-2.5 py-1.5 text-xs font-medium text-muted-foreground hover:border-primary/50 hover:text-foreground"
+            >
+              <Plus className="h-3 w-3" />
+              {t('dialogs.dialogEditor.addSlide')}
+            </button>
           </div>
-        </ScrollArea>
 
-        <div className="px-6 py-3 border-t border-border shrink-0">
-          <Button variant="outline" size="sm" className="gap-1.5" onClick={addSlide}>
-            <Plus className="h-3.5 w-3.5" /> {t('dialogs.dialogEditor.addSlide')}
-          </Button>
+          {/* min-h-0 is what makes the scrollbar appear: without it flex-1 keeps
+              min-height:auto and the area grows past the dialog instead of scrolling. */}
+          <ScrollArea className="min-h-0 min-w-0 flex-1">
+            {selected ? (
+              <div className="flex items-start gap-5 p-5">
+                <div className="min-w-0 flex-1">
+                  <SlideEditor
+                    key={selectedIndex}
+                    slide={selected}
+                    slideIndex={selectedIndex}
+                    dialogId={currentFlow.id}
+                    localization={localization}
+                    allSlideIds={allSlideIds}
+                    onChange={(s) => updateSlide(selectedIndex, s)}
+                  />
+                </div>
+                <div className="sticky top-0 w-72 shrink-0">
+                  <SlidePreview slide={selected} localization={localization} />
+                </div>
+              </div>
+            ) : (
+              <p className="py-16 text-center text-sm text-muted-foreground">{t('dialogs.dialogEditor.noSlidesYetAddOne')}</p>
+            )}
+          </ScrollArea>
+        </div>
+
+        <div className="flex shrink-0 items-center justify-between border-t border-border bg-card px-6 py-3">
+          <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <PenLine className="h-3 w-3" />
+            {t('dialogs.dialogEditor.saved')}
+          </p>
+          <Button data-skin-large onClick={closeDialogEditor}>{t('shared.done')}</Button>
         </div>
       </DraggableDialogContent>
     </Dialog>
