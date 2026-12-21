@@ -4242,16 +4242,7 @@
         "summaryAdds": "Dodaje 1 ukryte zadanie, 1 dialog i jego tekst. Edytuj je później w drzewie.",
         "errorText": "Wpisz treść wiadomości.",
         "errorPortrait": "Wybierz portret albo wyłącz mówcę.",
-        "errorMonth": "Miesiąc musi wynosić co najmniej 1 albo być „Dowolny”.",
-        "goldLabel": "Złoto do przyznania",
-        "goldHint": "Gracz dostaje je po zamknięciu wiadomości.",
-        "errorGold": "Wpisz ilość złota równą co najmniej 1."
-      },
-      "reward": {
-        "name": "Nagroda",
-        "description": "Pokazuje wiadomość i po jej zamknięciu daje graczowi złoto. Tworzy zadanie, wyzwalacz, dialog, tekst i akcję złota za jednym razem.",
-        "subtitle": "Pokaż wiadomość, a potem daj złoto.",
-        "summaryAdds": "Dodaje 1 ukryte zadanie, 1 dialog z końcowym slajdem dającym złoto oraz jego tekst."
+        "errorMonth": "Miesiąc musi wynosić co najmniej 1 albo być „Dowolny”."
       },
       "conversation": {
         "name": "Rozmowa",

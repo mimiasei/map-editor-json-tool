@@ -8,14 +8,13 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import MessageTemplateForm from '@/components/guides/MessageTemplateForm'
 import ConversationTemplateForm from '@/components/guides/ConversationTemplateForm'
-import { AlertTriangle, ArrowLeft, ArrowRight, Coins, GitBranch, MessageSquare, ScrollText } from '@/components/ui/icons'
-import { EMPTY_MESSAGE, EMPTY_REWARD, generateMessage, generateReward, validateMessage, validateReward, whenParts, type MessageInput, type RewardInput } from '@/lib/message-template'
+import { AlertTriangle, ArrowLeft, ArrowRight, GitBranch, MessageSquare, ScrollText } from '@/components/ui/icons'
+import { EMPTY_MESSAGE, generateMessage, validateMessage, whenParts, type MessageInput } from '@/lib/message-template'
 import { emptyConversation, generateConversation, treeStats, validateConversation, type ConversationInput } from '@/lib/conversation-template'
 import { cn } from '@/lib/utils'
 
 const MESSAGE_ID = '__message'
 const CONVERSATION_ID = '__conversation'
-const REWARD_ID = '__reward'
 
 interface Props {
   open: boolean
@@ -33,14 +32,11 @@ export default function TemplatePickerDialog({ open, onOpenChange }: Props) {
   const [message, setMessage] = useState<MessageInput>(EMPTY_MESSAGE)
   const isMessage = selectedId === MESSAGE_ID
   const messageErrors = validateMessage(message)
-  const [rewardInput, setRewardInput] = useState<RewardInput>(EMPTY_REWARD)
-  const isReward = selectedId === REWARD_ID
-  const rewardErrors = validateReward(rewardInput)
   const [conversation, setConversation] = useState<ConversationInput>(emptyConversation)
   const isConversation = selectedId === CONVERSATION_ID
   const conversationErrors = validateConversation(conversation)
   // Both quick templates share the header, footer and back button.
-  const isQuick = isMessage || isConversation || isReward
+  const isQuick = isMessage || isConversation
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -54,17 +50,6 @@ export default function TemplatePickerDialog({ open, onOpenChange }: Props) {
     setDialogFlow(result.dialogFlow.id, result.dialogFlow)
     appendGeneratedContent(result.quest, [])
     setMessage(EMPTY_MESSAGE)
-    setSelectedId(null)
-    onOpenChange(false)
-  }
-
-  const handleAddReward = () => {
-    const { scenario, dialogs, mapName, appendGeneratedContent } = useScenarioStore.getState()
-    const result = generateReward(rewardInput, mapName, { quests: scenario.quests.map((q) => q.sid), dialogs: Object.keys(dialogs) })
-    setLocalizationBatch(result.localizationTokens)
-    setDialogFlow(result.dialogFlow.id, result.dialogFlow)
-    appendGeneratedContent(result.quest, [])
-    setRewardInput(EMPTY_REWARD)
     setSelectedId(null)
     onOpenChange(false)
   }
@@ -167,7 +152,7 @@ export default function TemplatePickerDialog({ open, onOpenChange }: Props) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className={cn('max-h-[90vh] grid-rows-[auto_minmax(0,1fr)_auto] gap-0 overflow-hidden p-0', isConversation ? 'max-w-5xl' : isMessage || isReward ? 'max-w-4xl' : 'max-w-3xl')}>
+      <DialogContent className={cn('max-h-[90vh] grid-rows-[auto_minmax(0,1fr)_auto] gap-0 overflow-hidden p-0', isConversation ? 'max-w-5xl' : isMessage ? 'max-w-4xl' : 'max-w-3xl')}>
         <DialogHeader className="flex-row items-center gap-3.5 space-y-0 px-7 py-5 text-left">
           {isQuick && (
             <Button variant="outline" size="icon" className="h-8 w-8 shrink-0" onClick={() => setSelectedId(null)} aria-label={t('tree.scriptTemplateDialog.back')}>
@@ -175,18 +160,16 @@ export default function TemplatePickerDialog({ open, onOpenChange }: Props) {
             </Button>
           )}
           <div className="space-y-0.5">
-            <DialogTitle className="text-xl">{isConversation ? t(`${P}conversation.name`) : isReward ? t(`${P}reward.name`) : isMessage ? t(`${P}message.name`) : t(`${P}title`)}</DialogTitle>
-            <DialogDescription>{isConversation ? t(`${P}conversation.subtitle`) : isReward ? t(`${P}reward.subtitle`) : isMessage ? t(`${P}message.subtitle`) : t(`${P}subtitle`)}</DialogDescription>
+            <DialogTitle className="text-xl">{isConversation ? t(`${P}conversation.name`) : isMessage ? t(`${P}message.name`) : t(`${P}title`)}</DialogTitle>
+            <DialogDescription>{isConversation ? t(`${P}conversation.subtitle`) : isMessage ? t(`${P}message.subtitle`) : t(`${P}subtitle`)}</DialogDescription>
           </div>
         </DialogHeader>
 
         <div className="space-y-5 overflow-y-auto px-7 pb-5 pt-1">
           {isConversation ? (
             <ConversationTemplateForm value={conversation} onChange={setConversation} />
-          ) : isReward ? (
-            <MessageTemplateForm value={rewardInput} onChange={setRewardInput} reward />
           ) : isMessage ? (
-            <MessageTemplateForm value={{ ...message, gold: '' }} onChange={setMessage} />
+            <MessageTemplateForm value={message} onChange={setMessage} />
           ) : (
             <>
               <section className="space-y-2.5">
@@ -207,22 +190,6 @@ export default function TemplatePickerDialog({ open, onOpenChange }: Props) {
                     <span className="text-sm font-semibold">{t(`${P}message.name`)}</span>
                   </span>
                   <span className="text-xs leading-[17px] text-muted-foreground">{t(`${P}message.description`)}</span>
-                  <span className="flex items-center gap-1.5 text-sm font-medium text-accent-foreground">
-                    {t(`${P}setUp`)} <ArrowRight className="h-3.5 w-3.5" />
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSelectedId(REWARD_ID)}
-                  className="flex w-full flex-col gap-2.5 rounded-lg border border-border bg-card p-3.5 text-left transition-colors hover:border-primary/50"
-                >
-                  <span className="flex items-center gap-2.5">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground">
-                      <Coins className="h-4 w-4" />
-                    </span>
-                    <span className="text-sm font-semibold">{t(`${P}reward.name`)}</span>
-                  </span>
-                  <span className="text-xs leading-[17px] text-muted-foreground">{t(`${P}reward.description`)}</span>
                   <span className="flex items-center gap-1.5 text-sm font-medium text-accent-foreground">
                     {t(`${P}setUp`)} <ArrowRight className="h-3.5 w-3.5" />
                   </span>
@@ -280,11 +247,6 @@ export default function TemplatePickerDialog({ open, onOpenChange }: Props) {
                     : t(`${P}conversation.summaryAdds`, { slides: treeStats(conversation.root).lines })}
                 </p>
               </>
-            ) : isReward ? (
-              <>
-                <p className="text-xs font-medium">{t(`${P}message.summary`, { when: whenParts(rewardInput, t) })}</p>
-                <p className="text-[11px] text-muted-foreground">{rewardErrors.length > 0 ? t(`${P}message.${rewardErrors[0]}`) : t(`${P}reward.summaryAdds`)}</p>
-              </>
             ) : isMessage ? (
               <>
                 <p className="text-xs font-medium">{t(`${P}message.summary`, { when: whenParts(message, t) })}</p>
@@ -309,10 +271,6 @@ export default function TemplatePickerDialog({ open, onOpenChange }: Props) {
           </Button>
           {isConversation ? (
             <Button data-skin-large onClick={handleAddConversation} disabled={conversationErrors.length > 0}>
-              {t(`${P}add`)}
-            </Button>
-          ) : isReward ? (
-            <Button data-skin-large onClick={handleAddReward} disabled={rewardErrors.length > 0}>
               {t(`${P}add`)}
             </Button>
           ) : isMessage ? (

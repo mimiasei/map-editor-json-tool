@@ -4184,16 +4184,7 @@
         "summaryAdds": "Ajoute 1 quête cachée, 1 dialogue et son texte. Modifiez-les plus tard dans l'arbre.",
         "errorText": "Écrivez le texte du message.",
         "errorPortrait": "Choisissez un portrait, ou désactivez l'orateur.",
-        "errorMonth": "Le mois doit être 1 ou plus, ou « Tout ».",
-        "goldLabel": "Or à donner",
-        "goldHint": "Donné au joueur après la fermeture du message.",
-        "errorGold": "Saisissez une quantité d’or d’au moins 1."
-      },
-      "reward": {
-        "name": "Récompense",
-        "description": "Affiche un message et donne de l’or au joueur à sa fermeture. Crée la quête, le déclencheur, le dialogue, le texte et l’action d’or en une fois.",
-        "subtitle": "Afficher un message, puis donner de l’or.",
-        "summaryAdds": "Ajoute 1 quête cachée, 1 dialogue avec une diapositive finale qui donne l’or, et son texte."
+        "errorMonth": "Le mois doit être 1 ou plus, ou « Tout »."
       },
       "conversation": {
         "name": "Conversation",

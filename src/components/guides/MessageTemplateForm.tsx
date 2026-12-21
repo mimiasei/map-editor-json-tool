@@ -5,22 +5,19 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { PortraitThumb } from '@/lib/catalog/thumbnails'
 import { SpeakerCard, WhenFields } from '@/components/guides/TemplateFormParts'
-import { Input } from '@/components/ui/input'
-import type { RewardInput } from '@/lib/message-template'
+import type { MessageInput } from '@/lib/message-template'
 import { cn } from '@/lib/utils'
 
 const P = 'guides.templatePickerDialog.message.'
 
 interface Props {
-  value: RewardInput
-  onChange: (next: RewardInput) => void
-  /** The Reward template: also asks for the gold. */
-  reward?: boolean
+  value: MessageInput
+  onChange: (next: MessageInput) => void
 }
 
-export default function MessageTemplateForm({ value, onChange, reward }: Props) {
+export default function MessageTemplateForm({ value, onChange }: Props) {
   const { t } = useTranslation()
-  const set = (patch: Partial<RewardInput>) => onChange({ ...value, ...patch })
+  const set = (patch: Partial<MessageInput>) => onChange({ ...value, ...patch })
 
   return (
     <div className="grid gap-7 md:grid-cols-[minmax(0,1fr)_minmax(0,0.95fr)]">
@@ -30,13 +27,6 @@ export default function MessageTemplateForm({ value, onChange, reward }: Props) 
           <Textarea rows={5} value={value.text} onChange={(e) => set({ text: e.target.value })} placeholder={t(`${P}textPlaceholder`)} />
           <p className="text-[11px] text-muted-foreground">{t(`${P}characters`, { count: value.text.length })}</p>
         </div>
-        {reward && (
-          <div className="space-y-2">
-            <Label>{t(`${P}goldLabel`)}</Label>
-            <Input type="number" min={1} className="w-40" value={value.gold} onChange={(e) => set({ gold: e.target.value })} placeholder="10000" />
-            <p className="text-[11px] text-muted-foreground">{t(`${P}goldHint`)}</p>
-          </div>
-        )}
         <WhenFields value={value} onChange={set} />
         <SpeakerCard value={value} onChange={set} />
       </div>
