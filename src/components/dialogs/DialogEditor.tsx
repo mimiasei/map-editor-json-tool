@@ -1,6 +1,7 @@
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useEffect, useRef } from 'react'
 import { useScenarioStore } from '@/store/useScenarioStore'
 import { useCatalogStore } from '@/store/useCatalogStore'
+import { useViewBridgeStore } from '@/store/useViewBridgeStore'
 import type { DialogFlow, DialogSlide, DialogAnswer } from '@/types/dialog'
 import { RESULT_DIALOG_VALUES, AVATAR_POSITIONS } from '@/types/dialog'
 import type { Action } from '@/types/scenario'
@@ -342,7 +343,16 @@ function SlideEditor({
   onRemove: () => void
 }) {
   const { t } = useTranslation()
-  const [open, setOpen] = useState(slideIndex === 0)
+  // The slide that was last open (or that a template asked for) opens again after the editor hid itself for a map pick.
+  const focusSlide = useScenarioStore((s) => s.dialogEditorFocusSlide)
+  const isFocus = !!slide.id && slide.id === focusSlide
+  const [open, setOpen] = useState(slideIndex === 0 || isFocus)
+  const rootRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    // Only on mount: the focus slide has just been opened for the user, so bring it into view.
+    if (isFocus) rootRef.current?.scrollIntoView({ block: 'nearest' })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   const [advancedOpen, setAdvancedOpen] = useState(false)
   const catalog = useCatalogStore((s) => s.catalog)
   const locText = slide.text ? localization[slide.text] : undefined
@@ -510,11 +520,14 @@ function SlideEditor({
   }
 
   return (
-    <div className="rounded-md border border-border bg-card">
+    <div ref={rootRef} className="rounded-md border border-border bg-card">
       {/* Header row */}
       <div
         className="flex items-center gap-2 px-3 py-2 cursor-pointer hover:bg-accent/50"
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => {
+          if (!open && slide.id) useScenarioStore.getState().setDialogEditorFocusSlide(slide.id)
+          setOpen((v) => !v)
+        }}
       >
         {open ? <ChevronDown className="h-3.5 w-3.5 shrink-0" /> : <ChevronRight className="h-3.5 w-3.5 shrink-0" />}
         <span className="font-mono text-xs font-semibold text-primary">{slide.id || t('dialogs.dialogEditor.noId')}</span>
@@ -1171,6 +1184,8 @@ export default function DialogEditor() {
     removeDialogFlow,
   } = useScenarioStore()
 
+  // The Map Grid sits behind this modal, so the editor steps aside while a pick runs; its state is in the store and it comes back when the pick ends.
+  const picking = useViewBridgeStore((s) => s.pendingPick !== null)
   const id = dialogEditorOpenId
   const flow: DialogFlow | null = id ? (dialogs[id] ?? null) : null
 
@@ -1216,7 +1231,7 @@ export default function DialogEditor() {
   const allSlideIds = currentFlow.slides.map((s) => s.id)
 
   return (
-    <Dialog open={!!id} onOpenChange={(open) => !open && closeDialogEditor()}>
+    <Dialog open={!!id && !picking} onOpenChange={(open) => !open && closeDialogEditor()}>
       <DraggableDialogContent
         className="p-0 gap-0 overflow-hidden"
         defaultWidth={900}

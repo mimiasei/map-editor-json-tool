@@ -2,6 +2,8 @@ import type { Action } from '@/types/scenario'
 import ActionForm from './ActionForm'
 import { Button } from '@/components/ui/button'
 import { Plus } from '@/components/ui/icons'
+import { ACTION_REGISTRY } from '@/schema/actions'
+import { useViewBridgeStore } from '@/store/useViewBridgeStore'
 import { useTranslation } from 'react-i18next'
 
 interface Props {
@@ -17,6 +19,20 @@ interface Props {
 
 export default function ActionList({ actions, onAdd, onUpdate, onRemove, typeFilter }: Props) {
   const { t } = useTranslation()
+  const requestPick = useViewBridgeStore((s) => s.requestPick)
+  // Every list gets the "pick on the map" buttons, not only the ones whose owner wired it up (the dialog editor's lists had none).
+  const pickFromMap = (i: number) => (paramIndex: number, kind: 'mapEntity' | 'hero' | 'node') => {
+    const action = actions[i]
+    requestPick({
+      kind,
+      label: ACTION_REGISTRY[action.a]?.params[paramIndex]?.label ?? 'value',
+      onResolve: (value) => {
+        const p = [...(action.p ?? [])]
+        p[paramIndex] = value
+        onUpdate(i, { ...action, p })
+      },
+    })
+  }
   return (
     <div className="space-y-2">
       {actions.length === 0 && (
@@ -29,6 +45,7 @@ export default function ActionList({ actions, onAdd, onUpdate, onRemove, typeFil
           onChange={(a) => onUpdate(i, a)}
           onRemove={() => onRemove(i)}
           typeFilter={typeFilter}
+          onPickFromMap={pickFromMap(i)}
           siblingActions={actions}
           onDuplicate={(copy) => onAdd(copy)}
         />
