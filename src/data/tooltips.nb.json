@@ -305,6 +305,18 @@
         "0": "Entity-SID for objektet som skal fjernes. Angis via Entity-feltet i egenskapspanelet i kartredigereren for det plasserte objektet."
       }
     },
+    "SpawnSquad": {
+      "summary": "Spawner en nøytral tropp ved en node.",
+      "params": {
+        "4": "Valgfritt navn på den spawnede troppen, slik at andre betingelser og handlinger kan referere til den. Hvis feltet er tomt, lager editoren et (spawn_<tropp>_<node>) ved eksport."
+      }
+    },
+    "SpawnSquadNPC": {
+      "summary": "Spawner en NPC-tropp ved en node. Interaksjon starter ikke kamp.",
+      "params": {
+        "4": "Valgfritt navn på den spawnede troppen, slik at andre betingelser og handlinger kan referere til den. Hvis feltet er tomt, lager editoren et (spawn_<tropp>_<node>) ved eksport."
+      }
+    },
     "SpawnObject": {
       "summary": "Spawner et interaktivt objekt ved en node.",
       "params": {

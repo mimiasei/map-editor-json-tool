@@ -305,6 +305,18 @@
         "0": "SID encji obiektu do usunięcia. Ustaw go w polu Encja w panelu właściwości edytora mapy dla umieszczonego obiektu."
       }
     },
+    "SpawnSquad": {
+      "summary": "Tworzy neutralny oddział w węźle.",
+      "params": {
+        "4": "Opcjonalna nazwa utworzonego oddziału, dzięki której inne warunki i akcje mogą się do niego odwoływać. Jeśli pole jest puste, edytor wygeneruje nazwę (spawn_<oddział>_<węzeł>) przy eksporcie."
+      }
+    },
+    "SpawnSquadNPC": {
+      "summary": "Tworzy oddział NPC w węźle. Interakcja nie rozpoczyna walki.",
+      "params": {
+        "4": "Opcjonalna nazwa utworzonego oddziału, dzięki której inne warunki i akcje mogą się do niego odwoływać. Jeśli pole jest puste, edytor wygeneruje nazwę (spawn_<oddział>_<węzeł>) przy eksporcie."
+      }
+    },
     "SpawnObject": {
       "summary": "Tworzy w węźle obiekt, z którym można wchodzić w interakcję.",
       "params": {

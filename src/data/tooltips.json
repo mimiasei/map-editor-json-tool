@@ -305,6 +305,18 @@
         "0": "Entity SID of the object to remove. Set via the Entity field in the Map Editor's properties panel for the placed object."
       }
     },
+    "SpawnSquad": {
+      "summary": "Spawns a neutral squad at a node.",
+      "params": {
+        "4": "Optional name for this spawned squad, so other conditions and actions can refer to it. If left blank, the editor generates one (spawn_<squad>_<node>) on export."
+      }
+    },
+    "SpawnSquadNPC": {
+      "summary": "Spawns an NPC squad at a node. Interacting with it does not start combat.",
+      "params": {
+        "4": "Optional name for this spawned squad, so other conditions and actions can refer to it. If left blank, the editor generates one (spawn_<squad>_<node>) on export."
+      }
+    },
     "SpawnObject": {
       "summary": "Spawns an interactable object at a node.",
       "params": {

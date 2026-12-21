@@ -305,6 +305,18 @@
         "0": "SID d'entité de l'objet à retirer. Défini via le champ Entité du panneau de propriétés de l'éditeur de cartes pour l'objet placé."
       }
     },
+    "SpawnSquad": {
+      "summary": "Fait apparaître un peloton neutre à un nœud.",
+      "params": {
+        "4": "Nom facultatif du peloton généré, pour que d'autres conditions et actions puissent y faire référence. Laissé vide, l'éditeur en génère un (spawn_<peloton>_<nœud>) à l'export."
+      }
+    },
+    "SpawnSquadNPC": {
+      "summary": "Fait apparaître un peloton PNJ à un nœud. L'interaction ne déclenche pas de combat.",
+      "params": {
+        "4": "Nom facultatif du peloton généré, pour que d'autres conditions et actions puissent y faire référence. Laissé vide, l'éditeur en génère un (spawn_<peloton>_<nœud>) à l'export."
+      }
+    },
     "SpawnObject": {
       "summary": "Fait apparaître un objet interactif à un nœud.",
       "params": {
