@@ -12,7 +12,7 @@
 import { create } from 'zustand'
 import { temporal } from 'zundo'
 import { applyMapEdit, writeMapChunks, type MapSaveEdit, type MapSaveResult } from '@/lib/map-save'
-import type { MapContainer } from '@/lib/map-write'
+import { withFreshMapHash, type MapContainer } from '@/lib/map-write'
 import type { ScenarioFile } from '@/types/scenario'
 import type { RawMapBlocks } from '@/lib/map-parser'
 import { extractMapContext } from '@/lib/map-extract'
@@ -129,6 +129,8 @@ interface MapDocumentStore {
    *  CommitResult) when a save-time check finds a problem, purely for the
    *  post-save warning dialog to show. */
   commitToDisk: (mapFilePath: string, scenario?: ScenarioFile) => Promise<CommitResult>
+  /** Gives the loaded map a new hash (see `withFreshMapHash`). Not an undo step: undoing it would bring the duplicate hash back. */
+  assignFreshHash: () => void
   /** Discard the loaded document without writing anything — used on New/
    *  closing a map, mirroring useMapContextStore's own clearContext(). */
   clear: () => void
@@ -277,6 +279,15 @@ export const useMapDocumentStore = create<MapDocumentStore>()(
         // No post-save issue dialog: a map in progress is expected to have open problems, and the toolbar's Validate button lists them on demand.
         set({ mapIsDirty: false })
         return { status: 'saved', ...result }
+      },
+
+      assignFreshHash: () => {
+        const current = get().container
+        if (!current) return
+        const temporal = useMapDocumentStore.temporal.getState()
+        temporal.pause()
+        set({ container: withFreshMapHash(current) })
+        temporal.resume()
       },
 
       clear: () => {

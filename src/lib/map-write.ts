@@ -2723,6 +2723,25 @@ export function generateMapHash(): string {
   return crypto.randomUUID().replace(/-/g, '')
 }
 
+/** The same map with a new identity: a fresh header hash, and Block 1's `hashSum` (always equal to it) replaced with the same value.
+ *  A copy saved under a new file name must not keep the old hash: two .map files with one hash made the game load the other copy
+ *  (seen 2026-12-21: selecting "elsombrero" jumped back to "laconversacion", both with hash 0d2eb707…). The new value has the old one's
+ *  length, so only those bytes in Block 1 change. */
+export function withFreshMapHash(container: MapContainer): MapContainer {
+  const decoder = new TextDecoder('utf-8')
+  const oldHash = decoder.decode(container.hash)
+  const newHash = generateMapHash()
+  const block1 = decoder.decode(container.chunks[0])
+  if (oldHash.length !== newHash.length || !block1.includes(`"hashSum":"${oldHash}"`)) {
+    // Not the shape every real map has: leave the map alone rather than write a header that disagrees with Block 1.
+    return container
+  }
+  const encoder = new TextEncoder()
+  const chunks = [...container.chunks]
+  chunks[0] = encoder.encode(block1.replace(`"hashSum":"${oldHash}"`, `"hashSum":"${newHash}"`))
+  return { ...container, hash: encoder.encode(newHash), chunks }
+}
+
 /** economicDifficulties/aiDifficulties/neutralDifficulties/quickStartDifficulties
  *  (Block 1 top-level AND Block 2's nested `settings`) are 6-element boolean
  *  arrays, one flag per difficulty level — every real sample map has them
