@@ -34,6 +34,8 @@ export interface RoadTidyResult {
 export const DEFAULT_MAX_HOLE = 16
 /** Bands up to this many tiles wide are thinned; a solid block of this size each way is left alone. */
 const PLAZA = 4
+/** A solid square this big is a paved square even when it is part of a larger solid area. */
+const BIG = 7
 
 /** Ring around a tile, clockwise from north: even indexes are the four sides, odd ones the corners. */
 const RING: readonly (readonly [number, number])[] = [[0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1]]
@@ -52,11 +54,23 @@ export function tidyRoads(input: RoadTidyInput): RoadTidyResult {
   const sides = [[0, -1], [1, 0], [0, 1], [-1, 0]] as const
 
   // A solid block of road at least PLAZA tiles each way is a paved square somebody meant (the shipped maps have them: Dead_City, Tale_of_Two_Lands), not a band painted twice. Judged on the roads as painted, so a block made by filling lattice holes below is still thinned.
+  // Measured on the 19 shipped maps: the biggest solid block is 4x4 (Dead_City, Fun_and_Graves, Tale_of_Two_Lands) except a 9x9 square on The_Mysterious_Island.
+  // A block that is part of a 4x5 or bigger solid area but no square of BIG, is a fat band (5-6 tiles wide, as a big brush leaves), so it is thinned.
   const plaza = new Uint8Array(total)
+  const solid = (x: number, z: number, w: number, h: number): boolean => {
+    if (x < 0 || z < 0 || x + w > sizeX || z + h > sizeZ) return false
+    for (let dz = 0; dz < h; dz++) for (let dx = 0; dx < w; dx++) if (original[(z + dz) * sizeX + x + dx] === 0) return false
+    return true
+  }
   for (let z = 0; z + PLAZA <= sizeZ; z++) for (let x = 0; x + PLAZA <= sizeX; x++) {
-    let solidBlock = true
-    for (let dz = 0; dz < PLAZA && solidBlock; dz++) for (let dx = 0; dx < PLAZA; dx++) if (original[(z + dz) * sizeX + x + dx] === 0) { solidBlock = false; break }
-    if (solidBlock) for (let dz = 0; dz < PLAZA; dz++) for (let dx = 0; dx < PLAZA; dx++) plaza[(z + dz) * sizeX + x + dx] = 1
+    if (!solid(x, z, PLAZA, PLAZA)) continue
+    const big = solid(x, z, BIG, BIG)
+    // Any 4x5 or 5x4 solid rectangle that contains this block makes it part of a band.
+    let band = false
+    for (let ox = -1; ox <= 0 && !band; ox++) if (solid(x + ox, z, PLAZA + 1, PLAZA)) band = true
+    for (let oz = -1; oz <= 0 && !band; oz++) if (solid(x, z + oz, PLAZA, PLAZA + 1)) band = true
+    if (band && !big) continue
+    for (let dz = 0; dz < PLAZA; dz++) for (let dx = 0; dx < PLAZA; dx++) plaza[(z + dz) * sizeX + x + dx] = 1
   }
 
   // 1. Small enclosed holes between road tiles.
