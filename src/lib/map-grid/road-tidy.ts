@@ -30,7 +30,8 @@ export interface RoadTidyResult {
   ok: boolean
 }
 
-export const DEFAULT_MAX_HOLE = 6
+/** Big enough for the cells of a lattice (a road painted over in a grid leaves 3x3 to 4x4 holes); a deliberate ring road round a bigger park is left alone. */
+export const DEFAULT_MAX_HOLE = 16
 /** Bands up to this many tiles wide are thinned; a solid block of this size each way is left alone. */
 const PLAZA = 4
 
@@ -49,6 +50,14 @@ export function tidyRoads(input: RoadTidyInput): RoadTidyResult {
   const inside = (n: number): boolean => !mask || mask[n] === 1
   const at = (x: number, z: number): number => (x < 0 || z < 0 || x >= sizeX || z >= sizeZ ? -1 : z * sizeX + x)
   const sides = [[0, -1], [1, 0], [0, 1], [-1, 0]] as const
+
+  // A solid block of road at least PLAZA tiles each way is a paved square somebody meant (the shipped maps have them: Dead_City, Tale_of_Two_Lands), not a band painted twice. Judged on the roads as painted, so a block made by filling lattice holes below is still thinned.
+  const plaza = new Uint8Array(total)
+  for (let z = 0; z + PLAZA <= sizeZ; z++) for (let x = 0; x + PLAZA <= sizeX; x++) {
+    let solidBlock = true
+    for (let dz = 0; dz < PLAZA && solidBlock; dz++) for (let dx = 0; dx < PLAZA; dx++) if (original[(z + dz) * sizeX + x + dx] === 0) { solidBlock = false; break }
+    if (solidBlock) for (let dz = 0; dz < PLAZA; dz++) for (let dx = 0; dx < PLAZA; dx++) plaza[(z + dz) * sizeX + x + dx] = 1
+  }
 
   // 1. Small enclosed holes between road tiles.
   const seen = new Uint8Array(total)
@@ -78,14 +87,6 @@ export function tidyRoads(input: RoadTidyInput): RoadTidyResult {
     const id = [...around.entries()].sort((a, b) => b[1] - a[1])[0][0]
     for (const n of region) road[n] = id
     filled += region.length
-  }
-
-  // A solid block of road at least PLAZA tiles each way is a paved square somebody meant (the shipped maps have them: Dead_City, Tale_of_Two_Lands), not a band painted twice.
-  const plaza = new Uint8Array(total)
-  for (let z = 0; z + PLAZA <= sizeZ; z++) for (let x = 0; x + PLAZA <= sizeX; x++) {
-    let solidBlock = true
-    for (let dz = 0; dz < PLAZA && solidBlock; dz++) for (let dx = 0; dx < PLAZA; dx++) if (road[(z + dz) * sizeX + x + dx] === 0) { solidBlock = false; break }
-    if (solidBlock) for (let dz = 0; dz < PLAZA; dz++) for (let dx = 0; dx < PLAZA; dx++) plaza[(z + dz) * sizeX + x + dx] = 1
   }
 
   // 2. Thin: remove a tile from a bare side while its neighbours stay joined.
