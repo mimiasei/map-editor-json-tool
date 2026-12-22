@@ -31,3 +31,8 @@ Klikk på **Oppdrag** (eller trykk Q). Sidepanelet lister oppdragene, deloppdrag
 9. [Historiebygger](guide:story-builder)
 10. [Teste kartet ditt](guide:testing-your-map)
 11. [Fallgruver og løsninger](guide:gotchas-and-workarounds)
+
+## Dialoger og egne data {#more}
+
+- [Dialoger og handlinger](guide:dialogs-and-actions)
+- [Egendefinerte spilldata](guide:custom-game-data)

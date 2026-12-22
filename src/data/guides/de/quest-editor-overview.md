@@ -31,3 +31,8 @@ Klicke auf **Aufgaben** (oder drücke Q). Die Seitenleiste listet deine Aufgaben
 9. [Geschichtsbauer](guide:story-builder)
 10. [Ihre Karte testen](guide:testing-your-map)
 11. [Stolperfallen & Workarounds](guide:gotchas-and-workarounds)
+
+## Dialoge und eigene Daten {#more}
+
+- [Dialoge und Aktionen](guide:dialogs-and-actions)
+- [Eigene Spieldaten](guide:custom-game-data)

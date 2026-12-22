@@ -31,3 +31,8 @@ order: 1
 9. [Конструктор сюжетів](guide:story-builder)
 10. [Перевірка вашої мапи](guide:testing-your-map)
 11. [Підводні камені й обхідні шляхи](guide:gotchas-and-workarounds)
+
+## Діалоги та власні дані {#more}
+
+- [Діалоги та дії](guide:dialogs-and-actions)
+- [Власні дані гри](guide:custom-game-data)

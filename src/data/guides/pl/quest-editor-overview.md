@@ -31,3 +31,8 @@ Kliknij **Zadania** (lub naciśnij Q). Pasek boczny wypisuje twoje zadania, podz
 9. [Kreator opowieści](guide:story-builder)
 10. [Testowanie mapy](guide:testing-your-map)
 11. [Pułapki i obejścia](guide:gotchas-and-workarounds)
+
+## Dialogi i własne dane {#more}
+
+- [Dialogi i akcje](guide:dialogs-and-actions)
+- [Własne dane gry](guide:custom-game-data)

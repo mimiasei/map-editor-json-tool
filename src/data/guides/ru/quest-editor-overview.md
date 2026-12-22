@@ -31,3 +31,8 @@ order: 1
 9. [Конструктор сюжетов](guide:story-builder)
 10. [Проверка карты](guide:testing-your-map)
 11. [Подводные камни и обходные пути](guide:gotchas-and-workarounds)
+
+## Диалоги и свои данные {#more}
+
+- [Диалоги и действия](guide:dialogs-and-actions)
+- [Пользовательские данные игры](guide:custom-game-data)

@@ -31,3 +31,8 @@ Click **Quests** (or press Q). The sidebar lists your quests, subquests, trigger
 9. [Story Builder](guide:story-builder)
 10. [Testing your map](guide:testing-your-map)
 11. [Gotchas](guide:gotchas-and-workarounds)
+
+## Dialogs and custom data {#more}
+
+- [Dialogs and actions](guide:dialogs-and-actions)
+- [Custom game data](guide:custom-game-data)

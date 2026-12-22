@@ -31,3 +31,8 @@ Cliquez sur **Quêtes** (ou appuyez sur Q). La barre latérale liste vos quêtes
 9. [Créateur d'histoires](guide:story-builder)
 10. [Tester votre carte](guide:testing-your-map)
 11. [Pièges et contournements](guide:gotchas-and-workarounds)
+
+## Dialogues et données personnalisées {#more}
+
+- [Dialogues et actions](guide:dialogs-and-actions)
+- [Données de jeu personnalisées](guide:custom-game-data)
