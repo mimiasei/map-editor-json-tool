@@ -195,38 +195,21 @@ export function buildLoneRoadTiles(sizeX: number, sizeZ: number, roadAt: (node: 
 }
 
 /**
- * Bare tiles the game paints over as part of the road. Seen in the game's own editor (Tale_of_Two_Lands, a lattice of stone roads): lines of road one or
- * two tiles apart fuse into one paved area instead of staying separate lines. How the game decides this is not known; this is a morphological closing with a
- * plus-shaped reach of one tile (a bare tile fuses when every tile beside it is within one tile of a road), which fuses gaps up to two tiles wide, matched by
- * eye to that screenshot. Corners and single dots are not filled. A fused tile is stone only when every road tile beside it is stone.
+ * Road tiles that are part of a solid block of road (a 2x2 or bigger group with no gap). The game's own editor draws such a block as one paved patch with the
+ * cobble/dirt texture instead of a web of lines (seen in GME: a dense lattice and a painted-over cell become a slab, while lines with even a one-tile gap
+ * between them stay lines). A tile counts as stone when it is stone itself.
  */
 export function buildFusedRoadTiles(sizeX: number, sizeZ: number, roadAt: (node: number) => number): { x: number; z: number; kind: RoadKind }[] {
-  const reach = new Uint8Array(sizeX * sizeZ)
-  const SIDES = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const
-  for (let z = 0; z < sizeZ; z++) for (let x = 0; x < sizeX; x++) {
-    let near = roadAt(z * sizeX + x) !== 0
-    for (let i = 0; i < 4 && !near; i++) {
-      const nx = x + SIDES[i][0]
-      const nz = z + SIDES[i][1]
-      if (nx >= 0 && nz >= 0 && nx < sizeX && nz < sizeZ && roadAt(nz * sizeX + nx) !== 0) near = true
-    }
-    reach[z * sizeX + x] = near ? 1 : 0
-  }
+  const solid = (x: number, z: number): boolean => x >= 0 && z >= 0 && x < sizeX && z < sizeZ && roadAt(z * sizeX + x) !== 0
   const out: { x: number; z: number; kind: RoadKind }[] = []
   for (let z = 0; z < sizeZ; z++) for (let x = 0; x < sizeX; x++) {
-    if (!reach[z * sizeX + x] || roadAt(z * sizeX + x) !== 0) continue
-    let all = true
-    let stone = true
-    let roads = 0
-    for (const [dx, dz] of SIDES) {
-      const nx = x + dx
-      const nz = z + dz
-      if (nx < 0 || nz < 0 || nx >= sizeX || nz >= sizeZ || !reach[nz * sizeX + nx]) { all = false; break }
-      const r = roadAt(nz * sizeX + nx)
-      if (r) { roads++; if (r !== 2) stone = false }
+    const here = roadAt(z * sizeX + x)
+    if (!here) continue
+    let inBlock = false
+    for (const dz of [-1, 0]) for (const dx of [-1, 0]) {
+      if (!inBlock && solid(x + dx, z + dz) && solid(x + dx + 1, z + dz) && solid(x + dx, z + dz + 1) && solid(x + dx + 1, z + dz + 1)) inBlock = true
     }
-    // At least two road tiles beside it: a bare tile that only touches one road is the edge of a road, not a gap between two.
-    if (all && roads >= 2) out.push({ x, z, kind: stone ? 'stone' : 'dirt' })
+    if (inBlock) out.push({ x, z, kind: here === 2 ? 'stone' : 'dirt' })
   }
   return out
 }
@@ -246,7 +229,7 @@ export function drawRoads(ctx: CanvasRenderingContext2D, assets: RoadStrokes, se
     ctx.restore()
   }
   const lay = (target: CanvasRenderingContext2D, kind: RoadKind) => {
-    // Fused gap tiles first, with a soft edge so the paved area melts into its roads (a filter-less browser gets hard squares).
+    // Solid blocks of road first, as filled tiles with a soft edge (a filter-less browser gets hard squares).
     const gaps = fused.filter((f) => f.kind === kind)
     if (gaps.length > 0) {
       target.save()
