@@ -2220,6 +2220,10 @@
         "smoothGround": "Boden glätten",
         "smoothGroundTitle": "Malt auch Boden um, auf dem nichts steht: weiche Biomübergänge, kleine Flecken eines verwandten Bioms und Sandstrände.",
         "runBeautify": "Bereich verschönern",
+        "beautifyToolTitle": "Male über Boden, um ihn nach den Regeln des Zufallskarten-Generators zu verschönern: ordentlichere Straßen, Landschaft, Tiere, Flussufer und Brücken. Pinsel oder Rechteck ziehen, oder klicken zum Füllen. Wirkt beim Loslassen; ein Rückgängig-Schritt.",
+        "beautifyBucketTitle": "Eimer: verschönert den zusammenhängenden Boden gleicher Art, auf den du klickst",
+        "beautifyToolHint": "Straßen, Landschaft, Tiere, Flussufer und Brücken kommen dort hin, wo du malst. Nichts außerhalb des Gemalten oder eines gewählten Bereichs.",
+        "beautifyBusy": "Wird verschönert…",
         "edgeWidth": "Randbreite",
         "limitedToArea": "Das Malen ist auf den Auswahlbereich beschränkt",
         "shapeFreehand": "Freihand"

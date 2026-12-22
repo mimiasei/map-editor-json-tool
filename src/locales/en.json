@@ -2228,6 +2228,10 @@
         "smoothGround": "Smooth ground",
         "smoothGroundTitle": "Also repaints ground that has nothing on it: soft biome seams, small patches of a related biome and sand beaches.",
         "runBeautify": "Beautify the area",
+        "beautifyToolTitle": "Paint over ground to beautify it by the random map generator's rules: tidier roads, scenery, animals, river banks and bridges. Drag a brush or a rectangle, or click to fill. Applies when you let go; one undo step.",
+        "beautifyBucketTitle": "Bucket: beautifies the connected ground of the same kind where you click",
+        "beautifyToolHint": "Roads, scenery, animals, river banks and bridges are added where you paint. Nothing is added outside the paint, or outside a selected area.",
+        "beautifyBusy": "Beautifying…",
         "edgeWidth": "Edge width",
         "limitedToArea": "Painting is limited to the selection area",
         "shapeFreehand": "Freehand"

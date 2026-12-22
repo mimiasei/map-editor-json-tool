@@ -2260,6 +2260,10 @@
         "smoothGround": "Adoucir le sol",
         "smoothGroundTitle": "Repeint aussi le sol où il n'y a rien : transitions de biomes douces, petites taches d'un biome voisin et plages de sable.",
         "runBeautify": "Embellir la zone",
+        "beautifyToolTitle": "Peignez sur le sol pour l'embellir selon les règles du générateur de cartes aléatoires : routes plus nettes, décors, animaux, berges et ponts. Faites glisser un pinceau ou un rectangle, ou cliquez pour remplir. S'applique au relâchement ; une seule étape d'annulation.",
+        "beautifyBucketTitle": "Pot de peinture : embellit le sol d'un seul tenant et du même type, là où vous cliquez",
+        "beautifyToolHint": "Routes, décors, animaux, berges et ponts sont ajoutés là où vous peignez. Rien en dehors de la peinture ni d'une zone sélectionnée.",
+        "beautifyBusy": "Embellissement…",
         "edgeWidth": "Largeur du bord",
         "limitedToArea": "La peinture est limitée à la zone de sélection",
         "shapeFreehand": "Main levée"

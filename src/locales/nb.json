@@ -2220,6 +2220,10 @@
         "smoothGround": "Myk bakke",
         "smoothGroundTitle": "Maler også om bakke uten noe på: myke biomoverganger, små flekker av et beslektet biom og sandstrender.",
         "runBeautify": "Forskjønn området",
+        "beautifyToolTitle": "Mal over bakke for å forskjønne den etter reglene til tilfeldig kartgenerator: ryddigere veier, landskap, dyr, elvebredder og broer. Dra en pensel eller et rektangel, eller klikk for å fylle. Gjelder når du slipper; ett angresteg.",
+        "beautifyBucketTitle": "Malebøtte: forskjønner den sammenhengende bakken av samme slag der du klikker",
+        "beautifyToolHint": "Veier, landskap, dyr, elvebredder og broer legges til der du maler. Ingenting utenfor malingen eller et valgt område.",
+        "beautifyBusy": "Forskjønner…",
         "edgeWidth": "Kantbredde",
         "limitedToArea": "Maling er begrenset til utvalgsområdet",
         "shapeFreehand": "Frihånd"

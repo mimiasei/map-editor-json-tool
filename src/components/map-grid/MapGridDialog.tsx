@@ -109,6 +109,7 @@ import EncounterScalerDialog from '@/components/map-grid/EncounterScalerDialog'
 import PrefabLibraryPopover from '@/components/map-grid/PrefabLibraryPopover'
 import SelectionToolRow, { type RepeatAction } from '@/components/map-grid/SelectionToolRow'
 import PaintToaster from '@/components/map-grid/PaintToaster'
+import { Switch } from '@/components/ui/switch'
 import MapGridMinimap from '@/components/map-grid/MapGridMinimap'
 import { PLAYER_START_SIDS } from '@/lib/map-grid/reachability-validation'
 import WaterSwatch from '@/components/map-grid/WaterSwatch'
@@ -173,6 +174,7 @@ import {
     SquareDashed,
     Mountain,
     Eraser,
+    Clean,
     Milestone,
     Waves,
     Trees,
@@ -861,7 +863,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   // (checked first in onPointerDown) since a rectangle and a flood-fill are
   // two different selection shapes for the same "batch of nodes" concept.
   const [interactionMode, setInteractionMode] = useState<'freehand' | 'rectangle'>('freehand')
-  const rectangleDragRef = useRef<{ tool: 'terrain' | 'level' | 'obstacles' | 'trees' | 'interactable' | 'squad' | 'eraser' | 'resource' | 'zone' | 'objects' | 'select'; startX: number; startZ: number } | null>(null)
+  const rectangleDragRef = useRef<{ tool: 'terrain' | 'level' | 'obstacles' | 'trees' | 'interactable' | 'squad' | 'eraser' | 'resource' | 'zone' | 'objects' | 'select' | 'beautify'; startX: number; startZ: number } | null>(null)
   const [rectanglePreview, setRectanglePreview] = useState<RectangleBounds | null>(null)
   // Shift (square) and Alt (from the centre) change a rectangle while it is dragged; the chip beside the rectangle shows them lit, and
   // pressing one without moving the mouse still updates it (the last pointer tile is kept for that).
@@ -1080,6 +1082,12 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   // step, unlike the single-object Delete tool in the info panel — Ctrl+Z
   // covers an eraser mistake same as any other edit).
   const [eraserActive, setEraserActive] = useState(false)
+  // ── Beautify tool: brush / rectangle / bucket pick tiles, and on release the generator's cosmetic rules run on them (rmg/beautify-area.ts).
+  const [beautifyActive, setBeautifyActive] = useState(false)
+  const [beautifyBucketMode, setBeautifyBucketMode] = useState(false)
+  const beautifyDragRef = useRef<Set<number> | null>(null)
+  const [beautifyStroke, setBeautifyStroke] = useState<number[]>([])
+  const stopBeautifyTool = () => { setBeautifyActive(false); beautifyDragRef.current = null; setBeautifyStroke([]) }
   // ── Select / copy / paste of objects (see map-grid/clipboard.ts). 'select' picks objects (click, Ctrl+click, rectangle), 'paste' lets the copied
   // area follow the cursor until Esc. Ends whenever another tool starts (effect further down).
   const [copyMode, setCopyMode] = useState<'off' | 'select' | 'paste'>('off')
@@ -2160,6 +2168,26 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
       }
       return
     }
+    // Beautify: the same drag machinery as the Eraser, plus a bucket (the connected tiles of the same ground), committed on release.
+    if (beautifyActive) {
+      const rect = e.currentTarget.getBoundingClientRect()
+      const node = screenToNode(e.clientX, e.clientY, rect)
+      if (node === null) return
+      if (interactionMode === 'rectangle') {
+        e.currentTarget.setPointerCapture(e.pointerId)
+        rectangleDragRef.current = { tool: 'beautify', startX: node % sizeX, startZ: Math.floor(node / sizeX) }
+        setRectanglePreview({ minX: node % sizeX, maxX: node % sizeX, minZ: Math.floor(node / sizeX), maxZ: Math.floor(node / sizeX) })
+        return
+      }
+      if (beautifyBucketMode) {
+        void beautifyNodes(bucketFillRegion(node))
+        return
+      }
+      e.currentTarget.setPointerCapture(e.pointerId)
+      beautifyDragRef.current = new Set(limitToArea(tilesInRadius(node % sizeX, Math.floor(node / sizeX), brushRadius, sizeX, sizeZ, brushDisperse)))
+      setBeautifyStroke([...beautifyDragRef.current])
+      return
+    }
     // Objects gets the same Bucket/Rectangle dispatch as Obstacles/Trees
     // above — but only for placingSid (a fixed sid); placing a creature/
     // zone marker stays single-click-only (their own doc comments), so this
@@ -2392,6 +2420,16 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
       setHoveredNode(node)
       return
     }
+    if (beautifyDragRef.current) {
+      const node = screenToNode(e.clientX, e.clientY, e.currentTarget.getBoundingClientRect())
+      if (node !== null) {
+        const before = beautifyDragRef.current.size
+        for (const n of limitToArea(tilesInRadius(node % sizeX, Math.floor(node / sizeX), brushRadius, sizeX, sizeZ, brushDisperse))) beautifyDragRef.current.add(n)
+        if (beautifyDragRef.current.size !== before) setBeautifyStroke([...beautifyDragRef.current])
+      }
+      setHoveredNode(node)
+      return
+    }
     if (rotateDragRef.current) {
       const drag = rotateDragRef.current
       const angle = Math.atan2(e.clientY - drag.centerY, e.clientX - drag.centerX)
@@ -2575,6 +2613,8 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
       // array, but not safe to add to applyRectangleFill's own deps list.
       if (drag.tool === 'objects') {
         commitObjectPaintStroke(limitToArea(nodesInRectangle(bounds, sizeX)))
+      } else if (drag.tool === 'beautify') {
+        void beautifyNodes(limitToArea(nodesInRectangle(bounds, sizeX)))
       } else if (drag.tool === 'select') {
         applySelectHit(bounds, e.ctrlKey || e.metaKey || e.shiftKey, e.altKey)
       } else {
@@ -2661,6 +2701,14 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
       commitEraserStroke([...eraserDragRef.current])
       eraserDragRef.current = null
       if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId)
+      return
+    }
+    if (beautifyDragRef.current) {
+      const stroke = [...beautifyDragRef.current]
+      beautifyDragRef.current = null
+      setBeautifyStroke([])
+      if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId)
+      void beautifyNodes(stroke)
       return
     }
     if (moveDragRef.current) {
@@ -4487,7 +4535,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   }
 
   // Every other tool off, so only one is ever active: the start of every tool, of Select and of pasting a library prefab.
-  const stopAllTools = () => { stopPlacing(); stopPlacingCreature(); setObjectBrowserOpen(false); setSpawnerSelectorOpen(false); stopPainting(); stopLevelPainting(); stopWaterPainting(); stopRoadPainting(); stopRampPainting(); stopInteractablePainting(); stopSquadPainting(); stopResourcePainting(); stopZonePainting(); stopRiverPainting(); stopPlacingZone(); stopObstaclePainting(); stopTreePainting(); stopEraser() }
+  const stopAllTools = () => { stopPlacing(); stopPlacingCreature(); setObjectBrowserOpen(false); setSpawnerSelectorOpen(false); stopPainting(); stopLevelPainting(); stopWaterPainting(); stopRoadPainting(); stopRampPainting(); stopInteractablePainting(); stopSquadPainting(); stopResourcePainting(); stopZonePainting(); stopRiverPainting(); stopPlacingZone(); stopObstaclePainting(); stopTreePainting(); stopEraser(); stopBeautifyTool() }
 
   const stopCopyMode = () => { setCopyMode('off'); setSelectedKeys(new Set()); setPasteAnchor(null); setCopyNote(null) }
 
@@ -4528,24 +4576,32 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   const [beautifying, setBeautifying] = useState(false)
   const [smoothGround, setSmoothGroundState] = useState(() => { try { return localStorage.getItem(SMOOTH_GROUND_KEY) !== '0' } catch { return true } })
   const setSmoothGround = (on: boolean) => { setSmoothGroundState(on); try { localStorage.setItem(SMOOTH_GROUND_KEY, on ? '1' : '0') } catch { /* ignore */ } }
-  const beautifySelectedArea = async () => {
+  const beautifyMask = async (mask: Uint8Array, edge: Uint8Array | null, tiles: number) => {
     const current = useMapDocumentStore.getState().container
-    if (!catalog || !areaMask || !current || beautifying || filling) return
+    if (!catalog || !current || beautifying || filling) return
     setBeautifying(true)
     setCopyNote(null)
     await new Promise((resolve) => window.setTimeout(resolve, 30))
     try {
-      const out = await beautifyArea(current, catalog, { mask: areaMask, edge: areaEdge }, { smoothGround }, createSeededRng(Math.floor(Math.random() * 2 ** 31)), (label) => setCopyNote(label))
+      const out = await beautifyArea(current, catalog, { mask, edge }, { smoothGround }, createSeededRng(Math.floor(Math.random() * 2 ** 31)), (label) => setCopyNote(label))
       useMapDocumentStore.setState({ container: out.container, mapIsDirty: true })
       useMapContextStore.getState().setContext(extractMapContext(containerToRawBlocks(out.container)))
       const a = out.added
       setCopyNote(t('mapGrid.mapGridDialog.copy.beautifyDone', { objects: a.decorations + a.fauna, tiles: out.tidy.roadTilesFixed + out.roads.tilesChanged + out.tidy.spikesLevelled + out.tidy.specksFlooded + a.terrain }))
-      logInfo(`Beautify: ${areaCount} tiles, scenery amount ${out.decorationDensity.toFixed(2)} (${out.measured ? 'measured from the surroundings' : 'default'}), tidied ${JSON.stringify(out.tidy)}, roads ${JSON.stringify(out.roads)}, ${out.pickupsMoved} pickups freed, ${out.entrancesOpened} objects taken out to open entrances, ${a.terrain} ground tiles repainted`)
+      logInfo(`Beautify: ${tiles} tiles, scenery amount ${out.decorationDensity.toFixed(2)} (${out.measured ? 'measured from the surroundings' : 'default'}), tidied ${JSON.stringify(out.tidy)}, roads ${JSON.stringify(out.roads)}, ${out.pickupsMoved} pickups freed, ${out.entrancesOpened} objects taken out to open entrances, ${a.terrain} ground tiles repainted`)
     } catch (e) {
       setCopyNote(t('mapGrid.mapGridDialog.copy.beautifyFailed', { message: e instanceof Error ? e.message : String(e) }))
     } finally {
       setBeautifying(false)
     }
+  }
+  const beautifySelectedArea = () => (areaMask ? beautifyMask(areaMask, areaEdge, areaCount) : Promise.resolve())
+  // The Beautify tool: the tiles a stroke, rectangle or bucket picked (already inside the selection, if there is one).
+  const beautifyNodes = (nodes: number[]) => {
+    if (nodes.length === 0 || !canEditEntities) return Promise.resolve()
+    const mask = new Uint8Array(sizeX * sizeZ)
+    for (const n of nodes) mask[n] = 1
+    return beautifyMask(mask, null, nodes.length)
   }
   const fillSelectedArea = async () => {
     const current = useMapDocumentStore.getState().container
@@ -4696,7 +4752,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   }, [rectDragging, sizeX, sizeZ])
 
   // Ends when another tool starts, so a stale Select cannot swallow that tool's clicks.
-  const otherToolActive = !!placingSid || !!placingCreatureId || !!placingZoneSid || paintBiome !== null || levelBrush !== null || waterBrush !== null || roadBrush !== null || rampActive || interactableActive || squadActive || riverActive || obstacleBrushActive || treesActive || eraserActive || resourceActive || paintZone !== null || !!moveState || !!portalLinkFrom
+  const otherToolActive = !!placingSid || !!placingCreatureId || !!placingZoneSid || paintBiome !== null || levelBrush !== null || waterBrush !== null || roadBrush !== null || rampActive || interactableActive || squadActive || riverActive || obstacleBrushActive || treesActive || eraserActive || beautifyActive || resourceActive || paintZone !== null || !!moveState || !!portalLinkFrom
   useEffect(() => {
     if (copyMode !== 'off' && otherToolActive) stopCopyMode()
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -4934,7 +4990,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   }, [showIcons, moveState, sizeX, sizeZ])
 
   useEffect(() => {
-    if (!open || (!placingSid && !placingCreatureId && !placingZoneSid && !objectBrowserOpen && paintBiome === null && levelBrush === null && waterBrush === null && roadBrush === null && !rampActive && !interactableActive && !squadActive && !riverActive && !obstacleBrushActive && !treesActive && !eraserActive && paintZone === null && !moveState && !portalLinkFrom)) return
+    if (!open || (!placingSid && !placingCreatureId && !placingZoneSid && !objectBrowserOpen && paintBiome === null && levelBrush === null && waterBrush === null && roadBrush === null && !rampActive && !interactableActive && !squadActive && !riverActive && !obstacleBrushActive && !treesActive && !eraserActive && !beautifyActive && paintZone === null && !moveState && !portalLinkFrom)) return
     const handler = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
       // Defer to a focused text field's own Escape handling (e.g. the
@@ -4966,13 +5022,14 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
       else if (obstacleBrushActive) stopObstaclePainting()
       else if (treesActive) stopTreePainting()
       else if (eraserActive) stopEraser()
+      else if (beautifyActive) stopBeautifyTool()
       else if (resourceActive) stopResourcePainting()
       else if (paintZone !== null) stopZonePainting()
       else setObjectBrowserOpen(false)
     }
     window.addEventListener('keydown', handler)
     return () => window.removeEventListener('keydown', handler)
-  }, [open, placingSid, placingCreatureId, placingZoneSid, objectBrowserOpen, paintBiome, levelBrush, waterBrush, roadBrush, rampActive, interactableActive, squadActive, riverActive, obstacleBrushActive, treesActive, eraserActive, resourceActive, paintZone, moveState, portalLinkFrom, paintObjectStaged])
+  }, [open, placingSid, placingCreatureId, placingZoneSid, objectBrowserOpen, paintBiome, levelBrush, waterBrush, roadBrush, rampActive, interactableActive, squadActive, riverActive, obstacleBrushActive, treesActive, eraserActive, beautifyActive, resourceActive, paintZone, moveState, portalLinkFrom, paintObjectStaged])
 
   // Ctrl+Z / Cmd+Z undoes the last edit applied to the in-memory .map
   // document (issue #195 follow-up: useMapDocumentStore's own zundo
@@ -5094,15 +5151,17 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     (levelBrush !== null && levelBucketMode) ||
     (obstacleBrushActive && obstacleBucketMode) ||
     (treesActive && treeBucketMode) ||
+    (beautifyActive && beautifyBucketMode) ||
     (paintZone !== null && zoneBucketMode) ||
     (placingSid !== null && !isSingleTileSid(placingSid) && objectsBucketMode)
 
-  const brushToolActive = interactionMode === 'freehand' && !activeToolIsBucket && (paintBiome !== null || levelBrush !== null || obstacleBrushActive || treesActive || eraserActive || paintZone !== null || (placingSid !== null && !isSingleTileSid(placingSid)) || interactableActive || squadActive || resourceActive)
+  const brushToolActive = interactionMode === 'freehand' && !activeToolIsBucket && (paintBiome !== null || levelBrush !== null || obstacleBrushActive || treesActive || eraserActive || beautifyActive || paintZone !== null || (placingSid !== null && !isSingleTileSid(placingSid)) || interactableActive || squadActive || resourceActive)
   const brushPreviewTiles = useMemo(() => {
     if (!brushToolActive || hoveredNode === null) return []
-    return limitToArea(tilesInRadius(hoveredNode % sizeX, Math.floor(hoveredNode / sizeX), brushRadius, sizeX, sizeZ, brushDisperse))
+    const hover = limitToArea(tilesInRadius(hoveredNode % sizeX, Math.floor(hoveredNode / sizeX), brushRadius, sizeX, sizeZ, brushDisperse))
+    return beautifyStroke.length > 0 ? [...beautifyStroke, ...hover] : hover
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [brushToolActive, hoveredNode, brushRadius, brushDisperse, sizeX, sizeZ, areaMask])
+  }, [brushToolActive, hoveredNode, brushRadius, brushDisperse, sizeX, sizeZ, areaMask, beautifyStroke])
 
   // The settings of whichever brush tool is armed, in one floating panel (PaintToaster) instead of controls spread over the toolbar.
   const brushSettings = (tool: 'obstacles' | 'trees' | 'flowers' | 'interactable' | 'squad' | 'resource' | 'favorite') => (
@@ -5247,6 +5306,24 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
           bucket={{ value: zoneBucketMode, onChange: setZoneBucketMode, brushTitle: paintTitles.brushTitle, bucketTitle: t('mapGrid.mapGridDialog.bucketFillClickToFill2') }}
           shape={shape} brush={brush} staged={paintZoneStaged.size}
         />
+      )
+    }
+    if (beautifyActive) {
+      return (
+        <PaintToaster
+          title={t('mapGrid.mapGridDialog.copy.beautify')}
+          onClose={stopBeautifyTool}
+          bucket={{ value: beautifyBucketMode, onChange: setBeautifyBucketMode, brushTitle: paintTitles.brushTitle, bucketTitle: t('mapGrid.mapGridDialog.copy.beautifyBucketTitle') }}
+          shape={shape} brush={brush}
+        >
+          <label className="flex items-center justify-between gap-2" title={t('mapGrid.mapGridDialog.copy.smoothGroundTitle')}>
+            <span>{t('mapGrid.mapGridDialog.copy.smoothGround')}</span>
+            <Switch checked={smoothGround} onCheckedChange={setSmoothGround} />
+          </label>
+          <p className="text-muted-foreground">{t('mapGrid.mapGridDialog.copy.beautifyToolHint')}</p>
+          {beautifying && <p className="flex items-center gap-1.5 text-amber-600"><Loader2 className="h-3 w-3 animate-spin" />{copyNote ?? t('mapGrid.mapGridDialog.copy.beautifyBusy')}</p>}
+          {!beautifying && copyNote && <p>{copyNote}</p>}
+        </PaintToaster>
       )
     }
     if (eraserActive) return <PaintToaster title={t('mapGrid.mapGridDialog.eraser')} onClose={stopEraser} shape={shape} brush={brush} />
@@ -5881,6 +5958,20 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                   }}
                 />
               )}
+              {/* Beautify tool: brush, rectangle or bucket pick the tiles, and the generator's cosmetic rules run on them (rmg/beautify-area.ts). */}
+              {catalog && canEditEntities && (
+                <ToolButton
+                  active={beautifyActive}
+                  icon={<Clean className="h-3.5 w-3.5" />}
+                  label={t('mapGrid.mapGridDialog.copy.beautify')}
+                  title={beautifyActive ? t('mapGrid.mapGridDialog.stopEsc') : t('mapGrid.mapGridDialog.copy.beautifyToolTitle')}
+                  onClick={() => {
+                    if (beautifyActive) { stopBeautifyTool(); return }
+                    stopAllTools()
+                    setBeautifyActive(true)
+                  }}
+                />
+              )}
               
               </>)}
 
@@ -6222,7 +6313,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
               className={`absolute inset-0 touch-none select-none ${
                 isPanning || moveState
                   ? 'cursor-move'
-                  : placingSid || placingCreatureId || placingZoneSid || paintBiome !== null || levelBrush !== null || waterBrush !== null || roadBrush !== null || rampActive || interactableActive || squadActive || riverActive || obstacleBrushActive || treesActive || eraserActive || paintZone !== null
+                  : placingSid || placingCreatureId || placingZoneSid || paintBiome !== null || levelBrush !== null || waterBrush !== null || roadBrush !== null || rampActive || interactableActive || squadActive || riverActive || obstacleBrushActive || treesActive || eraserActive || beautifyActive || paintZone !== null
                     ? 'cursor-crosshair'
                     : 'cursor-default'
               }`}
@@ -6393,7 +6484,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                   // the viewport's cursor (and its pointer events — the
                   // onClick below already no-ops in every one of these modes
                   // anyway) show through uninterrupted.
-                  const modeActive = !!moveState || !!portalLinkFrom || !!placingSid || !!placingCreatureId || !!placingZoneSid || paintBiome !== null || levelBrush !== null || waterBrush !== null || roadBrush !== null || rampActive || interactableActive || squadActive || riverActive || obstacleBrushActive || treesActive || eraserActive
+                  const modeActive = !!moveState || !!portalLinkFrom || !!placingSid || !!placingCreatureId || !!placingZoneSid || paintBiome !== null || levelBrush !== null || waterBrush !== null || roadBrush !== null || rampActive || interactableActive || squadActive || riverActive || obstacleBrushActive || treesActive || eraserActive || beautifyActive
                   // Staged-edit visual treatment (issue #195 Phase 1) — a
                   // committed icon that a pending edit will remove (Delete,
                   // or a Paint Objects stamp overwriting a decoration) or
@@ -6436,7 +6527,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                         outline: isDeleting ? '2px dashed rgba(220, 38, 38, 0.9)' : undefined,
                         outlineOffset: isDeleting ? '-2px' : undefined,
                       }}
-                      onClick={(e) => { e.stopPropagation(); if (!moveState && !portalLinkFrom && !placingSid && !placingCreatureId && !placingZoneSid && paintBiome === null && levelBrush === null && waterBrush === null && roadBrush === null && !rampActive && !interactableActive && !squadActive && !riverActive && !obstacleBrushActive && !treesActive && !eraserActive) { selectNode(entry.clickNode); setSpawnerSelectorOpen(false) } }}
+                      onClick={(e) => { e.stopPropagation(); if (!moveState && !portalLinkFrom && !placingSid && !placingCreatureId && !placingZoneSid && paintBiome === null && levelBrush === null && waterBrush === null && roadBrush === null && !rampActive && !interactableActive && !squadActive && !riverActive && !obstacleBrushActive && !treesActive && !eraserActive && !beautifyActive) { selectNode(entry.clickNode); setSpawnerSelectorOpen(false) } }}
                     >
                       {visual.kind === 'icon' && <visual.Icon size={thisIconSize} className={`shrink-0 ${visual.colorClassName ?? ''}`} />}
                       {visual.kind === 'text' && (

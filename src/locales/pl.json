@@ -2300,6 +2300,10 @@
         "smoothGround": "Wygładź grunt",
         "smoothGroundTitle": "Przemalowuje też grunt, na którym nic nie stoi: miękkie przejścia biomów, małe płaty pokrewnego biomu i piaszczyste plaże.",
         "runBeautify": "Upiększ obszar",
+        "beautifyToolTitle": "Maluj po gruncie, aby upiększyć go według reguł generatora losowych map: porządniejsze drogi, krajobraz, zwierzęta, brzegi rzek i mosty. Przeciągnij pędzel lub prostokąt albo kliknij, by wypełnić. Działa po puszczeniu; jeden krok cofania.",
+        "beautifyBucketTitle": "Wiaderko: upiększa połączony grunt tego samego rodzaju w klikniętym miejscu",
+        "beautifyToolHint": "Drogi, krajobraz, zwierzęta, brzegi rzek i mosty pojawiają się tam, gdzie malujesz. Nic poza malowaniem ani poza zaznaczonym obszarem.",
+        "beautifyBusy": "Upiększanie…",
         "edgeWidth": "Szerokość krawędzi",
         "limitedToArea": "Malowanie jest ograniczone do obszaru zaznaczenia",
         "shapeFreehand": "Odręcznie"
