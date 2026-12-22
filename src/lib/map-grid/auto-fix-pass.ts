@@ -152,7 +152,7 @@ export function runPlacementAutoFix(container: MapContainer, catalog: GameCatalo
   let overlapFixCount = 0
   for (let pass = 0; pass < MAX_OVERLAP_AUTOFIX_PASSES; pass++) {
     const overlapCtx = readContext(fixed)
-    const overlap = { relocations: computeOverlapAutoFix(overlapCtx, catalog).relocations.filter((r) => may(r.entityType, r.id)) }
+    const overlap = { relocations: computeOverlapAutoFix(overlapCtx, catalog, may).relocations.filter((r) => may(r.entityType, r.id)) }
     if (overlap.relocations.length === 0) break
     let overlapDone = 0
     for (const rel of overlap.relocations) {
