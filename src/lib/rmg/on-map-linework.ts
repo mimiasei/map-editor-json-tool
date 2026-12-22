@@ -43,6 +43,9 @@ export interface RoadOptions {
   /** Mines and dwellings: each gets a spur with `spurChance`. */
   spurPoints: RoadPoint[]
   spurChance: number
+  /** Beautify: a shorter reach than the generator's and no stone spurs (default: MAX_SPUR_LENGTH, SPUR_STONE_CHANCE). */
+  maxSpurLength?: number
+  spurStoneChance?: number
   /** Fill area: road ends just outside the area that face into it (see `findStubs`); each is joined to the best other one through the free ground (see `stubPairs`). */
   stubs?: Stub[]
   /** The road tiles already inside the area: a stub that has no partner joins the nearest of these when one is close. */
@@ -254,7 +257,7 @@ export function layRoads(options: RoadOptions): Map<number, number> {
   const spurs = spurPoints.filter(() => rng() < spurChance)
   for (const point of spurs) {
     if (network.size === 0) break
-    lay(entranceOf(point, options, blocked), network, rng() < SPUR_STONE_CHANCE ? STONE_ROAD : DIRT_ROAD, MAX_SPUR_LENGTH)
+    lay(entranceOf(point, options, blocked), network, rng() < (options.spurStoneChance ?? SPUR_STONE_CHANCE) ? STONE_ROAD : DIRT_ROAD, options.maxSpurLength ?? MAX_SPUR_LENGTH)
   }
   return added
 }

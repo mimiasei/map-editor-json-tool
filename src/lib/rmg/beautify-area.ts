@@ -11,6 +11,7 @@
 import type { GameCatalog } from '@/lib/catalog/types'
 import { extractMapContext } from '@/lib/map-extract'
 import { buildBlockedTileSet } from '@/lib/map-grid/passability'
+import { shapeRoads, type RoadShapeResult } from './beautify-roads'
 import { tidyAreaTiles, unburyAreaPickups, type BeautifyTidyResult } from '@/lib/map-grid/beautify-tidy'
 import { containerToRawBlocks } from '@/store/useMapDocumentStore'
 import type { MapContainer } from '@/lib/map-write'
@@ -30,6 +31,8 @@ export interface BeautifyOptions {
 
 export interface BeautifyAreaResult extends OnMapResult {
   tidy: Omit<BeautifyTidyResult, 'container'>
+  /** Straight roads bent and spurs laid to mines and dwellings. */
+  roads: Omit<RoadShapeResult, 'container'>
   pickupsMoved: number
   /** New objects taken out again because they closed the entrance of one that was already there. */
   entrancesOpened: number
@@ -85,7 +88,11 @@ export async function beautifyArea(
 ): Promise<BeautifyAreaResult> {
   const { mask } = area
   const tidied = tidyAreaTiles(container, catalog, mask)
-  const { container: tidiedContainer, ...tidy } = tidied
+  // Roads are shaped after the tidy (so a band is one line first) and before the scenery, which then keeps off the new road.
+  const shaped = shapeRoads(tidied.container, catalog, mask, rng)
+  const roads: BeautifyAreaResult['roads'] = { stretchesBent: shaped.stretchesBent, spursAdded: shaped.spursAdded, tilesChanged: shaped.tilesChanged }
+  const tidy: BeautifyAreaResult['tidy'] = { roadTilesFixed: tidied.roadTilesFixed, spikesLevelled: tidied.spikesLevelled, specksFlooded: tidied.specksFlooded }
+  const tidiedContainer = shaped.container
   // Buried pickups are freed before the scenery goes in, so the scenery sees where they stand and keeps off them.
   const freed = options.unbury === false ? { container: tidiedContainer, moved: 0 } : unburyAreaPickups(tidiedContainer, catalog, mask)
   const afterTidy = freed.container
@@ -129,5 +136,5 @@ export async function beautifyArea(
   const from = measured ? 30 : 0
   const result = await generateOnMap(afterTidy, catalog, layersWith(density), rng, (label, pct) => onProgress?.(label, Math.round(from + (pct / 100) * (95 - from))), signal)
   const opened = openEntrances(result.container, catalog, extractMapContext(containerToRawBlocks(container)))
-  return { ...result, container: opened.container, entrancesOpened: opened.removed, tidy, pickupsMoved: freed.moved, decorationDensity: density, measured }
+  return { ...result, container: opened.container, entrancesOpened: opened.removed, tidy, roads, pickupsMoved: freed.moved, decorationDensity: density, measured }
 }
