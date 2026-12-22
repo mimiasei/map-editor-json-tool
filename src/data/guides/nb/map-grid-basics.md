@@ -51,6 +51,17 @@ Tannhjulet ved siden av zoomknappene styrer teksturer, kvalitet, rutenettlinjer 
 
 Med et valgt område fyller **Fyll område** det som «Fullfør kartet»: det tilpasser seg hvor fullt terrenget rundt er, og fortsetter skoger, fjell, veier og elver fra kanten. Ett angretrinn. T gjentar siste handling i **Velg** (fyll, kopier, roter eller skaler) på gjeldende utvalg.
 
+## Forskjønn {#beautify}
+
+Med et utvalg forbedrer **Forskjønn** (ved siden av **Fyll område**) området etter reglene til tilfeldig kartgenerator. Det legger ikke til skatter, vakter, innsjøer eller nye veier. Ett angresteg; T gjentar det.
+
+- Veier malt to ganger (bånd, stiger, rutenett) blir én linje.
+- Landskap, dyr, elvebredder, siv, broer og trær ved gruver.
+- Enkeltrute-spisser, tørre flekker i innsjøer og nedgravde plukkobjekter rettes.
+- **Myk bakke** maler også om bar bakke: myke biomoverganger, små flekker, strender.
+
+Ikke testet i spillet. På store kart kan det ta et minutt.
+
 ## Skaler møter {#scale}
 
 **Skaler møter** øker eller reduserer styrken til mange voktere om gangen, med en prosent. Det virker på de valgte møtene, eller på alle. **Vanskelighetsgrad** avgrenser; en forhåndsvisning viser samlet verdi før og etter.

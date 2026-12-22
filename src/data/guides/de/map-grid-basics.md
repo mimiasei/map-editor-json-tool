@@ -51,6 +51,17 @@ Das Zahnrad neben den Zoom-Schaltflächen stellt Texturen, Qualität, Gitterlini
 
 Mit einem Auswahlbereich füllt **Bereich füllen** ihn wie „Karte fertigstellen“: Er passt sich der Dichte der Umgebung an und setzt Wälder, Berge, Straßen und Flüsse vom Rand aus fort. Ein Rückgängig-Schritt. T wiederholt die letzte Aktion von **Auswahl** (Füllen, Kopieren, Drehen oder Skalieren) auf der aktuellen Auswahl.
 
+## Verschönern {#beautify}
+
+Mit einer Auswahl verbessert **Verschönern** (neben **Bereich füllen**) den Bereich nach den Regeln des Zufallskarten-Generators. Es fügt keine Schätze, Wächter, Seen oder neuen Straßen hinzu. Ein Rückgängig-Schritt; T wiederholt es.
+
+- Doppelt gemalte Straßen (Bänder, Leitern, Gitter) werden zu einer Linie.
+- Landschaft, Tiere, Flussufer, Schilf, Brücken und Bäume an Minen.
+- Einzelne Felder-Spitzen, trockene Flecken in Seen und verschüttete Pickups werden behoben.
+- **Boden glätten** malt auch freien Boden um: weiche Biomübergänge, kleine Flecken, Strände.
+
+Im Spiel ungetestet. Auf großen Karten kann es eine Minute dauern.
+
 ## Begegnungen skalieren {#scale}
 
 **Begegnungen skalieren** erhöht oder senkt die Stärke vieler Wächter auf einmal um einen Prozentsatz. Es wirkt auf die gewählten Begegnungen oder auf alle. Mit **Schwierigkeit** schränkst du es ein; eine Vorschau zeigt den Gesamtwert davor und danach.

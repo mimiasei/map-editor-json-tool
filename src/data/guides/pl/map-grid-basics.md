@@ -51,6 +51,17 @@ Koło zębate obok przycisków zoomu ustawia tekstury, jakość, linie i numery 
 
 Przy obszarze zaznaczenia **Wypełnij obszar** wypełnia go jak „Dokończ mapę”: dopasowuje się do gęstości otoczenia i kontynuuje lasy, góry, drogi i rzeki od brzegu. Jeden krok cofania. T powtarza ostatnią akcję **Zaznacz** (wypełnij, kopiuj, obróć lub skaluj) na bieżącym zaznaczeniu.
 
+## Upiększ {#beautify}
+
+Przy zaznaczeniu **Upiększ** (obok **Wypełnij obszar**) poprawia obszar według reguł generatora losowych map. Nie dodaje skarbów, strażników, jezior ani nowych dróg. Jeden krok cofania; T go powtarza.
+
+- Drogi malowane dwa razy (pasy, drabinki, siatki) stają się jedną linią.
+- Krajobraz, zwierzęta, brzegi rzek, trzcina, mosty i drzewa przy kopalniach.
+- Pojedyncze kolce, suche plamy w jeziorach i zasypane przedmioty zostają naprawione.
+- **Wygładź grunt** przemalowuje też gołą ziemię: miękkie przejścia biomów, małe plamy, plaże.
+
+Nieprzetestowane w grze. Na dużych mapach może to potrwać minutę.
+
 ## Skaluj spotkania {#scale}
 
 **Skaluj spotkania** podnosi lub obniża siłę wielu strażników naraz o procent. Działa na zaznaczone spotkania albo na wszystkie. **Poziom trudności** zawęża wybór; podgląd pokazuje łączną wartość przed i po.

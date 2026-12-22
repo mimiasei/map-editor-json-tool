@@ -51,6 +51,17 @@ The gear next to the zoom buttons sets textures, quality, grid lines and numbers
 
 With a selection area, **Fill area** fills it like Finish the map: it matches how full the ground around it is and continues forests, mountains, roads and rivers from the edge. One undo step. T repeats the last Select action (Fill area, Copy, Turn or Scale) on the current selection.
 
+## Beautify {#beautify}
+
+With a selection, **Beautify** (next to **Fill area**) improves the area by the random map generator's own rules. It adds no treasure, guards, lakes or new roads. One undo step; T repeats it.
+
+- Roads painted twice (bands, ladders, grids) become one line.
+- Scenery, animals, river banks, reeds, bridges and trees at mines.
+- Single-tile spikes, dry specks in lakes and buried pickups are fixed.
+- **Smooth ground** also repaints bare ground: soft biome seams, small patches, beaches.
+
+Untested in the game. On big maps it can take a minute.
+
 ## Scale encounters {#scale}
 
 **Scale encounters** raises or lowers the strength of many guards at once, by a percentage. It works on the selected encounters, or on all of them. Pick a **Difficulty** to limit it; a preview shows the total value before and after.

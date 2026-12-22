@@ -51,6 +51,17 @@ L'engrenage à côté des boutons de zoom règle les textures, la qualité, les 
 
 Avec une zone de sélection, **Remplir la zone** la remplit comme « Terminer la carte » : elle s'adapte à la densité alentour et prolonge forêts, montagnes, routes et rivières depuis le bord. Une seule étape d'annulation. T répète la dernière action de **Sélection** (remplir, copier, tourner ou mettre à l'échelle) sur la sélection courante.
 
+## Embellir {#beautify}
+
+Avec une sélection, **Embellir** (à côté de **Remplir la zone**) améliore la zone selon les règles du générateur de cartes aléatoires. Il n'ajoute ni trésors, ni gardes, ni lacs, ni nouvelles routes. Une seule étape d'annulation ; T la répète.
+
+- Les routes peintes deux fois (bandes, échelles, grilles) deviennent une seule ligne.
+- Décors, animaux, berges, roseaux, ponts et arbres près des mines.
+- Les pointes d'une case, les taches sèches dans les lacs et les objets enterrés sont corrigés.
+- **Adoucir le sol** repeint aussi le sol nu : transitions de biomes douces, petites taches, plages.
+
+Non testé dans le jeu. Sur de grandes cartes, cela peut prendre une minute.
+
 ## Ajuster les rencontres {#scale}
 
 **Ajuster les rencontres** augmente ou réduit la force de nombreux gardes d'un pourcentage. Cela agit sur les rencontres sélectionnées ou sur toutes. **Difficulté** restreint le choix ; un aperçu montre la valeur totale avant et après.
