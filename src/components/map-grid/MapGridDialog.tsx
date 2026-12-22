@@ -1087,6 +1087,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   const [beautifyBucketMode, setBeautifyBucketMode] = useState(false)
   const beautifyDragRef = useRef<Set<number> | null>(null)
   const [beautifyStroke, setBeautifyStroke] = useState<number[]>([])
+  useEffect(() => { if (!beautifyActive) { beautifyDragRef.current = null; setBeautifyStroke((prev) => (prev.length ? [] : prev)) } }, [beautifyActive])
   const stopBeautifyTool = () => { setBeautifyActive(false); beautifyDragRef.current = null; setBeautifyStroke([]) }
   // ── Select / copy / paste of objects (see map-grid/clipboard.ts). 'select' picks objects (click, Ctrl+click, rectangle), 'paste' lets the copied
   // area follow the cursor until Esc. Ends whenever another tool starts (effect further down).
@@ -2556,6 +2557,15 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     setIsRotateHover(!!selectedRotatable && isInRotateRing(e.clientX, e.clientY, e.currentTarget.getBoundingClientRect()))
   }
   const onPointerUp = (e: ReactPointerEvent<HTMLDivElement>) => {
+    // First, so no other tool's leftover drag can swallow the release and leave the stroke preview on the map.
+    if (beautifyDragRef.current) {
+      const stroke = [...beautifyDragRef.current]
+      beautifyDragRef.current = null
+      setBeautifyStroke([])
+      if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId)
+      void beautifyNodes(stroke)
+      return
+    }
     if (groupMoveRef.current) {
       const drag = groupMoveRef.current
       groupMoveRef.current = null
@@ -2701,14 +2711,6 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
       commitEraserStroke([...eraserDragRef.current])
       eraserDragRef.current = null
       if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId)
-      return
-    }
-    if (beautifyDragRef.current) {
-      const stroke = [...beautifyDragRef.current]
-      beautifyDragRef.current = null
-      setBeautifyStroke([])
-      if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId)
-      void beautifyNodes(stroke)
       return
     }
     if (moveDragRef.current) {
