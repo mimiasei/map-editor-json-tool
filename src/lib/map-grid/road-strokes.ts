@@ -194,8 +194,45 @@ export function buildLoneRoadTiles(sizeX: number, sizeZ: number, roadAt: (node: 
   return out
 }
 
+/**
+ * Bare tiles the game paints over as part of the road. Seen in the game's own editor (Tale_of_Two_Lands, a lattice of stone roads): lines of road one or
+ * two tiles apart fuse into one paved area instead of staying separate lines. How the game decides this is not known; this is a morphological closing with a
+ * plus-shaped reach of one tile (a bare tile fuses when every tile beside it is within one tile of a road), which fuses gaps up to two tiles wide, matched by
+ * eye to that screenshot. Corners and single dots are not filled. A fused tile is stone only when every road tile beside it is stone.
+ */
+export function buildFusedRoadTiles(sizeX: number, sizeZ: number, roadAt: (node: number) => number): { x: number; z: number; kind: RoadKind }[] {
+  const reach = new Uint8Array(sizeX * sizeZ)
+  const SIDES = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const
+  for (let z = 0; z < sizeZ; z++) for (let x = 0; x < sizeX; x++) {
+    let near = roadAt(z * sizeX + x) !== 0
+    for (let i = 0; i < 4 && !near; i++) {
+      const nx = x + SIDES[i][0]
+      const nz = z + SIDES[i][1]
+      if (nx >= 0 && nz >= 0 && nx < sizeX && nz < sizeZ && roadAt(nz * sizeX + nx) !== 0) near = true
+    }
+    reach[z * sizeX + x] = near ? 1 : 0
+  }
+  const out: { x: number; z: number; kind: RoadKind }[] = []
+  for (let z = 0; z < sizeZ; z++) for (let x = 0; x < sizeX; x++) {
+    if (!reach[z * sizeX + x] || roadAt(z * sizeX + x) !== 0) continue
+    let all = true
+    let stone = true
+    let roads = 0
+    for (const [dx, dz] of SIDES) {
+      const nx = x + dx
+      const nz = z + dz
+      if (nx < 0 || nz < 0 || nx >= sizeX || nz >= sizeZ || !reach[nz * sizeX + nx]) { all = false; break }
+      const r = roadAt(nz * sizeX + nx)
+      if (r) { roads++; if (r !== 2) stone = false }
+    }
+    // At least two road tiles beside it: a bare tile that only touches one road is the edge of a road, not a gap between two.
+    if (all && roads >= 2) out.push({ x, z, kind: stone ? 'stone' : 'dirt' })
+  }
+  return out
+}
+
 /** Draw every stroke. `px` = canvas pixels per tile; the canvas row of tile z is sizeZ - 1 - z. */
-export function drawRoads(ctx: CanvasRenderingContext2D, assets: RoadStrokes, segments: RoadSegment[], lone: ReturnType<typeof buildLoneRoadTiles>, px: number, sizeZ: number): void {
+export function drawRoads(ctx: CanvasRenderingContext2D, assets: RoadStrokes, segments: RoadSegment[], lone: ReturnType<typeof buildLoneRoadTiles>, px: number, sizeZ: number, fused: ReturnType<typeof buildFusedRoadTiles> = []): void {
   ctx.imageSmoothingQuality = 'high'
   const stamp = (ctx: CanvasRenderingContext2D, kind: RoadKind, variant: number, cx: number, cz: number, angle: number, length: number, flip: boolean) => {
     const stroke = assets.strokes[kind][variant % assets.strokes[kind].length]
@@ -209,6 +246,16 @@ export function drawRoads(ctx: CanvasRenderingContext2D, assets: RoadStrokes, se
     ctx.restore()
   }
   const lay = (target: CanvasRenderingContext2D, kind: RoadKind) => {
+    // Fused gap tiles first, with a soft edge so the paved area melts into its roads (a filter-less browser gets hard squares).
+    const gaps = fused.filter((f) => f.kind === kind)
+    if (gaps.length > 0) {
+      target.save()
+      target.filter = `blur(${px * 0.12}px)`
+      const [r, g, b] = SHEETS[kind].target
+      target.fillStyle = `rgb(${r},${g},${b})`
+      for (const f of gaps) target.fillRect(f.x * px - px * 0.05, (sizeZ - 1 - f.z) * px - px * 0.05, px * 1.1, px * 1.1)
+      target.restore()
+    }
     for (const s of segments) {
       if (s.kind !== kind) continue
       const dx = s.bx - s.ax

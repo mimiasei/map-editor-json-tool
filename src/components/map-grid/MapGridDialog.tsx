@@ -82,7 +82,7 @@ import { computeShapeChanges } from '@/lib/map-grid/river-shape'
 import { riverSid, useRiverSprites } from '@/lib/map-grid/river-tiles'
 import { lineTiles } from '@/lib/map-grid/line-tiles'
 import { planBridges } from '@/lib/map-grid/road-bridges'
-import { buildLoneRoadTiles, buildRoadSegments, drawRoads, useRoadStrokes } from '@/lib/map-grid/road-strokes'
+import { buildFusedRoadTiles, buildLoneRoadTiles, buildRoadSegments, drawRoads, useRoadStrokes } from '@/lib/map-grid/road-strokes'
 import { connectedDirections } from '@/lib/map-grid/tile-connectivity'
 import { floodFillRegion } from '@/lib/map-grid/flood-fill'
 import { colorForZone } from '@/lib/map-grid/zone-colors'
@@ -3439,7 +3439,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
       const roadAt = (node: number) => mergedRoadId(node)
       const segments = buildRoadSegments(sizeX, sizeZ, roadAt).filter((seg) => !(coversLine(seg.az * sizeX + seg.ax) && coversLine(seg.bz * sizeX + seg.bx)))
       const lone = buildLoneRoadTiles(sizeX, sizeZ, roadAt).filter((l) => !coversLine(l.z * sizeX + l.x))
-      drawRoads(ctx, roadStrokes, segments, lone, SUBPX, sizeZ)
+      drawRoads(ctx, roadStrokes, segments, lone, SUBPX, sizeZ, buildFusedRoadTiles(sizeX, sizeZ, roadAt).filter((f) => !coversLine(f.z * sizeX + f.x)))
     } else if (roadsMap.length === tileCount) {
       for (let node = 0; node < tileCount; node++) {
         const roadId = mergedRoadId(node)
