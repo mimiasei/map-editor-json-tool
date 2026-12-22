@@ -5997,18 +5997,6 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                       setTreesActive(true)
                     }}
                   />
-                  <ToolButton
-                    active={treesActive && treeKind === 'vfx'}
-                    icon={<Sparkle className="h-3.5 w-3.5" />}
-                    label={t('mapGrid.mapGridDialog.vfx')}
-                    title={treesActive && treeKind === 'vfx' ? t('mapGrid.mapGridDialog.stopEsc') : t('mapGrid.mapGridDialog.vfxBrushDragToPaint')}
-                    onClick={() => {
-                      if (treesActive && treeKind === 'vfx') { stopTreePainting(); return }
-                      stopAllTools()
-                      setTreeKind('vfx')
-                      setTreesActive(true)
-                    }}
-                  />
                   {walkablePools && (
                     <ToolButton
                       active={treesActive && treeKind === 'flowers'}
@@ -6023,6 +6011,18 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                       }}
                     />
                   )}
+                  <ToolButton
+                    active={treesActive && treeKind === 'vfx'}
+                    icon={<Sparkle className="h-3.5 w-3.5" />}
+                    label={t('mapGrid.mapGridDialog.vfx')}
+                    title={treesActive && treeKind === 'vfx' ? t('mapGrid.mapGridDialog.stopEsc') : t('mapGrid.mapGridDialog.vfxBrushDragToPaint')}
+                    onClick={() => {
+                      if (treesActive && treeKind === 'vfx') { stopTreePainting(); return }
+                      stopAllTools()
+                      setTreeKind('vfx')
+                      setTreesActive(true)
+                    }}
+                  />
                 </>
               )}
               {catalog && catalog.zoneTemplates.length > 0 && (
