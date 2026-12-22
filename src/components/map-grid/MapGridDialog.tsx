@@ -4548,6 +4548,8 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
 
   // Every other tool off, so only one is ever active: the start of every tool, of Select and of pasting a library prefab.
   const stopAllTools = () => { stopPlacing(); stopPlacingCreature(); setObjectBrowserOpen(false); setSpawnerSelectorOpen(false); stopPainting(); stopLevelPainting(); stopWaterPainting(); stopRoadPainting(); stopRampPainting(); stopInteractablePainting(); stopSquadPainting(); stopResourcePainting(); stopZonePainting(); stopRiverPainting(); stopPlacingZone(); stopObstaclePainting(); stopTreePainting(); stopEraser(); stopBeautifyTool() }
+  // Picking an object, creature or zone from a browser (which does not go through stopAllTools) must end Beautify, or Beautify keeps the clicks.
+  useEffect(() => { if (placingSid || placingCreatureId || placingZoneSid) stopBeautifyTool() }, [placingSid, placingCreatureId, placingZoneSid]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const stopCopyMode = () => { setCopyMode('off'); setSelectedKeys(new Set()); setPasteAnchor(null); setCopyNote(null) }
 
