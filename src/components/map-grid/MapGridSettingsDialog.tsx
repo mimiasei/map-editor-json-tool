@@ -34,6 +34,8 @@ export interface MapGridSettings {
   terrainTextureEnabled: boolean
   /** When false, every cell forces its letter-badge fallback instead of a real icon. */
   iconImagesEnabled: boolean
+  /** Fog drawn as drifting particles; off, it is the catalog's flat fog picture. */
+  fogParticles: boolean
   /** When false, a rotated object's small green degree badge is hidden. */
   rotationNumberEnabled: boolean
   /** When false, the small badge with the number of objects on a tile is hidden. */
@@ -120,6 +122,7 @@ export const DEFAULT_MAP_GRID_SETTINGS: MapGridSettings = {
   terrainOpacity: DEFAULT_TERRAIN_BLEND,
   terrainTextureEnabled: true,
   iconImagesEnabled: true,
+  fogParticles: true,
   rotationNumberEnabled: true,
   objectCountEnabled: true,
   biomeEdgeFade: true,
@@ -291,6 +294,15 @@ export default function MapGridSettingsDialog({
             id="grid-icon-images"
             checked={settings.iconImagesEnabled}
             onCheckedChange={(v) => update({ iconImagesEnabled: v })}
+          />
+        </div>
+
+        <div className="flex items-center justify-between">
+          <LabelWithTooltip htmlFor="grid-fog-particles" tooltip={t('mapGrid.mapGridSettingsDialog.tip.fogParticles')}>{t('mapGrid.mapGridSettingsDialog.fogParticles')}</LabelWithTooltip>
+          <Switch
+            id="grid-fog-particles"
+            checked={settings.fogParticles}
+            onCheckedChange={(v) => update({ fogParticles: v })}
           />
         </div>
 

@@ -29,6 +29,8 @@ import { useMapContextStore } from '@/store/useMapContextStore'
 import { useStackOrderStore } from '@/store/useStackOrderStore'
 import { layerPxPerTile, resolveDrawQuality } from '@/lib/map-grid/draw-quality'
 import { FX_IMAGE_STYLE, FX_SPARKLE_SIZE, FX_SPARKLE_STYLE } from '@/lib/map-grid/fx-style'
+import { FogParticles } from '@/components/map-grid/FogParticles'
+import { isFogSid } from '@/lib/map-grid/fog-particles'
 import { isDefaultDepthOrder, isFxSid, layerOrder, orderStack } from '@/lib/map-grid/stack-order'
 import { useCatalogStore } from '@/store/useCatalogStore'
 import { useScenarioStore } from '@/store/useScenarioStore'
@@ -3744,6 +3746,14 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     return cells
   }, [showIcons, visibleRange, sizeX, sizeZ, stackByNode, footprintCellsByKey])
 
+  // The fog tiles in view, drawn as particles when that setting is on (the icon then keeps only its sparkle).
+  const fogTiles = useMemo(() => {
+    if (!settings.fogParticles) return []
+    const tiles: { x: number; row: number; node: number }[] = []
+    for (const c of visibleCells) if (isFogSid(c.pick.primary.sid)) tiles.push({ x: c.x, row: sizeZ - 1 - c.z, node: c.node })
+    return tiles
+  }, [settings.fogParticles, visibleCells, sizeZ])
+
   // Multi-tile footprint icons (issue #167) — discovered by iterating placed
   // objects directly rather than the node grid, so a large object's bounding
   // box is found by its own extent-vs-viewport intersection regardless of
@@ -4576,10 +4586,10 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   const [repeatAction, setRepeatAction] = useState<RepeatAction | null>(null)
   // Beautify: the generator's cosmetic rules inside the selection (rmg/beautify-area.ts); one store write, so one undo step.
   const [beautifying, setBeautifying] = useState(false)
-  // The tiles being beautified are darkened until the new objects have been drawn.
+  // The tiles being beautified glow until the new objects have been drawn.
   const [beautifyBusyMask, setBeautifyBusyMask] = useState<Uint8Array | null>(null)
   const [busyCanvasEl, setBusyCanvasEl] = useState<HTMLCanvasElement | null>(null)
-  // The stroke being painted is dark too, under the brush outline, so the tiles look picked at once.
+  // The stroke being painted glows too, under the brush outline, so the tiles look picked at once.
   const beautifyDarkMask = useMemo(() => {
     if (beautifyBusyMask) return beautifyBusyMask
     if (beautifyStroke.length === 0) return null
@@ -4600,7 +4610,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
       if (!beautifyDarkMask[node]) continue
       const x = node % sizeX
       const at = ((sizeZ - 1 - (node - x) / sizeX) * sizeX + x) * 4
-      image.data[at + 3] = 120
+      image.data[at] = 255; image.data[at + 1] = 205; image.data[at + 2] = 110; image.data[at + 3] = 255
     }
     ctx.putImageData(image, 0, 0)
   }, [busyCanvasEl, sizeX, sizeZ, beautifyDarkMask])
@@ -6543,6 +6553,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                   const rotationDegrees = rotation !== undefined ? (rotation % 10) * 90 : 0
                   // The image is drawn flipped for a mirrored object only. A turn of 180° or 270° is not shown on the image: the render has its
                   // shadow baked in, and flipping it would throw the shadow to the opposite side of the light.
+                  const fogParticle = settings.fogParticles && isFogSid(entry.pick.primary.sid)
                   const flipImage = entry.pick.primary.type === 0 && (entry.pick.primary.rotation ?? 0) >= 10
                   return (
                     <div
@@ -6562,11 +6573,18 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                       }}
                       onClick={(e) => { e.stopPropagation(); if (!moveState && !portalLinkFrom && !placingSid && !placingCreatureId && !placingZoneSid && paintBiome === null && levelBrush === null && waterBrush === null && roadBrush === null && !rampActive && !interactableActive && !squadActive && !riverActive && !obstacleBrushActive && !treesActive && !eraserActive && !beautifyActive) { selectNode(entry.clickNode); setSpawnerSelectorOpen(false) } }}
                     >
-                      {visual.kind === 'icon' && <visual.Icon size={thisIconSize} className={`shrink-0 ${visual.colorClassName ?? ''}`} />}
-                      {visual.kind === 'text' && (
+                      {fogParticle && (
+                        <Sparkles
+                          size={Math.max(8, thisIconSize * FX_SPARKLE_SIZE)}
+                          className="absolute pointer-events-none text-white"
+                          style={FX_SPARKLE_STYLE}
+                        />
+                      )}
+                      {!fogParticle && visual.kind === 'icon' && <visual.Icon size={thisIconSize} className={`shrink-0 ${visual.colorClassName ?? ''}`} />}
+                      {!fogParticle && visual.kind === 'text' && (
                         <span className="text-[9px] font-semibold leading-none shrink-0">{visual.text}</span>
                       )}
-                      {visual.kind === 'render' && (
+                      {!fogParticle && visual.kind === 'render' && (
                         <RenderedObject
                           render={visual.render}
                           name={name}
@@ -6586,7 +6604,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                           shiftY={(sizeZ - 1 - entry.pick.primary.z + (entry.pick.primary.sid === 'city-spawner' ? 1 : 0)) * BASE_CELL_PX - entry.top}
                         />
                       )}
-                      {visual.kind === 'catalog' && (
+                      {!fogParticle && visual.kind === 'catalog' && (
                         <>
                           {/* Effects (fog, light, flies) have no render, only their catalog image: half see-through with a sparkle (as RenderedObject does). */}
                           <CatalogIcon
@@ -6605,7 +6623,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                           )}
                         </>
                       )}
-                      {visual.kind === 'catalogOverride' && (
+                      {!fogParticle && visual.kind === 'catalogOverride' && (
                         <>
                           <CatalogIcon
                             iconId={visual.iconId}
@@ -6651,6 +6669,8 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                     </div>
                   )
                 })}
+
+                {settings.fogParticles && <FogParticles tiles={fogTiles} sizeX={sizeX} sizeZ={sizeZ} cellPx={BASE_CELL_PX} />}
 
                 {/* Staged (unsaved) object icons — Paint Objects additions +
                     the Move destination — real catalog icon, dashed outline
@@ -6742,8 +6762,8 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                 {beautifyDarkMask && (
                   <canvas
                     ref={setBusyCanvasEl}
-                    className="absolute top-0 left-0 pointer-events-none"
-                    style={{ width: sizeX * BASE_CELL_PX, height: sizeZ * BASE_CELL_PX, imageRendering: 'pixelated' }}
+                    className="oe-glow absolute top-0 left-0 pointer-events-none"
+                    style={{ width: sizeX * BASE_CELL_PX, height: sizeZ * BASE_CELL_PX, filter: `blur(${BASE_CELL_PX * 0.55}px)`, mixBlendMode: 'screen' }}
                   />
                 )}
                 {areaMask && (
