@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import ReactMarkdown from 'react-markdown'
+import ReactMarkdown, { defaultUrlTransform } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import type { Components } from 'react-markdown'
 import type { GuideSection } from '@/hooks/useGuideData'
@@ -131,6 +131,9 @@ function useMarkdownComponents(navigateTo: (id: string, sectionId?: string) => v
   }
 }
 
+// react-markdown's default drops every link whose protocol is not http(s), mailto and the like, which emptied all guide: links.
+const keepGuideLinks = (url: string) => (url.startsWith('guide:') ? url : defaultUrlTransform(url))
+
 // ── Article renderer ─────────────────────────────────────────────────────────
 
 export default function GuideArticle({ title, sections, activeSectionId, onSectionShown }: Props) {
@@ -148,6 +151,11 @@ export default function GuideArticle({ title, sections, activeSectionId, onSecti
     window.clearTimeout(flashTimer.current)
     flashTimer.current = window.setTimeout(() => setFlash(null), FLASH_MS)
   }
+  const articleRef = useRef<HTMLElement>(null)
+  // The panel keeps one scroll viewport for every article, so a new article would open at the old scroll position.
+  useEffect(() => {
+    articleRef.current?.closest('[data-radix-scroll-area-viewport]')?.scrollTo({ top: 0 })
+  }, [sections])
   useEffect(() => {
     if (!activeSectionId) return
     scrollToSection(activeSectionId)
@@ -159,7 +167,7 @@ export default function GuideArticle({ title, sections, activeSectionId, onSecti
   const chips = sections.filter((s) => s.heading)
 
   return (
-    <article className="space-y-4 text-sm">
+    <article ref={articleRef} className="space-y-4 text-sm">
       <h2 className="text-base font-semibold text-foreground">{title}</h2>
 
       {/* Jump to a section: the quickest way around a longer article. */}
@@ -189,7 +197,7 @@ export default function GuideArticle({ title, sections, activeSectionId, onSecti
           )}
 
           {section.body && (
-            <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
+            <ReactMarkdown remarkPlugins={[remarkGfm]} components={components} urlTransform={keepGuideLinks}>
               {section.body}
             </ReactMarkdown>
           )}
@@ -198,7 +206,7 @@ export default function GuideArticle({ title, sections, activeSectionId, onSecti
             <div className="flex gap-2 rounded-md bg-blue-50 dark:bg-blue-950/40 border border-blue-300 dark:border-blue-700/30 p-3">
               <Info className="h-4 w-4 text-blue-500 dark:text-blue-400 shrink-0 mt-0.5" />
               <div className="text-blue-700 dark:text-blue-200 text-xs">
-                <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
+                <ReactMarkdown remarkPlugins={[remarkGfm]} components={components} urlTransform={keepGuideLinks}>
                   {section.note}
                 </ReactMarkdown>
               </div>
@@ -209,7 +217,7 @@ export default function GuideArticle({ title, sections, activeSectionId, onSecti
             <div className="flex gap-2 rounded-md bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-700/30 p-3">
               <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
               <div className="text-amber-800 dark:text-amber-200 text-xs">
-                <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
+                <ReactMarkdown remarkPlugins={[remarkGfm]} components={components} urlTransform={keepGuideLinks}>
                   {section.warning}
                 </ReactMarkdown>
               </div>
