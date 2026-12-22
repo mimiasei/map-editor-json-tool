@@ -36,3 +36,7 @@ Klicke auf **Aufgaben** (oder drücke Q). Die Seitenleiste listet deine Aufgaben
 
 - [Dialoge und Aktionen](guide:dialogs-and-actions)
 - [Eigene Spieldaten](guide:custom-game-data)
+
+## Statistiken {#stats}
+
+**Statistiken** öffnet **Kartenstatistik**: Zahlen zu Aufgaben, Auslösern, Aktionen, Bedingungen, Zählern und Unterbrechungen, eine Komplexitätswertung je Aufgabe (Teilaufgaben ×0,5 + Auslöser + Aktionen + Bedingungen ×0,5) und Angaben zur Karte. Klicke eine Aufgabe, um dorthin zu springen.

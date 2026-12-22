@@ -36,3 +36,7 @@ Cliquez sur **Quêtes** (ou appuyez sur Q). La barre latérale liste vos quêtes
 
 - [Dialogues et actions](guide:dialogs-and-actions)
 - [Données de jeu personnalisées](guide:custom-game-data)
+
+## Statistiques {#stats}
+
+**Statistiques** ouvre **Statistiques de la carte** : nombres de quêtes, déclencheurs, actions, conditions, compteurs et interruptions, un score de complexité par quête (sous-quêtes ×0,5 + déclencheurs + actions + conditions ×0,5) et des faits sur la carte. Cliquez une quête pour y aller.

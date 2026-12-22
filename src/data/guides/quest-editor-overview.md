@@ -36,3 +36,7 @@ Click **Quests** (or press Q). The sidebar lists your quests, subquests, trigger
 
 - [Dialogs and actions](guide:dialogs-and-actions)
 - [Custom game data](guide:custom-game-data)
+
+## Statistics {#stats}
+
+**Statistics** opens **Map Statistics**: counts of quests, triggers, actions, conditions, counters and interruptions, a complexity score per quest (subquests ×0.5 + triggers + actions + conditions ×0.5) and facts about the map. Click a quest to jump to it.

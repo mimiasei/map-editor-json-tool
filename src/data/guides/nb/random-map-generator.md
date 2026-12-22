@@ -92,3 +92,7 @@ Sjekk resultatet med **Valider** og **Rettferdighet**.
 ## Legg til på et eksisterende kart {#generate-on-map}
 
 **Generer på kartet** legger genererte dekorasjoner og interaktive objekter til kartet du har åpent.
+
+## Forbud {#bans}
+
+**Forbudte fraksjoner** får ingen startby og ingen nøytral by; en start på slikt land får en tilfeldig tillatt fraksjon. **Forbudte trylleformler** og **Forbudte artefakter** åpner en liste med faner, filtre og søk; kryss av for det kartet ikke skal ha.

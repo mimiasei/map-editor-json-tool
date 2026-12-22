@@ -92,3 +92,7 @@ Sprawdź wynik przez **Sprawdź** i **Uczciwość**.
 ## Dodaj do istniejącej mapy {#generate-on-map}
 
 **Generuj na mapie** dodaje wygenerowane dekoracje i obiekty interaktywne do otwartej mapy.
+
+## Zakazy {#bans}
+
+**Zablokowane frakcje** nie dostają miasta startowego ani neutralnego; start na takiej ziemi dostaje losową dozwoloną frakcję. **Zakazane zaklęcia** i **Zakazane artefakty** otwierają listę z kartami, filtrami i wyszukiwaniem; zaznacz to, czego mapa nie ma zawierać.

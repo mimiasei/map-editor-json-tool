@@ -38,3 +38,7 @@ Voir [Grille de carte : les bases](guide:map-grid-basics#settings).
 ## Mises à jour {#updates}
 
 **Plus** → **Rechercher des mises à jour…** cherche une nouvelle version. **Nouveautés** sur l'écran d'accueil montre les changements.
+
+## Images du jeu {#thumbnails}
+
+**Extraire les miniatures du jeu** copie les icônes du jeu depuis son dossier d'installation, pour que les listes montrent des images. Chargez d'abord les données du jeu.

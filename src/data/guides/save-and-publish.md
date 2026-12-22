@@ -23,3 +23,7 @@ The game loads every ZIP next to its Core.zip, and a repeated dialog id or text 
 ## After a game update {#updates}
 
 A Steam update can remove ZIPs. Publish again to restore them.
+
+## Map identity {#identity}
+
+The game tells maps apart by a hash in the .map. Two files with the same hash confuse it: picking one can load the other, so a copy needs its own. **Save As** under a new name now gives the copy a new hash (not yet tested in the game). A map with the same title as another listed map is hidden from the list.

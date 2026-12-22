@@ -46,3 +46,19 @@ Przycisk **Ulubione** otwiera panel z obiektami i kategoriami (Kopalnie, Wzgórz
 ## Ustawienia siatki {#settings}
 
 Koło zębate obok przycisków zoomu ustawia tekstury, jakość, linie i numery siatki, cieniowanie i więcej. Najedź na ustawienie, aby zobaczyć krótki opis.
+
+## Wypełnij obszar {#fill}
+
+Przy obszarze zaznaczenia **Wypełnij obszar** wypełnia go jak „Dokończ mapę”: dopasowuje się do gęstości otoczenia i kontynuuje lasy, góry, drogi i rzeki od brzegu. Jeden krok cofania. T powtarza ostatnią akcję **Zaznacz** (wypełnij, kopiuj, obróć lub skaluj) na bieżącym zaznaczeniu.
+
+## Skaluj spotkania {#scale}
+
+**Skaluj spotkania** podnosi lub obniża siłę wielu strażników naraz o procent. Działa na zaznaczone spotkania albo na wszystkie. **Poziom trudności** zawęża wybór; podgląd pokazuje łączną wartość przed i po.
+
+## Biblioteka {#library}
+
+**Biblioteka** przechowuje skopiowane obszary pod nazwą: skopiuj przez **Zaznacz**, potem zapisz. Wklej później, także w innej mapie. **Eksportuj wszystko** i **Importuj** udostępniają je jako plik. Obiekty nieznane wczytanym danym gry są pomijane.
+
+## Ustawienia mapy {#map-settings}
+
+**Ustawienia mapy** w pasku narzędzi otwiera okno z tytułem, opisem i przełącznikami mapy, jak **Zasady turniejowe**, **Zakaz najmowania bohaterów**, **Wyłącz efekt tygodnia** i **Własne SI**. Najedź na przełącznik, by zobaczyć, co robi.

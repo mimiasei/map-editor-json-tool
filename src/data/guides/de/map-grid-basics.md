@@ -46,3 +46,19 @@ Die Schaltfläche **Favoriten** öffnet ein Fenster mit Objekten und Kategorien 
 ## Rastereinstellungen {#settings}
 
 Das Zahnrad neben den Zoom-Schaltflächen stellt Texturen, Qualität, Gitterlinien und Zahlen, Schattierung und mehr ein. Fahre über eine Einstellung für eine kurze Beschreibung.
+
+## Bereich füllen {#fill}
+
+Mit einem Auswahlbereich füllt **Bereich füllen** ihn wie „Karte fertigstellen“: Er passt sich der Dichte der Umgebung an und setzt Wälder, Berge, Straßen und Flüsse vom Rand aus fort. Ein Rückgängig-Schritt. T wiederholt die letzte Aktion von **Auswahl** (Füllen, Kopieren, Drehen oder Skalieren) auf der aktuellen Auswahl.
+
+## Begegnungen skalieren {#scale}
+
+**Begegnungen skalieren** erhöht oder senkt die Stärke vieler Wächter auf einmal um einen Prozentsatz. Es wirkt auf die gewählten Begegnungen oder auf alle. Mit **Schwierigkeit** schränkst du es ein; eine Vorschau zeigt den Gesamtwert davor und danach.
+
+## Bibliothek {#library}
+
+Die **Bibliothek** speichert kopierte Bereiche unter einem Namen: mit **Auswahl** kopieren, dann speichern. Später einfügen, auch in einer anderen Karte. **Alle exportieren** und **Importieren** teilen sie als Datei. Objekte, die die geladenen Spieldaten nicht kennen, entfallen.
+
+## Karteneinstellungen {#map-settings}
+
+**Karteneinstellungen** in der Werkzeugzeile öffnet einen Dialog mit Titel, Beschreibung und Schaltern der Karte, etwa **Turnierregeln**, **Helden-Anwerbesperre**, **Wocheneffekt deaktivieren** und **Benutzerdefinierte KI**. Fahre über einen Schalter, um zu sehen, was er tut.

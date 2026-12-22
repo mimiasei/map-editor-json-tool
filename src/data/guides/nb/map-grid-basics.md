@@ -46,3 +46,19 @@ Knappen **Favoritter** åpner et panel med objekter og kategorier (Gruver, Åser
 ## Rutenettinnstillinger {#settings}
 
 Tannhjulet ved siden av zoomknappene styrer teksturer, kvalitet, rutenettlinjer og tall, skyggelegging og mer. Hold musen over en innstilling for en kort beskrivelse.
+
+## Fyll område {#fill}
+
+Med et valgt område fyller **Fyll område** det som «Fullfør kartet»: det tilpasser seg hvor fullt terrenget rundt er, og fortsetter skoger, fjell, veier og elver fra kanten. Ett angretrinn. T gjentar siste handling i **Velg** (fyll, kopier, roter eller skaler) på gjeldende utvalg.
+
+## Skaler møter {#scale}
+
+**Skaler møter** øker eller reduserer styrken til mange voktere om gangen, med en prosent. Det virker på de valgte møtene, eller på alle. **Vanskelighetsgrad** avgrenser; en forhåndsvisning viser samlet verdi før og etter.
+
+## Bibliotek {#library}
+
+**Bibliotek** lagrer kopierte områder under et navn: kopier med **Velg**, og lagre. Lim inn senere, også i et annet kart. **Eksporter alle** og **Importer** deler dem som en fil. Objekter de innlastede spilldataene ikke kjenner, utelates.
+
+## Kartinnstillinger {#map-settings}
+
+**Kartinnstillinger** i verktøylinjen åpner en dialog med kartets tittel, beskrivelse og brytere som **Turneringsregler**, **Forbud mot å leie helter**, **Deaktiver ukeeffekt** og **Egendefinert AI**. Hold musen over en bryter for å se hva den gjør.

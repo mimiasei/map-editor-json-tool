@@ -46,3 +46,19 @@ The **Favorites** button opens a panel of objects and categories (Mines, Hills, 
 ## Grid settings {#settings}
 
 The gear next to the zoom buttons sets textures, quality, grid lines and numbers, shading and more. Hover a setting for a short description.
+
+## Fill area {#fill}
+
+With a selection area, **Fill area** fills it like Finish the map: it matches how full the ground around it is and continues forests, mountains, roads and rivers from the edge. One undo step. T repeats the last Select action (Fill area, Copy, Turn or Scale) on the current selection.
+
+## Scale encounters {#scale}
+
+**Scale encounters** raises or lowers the strength of many guards at once, by a percentage. It works on the selected encounters, or on all of them. Pick a **Difficulty** to limit it; a preview shows the total value before and after.
+
+## Library {#library}
+
+**Library** keeps copied areas under a name: copy with **Select**, then save. Paste one later, also in another map. **Export all** and **Import** share them as a file. Objects the loaded game data does not know are left out.
+
+## Map settings {#map-settings}
+
+**Map settings** in the tool row opens a dialog with the map's title, description and switches such as **Tournament rules**, **Hero hire ban**, **Disable week effect** and **Custom AI**. Hover a switch for what it does.

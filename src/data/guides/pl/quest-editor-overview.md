@@ -36,3 +36,7 @@ Kliknij **Zadania** (lub naciśnij Q). Pasek boczny wypisuje twoje zadania, podz
 
 - [Dialogi i akcje](guide:dialogs-and-actions)
 - [Własne dane gry](guide:custom-game-data)
+
+## Statystyki {#stats}
+
+**Statystyki** otwierają **Statystyki mapy**: liczby zadań, wyzwalaczy, akcji, warunków, liczników i przerwań, ocenę złożoności każdego zadania (podzadania ×0,5 + wyzwalacze + akcje + warunki ×0,5) i dane o mapie. Kliknij zadanie, by do niego przejść.
