@@ -13,6 +13,7 @@ Klikk på **Oppdrag** (eller trykk Q). Sidepanelet lister oppdragene, deloppdrag
 - **Mal**: et ferdig oppdragsmønster.
 - **Skriptmaler**: skripting for klassiske H3-objekter som mangler i Olden Era.
 - **Historie**: en ferdig eller egendefinert historie med oppdrag, dialoger og valg.
+- **Ny fra mal**: en **Melding** eller en **Samtale**, laget i ett (se [Dialoger og handlinger](guide:dialogs-and-actions)).
 
 ## Sjekk og publiser {#check}
 

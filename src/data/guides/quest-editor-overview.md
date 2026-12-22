@@ -13,6 +13,7 @@ Click **Quests** (or press Q). The sidebar lists your quests, subquests, trigger
 - **Template**: a ready quest pattern.
 - **Script Templates**: scripting for classic H3 objects Olden Era lacks.
 - **Story**: a ready-made or custom story with quests, dialogs and choices.
+- **New from template**: a **Message** or a **Conversation**, made in one go (see [Dialogs and actions](guide:dialogs-and-actions)).
 
 ## Check and publish {#check}
 

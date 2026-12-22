@@ -62,3 +62,7 @@ Przy obszarze zaznaczenia **Wypełnij obszar** wypełnia go jak „Dokończ map�
 ## Ustawienia mapy {#map-settings}
 
 **Ustawienia mapy** w pasku narzędzi otwiera okno z tytułem, opisem i przełącznikami mapy, jak **Zasady turniejowe**, **Zakaz najmowania bohaterów**, **Wyłącz efekt tygodnia** i **Własne SI**. Najedź na przełącznik, by zobaczyć, co robi.
+
+## Połączenia portali {#portal-links}
+
+**Połączenia portali** w ustawieniach siatki rysują linię między dwoma portalami każdej pary: ciągłą dla dwukierunkowych, kropkowaną ze strzałkami (od aktywnego do nieaktywnego portalu) dla jednokierunkowych. Linie mają tę samą grubość przy każdym powiększeniu.

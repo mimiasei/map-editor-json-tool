@@ -62,3 +62,7 @@ Die **Bibliothek** speichert kopierte Bereiche unter einem Namen: mit **Auswahl*
 ## Karteneinstellungen {#map-settings}
 
 **Karteneinstellungen** in der Werkzeugzeile öffnet einen Dialog mit Titel, Beschreibung und Schaltern der Karte, etwa **Turnierregeln**, **Helden-Anwerbesperre**, **Wocheneffekt deaktivieren** und **Benutzerdefinierte KI**. Fahre über einen Schalter, um zu sehen, was er tut.
+
+## Portalverbindungen {#portal-links}
+
+**Portalverbindungen** in den Kartenraster-Einstellungen zeichnet eine Linie zwischen den beiden Portalen jedes Paares: durchgezogen für beidseitig, gepunktet mit Pfeilen (vom aktiven zum inaktiven Portal) für einseitig. Die Linien behalten bei jedem Zoom ihre Dicke.

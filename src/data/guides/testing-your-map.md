@@ -4,30 +4,23 @@ category: troubleshooting
 order: 1
 ---
 
-## The map editor does not reflect JSON changes
+## Quests are not visible in the HoMM:OE map editor
 
-This is the most important thing to understand: **changes you make in this editor — quest logic, counters, triggers — are invisible in the HoMM:OE map editor.** The map editor only shows the visual layer (terrain, objects, heroes on the map).
+Quest logic, counters and triggers are stored in the .map, but the game's own map editor shows only the visual layer (terrain, objects, heroes). The game reads the quests at runtime.
 
-Your JSON changes are read by the **game engine at runtime**, not by the map editor.
-
-> **Warning:** Do not open your saved map file in the HoMM:OE map editor and expect to see quest logic. You will only see the visual layer. The game correctly reads the JSON at runtime.
+> **Warning:** To see your quests work, play the map in the game. Do not expect them in the game's map editor.
 
 ## The test workflow
 
-The correct workflow for testing quest logic:
-
 1. Make your changes in this editor
-2. **Save As** (or Export) to get the updated JSON file
-3. Replace the scenario JSON in your map file (or place it where the game expects it)
-4. Load the map in HoMM:OE
-5. Test the relevant scenario in-game
-6. Iterate
+2. Save (Ctrl+S), then click **Publish**
+3. Start the game and load the map
+4. Test the scenario, then iterate
+5. If something does not run, send the lines from `Player.log`
 
-## Finding the scenario JSON in a map
+## Where the quests are stored
 
-A `.homm` map file is a ZIP. Extract it and find the `scenario.json` (or similarly named file) in the root or `DB/` folder. Replace it with your updated JSON, then re-ZIP the archive.
-
-> **Note:** Keep a backup of your original map before replacing files.
+Save and **Publish** write the quests into the .map itself. The .json next to it is the editor's own copy; the game does not read it. Do not unpack or edit the map by hand. The first save keeps a .bak copy of the original.
 
 ## Use validation first
 

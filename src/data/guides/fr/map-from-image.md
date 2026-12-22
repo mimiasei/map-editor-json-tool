@@ -42,6 +42,10 @@ Peins biomes, lacs, rivières, routes, villes (une ville de joueur par joueur, d
 
 Si le plan nomme des royaumes et que la peinture n’a pas de villes de joueur pour eux, Créer les ajoute, sur la terre près de la position de chaque zone. Votre peinture n’est pas modifiée. Une carte terminée ouvre le panneau « Carte prête » avec ce qui a été ajouté : **Ouvrir dans la Grille de carte** pour modifier, ou **Ajuster les couches** pour les réglages de Générer sur la carte. Non testé dans le jeu.
 
+## D'abord le plan, puis la carte {#create-plan}
+
+Tant que la description n'a pas de plan, le bouton indique **Créer le plan** : il planifie d'abord et ouvre le plan pour relecture, puis **Créer la carte** construit la carte.
+
 ## Décrire la carte {#describe}
 
 Dans **Générer sur cette carte**, la zone **Décrire la carte (facultatif)** fonctionne comme pour une carte aléatoire, et avec une image derrière la carte, **Envoyer aussi l’image derrière la carte, pour que le plan la suive** laisse Gemini la lire aussi. Le plan donne alors à chaque zone une position sur l’image, associée aux régions de la carte. **Utiliser ce plan sur la carte** le garde jusqu’au clic sur **Terminer la carte** : les gardes suivent le danger de chaque zone, les villes et les héros reçoivent leurs noms, et l’objectif, la forteresse ennemie, les héros supplémentaires, les objets et l’histoire sont ajoutés ; les quantités (trésors, sites, gardes) suivent aussi le plan. Terre, eau et biomes viennent toujours de l’image elle-même. Seul Gemini lit les images ; l’image est réduite à 1024 px et non conservée. Non testé dans le jeu.

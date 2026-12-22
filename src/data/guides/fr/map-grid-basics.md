@@ -62,3 +62,7 @@ La **Bibliothèque** garde des zones copiées sous un nom : copiez avec **Sélec
 ## Paramètres de la carte {#map-settings}
 
 **Paramètres de la carte**, dans la barre d'outils, ouvre une boîte avec le titre, la description et des options de la carte, comme **Règles de tournoi**, **Interdiction d'embauche de héros**, **Désactiver l'effet de semaine** et **IA personnalisée**. Survolez une option pour voir ce qu'elle fait.
+
+## Liens de portails {#portal-links}
+
+**Liens de portails**, dans les paramètres de la grille, trace une ligne entre les deux portails de chaque paire : pleine pour un sens double, pointillée avec des flèches (du portail actif vers l'inactif) pour un sens unique. Les lignes gardent leur épaisseur à tout zoom.

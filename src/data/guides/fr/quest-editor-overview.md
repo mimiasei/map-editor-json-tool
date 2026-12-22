@@ -13,6 +13,7 @@ Cliquez sur **Quêtes** (ou appuyez sur Q). La barre latérale liste vos quêtes
 - **Modèle** : un schéma de quête tout prêt.
 - **Modèles de script** : des scripts pour des objets H3 classiques qui manquent à Olden Era.
 - **Histoire** : une histoire toute faite ou personnalisée avec quêtes, dialogues et choix.
+- **Nouveau à partir d'un modèle** : un **Message** ou une **Conversation**, créé d'un coup (voir [Dialogues et actions](guide:dialogs-and-actions)).
 
 ## Vérifier et publier {#check}
 

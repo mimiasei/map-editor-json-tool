@@ -13,6 +13,7 @@ Klicke auf **Aufgaben** (oder drücke Q). Die Seitenleiste listet deine Aufgaben
 - **Vorlage**: ein fertiges Aufgabenmuster.
 - **Skriptvorlagen**: Skripte für klassische H3-Objekte, die Olden Era fehlen.
 - **Geschichte**: eine fertige oder eigene Geschichte mit Aufgaben, Dialogen und Entscheidungen.
+- **Neu aus Vorlage**: eine **Nachricht** oder ein **Gespräch**, in einem Zug erstellt (siehe [Dialoge und Aktionen](guide:dialogs-and-actions)).
 
 ## Prüfen und veröffentlichen {#check}
 

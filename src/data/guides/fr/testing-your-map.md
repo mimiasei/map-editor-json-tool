@@ -4,30 +4,23 @@ category: troubleshooting
 order: 1
 ---
 
-## L'éditeur de cartes ne reflète pas les changements du JSON
+## Les quêtes ne sont pas visibles dans l'éditeur de cartes de HoMM:OE
 
-C'est le point le plus important à comprendre : **les changements que vous faites dans cet éditeur (logique des quêtes, compteurs, déclencheurs) sont invisibles dans l'éditeur de cartes de HoMM:OE.** L'éditeur de cartes n'affiche que la couche visuelle (terrain, objets, héros sur la carte).
+La logique de quête, les compteurs et les déclencheurs sont stockés dans le .map, mais l'éditeur de cartes du jeu ne montre que la couche visuelle (terrain, objets, héros). Le jeu lit les quêtes à l'exécution.
 
-Vos changements de JSON sont lus par le **moteur du jeu à l'exécution**, pas par l'éditeur de cartes.
+> **Avertissement :** Pour voir vos quêtes fonctionner, jouez la carte dans le jeu. Elles n'apparaissent pas dans l'éditeur de cartes du jeu.
 
-> **Warning:** N'ouvrez pas votre fichier de carte sauvegardé dans l'éditeur de cartes de HoMM:OE en vous attendant à y voir la logique des quêtes : vous n'y verrez que la couche visuelle. Le jeu lit bien le JSON à l'exécution.
-
-## La marche à suivre pour tester
-
-La bonne façon de tester la logique des quêtes :
+## Le déroulement du test
 
 1. Faites vos changements dans cet éditeur
-2. **Sauvegardez sous** (ou exportez) pour obtenir le fichier JSON à jour
-3. Remplacez le JSON du scénario dans votre fichier de carte (ou placez-le là où le jeu l'attend)
-4. Chargez la carte dans HoMM:OE
-5. Testez le scénario concerné dans le jeu
-6. Recommencez
+2. Sauvegardez (Ctrl+S), puis cliquez sur **Publier**
+3. Lancez le jeu et chargez la carte
+4. Testez le scénario, puis recommencez
+5. Si quelque chose ne s'exécute pas, envoyez les lignes de `Player.log`
 
-## Retrouver le JSON du scénario dans une carte
+## Où sont stockées les quêtes
 
-Un fichier de carte `.homm` est un ZIP. Extrayez-le et cherchez `scenario.json` (ou un fichier au nom proche) à la racine ou dans le dossier `DB/`. Remplacez-le par votre JSON à jour, puis recompressez l'archive.
-
-> **Note:** Gardez une sauvegarde de votre carte d'origine avant de remplacer des fichiers.
+Sauvegarder et **Publier** écrivent les quêtes dans le .map lui-même. Le .json à côté est la copie propre de l'éditeur ; le jeu ne le lit pas. Ne décompressez pas et ne modifiez pas la carte à la main. La première sauvegarde garde une copie .bak de l'original.
 
 ## Validez d'abord
 

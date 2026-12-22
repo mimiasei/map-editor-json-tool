@@ -16,6 +16,10 @@ Najpierw wczytaj dane gry (**Więcej** → **Dane gry**). Potem kliknij **Import
 - Zdarzenia czasowe stają się zadaniami. Zdarzenie tylko dla części graczy jest pokazywane tylko im (nieprzetestowane w grze).
 - Ostatni przebieg automatycznej naprawy przesuwa obiekty blokujące wejścia lub przejścia.
 
+## Statki i wyspy {#ships}
+
+Olden Era nie ma łodzi, więc każda stocznia staje się portalem na swojej wyspie, a każda wyspa dostaje parę portali w obie strony do wyspy-węzła. Bohater dociera wtedy na każdą wyspę, jak statkiem. Nie sprawdzone w grze.
+
 ## Tabela mapowania {#mapping}
 
 **Więcej** → **Mapowanie obiektów H3** pokazuje, jakim obiektem Olden Era staje się każdy obiekt H3. Twoje zmiany są zachowane i użyte przy następnym imporcie.

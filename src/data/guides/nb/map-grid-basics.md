@@ -62,3 +62,7 @@ Med et valgt område fyller **Fyll område** det som «Fullfør kartet»: det ti
 ## Kartinnstillinger {#map-settings}
 
 **Kartinnstillinger** i verktøylinjen åpner en dialog med kartets tittel, beskrivelse og brytere som **Turneringsregler**, **Forbud mot å leie helter**, **Deaktiver ukeeffekt** og **Egendefinert AI**. Hold musen over en bryter for å se hva den gjør.
+
+## Portalkoblinger {#portal-links}
+
+**Portalkoblinger** i rutenettinnstillingene tegner en linje mellom de to portalene i hvert par: hel for toveis, stiplet med piler (fra den aktive til den inaktive portalen) for enveis. Linjene beholder tykkelsen på alle zoomnivåer.

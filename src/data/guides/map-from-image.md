@@ -42,6 +42,10 @@ Paint biomes, lakes, rivers, roads, cities (a player city per player, **Random c
 
 When the plan names kingdoms and the painting has no player cities for them, Create adds them, on land near where the plan puts each zone. Your painting is not changed. A finished map opens a "Map ready" panel with what was added: **Open in Map Grid** to edit, or **Adjust layers** for the Generate on map settings. Untested in the game.
 
+## Create plan, then map {#create-plan}
+
+When the description has no plan yet, the button reads **Create plan**: it plans first and opens the plan for review, then **Create map** builds the map.
+
 ## Describe the map {#describe}
 
 In **Generate on this map**, the **Describe the map (optional)** box works as for a random map, and with a picture behind the map **Also send the picture behind the map, so the plan follows it** lets Gemini read it too. The plan then gives each zone a position on the picture, which is matched to the map's regions. **Use this plan on the map** keeps it until you click **Finish the map**: guards scale with each zone's danger, towns and heroes get their names, and the goal, the enemy stronghold, extra heroes, items and the story are added; the amounts (treasure, sites, guards) follow the plan too. The land, water and biomes always come from the picture itself. Only Gemini reads pictures; the picture is shrunk to 1024 px and not kept. Untested in the game.

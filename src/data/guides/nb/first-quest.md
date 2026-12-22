@@ -8,13 +8,11 @@ order: 2
 
 Et enkelt oppdrag: spilleren må beseire en bestemt nøytral tropp. Når de gjør det, får de gull og oppdraget fullføres.
 
-Du kan bruke malen **Simple Kill Quest** (Fil → Ny fra mal) for å laste inn en ferdig versjon av dette mønsteret.
+Du kan bruke malen **Simple Kill Quest** (**Ny fra mal**) for å laste inn en ferdig versjon av dette mønsteret.
 
 ## Trinn 1: Legg til en teller
 
 Åpne fanen **Tellere** og legg til en ny teller. Gi den en beskrivende SID som `quest_target_killed`. Sett startverdien til `0`.
-
-> **Note:** Kartredigereren viser ikke tellere — de finnes bare i JSON-en. Spillet leser og sporer dem riktig under kjøring.
 
 ## Trinn 2: Opprett oppdraget
 
@@ -53,10 +51,8 @@ Under utløserens **Handlinger**, legg til:
 - `kill_quest_name` → `'Hunt the Dragon'`
 - `kill_quest_desc` → `'A dragon has been terrorizing the region. Defeat it.'`
 
-Disse tokenene havner i kartets `customMaps.json` når du eksporterer ZIP-en.
+Disse tokenene kommer til spillet med **Publiser**.
 
 ## Trinn 8: Test
 
-Eksporter prosjekt-JSON-en (Lagre som), plasser den i kartet ditt og last kartet i spillet. Se [Teste kartet ditt](guide:testing-your-map) for riktig arbeidsflyt.
-
-> **Warning:** Kartredigereren viser IKKE endringer i oppdrag eller tellere visuelt. Du må laste kartet i spillet for å bekrefte at logikken fungerer.
+Lagre (Ctrl+S), klikk **Publiser** og last kartet i spillet. Se [Teste kartet ditt](guide:testing-your-map) for fremgangsmåten.

@@ -62,3 +62,7 @@ With a selection area, **Fill area** fills it like Finish the map: it matches ho
 ## Map settings {#map-settings}
 
 **Map settings** in the tool row opens a dialog with the map's title, description and switches such as **Tournament rules**, **Hero hire ban**, **Disable week effect** and **Custom AI**. Hover a switch for what it does.
+
+## Portal links {#portal-links}
+
+**Portal links** in the Map Grid settings draws a line between the two portals of every pair: solid for two-way, dotted with arrows (from the active to the inactive portal) for one-way. The lines keep their thickness at any zoom.

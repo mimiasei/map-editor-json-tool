@@ -16,6 +16,10 @@ Lade zuerst die Spieldaten (**Mehr** → **Spieldaten**). Klicke dann auf **H3-K
 - Zeitgesteuerte Ereignisse werden zu Aufgaben. Ein Ereignis nur für einige Spieler wird nur ihnen gezeigt (im Spiel ungetestet).
 - Ein letzter automatischer Korrekturlauf verschiebt Objekte, die Eingänge oder Wege blockieren.
 
+## Schiffe und Inseln {#ships}
+
+Olden Era hat keine Boote, daher wird jede Werft zu einem Portal auf ihrer Insel, und jede Insel erhält ein beidseitiges Portalpaar zu einer Hub-Insel. So erreicht ein Held jede Insel, wie mit einem Schiff. Im Spiel nicht getestet.
+
 ## Zuordnungstabelle {#mapping}
 
 **Mehr** → **H3-Objektzuordnung** zeigt, welches Olden-Era-Objekt aus jedem H3-Objekt wird. Deine Änderungen bleiben erhalten und gelten für den nächsten Import.

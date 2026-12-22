@@ -13,6 +13,7 @@ Kliknij **Zadania** (lub naciśnij Q). Pasek boczny wypisuje twoje zadania, podz
 - **Szablon**: gotowy wzór zadania.
 - **Szablony skryptów**: skrypty dla klasycznych obiektów H3, których brakuje w Olden Era.
 - **Historia**: gotowa lub własna historia z zadaniami, dialogami i wyborami.
+- **Nowy z szablonu**: **Wiadomość** lub **Rozmowa**, tworzona za jednym razem (zobacz [Dialogi i akcje](guide:dialogs-and-actions)).
 
 ## Sprawdź i opublikuj {#check}
 

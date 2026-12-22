@@ -4,30 +4,23 @@ category: troubleshooting
 order: 1
 ---
 
-## Der Karteneditor spiegelt JSON-Änderungen nicht wider
+## Aufgaben sind im HoMM:OE-Karteneditor nicht sichtbar
 
-Das ist das Wichtigste, das Sie verstehen müssen: **Änderungen, die Sie in diesem Editor vornehmen — Aufgabenlogik, Zähler, Auslöser — sind im Karteneditor von HoMM:OE unsichtbar.** Der Karteneditor zeigt nur die visuelle Ebene (Gelände, Objekte, Helden auf der Karte).
+Questlogik, Zähler und Auslöser stehen in der .map, aber der Karteneditor des Spiels zeigt nur die visuelle Ebene (Gelände, Objekte, Helden). Das Spiel liest die Aufgaben zur Laufzeit.
 
-Ihre JSON-Änderungen werden zur Laufzeit von der **Spiel-Engine** gelesen, nicht vom Karteneditor.
-
-> **Warning:** Öffnen Sie Ihre gespeicherte Kartendatei nicht im Karteneditor von HoMM:OE in der Erwartung, die Aufgabenlogik zu sehen. Sie sehen nur die visuelle Ebene. Das Spiel liest die JSON zur Laufzeit korrekt.
+> **Warnung:** Um deine Aufgaben wirken zu sehen, spiele die Karte im Spiel. Im Karteneditor des Spiels erscheinen sie nicht.
 
 ## Der Testablauf
 
-Der richtige Ablauf zum Testen der Aufgabenlogik:
+1. Änderungen in diesem Editor vornehmen
+2. Speichern (Strg+S), dann auf **Veröffentlichen** klicken
+3. Das Spiel starten und die Karte laden
+4. Das Szenario testen, dann wiederholen
+5. Läuft etwas nicht, sende die Zeilen aus `Player.log`
 
-1. Nehmen Sie Ihre Änderungen in diesem Editor vor
-2. **Speichern unter** (oder Exportieren), um die aktualisierte JSON-Datei zu erhalten
-3. Ersetzen Sie die Szenario-JSON in Ihrer Kartendatei (oder legen Sie sie dort ab, wo das Spiel sie erwartet)
-4. Laden Sie die Karte in HoMM:OE
-5. Testen Sie das betreffende Szenario im Spiel
-6. Wiederholen Sie den Vorgang
+## Wo die Aufgaben gespeichert sind
 
-## Die Szenario-JSON in einer Karte finden
-
-Eine `.homm`-Kartendatei ist ein ZIP. Entpacken Sie es und suchen Sie die `scenario.json` (oder eine ähnlich benannte Datei) im Stamm- oder `DB/`-Ordner. Ersetzen Sie sie durch Ihre aktualisierte JSON und packen Sie das Archiv dann erneut als ZIP.
-
-> **Note:** Bewahren Sie eine Sicherung Ihrer ursprünglichen Karte auf, bevor Sie Dateien ersetzen.
+Speichern und **Veröffentlichen** schreiben die Aufgaben in die .map selbst. Die .json daneben ist die eigene Kopie des Editors; das Spiel liest sie nicht. Entpacke oder bearbeite die Karte nicht von Hand. Das erste Speichern legt eine .bak-Kopie des Originals an.
 
 ## Zuerst validieren
 
