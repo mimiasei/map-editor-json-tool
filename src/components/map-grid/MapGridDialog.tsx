@@ -5243,7 +5243,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     fog: <CloudFog className="h-4 w-4" />,
     smoke: <Cloud className="h-4 w-4" />,
     fireflies: <Swarm className="h-4 w-4" style={{ color: FIREFLY_COLORS[fireflyIndex].color }} />,
-    fire: <Flame className="h-4 w-4" style={{ color: '#fb923c' }} />,
+    fire: <Flame className="h-4 w-4" />,
     light: <Lightbulb className="h-4 w-4" />,
     skyLight: <SunMedium className="h-4 w-4" />,
   }
@@ -5279,9 +5279,9 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
             <TooltipPrimitive.Content
               side="top"
               sideOffset={8}
-              className="z-[100] rounded-lg bg-foreground px-2.5 py-1 text-xs font-medium text-background shadow-lg ring-1 ring-black/10 animate-in fade-in-0 zoom-in-95 slide-in-from-bottom-1 data-[state=closed]:animate-out data-[state=closed]:fade-out-0"
+              className="z-[1100] rounded-lg bg-foreground px-2.5 py-1 text-xs font-medium text-background shadow-lg ring-1 ring-black/10 animate-in fade-in-0 zoom-in-95 slide-in-from-bottom-1 data-[state=closed]:animate-out data-[state=closed]:fade-out-0"
             >
-              {k === 'fireflies' ? `${vfxLabels[k]} (${fireflyColorNames[fireflyIndex]}) — ${t('mapGrid.mapGridDialog.vfxColorChangeHint')}` : vfxLabels[k]}
+              {k === 'fireflies' ? `${vfxLabels[k]} (${fireflyColorNames[fireflyIndex]})` : vfxLabels[k]}
               <TooltipPrimitive.Arrow className="fill-foreground" width={10} height={5} />
             </TooltipPrimitive.Content>
           </TooltipPrimitive.Portal>
