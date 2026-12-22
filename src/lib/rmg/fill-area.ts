@@ -21,9 +21,9 @@ import { DECORATION_TYPES, TREASURE_TYPES, generateOnMap, type OnMapLayers, type
 import { DEFAULT_DECORATION_DENSITY, defaultOnMapSettings } from './on-map-settings'
 
 /** How far around the area the surroundings are measured (tiles). */
-const RING = 15
+export const RING = 15
 /** Fewer free tiles than this in the ring and the measurement means nothing: the default amounts are used. */
-const MIN_RING_TILES = 40
+export const MIN_RING_TILES = 40
 /** Free tiles the area needs before a lake may be added. A lake takes 8-60 % of the ground it grows in (zone-water.ts), so from 144 (12 x 12) the smallest is about 12 tiles.
  *  On the 17 shipped maps the water bodies of 2 tiles or more have a median of about 22 tiles, and the smallest on the small maps (48x48) are 12-13; one-tile bodies are specks, not lakes.
  *  A smaller area would get a puddle that fills most of it. */
@@ -34,8 +34,8 @@ const LAKE_CHANCE = 0.1
 const MAX_MOUNTAIN_SEED_COVER = 0.25
 
 /** One correction step, never more than this far from the defaults. */
-const MIN_SCALE = 0.25
-const MAX_SCALE = 3
+export const MIN_SCALE = 0.25
+export const MAX_SCALE = 3
 /** Trees and mountains within this many tiles outside the area are continued into it. */
 const SOURCE_REACH = 4
 /** How far into the area a forest or range is continued, and the chance of a tile falling off linearly to zero at that distance. */
@@ -61,7 +61,7 @@ const DENSITY_OF_GROUP: Partial<Record<GridGroup, Density>> = { artifacts: 'arti
 const PLACEHOLDER_DENSITY: Record<string, Density> = { 'random-squad': 'guard', 'random-item': 'artifact', 'random-res': 'resource', 'random-hire': 'resource' }
 
 /** Tiles at 8-step distance 1..`reach` outside the mask (distance 0 = the mask itself). */
-function distanceOutside(mask: Uint8Array, sizeX: number, sizeZ: number, reach: number): Uint8Array {
+export function distanceOutside(mask: Uint8Array, sizeX: number, sizeZ: number, reach: number): Uint8Array {
   const dist = new Uint8Array(mask.length)
   let frontier: number[] = []
   for (let n = 0; n < mask.length; n++) if (mask[n]) frontier.push(n)
@@ -85,7 +85,7 @@ function distanceOutside(mask: Uint8Array, sizeX: number, sizeZ: number, reach: 
   return dist
 }
 
-function groupCounts(placed: { node: number; sid: string; type: number; x: number; z: number }[], where: (node: number) => boolean, catalog: GameCatalog): Record<Density, number> {
+export function groupCounts(placed: { node: number; sid: string; type: number; x: number; z: number }[], where: (node: number) => boolean, catalog: GameCatalog): Record<Density, number> {
   const counts: Record<Density, number> = { artifact: 0, resource: 0, interactable: 0, guard: 0, decoration: 0 }
   for (const o of placed) {
     if (!where(o.node) || o.sid === 'city-spawner' || o.sid === 'hero-spawner' || o.sid.startsWith('mine_')) continue

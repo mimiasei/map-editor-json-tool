@@ -7,7 +7,7 @@
 import type { GameCatalog, CatalogMapObject } from '@/lib/catalog/types'
 import { extractMapContext } from '@/lib/map-extract'
 import { buildBlockedTileSet, isElevationWallTile, objectBlockedCells } from '@/lib/map-grid/passability'
-import { computeFootprintTiles, entranceGroups } from '@/lib/map-grid/footprint'
+import { computeFootprintTiles, entranceGroups, protectedNeighborNodes } from '@/lib/map-grid/footprint'
 import type { BiomeId } from '@/lib/map-grid/terrain-colors'
 import { resolveDecorationSubcategory, type DecorationSubcategory } from '@/lib/map-grid/decoration-subcategories'
 import { addObjectInstance, addObjectInstances, deleteObjectInstance, paintClimbTiles, paintLevelTiles, paintRiverTiles, paintRoadTiles, paintTerrainTiles, paintWaterTiles, type MapContainer } from '@/lib/map-write'
@@ -24,7 +24,15 @@ import { scatterZoneFauna } from './zone-fauna'
 import { scatterZoneInteractables } from './zone-interactables'
 import { scatterZoneObstacles } from './zone-decoration'
 import { scatterEdgeFrame } from './zone-edge-frame'
-import { DEFAULT_EDGE_FRAME } from './rmg-tuning'
+import { DEFAULT_EDGE_FRAME, DEFAULT_RIVER_BANK_DENSITY } from './rmg-tuning'
+import { scatterMineSurroundings } from './zone-mine-surround'
+import { scatterRiverBanks } from './zone-river-banks'
+import { scatterCoastMarsh } from './zone-coast-marsh'
+import { scatterBeaches } from './zone-beaches'
+import { scatterBiomePatches } from './zone-biome-patches'
+import { blendZoneBordersWFC } from './terrain-wfc'
+import { sidBiome } from './biome-isolation'
+import { planBridges } from '@/lib/map-grid/road-bridges'
 import { scatterZoneWater } from './zone-water'
 import { scatterWaterMountains } from './water-mountains'
 import type { ZoneSpec } from './zone-graph'
@@ -146,6 +154,22 @@ export interface OnMapLayers {
   /** Fill area: every layer works only inside this selection (1 = in), and roads and rivers that run up to it from outside are continued through it. On the fuzzy edge band
    *  only objects that do not block are placed. No borders, terrain or fairness re-rolls with an area. */
   area?: { mask: Uint8Array; edge: Uint8Array | null }
+  /** Beautify (beautify-area.ts): the cosmetic rules the generator has that Generate on map does not run, inside `area`. The scenery, fauna, edge frame and water mountains
+   *  come from the `decorations` layer; these are the rest. */
+  /** Only count what the layers would place (Beautify's amount measurement): returns before the map is written and the auto-fix runs, with `dryPlaced` set. */
+  dryRun?: boolean
+  beautify?: {
+    /** Organic biome seams, small patches of a related biome and sand beaches: repaints ground that has nothing standing on it. */
+    smoothGround: boolean
+    /** Trees or rock beside the mines already on the map. */
+    mineSurround: boolean
+    /** Bridges where an existing road crosses a straight river. */
+    bridges: boolean
+    /** Stones, tufts and reeds along rivers and at their mouths. */
+    riverBanks: boolean
+    /** Weed and reeds on the water along the shores. */
+    shorePlants: boolean
+  }
 }
 
 export interface OnMapResult {
@@ -159,6 +183,8 @@ export interface OnMapResult {
   /** How even the players' areas are after the run (null: the map has no painted player areas to compare). */
   balance: PlayerBalance | null
   timings: GenerationTimings
+  /** `dryRun` only: the objects the layers would have placed. */
+  dryPlaced?: { node: number; sid: string; type: number; x: number; z: number }[]
 }
 
 function decorationTypeOf(sid: string, catalogById: Map<string, CatalogMapObject>): DecorationSubcategory {
@@ -210,6 +236,7 @@ export async function generateOnMap(container: MapContainer, catalog: GameCatalo
   const timer = createStageTimer()
   let best = await generateOnMapOnce(container, catalog, layers, rng, windowed(0, FIRST_ATTEMPT_END, ''), signal, timer)
   checkCancelled()
+  if (layers.dryRun) return { ...best, prepared, balance: null, timings: timer.finish() }
   timer.mark(i18n.t('rmg.progress.fairnessCheck'))
   let bestBalance = balanceOf(best)
   let bestScore = bestBalance?.score ?? 100
@@ -312,6 +339,13 @@ async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, 
     new Set(ctx.placedObjects.map((o) => o.node)),
   )
   state.tileBiome = tiles
+  // Beautify adds scenery beside objects that are already standing: the tiles in front of their entrances stay open, the way the generator keeps them open for its own objects.
+  if (layers.beautify) {
+    for (const o of ctx.placedObjects) {
+      if (o.type !== 0) continue
+      for (const n of protectedNeighborNodes(computeFootprintTiles(catalogById.get(o.sid), o.x, o.z, o.rotation), sizeX, sizeZ)) state.blocked.add(n)
+    }
+  }
 
   const roadNodes = new Set<number>()
   ctx.roadsMap.forEach((r, node) => { if (r !== 0) roadNodes.add(node) })
@@ -338,6 +372,8 @@ async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, 
   state.terrainReserved = new Set([...(state.terrainReserved ?? []), ...portalDoorsteps])
 
   const additions: ZonePlacement[] = []
+  /** Existing bridges Beautify takes down because they are on the wrong road or turned the wrong way. */
+  const bridgeRemovals: number[] = []
   const roadChanges: { node: number; roadId: number }[] = []
   let riverChanges: { node: number; s: number; isWaterfall?: boolean }[] = []
   const squads: ConcreteSquadPlacement[] = []
@@ -688,6 +724,74 @@ async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, 
     }
   }
 
+  // Beautify, first half: the ground and the things that must come before the scenery (the same order the full generator uses).
+  const bf = layers.beautify
+  /** Tiles under or right beside anything already standing, a road, a river or water: their ground and their surroundings are left as they are. */
+  const frozen = new Set<number>()
+  if (bf && area) {
+    for (const o of ctx.placedObjects) {
+      if (o.type !== 0) continue
+      const cells = computeFootprintTiles(catalogById.get(o.sid), o.x, o.z, o.rotation).filter((c) => c.value !== 0)
+      for (const c of cells.length > 0 ? cells : [{ x: o.x, z: o.z }]) {
+        for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) {
+          const x = c.x + dx
+          const z = c.z + dz
+          if (x >= 0 && x < sizeX && z >= 0 && z < sizeZ) frozen.add(z * sizeX + x)
+        }
+      }
+    }
+    for (const node of [...roadNodes, ...riverNodes, ...waterNodes]) frozen.add(node)
+  }
+  if (bf && area && bf.smoothGround) {
+    await progress('beautifyGround', 60)
+    const zoneIdByNode = terrain.zoneIdByNode
+    const beautifyTerrain = new Map<number, number>()
+    const setBiome = (node: number, biome: number): void => {
+      if (!inArea(node) || frozen.has(node) || tiles[node] === biome) return
+      beautifyTerrain.set(node, biome)
+      tiles[node] = biome
+    }
+    // Organic seams where two biomes meet (the blend only touches the band around a border, and only tiles that still carry their region's biome).
+    const flat = tiles.slice()
+    const blended = blendZoneBordersWFC({ sizeX, sizeZ, zoneIdByNode, zoneBiome: terrain.zoneBiome, rng })
+    for (let node = 0; node < tileCount; node++) if (blended[node] !== flat[node]) setBiome(node, blended[node])
+    // Small related-biome patches inside the regions; only the area's tiles are candidates, so the count follows the area, not the map.
+    const inAreaZones = Array.from(zoneIdByNode, (zone, node) => (inArea(node) ? zone : -1))
+    const patched = scatterBiomePatches(tiles, inAreaZones, terrain.zoneBiome, sizeX, sizeZ, startNodes, rng)
+    for (let node = 0; node < tileCount; node++) if (patched[node] !== tiles[node]) setBiome(node, patched[node])
+    // Sand beaches along the water bodies, with the dry grass the generator puts on them. Objects that belong to one biome keep the ground they stand on.
+    const taggedObjectBiome = new Map<number, number>()
+    for (const o of ctx.placedObjects) {
+      const biome = o.type === 0 ? sidBiome(o.sid, catalogById) : null
+      if (biome === null) continue
+      for (const c of computeFootprintTiles(catalogById.get(o.sid), o.x, o.z, o.rotation)) if (c.x >= 0 && c.x < sizeX && c.z >= 0 && c.z < sizeZ) taggedObjectBiome.set(c.z * sizeX + c.x, biome)
+    }
+    const beaches = scatterBeaches({ sizeX, sizeZ, waterNodes, zoneIdByNode, zoneBiome: terrain.zoneBiome, tileBiome: tiles, taggedObjectBiome, catalogById, state, rng })
+    for (const change of beaches.terrainChanges) setBiome(change.node, change.biomeId)
+    additions.push(...beaches.placements.filter((p) => inArea(p.node)))
+    for (const [node, biomeId] of beautifyTerrain) terrainChanges.push({ node, biomeId })
+    added.terrain = terrainChanges.length
+  }
+  if (bf && area && bf.mineSurround) {
+    const mines = ctx.placedObjects.filter((o) => o.type === 0 && o.sid.startsWith('mine_') && inArea(o.node)).map((o) => ({ sid: o.sid, node: o.node }))
+    const surround = scatterMineSurroundings({ sizeX, sizeZ, mines, zoneBiome: terrain.zoneBiome, zoneIdByNode: terrain.zoneIdByNode, catalogById, mapObjects: catalog.mapObjects, state, rng })
+    additions.push(...surround)
+    added.decorations += surround.length
+  }
+  if (bf && area && bf.bridges) {
+    const shapes = new Map<number, number>()
+    for (const [node, r] of ctx.riverNodes) if (!r.isWaterfall) shapes.set(node, r.s)
+    const touched: number[] = []
+    for (let node = 0; node < tileCount; node++) if (area.mask[node]) touched.push(node)
+    const plan = planBridges({ sizeX, sizeZ, roadIds: ctx.roadsMap, riverShapes: shapes, waterMap: water, placedObjects: ctx.placedObjects, catalogById, touched })
+    for (const b of plan.add) if (inArea(b.node)) additions.push({ tempId: state.nextTempId++, sid: b.sid, node: b.node, rotation: b.rotation })
+    for (const r of plan.remove) {
+      const old = ctx.placedObjects.find((o) => o.type === 0 && o.id === r.entityId)
+      if (old && inArea(old.node)) bridgeRemovals.push(r.entityId)
+    }
+    added.decorations += plan.add.filter((b) => inArea(b.node)).length
+  }
+
   if (layers.decorations) await progress('decorations', 72)
   const deco = layers.decorations
   const sceneryTypes = deco ? DECORATION_TYPES.filter((type) => deco.types.has(type) && type !== 'animals' && type !== 'fx') : []
@@ -731,6 +835,36 @@ async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, 
     }), (p) => deco.types.has(decorationTypeOf(p.sid, catalogById) as DecorationType), sizeX, sizeZ, catalogById)
     additions.push(...fauna)
     added.fauna = fauna.length
+  }
+
+  // Beautify, second half: what grows along the water, after the scenery has taken its tiles (the generator's order).
+  if (bf && area && (bf.riverBanks || bf.shorePlants)) {
+    // Water tiles that hold an object, a road or a river already (and every one outside the area): weed and reeds stay off them.
+    const waterTaken = new Set<number>([...roadNodes, ...riverNodes])
+    for (const node of waterNodes) if (!inArea(node)) waterTaken.add(node)
+    for (const p of [...ctx.placedObjects.filter((o) => o.type === 0).map((o) => ({ sid: o.sid, node: o.node, rotation: o.rotation })), ...additions]) {
+      for (const cell of computeFootprintTiles(catalogById.get(p.sid), p.node % sizeX, Math.floor(p.node / sizeX), p.rotation)) {
+        if (cell.value !== 0 && cell.x >= 0 && cell.x < sizeX && cell.z >= 0 && cell.z < sizeZ) waterTaken.add(cell.z * sizeX + cell.x)
+      }
+    }
+    await progress('beautifyWater', 80)
+    if (bf.riverBanks && riverNodes.size > 0) {
+      const touchesWater = (node: number): boolean => [node - 1, node + 1, node - sizeX, node + sizeX].some((m) => waterNodes.has(m))
+      const banks = scatterRiverBanks({
+        sizeX, sizeZ, riverNodes, excludedNodes: new Set([...roadNodes, ...waterNodes]), zoneIdByNode: terrain.zoneIdByNode, zoneBiome: terrain.zoneBiome, catalogById, state, rng,
+        density: DEFAULT_RIVER_BANK_DENSITY, mouthNodes: [...riverNodes].filter(touchesWater), waterNodes, waterTaken,
+      }).filter((p) => inArea(p.node))
+      additions.push(...banks)
+      added.decorations += banks.length
+    }
+    if (bf.shorePlants && waterNodes.size > 0) {
+      const plants = scatterCoastMarsh({
+        sizeX, sizeZ, waterNodes, excludedNodes: new Set([...roadNodes, ...riverNodes]), zoneIdByNode: terrain.zoneIdByNode, zoneBiome: terrain.zoneBiome, catalogById, taken: waterTaken,
+        nextTempId: () => state.nextTempId++, rng,
+      }).filter((p) => inArea(p.node))
+      additions.push(...plants)
+      added.decorations += plants.length
+    }
   }
 
   let newInteractables: ZonePlacement[] = []
@@ -784,6 +918,7 @@ async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, 
   }
 
   await progress('generating', 94)
+  if (layers.dryRun) return { container, added, warnings: [], dryPlaced: additions.filter((p) => inArea(p.node)).map((p) => ({ node: p.node, sid: p.sid, type: 0, x: p.node % sizeX, z: Math.floor(p.node / sizeX) })) }
   // Commit onto a copy of the container: tile layers first, then objects, then the concrete squads (their own entity type).
   let block1 = container.chunks[0]
   let block2 = container.chunks[1]
@@ -797,6 +932,7 @@ async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, 
   // The area is a hard limit: whatever a layer put outside it (a guard beside an object at the edge, a wide footprint) is dropped here.
   const keptAdditions = area ? additions.filter((p) => placementAllowed(p.sid, p.node, p.rotation, area, sizeX, sizeZ, catalog)) : additions
   if (area) squads.splice(0, squads.length, ...squads.filter((q) => inArea(q.node)))
+  for (const id of bridgeRemovals) ({ block1Chunk: block1, block2Chunk: block2 } = deleteObjectInstance(block1, block2, 0, id))
   block2 = addObjectInstances(block2, keptAdditions.map((p) => ({
     sid: p.sid, node: p.node, rotation: p.rotation, randomSquadOverrides: p.randomSquadOverrides, randomItemOverrides: p.randomItemOverrides,
     randomCityOverrides: p.randomCityOverrides, randomHireOverrides: p.randomHireOverrides,
@@ -816,7 +952,7 @@ async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, 
   const before = new Set(ctx.placedObjects.map((o) => o.key))
   const fresh = new Set(extractMapContext(containerToRawBlocks(committed)).placedObjects.map((o) => o.key).filter((key) => !before.has(key)))
   const knownIssues = new Set(findMapValidationIssues(ctx, catalog).map((issue) => i18n.t('validate.map.unresolved', { issue: describeMapValidationIssue(issue) })))
-  const fixedResult = runPlacementAutoFix(committed, catalog, { mayChange: (type, id) => fresh.has(`${type}:${id}`), fixElevation: !!layers.elevation && !area })
+  const fixedResult = runPlacementAutoFix(committed, catalog, { mayChange: (type, id) => fresh.has(`${type}:${id}`), fixElevation: !!layers.elevation && !area, ...(layers.beautify ? { mayDeleteForEntrance: (type: number, id: number) => fresh.has(`${type}:${id}`) } : {}) })
   // Last word on the borders, after the auto-fix (which may delete a wall to reach a stranded pickup): walk the finished map like a hero and close every way
   // between two zones that is still open (a gap the user left, a crossing a later layer widened) with a wall plug, or with a gate-strength guard where
   // nothing can be built. Nothing runs after it, so what it closes stays closed.

@@ -8,11 +8,11 @@ import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Switch } from '@/components/ui/switch'
 import { Slider } from '@/components/ui/slider'
-import { ClipboardCopy, ClipboardPaste, FlipHorizontal, Droplets, Freehand, Loader2, Percent, RectSelect, Repeat, RotateCw, Sparkles, SquareDashed, Trash2, X } from '@/components/ui/icons'
+import { ClipboardCopy, ClipboardPaste, FlipHorizontal, Droplets, Freehand, Loader2, Percent, RectSelect, Repeat, RotateCw, Sparkles, SquareDashed, Trash2, Clean, X } from '@/components/ui/icons'
 import ToolButton from './ToolButton'
 
 /** The Select actions that work on a selection or area; the repeat key (T) runs the last one used again. */
-export type RepeatAction = 'fill' | 'copy' | 'turn' | 'scale'
+export type RepeatAction = 'fill' | 'beautify' | 'copy' | 'turn' | 'scale'
 
 interface Props {
   mode: 'select' | 'paste'
@@ -34,6 +34,11 @@ interface Props {
   /** Fills the area like Finish does; null when there is no catalog (nothing to place from). */
   onFillArea: (() => void) | null
   filling: boolean
+  /** Beautify: the generator's cosmetic rules inside the area; null when there is no catalog. */
+  onBeautify: (() => void) | null
+  beautifying: boolean
+  smoothGround: boolean
+  onSmoothGround: (on: boolean) => void
   /** The action the repeat key would run; its icon carries a dot. */
   repeatAction: RepeatAction | null
   /** The prefab library icon, rendered by the caller (it owns the clipboard and paste hand-over). */
@@ -109,6 +114,27 @@ export default function SelectionToolRow(p: Props) {
                 disabled={p.areaCount === 0 || p.filling || !p.canEdit}
                 onClick={p.onFillArea}
               />
+              {p.onBeautify && (
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <ToolButton
+                      icon={p.beautifying ? <Loader2 className="animate-spin" /> : dot('beautify', <Clean />)}
+                      label={c('beautify')}
+                      title={c('beautifyTitle')}
+                      disabled={p.areaCount === 0 || p.beautifying || p.filling || !p.canEdit}
+                    />
+                  </PopoverTrigger>
+                  <PopoverContent side="bottom" align="start" className="z-[1100] w-60 space-y-2 p-2 text-xs" data-nodrag>
+                    <label className="flex items-center justify-between gap-2" title={c('smoothGroundTitle')}>
+                      <span>{c('smoothGround')}</span>
+                      <Switch checked={p.smoothGround} onCheckedChange={p.onSmoothGround} />
+                    </label>
+                    <Button size="sm" className="h-7 w-full text-xs" disabled={p.areaCount === 0 || p.beautifying || p.filling || !p.canEdit} onClick={p.onBeautify}>
+                      <Clean className="h-3.5 w-3.5" />{c('runBeautify')}
+                    </Button>
+                  </PopoverContent>
+                </Popover>
+              )}
             </>
           )}
         </>

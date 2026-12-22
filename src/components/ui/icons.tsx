@@ -30,6 +30,7 @@ import {
   ChevronRightIcon,
   ChevronUpIcon,
   CircleIcon,
+  CleanIcon,
   ArrowDown01Icon,
   BalanceScaleIcon,
   ArrowUp01Icon,
@@ -312,6 +313,7 @@ export const UserCog = make(UserCogIcon, 'UserCog')
 export const UserRound = make(UserRoundIcon, 'UserRound')
 export const Users = make(UsersIcon, 'Users')
 export const Wand2 = make(WandSparklesIcon, 'Wand2')
+export const Clean = make(CleanIcon, 'Clean')
 export const Waves = make(WavesIcon, 'Waves')
 export const Workflow = make(WorkflowCircle05Icon, 'Workflow')
 export const Wrench = make(WrenchIcon, 'Wrench')

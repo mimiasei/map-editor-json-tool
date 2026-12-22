@@ -130,6 +130,7 @@ import { randomDecorRotation } from '@/lib/h3-import/scenery-clusters'
 import { logError, logInfo } from '@/lib/logger'
 import { HERO_SHOT_HEIGHT, HERO_SHOT_WIDTH, type HeroShotsRequest } from '@/components/common/DevMenuDialog'
 import { fillArea } from '@/lib/rmg/fill-area'
+import { beautifyArea } from '@/lib/rmg/beautify-area'
 import { createSeededRng } from '@/lib/rmg/seeded-rng'
 import { extractMapContext } from '@/lib/map-extract'
 import UndockButton from '@/components/panels/UndockButton'
@@ -205,6 +206,7 @@ const TOOLBAR_ROW_H = 'min-h-9'
 
 const BASE_CELL_PX = 32
 const SELECT_SHAPE_KEY = 'oe-map-grid-select-shape'
+const SMOOTH_GROUND_KEY = 'oe-map-grid-beautify-smooth-ground'
 const MIN_SCALE = 0.05
 const MAX_SCALE = 4
 
@@ -4522,6 +4524,29 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   const [filling, setFilling] = useState(false)
   // The last Select action that works on a selection or area; the repeat key (T) runs it again on the current one. Kept in memory only.
   const [repeatAction, setRepeatAction] = useState<RepeatAction | null>(null)
+  // Beautify: the generator's cosmetic rules inside the selection (rmg/beautify-area.ts); one store write, so one undo step.
+  const [beautifying, setBeautifying] = useState(false)
+  const [smoothGround, setSmoothGroundState] = useState(() => { try { return localStorage.getItem(SMOOTH_GROUND_KEY) !== '0' } catch { return true } })
+  const setSmoothGround = (on: boolean) => { setSmoothGroundState(on); try { localStorage.setItem(SMOOTH_GROUND_KEY, on ? '1' : '0') } catch { /* ignore */ } }
+  const beautifySelectedArea = async () => {
+    const current = useMapDocumentStore.getState().container
+    if (!catalog || !areaMask || !current || beautifying || filling) return
+    setBeautifying(true)
+    setCopyNote(null)
+    await new Promise((resolve) => window.setTimeout(resolve, 30))
+    try {
+      const out = await beautifyArea(current, catalog, { mask: areaMask, edge: areaEdge }, { smoothGround }, createSeededRng(Math.floor(Math.random() * 2 ** 31)), (label) => setCopyNote(label))
+      useMapDocumentStore.setState({ container: out.container, mapIsDirty: true })
+      useMapContextStore.getState().setContext(extractMapContext(containerToRawBlocks(out.container)))
+      const a = out.added
+      setCopyNote(t('mapGrid.mapGridDialog.copy.beautifyDone', { objects: a.decorations + a.fauna, tiles: out.tidy.roadTilesFixed + out.tidy.spikesLevelled + out.tidy.specksFlooded + a.terrain }))
+      logInfo(`Beautify: ${areaCount} tiles, scenery amount ${out.decorationDensity.toFixed(2)} (${out.measured ? 'measured from the surroundings' : 'default'}), tidied ${JSON.stringify(out.tidy)}, ${out.pickupsMoved} pickups freed, ${out.entrancesOpened} objects taken out to open entrances, ${a.terrain} ground tiles repainted`)
+    } catch (e) {
+      setCopyNote(t('mapGrid.mapGridDialog.copy.beautifyFailed', { message: e instanceof Error ? e.message : String(e) }))
+    } finally {
+      setBeautifying(false)
+    }
+  }
   const fillSelectedArea = async () => {
     const current = useMapDocumentStore.getState().container
     if (!catalog || !areaMask || !current || filling) return
@@ -4979,7 +5004,8 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   // The actions the repeat key can run: each acts on the current selection or area, and is only offered when its icon is enabled.
   const canRunAction = (a: RepeatAction): boolean => {
     if (copyMode !== 'select') return false
-    if (a === 'fill') return !!catalog && areaCount > 0 && !filling && canEditEntities
+    if (a === 'fill') return !!catalog && areaCount > 0 && !filling && !beautifying && canEditEntities
+    if (a === 'beautify') return !!catalog && areaCount > 0 && !filling && !beautifying && canEditEntities
     if (a === 'copy') return selectedKeys.size > 0 || areaCount > 0
     if (a === 'turn') return selectedKeys.size > 0 && canEditEntities
     return canEditEntities && scalerEncounters.fromSelection
@@ -4988,6 +5014,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     if (!canRunAction(a)) return false
     setRepeatAction(a)
     if (a === 'fill') void fillSelectedArea()
+    else if (a === 'beautify') void beautifySelectedArea()
     else if (a === 'copy') copySelection()
     else if (a === 'turn') turnSelection()
     else setScalerOpen(true)
@@ -5913,6 +5940,10 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                   onInvertArea={invertArea}
                   repeatAction={repeatAction}
                   onFillArea={catalog ? () => { runAction('fill') } : null}
+                  onBeautify={catalog ? () => { runAction('beautify') } : null}
+                  beautifying={beautifying}
+                  smoothGround={smoothGround}
+                  onSmoothGround={setSmoothGround}
                   filling={filling}
                   prefabs={
                     <PrefabLibraryPopover
