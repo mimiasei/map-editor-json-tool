@@ -151,6 +151,11 @@ export default function GuideArticle({ title, sections, activeSectionId, onSecti
     window.clearTimeout(flashTimer.current)
     flashTimer.current = window.setTimeout(() => setFlash(null), FLASH_MS)
   }
+  const articleRef = useRef<HTMLElement>(null)
+  // The panel keeps one scroll viewport for every article, so a new article would open at the old scroll position.
+  useEffect(() => {
+    articleRef.current?.closest('[data-radix-scroll-area-viewport]')?.scrollTo({ top: 0 })
+  }, [sections])
   useEffect(() => {
     if (!activeSectionId) return
     scrollToSection(activeSectionId)
@@ -162,7 +167,7 @@ export default function GuideArticle({ title, sections, activeSectionId, onSecti
   const chips = sections.filter((s) => s.heading)
 
   return (
-    <article className="space-y-4 text-sm">
+    <article ref={articleRef} className="space-y-4 text-sm">
       <h2 className="text-base font-semibold text-foreground">{title}</h2>
 
       {/* Jump to a section: the quickest way around a longer article. */}
