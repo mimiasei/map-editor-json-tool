@@ -229,14 +229,14 @@ export function drawRoads(ctx: CanvasRenderingContext2D, assets: RoadStrokes, se
     ctx.restore()
   }
   const lay = (target: CanvasRenderingContext2D, kind: RoadKind) => {
-    // Solid blocks of road first, as filled tiles with a soft edge (a filter-less browser gets hard squares).
+    // Solid blocks of road first, as filled tiles. GME shows an almost crisp edge with slightly rounded corners, so the blur is only a few pixels (a filter-less browser gets square corners).
     const gaps = fused.filter((f) => f.kind === kind)
     if (gaps.length > 0) {
       target.save()
-      target.filter = `blur(${px * 0.12}px)`
+      target.filter = `blur(${px * 0.04}px)`
       const [r, g, b] = SHEETS[kind].target
       target.fillStyle = `rgb(${r},${g},${b})`
-      for (const f of gaps) target.fillRect(f.x * px - px * 0.05, (sizeZ - 1 - f.z) * px - px * 0.05, px * 1.1, px * 1.1)
+      for (const f of gaps) target.fillRect(f.x * px, (sizeZ - 1 - f.z) * px, px, px)
       target.restore()
     }
     for (const s of segments) {
