@@ -53,7 +53,7 @@ Przy obszarze zaznaczenia **Wypełnij obszar** wypełnia go jak „Dokończ map�
 
 ## Upiększ {#beautify}
 
-Przy zaznaczeniu **Upiększ** (obok **Wypełnij obszar**) poprawia obszar według reguł generatora losowych map. Nie dodaje skarbów, strażników, jezior ani nowych dróg. Jeden krok cofania; T go powtarza.
+Przy zaznaczeniu **Upiększ** (obok **Wypełnij obszar**) poprawia obszar według reguł generatora losowych map. Nie dodaje skarbów, strażników, jezior ani nowych dróg. Jeden krok cofania; T go powtarza. Narzędzie **Upiększ** na pasku narzędzi robi to samo z tym, co zamalujesz pędzlem, prostokątem lub wiaderkiem.
 
 - Drogi malowane dwa razy (pasy, drabinki, siatki) stają się jedną linią.
 - Krajobraz, zwierzęta, brzegi rzek, trzcina, mosty i drzewa przy kopalniach.

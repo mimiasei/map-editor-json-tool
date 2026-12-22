@@ -53,7 +53,7 @@ With a selection area, **Fill area** fills it like Finish the map: it matches ho
 
 ## Beautify {#beautify}
 
-With a selection, **Beautify** (next to **Fill area**) improves the area by the random map generator's own rules. It adds no treasure, guards, lakes or new roads. One undo step; T repeats it.
+With a selection, **Beautify** (next to **Fill area**) improves the area by the random map generator's own rules. It adds no treasure, guards, lakes or new roads. One undo step; T repeats it. The **Beautify** tool in the toolbar does the same on whatever you paint with a brush, rectangle or bucket.
 
 - Roads painted twice (bands, ladders, grids) become one line.
 - Scenery, animals, river banks, reeds, bridges and trees at mines.

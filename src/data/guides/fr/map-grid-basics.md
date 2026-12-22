@@ -53,7 +53,7 @@ Avec une zone de sélection, **Remplir la zone** la remplit comme « Terminer la
 
 ## Embellir {#beautify}
 
-Avec une sélection, **Embellir** (à côté de **Remplir la zone**) améliore la zone selon les règles du générateur de cartes aléatoires. Il n'ajoute ni trésors, ni gardes, ni lacs, ni nouvelles routes. Une seule étape d'annulation ; T la répète.
+Avec une sélection, **Embellir** (à côté de **Remplir la zone**) améliore la zone selon les règles du générateur de cartes aléatoires. Il n'ajoute ni trésors, ni gardes, ni lacs, ni nouvelles routes. Une seule étape d'annulation ; T la répète. L'outil **Embellir** de la barre d'outils fait de même sur ce que vous peignez au pinceau, au rectangle ou au pot de peinture.
 
 - Les routes peintes deux fois (bandes, échelles, grilles) deviennent une seule ligne.
 - Décors, animaux, berges, roseaux, ponts et arbres près des mines.
