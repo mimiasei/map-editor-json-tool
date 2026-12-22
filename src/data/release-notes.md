@@ -17,6 +17,8 @@ Desktop release for macOS (Apple Silicon), Windows, and Linux.
 - **Map Grid**: roads and rivers add a bridge where they cross, and **Portal links** setting draws a line between the two portals of every pair. **Always show objects** replaces Fast zoom. Flip leaves turned objects unmirrored so shadows point the right way.
 - **Start screen**: new hero pictures, a tagline that says it is a 2D map editor and generator with quests and stories.
 
-Played in the game: an attack, **Give Resources** and **Open UI** (`HeroUI`) from a text-less end slide after a line. Not played in the game: the templates, workflow templates, **Units** mode, the new hash on save (the map **elsombrero** was given a new hash by hand and is not yet tested), the stories changes and the generator and Map Grid changes. They were checked with static checks and generated maps. New texts in French, German, Norwegian, Polish, Ukrainian and Russian need native review.
+- **Manual**: links between guides work again (they did nothing before) and open the article at the top, or at the section they point to. New articles **Dialogs and actions** and **Custom game data**, new sections for Fill area, Library, Map settings, map identity, generator bans, Portal links, Create plan and H3 ships, and the quest guides now describe **Publish** and the current dialog editor.
 
-See [CHANGELOG](https://github.com/mimiasei/map-editor-json-tool/compare/v0.9.22...v0.9.23) for what changed.
+Played in the game: an attack, **Give Resources** and **Open UI** (`HeroUI`) from a text-less end slide after a line. Not played in the game: the templates, workflow templates, **Units** mode, the new hash on save (the map **elsombrero** was given a new hash by hand and is not yet tested), the stories changes and the generator and Map Grid changes, and the manual links were checked in code but not clicked through in the app. They were checked with static checks and generated maps. New texts in French, German, Norwegian, Polish, Ukrainian and Russian need native review.
+
+See [CHANGELOG](https://github.com/mimiasei/map-editor-json-tool/compare/v0.9.22...v0.9.24) for what changed.
