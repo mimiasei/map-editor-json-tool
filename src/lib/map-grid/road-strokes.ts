@@ -61,6 +61,8 @@ function bakeStoneJoints(rgba: Uint8ClampedArray): void {
 
 /** Stroke length as a share of the distance between two road tiles' centres: a little over, so neighbours overlap into one road. */
 const OVERLAP = 1.12
+/** Half the width of a drawn road, in tiles, by eye from the strokes (the patch ends at this much outside the outermost tile centres). */
+const ROAD_HALF_WIDTH = 0.3
 
 export interface RoadStrokes {
   /** Six canvases per kind, each cropped to the stroke's opaque area. */
@@ -219,21 +221,19 @@ export function buildLoneRoadTiles(sizeX: number, sizeZ: number, roadAt: (node: 
 }
 
 /**
- * Road tiles that are part of a solid block of road (a 2x2 or bigger group with no gap). The game's own editor draws such a block as one paved patch with the
+ * Solid blocks of road: every 2x2 group of road tiles with no gap, as its lower-left tile. The game's own editor draws such a block as one paved patch with the
  * cobble/dirt texture instead of a web of lines (seen in GME: a dense lattice and a painted-over cell become a slab, while lines with even a one-tile gap
- * between them stay lines). A tile counts as stone when it is stone itself.
+ * between them stay lines). The patch is the square between the four tile centres grown by the road's half width, so it ends where the road's own outer
+ * edge would, not at the tile edge. A block is stone only when all four tiles are.
  */
 export function buildFusedRoadTiles(sizeX: number, sizeZ: number, roadAt: (node: number) => number): { x: number; z: number; kind: RoadKind }[] {
-  const solid = (x: number, z: number): boolean => x >= 0 && z >= 0 && x < sizeX && z < sizeZ && roadAt(z * sizeX + x) !== 0
   const out: { x: number; z: number; kind: RoadKind }[] = []
-  for (let z = 0; z < sizeZ; z++) for (let x = 0; x < sizeX; x++) {
-    const here = roadAt(z * sizeX + x)
-    if (!here) continue
-    let inBlock = false
-    for (const dz of [-1, 0]) for (const dx of [-1, 0]) {
-      if (!inBlock && solid(x + dx, z + dz) && solid(x + dx + 1, z + dz) && solid(x + dx, z + dz + 1) && solid(x + dx + 1, z + dz + 1)) inBlock = true
-    }
-    if (inBlock) out.push({ x, z, kind: here === 2 ? 'stone' : 'dirt' })
+  for (let z = 0; z + 1 < sizeZ; z++) for (let x = 0; x + 1 < sizeX; x++) {
+    const a = roadAt(z * sizeX + x)
+    const b = roadAt(z * sizeX + x + 1)
+    const c = roadAt((z + 1) * sizeX + x)
+    const d = roadAt((z + 1) * sizeX + x + 1)
+    if (a && b && c && d) out.push({ x, z, kind: a === 2 && b === 2 && c === 2 && d === 2 ? 'stone' : 'dirt' })
   }
   return out
 }
@@ -252,7 +252,9 @@ export function drawRoads(ctx: CanvasRenderingContext2D, assets: RoadStrokes, se
     ctx.drawImage(stroke, -wide / 2, (-stroke.height * unit * length) / 2, wide, stroke.height * unit * length)
     ctx.restore()
   }
-  const inPatch = new Set(fused.map((f) => f.z * 65536 + f.x))
+  // The tiles of the blocks (each block is its lower-left tile): strokes between two of them are replaced by the patch.
+  const inPatch = new Set<number>()
+  for (const f of fused) for (const [dx, dz] of [[0, 0], [1, 0], [0, 1], [1, 1]]) inPatch.add((f.z + dz) * 65536 + f.x + dx)
   // A solid block of road is one paved patch: its tiles filled with the road texture, the edge almost crisp with slightly rounded corners (as in GME), so the blur is a few pixels.
   const patch = (kind: RoadKind) => {
     const tiles = fused.filter((f) => f.kind === kind)
@@ -271,7 +273,8 @@ export function drawRoads(ctx: CanvasRenderingContext2D, assets: RoadStrokes, se
     const mg = mask.getContext('2d')
     if (!mg) return
     mg.fillStyle = `rgb(${r},${g},${b})`
-    for (const f of tiles) mg.fillRect(f.x * px, (sizeZ - 1 - f.z) * px, px, px)
+    const grow = ROAD_HALF_WIDTH
+    for (const f of tiles) mg.fillRect((f.x + 0.5 - grow) * px, (sizeZ - 1 - f.z - 1 + 0.5 - grow) * px, (1 + 2 * grow) * px, (1 + 2 * grow) * px)
     lg.filter = `blur(${px * 0.04}px)`
     lg.drawImage(mask, 0, 0)
     lg.filter = 'none'
@@ -299,14 +302,14 @@ export function drawRoads(ctx: CanvasRenderingContext2D, assets: RoadStrokes, se
     }
   }
   // Dirt first, so a stone road lies over a dirt one where they meet.
-  patch('dirt')
   lay(ctx, 'dirt')
-  patch('stone')
   const fill = assets.stoneFill
   const layer = fill ? document.createElement('canvas') : null
   const lg = layer?.getContext('2d')
   if (!fill || !layer || !lg) {
     lay(ctx, 'stone')
+    patch('dirt')
+    patch('stone')
     return
   }
   // The stone strokes give the shape; the cobble texture, laid in map space so neighbouring strokes continue it, is what shows.
@@ -323,6 +326,9 @@ export function drawRoads(ctx: CanvasRenderingContext2D, assets: RoadStrokes, se
     lg.fillRect(0, 0, layer.width, layer.height)
   }
   ctx.drawImage(layer, 0, 0)
+  // The paved patches last, over the strokes that run into them.
+  patch('dirt')
+  patch('stone')
 }
 
 /** The stroke sheets once extracted (and again after a new extraction), else null. */
