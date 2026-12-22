@@ -4576,12 +4576,33 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   const [repeatAction, setRepeatAction] = useState<RepeatAction | null>(null)
   // Beautify: the generator's cosmetic rules inside the selection (rmg/beautify-area.ts); one store write, so one undo step.
   const [beautifying, setBeautifying] = useState(false)
+  // The tiles being beautified are darkened until the new objects have been drawn.
+  const [beautifyBusyMask, setBeautifyBusyMask] = useState<Uint8Array | null>(null)
+  const [busyCanvasEl, setBusyCanvasEl] = useState<HTMLCanvasElement | null>(null)
+  useEffect(() => {
+    if (!busyCanvasEl || sizeX <= 0 || sizeZ <= 0) return
+    busyCanvasEl.width = sizeX
+    busyCanvasEl.height = sizeZ
+    const ctx = busyCanvasEl.getContext('2d')
+    if (!ctx) return
+    ctx.clearRect(0, 0, sizeX, sizeZ)
+    if (!beautifyBusyMask) return
+    const image = ctx.createImageData(sizeX, sizeZ)
+    for (let node = 0; node < beautifyBusyMask.length; node++) {
+      if (!beautifyBusyMask[node]) continue
+      const x = node % sizeX
+      const at = ((sizeZ - 1 - (node - x) / sizeX) * sizeX + x) * 4
+      image.data[at + 3] = 120
+    }
+    ctx.putImageData(image, 0, 0)
+  }, [busyCanvasEl, sizeX, sizeZ, beautifyBusyMask])
   const [smoothGround, setSmoothGroundState] = useState(() => { try { return localStorage.getItem(SMOOTH_GROUND_KEY) !== '0' } catch { return true } })
   const setSmoothGround = (on: boolean) => { setSmoothGroundState(on); try { localStorage.setItem(SMOOTH_GROUND_KEY, on ? '1' : '0') } catch { /* ignore */ } }
   const beautifyMask = async (mask: Uint8Array, edge: Uint8Array | null, tiles: number) => {
     const current = useMapDocumentStore.getState().container
     if (!catalog || !current || beautifying || filling) return
     setBeautifying(true)
+    setBeautifyBusyMask(mask)
     setCopyNote(null)
     await new Promise((resolve) => window.setTimeout(resolve, 30))
     try {
@@ -4595,6 +4616,8 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
       setCopyNote(t('mapGrid.mapGridDialog.copy.beautifyFailed', { message: e instanceof Error ? e.message : String(e) }))
     } finally {
       setBeautifying(false)
+      // Two frames later, so the new objects are on screen before the dark goes.
+      requestAnimationFrame(() => requestAnimationFrame(() => setBeautifyBusyMask(null)))
     }
   }
   const beautifySelectedArea = () => (areaMask ? beautifyMask(areaMask, areaEdge, areaCount) : Promise.resolve())
@@ -6708,6 +6731,13 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                     style={{ width: sizeX * BASE_CELL_PX, height: sizeZ * BASE_CELL_PX, imageRendering: 'pixelated' }}
                   />
                 )}
+                {beautifyBusyMask && (
+                  <canvas
+                    ref={setBusyCanvasEl}
+                    className="absolute top-0 left-0 pointer-events-none"
+                    style={{ width: sizeX * BASE_CELL_PX, height: sizeZ * BASE_CELL_PX, imageRendering: 'pixelated' }}
+                  />
+                )}
                 {areaMask && (
                   <svg className="absolute left-0 top-0 pointer-events-none" width={sizeX * BASE_CELL_PX} height={sizeZ * BASE_CELL_PX} style={{ overflow: 'visible' }}>
                     <path d={areaOutlinePath} fill="none" stroke="#fff" strokeWidth={1.5} vectorEffect="non-scaling-stroke" />
@@ -7073,7 +7103,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                   the current brush radius would actually touch, composing
                   the circular shape tilesInRadius() computes (radius 1 is
                   exactly the one-tile square this replaces). */}
-              {brushToolActive && brushPreviewTiles.map((node) => (
+              {brushToolActive && !beautifying && brushPreviewTiles.map((node) => (
                 <div
                   key={node}
                   className="absolute pointer-events-none border-[2px] border-amber-500/70"
