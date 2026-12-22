@@ -56,7 +56,7 @@ Mit einem Auswahlbereich füllt **Bereich füllen** ihn wie „Karte fertigstell
 Mit einer Auswahl verbessert **Verschönern** (neben **Bereich füllen**) den Bereich nach den Regeln des Zufallskarten-Generators. Es fügt keine Schätze, Wächter, Seen oder neuen Straßen hinzu. Ein Rückgängig-Schritt; T wiederholt es. Das Werkzeug **Verschönern** in der Werkzeugleiste tut dasselbe mit allem, was du mit Pinsel, Rechteck oder Eimer übermalst.
 
 - Doppelt gemalte Straßen (Bänder, Leitern, Gitter) werden zu einer Linie.
-- Landschaft, Tiere, Flussufer, Schilf, Brücken und Bäume an Minen.
+- Landschaft, Tiere, Flussufer, Schilf, Brücken und Bäume an Minen sowie Felsen und Bäume am Fuß von Bergen.
 - Einzelne Felder-Spitzen, trockene Flecken in Seen und verschüttete Pickups werden behoben.
 - **Boden glätten** malt auch freien Boden um: weiche Biomübergänge, kleine Flecken, Strände.
 

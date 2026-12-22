@@ -56,7 +56,7 @@ Med et valgt område fyller **Fyll område** det som «Fullfør kartet»: det ti
 Med et utvalg forbedrer **Forskjønn** (ved siden av **Fyll område**) området etter reglene til tilfeldig kartgenerator. Det legger ikke til skatter, vakter, innsjøer eller nye veier. Ett angresteg; T gjentar det. Verktøyet **Forskjønn** i verktøylinjen gjør det samme med det du maler med pensel, rektangel eller malebøtte.
 
 - Veier malt to ganger (bånd, stiger, rutenett) blir én linje.
-- Landskap, dyr, elvebredder, siv, broer og trær ved gruver.
+- Landskap, dyr, elvebredder, siv, broer og trær ved gruver, og stein og trær ved foten av fjell.
 - Enkeltrute-spisser, tørre flekker i innsjøer og nedgravde plukkobjekter rettes.
 - **Myk bakke** maler også om bar bakke: myke biomoverganger, små flekker, strender.
 

@@ -115,7 +115,7 @@ export async function beautifyArea(
     settings: { richness: d.richness, difficulty: d.difficulty },
     area: { mask, edge: area.edge },
     decorations: { types: new Set(DECORATION_TYPES), density, biomePurity: d.biomePurity, allowHighContrastBiomes: d.highContrast },
-    beautify: { smoothGround: options.smoothGround, mineSurround: true, bridges: true, riverBanks: true, shorePlants: true },
+    beautify: { smoothGround: options.smoothGround, mineSurround: true, mountainRim: true, bridges: true, riverBanks: true, shorePlants: true },
   })
 
   // The dry run (no map written, no auto-fix) says how much scenery the default amount would add here; the ring says how much this ground should hold. Only an area that holds less gets more.

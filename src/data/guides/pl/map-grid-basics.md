@@ -56,7 +56,7 @@ Przy obszarze zaznaczenia **Wypełnij obszar** wypełnia go jak „Dokończ map�
 Przy zaznaczeniu **Upiększ** (obok **Wypełnij obszar**) poprawia obszar według reguł generatora losowych map. Nie dodaje skarbów, strażników, jezior ani nowych dróg. Jeden krok cofania; T go powtarza. Narzędzie **Upiększ** na pasku narzędzi robi to samo z tym, co zamalujesz pędzlem, prostokątem lub wiaderkiem.
 
 - Drogi malowane dwa razy (pasy, drabinki, siatki) stają się jedną linią.
-- Krajobraz, zwierzęta, brzegi rzek, trzcina, mosty i drzewa przy kopalniach.
+- Krajobraz, zwierzęta, brzegi rzek, trzcina, mosty i drzewa przy kopalniach oraz skały i drzewa u podnóża gór.
 - Pojedyncze kolce, suche plamy w jeziorach i zasypane przedmioty zostają naprawione.
 - **Wygładź grunt** przemalowuje też gołą ziemię: miękkie przejścia biomów, małe plamy, plaże.
 

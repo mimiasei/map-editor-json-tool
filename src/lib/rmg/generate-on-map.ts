@@ -26,6 +26,7 @@ import { scatterZoneObstacles } from './zone-decoration'
 import { scatterEdgeFrame } from './zone-edge-frame'
 import { DEFAULT_EDGE_FRAME, DEFAULT_RIVER_BANK_DENSITY } from './rmg-tuning'
 import { scatterMineSurroundings } from './zone-mine-surround'
+import { scatterMountainRim } from './zone-mountain-rim'
 import { scatterRiverBanks } from './zone-river-banks'
 import { scatterCoastMarsh } from './zone-coast-marsh'
 import { scatterBeaches } from './zone-beaches'
@@ -163,6 +164,8 @@ export interface OnMapLayers {
     smoothGround: boolean
     /** Trees or rock beside the mines already on the map. */
     mineSurround: boolean
+    /** The foot of the mountain ranges already on the map: small mountains, rocks and trees, and the notches filled (zone-mountain-rim.ts). */
+    mountainRim: boolean
     /** Bridges where an existing road crosses a straight river. */
     bridges: boolean
     /** Stones, tufts and reeds along rivers and at their mouths. */
@@ -827,6 +830,26 @@ async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, 
     const mountains = scatterWaterMountains({ sizeX, sizeZ, catalog, waterNodes, occupied: covered, allowed: inArea, rng, density: deco.density > 0 ? 1 : 0, nextTempId: () => state.nextTempId++ })
     additions.push(...mountains)
     added.decorations += mountains.length
+  }
+  // The foot of the mountains, last of the scenery: it sees the mountains the scenery and the frame have just added, and tops up what is still bare.
+  if (bf && area && bf.mountainRim) {
+    const mountainTiles = new Set<number>()
+    const occupied = new Set<number>()
+    const solidAnchors = new Set<number>()
+    const note = (sid: string, x: number, z: number, rotation: number | undefined): void => {
+      const solid = computeFootprintTiles(catalogById.get(sid), x, z, rotation).filter((c) => c.value !== 0 && c.x >= 0 && c.x < sizeX && c.z >= 0 && c.z < sizeZ)
+      for (const c of solid) { occupied.add(c.z * sizeX + c.x); if (sid.startsWith('mountain_') && c.value === 1) mountainTiles.add(c.z * sizeX + c.x) }
+      if (solid.length > 0) solidAnchors.add(z * sizeX + x)
+    }
+    for (const o of ctx.placedObjects) if (o.type === 0) note(o.sid, o.x, o.z, o.rotation)
+    for (const a of additions) note(a.sid, a.node % sizeX, Math.floor(a.node / sizeX), a.rotation)
+    // Anchors of environment objects with no solid cell (grass, flowers, ground stones): a rim object may share their tile.
+    const walkableAnchors = new Set<number>()
+    for (const o of ctx.placedObjects) if (o.type === 0 && catalogById.get(o.sid)?.category === 'environments' && !solidAnchors.has(o.node)) walkableAnchors.add(o.node)
+    for (const p of additions) if (catalogById.get(p.sid)?.category === 'environments' && !solidAnchors.has(p.node)) walkableAnchors.add(p.node)
+    const rim = scatterMountainRim({ sizeX, sizeZ, mountainTiles, occupied, walkableAnchors, catalogById, mapObjects: catalog.mapObjects, state, allowed: (n) => inArea(n) && !excluded.has(n), isWater: (n) => waterNodes.has(n), rng })
+    additions.push(...rim)
+    added.decorations += rim.length
   }
   if (deco && (deco.types.has('animals') || deco.types.has('fx'))) {
     const fauna = scatterKeeping(state, (scratch) => scatterZoneFauna({
