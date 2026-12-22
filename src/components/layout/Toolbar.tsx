@@ -1246,10 +1246,6 @@ export default function Toolbar({
                     <ImageIcon className="h-4 w-4 mr-2" />
                     {t('layout.toolbar.menu.renderObjectImages')}
                   </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => setTimeout(handleMapFromImageClick, 0)}>
-                    <AiMagic className="h-4 w-4 mr-2" />
-                    {t('layout.toolbar.menu.mapFromImage')}
-                  </DropdownMenuItem>
                   <DropdownMenuItem onClick={() => setTimeout(handleImportH3mClick, 0)}>
                     <FileInput className="h-4 w-4 mr-2" />
                     {t('layout.toolbar.menu.importH3Map')}
