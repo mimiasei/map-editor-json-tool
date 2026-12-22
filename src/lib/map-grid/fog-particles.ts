@@ -53,15 +53,15 @@ export function drawFog(ctx: CanvasRenderingContext2D, sprite: HTMLCanvasElement
   const puffs = tiles.length > DENSE_TILES ? 1 : PUFFS_PER_TILE
   for (const tile of tiles) {
     for (let p = 0; p < puffs; p++) {
-      const speed = 0.12 + rand(tile.node, p, 1) * 0.18
+      const speed = 0.3 + rand(tile.node, p, 1) * 0.4
       const angle = rand(tile.node, p, 2) * Math.PI * 2 + time * speed * (rand(tile.node, p, 3) < 0.5 ? -1 : 1)
-      const reach = 0.25 + rand(tile.node, p, 4) * 0.45
+      const reach = 0.4 + rand(tile.node, p, 4) * 0.7
       const cx = tile.x + 0.5 + Math.cos(angle) * reach
       const cy = tile.row + 0.5 + Math.sin(angle * 0.8) * reach * 0.7
       const size = 1.7 + rand(tile.node, p, 5) * 1.3
       // A slow wave across the map thins the fog in places, so a patch reads as cloud and not as an even sheet.
-      const patchy = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(cx * 0.8 + time * 0.15) * Math.sin(cy * 0.7 - time * 0.12))
-      const alpha = (0.045 + 0.025 * Math.sin(time * 0.35 + rand(tile.node, p, 6) * 6.28)) * (puffs === 1 ? 2 : 1) * patchy
+      const patchy = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(cx * 0.8 + time * 0.4) * Math.sin(cy * 0.7 - time * 0.33))
+      const alpha = (0.1 + 0.05 * Math.sin(time * 0.6 + rand(tile.node, p, 6) * 6.28)) * (puffs === 1 ? 2 : 1) * patchy
       ctx.globalAlpha = alpha
       ctx.drawImage(sprite, (cx - size / 2) * res, (cy - size / 2) * res, size * res, size * res)
     }

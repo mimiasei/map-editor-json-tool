@@ -15,7 +15,7 @@ export const FX_IMAGE_FILTER = 'contrast(4) saturate(0.7)'
 /** 0 to 1; the sparkle is white. */
 export const FX_SPARKLE_OPACITY = 0.75
 /** Sparkle size as a share of the icon (tile) size. */
-export const FX_SPARKLE_SIZE = 0.66
+export const FX_SPARKLE_SIZE = 0.33
 /** The dark outline keeps the white sparkle readable on light ground; 'none' removes it. */
 export const FX_SPARKLE_FILTER = 'drop-shadow(0 0 1px rgba(0,0,0,0.8))'
 
