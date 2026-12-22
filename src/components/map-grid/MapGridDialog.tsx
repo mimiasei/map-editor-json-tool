@@ -5265,7 +5265,9 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
               type="button"
               aria-label={vfxLabels[k]}
               aria-pressed={vfxKind === k}
-              onClick={() => {
+              onClick={(e) => {
+                // Radix closes a tooltip on click; the fireflies tooltip names the new colour, so it has to stay.
+                e.preventDefault()
                 if (k === 'fireflies' && vfxKind === 'fireflies') setFireflyIndex((i) => (i + 1) % FIREFLY_COLORS.length)
                 setVfxKind(k)
               }}
