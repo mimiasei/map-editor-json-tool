@@ -3229,7 +3229,10 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     const stagedTilesMap = paintStaged.size > 0 ? tilesMap.map((t, node) => paintStaged.get(node) ?? t) : tilesMap
     paintTerrainCanvas(ctx, sizeX, sizeZ, stagedTilesMap, waterMap, settings.terrainOpacity, undefined, 1 - textureStrength)
     // Occupied-tile pass: opaque group-color swatch on top, as before.
-    for (const [node, pick] of primaryByNode) {
+    for (const [node, top] of primaryByNode) {
+      // Fog drawn as particles has no swatch of its own: the object under it (if any) keeps its colour.
+      const pick = settings.fogParticles && isFogSid(top.primary.sid) ? stackByNode.get(node)?.find((p) => !isFogSid(p.primary.sid)) : top
+      if (!pick) continue
       const under = iconsVisibleForSwatch && settings.iconImagesEnabled && hasObjectRender(renderSidFor(pick.primary))
         ? underlayByNode.get(node)
         : undefined
@@ -3262,7 +3265,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
       }
     }
   }, [
-    canvasEl, primaryByNode, underlayByNode, tilesMap, waterMap, sizeX, sizeZ, settings.terrainOpacity, textureStrength,
+    canvasEl, primaryByNode, underlayByNode, stackByNode, settings.fogParticles, tilesMap, waterMap, sizeX, sizeZ, settings.terrainOpacity, textureStrength,
     settings.showElevationShading, elevationStroke, paintLevelStaged, elevationTintMap, paintStaged, iconsVisibleForSwatch, settings.iconImagesEnabled, renderIndex,
   ])
 
