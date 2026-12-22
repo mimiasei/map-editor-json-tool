@@ -23,3 +23,7 @@ Das Spiel lädt jede ZIP neben seiner Core.zip, und eine wiederholte Dialog-ID o
 ## Nach einem Spiel-Update {#updates}
 
 Ein Steam-Update kann ZIPs entfernen. Veröffentliche erneut, um sie wiederherzustellen.
+
+## Kartenidentität {#identity}
+
+Das Spiel unterscheidet Karten an einem Hash in der .map. Zwei Dateien mit demselben Hash verwirren es: Die Wahl der einen kann die andere laden, eine Kopie braucht also ihren eigenen. **Speichern unter** mit neuem Namen gibt der Kopie jetzt einen neuen Hash (im Spiel noch nicht getestet). Eine Karte mit demselben Titel wie eine andere gelistete wird aus der Liste ausgeblendet.

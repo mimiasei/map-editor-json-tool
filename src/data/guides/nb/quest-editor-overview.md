@@ -13,6 +13,7 @@ Klikk på **Oppdrag** (eller trykk Q). Sidepanelet lister oppdragene, deloppdrag
 - **Mal**: et ferdig oppdragsmønster.
 - **Skriptmaler**: skripting for klassiske H3-objekter som mangler i Olden Era.
 - **Historie**: en ferdig eller egendefinert historie med oppdrag, dialoger og valg.
+- **Ny fra mal**: en **Melding** eller en **Samtale**, laget i ett (se [Dialoger og handlinger](guide:dialogs-and-actions)).
 
 ## Sjekk og publiser {#check}
 
@@ -31,3 +32,12 @@ Klikk på **Oppdrag** (eller trykk Q). Sidepanelet lister oppdragene, deloppdrag
 9. [Historiebygger](guide:story-builder)
 10. [Teste kartet ditt](guide:testing-your-map)
 11. [Fallgruver og løsninger](guide:gotchas-and-workarounds)
+
+## Dialoger og egne data {#more}
+
+- [Dialoger og handlinger](guide:dialogs-and-actions)
+- [Egendefinerte spilldata](guide:custom-game-data)
+
+## Statistikk {#stats}
+
+**Statistikk** åpner **Kartstatistikk**: antall oppdrag, utløsere, handlinger, betingelser, tellere og avbrudd, en kompleksitetsscore per oppdrag (underoppdrag ×0,5 + utløsere + handlinger + betingelser ×0,5) og fakta om kartet. Klikk et oppdrag for å hoppe dit.

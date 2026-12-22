@@ -12,17 +12,15 @@ Die Aktion `Dialog` spielt einen Dialog anhand seiner ID ab. Die Aktion `RandomD
 
 ## Einen Dialog erstellen
 
-Verwenden Sie den **Dialog-Editor** (erreichbar über das Panel Dialoge oder die Verknüpfung „Dialog bearbeiten →“ in einer Dialog-Aktion). Jede Dialogfolie hat eine Text-Lokalisierungs-SID, einen optionalen Sprecher und optionale Porträtinfos.
+Öffne einen Dialog unter **Dialoge** in der Seitenleiste oder nutze **Dialog bearbeiten** in einer Dialog-Aktion. Für eine schnelle Nachricht oder ein Gespräch mit Antworten nimm **Neu aus Vorlage**. Siehe [Dialoge und Aktionen](guide:dialogs-and-actions).
 
-Alle Folientext-SIDs müssen über den Dialog **Lokalisierung** zur Lokalisierung Ihrer Karte hinzugefügt werden.
+Folientexte sind Lokalisierungstoken; bearbeite sie im Lokalisierungsdialog.
 
 ## Die Dialog-Aktion verwenden
 
-Fügen Sie einem beliebigen Auslöser eine Aktion `Dialog` hinzu. Setzen Sie den **Dialogschlüssel** auf die exakte SID des von Ihnen erstellten Dialogs.
+Füge einem Auslöser eine `Dialog`-Aktion hinzu und setze den **Dialogschlüssel** auf die SID des Dialogs. Er wird ausgelöst, wenn die Bedingungen des Auslösers erfüllt sind.
 
-Der Dialog feuert, wenn die Bedingungen des Auslösers erfüllt sind.
-
-> **Note:** Der Dialog und alle seine Lokalisierungstokens müssen in Ihrem Karten-ZIP enthalten sein. Nutzen Sie **ZIP exportieren**, um alles zusammen zu bündeln.
+> **Hinweis:** Der Dialog und seine Token gelangen mit **Veröffentlichen** ins Spiel.
 
 ## Dialoge bei Objektinteraktion
 
@@ -36,8 +34,6 @@ Der Dialog feuert vor der Standardinteraktion mit dem Objekt (Schatz aufnehmen, 
 
 ## Dialoge im Karten-ZIP mitliefern
 
-Das Spiel liest Dialoge aus dem Ordner `DB/dialogs/` des Karten-ZIPs. Der Editor verwaltet diese für Sie: Wenn Sie **ZIP exportieren** verwenden, werden alle über den Dialog-Editor hinzugefügten Dialoge automatisch aufgenommen.
+Das Spiel liest Dialoge aus dem ZIP der Karte, in `DB/dialogs/`. **Veröffentlichen** schreibt sie für dich; lege keine Dialogdateien von Hand ab.
 
-Legen Sie Dialogdateien nicht von Hand im ZIP ab — der Editor kümmert sich um die Struktur.
-
-> **Warning:** Wenn Sie eine Dialog-ID referenzieren, die im ZIP nicht existiert, überspringt das Spiel sie stillschweigend ohne Fehler. Testen Sie Dialogauslöser immer im Spiel.
+> **Warnung:** Verweist du auf eine Dialog-ID, die nicht im ZIP ist, überspringt das Spiel sie stillschweigend, ohne Fehler. Teste Dialogauslöser im Spiel.

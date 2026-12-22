@@ -92,3 +92,7 @@ Check the result with **Validate** and **Fairness**.
 ## Add to an existing map {#generate-on-map}
 
 **Generate on map** adds generated decorations and interactables to the map you have open.
+
+## Bans {#bans}
+
+**Banned factions** get no start town and no neutral town; a start on such land gets a random allowed faction. **Banned spells** and **Banned artifacts** open a list with tabs, filters and search; tick what the map must not contain.

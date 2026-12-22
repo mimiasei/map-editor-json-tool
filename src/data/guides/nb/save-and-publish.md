@@ -23,3 +23,7 @@ Spillet laster hver ZIP ved siden av Core.zip, og en gjentatt dialog-ID eller te
 ## Etter en spilloppdatering {#updates}
 
 En Steam-oppdatering kan fjerne ZIP-filer. Publiser på nytt for å gjenopprette dem.
+
+## Kartets identitet {#identity}
+
+Spillet skiller kart på en hash i .map-filen. To filer med samme hash forvirrer det: å velge den ene kan laste den andre, så en kopi trenger sin egen. **Lagre som** med nytt navn gir nå kopien ny hash (ikke testet i spillet ennå). Et kart med samme tittel som et annet oppført kart skjules fra listen.

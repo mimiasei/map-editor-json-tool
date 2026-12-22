@@ -23,3 +23,7 @@ Le jeu charge chaque ZIP à côté de son Core.zip, et un id de dialogue ou un j
 ## Après une mise à jour du jeu {#updates}
 
 Une mise à jour Steam peut supprimer des ZIP. Publiez à nouveau pour les rétablir.
+
+## Identité de la carte {#identity}
+
+Le jeu distingue les cartes par un hash dans le .map. Deux fichiers au même hash le troublent : choisir l'un peut charger l'autre, donc une copie doit avoir le sien. **Sauvegarder sous** avec un nouveau nom donne maintenant un nouveau hash à la copie (pas encore testé en jeu). Une carte au même titre qu'une autre carte listée est masquée de la liste.

@@ -42,6 +42,10 @@ Male Biome, Seen, Flüsse, Straßen, Städte (eine Spielerstadt pro Spieler, **Z
 
 Nennt der Plan Königreiche und das Bild hat keine Spielerstädte dafür, fügt Erstellen sie hinzu, auf Land nahe der Position der jeweiligen Zone. Dein Bild bleibt unverändert. Eine fertige Karte öffnet das Fenster „Karte fertig“ mit dem Hinzugefügten: **Im Kartenraster öffnen** zum Bearbeiten, oder **Ebenen anpassen** für die Einstellungen von Auf der Karte generieren. Im Spiel ungetestet.
 
+## Erst Plan, dann Karte {#create-plan}
+
+Hat die Beschreibung noch keinen Plan, heißt die Schaltfläche **Plan erstellen**: Sie plant zuerst und öffnet den Plan zur Prüfung, dann baut **Karte erstellen** die Karte.
+
 ## Die Karte beschreiben {#describe}
 
 In **Auf dieser Karte generieren** funktioniert das Feld **Karte beschreiben (optional)** wie bei einer Zufallskarte, und mit einem Bild hinter der Karte lässt **Auch das Bild hinter der Karte senden, damit der Plan ihm folgt** Gemini es ebenfalls lesen. Der Plan gibt dann jeder Zone eine Position auf dem Bild, die den Regionen der Karte zugeordnet wird. **Diesen Plan auf der Karte verwenden** behält ihn, bis du auf **Karte fertigstellen** klickst: Wachen skalieren mit der Gefahr jeder Zone, Städte und Helden bekommen ihre Namen, und das Ziel, die gegnerische Festung, zusätzliche Helden, Gegenstände und die Geschichte kommen hinzu; auch die Mengen (Schätze, Stätten, Wachen) folgen dem Plan. Land, Wasser und Biome kommen immer aus dem Bild selbst. Nur Gemini liest Bilder; das Bild wird auf 1024 px verkleinert und nicht gespeichert. Im Spiel ungetestet.

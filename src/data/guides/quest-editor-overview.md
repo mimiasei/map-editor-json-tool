@@ -13,6 +13,7 @@ Click **Quests** (or press Q). The sidebar lists your quests, subquests, trigger
 - **Template**: a ready quest pattern.
 - **Script Templates**: scripting for classic H3 objects Olden Era lacks.
 - **Story**: a ready-made or custom story with quests, dialogs and choices.
+- **New from template**: a **Message** or a **Conversation**, made in one go (see [Dialogs and actions](guide:dialogs-and-actions)).
 
 ## Check and publish {#check}
 
@@ -31,3 +32,12 @@ Click **Quests** (or press Q). The sidebar lists your quests, subquests, trigger
 9. [Story Builder](guide:story-builder)
 10. [Testing your map](guide:testing-your-map)
 11. [Gotchas](guide:gotchas-and-workarounds)
+
+## Dialogs and custom data {#more}
+
+- [Dialogs and actions](guide:dialogs-and-actions)
+- [Custom game data](guide:custom-game-data)
+
+## Statistics {#stats}
+
+**Statistics** opens **Map Statistics**: counts of quests, triggers, actions, conditions, counters and interruptions, a complexity score per quest (subquests ×0.5 + triggers + actions + conditions ×0.5) and facts about the map. Click a quest to jump to it.

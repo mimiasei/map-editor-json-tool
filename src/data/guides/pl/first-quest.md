@@ -8,13 +8,11 @@ order: 2
 
 Proste zadanie: gracz musi pokonać konkretny oddział neutralny. Gdy to zrobi, otrzymuje złoto, a zadanie zostaje ukończone.
 
-Możesz użyć szablonu **Simple Kill Quest** (Plik → Nowy z szablonu), aby wczytać gotową wersję tego wzorca.
+Możesz użyć szablonu **Simple Kill Quest** (**Nowy z szablonu**), aby wczytać gotową wersję tego wzorca.
 
 ## Krok 1: Dodaj licznik
 
 Otwórz kartę **Liczniki** i dodaj nowy licznik. Nadaj mu opisowy SID, np. `quest_target_killed`. Ustaw wartość początkową na `0`.
-
-> **Note:** Edytor map nie pokazuje liczników — istnieją tylko w JSON-ie. Gra odczytuje je i śledzi poprawnie w trakcie działania.
 
 ## Krok 2: Utwórz zadanie
 
@@ -53,10 +51,8 @@ Otwórz okno **Lokalizacja** i dodaj tokeny:
 - `kill_quest_name` → `'Hunt the Dragon'`
 - `kill_quest_desc` → `'A dragon has been terrorizing the region. Defeat it.'`
 
-Te tokeny trafiają do pliku `customMaps.json` Twojej mapy przy eksporcie ZIP-a.
+Te tokeny trafiają do gry przez **Opublikuj**.
 
 ## Krok 8: Przetestuj
 
-Wyeksportuj JSON projektu (Zapisz jako), umieść go przy swojej mapie i wczytaj mapę w grze. Prawidłowy przebieg opisuje [Testowanie mapy](guide:testing-your-map).
-
-> **Warning:** Edytor map NIE pokazuje zmian zadań ani liczników wizualnie. Musisz wczytać mapę w grze, aby sprawdzić, czy logika działa.
+Zapisz (Ctrl+S), kliknij **Opublikuj** i wczytaj mapę w grze. Przebieg opisuje [Testowanie mapy](guide:testing-your-map).

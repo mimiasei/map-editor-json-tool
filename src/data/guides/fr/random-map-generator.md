@@ -92,3 +92,7 @@ Vérifiez le résultat avec **Valider** et **Équité**.
 ## Ajouter à une carte existante {#generate-on-map}
 
 **Générer sur la carte** ajoute décors et objets interactifs générés à la carte ouverte.
+
+## Interdictions {#bans}
+
+Les **Factions interdites** n'ont ni ville de départ ni ville neutre ; un départ sur ces terres reçoit une faction autorisée au hasard. **Sorts bannis** et **Artefacts bannis** ouvrent une liste avec onglets, filtres et recherche ; cochez ce que la carte ne doit pas contenir.

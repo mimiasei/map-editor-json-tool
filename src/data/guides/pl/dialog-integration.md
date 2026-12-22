@@ -12,17 +12,15 @@ Akcja `Dialog` odtwarza dialog o podanym ID. Akcja `RandomDialog` odtwarza losow
 
 ## Tworzenie dialogu
 
-Użyj **Edytora dialogów** (dostępnego z panelu Dialogi lub przez skrót „Edytuj dialog →” w akcji Dialog). Każdy slajd dialogu ma SID tekstu lokalizacji, opcjonalnego mówcę i opcjonalne dane portretu.
+Otwórz dialog w sekcji **Dialogi** na pasku bocznym albo użyj **Edytuj dialog** w akcji Dialog. Do szybkiej wiadomości lub rozmowy z odpowiedziami użyj **Nowy z szablonu**. Zobacz [Dialogi i akcje](guide:dialogs-and-actions).
 
-Wszystkie SID-y tekstów slajdów trzeba dodać do lokalizacji mapy w oknie **Lokalizacja**.
+Teksty slajdów to tokeny lokalizacji; edytuj je w oknie lokalizacji.
 
 ## Użycie akcji Dialog
 
-Dodaj akcję `Dialog` do dowolnego wyzwalacza. Ustaw **Klucz dialogu** na dokładny SID utworzonego dialogu.
+Dodaj akcję `Dialog` do wyzwalacza i ustaw **Klucz dialogu** na SID dialogu. Uruchamia się, gdy warunki wyzwalacza są spełnione.
 
-Dialog uruchamia się, gdy spełnione są warunki wyzwalacza.
-
-> **Note:** Dialog i wszystkie jego tokeny lokalizacji muszą być zawarte w pliku ZIP mapy. Użyj **Eksportuj ZIP**, aby spakować wszystko razem.
+> **Uwaga:** Dialog i jego tokeny trafiają do gry przez **Opublikuj**.
 
 ## Dialogi interakcji z obiektem
 
@@ -36,8 +34,6 @@ Dialog uruchamia się przed domyślną interakcją z obiektem (zebranie skarbu, 
 
 ## Dołączanie dialogów do ZIP-a mapy
 
-Gra odczytuje dialogi z folderu `DB/dialogs/` w ZIP-ie mapy. Edytor zarządza tym za Ciebie: przy użyciu **Eksportuj ZIP** wszystkie dialogi dodane w Edytorze dialogów są dołączane automatycznie.
+Gra czyta dialogi z ZIP-a mapy, w `DB/dialogs/`. **Opublikuj** zapisuje je za ciebie; nie umieszczaj plików dialogów ręcznie.
 
-Nie umieszczaj plików dialogów w ZIP-ie ręcznie — edytor zadba o strukturę.
-
-> **Warning:** Jeśli odwołasz się do ID dialogu, którego nie ma w ZIP-ie, gra po cichu go pominie, bez żadnego błędu. Zawsze testuj wyzwalacze dialogów w grze.
+> **Ostrzeżenie:** Jeśli podasz id dialogu, którego nie ma w ZIP-ie, gra pominie go po cichu, bez błędu. Testuj wyzwalacze dialogów w grze.

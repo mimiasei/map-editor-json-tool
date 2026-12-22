@@ -4,30 +4,23 @@ category: troubleshooting
 order: 1
 ---
 
-## Kartredigereren gjenspeiler ikke JSON-endringer
+## Oppdrag vises ikke i HoMM:OE-kartredigereren
 
-Dette er det viktigste å forstå: **endringer du gjør i denne redigereren — oppdragslogikk, tellere, utløsere — er usynlige i HoMM:OE-kartredigereren.** Kartredigereren viser bare det visuelle laget (terreng, objekter, helter på kartet).
+Oppdragslogikk, tellere og utløsere ligger i .map-filen, men spillets egen kartredigerer viser bare det visuelle laget (terreng, objekter, helter). Spillet leser oppdragene under kjøring.
 
-JSON-endringene dine leses av **spillmotoren under kjøring**, ikke av kartredigereren.
+> **Advarsel:** For å se oppdragene virke, spill kartet i spillet. Ikke forvent dem i spillets kartredigerer.
 
-> **Warning:** Ikke åpne den lagrede kartfilen i HoMM:OE-kartredigereren og forvent å se oppdragslogikk. Du vil bare se det visuelle laget. Spillet leser JSON-en riktig under kjøring.
+## Testflyten
 
-## Testarbeidsflyten
+1. Gjør endringene i denne redigereren
+2. Lagre (Ctrl+S), og klikk **Publiser**
+3. Start spillet og last kartet
+4. Test scenarioet, og gjenta
+5. Hvis noe ikke kjører, send linjene fra `Player.log`
 
-Riktig arbeidsflyt for å teste oppdragslogikk:
+## Hvor oppdragene er lagret
 
-1. Gjør endringene dine i denne redigereren
-2. **Lagre som** (eller Eksporter) for å få den oppdaterte JSON-filen
-3. Bytt ut scenario-JSON-en i kartfilen din (eller plasser den der spillet forventer den)
-4. Last kartet i HoMM:OE
-5. Test det aktuelle scenarioet i spillet
-6. Gjenta
-
-## Finne scenario-JSON-en i et kart
-
-En `.homm`-kartfil er en ZIP. Pakk den ut og finn `scenario.json` (eller en tilsvarende navngitt fil) i roten eller mappen `DB/`. Bytt den ut med den oppdaterte JSON-en din, og pakk så arkivet til ZIP igjen.
-
-> **Note:** Ta vare på en sikkerhetskopi av det opprinnelige kartet før du bytter ut filer.
+Lagre og **Publiser** skriver oppdragene inn i selve .map-filen. .json-filen ved siden av er redigererens egen kopi; spillet leser den ikke. Ikke pakk ut eller rediger kartet for hånd. Første lagring beholder en .bak-kopi av originalen.
 
 ## Bruk validering først
 

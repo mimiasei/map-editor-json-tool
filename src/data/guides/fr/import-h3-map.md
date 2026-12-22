@@ -16,6 +16,10 @@ Chargez d'abord les données du jeu (**Plus** → **Données du jeu**). Cliquez 
 - Les événements chronométrés deviennent des quêtes. Un événement destiné à certains joueurs ne leur est montré qu'à eux (non testé dans le jeu).
 - Une dernière passe de correction automatique déplace les objets qui bloquent entrées ou passages.
 
+## Navires et îles {#ships}
+
+Olden Era n'a pas de bateaux, donc chaque chantier naval devient un portail sur son île, et chaque île reçoit une paire de portails à double sens vers une île centrale. Un héros peut ainsi atteindre chaque île, comme avec un navire. Pas testé en jeu.
+
 ## Table de correspondance {#mapping}
 
 **Plus** → **Correspondance des objets H3** montre en quel objet d'Olden Era chaque objet H3 devient. Vos modifications sont conservées et servent à l'import suivant.

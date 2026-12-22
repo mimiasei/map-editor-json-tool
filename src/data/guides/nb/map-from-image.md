@@ -42,6 +42,10 @@ Mal biomer, innsjøer, elver, veier, byer (én spillerby per spiller, **Tilfeldi
 
 Når planen nevner kongedømmer og bildet ikke har spillerbyer til dem, legger Opprett dem til, på land nær der planen plasserer hver sone. Bildet ditt endres ikke. Et ferdig kart åpner panelet «Kartet er klart» med det som ble lagt til: **Åpne i Kartrutenett** for å redigere, eller **Juster lagene** for innstillingene i Generer på kartet. Ikke testet i spillet.
 
+## Først plan, så kart {#create-plan}
+
+Har beskrivelsen ingen plan ennå, heter knappen **Lag plan**: den planlegger først og åpner planen for gjennomgang, så bygger **Lag kart** kartet.
+
 ## Beskriv kartet {#describe}
 
 I **Generer på dette kartet** virker **Beskriv kartet (valgfritt)**-boksen som for et tilfeldig kart, og med et bilde bak kartet lar **Send også bildet bak kartet, så planen følger det** Gemini lese det også. Planen gir da hver sone en posisjon på bildet, som kobles til kartets regioner. **Bruk denne planen på kartet** beholder den til du klikker **Fullfør kartet**: vakter skaleres med faren i hver sone, byer og helter får navnene sine, og målet, fiendens festning, ekstra helter, gjenstander og historien legges til; mengdene (skatt, steder, vakter) følger også planen. Land, vann og biomer kommer alltid fra selve bildet. Bare Gemini leser bilder; bildet krympes til 1024 px og lagres ikke. Ikke testet i spillet.

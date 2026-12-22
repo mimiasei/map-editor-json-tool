@@ -38,3 +38,7 @@ Siehe [Kartenraster – Grundlagen](guide:map-grid-basics#settings).
 ## Updates {#updates}
 
 **Mehr** → **Nach Updates suchen…** sucht nach einer neuen Version. **Neuigkeiten** auf der Startseite zeigt die Änderungen.
+
+## Spielbilder {#thumbnails}
+
+**Spiel-Miniaturen extrahieren** kopiert die Symbole des Spiels aus seinem Installationsordner, damit Auswahllisten Bilder zeigen. Lade zuerst die Spieldaten.

@@ -12,17 +12,15 @@ Handlingen `Dialog` spiller av en dialog etter ID. Handlingen `RandomDialog` spi
 
 ## Opprette en dialog
 
-Bruk **Dialogredigereren** (nås fra Dialoger-panelet eller via snarveien «Rediger dialog →» i en Dialog-handling). Hvert dialoglysbilde har en tekst-lokaliserings-SID, en valgfri taler og valgfri portrettinfo.
+Åpne en dialog under **Dialoger** i sidefeltet, eller bruk **Rediger dialog** i en Dialog-handling. For en rask melding eller en samtale med svar, bruk **Ny fra mal**. Se [Dialoger og handlinger](guide:dialogs-and-actions).
 
-Alle SID-er for lysbildetekst må legges til i kartets lokalisering via dialogen **Lokalisering**.
+Lysbildetekster er lokaliseringstokener; rediger dem i lokaliseringsdialogen.
 
 ## Bruke Dialog-handlingen
 
-Legg til en `Dialog`-handling i en hvilken som helst utløser. Sett **Dialognøkkel** til den nøyaktige SID-en til dialogen du opprettet.
+Legg en `Dialog`-handling til en utløser og sett **Dialognøkkel** til dialogens SID. Den utløses når betingelsene er oppfylt.
 
-Dialogen utløses når utløserens betingelser er oppfylt.
-
-> **Note:** Dialogen og alle lokaliseringstokenene må være med i kart-ZIP-en din. Bruk **Eksporter ZIP** for å pakke alt sammen.
+> **Merk:** Dialogen og tokenene kommer til spillet med **Publiser**.
 
 ## Dialoger ved objektsamhandling
 
@@ -36,8 +34,6 @@ Dialogen utløses før standard objektsamhandling (skatteopptak, kamp osv.).
 
 ## Ta med dialoger i kart-ZIP-en
 
-Spillet leser dialoger fra mappen `DB/dialogs/` i kart-ZIP-en. Redigereren styrer dette for deg: når du bruker **Eksporter ZIP**, tas alle dialoger lagt til via Dialogredigereren automatisk med.
+Spillet leser dialoger fra kartets ZIP, i `DB/dialogs/`. **Publiser** skriver dem for deg; ikke legg dialogfiler inn for hånd.
 
-Ikke plasser dialogfiler manuelt i ZIP-en — redigereren håndterer strukturen.
-
-> **Warning:** Hvis du refererer til en dialog-ID som ikke finnes i ZIP-en, hopper spillet stille over den uten feilmelding. Test alltid dialogutløsere i spillet.
+> **Advarsel:** Refererer du til en dialog-id som ikke finnes i ZIP-en, hopper spillet stille over den, uten feil. Test dialogutløsere i spillet.

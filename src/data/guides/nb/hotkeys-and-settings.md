@@ -38,3 +38,7 @@ Se [Kartrutenett – grunnleggende](guide:map-grid-basics#settings).
 ## Oppdateringer {#updates}
 
 **Mer** → **Se etter oppdateringer…** ser etter en ny versjon. **Hva er nytt** på startskjermen viser endringene.
+
+## Spillbilder {#thumbnails}
+
+**Trekk ut spillminiatyrer** kopierer spillets ikoner fra installasjonsmappen, så nedtrekkslister viser bilder. Last spilldataene først.

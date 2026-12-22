@@ -4,30 +4,23 @@ category: troubleshooting
 order: 1
 ---
 
-## Edytor map nie odzwierciedla zmian w JSON
+## Zadania nie są widoczne w edytorze map HoMM:OE
 
-To najważniejsza rzecz do zrozumienia: **zmiany wprowadzane w tym edytorze — logika zadań, liczniki, wyzwalacze — są niewidoczne w edytorze map HoMM:OE.** Edytor map pokazuje wyłącznie warstwę wizualną (teren, obiekty, bohaterów na mapie).
+Logika zadań, liczniki i wyzwalacze są zapisane w pliku .map, ale edytor map w grze pokazuje tylko warstwę wizualną (teren, obiekty, bohaterów). Gra czyta zadania w trakcie działania.
 
-Twoje zmiany w JSON odczytuje **silnik gry w trakcie działania**, a nie edytor map.
+> **Ostrzeżenie:** Aby zobaczyć działanie zadań, zagraj w mapę w grze. Nie szukaj ich w edytorze map gry.
 
-> **Warning:** Nie otwieraj zapisanego pliku mapy w edytorze map HoMM:OE w oczekiwaniu, że zobaczysz logikę zadań. Zobaczysz tylko warstwę wizualną. Gra poprawnie odczytuje JSON w trakcie działania.
-
-## Przebieg testowania
-
-Prawidłowy sposób testowania logiki zadań:
+## Przebieg testu
 
 1. Wprowadź zmiany w tym edytorze
-2. Użyj **Save As** (lub Export), aby uzyskać zaktualizowany plik JSON
-3. Podmień JSON scenariusza w pliku mapy (albo umieść go tam, gdzie gra go oczekuje)
-4. Wczytaj mapę w HoMM:OE
-5. Przetestuj odpowiedni scenariusz w grze
-6. Powtarzaj
+2. Zapisz (Ctrl+S), potem kliknij **Opublikuj**
+3. Uruchom grę i wczytaj mapę
+4. Przetestuj scenariusz i powtórz
+5. Jeśli coś się nie wykonuje, wyślij linie z `Player.log`
 
-## Gdzie jest JSON scenariusza w mapie
+## Gdzie są zapisane zadania
 
-Plik mapy `.homm` to archiwum ZIP. Rozpakuj go i znajdź `scenario.json` (lub plik o podobnej nazwie) w katalogu głównym albo w folderze `DB/`. Zastąp go zaktualizowanym JSON-em, a następnie spakuj archiwum ponownie.
-
-> **Note:** Zachowaj kopię zapasową oryginalnej mapy przed podmianą plików.
+Zapis i **Opublikuj** wpisują zadania do samego pliku .map. Plik .json obok to własna kopia edytora; gra go nie czyta. Nie rozpakowuj ani nie edytuj mapy ręcznie. Pierwszy zapis zachowuje kopię .bak oryginału.
 
 ## Najpierw walidacja
 

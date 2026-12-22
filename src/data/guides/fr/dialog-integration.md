@@ -12,17 +12,15 @@ L'action `Dialog` joue un dialogue à partir de son ID. L'action `RandomDialog` 
 
 ## Créer un dialogue
 
-Utilisez l'**Éditeur de dialogues** (accessible depuis le panneau Dialogues ou par le raccourci « Modifier le dialogue → » d'une action Dialog). Chaque diapositive a un SID de localisation pour son texte, un orateur facultatif et des informations de portrait facultatives.
+Ouvrez un dialogue sous **Dialogues** dans la barre latérale, ou utilisez **Modifier le dialogue** dans une action Dialog. Pour un message rapide ou une conversation avec réponses, utilisez **Nouveau à partir d'un modèle**. Voir [Dialogues et actions](guide:dialogs-and-actions).
 
-Tous les SID de texte des diapositives doivent être ajoutés à la localisation de votre carte via la boîte de dialogue **Localisation**.
+Les textes des diapositives sont des jetons de localisation ; modifiez-les dans la boîte de localisation.
 
 ## Utiliser l'action Dialog
 
-Ajoutez une action `Dialog` à n'importe quel déclencheur. Réglez le champ **Dialog key** sur le SID exact du dialogue que vous avez créé.
+Ajoutez une action `Dialog` à un déclencheur et réglez la **clé du dialogue** sur le SID du dialogue. Il se déclenche quand les conditions du déclencheur sont remplies.
 
-Le dialogue se déclenche quand les conditions du déclencheur sont remplies.
-
-> **Note:** Le dialogue et tous ses jetons de localisation doivent être inclus dans le ZIP de votre carte. Utilisez **Exporter le ZIP** pour tout regrouper.
+> **Remarque :** Le dialogue et ses jetons arrivent dans le jeu avec **Publier**.
 
 ## Dialogues d'interaction avec un objet
 
@@ -36,8 +34,6 @@ Le dialogue se déclenche avant l'interaction par défaut avec l'objet (ramassag
 
 ## Inclure les dialogues dans le ZIP de la carte
 
-Le jeu lit les dialogues dans le dossier `DB/dialogs/` du ZIP de la carte. L'éditeur s'en charge pour vous : quand vous utilisez **Exporter le ZIP**, tous les dialogues ajoutés avec l'Éditeur de dialogues sont inclus automatiquement.
+Le jeu lit les dialogues dans le ZIP de la carte, sous `DB/dialogs/`. **Publier** les écrit pour vous ; ne placez pas de fichiers de dialogue à la main.
 
-Ne placez pas les fichiers de dialogue à la main dans le ZIP : l'éditeur gère la structure.
-
-> **Warning:** Si vous référencez un ID de dialogue qui n'existe pas dans le ZIP, le jeu l'ignore silencieusement, sans erreur. Testez toujours les déclencheurs de dialogue dans le jeu.
+> **Avertissement :** Si vous citez un id de dialogue absent du ZIP, le jeu l'ignore sans erreur. Testez les déclencheurs de dialogue en jeu.

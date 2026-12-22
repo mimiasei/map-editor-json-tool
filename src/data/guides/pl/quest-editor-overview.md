@@ -13,6 +13,7 @@ Kliknij **Zadania** (lub naciśnij Q). Pasek boczny wypisuje twoje zadania, podz
 - **Szablon**: gotowy wzór zadania.
 - **Szablony skryptów**: skrypty dla klasycznych obiektów H3, których brakuje w Olden Era.
 - **Historia**: gotowa lub własna historia z zadaniami, dialogami i wyborami.
+- **Nowy z szablonu**: **Wiadomość** lub **Rozmowa**, tworzona za jednym razem (zobacz [Dialogi i akcje](guide:dialogs-and-actions)).
 
 ## Sprawdź i opublikuj {#check}
 
@@ -31,3 +32,12 @@ Kliknij **Zadania** (lub naciśnij Q). Pasek boczny wypisuje twoje zadania, podz
 9. [Kreator opowieści](guide:story-builder)
 10. [Testowanie mapy](guide:testing-your-map)
 11. [Pułapki i obejścia](guide:gotchas-and-workarounds)
+
+## Dialogi i własne dane {#more}
+
+- [Dialogi i akcje](guide:dialogs-and-actions)
+- [Własne dane gry](guide:custom-game-data)
+
+## Statystyki {#stats}
+
+**Statystyki** otwierają **Statystyki mapy**: liczby zadań, wyzwalaczy, akcji, warunków, liczników i przerwań, ocenę złożoności każdego zadania (podzadania ×0,5 + wyzwalacze + akcje + warunki ×0,5) i dane o mapie. Kliknij zadanie, by do niego przejść.
