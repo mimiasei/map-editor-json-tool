@@ -16,7 +16,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useBackgroundImageStore } from '@/store/useBackgroundImageStore'
 import { findMapObject } from '@/lib/catalog/map-object-lookup'
 import { localName } from '@/lib/catalog/local-name'
-import type { PointerEvent as ReactPointerEvent, WheelEvent as ReactWheelEvent, MouseEvent as ReactMouseEvent } from 'react'
+import type { PointerEvent as ReactPointerEvent, WheelEvent as ReactWheelEvent, MouseEvent as ReactMouseEvent, ReactNode } from 'react'
 import { Group, Panel, Separator } from 'react-resizable-panels'
 import type { PanelImperativeHandle } from 'react-resizable-panels'
 import { Button } from '@/components/ui/button'
@@ -185,7 +185,6 @@ import {
     TrendingUpDown,
     Landmark,
     Swords,
-    ImageIcon,
     Users,
     Gem,
     LandPlot,
@@ -198,7 +197,15 @@ import {
   FilterReset,
   Cancel,
   RectSelect,
+  Sparkle,
+  Cloud,
+  CloudFog,
+  Swarm,
+  Flame,
+  Lightbulb,
+  SunMedium,
 } from '@/components/ui/icons'
+import { FIREFLY_COLORS, VFX_KINDS, vfxSid, type VfxKind } from '@/lib/map-grid/vfx-brush'
 import { sampleResource } from '@/lib/map-grid/resource-pool'
 import { cn } from '@/lib/utils'
 import { useTranslation, Trans } from 'react-i18next'
@@ -907,7 +914,10 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   const [treeAllowHighContrast, setTreeAllowHighContrast] = useState(false)
   // The Walkables brush (flower icon) is the Trees brush fed ground cover instead of trees: it shares the active flag, drag, bucket and
   // preview code, and only the pool and these two settings differ.
-  const [treeKind, setTreeKind] = useState<'trees' | 'flowers'>('trees')
+  const [treeKind, setTreeKind] = useState<'trees' | 'flowers' | 'vfx'>('trees')
+  // The VFX brush (sparkle icon) is the same tool again: every painted tile gets the chosen effect instead of a sampled decoration.
+  const [vfxKind, setVfxKind] = useState<VfxKind>('fog')
+  const [fireflyIndex, setFireflyIndex] = useState(0)
   const [flowerBiomePurity, setFlowerBiomePurity] = useState(0.9)
   const [flowerAllowHighContrast, setFlowerAllowHighContrast] = useState(false)
   // Walkables brush: chance a placed walkable is actual grass (isGrassSid) instead of flowers/mushrooms.
@@ -1043,6 +1053,14 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     [catalog],
   )
   const sampleTreeAdditions = useCallback((nodes: number[], decided?: ReadonlyMap<number, string | null>): { node: number; sid: string }[] => {
+    if (treeKind === 'vfx') {
+      const sid = vfxSid(vfxKind, fireflyIndex)
+      // A tile that already has this effect is skipped, so painting twice does not stack copies.
+      return nodes
+        .filter((n) => !decided?.has(n) && !stackByNode.get(n)?.some((p) => p.primary.sid === sid))
+        .map((node) => ({ node, sid }))
+        .filter((a) => placeableInArea(a.sid, a.node))
+    }
     const pools = treeKind === 'flowers' ? walkablePools : treePools
     if (!pools || nodes.length === 0) return []
     const distances = computeFuzzyDistances(nodes, sizeX)
@@ -1054,7 +1072,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
       ? { crossBiomeChance: 1 - flowerBiomePurity, allowHighContrastBiomes: flowerAllowHighContrast, walkableOnly: onFuzzyEdge }
       : { crossBiomeChance: 1 - treeBiomePurity, allowHighContrastBiomes: treeAllowHighContrast, walkableOnly: onFuzzyEdge })
     return (treeKind === 'flowers' ? rebalanceGrass(sampled, pools, flowerGrassChance) : sampled).filter((a) => placeableInArea(a.sid, a.node))
-  }, [treeKind, treePools, walkablePools, sizeX, tilesMap, treeBiomePurity, treeAllowHighContrast, flowerBiomePurity, flowerAllowHighContrast, flowerGrassChance])
+  }, [treeKind, vfxKind, fireflyIndex, stackByNode, treePools, walkablePools, sizeX, tilesMap, treeBiomePurity, treeAllowHighContrast, flowerBiomePurity, flowerAllowHighContrast, flowerGrassChance])
   const [treeStaged, setTreeStaged] = useState<{ node: number; sid: string }[]>([])
   const treeDecidedRef = useRef(new Map<number, string | null>())
   const previewTreeStroke = useCallback((nodes: number[]) => {
@@ -1064,7 +1082,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   const commitTreeStroke = useCallback((nodes?: number[]) => {
     const additions = nodes ? sampleTreeAdditions(nodes) : treeStaged
     if (additions.length === 0) return
-    applyEdit({ kind: 'paintObjects', additions, deletions: [] }, treeKind === 'flowers' ? 'scatter walkables' : 'scatter trees')
+    applyEdit({ kind: 'paintObjects', additions, deletions: [] }, treeKind === 'flowers' ? 'scatter walkables' : treeKind === 'vfx' ? 'paint vfx' : 'scatter trees')
     treeDecidedRef.current.clear()
     setTreeStaged([])
   }, [treeStaged, sampleTreeAdditions, applyEdit, treeKind])
@@ -4559,6 +4577,14 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   // A dialog opened elsewhere (the Toolbar's Validate, Publish, New Map...) ends the tool in use, so no tool toaster stays open behind it.
   const closeToolsRef = useRef<() => void>(() => {})
   closeToolsRef.current = () => { stopAllTools(); stopCopyMode() }
+  // The image map tool lives in the app toolbar's More menu.
+  const imageMapRef = useRef<() => void>(() => {})
+  imageMapRef.current = () => { stopAllTools(); void handleLoadImageMapping() }
+  useEffect(() => {
+    const onImageMap = () => imageMapRef.current()
+    window.addEventListener('oe:image-map', onImageMap)
+    return () => window.removeEventListener('oe:image-map', onImageMap)
+  }, [])
   useEffect(() => {
     const onCloseTools = () => closeToolsRef.current()
     window.addEventListener('oe:close-tools', onCloseTools)
@@ -5212,6 +5238,42 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   }, [brushToolActive, hoveredNode, brushRadius, brushDisperse, sizeX, sizeZ, areaMask, beautifyStroke])
 
   // The settings of whichever brush tool is armed, in one floating panel (PaintToaster) instead of controls spread over the toolbar.
+  const vfxIcons: Record<VfxKind, ReactNode> = {
+    fog: <CloudFog className="h-4 w-4" />,
+    smoke: <Cloud className="h-4 w-4" />,
+    fireflies: <Swarm className="h-4 w-4" style={{ color: FIREFLY_COLORS[fireflyIndex].color }} />,
+    fire: <Flame className="h-4 w-4" style={{ color: '#fb923c' }} />,
+    light: <Lightbulb className="h-4 w-4" />,
+    skyLight: <SunMedium className="h-4 w-4" />,
+  }
+  const vfxLabels: Record<VfxKind, string> = {
+    fog: t('mapGrid.mapGridDialog.vfxKindFog'),
+    smoke: t('mapGrid.mapGridDialog.vfxKindSmoke'),
+    fireflies: t('mapGrid.mapGridDialog.vfxKindFireflies'),
+    fire: t('mapGrid.mapGridDialog.vfxKindFire'),
+    light: t('mapGrid.mapGridDialog.vfxKindLight'),
+    skyLight: t('mapGrid.mapGridDialog.vfxKindSkyLight'),
+  }
+  const fireflyColorNames = [t('mapGrid.mapGridDialog.vfxColorBlue'), t('mapGrid.mapGridDialog.vfxColorPurple'), t('mapGrid.mapGridDialog.vfxColorRed'), t('mapGrid.mapGridDialog.vfxColorYellow')]
+  const vfxPicker = (
+    <div className="flex flex-wrap gap-1">
+      {VFX_KINDS.map((k) => (
+        <button
+          key={k}
+          type="button"
+          aria-pressed={vfxKind === k}
+          title={k === 'fireflies' ? `${vfxLabels[k]} (${fireflyColorNames[fireflyIndex]}) — ${t('mapGrid.mapGridDialog.vfxColorChangeHint')}` : vfxLabels[k]}
+          onClick={() => {
+            if (k === 'fireflies' && vfxKind === 'fireflies') setFireflyIndex((i) => (i + 1) % FIREFLY_COLORS.length)
+            setVfxKind(k)
+          }}
+          className={`flex h-8 w-8 items-center justify-center rounded border transition-colors ${vfxKind === k ? 'border-border bg-secondary text-secondary-foreground' : 'border-transparent text-foreground/60 hover:bg-accent'}`}
+        >
+          {vfxIcons[k]}
+        </button>
+      ))}
+    </div>
+  )
   const brushSettings = (tool: 'obstacles' | 'trees' | 'flowers' | 'interactable' | 'squad' | 'resource' | 'favorite') => (
     <ToolBrushSettings
       tool={tool}
@@ -5328,12 +5390,12 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     if (treesActive) {
       return (
         <PaintToaster
-          title={t(treeKind === 'flowers' ? 'mapGrid.mapGridDialog.walkables' : 'mapGrid.mapGridDialog.trees')}
+          title={t(treeKind === 'flowers' ? 'mapGrid.mapGridDialog.walkables' : treeKind === 'vfx' ? 'mapGrid.mapGridDialog.vfx' : 'mapGrid.mapGridDialog.trees')}
           onClose={stopTreePainting}
           bucket={{ value: treeBucketMode, onChange: setTreeBucketMode, ...scatterTitles }}
           shape={shape} brush={brush}
         >
-          {brushSettings(treeKind)}
+          {treeKind === 'vfx' ? vfxPicker : brushSettings(treeKind)}
         </PaintToaster>
       )
     }
@@ -5918,6 +5980,18 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                       setTreesActive(true)
                     }}
                   />
+                  <ToolButton
+                    active={treesActive && treeKind === 'vfx'}
+                    icon={<Sparkle className="h-3.5 w-3.5" />}
+                    label={t('mapGrid.mapGridDialog.vfx')}
+                    title={treesActive && treeKind === 'vfx' ? t('mapGrid.mapGridDialog.stopEsc') : t('mapGrid.mapGridDialog.vfxBrushDragToPaint')}
+                    onClick={() => {
+                      if (treesActive && treeKind === 'vfx') { stopTreePainting(); return }
+                      stopAllTools()
+                      setTreeKind('vfx')
+                      setTreesActive(true)
+                    }}
+                  />
                   {walkablePools && (
                     <ToolButton
                       active={treesActive && treeKind === 'flowers'}
@@ -6114,15 +6188,6 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                 />
               )}
 
-              <ToolButton
-                icon={<ImageIcon className="h-3.5 w-3.5" />}
-                label={t('mapGrid.mapGridDialog.imageMap')}
-                title={t('mapGrid.mapGridDialog.loadAnImageAndMap')}
-                onClick={() => {
-                  stopAllTools()
-                  void handleLoadImageMapping()
-                }}
-              />
               </>)}
               {/* issue #195 follow-up: every tool here now applies straight
                   to the in-memory .map document — there's no more per-tool
