@@ -231,10 +231,25 @@ export function drawRoads(ctx: CanvasRenderingContext2D, assets: RoadStrokes, se
   const lay = (target: CanvasRenderingContext2D, kind: RoadKind) => {
     // Solid blocks of road first, as filled tiles. GME shows an almost crisp edge with slightly rounded corners, so the blur is only a few pixels (a filter-less browser gets square corners).
     const gaps = fused.filter((f) => f.kind === kind)
-    if (gaps.length > 0) {
+    if (kind === 'dirt') {
+      // The game has no separate dirt texture, so each tile gets a crop from the middle of a dirt stroke (cracked dirt), turned a quarter at random and a little oversized so the seams close.
+      for (const f of gaps) {
+        const h = hash(f.z * 100003 + f.x, 17)
+        const stroke = assets.strokes.dirt[h % assets.strokes.dirt.length]
+        const sw = Math.min(stroke.width * 0.5, stroke.height)
+        const sx = stroke.width * 0.25
+        const sy = (stroke.height - sw) * (((h >>> 8) % 100) / 100)
+        target.save()
+        target.translate((f.x + 0.5) * px, (sizeZ - 1 - f.z + 0.5) * px)
+        target.rotate(((h >>> 16) % 4) * (Math.PI / 2))
+        target.drawImage(stroke, sx, sy, sw, sw, -px * 0.575, -px * 0.575, px * 1.15, px * 1.15)
+        target.restore()
+      }
+    } else if (gaps.length > 0) {
       target.save()
       target.filter = `blur(${px * 0.04}px)`
-      const [r, g, b] = SHEETS[kind].target
+      // The colour only shows when the cobble texture is missing; otherwise it is the shape the texture is cut to.
+      const [r, g, b] = SHEETS.stone.target
       target.fillStyle = `rgb(${r},${g},${b})`
       for (const f of gaps) target.fillRect(f.x * px, (sizeZ - 1 - f.z) * px, px, px)
       target.restore()
