@@ -4579,6 +4579,14 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   // The tiles being beautified are darkened until the new objects have been drawn.
   const [beautifyBusyMask, setBeautifyBusyMask] = useState<Uint8Array | null>(null)
   const [busyCanvasEl, setBusyCanvasEl] = useState<HTMLCanvasElement | null>(null)
+  // The stroke being painted is dark too, under the brush outline, so the tiles look picked at once.
+  const beautifyDarkMask = useMemo(() => {
+    if (beautifyBusyMask) return beautifyBusyMask
+    if (beautifyStroke.length === 0) return null
+    const m = new Uint8Array(sizeX * sizeZ)
+    for (const n of beautifyStroke) m[n] = 1
+    return m
+  }, [beautifyBusyMask, beautifyStroke, sizeX, sizeZ])
   useEffect(() => {
     if (!busyCanvasEl || sizeX <= 0 || sizeZ <= 0) return
     busyCanvasEl.width = sizeX
@@ -4586,16 +4594,16 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     const ctx = busyCanvasEl.getContext('2d')
     if (!ctx) return
     ctx.clearRect(0, 0, sizeX, sizeZ)
-    if (!beautifyBusyMask) return
+    if (!beautifyDarkMask) return
     const image = ctx.createImageData(sizeX, sizeZ)
-    for (let node = 0; node < beautifyBusyMask.length; node++) {
-      if (!beautifyBusyMask[node]) continue
+    for (let node = 0; node < beautifyDarkMask.length; node++) {
+      if (!beautifyDarkMask[node]) continue
       const x = node % sizeX
       const at = ((sizeZ - 1 - (node - x) / sizeX) * sizeX + x) * 4
       image.data[at + 3] = 120
     }
     ctx.putImageData(image, 0, 0)
-  }, [busyCanvasEl, sizeX, sizeZ, beautifyBusyMask])
+  }, [busyCanvasEl, sizeX, sizeZ, beautifyDarkMask])
   const [smoothGround, setSmoothGroundState] = useState(() => { try { return localStorage.getItem(SMOOTH_GROUND_KEY) !== '0' } catch { return true } })
   const setSmoothGround = (on: boolean) => { setSmoothGroundState(on); try { localStorage.setItem(SMOOTH_GROUND_KEY, on ? '1' : '0') } catch { /* ignore */ } }
   const beautifyMask = async (mask: Uint8Array, edge: Uint8Array | null, tiles: number) => {
@@ -6731,7 +6739,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                     style={{ width: sizeX * BASE_CELL_PX, height: sizeZ * BASE_CELL_PX, imageRendering: 'pixelated' }}
                   />
                 )}
-                {beautifyBusyMask && (
+                {beautifyDarkMask && (
                   <canvas
                     ref={setBusyCanvasEl}
                     className="absolute top-0 left-0 pointer-events-none"
