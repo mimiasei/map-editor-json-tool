@@ -6762,8 +6762,8 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                 {beautifyDarkMask && (
                   <canvas
                     ref={setBusyCanvasEl}
-                    className="oe-glow absolute top-0 left-0 pointer-events-none"
-                    style={{ width: sizeX * BASE_CELL_PX, height: sizeZ * BASE_CELL_PX, filter: `blur(${BASE_CELL_PX * 0.55}px)`, mixBlendMode: 'screen' }}
+                    className="absolute top-0 left-0 pointer-events-none"
+                    style={{ width: sizeX * BASE_CELL_PX, height: sizeZ * BASE_CELL_PX, filter: `blur(${BASE_CELL_PX * 0.55}px)`, mixBlendMode: 'screen', opacity: 0.7 }}
                   />
                 )}
                 {areaMask && (

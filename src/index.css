@@ -209,16 +209,6 @@
   .oe-marching-ants { animation: none; }
 }
 
-/* The glow over the tiles Beautify is working on breathes slowly. */
-@keyframes oe-glow {
-  0%, 100% { opacity: 0.45; }
-  50% { opacity: 0.85; }
-}
-.oe-glow { animation: oe-glow 1.4s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) {
-  .oe-glow { animation: none; opacity: 0.65; }
-}
-
 /* The dashes of a hero reach route flow away from the start. */
 @keyframes oe-reach-flow {
   to { stroke-dashoffset: -12; }
