@@ -205,6 +205,7 @@ import {
   Lightbulb,
   SunMedium,
 } from '@/components/ui/icons'
+import * as TooltipPrimitive from '@radix-ui/react-tooltip'
 import { FIREFLY_COLORS, VFX_KINDS, vfxSid, type VfxKind } from '@/lib/map-grid/vfx-brush'
 import { sampleResource } from '@/lib/map-grid/resource-pool'
 import { cn } from '@/lib/utils'
@@ -5258,19 +5259,33 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   const vfxPicker = (
     <div className="flex flex-wrap gap-1">
       {VFX_KINDS.map((k) => (
-        <button
-          key={k}
-          type="button"
-          aria-pressed={vfxKind === k}
-          title={k === 'fireflies' ? `${vfxLabels[k]} (${fireflyColorNames[fireflyIndex]}) — ${t('mapGrid.mapGridDialog.vfxColorChangeHint')}` : vfxLabels[k]}
-          onClick={() => {
-            if (k === 'fireflies' && vfxKind === 'fireflies') setFireflyIndex((i) => (i + 1) % FIREFLY_COLORS.length)
-            setVfxKind(k)
-          }}
-          className={`flex h-8 w-8 items-center justify-center rounded border transition-colors ${vfxKind === k ? 'border-border bg-secondary text-secondary-foreground' : 'border-transparent text-foreground/60 hover:bg-accent'}`}
-        >
-          {vfxIcons[k]}
-        </button>
+        <TooltipPrimitive.Root key={k} delayDuration={80}>
+          <TooltipPrimitive.Trigger asChild>
+            <button
+              type="button"
+              aria-label={vfxLabels[k]}
+              aria-pressed={vfxKind === k}
+              onClick={() => {
+                if (k === 'fireflies' && vfxKind === 'fireflies') setFireflyIndex((i) => (i + 1) % FIREFLY_COLORS.length)
+                setVfxKind(k)
+              }}
+              className={`flex h-8 w-8 items-center justify-center rounded border transition-colors ${vfxKind === k ? 'border-border bg-secondary text-secondary-foreground' : 'border-transparent text-foreground/60 hover:bg-accent'}`}
+            >
+              {vfxIcons[k]}
+            </button>
+          </TooltipPrimitive.Trigger>
+          <TooltipPrimitive.Portal>
+            {/* The same black tooltip as ToolButton. */}
+            <TooltipPrimitive.Content
+              side="top"
+              sideOffset={8}
+              className="z-[100] rounded-lg bg-foreground px-2.5 py-1 text-xs font-medium text-background shadow-lg ring-1 ring-black/10 animate-in fade-in-0 zoom-in-95 slide-in-from-bottom-1 data-[state=closed]:animate-out data-[state=closed]:fade-out-0"
+            >
+              {k === 'fireflies' ? `${vfxLabels[k]} (${fireflyColorNames[fireflyIndex]}) — ${t('mapGrid.mapGridDialog.vfxColorChangeHint')}` : vfxLabels[k]}
+              <TooltipPrimitive.Arrow className="fill-foreground" width={10} height={5} />
+            </TooltipPrimitive.Content>
+          </TooltipPrimitive.Portal>
+        </TooltipPrimitive.Root>
       ))}
     </div>
   )
