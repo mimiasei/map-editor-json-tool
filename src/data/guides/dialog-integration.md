@@ -12,17 +12,15 @@ The `Dialog` action plays a dialog by its ID. The `RandomDialog` action plays on
 
 ## Creating a dialog
 
-Use the **Dialog Editor** (accessible from the Dialogs panel or via the 'Edit dialog →' shortcut in a Dialog action). Each dialog slide has a text localization SID, an optional speaker, and optional portrait info.
+Open a dialog under **Dialogs** in the sidebar, or use **Edit dialog** in a Dialog action. For a quick message or a talk with answers, use **New from template**. See [Dialogs and actions](guide:dialogs-and-actions).
 
-All slide text SIDs must be added to your map's localization via the **Localization** dialog.
+Slide texts are localization tokens; edit them in the Localization dialog.
 
 ## Using the Dialog action
 
-Add a `Dialog` action to any trigger. Set the **Dialog key** to the exact SID of the dialog you created.
+Add a `Dialog` action to any trigger and set the **Dialog key** to the dialog's SID. It fires when the trigger's conditions are met.
 
-The dialog fires when the trigger's conditions are met.
-
-> **Note:** The dialog and all its localization tokens must be included in your map ZIP. Use **Export ZIP** to bundle everything together.
+> **Note:** The dialog and its tokens reach the game with **Publish**.
 
 ## Object interaction dialogs
 
@@ -36,8 +34,6 @@ The dialog fires before the default object interaction (treasure pickup, battle,
 
 ## Including dialogs in the map ZIP
 
-The game reads dialogs from the map ZIP's `DB/dialogs/` folder. The editor manages these for you: when you use **Export ZIP**, all dialogs added via the Dialog Editor are included automatically.
+The game reads dialogs from the map's ZIP, in `DB/dialogs/`. **Publish** writes them for you; do not place dialog files by hand.
 
-Do not manually place dialog files in the ZIP — the editor handles the structure.
-
-> **Warning:** If you reference a dialog ID that doesn't exist in the ZIP, the game silently skips it with no error. Always test dialog triggers in-game.
+> **Warning:** If you reference a dialog id that is not in the ZIP, the game skips it silently, with no error. Test dialog triggers in the game.

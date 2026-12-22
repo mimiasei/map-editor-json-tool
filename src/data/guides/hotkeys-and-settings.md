@@ -38,3 +38,7 @@ See [Map Grid basics](guide:map-grid-basics#settings).
 ## Updates {#updates}
 
 **More** → **Check for updates…** looks for a new version. **What's new** on the start screen shows the changes.
+
+## Game pictures {#thumbnails}
+
+**Extract Game Thumbnails** copies the game's icons from its install folder, so dropdowns show pictures. Load the game data first.

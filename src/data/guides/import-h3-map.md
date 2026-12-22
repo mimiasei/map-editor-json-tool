@@ -16,6 +16,10 @@ Load the game data first (**More** → **Game Data**). Then click **Import H3 Ma
 - Timed events become quests. An event for only some players is shown only to them (untested in the game).
 - A last auto-fix pass moves objects that block entrances or paths.
 
+## Ships and islands {#ships}
+
+Olden Era has no boats, so each shipyard becomes a portal on its island, and every island gets a two-way portal pair to one hub island. A hero can then reach every island, as a ship did. Untested in the game.
+
 ## Mapping table {#mapping}
 
 **More** → **H3 Object Mapping** shows which Olden Era object each H3 object becomes. Your edits are kept and used by the next import.

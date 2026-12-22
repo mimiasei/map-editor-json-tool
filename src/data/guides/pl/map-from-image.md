@@ -42,6 +42,10 @@ Maluj biomy, jeziora, rzeki, drogi, miasta (jedno miasto gracza na gracza, obiek
 
 Gdy plan wymienia królestwa, a malowidło nie ma dla nich miast graczy, Utwórz je dodaje, na lądzie blisko pozycji każdej strefy. Twoje malowidło się nie zmienia. Gotowa mapa otwiera panel „Mapa gotowa” z tym, co dodano: **Otwórz w Siatce mapy**, aby edytować, lub **Dostosuj warstwy** dla ustawień Generuj na mapie. Nie testowano w grze.
 
+## Najpierw plan, potem mapa {#create-plan}
+
+Gdy opis nie ma jeszcze planu, przycisk nazywa się **Utwórz plan**: najpierw planuje i otwiera plan do przejrzenia, a potem **Utwórz mapę** buduje mapę.
+
 ## Opisz mapę {#describe}
 
 W **Generuj na tej mapie** pole **Opisz mapę (opcjonalnie)** działa jak dla mapy losowej, a przy obrazie za mapą opcja **Wyślij także obraz za mapą, aby plan się do niego stosował** pozwala Gemini go odczytać. Plan nadaje wtedy każdej strefie położenie na obrazie, dopasowane do regionów mapy. **Użyj tego planu na mapie** zachowuje go do kliknięcia **Dokończ mapę**: strażnicy skalują się z zagrożeniem strefy, miasta i bohaterowie dostają nazwy, a cel, wroga twierdza, dodatkowi bohaterowie, przedmioty i historia są dodawane; ilości (skarby, miejsca, strażnicy) też idą za planem. Ląd, woda i biomy zawsze pochodzą z samego obrazu. Tylko Gemini czyta obrazy; obraz jest zmniejszany do 1024 px i nie jest przechowywany. Nieprzetestowane w grze.

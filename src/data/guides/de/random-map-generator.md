@@ -92,3 +92,7 @@ Prüfe das Ergebnis mit **Validieren** und **Fairness**.
 ## Zu einer bestehenden Karte hinzufügen {#generate-on-map}
 
 **Auf Karte generieren** fügt der geöffneten Karte generierte Dekoration und Interaktionsobjekte hinzu.
+
+## Sperren {#bans}
+
+**Gesperrte Fraktionen** bekommen keine Startstadt und keine neutrale Stadt; ein Start auf solchem Land bekommt eine zufällige erlaubte Fraktion. **Gesperrte Zauber** und **Gesperrte Artefakte** öffnen eine Liste mit Reitern, Filtern und Suche; hake an, was die Karte nicht enthalten soll.

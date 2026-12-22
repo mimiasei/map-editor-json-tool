@@ -38,3 +38,7 @@ Zobacz [Siatka mapy – podstawy](guide:map-grid-basics#settings).
 ## Aktualizacje {#updates}
 
 **Więcej** → **Sprawdź aktualizacje…** szuka nowej wersji. **Co nowego** na ekranie startowym pokazuje zmiany.
+
+## Obrazy z gry {#thumbnails}
+
+**Wyodrębnij miniatury z gry** kopiuje ikony gry z folderu instalacji, by listy rozwijane pokazywały obrazy. Najpierw wczytaj dane gry.

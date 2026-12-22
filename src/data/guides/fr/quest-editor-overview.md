@@ -13,6 +13,7 @@ Cliquez sur **Quêtes** (ou appuyez sur Q). La barre latérale liste vos quêtes
 - **Modèle** : un schéma de quête tout prêt.
 - **Modèles de script** : des scripts pour des objets H3 classiques qui manquent à Olden Era.
 - **Histoire** : une histoire toute faite ou personnalisée avec quêtes, dialogues et choix.
+- **Nouveau à partir d'un modèle** : un **Message** ou une **Conversation**, créé d'un coup (voir [Dialogues et actions](guide:dialogs-and-actions)).
 
 ## Vérifier et publier {#check}
 
@@ -31,3 +32,12 @@ Cliquez sur **Quêtes** (ou appuyez sur Q). La barre latérale liste vos quêtes
 9. [Créateur d'histoires](guide:story-builder)
 10. [Tester votre carte](guide:testing-your-map)
 11. [Pièges et contournements](guide:gotchas-and-workarounds)
+
+## Dialogues et données personnalisées {#more}
+
+- [Dialogues et actions](guide:dialogs-and-actions)
+- [Données de jeu personnalisées](guide:custom-game-data)
+
+## Statistiques {#stats}
+
+**Statistiques** ouvre **Statistiques de la carte** : nombres de quêtes, déclencheurs, actions, conditions, compteurs et interruptions, un score de complexité par quête (sous-quêtes ×0,5 + déclencheurs + actions + conditions ×0,5) et des faits sur la carte. Cliquez une quête pour y aller.

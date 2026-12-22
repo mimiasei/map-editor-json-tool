@@ -8,13 +8,11 @@ order: 2
 
 A simple quest: the player must defeat a specific neutral squad. When they do, they receive gold and the quest completes.
 
-You can use the **Simple Kill Quest** template (File → New from Template) to load a pre-built version of this pattern.
+You can use the **Simple Kill Quest** template (**New from template**) to load a pre-built version of this pattern.
 
 ## Step 1: Add a counter
 
 Open the **Counters** tab and add a new counter. Give it a descriptive SID like `quest_target_killed`. Set its initial value to `0`.
-
-> **Note:** The map editor will not show counters — they exist only in the JSON. The game reads and tracks them correctly at runtime.
 
 ## Step 2: Create the quest
 
@@ -53,10 +51,8 @@ Open the **Localization** dialog and add tokens:
 - `kill_quest_name` → `'Hunt the Dragon'`
 - `kill_quest_desc` → `'A dragon has been terrorizing the region. Defeat it.'`
 
-These tokens go into your map's `customMaps.json` when you export the ZIP.
+These tokens reach the game with **Publish**.
 
 ## Step 8: Test
 
-Export the project JSON (Save As), place it in your map, and load the map in-game. See [Testing Your Map](guide:testing-your-map) for the correct workflow.
-
-> **Warning:** The map editor does NOT show quest or counter changes visually. You must load the map in-game to verify your logic works.
+Save (Ctrl+S), click **Publish** and load the map in the game. See [Testing your map](guide:testing-your-map) for the workflow.

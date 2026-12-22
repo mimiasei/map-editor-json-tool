@@ -8,13 +8,11 @@ order: 2
 
 Une quête simple : le joueur doit vaincre un peloton neutre précis. Quand c'est fait, il reçoit de l'or et la quête se termine.
 
-Vous pouvez utiliser le modèle **Quête d'élimination simple** (Fichier → Nouveau à partir d'un modèle) pour charger une version toute faite de ce schéma.
+Vous pouvez utiliser le modèle **Quête d'élimination simple** (**Nouveau à partir d'un modèle**) pour charger une version toute faite de ce schéma.
 
 ## Étape 1 : ajouter un compteur
 
 Ouvrez l'onglet **Compteurs** et ajoutez un nouveau compteur. Donnez-lui un SID descriptif comme `quest_target_killed` et une valeur initiale de `0`.
-
-> **Note:** L'éditeur de cartes n'affiche pas les compteurs : ils n'existent que dans le JSON. Le jeu les lit et les suit correctement à l'exécution.
 
 ## Étape 2 : créer la quête
 
@@ -53,10 +51,8 @@ Ouvrez la boîte de dialogue **Localisation** et ajoutez les jetons :
 - `kill_quest_name` → `'Hunt the Dragon'`
 - `kill_quest_desc` → `'A dragon has been terrorizing the region. Defeat it.'`
 
-Ces jetons sont écrits dans le `customMaps.json` de votre carte quand vous exportez le ZIP.
+Ces jetons arrivent dans le jeu avec **Publier**.
 
 ## Étape 8 : tester
 
-Exportez le JSON du projet (Sauvegarder sous), placez-le dans votre carte et chargez la carte dans le jeu. Voir [Tester votre carte](guide:testing-your-map) pour la marche à suivre.
-
-> **Warning:** L'éditeur de cartes n'affiche PAS visuellement les changements de quêtes ou de compteurs. Vous devez charger la carte dans le jeu pour vérifier que votre logique fonctionne.
+Sauvegardez (Ctrl+S), cliquez sur **Publier** et chargez la carte dans le jeu. Voir [Tester votre carte](guide:testing-your-map) pour la marche à suivre.

@@ -46,3 +46,23 @@ Le bouton **Favoris** ouvre un panneau d'objets et de catégories (Mines, Collin
 ## Réglages de la grille {#settings}
 
 L'engrenage à côté des boutons de zoom règle les textures, la qualité, les lignes et les numéros de la grille, les ombrages et plus. Survolez un réglage pour une courte description.
+
+## Remplir la zone {#fill}
+
+Avec une zone de sélection, **Remplir la zone** la remplit comme « Terminer la carte » : elle s'adapte à la densité alentour et prolonge forêts, montagnes, routes et rivières depuis le bord. Une seule étape d'annulation. T répète la dernière action de **Sélection** (remplir, copier, tourner ou mettre à l'échelle) sur la sélection courante.
+
+## Ajuster les rencontres {#scale}
+
+**Ajuster les rencontres** augmente ou réduit la force de nombreux gardes d'un pourcentage. Cela agit sur les rencontres sélectionnées ou sur toutes. **Difficulté** restreint le choix ; un aperçu montre la valeur totale avant et après.
+
+## Bibliothèque {#library}
+
+La **Bibliothèque** garde des zones copiées sous un nom : copiez avec **Sélection**, puis enregistrez. Collez-les plus tard, aussi dans une autre carte. **Tout exporter** et **Importer** les partagent en fichier. Les objets inconnus des données de jeu chargées sont omis.
+
+## Paramètres de la carte {#map-settings}
+
+**Paramètres de la carte**, dans la barre d'outils, ouvre une boîte avec le titre, la description et des options de la carte, comme **Règles de tournoi**, **Interdiction d'embauche de héros**, **Désactiver l'effet de semaine** et **IA personnalisée**. Survolez une option pour voir ce qu'elle fait.
+
+## Liens de portails {#portal-links}
+
+**Liens de portails**, dans les paramètres de la grille, trace une ligne entre les deux portails de chaque paire : pleine pour un sens double, pointillée avec des flèches (du portail actif vers l'inactif) pour un sens unique. Les lignes gardent leur épaisseur à tout zoom.

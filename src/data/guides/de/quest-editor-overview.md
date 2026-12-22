@@ -13,6 +13,7 @@ Klicke auf **Aufgaben** (oder drücke Q). Die Seitenleiste listet deine Aufgaben
 - **Vorlage**: ein fertiges Aufgabenmuster.
 - **Skriptvorlagen**: Skripte für klassische H3-Objekte, die Olden Era fehlen.
 - **Geschichte**: eine fertige oder eigene Geschichte mit Aufgaben, Dialogen und Entscheidungen.
+- **Neu aus Vorlage**: eine **Nachricht** oder ein **Gespräch**, in einem Zug erstellt (siehe [Dialoge und Aktionen](guide:dialogs-and-actions)).
 
 ## Prüfen und veröffentlichen {#check}
 
@@ -31,3 +32,12 @@ Klicke auf **Aufgaben** (oder drücke Q). Die Seitenleiste listet deine Aufgaben
 9. [Geschichtsbauer](guide:story-builder)
 10. [Ihre Karte testen](guide:testing-your-map)
 11. [Stolperfallen & Workarounds](guide:gotchas-and-workarounds)
+
+## Dialoge und eigene Daten {#more}
+
+- [Dialoge und Aktionen](guide:dialogs-and-actions)
+- [Eigene Spieldaten](guide:custom-game-data)
+
+## Statistiken {#stats}
+
+**Statistiken** öffnet **Kartenstatistik**: Zahlen zu Aufgaben, Auslösern, Aktionen, Bedingungen, Zählern und Unterbrechungen, eine Komplexitätswertung je Aufgabe (Teilaufgaben ×0,5 + Auslöser + Aktionen + Bedingungen ×0,5) und Angaben zur Karte. Klicke eine Aufgabe, um dorthin zu springen.

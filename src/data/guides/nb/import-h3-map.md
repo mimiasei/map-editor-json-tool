@@ -16,6 +16,10 @@ Last først inn spilldataene (**Mer** → **Spilldata**). Klikk så på **Import
 - Tidsstyrte hendelser blir til oppdrag. En hendelse for bare noen spillere vises bare for dem (utestet i spillet).
 - Et siste automatisk rettepass flytter objekter som blokkerer innganger eller veier.
 
+## Skip og øyer {#ships}
+
+Olden Era har ingen båter, så hvert skipsverft blir en portal på sin øy, og hver øy får et portalpar begge veier til en knutepunktøy. En helt kan da nå hver øy, slik et skip gjorde. Ikke testet i spillet.
+
 ## Koblingstabell {#mapping}
 
 **Mer** → **H3-objektkobling** viser hvilket Olden Era-objekt hvert H3-objekt blir. Endringene dine beholdes og brukes ved neste import.

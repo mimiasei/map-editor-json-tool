@@ -23,3 +23,7 @@ Gra wczytuje każdy ZIP obok swojego Core.zip, a powtórzone id dialogu lub toke
 ## Po aktualizacji gry {#updates}
 
 Aktualizacja Steam może usunąć pliki ZIP. Opublikuj ponownie, aby je przywrócić.
+
+## Tożsamość mapy {#identity}
+
+Gra odróżnia mapy po haszu w pliku .map. Dwa pliki z tym samym haszem ją mylą: wybór jednego może wczytać drugi, więc kopia potrzebuje własnego. **Zapisz jako** pod nową nazwą daje teraz kopii nowy hasz (jeszcze nie sprawdzone w grze). Mapa o tym samym tytule co inna z listy jest z niej ukrywana.

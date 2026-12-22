@@ -8,13 +8,11 @@ order: 2
 
 Eine einfache Aufgabe: Der Spieler muss einen bestimmten neutralen Trupp besiegen. Danach erhält er Gold und die Aufgabe wird abgeschlossen.
 
-Sie können die Vorlage **Simple Kill Quest** (Datei → Neu aus Vorlage) verwenden, um eine fertige Version dieses Musters zu laden.
+Sie können die Vorlage **Simple Kill Quest** (**Neu aus Vorlage**) verwenden, um eine fertige Version dieses Musters zu laden.
 
 ## Schritt 1: Einen Zähler hinzufügen
 
 Öffnen Sie den Reiter **Zähler** und fügen Sie einen neuen Zähler hinzu. Geben Sie ihm eine aussagekräftige SID wie `quest_target_killed`. Setzen Sie seinen Anfangswert auf `0`.
-
-> **Note:** Der Karteneditor zeigt keine Zähler an — sie existieren nur in der JSON. Das Spiel liest und verfolgt sie zur Laufzeit korrekt.
 
 ## Schritt 2: Die Aufgabe erstellen
 
@@ -53,10 +51,8 @@ Fügen Sie bei den **Aktionen** des Auslösers hinzu:
 - `kill_quest_name` → `'Hunt the Dragon'`
 - `kill_quest_desc` → `'A dragon has been terrorizing the region. Defeat it.'`
 
-Diese Tokens landen beim Export des ZIPs in der `customMaps.json` Ihrer Karte.
+Diese Tokens gelangen mit **Veröffentlichen** ins Spiel.
 
 ## Schritt 8: Testen
 
-Exportieren Sie die Projekt-JSON (Speichern unter), legen Sie sie in Ihrer Karte ab und laden Sie die Karte im Spiel. Den richtigen Ablauf finden Sie unter [Ihre Karte testen](guide:testing-your-map).
-
-> **Warning:** Der Karteneditor zeigt Änderungen an Aufgaben oder Zählern NICHT visuell an. Sie müssen die Karte im Spiel laden, um zu prüfen, ob Ihre Logik funktioniert.
+Speichere (Strg+S), klicke auf **Veröffentlichen** und lade die Karte im Spiel. Den Ablauf findest du unter [Ihre Karte testen](guide:testing-your-map).
