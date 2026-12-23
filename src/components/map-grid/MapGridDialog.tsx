@@ -6811,7 +6811,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                   )
                 })}
 
-                {settings.fogParticles && <FogParticles tiles={fogTiles} smokeTiles={smokeTiles} sizeX={sizeX} sizeZ={sizeZ} cellPx={BASE_CELL_PX} />}
+                {settings.fogParticles && <FogParticles tiles={fogTiles} smokeTiles={smokeTiles} cached={settings.vfxCache} sizeX={sizeX} sizeZ={sizeZ} cellPx={BASE_CELL_PX} />}
 
                 {/* Staged (unsaved) object icons — Paint Objects additions +
                     the Move destination — real catalog icon, dashed outline
@@ -6938,7 +6938,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
               </div>
 
               {/* Fire and fireflies: a viewport-sized canvas outside the zoomed layer, so the dots stay sharp at any zoom. */}
-              {settings.fogParticles && <FireflyParticles tiles={fireflyTiles} fireTiles={fireTiles} transform={transform} width={containerSize.width} height={containerSize.height} cellPx={BASE_CELL_PX} />}
+              {settings.fogParticles && <FireflyParticles tiles={fireflyTiles} fireTiles={fireTiles} cached={settings.vfxCache} transform={transform} width={containerSize.width} height={containerSize.height} cellPx={BASE_CELL_PX} />}
 
               {settings.showFps && <FpsCounter />}
 

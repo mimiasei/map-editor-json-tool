@@ -38,6 +38,8 @@ export interface MapGridSettings {
   fogParticles: boolean
   /** A small frames-per-second readout in the Map Grid's top-left corner. */
   showFps: boolean
+  /** Smoke and fire drawn from short pre-rendered loops: much lighter, but each repeats every few seconds. */
+  vfxCache: boolean
   /** The small stars icon (the handle) drawn on every particle effect: fog, smoke, fire and fireflies. */
   fogSparkle: boolean
   /** When false, a rotated object's small green degree badge is hidden. */
@@ -128,6 +130,7 @@ export const DEFAULT_MAP_GRID_SETTINGS: MapGridSettings = {
   iconImagesEnabled: true,
   fogParticles: true,
   showFps: false,
+  vfxCache: false,
   fogSparkle: true,
   rotationNumberEnabled: true,
   objectCountEnabled: true,
@@ -309,6 +312,15 @@ export default function MapGridSettingsDialog({
             id="grid-fog-particles"
             checked={settings.fogParticles}
             onCheckedChange={(v) => update({ fogParticles: v })}
+          />
+        </div>
+
+        <div className="flex items-center justify-between">
+          <LabelWithTooltip htmlFor="grid-vfx-cache" tooltip={t('mapGrid.mapGridSettingsDialog.tip.vfxCache')}>{t('mapGrid.mapGridSettingsDialog.vfxCache')}</LabelWithTooltip>
+          <Switch
+            id="grid-vfx-cache"
+            checked={settings.vfxCache}
+            onCheckedChange={(v) => update({ vfxCache: v })}
           />
         </div>
 

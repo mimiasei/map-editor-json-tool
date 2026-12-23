@@ -3,12 +3,15 @@
 // zoom, so the small dots stay sharp at any zoom instead of being a map-sized bitmap stretched by CSS.
 
 import { useEffect, useMemo, useRef } from 'react'
-import { drawFire, type FireTile } from '@/lib/map-grid/fire-particles'
+import { buildFireSheets, drawFire, drawFireCached, type FireTile } from '@/lib/map-grid/fire-particles'
+import type { LoopSheet } from '@/lib/map-grid/vfx-loop'
 import { drawFireflies, FIREFLY_GLOWS, makeFireflySprite, type FireflyTile } from '@/lib/map-grid/firefly-particles'
 
 interface Props {
   tiles: readonly FireflyTile[]
   fireTiles: readonly FireTile[]
+  /** Draw the fire from pre-rendered loops (light) and not ember by ember. */
+  cached: boolean
   /** The Map Grid's pan (screen px) and zoom. */
   transform: { x: number; y: number; scale: number }
   width: number
@@ -19,12 +22,14 @@ interface Props {
 
 const FRAME_MS = 33
 
-export function FireflyParticles({ tiles, fireTiles, transform, width, height, cellPx }: Props) {
+export function FireflyParticles({ tiles, fireTiles, cached, transform, width, height, cellPx }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const sprites = useMemo(() => new Map(Object.values(FIREFLY_GLOWS).map((glow) => [glow, makeFireflySprite(glow)] as const)), [])
   // Read by the frame loop, so panning does not restart it.
   const transformRef = useRef(transform)
   transformRef.current = transform
+  // The fire loops are drawn at a few fixed sizes and rebuilt only when the zoom crosses into another one.
+  const sheetsRef = useRef<{ res: number; sheets: LoopSheet[] } | null>(null)
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -48,11 +53,15 @@ export function FireflyParticles({ tiles, fireTiles, transform, width, height, c
       ctx.setTransform(px, 0, 0, px, x * dpr, y * dpr)
       const time = still ? 0 : now / 1000
       drawFireflies(ctx, sprites, tiles, time, 1)
-      drawFire(ctx, fireTiles, time, 1)
+      if (cached) {
+        const need = px <= 24 ? 16 : px <= 40 ? 32 : 48
+        if (sheetsRef.current?.res !== need) sheetsRef.current = { res: need, sheets: buildFireSheets(need) }
+        drawFireCached(ctx, sheetsRef.current.sheets, fireTiles, time, 1)
+      } else drawFire(ctx, fireTiles, time, 1)
     }
     frame = requestAnimationFrame(loop)
     return () => cancelAnimationFrame(frame)
-  }, [width, height, cellPx, sprites, tiles, fireTiles])
+  }, [width, height, cellPx, sprites, tiles, fireTiles, cached])
 
   return <canvas ref={canvasRef} className="absolute top-0 left-0 pointer-events-none" style={{ width, height }} />
 }

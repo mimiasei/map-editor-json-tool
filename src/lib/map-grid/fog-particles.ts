@@ -1,6 +1,8 @@
 // Fog on the Map Grid as drifting soft puffs (a small particle system on a 2D canvas) instead of the catalog's flat fog picture.
 // Each fog tile owns a few puffs that circle slowly around their tile and breathe in and out; neighbouring tiles overlap into one cloud.
 
+import { buildLoopSheet, drawLoop, loopTtl, type LoopSheet } from '@/lib/map-grid/vfx-loop'
+
 /** Fog is drawn as particles over the whole patch; smoke (below) is a tighter cloud. Light keeps its picture, fireflies have their own layer. */
 export function isFogSid(sid: string): boolean {
   return sid === 'fx_fog'
@@ -95,33 +97,71 @@ const SMOKE_PUFFS_DENSE = 8
 /** Share of puffs that are small stray wisps. All the smoke numbers were tuned by eye against the GME recording. */
 const WISP_SHARE = 0.35
 
+/** Seconds the pre-rendered smoke loop lasts, and how many frames it has (cross-faded, so 12 a second is enough for slow smoke). */
+const SMOKE_LOOP_SECONDS = 8
+const SMOKE_LOOP_FRAMES = 96
+const SMOKE_LOOP_VARIANTS = 3
+/** The loop's frame covers this many tiles each way round the effect's tile. */
+const SMOKE_LOOP_TILES = 7
+
 /**
- * Smoke, as seen in a GME recording with its grid turned on: many small puffs of different sizes, grey, drifting from left to right, each living
- * a random few seconds (fading in and out) before it starts again somewhere else. The cloud spreads well past its tile, is densest in the middle,
- * and its puffs get smaller and fainter towards the edge. Drawn after drawFog, on the same canvas.
+ * One smoke cloud, as seen in a GME recording with its grid turned on: many small puffs of different sizes, grey, drifting from left to right, each
+ * living a random few seconds (fading in and out) before it starts again somewhere else. The cloud spreads well past its tile, is densest in the middle,
+ * and its puffs get smaller and fainter towards the edge. With `period` the lifetimes are rounded so everything repeats every `period` seconds.
  */
+function drawSmokeCloud(ctx: CanvasRenderingContext2D, sprite: HTMLCanvasElement, node: number, tx: number, row: number, time: number, res: number, puffs: number, alphaScale: number, period?: number): void {
+  for (let p = 0; p < puffs; p++) {
+    const rawTtl = 1.6 + rand(node, p, 31) * 6.3
+    const ttl = period === undefined ? rawTtl : loopTtl(rawTtl, period)
+    const t = time + rand(node, p, 32) * ttl
+    const cycle = Math.floor(t / ttl)
+    const life = period === undefined ? cycle & 1023 : cycle % Math.round(period / ttl)
+    const age = t - cycle * ttl
+    // Where this life starts: a new random spot each time round, in an ellipse (the recording's cloud is about 2.3 tiles wide and 1.8 tall).
+    const ang = rand(node, p, 40 + life) * Math.PI * 2
+    const u = rand(node, p, 2000 + life)
+    // Some puffs are small wisps that stray further out, which gives the cloud its mottled, ragged edge.
+    const wisp = rand(node, p, 35) < WISP_SHARE
+    const x = tx + 0.5 + Math.cos(ang) * u * (wisp ? 2.05 : 1.85) + (age - ttl / 2) * (0.1 + rand(node, p, 33) * 0.14) * 0.7
+    const y = row + 0.5 + Math.sin(ang) * u * (wisp ? 1.6 : 1.15) + Math.sin(age * 0.9 + p) * 0.03
+    const base = wisp ? 0.2 + rand(node, p, 34) * 0.4 : 0.25 + rand(node, p, 34) * 0.8
+    const size = base * (1 - 0.35 * u) * (0.9 + 0.2 * age / ttl)
+    // Fades in and out over its life; fainter towards the edge, where the cloud thins out into wisps.
+    ctx.globalAlpha = Math.max(0, Math.sin(Math.PI * age / ttl) * (wisp ? 0.23 : 0.48 - 0.21 * u) * alphaScale)
+    ctx.drawImage(sprite, (x - size / 2) * res, (y - size / 2) * res, size * res, size * res)
+  }
+}
+
+/** Draws the smoke puff by puff (heavy: 120 draws a tile). Drawn after drawFog, on the same canvas. */
 export function drawSmoke(ctx: CanvasRenderingContext2D, sprite: HTMLCanvasElement, tiles: readonly FogTile[], time: number, res: number): void {
   const dense = tiles.length > DENSE_TILES
-  const puffs = dense ? SMOKE_PUFFS_DENSE : SMOKE_PUFFS
+  for (const tile of tiles) drawSmokeCloud(ctx, sprite, tile.node, tile.x, tile.row, time, res, dense ? SMOKE_PUFFS_DENSE : SMOKE_PUFFS, dense ? 2.5 : 1)
+  ctx.globalAlpha = 1
+}
+
+/** Pre-renders a few looping clouds (different seeds, so neighbouring tiles do not look alike). `res` is the canvas pixels per tile. */
+export function buildSmokeSheets(sprite: HTMLCanvasElement, res: number): LoopSheet[] {
+  const sheets: LoopSheet[] = []
+  for (let v = 0; v < SMOKE_LOOP_VARIANTS; v++) {
+    sheets.push(buildLoopSheet({
+      frames: SMOKE_LOOP_FRAMES,
+      period: SMOKE_LOOP_SECONDS,
+      tilesW: SMOKE_LOOP_TILES,
+      tilesH: SMOKE_LOOP_TILES,
+      anchorX: SMOKE_LOOP_TILES / 2,
+      anchorY: SMOKE_LOOP_TILES / 2,
+      res,
+      render: (ctx, time) => drawSmokeCloud(ctx, sprite, 900 + v, SMOKE_LOOP_TILES / 2 - 0.5, SMOKE_LOOP_TILES / 2 - 0.5, time, res, SMOKE_PUFFS, 1, SMOKE_LOOP_SECONDS),
+    }))
+  }
+  return sheets
+}
+
+/** The same smoke from the pre-rendered loops: two image draws a tile, whatever the puff count. */
+export function drawSmokeCached(ctx: CanvasRenderingContext2D, sheets: readonly LoopSheet[], tiles: readonly FogTile[], time: number, res: number): void {
   for (const tile of tiles) {
-    for (let p = 0; p < puffs; p++) {
-      const ttl = 1.6 + rand(tile.node, p, 31) * 6.3
-      const t = time + rand(tile.node, p, 32) * ttl
-      const cycle = Math.floor(t / ttl)
-      const age = t - cycle * ttl
-      // Where this life starts: a new random spot each time round, in an ellipse (the recording's cloud is about 2.3 tiles wide and 1.8 tall).
-      const ang = rand(tile.node, p, 40 + (cycle & 1023)) * Math.PI * 2
-      const u = rand(tile.node, p, 2000 + (cycle & 1023))
-      // Some puffs are small wisps that stray further out, which gives the cloud its mottled, ragged edge.
-      const wisp = rand(tile.node, p, 35) < WISP_SHARE
-      const x = tile.x + 0.5 + Math.cos(ang) * u * (wisp ? 2.05 : 1.85) + (age - ttl / 2) * (0.1 + rand(tile.node, p, 33) * 0.14) * 0.7
-      const y = tile.row + 0.5 + Math.sin(ang) * u * (wisp ? 1.6 : 1.15) + Math.sin(age * 0.9 + p) * 0.03
-      const base = wisp ? 0.2 + rand(tile.node, p, 34) * 0.4 : 0.25 + rand(tile.node, p, 34) * 0.8
-      const size = base * (1 - 0.35 * u) * (0.9 + 0.2 * age / ttl)
-      // Fades in and out over its life; fainter towards the edge, where the cloud thins out into wisps.
-      ctx.globalAlpha = Math.max(0, Math.sin(Math.PI * age / ttl) * (wisp ? 0.23 : 0.48 - 0.21 * u) * (dense ? 2.5 : 1))
-      ctx.drawImage(sprite, (x - size / 2) * res, (y - size / 2) * res, size * res, size * res)
-    }
+    const sheet = sheets[Math.floor(rand(tile.node, 0, 77) * sheets.length)]
+    drawLoop(ctx, sheet, tile.x + 0.5, tile.row + 0.5, time, rand(tile.node, 0, 78) * SMOKE_LOOP_SECONDS, res)
   }
   ctx.globalAlpha = 1
 }
