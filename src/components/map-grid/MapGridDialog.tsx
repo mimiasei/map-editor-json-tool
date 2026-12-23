@@ -31,7 +31,7 @@ import { layerPxPerTile, resolveDrawQuality } from '@/lib/map-grid/draw-quality'
 import { FX_IMAGE_STYLE, FX_SPARKLE_SIZE, FX_SPARKLE_STYLE } from '@/lib/map-grid/fx-style'
 import { FireflyParticles } from '@/components/map-grid/FireflyParticles'
 import { FogParticles } from '@/components/map-grid/FogParticles'
-import { isFogSid } from '@/lib/map-grid/fog-particles'
+import { isFogSid, isSmokeSid } from '@/lib/map-grid/fog-particles'
 import { fireflyGlow, type FireflyTile } from '@/lib/map-grid/firefly-particles'
 import { isDefaultDepthOrder, isFxSid, layerOrder, orderStack } from '@/lib/map-grid/stack-order'
 import { useCatalogStore } from '@/store/useCatalogStore'
@@ -3252,7 +3252,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     // Occupied-tile pass: opaque group-color swatch on top, as before.
     for (const [node, top] of primaryByNode) {
       // Fog drawn as particles has no swatch of its own: the object under it (if any) keeps its colour.
-      const particle = (sid: string) => (settings.fogParticles && isFogSid(sid)) || (settings.fireflyParticles && fireflyGlow(sid) !== undefined)
+      const particle = (sid: string) => (settings.fogParticles && (isFogSid(sid) || isSmokeSid(sid))) || (settings.fireflyParticles && fireflyGlow(sid) !== undefined)
       const pick = particle(top.primary.sid) ? stackByNode.get(node)?.find((p) => !particle(p.primary.sid)) : top
       if (!pick) continue
       const under = iconsVisibleForSwatch && settings.iconImagesEnabled && hasObjectRender(renderSidFor(pick.primary))
@@ -3772,11 +3772,16 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   }, [showIcons, visibleRange, sizeX, sizeZ, stackByNode, footprintCellsByKey])
 
   // The fog tiles in view, drawn as particles when that setting is on (the icon then keeps only its sparkle).
-  const fogTiles = useMemo(() => {
-    if (!settings.fogParticles) return []
-    const tiles: { x: number; row: number; node: number }[] = []
-    for (const c of visibleCells) if (isFogSid(c.pick.primary.sid)) tiles.push({ x: c.x, row: sizeZ - 1 - c.z, node: c.node })
-    return tiles
+  const { fogTiles, smokeTiles } = useMemo(() => {
+    const fog: { x: number; row: number; node: number }[] = []
+    const smoke: { x: number; row: number; node: number }[] = []
+    if (!settings.fogParticles) return { fogTiles: fog, smokeTiles: smoke }
+    for (const c of visibleCells) {
+      const tile = { x: c.x, row: sizeZ - 1 - c.z, node: c.node }
+      if (isFogSid(c.pick.primary.sid)) fog.push(tile)
+      else if (isSmokeSid(c.pick.primary.sid)) smoke.push(tile)
+    }
+    return { fogTiles: fog, smokeTiles: smoke }
   }, [settings.fogParticles, visibleCells, sizeZ])
 
   const fireflyTiles = useMemo(() => {
@@ -6687,7 +6692,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                   const rotationDegrees = rotation !== undefined ? (rotation % 10) * 90 : 0
                   // The image is drawn flipped for a mirrored object only. A turn of 180° or 270° is not shown on the image: the render has its
                   // shadow baked in, and flipping it would throw the shadow to the opposite side of the light.
-                  const fogParticle = settings.fogParticles && isFogSid(entry.pick.primary.sid)
+                  const fogParticle = settings.fogParticles && (isFogSid(entry.pick.primary.sid) || isSmokeSid(entry.pick.primary.sid))
                   const fireflyParticle = settings.fireflyParticles && fireflyGlow(entry.pick.primary.sid) !== undefined
                   const effectParticle = fogParticle || fireflyParticle
                   const flipImage = entry.pick.primary.type === 0 && (entry.pick.primary.rotation ?? 0) >= 10
@@ -6807,7 +6812,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                 })}
 
                 {settings.fireflyParticles && <FireflyParticles tiles={fireflyTiles} sizeX={sizeX} sizeZ={sizeZ} cellPx={BASE_CELL_PX} />}
-                {settings.fogParticles && <FogParticles tiles={fogTiles} sizeX={sizeX} sizeZ={sizeZ} cellPx={BASE_CELL_PX} />}
+                {settings.fogParticles && <FogParticles tiles={fogTiles} smokeTiles={smokeTiles} sizeX={sizeX} sizeZ={sizeZ} cellPx={BASE_CELL_PX} />}
 
                 {/* Staged (unsaved) object icons — Paint Objects additions +
                     the Move destination — real catalog icon, dashed outline

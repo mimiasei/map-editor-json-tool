@@ -1,9 +1,13 @@
 // Fog on the Map Grid as drifting soft puffs (a small particle system on a 2D canvas) instead of the catalog's flat fog picture.
 // Each fog tile owns a few puffs that circle slowly around their tile and breathe in and out; neighbouring tiles overlap into one cloud.
 
-/** The one effect drawn as particles; light, fireflies and smoke keep their picture. */
+/** Fog is drawn as particles over the whole patch; smoke (below) is a tighter cloud. Light keeps its picture, fireflies have their own layer. */
 export function isFogSid(sid: string): boolean {
   return sid === 'fx_fog'
+}
+
+export function isSmokeSid(sid: string): boolean {
+  return sid === 'fx_map_smoke'
 }
 
 export interface FogTile {
@@ -64,6 +68,29 @@ export function drawFog(ctx: CanvasRenderingContext2D, sprite: HTMLCanvasElement
       const alpha = (0.18 + 0.05 * Math.sin(time * 0.6 + rand(tile.node, p, 6) * 6.28)) * (puffs === 1 ? 2 : 1) * patchy
       ctx.globalAlpha = alpha
       ctx.drawImage(sprite, (cx - size / 2) * res, (cy - size / 2) * res, size * res, size * res)
+    }
+  }
+  ctx.globalAlpha = 1
+}
+
+/**
+ * Smoke: one grey-white cloud per tile, about two tiles wide and a little over one tall (seen in a GME recording with its grid turned on: the
+ * cloud reaches well past the tile it stands on, is brightest in the middle and billows slowly). Drawn after drawFog, on the same canvas.
+ */
+export function drawSmoke(ctx: CanvasRenderingContext2D, sprite: HTMLCanvasElement, tiles: readonly FogTile[], time: number, res: number): void {
+  const puffs = tiles.length > DENSE_TILES ? 2 : 4
+  for (const tile of tiles) {
+    for (let p = 0; p < puffs; p++) {
+      const speed = 0.15 + rand(tile.node, p, 11) * 0.25
+      const angle = rand(tile.node, p, 12) * Math.PI * 2 + time * speed * (rand(tile.node, p, 13) < 0.5 ? -1 : 1)
+      const reach = 0.1 + rand(tile.node, p, 14) * 0.3
+      const cx = tile.x + 0.5 + Math.cos(angle) * reach
+      const cy = tile.row + 0.5 + Math.sin(angle) * reach * 0.5
+      const billow = 1 + 0.08 * Math.sin(time * 0.5 + rand(tile.node, p, 15) * 6.28)
+      const w = (1.7 + rand(tile.node, p, 16) * 0.9) * billow
+      const h = w * 0.62
+      ctx.globalAlpha = (puffs === 2 ? 0.34 : 0.19) * (0.85 + 0.15 * Math.sin(time * 0.7 + rand(tile.node, p, 17) * 6.28))
+      ctx.drawImage(sprite, (cx - w / 2) * res, (cy - h / 2) * res, w * res, h * res)
     }
   }
   ctx.globalAlpha = 1
