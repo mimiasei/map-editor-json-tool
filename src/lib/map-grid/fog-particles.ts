@@ -97,9 +97,9 @@ const SMOKE_PUFFS_DENSE = 8
 /** Share of puffs that are small stray wisps. All the smoke numbers were tuned by eye against the GME recording. */
 const WISP_SHARE = 0.35
 
-/** Seconds the pre-rendered smoke loop lasts, and how many frames it has (cross-faded, so 12 a second is enough for slow smoke). */
+/** Seconds the pre-rendered smoke loop lasts, and how many frames it has: as many as are drawn a second (30), because cross-fading normally blended frames makes the smoke pulse. Frames are tiny, so this is cheap. */
 const SMOKE_LOOP_SECONDS = 8
-const SMOKE_LOOP_FRAMES = 96
+const SMOKE_LOOP_FRAMES = 240
 const SMOKE_LOOP_VARIANTS = 3
 /** The loop's frame covers this many tiles each way round the effect's tile. */
 const SMOKE_LOOP_TILES = 7
@@ -146,6 +146,7 @@ export function buildSmokeSheets(sprite: HTMLCanvasElement, res: number): LoopSh
     sheets.push(buildLoopSheet({
       frames: SMOKE_LOOP_FRAMES,
       period: SMOKE_LOOP_SECONDS,
+      blend: false,
       tilesW: SMOKE_LOOP_TILES,
       tilesH: SMOKE_LOOP_TILES,
       anchorX: SMOKE_LOOP_TILES / 2,
@@ -157,7 +158,7 @@ export function buildSmokeSheets(sprite: HTMLCanvasElement, res: number): LoopSh
   return sheets
 }
 
-/** The same smoke from the pre-rendered loops: two image draws a tile, whatever the puff count. */
+/** The same smoke from the pre-rendered loops: one image draw a tile, whatever the puff count. */
 export function drawSmokeCached(ctx: CanvasRenderingContext2D, sheets: readonly LoopSheet[], tiles: readonly FogTile[], time: number, res: number): void {
   for (const tile of tiles) {
     const sheet = sheets[Math.floor(rand(tile.node, 0, 77) * sheets.length)]

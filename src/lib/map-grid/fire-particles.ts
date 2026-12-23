@@ -145,6 +145,7 @@ export function buildFireSheets(res: number): LoopSheet[] {
     sheets.push(buildLoopSheet({
       frames: FIRE_LOOP_FRAMES,
       period: FIRE_LOOP_SECONDS,
+      blend: true,
       tilesW: FIRE_LOOP_W,
       tilesH: FIRE_LOOP_H,
       anchorX: FIRE_LOOP_ANCHOR_X,

@@ -15,6 +15,8 @@ export interface LoopSheet {
   anchorX: number
   anchorY: number
   period: number
+  /** Cross-fade neighbouring frames. Only exact for additive drawing: with normal blending the faded pair dips in opacity half way between frames and flickers. */
+  blend: boolean
 }
 
 /** A lifetime rounded so a whole number of lives fit in the loop. */
@@ -32,6 +34,8 @@ export function loopFreq(freq: number, period: number | undefined): number {
 export interface LoopOptions {
   frames: number
   period: number
+  /** See LoopSheet.blend. */
+  blend: boolean
   tilesW: number
   tilesH: number
   anchorX: number
@@ -62,7 +66,7 @@ export function buildLoopSheet(o: LoopOptions): LoopSheet {
       ctx.restore()
     }
   }
-  return { canvas, frames: o.frames, cols, fw, fh, tilesW: o.tilesW, tilesH: o.tilesH, anchorX: o.anchorX, anchorY: o.anchorY, period: o.period }
+  return { canvas, frames: o.frames, cols, fw, fh, tilesW: o.tilesW, tilesH: o.tilesH, anchorX: o.anchorX, anchorY: o.anchorY, period: o.period, blend: o.blend }
 }
 
 /** Draws the loop's frame for `time + phase`, cross-faded with the next one, centred on (centreX, centreY) tiles; `res` is the destination pixels per tile. */
@@ -78,6 +82,10 @@ export function drawLoop(ctx: CanvasRenderingContext2D, sheet: LoopSheet, centre
   const draw = (frame: number, alpha: number) => {
     ctx.globalAlpha = alpha
     ctx.drawImage(sheet.canvas, (frame % sheet.cols) * sheet.fw, Math.floor(frame / sheet.cols) * sheet.fh, sheet.fw, sheet.fh, dx, dy, dw, dh)
+  }
+  if (!sheet.blend) {
+    draw(i, 1)
+    return
   }
   draw(i, 1 - w)
   if (w > 0.01) draw((i + 1) % sheet.frames, w)
