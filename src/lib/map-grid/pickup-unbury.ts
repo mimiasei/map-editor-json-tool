@@ -8,7 +8,7 @@
 import type { MapContainer } from '@/lib/map-write'
 import type { GameCatalog } from '@/lib/catalog/types'
 import type { PlacedObject } from '@/types/map-context'
-import { applyMapEdit } from '@/lib/map-save'
+import { applyObjectEdits, type ObjectMoveOrDelete } from '@/lib/map-save'
 import { extractMapContext } from '@/lib/map-extract'
 import { containerToRawBlocks } from '@/store/useMapDocumentStore'
 import { computeFootprintTiles, protectedNeighborNodes } from './footprint'
@@ -65,7 +65,7 @@ export function unburyPickups(container: MapContainer, catalog: GameCatalog, may
   for (const p of pickups) if (!buried.includes(p)) for (const c of computeFootprintTiles(catalogById.get(p.sid), p.x, p.z, p.rotation)) if (c.value === 1) taken.add(c.z * sizeX + c.x)
   for (const p of pickups) if (NON_BLOCKING_SPAWNER_SIDS.has(p.sid) && !buried.includes(p)) taken.add(p.node)
 
-  let fixed = container
+  const moves: ObjectMoveOrDelete[] = []
   let moved = 0
   let stuck = 0
   for (const pickup of buried) {
@@ -94,9 +94,9 @@ export function unburyPickups(container: MapContainer, catalog: GameCatalog, may
       }
     }
     if (target === null) { stuck += 1; continue }
-    fixed = applyMapEdit(fixed, { kind: 'moveObject', entityType: 0, entityId: pickup.id, newNode: target }).container
+    moves.push({ kind: 'moveObject', entityType: 0, entityId: pickup.id, newNode: target })
     for (const n of targetCells) taken.add(n)
     moved += 1
   }
-  return { container: fixed, moved, stuck }
+  return { container: applyObjectEdits(container, moves), moved, stuck }
 }

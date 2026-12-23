@@ -15,7 +15,7 @@ import { shapeRoads, type RoadShapeResult } from './beautify-roads'
 import { tidyAreaTiles, unburyAreaPickups, type BeautifyTidyResult } from '@/lib/map-grid/beautify-tidy'
 import { containerToRawBlocks } from '@/store/useMapDocumentStore'
 import type { MapContainer } from '@/lib/map-write'
-import { applyMapEdit } from '@/lib/map-save'
+import { applyObjectEdits, type ObjectMoveOrDelete } from '@/lib/map-save'
 import { findMapValidationIssues } from '@/lib/map-grid/map-validation'
 import { computeFootprintTiles, entranceGroups } from '@/lib/map-grid/footprint'
 import { DECORATION_TYPES, generateOnMap, type OnMapLayers, type OnMapResult } from './generate-on-map'
@@ -76,7 +76,7 @@ function openEntrances(container: MapContainer, catalog: GameCatalog, before: Re
       }
     }
     if (doomed.size === 0) break
-    for (const id of doomed) current = applyMapEdit(current, { kind: 'deleteObject', entityType: 0, entityId: id }).container
+    current = applyObjectEdits(current, [...doomed].map((id): ObjectMoveOrDelete => ({ kind: 'deleteObject', entityType: 0, entityId: id })))
     removed += doomed.size
   }
   return { container: current, removed }

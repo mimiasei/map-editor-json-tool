@@ -7,7 +7,7 @@
 import i18n from '@/lib/i18n'
 import type { MapContainer } from '@/lib/map-write'
 import type { GameCatalog } from '@/lib/catalog/types'
-import { applyMapEdit } from '@/lib/map-save'
+import { applyMapEdit, applyObjectEdits, type ObjectMoveOrDelete } from '@/lib/map-save'
 import { extractMapContext } from '@/lib/map-extract'
 import { containerToRawBlocks } from '@/store/useMapDocumentStore'
 import { computeBoundsAutoFix } from './bounds-autofix'
@@ -94,9 +94,7 @@ export function runPlacementAutoFix(container: MapContainer, catalog: GameCatalo
   const boundsCtx = readContext(fixed)
   const bounds = computeBoundsAutoFix(boundsCtx, catalog)
   const boundsFixes = bounds.fixes.filter((fix) => may(0, fix.id))
-  for (const fix of boundsFixes) {
-    fixed = applyMapEdit(fixed, { kind: 'moveObject', entityType: 0, entityId: fix.id, newNode: fix.toNode }).container
-  }
+  fixed = applyObjectEdits(fixed, boundsFixes.map((fix): ObjectMoveOrDelete => ({ kind: 'moveObject', entityType: 0, entityId: fix.id, newNode: fix.toNode })))
 
   progress(0.02)
   let entranceFixCount = 0
@@ -105,17 +103,11 @@ export function runPlacementAutoFix(container: MapContainer, catalog: GameCatalo
     const entranceAll = computeEntranceAutoFix(entranceCtx, catalog)
     const entrance = { deletions: entranceAll.deletions.filter((d) => (options.mayDeleteForEntrance ?? may)(0, d.id)), relocations: entranceAll.relocations.filter((r) => may(0, r.id)) }
     if (entrance.deletions.length === 0 && entrance.relocations.length === 0) break
-    const entranceTotal = entrance.deletions.length + entrance.relocations.length
-    let entranceDone = 0
-    const entranceStep = () => progress(0.02 + 0.07 * (pass + ++entranceDone / entranceTotal))
-    for (const del of entrance.deletions) {
-      fixed = applyMapEdit(fixed, { kind: 'deleteObject', entityType: 0, entityId: del.id }).container
-      entranceStep()
-    }
-    for (const rel of entrance.relocations) {
-      fixed = applyMapEdit(fixed, { kind: 'moveObject', entityType: 0, entityId: rel.id, newNode: rel.toNode }).container
-      entranceStep()
-    }
+    fixed = applyObjectEdits(fixed, [
+      ...entrance.deletions.map((del): ObjectMoveOrDelete => ({ kind: 'deleteObject', entityType: 0, entityId: del.id })),
+      ...entrance.relocations.map((rel): ObjectMoveOrDelete => ({ kind: 'moveObject', entityType: 0, entityId: rel.id, newNode: rel.toNode })),
+    ])
+    progress(0.02 + 0.07 * (pass + 1))
     entranceFixCount += entrance.deletions.length + entrance.relocations.length
   }
 
@@ -126,17 +118,11 @@ export function runPlacementAutoFix(container: MapContainer, catalog: GameCatalo
     const reachabilityAll = computeReachabilityAutoFix(reachabilityCtx, catalog)
     const reachability = { deletions: reachabilityAll.deletions.filter((d) => may(d.entityType, d.id)), relocations: reachabilityAll.relocations.filter((r) => may(r.entityType, r.id)) }
     if (reachability.deletions.length === 0 && reachability.relocations.length === 0) break
-    const reachabilityTotal = reachability.deletions.length + reachability.relocations.length
-    let reachabilityDone = 0
-    const reachabilityStep = () => progress(0.37 + 0.035 * (pass + ++reachabilityDone / reachabilityTotal))
-    for (const del of reachability.deletions) {
-      fixed = applyMapEdit(fixed, { kind: 'deleteObject', entityType: del.entityType, entityId: del.id }).container
-      reachabilityStep()
-    }
-    for (const rel of reachability.relocations) {
-      fixed = applyMapEdit(fixed, { kind: 'moveObject', entityType: rel.entityType, entityId: rel.id, newNode: rel.toNode }).container
-      reachabilityStep()
-    }
+    fixed = applyObjectEdits(fixed, [
+      ...reachability.deletions.map((del): ObjectMoveOrDelete => ({ kind: 'deleteObject', entityType: del.entityType, entityId: del.id })),
+      ...reachability.relocations.map((rel): ObjectMoveOrDelete => ({ kind: 'moveObject', entityType: rel.entityType, entityId: rel.id, newNode: rel.toNode })),
+    ])
+    progress(0.37 + 0.035 * (pass + 1))
     reachabilityFixCount += reachability.deletions.length + reachability.relocations.length
   }
 
@@ -144,8 +130,10 @@ export function runPlacementAutoFix(container: MapContainer, catalog: GameCatalo
   for (let pass = 0; pass < MAX_ISOLATION_AUTOFIX_PASSES; pass++) {
     const isolation = computeIsolationFix(readContext(fixed), catalog, may)
     if (isolation.deletions.length === 0 && isolation.relocations.length === 0) break
-    for (const del of isolation.deletions) fixed = applyMapEdit(fixed, { kind: 'deleteObject', entityType: 0, entityId: del.id }).container
-    for (const rel of isolation.relocations) fixed = applyMapEdit(fixed, { kind: 'moveObject', entityType: 0, entityId: rel.id, newNode: rel.toNode }).container
+    fixed = applyObjectEdits(fixed, [
+      ...isolation.deletions.map((del): ObjectMoveOrDelete => ({ kind: 'deleteObject', entityType: 0, entityId: del.id })),
+      ...isolation.relocations.map((rel): ObjectMoveOrDelete => ({ kind: 'moveObject', entityType: 0, entityId: rel.id, newNode: rel.toNode })),
+    ])
   }
 
   progress(0.545)
@@ -154,11 +142,8 @@ export function runPlacementAutoFix(container: MapContainer, catalog: GameCatalo
     const overlapCtx = readContext(fixed)
     const overlap = { relocations: computeOverlapAutoFix(overlapCtx, catalog, may).relocations.filter((r) => may(r.entityType, r.id)) }
     if (overlap.relocations.length === 0) break
-    let overlapDone = 0
-    for (const rel of overlap.relocations) {
-      fixed = applyMapEdit(fixed, { kind: 'moveObject', entityType: rel.entityType, entityId: rel.id, newNode: rel.toNode }).container
-      progress(0.545 + 0.09 * (pass + ++overlapDone / overlap.relocations.length))
-    }
+    fixed = applyObjectEdits(fixed, overlap.relocations.map((rel): ObjectMoveOrDelete => ({ kind: 'moveObject', entityType: rel.entityType, entityId: rel.id, newNode: rel.toNode })))
+    progress(0.545 + 0.09 * (pass + 1))
     overlapFixCount += overlap.relocations.length
   }
 
@@ -167,9 +152,7 @@ export function runPlacementAutoFix(container: MapContainer, catalog: GameCatalo
 
   progress(0.99)
   // The relocations above can stack two encounters on one tile, which the game cannot load.
-  for (const id of duplicateEncounterIds(readContext(fixed).placedObjects, may)) {
-    fixed = applyMapEdit(fixed, { kind: 'deleteObject', entityType: 0, entityId: id }).container
-  }
+  fixed = applyObjectEdits(fixed, duplicateEncounterIds(readContext(fixed).placedObjects, may).map((id): ObjectMoveOrDelete => ({ kind: 'deleteObject', entityType: 0, entityId: id })))
 
   const spikeCtx = readContext(fixed)
   const spike = options.fixElevation === false ? { levelChanges: [], climbClears: [] } : computeElevationSpikeAutoFix(spikeCtx)
@@ -190,9 +173,7 @@ export function runPlacementAutoFix(container: MapContainer, catalog: GameCatalo
     guaranteeFixCount += ramps.climbAdds.length + ramps.levelChanges.length
 
     const connectivity = computeConnectivityGuarantee(readContext(fixed), catalog)
-    for (const del of connectivity.decorationDeletions) {
-      fixed = applyMapEdit(fixed, { kind: 'deleteObject', entityType: 0, entityId: del.id }).container
-    }
+    fixed = applyObjectEdits(fixed, connectivity.decorationDeletions.map((del): ObjectMoveOrDelete => ({ kind: 'deleteObject', entityType: 0, entityId: del.id })))
     if (connectivity.waterReclaims.length > 0) fixed = applyMapEdit(fixed, { kind: 'paintWater', changes: connectivity.waterReclaims.map((node) => ({ node, waterId: 0 })) }).container
     if (connectivity.levelChanges.length > 0) fixed = applyMapEdit(fixed, { kind: 'paintLevel', changes: connectivity.levelChanges }).container
     if (connectivity.climbClears.length > 0) fixed = applyMapEdit(fixed, { kind: 'paintClimb', changes: connectivity.climbClears.map((node) => ({ node, climb: 0 as const })) }).container
@@ -203,12 +184,10 @@ export function runPlacementAutoFix(container: MapContainer, catalog: GameCatalo
       const guaranteeCtx = readContext(fixed)
       const guarantee = computeReachabilityGuarantee(guaranteeCtx, catalog)
       if (guarantee.relocations.length === 0 && guarantee.deletions.length === 0) break
-      for (const rel of guarantee.relocations) {
-        fixed = applyMapEdit(fixed, { kind: 'moveObject', entityType: rel.entityType, entityId: rel.id, newNode: rel.toNode }).container
-      }
-      for (const del of guarantee.deletions) {
-        fixed = applyMapEdit(fixed, { kind: 'deleteObject', entityType: del.entityType, entityId: del.id }).container
-      }
+      fixed = applyObjectEdits(fixed, [
+        ...guarantee.relocations.map((rel): ObjectMoveOrDelete => ({ kind: 'moveObject', entityType: rel.entityType, entityId: rel.id, newNode: rel.toNode })),
+        ...guarantee.deletions.map((del): ObjectMoveOrDelete => ({ kind: 'deleteObject', entityType: del.entityType, entityId: del.id })),
+      ])
       guaranteeFixCount += guarantee.relocations.length + guarantee.deletions.length
     }
   }
@@ -223,9 +202,7 @@ export function runPlacementAutoFix(container: MapContainer, catalog: GameCatalo
     guaranteeFixCount += finalRamps.climbAdds.length + finalRamps.levelChanges.length
 
     const specks = computeWaterSpeckGuarantee(readContext(fixed), catalog)
-    for (const id of specks.decorationDeletions) {
-      fixed = applyMapEdit(fixed, { kind: 'deleteObject', entityType: 0, entityId: id }).container
-    }
+    fixed = applyObjectEdits(fixed, specks.decorationDeletions.map((id): ObjectMoveOrDelete => ({ kind: 'deleteObject', entityType: 0, entityId: id })))
     if (specks.floodChanges.length > 0) {
       fixed = applyMapEdit(fixed, { kind: 'paintWater', changes: specks.floodChanges }).container
       fixed = applyMapEdit(fixed, { kind: 'paintLevel', changes: specks.floodChanges.map(({ node }) => ({ node, level: -1 })) }).container

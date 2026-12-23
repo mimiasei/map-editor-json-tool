@@ -159,6 +159,83 @@ function editedChunkIndices(edit?: MapSaveEdit): Set<number> {
     : new Set([1])
 }
 
+export type ObjectMoveOrDelete = Extract<MapSaveEdit, { kind: 'moveObject' | 'deleteObject' }>
+
+/**
+ * Several moves and deletes in one go: the same patches as applyMapEdit, but the rebuild and the checks run once instead of once per object
+ * (each run re-parses the whole map, which was most of the cost of a placement auto-fix pass that moves hundreds of objects).
+ * The checks are the same as for a single edit, judged on the final bytes: the last move of an object must have taken, and a deleted object
+ * must be gone from the placements and every objectsProperties table.
+ */
+export function applyObjectEdits(container: MapContainer, edits: ObjectMoveOrDelete[]): MapContainer {
+  if (edits.length === 0) return container
+  if (edits.length === 1) return applyMapEdit(container, edits[0]).container
+  if (container.chunks.length < 2) {
+    throw new Error(`Expected at least 2 blocks, found ${container.chunks.length} — refusing to write`)
+  }
+  const chunks = container.chunks.slice()
+  const last = new Map<string, ObjectMoveOrDelete>()
+  let touchesBlock1 = false
+  for (const edit of edits) {
+    if (edit.kind === 'moveObject') {
+      chunks[1] = moveObjectInstance(chunks[1], edit.entityType, edit.entityId, edit.newNode)
+    } else {
+      const result = deleteObjectInstance(chunks[0], chunks[1], edit.entityType, edit.entityId)
+      chunks[0] = result.block1Chunk
+      chunks[1] = result.block2Chunk
+      touchesBlock1 = true
+    }
+    last.set(`${edit.entityType}:${edit.entityId}`, edit)
+  }
+  const rebuilt: MapContainer = { ...container, chunks }
+  const reparsed = readMapContainer(buildMapContainer(rebuilt))
+  if (reparsed.chunks.length !== container.chunks.length) {
+    throw new Error('Verification failed: chunk count changed after rebuild')
+  }
+  if (!bytesEqual(reparsed.hash, container.hash) || !bytesEqual(reparsed.version, container.version)) {
+    throw new Error('Verification failed: header changed unexpectedly')
+  }
+  for (let i = 0; i < reparsed.chunks.length; i++) {
+    const mayChange = i === 1 || (i === 0 && touchesBlock1)
+    if (!mayChange && !bytesEqual(reparsed.chunks[i], container.chunks[i])) {
+      throw new Error(`Verification failed: block ${i} changed unexpectedly`)
+    }
+  }
+  assertAllChunksAreJson(reparsed)
+  const block2 = JSON.parse(new TextDecoder('utf-8').decode(reparsed.chunks[1])) as {
+    objects?: Array<{ ids?: number[]; nodes?: number[] }>
+    squads?: Array<{ ids?: number[]; nodes?: number[] }>
+    markers?: Array<{ id?: number; node?: number }>
+    objectsProperties?: Record<string, Array<{ type?: number | string; id?: number }>>
+  }
+  const nodeOf = (entityType: number, id: number): number | undefined => {
+    if (entityType === 1) return (block2.markers ?? []).find((m) => m.id === id)?.node
+    for (const group of (entityType === 0 ? block2.objects : block2.squads) ?? []) {
+      const idx = group.ids?.indexOf(id) ?? -1
+      if (idx !== -1) return group.nodes?.[idx]
+    }
+    return undefined
+  }
+  const deleted = new Set<string>()
+  for (const [key, edit] of last) {
+    if (edit.kind === 'moveObject') {
+      if (nodeOf(edit.entityType, edit.entityId) !== edit.newNode) throw new Error('Verification failed: move not reflected in the rebuilt placement table')
+    } else {
+      if (nodeOf(edit.entityType, edit.entityId) !== undefined) throw new Error('Verification failed: deleted instance still present in the rebuilt placement table')
+      deleted.add(key)
+    }
+  }
+  if (deleted.size > 0) {
+    for (const table of Object.values(block2.objectsProperties ?? {})) {
+      if (!Array.isArray(table)) continue
+      for (const row of table) {
+        if (deleted.has(`${String(row?.type)}:${row?.id}`)) throw new Error("Verification failed: a deleted instance's row is still present in an objectsProperties table")
+      }
+    }
+  }
+  return rebuilt
+}
+
 export interface ApplyMapEditResult {
   /** The new container — apply's output never mutates the input container. */
   container: MapContainer
