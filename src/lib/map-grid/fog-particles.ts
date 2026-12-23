@@ -90,8 +90,8 @@ export function makeSmokeSprite(): HTMLCanvasElement {
   return sprite
 }
 
-const SMOKE_PUFFS = 14
-const SMOKE_PUFFS_DENSE = 5
+const SMOKE_PUFFS = 40
+const SMOKE_PUFFS_DENSE = 8
 
 /**
  * Smoke, as seen in a GME recording with its grid turned on: many small puffs of different sizes, grey, drifting from left to right, each living
@@ -106,15 +106,16 @@ export function drawSmoke(ctx: CanvasRenderingContext2D, sprite: HTMLCanvasEleme
       const t = time + rand(tile.node, p, 32) * ttl
       const cycle = Math.floor(t / ttl)
       const age = t - cycle * ttl
-      // Where this life starts: a new random spot each time round, within about 1.4 tiles sideways and 0.8 up and down.
-      const bx = (rand(tile.node, p, 40 + (cycle & 1023)) - 0.5) * 2.8
-      const bz = (rand(tile.node, p, 2000 + (cycle & 1023)) - 0.5) * 1.6
-      const edge = Math.min(1, Math.hypot(bx / 1.4, bz / 0.8))
-      const x = tile.x + 0.5 + bx + (age - ttl / 2) * (0.18 + rand(tile.node, p, 33) * 0.22)
-      const y = tile.row + 0.5 + bz + Math.sin(age * 0.9 + p) * 0.04
-      const size = (0.35 + rand(tile.node, p, 34) * 0.55) * (1 - 0.55 * edge) * (0.9 + 0.2 * age / ttl)
-      // Fades in and out over its life; fainter towards the edge of the cloud.
-      ctx.globalAlpha = Math.sin(Math.PI * age / ttl) * (0.5 - 0.38 * edge) * (puffs === SMOKE_PUFFS_DENSE ? 1.6 : 1)
+      // Where this life starts: a new random spot each time round, in an ellipse about 2.3 tiles wide and 1.8 tall (the recording's cloud).
+      const ang = rand(tile.node, p, 40 + (cycle & 1023)) * Math.PI * 2
+      const u = Math.pow(rand(tile.node, p, 2000 + (cycle & 1023)), 1.0)
+      // Every other puff is a small wisp that strays further out, which gives the cloud its mottled, ragged edge.
+      const wisp = p % 2 === 1
+      const x = tile.x + 0.5 + Math.cos(ang) * u * (wisp ? 1.3 : 1.0) + (age - ttl / 2) * (0.1 + rand(tile.node, p, 33) * 0.14)
+      const y = tile.row + 0.5 + Math.sin(ang) * u * (wisp ? 1.05 : 0.85) + Math.sin(age * 0.9 + p) * 0.03
+      const size = (wisp ? 0.45 + rand(tile.node, p, 34) * 0.5 : 0.8 + rand(tile.node, p, 34) * 0.9) * (1 - 0.45 * u) * (0.9 + 0.2 * age / ttl)
+      // Fades in and out over its life; fainter towards the edge, where the cloud thins out into wisps.
+      ctx.globalAlpha = Math.sin(Math.PI * age / ttl) * (wisp ? 0.13 : 0.55 - 0.38 * u) * (puffs === SMOKE_PUFFS_DENSE ? 2.5 : 1)
       ctx.drawImage(sprite, (x - size / 2) * res, (y - size / 2) * res, size * res, size * res)
     }
   }
