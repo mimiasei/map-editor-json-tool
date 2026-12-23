@@ -29,8 +29,10 @@ import { useMapContextStore } from '@/store/useMapContextStore'
 import { useStackOrderStore } from '@/store/useStackOrderStore'
 import { layerPxPerTile, resolveDrawQuality } from '@/lib/map-grid/draw-quality'
 import { FX_IMAGE_STYLE, FX_SPARKLE_SIZE, FX_SPARKLE_STYLE } from '@/lib/map-grid/fx-style'
+import { FireflyParticles } from '@/components/map-grid/FireflyParticles'
 import { FogParticles } from '@/components/map-grid/FogParticles'
 import { isFogSid } from '@/lib/map-grid/fog-particles'
+import { fireflyGlow, type FireflyTile } from '@/lib/map-grid/firefly-particles'
 import { isDefaultDepthOrder, isFxSid, layerOrder, orderStack } from '@/lib/map-grid/stack-order'
 import { useCatalogStore } from '@/store/useCatalogStore'
 import { useScenarioStore } from '@/store/useScenarioStore'
@@ -3250,7 +3252,8 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     // Occupied-tile pass: opaque group-color swatch on top, as before.
     for (const [node, top] of primaryByNode) {
       // Fog drawn as particles has no swatch of its own: the object under it (if any) keeps its colour.
-      const pick = settings.fogParticles && isFogSid(top.primary.sid) ? stackByNode.get(node)?.find((p) => !isFogSid(p.primary.sid)) : top
+      const particle = (sid: string) => (settings.fogParticles && isFogSid(sid)) || (settings.fireflyParticles && fireflyGlow(sid) !== undefined)
+      const pick = particle(top.primary.sid) ? stackByNode.get(node)?.find((p) => !particle(p.primary.sid)) : top
       if (!pick) continue
       const under = iconsVisibleForSwatch && settings.iconImagesEnabled && hasObjectRender(renderSidFor(pick.primary))
         ? underlayByNode.get(node)
@@ -3284,7 +3287,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
       }
     }
   }, [
-    canvasEl, primaryByNode, underlayByNode, stackByNode, settings.fogParticles, tilesMap, waterMap, sizeX, sizeZ, settings.terrainOpacity, textureStrength,
+    canvasEl, primaryByNode, underlayByNode, stackByNode, settings.fogParticles, settings.fireflyParticles, tilesMap, waterMap, sizeX, sizeZ, settings.terrainOpacity, textureStrength,
     settings.showElevationShading, elevationStroke, paintLevelStaged, elevationTintMap, paintStaged, iconsVisibleForSwatch, settings.iconImagesEnabled, renderIndex,
   ])
 
@@ -3775,6 +3778,16 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     for (const c of visibleCells) if (isFogSid(c.pick.primary.sid)) tiles.push({ x: c.x, row: sizeZ - 1 - c.z, node: c.node })
     return tiles
   }, [settings.fogParticles, visibleCells, sizeZ])
+
+  const fireflyTiles = useMemo(() => {
+    if (!settings.fireflyParticles) return []
+    const tiles: FireflyTile[] = []
+    for (const c of visibleCells) {
+      const glow = fireflyGlow(c.pick.primary.sid)
+      if (glow) tiles.push({ x: c.x, row: sizeZ - 1 - c.z, node: c.node, glow })
+    }
+    return tiles
+  }, [settings.fireflyParticles, visibleCells, sizeZ])
 
   // Multi-tile footprint icons (issue #167) — discovered by iterating placed
   // objects directly rather than the node grid, so a large object's bounding
@@ -6675,6 +6688,8 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                   // The image is drawn flipped for a mirrored object only. A turn of 180° or 270° is not shown on the image: the render has its
                   // shadow baked in, and flipping it would throw the shadow to the opposite side of the light.
                   const fogParticle = settings.fogParticles && isFogSid(entry.pick.primary.sid)
+                  const fireflyParticle = settings.fireflyParticles && fireflyGlow(entry.pick.primary.sid) !== undefined
+                  const effectParticle = fogParticle || fireflyParticle
                   const flipImage = entry.pick.primary.type === 0 && (entry.pick.primary.rotation ?? 0) >= 10
                   return (
                     <div
@@ -6694,18 +6709,18 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                       }}
                       onClick={(e) => { e.stopPropagation(); if (!moveState && !portalLinkFrom && !placingSid && !placingCreatureId && !placingZoneSid && paintBiome === null && levelBrush === null && waterBrush === null && roadBrush === null && !rampActive && !interactableActive && !squadActive && !riverActive && !obstacleBrushActive && !treesActive && !eraserActive && !beautifyActive) { selectNode(entry.clickNode); setSpawnerSelectorOpen(false) } }}
                     >
-                      {fogParticle && settings.fogSparkle && (
+                      {effectParticle && (fireflyParticle || settings.fogSparkle) && (
                         <Sparkles
                           size={Math.max(8, thisIconSize * FX_SPARKLE_SIZE)}
                           className="absolute pointer-events-none text-white"
                           style={FX_SPARKLE_STYLE}
                         />
                       )}
-                      {!fogParticle && visual.kind === 'icon' && <visual.Icon size={thisIconSize} className={`shrink-0 ${visual.colorClassName ?? ''}`} />}
-                      {!fogParticle && visual.kind === 'text' && (
+                      {!effectParticle && visual.kind === 'icon' && <visual.Icon size={thisIconSize} className={`shrink-0 ${visual.colorClassName ?? ''}`} />}
+                      {!effectParticle && visual.kind === 'text' && (
                         <span className="text-[9px] font-semibold leading-none shrink-0">{visual.text}</span>
                       )}
-                      {!fogParticle && visual.kind === 'render' && (
+                      {!effectParticle && visual.kind === 'render' && (
                         <RenderedObject
                           render={visual.render}
                           name={name}
@@ -6725,7 +6740,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                           shiftY={(sizeZ - 1 - entry.pick.primary.z + (entry.pick.primary.sid === 'city-spawner' ? 1 : 0)) * BASE_CELL_PX - entry.top}
                         />
                       )}
-                      {!fogParticle && visual.kind === 'catalog' && (
+                      {!effectParticle && visual.kind === 'catalog' && (
                         <>
                           {/* Effects (fog, light, flies) have no render, only their catalog image: half see-through with a sparkle (as RenderedObject does). */}
                           <CatalogIcon
@@ -6744,7 +6759,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                           )}
                         </>
                       )}
-                      {!fogParticle && visual.kind === 'catalogOverride' && (
+                      {!effectParticle && visual.kind === 'catalogOverride' && (
                         <>
                           <CatalogIcon
                             iconId={visual.iconId}
@@ -6791,6 +6806,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                   )
                 })}
 
+                {settings.fireflyParticles && <FireflyParticles tiles={fireflyTiles} sizeX={sizeX} sizeZ={sizeZ} cellPx={BASE_CELL_PX} />}
                 {settings.fogParticles && <FogParticles tiles={fogTiles} sizeX={sizeX} sizeZ={sizeZ} cellPx={BASE_CELL_PX} />}
 
                 {/* Staged (unsaved) object icons — Paint Objects additions +
