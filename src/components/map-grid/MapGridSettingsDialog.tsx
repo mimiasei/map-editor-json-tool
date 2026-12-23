@@ -34,10 +34,8 @@ export interface MapGridSettings {
   terrainTextureEnabled: boolean
   /** When false, every cell forces its letter-badge fallback instead of a real icon. */
   iconImagesEnabled: boolean
-  /** Fog drawn as drifting particles; off, it is the catalog's flat fog picture. */
+  /** All VFX (fog, smoke, fireflies) drawn as moving particles; off, they are the catalog's flat pictures. Named for the fog it began with: renaming would drop saved choices. */
   fogParticles: boolean
-  /** Fireflies drawn as twinkling dots instead of the flat picture. */
-  fireflyParticles: boolean
   /** The small stars icon drawn on top of fog tiles (only when fog is drawn as particles). */
   fogSparkle: boolean
   /** When false, a rotated object's small green degree badge is hidden. */
@@ -127,7 +125,6 @@ export const DEFAULT_MAP_GRID_SETTINGS: MapGridSettings = {
   terrainTextureEnabled: true,
   iconImagesEnabled: true,
   fogParticles: true,
-  fireflyParticles: true,
   fogSparkle: true,
   rotationNumberEnabled: true,
   objectCountEnabled: true,
@@ -309,15 +306,6 @@ export default function MapGridSettingsDialog({
             id="grid-fog-particles"
             checked={settings.fogParticles}
             onCheckedChange={(v) => update({ fogParticles: v })}
-          />
-        </div>
-
-        <div className="flex items-center justify-between">
-          <LabelWithTooltip htmlFor="grid-firefly-particles" tooltip={t('mapGrid.mapGridSettingsDialog.tip.fireflyParticles')}>{t('mapGrid.mapGridSettingsDialog.fireflyParticles')}</LabelWithTooltip>
-          <Switch
-            id="grid-firefly-particles"
-            checked={settings.fireflyParticles}
-            onCheckedChange={(v) => update({ fireflyParticles: v })}
           />
         </div>
 
