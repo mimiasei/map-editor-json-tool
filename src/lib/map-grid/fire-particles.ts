@@ -83,12 +83,14 @@ function rand(node: number, i: number, salt: number): number {
 /** The pre-rendered fire loop: a whole number of sway turns fits (11 rad/s over 14 turns), 15 frames a second cross-faded. */
 const FIRE_LOOP_SECONDS = (2 * Math.PI * 14) / SWAY_SPEED
 const FIRE_LOOP_FRAMES = 120
+/** Variants, up to this sheet resolution; above it one variant keeps the memory down (a sheet is about 40 MB at 96 pixels a tile). */
 const FIRE_LOOP_VARIANTS = 2
-/** A frame covers this many tiles, with the fire's centre this far in: the embers rise up to about two tiles, so most of the room is above. */
-const FIRE_LOOP_W = 4
-const FIRE_LOOP_H = 4
-const FIRE_LOOP_ANCHOR_X = 2
-const FIRE_LOOP_ANCHOR_Y = 2.8
+const FIRE_LOOP_VARIANTS_MAX_RES = 64
+/** A frame covers this many tiles, with the fire's centre this far in: the embers rise up to about a tile and a half, so most of the room is above. */
+const FIRE_LOOP_W = 3
+const FIRE_LOOP_H = 2.8
+const FIRE_LOOP_ANCHOR_X = 1.5
+const FIRE_LOOP_ANCHOR_Y = 1.8
 
 /** One fire: the glow and the embers. With `period` the lifetimes and wobbles are rounded so everything repeats every `period` seconds. */
 function drawFireTile(ctx: CanvasRenderingContext2D, sprites: FireSprites, node: number, cx0: number, cy0: number, time: number, res: number, embers: number, period?: number): void {
@@ -141,7 +143,8 @@ export function drawFire(ctx: CanvasRenderingContext2D, tiles: readonly FireTile
 export function buildFireSheets(res: number): LoopSheet[] {
   const sprites = makeFireSprites()
   const sheets: LoopSheet[] = []
-  for (let v = 0; v < FIRE_LOOP_VARIANTS; v++) {
+  const variants = res <= FIRE_LOOP_VARIANTS_MAX_RES ? FIRE_LOOP_VARIANTS : 1
+  for (let v = 0; v < variants; v++) {
     sheets.push(buildLoopSheet({
       frames: FIRE_LOOP_FRAMES,
       period: FIRE_LOOP_SECONDS,

@@ -54,7 +54,7 @@ export function FireflyParticles({ tiles, fireTiles, cached, transform, width, h
       const time = still ? 0 : now / 1000
       drawFireflies(ctx, sprites, tiles, time, 1)
       if (cached) {
-        const need = px <= 24 ? 16 : px <= 40 ? 32 : 48
+        const need = px <= 40 ? 32 : px <= 72 ? 64 : 96
         if (sheetsRef.current?.res !== need) sheetsRef.current = { res: need, sheets: buildFireSheets(need) }
         drawFireCached(ctx, sheetsRef.current.sheets, fireTiles, time, 1)
       } else drawFire(ctx, fireTiles, time, 1)
