@@ -36,6 +36,8 @@ export interface MapGridSettings {
   iconImagesEnabled: boolean
   /** Fog drawn as drifting particles; off, it is the catalog's flat fog picture. */
   fogParticles: boolean
+  /** The small stars icon drawn on top of fog tiles (only when fog is drawn as particles). */
+  fogSparkle: boolean
   /** When false, a rotated object's small green degree badge is hidden. */
   rotationNumberEnabled: boolean
   /** When false, the small badge with the number of objects on a tile is hidden. */
@@ -123,6 +125,7 @@ export const DEFAULT_MAP_GRID_SETTINGS: MapGridSettings = {
   terrainTextureEnabled: true,
   iconImagesEnabled: true,
   fogParticles: true,
+  fogSparkle: true,
   rotationNumberEnabled: true,
   objectCountEnabled: true,
   biomeEdgeFade: true,

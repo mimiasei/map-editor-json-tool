@@ -5438,7 +5438,15 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
           bucket={{ value: treeBucketMode, onChange: setTreeBucketMode, ...scatterTitles }}
           shape={shape} brush={brush}
         >
-          {treeKind === 'vfx' ? vfxPicker : brushSettings(treeKind)}
+          {treeKind === 'vfx' ? (
+            <>
+              {vfxPicker}
+              <label className="flex items-center justify-between gap-2">
+                <span>{t('mapGrid.mapGridDialog.vfxFogStars')}</span>
+                <Switch checked={settings.fogSparkle} onCheckedChange={(v) => updateSettings({ ...settings, fogSparkle: v })} />
+              </label>
+            </>
+          ) : brushSettings(treeKind)}
         </PaintToaster>
       )
     }
@@ -6686,7 +6694,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                       }}
                       onClick={(e) => { e.stopPropagation(); if (!moveState && !portalLinkFrom && !placingSid && !placingCreatureId && !placingZoneSid && paintBiome === null && levelBrush === null && waterBrush === null && roadBrush === null && !rampActive && !interactableActive && !squadActive && !riverActive && !obstacleBrushActive && !treesActive && !eraserActive && !beautifyActive) { selectNode(entry.clickNode); setSpawnerSelectorOpen(false) } }}
                     >
-                      {fogParticle && (
+                      {fogParticle && settings.fogSparkle && (
                         <Sparkles
                           size={Math.max(8, thisIconSize * FX_SPARKLE_SIZE)}
                           className="absolute pointer-events-none text-white"
