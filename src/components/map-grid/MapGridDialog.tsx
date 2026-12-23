@@ -29,6 +29,7 @@ import { useMapContextStore } from '@/store/useMapContextStore'
 import { useStackOrderStore } from '@/store/useStackOrderStore'
 import { layerPxPerTile, resolveDrawQuality } from '@/lib/map-grid/draw-quality'
 import { FX_IMAGE_STYLE, FX_SPARKLE_SIZE, FX_SPARKLE_STYLE } from '@/lib/map-grid/fx-style'
+import { FpsCounter } from '@/components/map-grid/FpsCounter'
 import { FireflyParticles } from '@/components/map-grid/FireflyParticles'
 import { FogParticles } from '@/components/map-grid/FogParticles'
 import { isFogSid, isSmokeSid } from '@/lib/map-grid/fog-particles'
@@ -6938,6 +6939,8 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
 
               {/* Fire and fireflies: a viewport-sized canvas outside the zoomed layer, so the dots stay sharp at any zoom. */}
               {settings.fogParticles && <FireflyParticles tiles={fireflyTiles} fireTiles={fireTiles} transform={transform} width={containerSize.width} height={containerSize.height} cellPx={BASE_CELL_PX} />}
+
+              {settings.showFps && <FpsCounter />}
 
               {/* The handle icon of every particle effect (fog, smoke, fire, fireflies) on top of all particle layers, so thick fire or smoke
                   does not tint it. Same map-pixel coordinates and transform as the icon layer. */}

@@ -36,6 +36,8 @@ export interface MapGridSettings {
   iconImagesEnabled: boolean
   /** All VFX (fog, smoke, fireflies) drawn as moving particles; off, they are the catalog's flat pictures. Named for the fog it began with: renaming would drop saved choices. */
   fogParticles: boolean
+  /** A small frames-per-second readout in the Map Grid's top-left corner. */
+  showFps: boolean
   /** The small stars icon (the handle) drawn on every particle effect: fog, smoke, fire and fireflies. */
   fogSparkle: boolean
   /** When false, a rotated object's small green degree badge is hidden. */
@@ -125,6 +127,7 @@ export const DEFAULT_MAP_GRID_SETTINGS: MapGridSettings = {
   terrainTextureEnabled: true,
   iconImagesEnabled: true,
   fogParticles: true,
+  showFps: false,
   fogSparkle: true,
   rotationNumberEnabled: true,
   objectCountEnabled: true,
@@ -306,6 +309,15 @@ export default function MapGridSettingsDialog({
             id="grid-fog-particles"
             checked={settings.fogParticles}
             onCheckedChange={(v) => update({ fogParticles: v })}
+          />
+        </div>
+
+        <div className="flex items-center justify-between">
+          <LabelWithTooltip htmlFor="grid-show-fps" tooltip={t('mapGrid.mapGridSettingsDialog.tip.showFps')}>{t('mapGrid.mapGridSettingsDialog.showFps')}</LabelWithTooltip>
+          <Switch
+            id="grid-show-fps"
+            checked={settings.showFps}
+            onCheckedChange={(v) => update({ showFps: v })}
           />
         </div>
 
