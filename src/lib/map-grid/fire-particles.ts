@@ -14,13 +14,6 @@ export interface FireTile {
 
 /** TEMPORARY: live-tunable fire values (FireTunePanel). The defaults are the current look; the final values get written in as constants. */
 export const FIRE_TUNE = {
-  flecks: 30,
-  fleckSizeMin: 0.5,
-  fleckSizeMax: 1.1,
-  fleckAlpha: 0.3,
-  fleckThreshold: 0.2,
-  fleckGain: 1.5,
-  fleckFlipRate: 8,
   embers: 170,
   spreadX: 0.8,
   spreadZ: 0.4,
@@ -54,85 +47,6 @@ export interface FireSprites {
   hot: HTMLCanvasElement
   warm: HTMLCanvasElement
   cool: HTMLCanvasElement
-  /** Fleck clouds: [variant][0 hot, 1 warm, 2 cool]. */
-  flecks: HTMLCanvasElement[][]
-}
-
-const FLECK_VARIANTS = 8
-const FLECK_SIZE = 64
-
-function hash2(x: number, y: number, seed: number): number {
-  let h = Math.imul(x + 1013, 374761393) ^ Math.imul(y + 7919, 668265263) ^ Math.imul(seed + 17, 2246822519)
-  h = Math.imul(h ^ (h >>> 13), 1274126177)
-  return ((h ^ (h >>> 16)) >>> 0) / 4294967296
-}
-
-/**
- * Distances to the nearest and second-nearest point of a tiling cellular (Worley) pattern, in cell units. The game's fire material scrolls
- * textures of exactly this kind (`TileNoise_*`: bright veins round dark cells) over a ragged cloud shape; this builds the same pattern in code.
- */
-function worley(u: number, v: number, cellsX: number, cellsY: number, seed: number): { f1: number; f2: number; id: number } {
-  const px = u * cellsX
-  const py = v * cellsY
-  const ix = Math.floor(px)
-  const iy = Math.floor(py)
-  let f1 = 9
-  let f2 = 9
-  let id = 0
-  for (let dy = -1; dy <= 1; dy++) {
-    for (let dx = -1; dx <= 1; dx++) {
-      const cx = ix + dx
-      const cy = iy + dy
-      const wx = ((cx % cellsX) + cellsX) % cellsX
-      const wy = ((cy % cellsY) + cellsY) % cellsY
-      const ex = cx + hash2(wx, wy, seed) - px
-      const ey = cy + hash2(wx, wy, seed + 99) - py
-      const d = Math.sqrt(ex * ex + ey * ey)
-      if (d < f1) { f2 = f1; f1 = d; id = hash2(wx, wy, seed + 7) } else if (d < f2) f2 = d
-    }
-  }
-  return { f1, f2, id }
-}
-
-/**
- * One fleck cloud as an intensity map. The game's flame layer multiplies a soft square-ish glow by a scrolling cellular texture (grey cells with
- * bright borders), which breaks the glow into flame tongues; this does the same: the glow times a cellular value, pushed through a threshold. The cells
- * are taller than wide so the tongues point up.
- */
-function fleckIntensity(variant: number, threshold: number, gain: number): Float32Array {
-  const n = FLECK_SIZE
-  const out = new Float32Array(n * n)
-  for (let y = 0; y < n; y++) {
-    for (let x = 0; x < n; x++) {
-      const u = x / n
-      const v = y / n
-      const edge = Math.max(Math.abs(u - 0.5), Math.abs(v - 0.5), Math.hypot(u - 0.5, v - 0.5) * 0.85) * 2
-      const mask = Math.min(1, Math.max(0, 1 - edge))
-      const cell = worley(u, v, 4, 3, 40 + variant * 7)
-      const vein = 1 - Math.min(1, Math.max(0, (cell.f2 - cell.f1) / 0.5))
-      const noise = Math.min(1, 0.2 + 0.4 * cell.id + 0.6 * vein)
-      out[y * n + x] = Math.min(1, Math.max(0, (noise * gain - threshold) / (1 - threshold)) * Math.sqrt(mask) * mask * 1.6)
-    }
-  }
-  return out
-}
-
-function tint(intensity: Float32Array, [r, g, b]: Rgb): HTMLCanvasElement {
-  const n = FLECK_SIZE
-  const canvas = document.createElement('canvas')
-  canvas.width = canvas.height = n
-  const ctx = canvas.getContext('2d')
-  if (ctx) {
-    const img = ctx.createImageData(n, n)
-    for (let i = 0; i < n * n; i++) {
-      img.data[i * 4] = r
-      img.data[i * 4 + 1] = g
-      img.data[i * 4 + 2] = b
-      img.data[i * 4 + 3] = Math.round(255 * intensity[i])
-    }
-    ctx.putImageData(img, 0, 0)
-  }
-  return canvas
 }
 
 function makeSprite([r, g, b]: Rgb): HTMLCanvasElement {
@@ -151,22 +65,13 @@ function makeSprite([r, g, b]: Rgb): HTMLCanvasElement {
   return sprite
 }
 
-function makeFlecks(colours: Rgb[]): HTMLCanvasElement[][] {
-  const out: HTMLCanvasElement[][] = []
-  for (let v = 0; v < FLECK_VARIANTS; v++) {
-    const intensity = fleckIntensity(v, FIRE_TUNE.fleckThreshold, FIRE_TUNE.fleckGain)
-    out.push(colours.map((c) => tint(intensity, c)))
-  }
-  return out
-}
-
 let cached: { key: string; sprites: FireSprites } | undefined
 
 /** The three ember sprites, rebuilt only when a tuned colour changes. */
 export function makeFireSprites(): FireSprites {
   const T = FIRE_TUNE
-  const key = [T.fleckThreshold, T.fleckGain, T.hotR, T.hotG, T.hotB, T.warmR, T.warmG, T.warmB, T.coolR, T.coolG, T.coolB].join()
-  if (cached?.key !== key) cached = { key, sprites: { hot: makeSprite([T.hotR, T.hotG, T.hotB]), warm: makeSprite([T.warmR, T.warmG, T.warmB]), cool: makeSprite([T.coolR, T.coolG, T.coolB]), flecks: makeFlecks([[T.hotR, T.hotG, T.hotB], [T.warmR, T.warmG, T.warmB], [T.coolR, T.coolG, T.coolB]]) } }
+  const key = [T.hotR, T.hotG, T.hotB, T.warmR, T.warmG, T.warmB, T.coolR, T.coolG, T.coolB].join()
+  if (cached?.key !== key) cached = { key, sprites: { hot: makeSprite([T.hotR, T.hotG, T.hotB]), warm: makeSprite([T.warmR, T.warmG, T.warmB]), cool: makeSprite([T.coolR, T.coolG, T.coolB]) } }
   return cached.sprites
 }
 
@@ -183,7 +88,6 @@ export function drawFire(ctx: CanvasRenderingContext2D, tiles: readonly FireTile
   const sprites = makeFireSprites()
   const dense = tiles.length > DENSE_TILES
   const embers = dense ? EMBERS_DENSE : Math.round(T.embers)
-  const flecks = dense ? 8 : Math.round(T.flecks)
   ctx.globalCompositeOperation = 'lighter'
   for (const tile of tiles) {
     const cx0 = tile.x + 0.5
@@ -196,24 +100,6 @@ export function drawFire(ctx: CanvasRenderingContext2D, tiles: readonly FireTile
       const size = T.glowSize + rand(tile.node, g, 94) * 0.5
       ctx.globalAlpha = T.glowAlpha * flick
       ctx.drawImage(sprites.cool, (x - size / 2) * res, (y - size / 2) * res, size * res, size * res)
-    }
-    // Fleck clouds: ragged blobs of glowing veins that rise and die like the embers, flipping between variants so they seethe.
-    for (let p = 0; p < flecks; p++) {
-      const ttl = T.ttlMin + rand(tile.node, p, 201) * Math.max(0.05, T.ttlMax - T.ttlMin)
-      const t = time + rand(tile.node, p, 202) * ttl
-      const cycle = Math.floor(t / ttl)
-      const f = (t - cycle * ttl) / ttl
-      const c = cycle & 1023
-      const bx = (rand(tile.node, p, 400 + c) + rand(tile.node, p, 2400 + c) - 1) * T.spreadX
-      const by = 0.2 + (rand(tile.node, p, 3400 + c) - 0.5) * T.spreadZ
-      const rise = T.riseMin + rand(tile.node, p, 203) * (T.riseMax - T.riseMin)
-      const x = cx0 + bx
-      const y = cy0 + by - f * rise * T.riseSpeed
-      const colour = f < T.hotEnd ? 0 : f < T.warmEnd ? 1 : 2
-      const variant = (Math.floor(time * T.fleckFlipRate + rand(tile.node, p, 204) * 8) + p * 3) & (FLECK_VARIANTS - 1)
-      const size = (T.fleckSizeMin + rand(tile.node, p, 205) * (T.fleckSizeMax - T.fleckSizeMin)) * (1 - 0.4 * f)
-      ctx.globalAlpha = Math.min(1, Math.sin(Math.PI * Math.min(1, f * 1.1)) * T.fleckAlpha)
-      ctx.drawImage(sprites.flecks[variant][colour], (x - size / 2) * res, (y - size / 2) * res, size * res, size * res)
     }
     for (let p = 0; p < embers; p++) {
       const ttl = T.ttlMin + rand(tile.node, p, 1) * Math.max(0.05, T.ttlMax - T.ttlMin)

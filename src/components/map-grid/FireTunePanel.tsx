@@ -6,13 +6,6 @@ import { FIRE_TUNE } from '@/lib/map-grid/fire-particles'
 type Key = keyof typeof FIRE_TUNE
 
 const ROWS: [Key, number, number, number][] = [
-  ['flecks', 0, 1000, 5],
-  ['fleckSizeMin', 0.02, 4, 0.01],
-  ['fleckSizeMax', 0.02, 6, 0.01],
-  ['fleckAlpha', 0, 3, 0.05],
-  ['fleckThreshold', 0, 0.95, 0.01],
-  ['fleckGain', 0.2, 6, 0.05],
-  ['fleckFlipRate', 0, 60, 1],
   ['embers', 0, 2000, 10],
   ['spreadX', 0, 6, 0.05],
   ['spreadZ', 0, 6, 0.05],
