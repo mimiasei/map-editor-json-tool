@@ -17,6 +17,8 @@ export interface RoadTidyInput {
   keep: ReadonlySet<number>
   /** Whether a road may be laid on this bare tile (no object, water or river under it). Used to fill holes. */
   fillable: (node: number) => boolean
+  /** Bare tiles a road may not be laid on but that do not make a hole a deliberate feature (a tree standing in the gap of a lattice). A hole is still filled when its other tiles are fillable: the stand-in road is only there while thinning and is taken away again. Never water or river tiles. */
+  standIn?: (node: number) => boolean
   /** Holes of at most this many tiles between road tiles are filled. Not measured on real maps yet. */
   maxHole?: number
 }
@@ -43,12 +45,22 @@ const RING: readonly (readonly [number, number])[] = [[0, -1], [1, -1], [1, 0], 
 const SIDES = [0, 4, 2, 6] as const
 
 export function tidyRoads(input: RoadTidyInput): RoadTidyResult {
+  // Holes with a tree in them are thinned too, but if the line then has to run over such a tile the roads would come apart: that run is redone without stand-ins (only the holes with nothing in them are filled).
+  if (input.standIn) {
+    const r = tidyRoadsOnce(input, input.standIn)
+    if (r.ok) return r
+  }
+  return tidyRoadsOnce(input, undefined)
+}
+
+function tidyRoadsOnce(input: RoadTidyInput, standIn: ((node: number) => boolean) | undefined): RoadTidyResult {
   const { sizeX, sizeZ, mask, keep, fillable } = input
   const maxHole = input.maxHole ?? DEFAULT_MAX_HOLE
   const total = sizeX * sizeZ
   const road = new Int32Array(total)
   for (let n = 0; n < total; n++) road[n] = input.roadsMap[n] ?? 0
   const original = road.slice()
+  const stood = new Uint8Array(total)
   const inside = (n: number): boolean => !mask || mask[n] === 1
   const at = (x: number, z: number): number => (x < 0 || z < 0 || x >= sizeX || z >= sizeZ ? -1 : z * sizeX + x)
   const sides = [[0, -1], [1, 0], [0, 1], [-1, 0]] as const
@@ -97,9 +109,9 @@ export function tidyRoads(input: RoadTidyInput): RoadTidyResult {
       }
     }
     if (region.length > maxHole) open = true
-    if (open || around.size === 0 || !region.every((n) => inside(n) && fillable(n))) continue
+    if (open || around.size === 0 || !region.every((n) => inside(n) && (fillable(n) || standIn?.(n)))) continue
     const id = [...around.entries()].sort((a, b) => b[1] - a[1])[0][0]
-    for (const n of region) road[n] = id
+    for (const n of region) { road[n] = id; if (!fillable(n)) stood[n] = 1 }
     filled += region.length
   }
 
@@ -149,6 +161,27 @@ export function tidyRoads(input: RoadTidyInput): RoadTidyResult {
     }
     removed += changed
     if (changed === 0) break
+  }
+
+  // The stand-ins only let the band thin as one piece. A stand-in the line does not need (a spur, a blob) is cleared; one it runs over stays, as roads do under objects on the shipped maps (Dead_City has 133 road tiles on blocked tiles).
+  for (let again = true; again;) {
+    again = false
+    for (let n = 0; n < total; n++) {
+      if (!stood[n] || road[n] === 0) continue
+      const x = n % sizeX
+      const z = Math.floor(n / sizeX)
+      const ring = RING.map(([dx, dz]) => isRoad(x + dx, z + dz))
+      let runs = 0
+      for (let i = 0; i < 8; i++) {
+        if (!ring[i] || ring[(i + 7) % 8]) continue
+        let reachesSide = false
+        for (let j = i; ring[j % 8]; j++) if (j % 2 === 0) reachesSide = true
+        if (reachesSide) runs++
+      }
+      if (runs > 1) continue
+      road[n] = 0
+      again = true
+    }
   }
 
   // 3. Checks: nothing that was one road may now be two, and nothing that had to stay is gone.
