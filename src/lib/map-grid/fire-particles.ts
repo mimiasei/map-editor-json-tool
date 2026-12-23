@@ -19,6 +19,7 @@ export const FIRE_TUNE = {
   spreadZ: 0.4,
   riseMin: 0.4,
   riseMax: 1.3,
+  riseSpeed: 1,
   ttlMin: 0.5,
   ttlMax: 1.5,
   emberSizeMin: 0.06,
@@ -111,7 +112,7 @@ export function drawFire(ctx: CanvasRenderingContext2D, tiles: readonly FireTile
       const by = 0.22 + (rand(tile.node, p, 3000 + c) - 0.5) * T.spreadZ
       const rise = T.riseMin + rand(tile.node, p, 3) * (T.riseMax - T.riseMin)
       const x = cx0 + bx + Math.sin(time * T.swaySpeed + p * 1.7) * 0.03 * f
-      const y = cy0 + by - f * rise * (0.8 + 0.4 * Math.sin(time * 9 + p))
+      const y = cy0 + by - f * rise * T.riseSpeed
       // Young embers are near white, then orange, then dull red as they die.
       const sprite = f < T.hotEnd ? sprites.hot : f < T.warmEnd ? sprites.warm : sprites.cool
       const bright = rand(tile.node, p, 4) < T.brightShare

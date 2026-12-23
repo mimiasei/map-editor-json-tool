@@ -11,6 +11,7 @@ const ROWS: [Key, number, number, number][] = [
   ['spreadZ', 0, 6, 0.05],
   ['riseMin', 0, 6, 0.05],
   ['riseMax', 0, 8, 0.05],
+  ['riseSpeed', 0, 10, 0.05],
   ['ttlMin', 0.1, 20, 0.1],
   ['ttlMax', 0.1, 30, 0.1],
   ['emberSizeMin', 0.01, 2, 0.01],
