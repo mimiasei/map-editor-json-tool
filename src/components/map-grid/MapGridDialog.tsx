@@ -32,6 +32,7 @@ import { FX_IMAGE_STYLE, FX_SPARKLE_SIZE, FX_SPARKLE_STYLE } from '@/lib/map-gri
 import { FireflyParticles } from '@/components/map-grid/FireflyParticles'
 import { FogParticles } from '@/components/map-grid/FogParticles'
 import { isFogSid, isSmokeSid } from '@/lib/map-grid/fog-particles'
+import { isFireSid, type FireTile } from '@/lib/map-grid/fire-particles'
 import { fireflyGlow, type FireflyTile } from '@/lib/map-grid/firefly-particles'
 import { isDefaultDepthOrder, isFxSid, layerOrder, orderStack } from '@/lib/map-grid/stack-order'
 import { useCatalogStore } from '@/store/useCatalogStore'
@@ -3252,7 +3253,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     // Occupied-tile pass: opaque group-color swatch on top, as before.
     for (const [node, top] of primaryByNode) {
       // Fog drawn as particles has no swatch of its own: the object under it (if any) keeps its colour.
-      const particle = (sid: string) => (settings.fogParticles && (isFogSid(sid) || isSmokeSid(sid))) || (settings.fogParticles && fireflyGlow(sid) !== undefined)
+      const particle = (sid: string) => (settings.fogParticles && (isFogSid(sid) || isSmokeSid(sid))) || (settings.fogParticles && (fireflyGlow(sid) !== undefined || isFireSid(sid)))
       const pick = particle(top.primary.sid) ? stackByNode.get(node)?.find((p) => !particle(p.primary.sid)) : top
       if (!pick) continue
       const under = iconsVisibleForSwatch && settings.iconImagesEnabled && hasObjectRender(renderSidFor(pick.primary))
@@ -3784,14 +3785,16 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     return { fogTiles: fog, smokeTiles: smoke }
   }, [settings.fogParticles, visibleCells, sizeZ])
 
-  const fireflyTiles = useMemo(() => {
-    if (!settings.fogParticles) return []
+  const { fireflyTiles, fireTiles } = useMemo(() => {
     const tiles: FireflyTile[] = []
+    const fire: FireTile[] = []
+    if (!settings.fogParticles) return { fireflyTiles: tiles, fireTiles: fire }
     for (const c of visibleCells) {
       const glow = fireflyGlow(c.pick.primary.sid)
       if (glow) tiles.push({ x: c.x, row: sizeZ - 1 - c.z, node: c.node, glow })
+      else if (isFireSid(c.pick.primary.sid)) fire.push({ x: c.x, row: sizeZ - 1 - c.z, node: c.node })
     }
-    return tiles
+    return { fireflyTiles: tiles, fireTiles: fire }
   }, [settings.fogParticles, visibleCells, sizeZ])
 
   // Multi-tile footprint icons (issue #167) — discovered by iterating placed
@@ -6693,7 +6696,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                   // The image is drawn flipped for a mirrored object only. A turn of 180° or 270° is not shown on the image: the render has its
                   // shadow baked in, and flipping it would throw the shadow to the opposite side of the light.
                   const fogParticle = settings.fogParticles && (isFogSid(entry.pick.primary.sid) || isSmokeSid(entry.pick.primary.sid))
-                  const fireflyParticle = settings.fogParticles && fireflyGlow(entry.pick.primary.sid) !== undefined
+                  const fireflyParticle = settings.fogParticles && (fireflyGlow(entry.pick.primary.sid) !== undefined || isFireSid(entry.pick.primary.sid))
                   const effectParticle = fogParticle || fireflyParticle
                   const flipImage = entry.pick.primary.type === 0 && (entry.pick.primary.rotation ?? 0) >= 10
                   return (
@@ -6811,7 +6814,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                   )
                 })}
 
-                {settings.fogParticles && <FireflyParticles tiles={fireflyTiles} sizeX={sizeX} sizeZ={sizeZ} cellPx={BASE_CELL_PX} />}
+                {settings.fogParticles && <FireflyParticles tiles={fireflyTiles} fireTiles={fireTiles} sizeX={sizeX} sizeZ={sizeZ} cellPx={BASE_CELL_PX} />}
                 {settings.fogParticles && <FogParticles tiles={fogTiles} smokeTiles={smokeTiles} sizeX={sizeX} sizeZ={sizeZ} cellPx={BASE_CELL_PX} />}
 
                 {/* Staged (unsaved) object icons — Paint Objects additions +
