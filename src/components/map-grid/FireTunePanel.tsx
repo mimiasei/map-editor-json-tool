@@ -11,6 +11,7 @@ const ROWS: [Key, number, number, number][] = [
   ['fleckSizeMax', 0.02, 6, 0.01],
   ['fleckAlpha', 0, 3, 0.05],
   ['fleckThreshold', 0, 0.95, 0.01],
+  ['fleckGain', 0.2, 6, 0.05],
   ['fleckFlipRate', 0, 60, 1],
   ['embers', 0, 2000, 10],
   ['spreadX', 0, 6, 0.05],
