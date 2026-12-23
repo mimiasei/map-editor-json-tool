@@ -6815,7 +6815,6 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                   )
                 })}
 
-                {settings.fogParticles && <FireflyParticles tiles={fireflyTiles} fireTiles={fireTiles} sizeX={sizeX} sizeZ={sizeZ} cellPx={BASE_CELL_PX} />}
                 {settings.fogParticles && <FogParticles tiles={fogTiles} smokeTiles={smokeTiles} sizeX={sizeX} sizeZ={sizeZ} cellPx={BASE_CELL_PX} />}
 
                 {/* Staged (unsaved) object icons — Paint Objects additions +
@@ -6941,6 +6940,9 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                   }}
                 />
               </div>
+
+              {/* Fire and fireflies: a viewport-sized canvas outside the zoomed layer, so the dots stay sharp at any zoom. */}
+              {settings.fogParticles && <FireflyParticles tiles={fireflyTiles} fireTiles={fireTiles} transform={transform} width={containerSize.width} height={containerSize.height} cellPx={BASE_CELL_PX} />}
 
               {/* Grid-line + map-edge overlays live in screen space (outside the
                   scaled content div above), so line/border thickness stays a

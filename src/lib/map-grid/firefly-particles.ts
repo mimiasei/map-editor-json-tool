@@ -25,10 +25,6 @@ const DOTS_PER_TILE = 9
 /** Above this many visible tiles each tile gets three dots, so a map full of fireflies still animates smoothly. */
 const DENSE_TILES = 700
 
-export function fireflyResolution(sizeX: number, sizeZ: number): number {
-  return Math.max(6, Math.min(16, Math.floor(4096 / Math.max(sizeX, sizeZ, 1))))
-}
-
 /** A bright core with a soft halo, in the given colour. */
 export function makeFireflySprite(glow: readonly [number, number, number]): HTMLCanvasElement {
   const size = 32
@@ -54,9 +50,8 @@ function rand(node: number, dot: number, salt: number): number {
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296
 }
 
-/** Draws one frame. `sprites` is keyed by the glow's array identity. `time` is in seconds, `res` the canvas pixels per tile. */
+/** Draws one frame. `sprites` is keyed by the glow's array identity. `time` is in seconds, `res` the pixels per tile in the current transform (the caller clears the canvas). */
 export function drawFireflies(ctx: CanvasRenderingContext2D, sprites: Map<readonly [number, number, number], HTMLCanvasElement>, tiles: readonly FireflyTile[], time: number, res: number): void {
-  ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height)
   const dots = tiles.length > DENSE_TILES ? 3 : DOTS_PER_TILE
   for (const tile of tiles) {
     const sprite = sprites.get(tile.glow)
