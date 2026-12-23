@@ -21,8 +21,8 @@ export interface FireflyTile {
   glow: readonly [number, number, number]
 }
 
-const DOTS_PER_TILE = 3
-/** Above this many visible tiles each tile gets one dot, so a map full of fireflies still animates smoothly. */
+const DOTS_PER_TILE = 9
+/** Above this many visible tiles each tile gets three dots, so a map full of fireflies still animates smoothly. */
 const DENSE_TILES = 700
 
 export function fireflyResolution(sizeX: number, sizeZ: number): number {
@@ -57,7 +57,7 @@ function rand(node: number, dot: number, salt: number): number {
 /** Draws one frame. `sprites` is keyed by the glow's array identity. `time` is in seconds, `res` the canvas pixels per tile. */
 export function drawFireflies(ctx: CanvasRenderingContext2D, sprites: Map<readonly [number, number, number], HTMLCanvasElement>, tiles: readonly FireflyTile[], time: number, res: number): void {
   ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height)
-  const dots = tiles.length > DENSE_TILES ? 1 : DOTS_PER_TILE
+  const dots = tiles.length > DENSE_TILES ? 3 : DOTS_PER_TILE
   for (const tile of tiles) {
     const sprite = sprites.get(tile.glow)
     if (!sprite) continue
@@ -65,13 +65,19 @@ export function drawFireflies(ctx: CanvasRenderingContext2D, sprites: Map<readon
       const home = rand(tile.node, d, 1)
       const homeAngle = home * Math.PI * 2
       const homeReach = 0.15 + rand(tile.node, d, 2) * 1.0
-      // A slow wander round its own spot: two sines of different pace, so the path is not a plain circle.
-      const sp = 0.25 + rand(tile.node, d, 3) * 0.35
-      const ph = rand(tile.node, d, 4) * 6.28
-      const cx = tile.x + 0.5 + Math.cos(homeAngle) * homeReach + Math.sin(time * sp + ph) * 0.35
-      const cy = tile.row + 0.5 + Math.sin(homeAngle) * homeReach + Math.cos(time * sp * 0.8 + ph * 1.7) * 0.3
+      // Darting: the dot flies to a new random spot every half second or so (eased, so it speeds up and settles), plus a quick jitter on top.
+      const pace = 1.2 + rand(tile.node, d, 3) * 1.4
+      const t = time * pace + rand(tile.node, d, 4) * 50
+      const leg = Math.floor(t)
+      const ease = t - leg
+      const smooth = ease * ease * (3 - 2 * ease)
+      const spotX = (leg: number) => (rand(tile.node, d, 20 + (leg & 255)) - 0.5) * 0.9
+      const spotZ = (leg: number) => (rand(tile.node, d, 300 + (leg & 255)) - 0.5) * 0.8
+      const jitter = time * 7 + rand(tile.node, d, 9) * 6.28
+      const cx = tile.x + 0.5 + Math.cos(homeAngle) * homeReach + spotX(leg) + (spotX(leg + 1) - spotX(leg)) * smooth + Math.sin(jitter) * 0.04
+      const cy = tile.row + 0.5 + Math.sin(homeAngle) * homeReach + spotZ(leg) + (spotZ(leg + 1) - spotZ(leg)) * smooth + Math.cos(jitter * 1.3) * 0.04
       // Each dot fades in and out on its own beat; some are dark half the time.
-      const beat = 0.5 + 0.5 * Math.sin(time * (0.7 + rand(tile.node, d, 5) * 1.1) + rand(tile.node, d, 6) * 6.28)
+      const beat = 0.5 + 0.5 * Math.sin(time * (1.2 + rand(tile.node, d, 5) * 1.8) + rand(tile.node, d, 6) * 6.28)
       const flare = Math.pow(0.5 + 0.5 * Math.sin(time * 0.35 + rand(tile.node, d, 7) * 6.28), 12)
       const alpha = Math.min(1, beat * beat * 0.9 + flare * 0.6)
       if (alpha < 0.03) continue
