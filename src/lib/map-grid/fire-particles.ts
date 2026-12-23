@@ -12,34 +12,30 @@ export interface FireTile {
   node: number
 }
 
-/** TEMPORARY: live-tunable fire values (FireTunePanel). The defaults are the current look; the final values get written in as constants. */
-export const FIRE_TUNE = {
-  embers: 170,
-  spreadX: 0.8,
-  spreadZ: 0.4,
-  riseMin: 0.4,
-  riseMax: 1.3,
-  riseSpeed: 1,
-  ttlMin: 0.5,
-  ttlMax: 1.5,
-  emberSizeMin: 0.06,
-  emberSizeMax: 0.15,
-  emberAlpha: 0.95,
-  brightShare: 0.1,
-  brightSize: 0.24,
-  flickerSpeed: 18,
-  swaySpeed: 5,
-  glowAlpha: 0.32,
-  glowSize: 0.9,
-  hotEnd: 0.3,
-  warmEnd: 0.7,
-  hotR: 255, hotG: 208, hotB: 80,
-  warmR: 255, warmG: 140, warmB: 20,
-  coolR: 230, coolG: 70, coolB: 15,
-}
-/** Above this many visible fire tiles each tile gets fewer embers, so a map full of fire still animates smoothly. */
-const DENSE_TILES = 300
-const EMBERS_DENSE = 30
+// Values tuned by eye against a GME recording of the fire.
+const EMBERS_PER_TILE = 650
+/** Drawing budget per frame: with many fire tiles in view each gets fewer embers (never fewer than the minimum), so a map full of fire still animates smoothly. */
+const EMBER_BUDGET = 12000
+const EMBERS_MIN = 20
+const SPREAD_X = 0.8
+const SPREAD_Z = 0.45
+const RISE_MIN = 0.35
+const RISE_MAX = 2.05
+const RISE_SPEED = 0.75
+const TTL_MIN = 0.5
+const TTL_MAX = 7.3
+const EMBER_SIZE_MIN = 0.01
+const EMBER_SIZE_MAX = 0.09
+const EMBER_ALPHA = 0.8
+const BRIGHT_SHARE = 0.17
+const BRIGHT_SIZE = 0.18
+const FLICKER_SPEED = 18
+const SWAY_SPEED = 11
+const GLOW_ALPHA = 0.36
+const GLOW_SIZE = 0.8
+/** Where in an ember's life it turns from yellow-white to orange and from orange to red. */
+const HOT_END = 0.35
+const WARM_END = 0.81
 
 type Rgb = readonly [number, number, number]
 
@@ -48,6 +44,10 @@ export interface FireSprites {
   warm: HTMLCanvasElement
   cool: HTMLCanvasElement
 }
+
+const HOT: Rgb = [255, 208, 80]
+const WARM: Rgb = [255, 140, 20]
+const COOL: Rgb = [230, 70, 15]
 
 function makeSprite([r, g, b]: Rgb): HTMLCanvasElement {
   const size = 32
@@ -65,14 +65,11 @@ function makeSprite([r, g, b]: Rgb): HTMLCanvasElement {
   return sprite
 }
 
-let cached: { key: string; sprites: FireSprites } | undefined
+let cached: FireSprites | undefined
 
-/** The three ember sprites, rebuilt only when a tuned colour changes. */
 export function makeFireSprites(): FireSprites {
-  const T = FIRE_TUNE
-  const key = [T.hotR, T.hotG, T.hotB, T.warmR, T.warmG, T.warmB, T.coolR, T.coolG, T.coolB].join()
-  if (cached?.key !== key) cached = { key, sprites: { hot: makeSprite([T.hotR, T.hotG, T.hotB]), warm: makeSprite([T.warmR, T.warmG, T.warmB]), cool: makeSprite([T.coolR, T.coolG, T.coolB]) } }
-  return cached.sprites
+  cached ??= { hot: makeSprite(HOT), warm: makeSprite(WARM), cool: makeSprite(COOL) }
+  return cached
 }
 
 function rand(node: number, i: number, salt: number): number {
@@ -84,10 +81,8 @@ function rand(node: number, i: number, salt: number): number {
 /** Draws one frame of fire on top of what is on the canvas. `time` is in seconds, `res` the canvas pixels per tile. */
 export function drawFire(ctx: CanvasRenderingContext2D, tiles: readonly FireTile[], time: number, res: number): void {
   if (tiles.length === 0) return
-  const T = FIRE_TUNE
   const sprites = makeFireSprites()
-  const dense = tiles.length > DENSE_TILES
-  const embers = dense ? EMBERS_DENSE : Math.round(T.embers)
+  const embers = Math.max(EMBERS_MIN, Math.min(EMBERS_PER_TILE, Math.floor(EMBER_BUDGET / tiles.length)))
   ctx.globalCompositeOperation = 'lighter'
   for (const tile of tiles) {
     const cx0 = tile.x + 0.5
@@ -97,28 +92,28 @@ export function drawFire(ctx: CanvasRenderingContext2D, tiles: readonly FireTile
       const flick = 0.6 + 0.4 * Math.sin(time * (7 + rand(tile.node, g, 90) * 6) + rand(tile.node, g, 91) * 6.28)
       const x = cx0 + (rand(tile.node, g, 92) - 0.5) * 0.7
       const y = cy0 + 0.1 + (rand(tile.node, g, 93) - 0.5) * 0.3
-      const size = T.glowSize + rand(tile.node, g, 94) * 0.5
-      ctx.globalAlpha = T.glowAlpha * flick
+      const size = GLOW_SIZE + rand(tile.node, g, 94) * 0.5
+      ctx.globalAlpha = GLOW_ALPHA * flick
       ctx.drawImage(sprites.cool, (x - size / 2) * res, (y - size / 2) * res, size * res, size * res)
     }
     for (let p = 0; p < embers; p++) {
-      const ttl = T.ttlMin + rand(tile.node, p, 1) * Math.max(0.05, T.ttlMax - T.ttlMin)
+      const ttl = TTL_MIN + rand(tile.node, p, 1) * (TTL_MAX - TTL_MIN)
       const t = time + rand(tile.node, p, 2) * ttl
       const cycle = Math.floor(t / ttl)
       const f = (t - cycle * ttl) / ttl
       const c = cycle & 1023
       // Born low in a wide, lumpy ellipse (two randoms averaged bunch them towards the middle), then rising with a flickering sway.
-      const bx = (rand(tile.node, p, 100 + c) + rand(tile.node, p, 2000 + c) - 1) * T.spreadX
-      const by = 0.22 + (rand(tile.node, p, 3000 + c) - 0.5) * T.spreadZ
-      const rise = T.riseMin + rand(tile.node, p, 3) * (T.riseMax - T.riseMin)
-      const x = cx0 + bx + Math.sin(time * T.swaySpeed + p * 1.7) * 0.03 * f
-      const y = cy0 + by - f * rise * T.riseSpeed
+      const bx = (rand(tile.node, p, 100 + c) + rand(tile.node, p, 2000 + c) - 1) * SPREAD_X
+      const by = 0.22 + (rand(tile.node, p, 3000 + c) - 0.5) * SPREAD_Z
+      const rise = RISE_MIN + rand(tile.node, p, 3) * (RISE_MAX - RISE_MIN)
+      const x = cx0 + bx + Math.sin(time * SWAY_SPEED + p * 1.7) * 0.03 * f
+      const y = cy0 + by - f * rise * RISE_SPEED
       // Young embers are near white, then orange, then dull red as they die.
-      const sprite = f < T.hotEnd ? sprites.hot : f < T.warmEnd ? sprites.warm : sprites.cool
-      const bright = rand(tile.node, p, 4) < T.brightShare
-      const size = (bright ? T.brightSize : T.emberSizeMin + rand(tile.node, p, 5) * (T.emberSizeMax - T.emberSizeMin)) * (1 - 0.5 * f)
-      const flick = 0.7 + 0.3 * Math.sin(time * T.flickerSpeed + p * 2.3)
-      ctx.globalAlpha = Math.min(1, Math.sin(Math.PI * Math.min(1, f * 1.15)) * flick * (bright ? 1 : T.emberAlpha))
+      const sprite = f < HOT_END ? sprites.hot : f < WARM_END ? sprites.warm : sprites.cool
+      const bright = rand(tile.node, p, 4) < BRIGHT_SHARE
+      const size = (bright ? BRIGHT_SIZE : EMBER_SIZE_MIN + rand(tile.node, p, 5) * (EMBER_SIZE_MAX - EMBER_SIZE_MIN)) * (1 - 0.5 * f)
+      const flick = 0.7 + 0.3 * Math.sin(time * FLICKER_SPEED + p * 2.3)
+      ctx.globalAlpha = Math.min(1, Math.sin(Math.PI * Math.min(1, f * 1.15)) * flick * (bright ? 1 : EMBER_ALPHA))
       ctx.drawImage(sprite, (x - size / 2) * res, (y - size / 2) * res, size * res, size * res)
     }
   }
