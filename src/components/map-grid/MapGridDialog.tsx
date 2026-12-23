@@ -32,6 +32,7 @@ import { FX_IMAGE_STYLE, FX_SPARKLE_SIZE, FX_SPARKLE_STYLE } from '@/lib/map-gri
 import { FireflyParticles } from '@/components/map-grid/FireflyParticles'
 import { FogParticles } from '@/components/map-grid/FogParticles'
 import { isFogSid, isSmokeSid } from '@/lib/map-grid/fog-particles'
+import { FireTunePanel } from '@/components/map-grid/FireTunePanel'
 import { isFireSid, type FireTile } from '@/lib/map-grid/fire-particles'
 import { fireflyGlow, type FireflyTile } from '@/lib/map-grid/firefly-particles'
 import { isDefaultDepthOrder, isFxSid, layerOrder, orderStack } from '@/lib/map-grid/stack-order'
@@ -7328,6 +7329,9 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
               ))}
             </div>
           )}
+
+          {/* TEMPORARY: fire tuning sliders, removed once the values are settled. */}
+          <FireTunePanel />
 
           {/* Single shared hover info panel — not one per cell. Shown for every
               tile in bounds, occupied or not (issue #125), prefixed with the
