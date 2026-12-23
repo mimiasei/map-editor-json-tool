@@ -220,6 +220,9 @@ import { useTranslation, Trans } from 'react-i18next'
 const TOOLBAR_ROW_H = 'min-h-9'
 
 const BASE_CELL_PX = 32
+
+/** The effects drawn as particles (fog, smoke, fire, fireflies). */
+const isParticleFxSid = (sid: string): boolean => isFogSid(sid) || isSmokeSid(sid) || isFireSid(sid) || fireflyGlow(sid) !== undefined
 const SELECT_SHAPE_KEY = 'oe-map-grid-select-shape'
 const SMOOTH_GROUND_KEY = 'oe-map-grid-beautify-smooth-ground'
 const MIN_SCALE = 0.05
@@ -6717,13 +6720,6 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                       }}
                       onClick={(e) => { e.stopPropagation(); if (!moveState && !portalLinkFrom && !placingSid && !placingCreatureId && !placingZoneSid && paintBiome === null && levelBrush === null && waterBrush === null && roadBrush === null && !rampActive && !interactableActive && !squadActive && !riverActive && !obstacleBrushActive && !treesActive && !eraserActive && !beautifyActive) { selectNode(entry.clickNode); setSpawnerSelectorOpen(false) } }}
                     >
-                      {effectParticle && (fireflyParticle || settings.fogSparkle) && (
-                        <Sparkles
-                          size={Math.max(8, thisIconSize * FX_SPARKLE_SIZE)}
-                          className="absolute pointer-events-none text-white"
-                          style={FX_SPARKLE_STYLE}
-                        />
-                      )}
                       {!effectParticle && visual.kind === 'icon' && <visual.Icon size={thisIconSize} className={`shrink-0 ${visual.colorClassName ?? ''}`} />}
                       {!effectParticle && visual.kind === 'text' && (
                         <span className="text-[9px] font-semibold leading-none shrink-0">{visual.text}</span>
@@ -6942,6 +6938,24 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
 
               {/* Fire and fireflies: a viewport-sized canvas outside the zoomed layer, so the dots stay sharp at any zoom. */}
               {settings.fogParticles && <FireflyParticles tiles={fireflyTiles} fireTiles={fireTiles} transform={transform} width={containerSize.width} height={containerSize.height} cellPx={BASE_CELL_PX} />}
+
+              {/* The handle icon of every particle effect (fog, smoke, fire, fireflies) on top of all particle layers, so thick fire or smoke
+                  does not tint it. Same map-pixel coordinates and transform as the icon layer. */}
+              {settings.fogParticles && settings.fogSparkle && showIcons && (
+                <div
+                  className="absolute top-0 left-0 pointer-events-none"
+                  style={{ width: sizeX * BASE_CELL_PX, height: sizeZ * BASE_CELL_PX, transform: `translate(${transform.x}px, ${transform.y}px) scale(${transform.scale})`, transformOrigin: '0 0' }}
+                >
+                  {sortedIconEntries.filter((entry) => isParticleFxSid(entry.pick.primary.sid)).map((entry) => {
+                    const size = entry.width === BASE_CELL_PX && entry.height === BASE_CELL_PX ? iconSize : Math.max(4, Math.min(entry.width, entry.height))
+                    return (
+                      <div key={entry.key} className="absolute flex items-center justify-center" style={{ left: entry.left, top: entry.top, width: entry.width, height: entry.height }}>
+                        <Sparkles size={Math.max(8, size * FX_SPARKLE_SIZE)} className="text-white" style={FX_SPARKLE_STYLE} />
+                      </div>
+                    )
+                  })}
+                </div>
+              )}
 
               {/* Grid-line + map-edge overlays live in screen space (outside the
                   scaled content div above), so line/border thickness stays a

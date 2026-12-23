@@ -36,7 +36,7 @@ export interface MapGridSettings {
   iconImagesEnabled: boolean
   /** All VFX (fog, smoke, fireflies) drawn as moving particles; off, they are the catalog's flat pictures. Named for the fog it began with: renaming would drop saved choices. */
   fogParticles: boolean
-  /** The small stars icon drawn on top of fog tiles (only when fog is drawn as particles). */
+  /** The small stars icon (the handle) drawn on every particle effect: fog, smoke, fire and fireflies. */
   fogSparkle: boolean
   /** When false, a rotated object's small green degree badge is hidden. */
   rotationNumberEnabled: boolean
