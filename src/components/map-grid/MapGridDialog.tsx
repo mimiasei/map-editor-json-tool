@@ -197,7 +197,7 @@ import {
   FilterReset,
   Cancel,
   RectSelect,
-  Sparkle,
+  Stars,
   Cloud,
   CloudFog,
   Swarm,
@@ -6047,7 +6047,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                   )}
                   <ToolButton
                     active={treesActive && treeKind === 'vfx'}
-                    icon={<Sparkle className="h-3.5 w-3.5" />}
+                    icon={<Stars className="h-3.5 w-3.5" />}
                     label={t('mapGrid.mapGridDialog.vfx')}
                     title={treesActive && treeKind === 'vfx' ? t('mapGrid.mapGridDialog.stopEsc') : t('mapGrid.mapGridDialog.vfxBrushDragToPaint')}
                     onClick={() => {
