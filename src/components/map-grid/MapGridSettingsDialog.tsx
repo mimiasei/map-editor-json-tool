@@ -315,14 +315,16 @@ export default function MapGridSettingsDialog({
           />
         </div>
 
-        <div className="flex items-center justify-between">
-          <LabelWithTooltip htmlFor="grid-vfx-cache" tooltip={t('mapGrid.mapGridSettingsDialog.tip.vfxCache')}>{t('mapGrid.mapGridSettingsDialog.vfxCache')}</LabelWithTooltip>
-          <Switch
-            id="grid-vfx-cache"
-            checked={settings.vfxCache}
-            onCheckedChange={(v) => update({ vfxCache: v })}
-          />
-        </div>
+        {settings.fogParticles && (
+          <div className="flex items-center justify-between">
+            <LabelWithTooltip htmlFor="grid-vfx-cache" tooltip={t('mapGrid.mapGridSettingsDialog.tip.vfxCache')}>{t('mapGrid.mapGridSettingsDialog.vfxCache')}</LabelWithTooltip>
+            <Switch
+              id="grid-vfx-cache"
+              checked={settings.vfxCache}
+              onCheckedChange={(v) => update({ vfxCache: v })}
+            />
+          </div>
+        )}
 
         <div className="flex items-center justify-between">
           <LabelWithTooltip htmlFor="grid-show-fps" tooltip={t('mapGrid.mapGridSettingsDialog.tip.showFps')}>{t('mapGrid.mapGridSettingsDialog.showFps')}</LabelWithTooltip>
