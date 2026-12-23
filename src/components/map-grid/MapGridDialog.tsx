@@ -5238,6 +5238,32 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [brushToolActive, hoveredNode, brushRadius, brushDisperse, sizeX, sizeZ, areaMask, beautifyStroke])
 
+  // The brush is drawn as one outline round the whole shape (edges that touch another brush tile are left out) instead of a square per tile.
+  const brushOutline = useMemo(() => {
+    if (brushPreviewTiles.length === 0) return ''
+    const has = new Set(brushPreviewTiles)
+    const c = effectiveCellPx
+    let d = ''
+    for (const node of brushPreviewTiles) {
+      const x = node % sizeX
+      const z = Math.floor(node / sizeX)
+      const left = x * c
+      const top = (sizeZ - 1 - z) * c
+      if (!has.has(node + sizeX)) d += `M${left} ${top}h${c}`
+      if (!has.has(node - sizeX)) d += `M${left} ${top + c}h${c}`
+      if (x === 0 || !has.has(node - 1)) d += `M${left} ${top}v${c}`
+      if (x === sizeX - 1 || !has.has(node + 1)) d += `M${left + c} ${top}v${c}`
+    }
+    return d
+  }, [brushPreviewTiles, sizeX, sizeZ, effectiveCellPx])
+  // Tools that paint one known object show it on the brush tiles instead of empty squares (the Objects brush, and Encounter's random-squad).
+  const brushGhostSid = brushToolActive && !beautifying && beautifyStroke.length === 0 ? (squadActive ? 'random-squad' : placingSid !== null && !isSingleTileSid(placingSid) ? placingSid : null) : null
+  const brushGhostVisual = useMemo(
+    () => (brushGhostSid ? resolveGridCellVisual({ key: 'brush-ghost', type: 0, id: -1, sid: brushGhostSid, x: 0, z: 0, node: 0 }, catalog, undefined, settings.iconImagesEnabled) : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [brushGhostSid, catalog, settings.iconImagesEnabled, renderIndex],
+  )
+
   // The settings of whichever brush tool is armed, in one floating panel (PaintToaster) instead of controls spread over the toolbar.
   const vfxIcons: Record<VfxKind, ReactNode> = {
     fog: <CloudFog className="h-4 w-4" />,
@@ -7218,19 +7244,38 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                   the current brush radius would actually touch, composing
                   the circular shape tilesInRadius() computes (radius 1 is
                   exactly the one-tile square this replaces). */}
-              {brushToolActive && !beautifying && brushPreviewTiles.map((node) => (
+              {brushToolActive && !beautifying && brushOutline && (
+                <svg
+                  className="absolute pointer-events-none overflow-visible"
+                  width={1}
+                  height={1}
+                  style={{ left: 0, top: 0, transform: `translate(${transform.x}px, ${transform.y}px)` }}
+                >
+                  {brushPreviewTiles.map((node) => (
+                    <rect key={node} x={(node % sizeX) * effectiveCellPx} y={(sizeZ - 1 - Math.floor(node / sizeX)) * effectiveCellPx} width={effectiveCellPx} height={effectiveCellPx} className="fill-amber-500/10" shapeRendering="crispEdges" />
+                  ))}
+                  <path d={brushOutline} className="stroke-amber-500/80 fill-none" strokeWidth={2} strokeLinecap="square" />
+                </svg>
+              )}
+              {brushGhostVisual && brushPreviewTiles.map((node) => (
                 <div
                   key={node}
-                  className="absolute pointer-events-none border-[2px] border-amber-500/70"
+                  className="absolute pointer-events-none flex items-center justify-center opacity-70"
                   style={{
                     left: (node % sizeX) * effectiveCellPx,
                     top: (sizeZ - 1 - Math.floor(node / sizeX)) * effectiveCellPx,
                     width: effectiveCellPx,
                     height: effectiveCellPx,
                     transform: `translate(${transform.x}px, ${transform.y}px)`,
-                    boxSizing: 'border-box',
                   }}
-                />
+                >
+                  {brushGhostVisual.kind === 'icon' && <brushGhostVisual.Icon size={effectiveCellPx * 0.7} className="shrink-0" />}
+                  {brushGhostVisual.kind === 'text' && <span className="text-[9px] font-semibold leading-none shrink-0">{brushGhostVisual.text}</span>}
+                  {brushGhostVisual.kind === 'render' && brushGhostSid && <RenderedObject render={brushGhostVisual.render} name={brushGhostSid} cell={effectiveCellPx} shiftX={0} shiftY={0} fx={isFxSid(brushGhostSid, catalog)} />}
+                  {(brushGhostVisual.kind === 'catalog' || brushGhostVisual.kind === 'catalogOverride') && brushGhostSid && (
+                    <CatalogIcon iconId={brushGhostVisual.kind === 'catalogOverride' ? brushGhostVisual.iconId : brushGhostSid} name={brushGhostVisual.kind === 'catalogOverride' ? brushGhostVisual.name : brushGhostSid} size={effectiveCellPx * 0.7} src={settings.iconImagesEnabled ? undefined : null} />
+                  )}
+                </div>
               ))}
 
               {/* Search-match highlight (issue #130) — one outline per matched node, pulsing
