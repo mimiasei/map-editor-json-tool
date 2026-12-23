@@ -14,13 +14,13 @@ export interface FireTile {
 
 /** TEMPORARY: live-tunable fire values (FireTunePanel). The defaults are the current look; the final values get written in as constants. */
 export const FIRE_TUNE = {
-  flecks: 45,
+  flecks: 0,
   fleckSizeMin: 0.25,
   fleckSizeMax: 0.7,
   fleckAlpha: 0.55,
   fleckThreshold: 0.35,
   fleckFlipRate: 8,
-  embers: 90,
+  embers: 170,
   spreadX: 0.8,
   spreadZ: 0.4,
   riseMin: 0.4,
