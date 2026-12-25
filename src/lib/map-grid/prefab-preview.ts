@@ -31,6 +31,8 @@ export function drawPrefabPreview(
   px: number,
   lookup: TemplateLookup,
   colorOf: (sid: string, type: 0 | 2) => string | null,
+  /** Items the caller lays over the canvas as real pictures: no footprint colour for them. */
+  pictured: (index: number) => boolean = () => false,
 ): void {
   const top = (dz: number) => (clip.height - 1 - dz) * px
   ctx.fillStyle = EMPTY_TILE
@@ -45,7 +47,8 @@ export function drawPrefabPreview(
     if (g.road) { ctx.fillStyle = ROAD_BASE_COLORS[g.road] ?? ROAD_BASE_COLORS[1]; ctx.fillRect(x + inset, y + inset, px - 2 * inset, px - 2 * inset) }
     if (g.river) { ctx.fillStyle = g.river === 2 ? '#ffffff' : RIVER_BASE_COLOR; ctx.fillRect(x + inset, y + inset, px - 2 * inset, px - 2 * inset) }
   }
-  for (const item of clip.items) {
+  for (const [index, item] of clip.items.entries()) {
+    if (pictured(index)) continue
     const color = colorOf(item.sid, item.type)
     ctx.fillStyle = color ?? UNKNOWN_OBJECT
     // Only the blocking and entrance cells of the footprint: the open part of a big object is ground you can walk on.

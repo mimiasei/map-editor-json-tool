@@ -31,7 +31,7 @@ export function PrefabLibraryDialog({ open, onOpenChange, onUse }: Props) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="z-[1200] flex h-[80vh] max-w-4xl flex-col gap-3" data-nodrag>
+      <DialogContent className="z-[1200] flex h-[80vh] max-w-6xl flex-col gap-3" data-nodrag>
         <DialogHeader>
           <DialogTitle>{t('mapGrid.mapGridDialog.library.title')}</DialogTitle>
           <DialogDescription>{t('mapGrid.mapGridDialog.library.titleHint')}</DialogDescription>
@@ -55,8 +55,8 @@ export function PrefabLibraryDialog({ open, onOpenChange, onUse }: Props) {
               ))}
             </div>
             {selected && (
-              <div className="flex w-80 shrink-0 flex-col gap-2">
-                <div className="flex h-80 items-center justify-center rounded border border-border bg-muted/30"><PrefabPreview clip={selected.clip} box={304} /></div>
+              <div className="flex w-[32rem] shrink-0 flex-col gap-2">
+                <div className="flex h-[26rem] overflow-auto rounded border border-border bg-muted/30"><PrefabPreview clip={selected.clip} zoom="actual" box={0} className="m-auto" /></div>
                 <div className="flex gap-1">
                   <Input value={name} onChange={(e) => setName(e.target.value)} onBlur={() => { if (name.trim() && name !== selected.name) rename(selected.id, name) }} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }} className="h-8 text-xs" />
                 </div>
