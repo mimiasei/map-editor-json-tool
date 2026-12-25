@@ -20,6 +20,11 @@ export interface CopyLayers {
 /** What copy took before layers existed: objects, and the water and elevation of the selection area. */
 export const DEFAULT_COPY_LAYERS: CopyLayers = { objects: true, ground: true, terrain: false, roads: false, rivers: false, zones: false }
 
+/** The dot colour of each layer wherever the layers are listed (the chips under the Select row, the library cards and filters). */
+export const COPY_LAYER_COLORS: Record<keyof CopyLayers, string> = {
+  objects: '#f59e0b', ground: '#38bdf8', terrain: '#84cc16', roads: '#d6a55c', rivers: '#60a5fa', zones: '#c084fc',
+}
+
 export const COPY_LAYER_KEYS = ['objects', 'ground', 'terrain', 'roads', 'rivers', 'zones'] as const
 
 /** The per-tile layers that need the selection area (objects come from the selection itself). */

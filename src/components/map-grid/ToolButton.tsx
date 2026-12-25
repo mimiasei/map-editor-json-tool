@@ -23,11 +23,15 @@ interface Props extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'title' | 
   active?: boolean
   /** Id of the shortcut that presses this button (lib/hotkeys.ts): marks the button for the shortcut handler and appends the key to the tooltip. */
   hotkeyId?: string
+  /** Shows the label beside the icon (the Select row's actions), with the shortcut as a key chip, instead of icon-only with a tooltip. */
+  text?: string
+  /** A count or mark after the label. */
+  badge?: ReactNode
 }
 
 // forwardRef + prop spread: a Radix `<PopoverTrigger asChild>` hands its ref and handlers to this button; without
 // them the popover has no anchor and never opens (the Zones tool).
-const ToolButton = forwardRef<HTMLButtonElement, Props>(function ToolButton({ icon, label, title, active, hotkeyId, ...rest }, ref) {
+const ToolButton = forwardRef<HTMLButtonElement, Props>(function ToolButton({ icon, label, title, active, hotkeyId, text, badge, ...rest }, ref) {
   const combo = useHotkeyCombo(hotkeyId ?? '')
   return (
     <TooltipPrimitive.Root delayDuration={80}>
@@ -38,9 +42,12 @@ const ToolButton = forwardRef<HTMLButtonElement, Props>(function ToolButton({ ic
           title={title}
           data-hotkey-tool={hotkeyId}
           {...rest}
-          className={`flex items-center h-9 ${BUTTON_PADDING_X} ${ICON_SIZE} rounded-xl px-1.0 py-2.0 hover:bg-secondary [&:hover_svg_*]:[stroke-width:1.5] [&_svg_*]:transition-[stroke-width] [&_svg_*]:duration-125 [&:hover_svg]:scale-[1.75] [&_svg]:transition-transform [&_svg]:duration-125 text-xs font-medium text-muted-foreground transition-colors duration-125 hover:text-accent-foreground disabled:pointer-events-none disabled:opacity-40 ${active ? '!text-accent-foreground [&_svg]:scale-[1.75] [&_svg_*]:![stroke-width:2]' : ''}`}
+          className={text !== undefined ? `flex h-8 items-center gap-1.5 rounded-lg px-2.5 ${ICON_SIZE} text-xs font-medium text-muted-foreground transition-colors duration-125 hover:bg-secondary disabled:pointer-events-none disabled:opacity-40 ${active ? 'bg-primary/15 ring-1 ring-primary/40' : ''}` : `flex items-center h-9 ${BUTTON_PADDING_X} ${ICON_SIZE} rounded-xl px-1.0 py-2.0 hover:bg-secondary [&:hover_svg_*]:[stroke-width:1.5] [&_svg_*]:transition-[stroke-width] [&_svg_*]:duration-125 [&:hover_svg]:scale-[1.75] [&_svg]:transition-transform [&_svg]:duration-125 text-xs font-medium text-muted-foreground transition-colors duration-125 hover:text-accent-foreground disabled:pointer-events-none disabled:opacity-40 ${active ? '!text-accent-foreground [&_svg]:scale-[1.75] [&_svg_*]:![stroke-width:2]' : ''}`}
         >
           {icon}
+          {text !== undefined && <span className="whitespace-nowrap text-foreground">{text}</span>}
+          {text !== undefined && combo && <kbd className="rounded bg-muted px-1 py-px text-[10px] font-normal text-muted-foreground">{comboLabel(combo)}</kbd>}
+          {badge}
         </button>
       </TooltipPrimitive.Trigger>
       <TooltipPrimitive.Portal>

@@ -59,3 +59,14 @@ export function drawPrefabPreview(
     }
   }
 }
+
+export type PrefabFilter = 'all' | 'terrain' | 'roads' | 'rivers' | 'objects'
+export type PrefabSort = 'newest' | 'name' | 'size'
+
+/** Whether a clip belongs under a library filter chip: "objects" means it carries no terrain, road, river or zone layer. */
+export function matchesPrefabFilter(clip: ObjectClipboard, filter: PrefabFilter): boolean {
+  if (filter === 'all') return true
+  const keys = prefabLayerKeys(clip)
+  if (filter === 'objects') return !keys.some((k) => k === 'terrain' || k === 'roads' || k === 'rivers' || k === 'zones')
+  return keys.includes(filter)
+}

@@ -1117,6 +1117,8 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   const [selectedKeys, setSelectedKeys] = useState<Set<string>>(new Set())
   const [pasteAnchor, setPasteAnchor] = useState<{ x: number; z: number } | null>(null)
   const [copyNote, setCopyNote] = useState<string | null>(null)
+  // The library prefab being pasted (its name shows in the paste bar); null for a fresh copy.
+  const [pasteName, setPasteName] = useState<string | null>(null)
   const clipboard = useMapGridStore((s) => s.clipboard)
   const setClipboard = useMapGridStore((s) => s.setClipboard)
   // The selection area painting is limited to. A mask made for another map size is ignored.
@@ -4542,6 +4544,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     const clip = copyObjects(copyLayers.objects ? selectedObjects : [], templateLookup, isDecorationSid, tiles)
     if (!clip) { setCopyNote(t('mapGrid.mapGridDialog.copy.nothingToCopy')); return }
     setClipboard(clip)
+    setPasteName(null)
     setCopyMode('paste')
     setCopyNote(clip.ground ? t('mapGrid.mapGridDialog.copy.copiedGround', { count: clip.items.length, tiles: clip.ground.length }) : t('mapGrid.mapGridDialog.copy.copied', { count: clip.items.length }))
   }
@@ -5756,7 +5759,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                state, same handlers, same stage-then-Save convention. */
 
             //bg-amber-500/10 border-y border-amber-500/20
-            <div className={cn(`flex items-center gap-2 -mx-4 px-4 ${TOOLBAR_ROW_H} shrink-0`, copyMode !== 'off' && 'border-y border-primary/30 bg-primary/10')} data-nodrag>
+            <div className={cn(`flex gap-2 -mx-4 px-4 ${TOOLBAR_ROW_H} shrink-0 ${copyMode === 'off' ? 'items-center' : 'items-start pt-2'}`, copyMode !== 'off' && 'border-y border-primary/30 bg-primary/10')} data-nodrag>
               {/* <span className="text-xs font-medium text-amber-700 dark:text-amber-500 shrink-0">Tools:</span> */}
 
               {copyMode === 'off' && (<>
@@ -6201,6 +6204,9 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                   selectedCount={selectedKeys.size}
                   canEdit={canEditEntities}
                   hasClipboard={!!clipboard}
+                  clipboard={clipboard}
+                  pasteName={pasteName}
+                  onCancelPaste={() => { setCopyMode('select'); setPasteAnchor(null) }}
                   canScale={scalerEncounters.fromSelection}
                   deleteConfirming={batchDeleteConfirming}
                   shape={selectShape}
@@ -6225,7 +6231,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                       label={t('mapGrid.mapGridDialog.library.title')}
                       clipboard={clipboard}
                       knowsSid={(sid, type) => type === 2 || !!findMapObject(catalog, sid)}
-                      onUse={(clip, note) => { stopAllTools(); setClipboard(clip); setPasteAnchor(null); setCopyNote(note); setCopyMode('paste') }}
+                      onUse={(clip, note, name) => { stopAllTools(); setClipboard(clip); setPasteName(name); setPasteAnchor(null); setCopyNote(note); setCopyMode('paste') }}
                     />
                   }
                   onCopy={() => { runAction('copy') }}
