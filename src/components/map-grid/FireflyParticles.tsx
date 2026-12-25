@@ -3,6 +3,7 @@
 // zoom, so the small dots stay sharp at any zoom instead of being a map-sized bitmap stretched by CSS.
 
 import { useEffect, useMemo, useRef } from 'react'
+import { useMapGridActive } from '@/components/map-grid/MapGridActive'
 import { buildFireSheets, drawFire, drawFireCached, type FireTile } from '@/lib/map-grid/fire-particles'
 import type { LoopSheet } from '@/lib/map-grid/vfx-loop'
 import { drawFireflies, FIREFLY_GLOWS, makeFireflySprite, type FireflyTile } from '@/lib/map-grid/firefly-particles'
@@ -24,6 +25,7 @@ const FRAME_MS = 33
 
 export function FireflyParticles({ tiles, fireTiles, cached, transform, width, height, cellPx }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const active = useMapGridActive()
   const sprites = useMemo(() => new Map(Object.values(FIREFLY_GLOWS).map((glow) => [glow, makeFireflySprite(glow)] as const)), [])
   // Read by the frame loop, so panning does not restart it.
   const transformRef = useRef(transform)
@@ -34,7 +36,7 @@ export function FireflyParticles({ tiles, fireTiles, cached, transform, width, h
   useEffect(() => {
     const canvas = canvasRef.current
     const ctx = canvas?.getContext('2d')
-    if (!canvas || !ctx || width <= 0 || height <= 0) return
+    if (!canvas || !ctx || width <= 0 || height <= 0 || !active) return
     const dpr = window.devicePixelRatio || 1
     canvas.width = Math.round(width * dpr)
     canvas.height = Math.round(height * dpr)
@@ -61,7 +63,7 @@ export function FireflyParticles({ tiles, fireTiles, cached, transform, width, h
     }
     frame = requestAnimationFrame(loop)
     return () => cancelAnimationFrame(frame)
-  }, [width, height, cellPx, sprites, tiles, fireTiles, cached])
+  }, [width, height, cellPx, sprites, tiles, fireTiles, cached, active])
 
   return <canvas ref={canvasRef} className="absolute top-0 left-0 pointer-events-none" style={{ width, height }} />
 }

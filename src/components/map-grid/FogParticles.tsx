@@ -1,6 +1,7 @@
 // The fog of the Map Grid drawn as drifting particles (lib/map-grid/fog-particles.ts), in the same coordinate space as the icons.
 
 import { useEffect, useMemo, useRef } from 'react'
+import { useMapGridActive } from '@/components/map-grid/MapGridActive'
 import { buildSmokeSheets, drawFog, drawSmoke, drawSmokeCached, fogResolution, makeFogSprite, makeSmokeSprite, type FogTile } from '@/lib/map-grid/fog-particles'
 
 interface Props {
@@ -18,6 +19,7 @@ const FRAME_MS = 33
 
 export function FogParticles({ tiles, smokeTiles, cached, sizeX, sizeZ, cellPx }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const active = useMapGridActive()
   const res = fogResolution(sizeX, sizeZ)
   const sprite = useMemo(() => makeFogSprite(), [])
   const smokeSprite = useMemo(() => makeSmokeSprite(), [])
@@ -26,7 +28,7 @@ export function FogParticles({ tiles, smokeTiles, cached, sizeX, sizeZ, cellPx }
   useEffect(() => {
     const canvas = canvasRef.current
     const ctx = canvas?.getContext('2d')
-    if (!canvas || !ctx) return
+    if (!canvas || !ctx || !active) return
     canvas.width = sizeX * res
     canvas.height = sizeZ * res
     // Someone who asked their system for less motion gets still fog.
@@ -48,7 +50,7 @@ export function FogParticles({ tiles, smokeTiles, cached, sizeX, sizeZ, cellPx }
     }
     frame = requestAnimationFrame(loop)
     return () => cancelAnimationFrame(frame)
-  }, [sizeX, sizeZ, res, sprite, smokeSprite, smokeSheets, tiles, smokeTiles])
+  }, [sizeX, sizeZ, res, sprite, smokeSprite, smokeSheets, tiles, smokeTiles, active])
 
   // Kept mounted with no fog so the canvas is there the moment the first fog tile scrolls in.
   return <canvas ref={canvasRef} className="absolute top-0 left-0 pointer-events-none" style={{ width: sizeX * cellPx, height: sizeZ * cellPx }} />

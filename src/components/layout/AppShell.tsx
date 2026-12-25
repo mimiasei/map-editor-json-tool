@@ -167,6 +167,8 @@ export default function AppShell() {
   const reportGeneratedWarnings = useViewBridgeStore((s) => s.reportGeneratedWarnings)
   const pendingDatabaseFocus = useViewBridgeStore((s) => s.pendingDatabaseFocus)
   const clearDatabaseFocus = useViewBridgeStore((s) => s.clearDatabaseFocus)
+  const gridMounted = mapLoaded && !startScreenOpen
+  const gridVisible = gridMounted && mapGridOpen && !gameDatabaseOpen && !h3MappingOpen
   useEffect(() => {
     if (pendingDatabaseFocus) setGameDatabaseOpen(true)
   }, [pendingDatabaseFocus])
@@ -880,6 +882,19 @@ export default function AppShell() {
         undocked={isUndocked('guides')}
       />
       <DialogBrowser open={dialogBrowserOpen} onOpenChange={setDialogBrowserOpen} />
+      {/* The Map Grid stays mounted while a map is loaded and is only hidden under the Quests editor and the Game Database, so its camera,
+          selection and tool survive and a very large map is not rebuilt each time. Views that replace the map (start screen, Random Map,
+          map from image) still take its place. */}
+      {gridMounted && (
+        <div className={gridVisible ? 'flex-1 overflow-hidden p-3' : 'hidden'}>
+          <MapGridDialog
+            open={gridVisible}
+            onOpenChange={(o) => (o ? openMapGrid() : showStartScreen())}
+            onUndock={() => handleUndock('mapGridCell')}
+            undocked={isUndocked('mapGridCell')}
+          />
+        </div>
+      )}
       {gameDatabaseOpen ? (
         // Same inline full-pane pattern as the views below: replaces what was showing until it is closed.
         <div className="flex-1 overflow-hidden p-3">
@@ -894,23 +909,13 @@ export default function AppShell() {
           <H3MappingView onClose={closeH3Mapping} />
         </div>
       ) : mapGridOpen ? (
-        // Inline view (issue #195 follow-up), not a modal — replaces this
-        // whole slot instead of layering on top, so it fills the same space
-        // the normal 3-pane editor Group occupies below and needs no resize
-        // chrome of its own.
-        <div className="flex-1 overflow-hidden p-3">
-          {mapLoaded && !startScreenOpen ? (
-            <MapGridDialog
-              open={mapGridOpen}
-              onOpenChange={(o) => (o ? openMapGrid() : showStartScreen())}
-              onUndock={() => handleUndock('mapGridCell')}
-              undocked={isUndocked('mapGridCell')}
-            />
-          ) : (
-            // The Map tab is where a session starts and where New Map / Import Map / Random Map live, so it must work without a map.
+        // The grid itself is rendered above (kept mounted); this slot is only the start screen.
+        // The Map tab is where a session starts and where New Map / Import Map / Random Map live, so it must work without a map.
+        gridMounted ? null : (
+          <div className="flex-1 overflow-hidden p-3">
             <StartScreen />
-          )}
-        </div>
+          </div>
+        )
       ) : rmgOpen ? (
         // Same inline-view pattern as Map Grid above (issue #232) — Generate
         // Random Map is a full-pane view now, not a floating dialog.

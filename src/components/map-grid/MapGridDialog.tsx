@@ -30,6 +30,7 @@ import { useStackOrderStore } from '@/store/useStackOrderStore'
 import { layerPxPerTile, resolveDrawQuality } from '@/lib/map-grid/draw-quality'
 import { FX_IMAGE_STYLE, FX_SPARKLE_SIZE, FX_SPARKLE_STYLE } from '@/lib/map-grid/fx-style'
 import { FpsCounter } from '@/components/map-grid/FpsCounter'
+import { MapGridActiveContext } from '@/components/map-grid/MapGridActive'
 import { FireflyParticles } from '@/components/map-grid/FireflyParticles'
 import { FogParticles } from '@/components/map-grid/FogParticles'
 import { isFogSid, isSmokeSid } from '@/lib/map-grid/fog-particles'
@@ -738,6 +739,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   // does. A callback ref, by contrast, is invoked by React exactly when this
   // DOM node mounts, no matter how deeply that mount was deferred.
   const [viewportEl, setViewportEl] = useState<HTMLDivElement | null>(null)
+  const lastViewRef = useRef<ReactNode>(null)
   const [containerSize, setContainerSize] = useState({ width: 0, height: 0 })
 
   // Panning is right-mouse-button only (button 2, as in GME) — left-button drag is
@@ -1844,7 +1846,8 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   // Auto-fit on the FIRST real (non-zero) layout measurement after opening.
   const hasAutoFitRef = useRef(false)
   useEffect(() => {
-    if (!open || !viewportEl) { hasAutoFitRef.current = false; return }
+    // Keyed on the element, not on `open`: a grid covered by another view keeps its camera and is not fitted again when it comes back.
+    if (!viewportEl) { hasAutoFitRef.current = false; return }
     const ro = new ResizeObserver((entries) => {
       const { width, height } = entries[0].contentRect
       setContainerSize({ width, height })
@@ -1855,7 +1858,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     })
     ro.observe(viewportEl)
     return () => ro.disconnect()
-  }, [open, viewportEl, fitToViewport])
+  }, [viewportEl, fitToViewport])
 
   // Panning must work when the drag starts on top of an icon cell (icons can
   // cover most of the visible area once zoomed in), so pointer capture can't
@@ -4812,7 +4815,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   // Which of Shift (add) / Alt (take away) is held in the Select tool, for the cursor. Alt is swallowed for the same reason as above.
   const [selectMod, setSelectMod] = useState<'add' | 'subtract' | null>(null)
   useEffect(() => {
-    if (copyMode !== 'select') { setSelectMod(null); return }
+    if (!open || copyMode !== 'select') { setSelectMod(null); return }
     const handler = (e: KeyboardEvent) => {
       if (e.key === 'Alt') e.preventDefault()
       const next = e.altKey ? 'subtract' : e.shiftKey ? 'add' : null
@@ -4827,7 +4830,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
       window.removeEventListener('keyup', handler)
       window.removeEventListener('blur', clear)
     }
-  }, [copyMode])
+  }, [open, copyMode])
   const rectDragging = rectanglePreview !== null
   useEffect(() => {
     if (!rectDragging) return
@@ -5533,17 +5536,17 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     clearFocusRequest()
   }, [focusRequest, containerSize, centerOnTile, zoomTo100, clearFocusRequest])
 
-  if (!open) return null
-
-  return (
+  // Covered by another view (Quests, Game Database): the last picture is kept as it is, so edits made meanwhile cost no rendering and the grid
+  // catches up in one render when it is shown again.
+  const view = open ? (
     <>
     {/* Inline view, not a modal Dialog — replaces the main editor Group in
         AppShell's layout slot (issue #195 follow-up: the dialog blocked the
         rest of the editor and needed manual resizing to match the window;
         rendering here instead keeps the toolbar reachable and needs no
-        resize chrome of its own). AppShell only mounts this component while
-        `open` is true, so the `open`-gated effects/guards throughout this
-        file (unchanged from the dialog version) still behave correctly. */}
+        resize chrome of its own). AppShell keeps this component mounted while a
+        map is loaded and passes `open` false while another view covers it, so
+        the `open`-gated effects/guards throughout this file stand down. */}
     <div className="h-full flex flex-col overflow-hidden rounded-lg bg-[var(--column-center)] dark:bg-background">
         {pendingPick && (
           <div className="flex items-center justify-between gap-2 px-4 py-1.5 bg-primary/10 border-b border-primary/30 shrink-0 text-xs">
@@ -7513,5 +7516,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
       existingSids={existingSidsAndLocTokens}
     />
     </>
-  )
+  ) : lastViewRef.current
+  lastViewRef.current = view
+  return <MapGridActiveContext.Provider value={open}>{view}</MapGridActiveContext.Provider>
 }
