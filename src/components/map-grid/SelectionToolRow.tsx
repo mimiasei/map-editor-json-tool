@@ -8,8 +8,9 @@ import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Switch } from '@/components/ui/switch'
 import { Slider } from '@/components/ui/slider'
-import { ClipboardCopy, ClipboardPaste, FlipHorizontal, Droplets, Freehand, Loader2, Percent, RectSelect, Repeat, RotateCw, Sparkles, SquareDashed, Trash2, Clean, X } from '@/components/ui/icons'
+import { ClipboardCopy, ClipboardPaste, FlipHorizontal, Droplets, Freehand, Loader2, Percent, RectSelect, Repeat, RotateCw, Sparkles, SquareDashed, Trash2, Clean, Layers, X } from '@/components/ui/icons'
 import ToolButton from './ToolButton'
+import { COPY_LAYER_KEYS, type CopyLayers } from '@/lib/map-grid/copy-layers'
 
 /** The Select actions that work on a selection or area; the repeat key (T) runs the last one used again. */
 export type RepeatAction = 'fill' | 'beautify' | 'copy' | 'turn' | 'scale'
@@ -38,6 +39,9 @@ interface Props {
   onBeautify: (() => void) | null
   beautifying: boolean
   smoothGround: boolean
+  /** What copy takes: objects, water and elevation, terrain, roads, rivers, zone paint. */
+  copyLayers: CopyLayers
+  onCopyLayers: (layers: CopyLayers) => void
   onSmoothGround: (on: boolean) => void
   /** The action the repeat key would run; its icon carries a dot. */
   repeatAction: RepeatAction | null
@@ -62,6 +66,8 @@ export default function SelectionToolRow(p: Props) {
   const dot = (a: RepeatAction, icon: ReactNode) => (p.repeatAction === a ? <span className="relative inline-flex">{icon}<span className="absolute -right-1.5 -top-1 h-1.5 w-1.5 rounded-full bg-primary" aria-hidden /></span> : icon)
   // A state marker, not the pressed look: `active` enlarges the icon, which made a fuzzy edge that is on by default look permanently hovered.
   const marked = (on: boolean, icon: ReactNode) => (on ? <span className="relative inline-flex text-primary">{icon}<span className="absolute -right-1.5 -top-1 h-1.5 w-1.5 rounded-full bg-primary" aria-hidden /></span> : icon)
+  const allLayers = COPY_LAYER_KEYS.every((k) => p.copyLayers[k])
+  const extraLayers = p.copyLayers.terrain || p.copyLayers.roads || p.copyLayers.rivers || p.copyLayers.zones
   const sep = <span className="mx-1 h-5 w-px shrink-0 bg-border" aria-hidden />
 
   return (
@@ -75,6 +81,25 @@ export default function SelectionToolRow(p: Props) {
         />
       )}
       {sep}
+      {p.mode === 'select' && (
+        <Popover>
+          <PopoverTrigger asChild>
+            <ToolButton icon={marked(extraLayers, <Layers />)} label={c('copyLayers')} title={c('copyLayersTitle')} />
+          </PopoverTrigger>
+          <PopoverContent side="bottom" align="start" className="z-[1100] w-60 space-y-2 p-2 text-xs" data-nodrag>
+            <label className="flex items-center justify-between gap-2 border-b border-border pb-2 font-medium">
+              <span>{c('layerAll')}</span>
+              <Switch checked={allLayers} onCheckedChange={(on) => p.onCopyLayers({ objects: on, ground: on, terrain: on, roads: on, rivers: on, zones: on })} />
+            </label>
+            {COPY_LAYER_KEYS.map((key) => (
+              <label key={key} className="flex items-center justify-between gap-2" title={key === 'objects' ? undefined : c('layerNeedsArea')}>
+                <span>{c(`layer_${key}`)}</span>
+                <Switch checked={p.copyLayers[key]} onCheckedChange={(on) => p.onCopyLayers({ ...p.copyLayers, [key]: on })} />
+              </label>
+            ))}
+          </PopoverContent>
+        </Popover>
+      )}
       {p.mode === 'select' && <ToolButton icon={dot('copy', <ClipboardCopy />)} label={c('copy')} hotkeyId="gridCopy" title={c('copyTitle')} disabled={none && p.areaCount === 0} onClick={p.onCopy} />}
       <ToolButton icon={<ClipboardPaste />} label={c('paste')} hotkeyId="gridPaste" title={c('pasteTitle')} disabled={!p.hasClipboard || p.mode === 'paste'} onClick={p.onPaste} />
       {p.mode === 'paste' && <ToolButton icon={<FlipHorizontal />} label={c('flip')} hotkeyId="gridFlip" title={c('flipTitle')} onClick={p.onFlip} />}

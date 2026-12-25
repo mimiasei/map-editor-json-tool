@@ -94,9 +94,10 @@ import { connectedDirections } from '@/lib/map-grid/tile-connectivity'
 import { floodFillRegion } from '@/lib/map-grid/flood-fill'
 import { colorForZone } from '@/lib/map-grid/zone-colors'
 import { computeRectangleBounds, nodesInRectangle, type RectangleBounds } from '@/lib/map-grid/rectangle'
-import { copyObjects, type GroundTile, flipHorizontal, isCopyable, planPaste, rotateClockwise, rotateObjectsClockwise } from '@/lib/map-grid/clipboard'
+import { copyObjects, flipHorizontal, isCopyable, planPaste, rotateClockwise, rotateObjectsClockwise } from '@/lib/map-grid/clipboard'
 import { combineSelection, keysInRectangle, keysOnNodes } from '@/lib/map-grid/selection'
 import { applyPaste, type PasteResult } from '@/lib/map-grid/paste-apply'
+import { collectAreaTiles, copiesTiles, DEFAULT_COPY_LAYERS, planTileEdits, type CopyLayers, type TileMaps } from '@/lib/map-grid/copy-layers'
 import { buildFuzzyObstaclePools, buildTreePools, buildWalkablePools, computeFuzzyDistances, computeStrokeBoundingSize, mergeStrokeDecisions, rebalanceGrass, sampleFuzzyObstacles } from '@/lib/map-grid/fuzzy-obstacle'
 import { buildInteractablePools, sampleInteractable } from '@/lib/map-grid/interactable-pool'
 import { pickSquadRange, randomInRange, sampleFraction } from '@/lib/map-grid/squad-pool'
@@ -227,6 +228,7 @@ const BASE_CELL_PX = 32
 const isParticleFxSid = (sid: string): boolean => isFogSid(sid) || isSmokeSid(sid) || isFireSid(sid) || fireflyGlow(sid) !== undefined
 const SELECT_SHAPE_KEY = 'oe-map-grid-select-shape'
 const SMOOTH_GROUND_KEY = 'oe-map-grid-beautify-smooth-ground'
+const COPY_LAYERS_KEY = 'oe-map-grid-copy-layers'
 const MIN_SCALE = 0.05
 const MAX_SCALE = 4
 
@@ -4532,17 +4534,22 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     setSelectedKeys((prev) => combineSelection(prev, hits, additive ? (single ? 'toggle' : 'add') : 'replace'))
   }
 
+  // Which layers copy takes (the Select row's copy settings), kept between sessions.
+  const [copyLayers, setCopyLayersState] = useState<CopyLayers>(() => {
+    try {
+      const saved: unknown = JSON.parse(localStorage.getItem(COPY_LAYERS_KEY) ?? 'null')
+      if (saved && typeof saved === 'object') return { ...DEFAULT_COPY_LAYERS, ...Object.fromEntries(Object.entries(saved).filter(([k, v]) => k in DEFAULT_COPY_LAYERS && typeof v === 'boolean')) }
+    } catch { /* ignore */ }
+    return DEFAULT_COPY_LAYERS
+  })
+  const setCopyLayers = (next: CopyLayers) => { setCopyLayersState(next); try { localStorage.setItem(COPY_LAYERS_KEY, JSON.stringify(next)) } catch { /* ignore */ } }
+  const tileMaps: TileMaps = { sizeX, waterMap, levelsMap, climbsMap, tilesMap, roadsMap, customAreasPainting, riverNodes }
+
   const copySelection = () => {
-    // The selection area's water and elevation go with the objects, when the area has any: a lake or a hill is copied as it is, and pasted over what is there.
-    const ground: (GroundTile & { x: number; z: number })[] = []
-    if (areaMask) {
-      for (let node = 0; node < areaMask.length; node++) {
-        if (!areaMask[node]) continue
-        ground.push({ x: node % sizeX, z: Math.floor(node / sizeX), dx: 0, dz: 0, water: waterMap[node] ?? 0, level: levelsMap[node] ?? 0, climb: climbsMap[node] ? 1 : 0 })
-      }
-      if (!ground.some((g) => g.water !== 0 || g.level !== 0 || g.climb !== 0)) ground.length = 0
-    }
-    const clip = copyObjects(selectedObjects, templateLookup, isDecorationSid, ground)
+    // The selection area's tiles go with the objects for the layers switched on (water and elevation by default: a lake or a hill is copied as it
+    // is, and pasted over what is there; terrain, roads, rivers and zone paint when asked for).
+    const tiles = areaMask && copiesTiles(copyLayers) ? collectAreaTiles(areaMask, copyLayers, tileMaps) : []
+    const clip = copyObjects(copyLayers.objects ? selectedObjects : [], templateLookup, isDecorationSid, tiles)
     if (!clip) { setCopyNote(t('mapGrid.mapGridDialog.copy.nothingToCopy')); return }
     setClipboard(clip)
     setCopyMode('paste')
@@ -4559,7 +4566,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     const originX = pasteAnchor.x - Math.floor(clipboard.width / 2)
     const originZ = pasteAnchor.z - Math.floor(clipboard.height / 2)
     // Where the clipboard carries water, the pasted ground decides what is dry; elsewhere the map's own does.
-    const pastedWater = clipboard.ground ? new Map(clipboard.ground.map((g) => [(originZ + g.dz) * sizeX + originX + g.dx, g.water !== 0])) : null
+    const pastedWater = clipboard.ground ? new Map(clipboard.ground.filter((g) => g.water !== undefined).map((g) => [(originZ + g.dz) * sizeX + originX + g.dx, g.water !== 0])) : null
     const blocked = (node: number): boolean => pastedWater?.get(node) ?? terrainBlockedForPaste(node)
     return { originX, originZ, placements: planPaste(clipboard, originX, originZ, templateLookup, sizeX, sizeZ, blocked) }
   }, [copyMode, clipboard, pasteAnchor, templateLookup, sizeX, sizeZ, terrainBlockedForPaste])
@@ -4569,23 +4576,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     const out: { result?: PasteResult } = {}
     try {
       useMapDocumentStore.getState().applyEditsAsOne((apply) => {
-        // Elevation first (raising a tile clears its water), then water, then ramps; only tiles that differ are written.
-        const ground = clipboard?.ground ?? []
-        const level: { node: number; level: number }[] = []
-        const water: { node: number; waterId: number }[] = []
-        const climb: { node: number; climb: 0 | 1 }[] = []
-        for (const g of ground) {
-          const x = pastePlan.originX + g.dx
-          const z = pastePlan.originZ + g.dz
-          if (x < 0 || x >= sizeX || z < 0 || z >= sizeZ) continue
-          const node = z * sizeX + x
-          if ((levelsMap[node] ?? 0) !== g.level) level.push({ node, level: g.level })
-          if ((waterMap[node] ?? 0) !== g.water) water.push({ node, waterId: g.water })
-          if ((climbsMap[node] ? 1 : 0) !== g.climb) climb.push({ node, climb: g.climb })
-        }
-        if (level.length > 0) apply({ kind: 'paintLevel', changes: level })
-        if (water.length > 0) apply({ kind: 'paintWater', changes: water })
-        if (climb.length > 0) apply({ kind: 'paintClimb', changes: climb })
+        for (const edit of planTileEdits(clipboard?.ground ?? [], pastePlan.originX, pastePlan.originZ, sizeZ, tileMaps)) apply(edit)
         out.result = applyPaste(pastePlan.placements, sizeX, apply, new Set(placedObjects.filter((o) => o.type === 0).map((o) => `${o.sid}@${o.node}`)))
       })
     } catch (e) {
@@ -6235,6 +6226,8 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                   onBeautify={catalog ? () => { runAction('beautify') } : null}
                   beautifying={beautifying}
                   smoothGround={smoothGround}
+                  copyLayers={copyLayers}
+                  onCopyLayers={setCopyLayers}
                   onSmoothGround={setSmoothGround}
                   filling={filling}
                   prefabs={
