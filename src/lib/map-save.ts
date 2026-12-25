@@ -975,7 +975,9 @@ export function applyMapEdit(container: MapContainer, edit?: MapSaveEdit): Apply
         if (seenSquadNodes.has(node) || (group?.ids?.[nodeIdx] ?? 0) < freeIdBefore) continue
         seenSquadNodes.add(node)
       }
-      if ((group?.rotations?.[nodeIdx] ?? 0) !== (rotation ?? 0)) {
+      // Decorations of one sid can share a tile (a pasted forest over an existing tree), so the first entry at the node may be another instance: any entry there with this rotation counts.
+      const rotationFound = (group?.nodes ?? []).some((n, i) => n === node && (group?.rotations?.[i] ?? 0) === (rotation ?? 0))
+      if (!rotationFound) {
         throw new Error('Verification failed: painted instance rotation not reflected in the rebuilt placement table')
       }
       if (randomSquadOverrides) {
