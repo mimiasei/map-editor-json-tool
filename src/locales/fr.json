@@ -2226,7 +2226,15 @@
         "imported": "{{count}} importé(s).",
         "importFailed": "Ce n’est pas un fichier de préfabriqués.",
         "nothingUsable": "Aucun de ses objets n’existe dans les données du jeu chargées.",
-        "dropped": "{{count}} objets sont inconnus des données du jeu chargées et ont été ignorés."
+        "dropped": "{{count}} objets sont inconnus des données du jeu chargées et ont été ignorés.",
+        "openLibrary": "Ouvrir",
+        "layers": "Couches",
+        "layer_objects": "objets",
+        "layer_ground": "eau et altitude",
+        "layer_terrain": "terrain",
+        "layer_roads": "routes",
+        "layer_rivers": "rivières",
+        "layer_zones": "peinture de zone"
       },
       "copy": {
         "select": "Sélection",

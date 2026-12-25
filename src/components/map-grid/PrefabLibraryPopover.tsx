@@ -6,6 +6,8 @@ import { useTranslation } from 'react-i18next'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Button } from '@/components/ui/button'
 import ToolButton from './ToolButton'
+import { PrefabPreview } from './PrefabPreview'
+import { PrefabLibraryDialog } from './PrefabLibraryDialog'
 import { Input } from '@/components/ui/input'
 import { BookOpen, ClipboardPaste, Download, Trash2, Upload } from '@/components/ui/icons'
 import { usePrefabStore } from '@/store/usePrefabStore'
@@ -33,6 +35,7 @@ export default function PrefabLibraryPopover({ clipboard, knowsSid, onUse, label
   const addMany = usePrefabStore((s) => s.addMany)
   const [name, setName] = useState('')
   const [note, setNote] = useState<string | null>(null)
+  const [dialogOpen, setDialogOpen] = useState(false)
 
   const save = () => {
     if (!clipboard) return
@@ -45,6 +48,7 @@ export default function PrefabLibraryPopover({ clipboard, knowsSid, onUse, label
     const { clip, dropped } = usableClip(prefab.clip, knowsSid)
     if (!clip) { setNote(t('mapGrid.mapGridDialog.library.nothingUsable')); return }
     onUse(clip, dropped > 0 ? t('mapGrid.mapGridDialog.library.dropped', { count: dropped }) : null)
+    setDialogOpen(false)
   }
 
   const exportAll = async () => {
@@ -70,6 +74,8 @@ export default function PrefabLibraryPopover({ clipboard, knowsSid, onUse, label
   }
 
   return (
+    <>
+    <PrefabLibraryDialog open={dialogOpen} onOpenChange={setDialogOpen} onUse={use} />
     <Popover onOpenChange={(o) => { if (!o) setNote(null) }}>
       <PopoverTrigger asChild>
         <ToolButton
@@ -96,6 +102,7 @@ export default function PrefabLibraryPopover({ clipboard, knowsSid, onUse, label
           {prefabs.length === 0 && <p className="p-3 text-xs text-muted-foreground">{t('mapGrid.mapGridDialog.library.empty')}</p>}
           {prefabs.map((p) => (
             <div key={p.id} className="flex items-center gap-1 border-b border-border px-2 py-1.5 last:border-b-0">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center"><PrefabPreview clip={p.clip} box={36} /></div>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-xs font-medium">{p.name}</p>
                 <p className="text-[11px] text-muted-foreground">{t('mapGrid.mapGridDialog.library.size', { count: p.clip.items.length, width: p.clip.width, height: p.clip.height })}</p>
@@ -111,6 +118,10 @@ export default function PrefabLibraryPopover({ clipboard, knowsSid, onUse, label
         </div>
 
         <div className="flex items-center gap-1">
+          <Button variant="outline" size="sm" className="h-7 gap-1 text-xs" disabled={prefabs.length === 0} onClick={() => setDialogOpen(true)}>
+            <BookOpen className="h-3.5 w-3.5" />
+            {t('mapGrid.mapGridDialog.library.openLibrary')}
+          </Button>
           <Button variant="outline" size="sm" className="h-7 gap-1 text-xs" onClick={() => void importFile()}>
             <Upload className="h-3.5 w-3.5" />
             {t('mapGrid.mapGridDialog.library.import')}
@@ -123,5 +134,6 @@ export default function PrefabLibraryPopover({ clipboard, knowsSid, onUse, label
         </div>
       </PopoverContent>
     </Popover>
+    </>
   )
 }

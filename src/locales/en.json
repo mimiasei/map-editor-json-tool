@@ -2195,7 +2195,15 @@
         "imported": "Imported {{count}}.",
         "importFailed": "Not a prefab file.",
         "nothingUsable": "None of its objects exist in the loaded game data.",
-        "dropped": "{{count}} objects are unknown to the loaded game data and were left out."
+        "dropped": "{{count}} objects are unknown to the loaded game data and were left out.",
+        "openLibrary": "Open",
+        "layers": "Layers",
+        "layer_objects": "objects",
+        "layer_ground": "water and elevation",
+        "layer_terrain": "terrain",
+        "layer_roads": "roads",
+        "layer_rivers": "rivers",
+        "layer_zones": "zone paint"
       },
       "copy": {
         "select": "Select",

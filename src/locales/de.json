@@ -2187,7 +2187,15 @@
         "imported": "{{count}} importiert.",
         "importFailed": "Keine Vorlagendatei.",
         "nothingUsable": "Keines der Objekte existiert in den geladenen Spieldaten.",
-        "dropped": "{{count}} Objekte sind in den geladenen Spieldaten unbekannt und wurden ausgelassen."
+        "dropped": "{{count}} Objekte sind in den geladenen Spieldaten unbekannt und wurden ausgelassen.",
+        "openLibrary": "Öffnen",
+        "layers": "Ebenen",
+        "layer_objects": "Objekte",
+        "layer_ground": "Wasser und Höhe",
+        "layer_terrain": "Gelände",
+        "layer_roads": "Straßen",
+        "layer_rivers": "Flüsse",
+        "layer_zones": "Zonenfarbe"
       },
       "copy": {
         "select": "Auswahl",

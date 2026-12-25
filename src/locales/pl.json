@@ -2265,7 +2265,15 @@
         "imported": "Zaimportowano: {{count}}.",
         "importFailed": "To nie jest plik prefabrykatów.",
         "nothingUsable": "Żaden z jego obiektów nie istnieje we wczytanych danych gry.",
-        "dropped": "Obiekty nieznane wczytanym danym gry zostały pominięte: {{count}}."
+        "dropped": "Obiekty nieznane wczytanym danym gry zostały pominięte: {{count}}.",
+        "openLibrary": "Otwórz",
+        "layers": "Warstwy",
+        "layer_objects": "obiekty",
+        "layer_ground": "woda i wysokość",
+        "layer_terrain": "teren",
+        "layer_roads": "drogi",
+        "layer_rivers": "rzeki",
+        "layer_zones": "malowanie stref"
       },
       "copy": {
         "select": "Zaznacz",

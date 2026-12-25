@@ -29,6 +29,7 @@ import { useMapContextStore } from '@/store/useMapContextStore'
 import { useStackOrderStore } from '@/store/useStackOrderStore'
 import { layerPxPerTile, resolveDrawQuality } from '@/lib/map-grid/draw-quality'
 import { FX_IMAGE_STYLE, FX_SPARKLE_SIZE, FX_SPARKLE_STYLE } from '@/lib/map-grid/fx-style'
+import { GROUP_COLORS } from '@/lib/map-grid/group-colors'
 import { FpsCounter } from '@/components/map-grid/FpsCounter'
 import { MapGridActiveContext } from '@/components/map-grid/MapGridActive'
 import { FireflyParticles } from '@/components/map-grid/FireflyParticles'
@@ -256,17 +257,6 @@ const TILE_NUMBER_CLASS = 'text-[10px] bg-background/80'
  *  waterMap already accept, but a Map is used directly in Set conversions
  *  below so a stable reference avoids needless recomputation. */
 const EMPTY_MAP = new Map<number, { s: number; isWaterfall: boolean }>()
-
-// One flat color per group, for the canvas swatch layer.
-const GROUP_COLORS: Record<GridGroup, string> = {
-  units: '#e0554f',
-  artifacts: '#c9a227',
-  spawners: '#4f7fe0',
-  interactables: '#5fae5a',
-  resources: '#c97fe0',
-  decorations: '#8a8a8a',
-  zones: '#3fb8af',
-}
 
 // Ramp/slope "up" direction → which Lucide arrow to render (ramp-direction.ts).
 const RAMP_DIRECTION_ICONS: Record<RampDirection, typeof ArrowUp> = {

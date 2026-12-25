@@ -2187,7 +2187,15 @@
         "imported": "Importerte {{count}}.",
         "importFailed": "Ikke en prefab-fil.",
         "nothingUsable": "Ingen av objektene finnes i de innlastede spilldataene.",
-        "dropped": "{{count}} objekter er ukjente i de innlastede spilldataene og ble utelatt."
+        "dropped": "{{count}} objekter er ukjente i de innlastede spilldataene og ble utelatt.",
+        "openLibrary": "Åpne",
+        "layers": "Lag",
+        "layer_objects": "objekter",
+        "layer_ground": "vann og høyde",
+        "layer_terrain": "terreng",
+        "layer_roads": "veier",
+        "layer_rivers": "elver",
+        "layer_zones": "sonemaling"
       },
       "copy": {
         "select": "Velg",
