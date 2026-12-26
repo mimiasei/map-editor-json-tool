@@ -66,7 +66,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { AlertTriangle, List, Loader2, Swords } from '@/components/ui/icons'
+import { createPortal } from 'react-dom'
+import { AlertTriangle, List, Loader2, Swords, X } from '@/components/ui/icons'
 import { cn } from '@/lib/utils'
 import EntityCombobox from '@/components/common/EntityCombobox'
 import { ENTITY_REGISTRIES } from '@/schema/entities'
@@ -557,18 +558,33 @@ export default function HeroEditorDialog({
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!saving) onOpenChange(o) }}>
       <DialogContent
-        className="max-w-[940px] max-h-[85vh] overflow-y-auto"
+        // Game view drops the dialog's own panel: only the window floats over the dimmed page, the switch is a toaster.
+        className={cn('max-w-[940px] max-h-[85vh] overflow-y-auto', gameView && 'border-0 bg-transparent p-0 shadow-none [&>button]:hidden')}
         // This dialog holds a large local draft (up to 18 fields, several of
         // them multi-row list editors) that only commits on "Save to .map" —
         // an accidental click just outside the dialog would otherwise
         // silently discard all of it. Escape and Cancel still close normally.
         onPointerDownOutside={(e) => e.preventDefault()}
       >
+        {gameView && <DialogTitle className="sr-only">{t('tree.heroEditorDialog.viewGame')}</DialogTitle>}
+        {gameView && readyToEdit && createPortal(
+          <div className="pointer-events-auto fixed left-4 top-4 z-[1000] flex items-center gap-1 rounded-xl bg-popover/95 p-1 shadow-lg ring-1 ring-border">
+            <div role="group" aria-label={t('tree.heroEditorDialog.viewSwitch')} className="flex gap-1">
+              {viewButton('form', <List className="h-4 w-4" />, t('tree.heroEditorDialog.viewForm'), t('tree.heroEditorDialog.viewFormHint'))}
+              {viewButton('game', <Swords className="h-4 w-4" />, t('tree.heroEditorDialog.viewGame'), t('tree.heroEditorDialog.viewGameHint'))}
+            </div>
+            <button type="button" disabled={saving} onClick={() => onOpenChange(false)} title={t('ui.close')} aria-label={t('ui.close')} className="rounded-lg p-2 text-muted-foreground hover:bg-accent hover:text-foreground">
+              <X className="h-4 w-4" />
+            </button>
+          </div>,
+          document.body,
+        )}
+        {!gameView && (
         <DialogHeader>
           <div className="flex items-start justify-between gap-4 pr-6">
             <div className="min-w-0 space-y-1">
-              <DialogTitle className={gameView ? 'sr-only' : undefined}>{entity ? t('mapGrid.mapGridCellContent.editFullHero') : existingCustomHero ? t('tree.heroEditorDialog.editCustomHero') : t('tree.heroEditorDialog.newCustomHero')}</DialogTitle>
-              {readyToEdit && !gameView && (
+              <DialogTitle>{entity ? t('mapGrid.mapGridCellContent.editFullHero') : existingCustomHero ? t('tree.heroEditorDialog.editCustomHero') : t('tree.heroEditorDialog.newCustomHero')}</DialogTitle>
+              {readyToEdit && (
                 <div className="flex items-center gap-2 text-xs text-muted-foreground">
                   <span>
                     {mode === 'clone' && baseHeroSid ? (
@@ -598,6 +614,7 @@ export default function HeroEditorDialog({
             )}
           </div>
         </DialogHeader>
+        )}
 
         <div className="space-y-4">
           {!gameView && !entity && !readyToEdit && (
