@@ -33,7 +33,7 @@ Med **Velg** er linjen delt i grupper: **Form** (**Rektangel**, **Lasso**), **Ut
 
 ## Hva som kopieres {#layers}
 
-Stripen under linjen, **Hva som kopieres**, har en brikke per lag: **Objekter**, **Vann og høyde**, **Terreng**, **Veier**, **Elver**, **Sonemaling**. **Alt** slår alle på. Alle unntatt **Objekter** trenger et utvalgsområde og er nedtonet uten. Innliming skriver bare de kopierte lagene, listet under **Skrives**. Ikke testet i spillet.
+Stripen under linjen, **Hva som kopieres**, har en brikke per lag: **Objekter**, **Vann og høyde**, **Terreng**, **Veier**, **Elver**, **Sonemaling**. **Alt** slår alle på. Alle unntatt **Objekter** trenger et utvalgsområde og er nedtonet uten. Innliming skriver bare de kopierte lagene, listet under **Skrives**. Ikke testet i spillet. Pilen til venstre bretter den sammen til én linje som fortsatt viser hva som kopieres.
 
 ## Utvalgsområde {#area}
 

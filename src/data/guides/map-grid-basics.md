@@ -33,7 +33,7 @@ With **Select** the bar is in groups: **Shape** (**Rectangle**, **Lasso**), **Se
 
 ## What to copy {#layers}
 
-The strip under the bar, **What to copy**, has a chip per layer: **Objects**, **Water & elevation**, **Terrain**, **Roads**, **Rivers**, **Zone paint**. **Everything** turns all on. All but **Objects** need a selection area and are dimmed without one. Paste writes only the copied layers, listed under **Will write**. Untested in the game.
+The strip under the bar, **What to copy**, has a chip per layer: **Objects**, **Water & elevation**, **Terrain**, **Roads**, **Rivers**, **Zone paint**. **Everything** turns all on. All but **Objects** need a selection area and are dimmed without one. Paste writes only the copied layers, listed under **Will write**. Untested in the game. The arrow at its left folds it to one line that still lists what is copied.
 
 ## Selection area {#area}
 

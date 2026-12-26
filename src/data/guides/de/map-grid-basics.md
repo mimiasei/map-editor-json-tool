@@ -33,7 +33,7 @@ Mit **Auswahl** ist die Leiste in Gruppen geteilt: **Form** (**Rechteck**, **Las
 
 ## Was kopiert wird {#layers}
 
-Der Streifen unter der Leiste, **Was kopiert wird**, hat pro Ebene einen Chip: **Objekte**, **Wasser & Höhe**, **Gelände**, **Straßen**, **Flüsse**, **Zonenfarbe**. **Alles** schaltet alle ein. Alle außer **Objekte** brauchen einen Auswahlbereich und sind ohne ihn abgeblendet. Einfügen schreibt nur die kopierten Ebenen, aufgelistet unter **Wird geschrieben**. Im Spiel nicht getestet.
+Der Streifen unter der Leiste, **Was kopiert wird**, hat pro Ebene einen Chip: **Objekte**, **Wasser & Höhe**, **Gelände**, **Straßen**, **Flüsse**, **Zonenfarbe**. **Alles** schaltet alle ein. Alle außer **Objekte** brauchen einen Auswahlbereich und sind ohne ihn abgeblendet. Einfügen schreibt nur die kopierten Ebenen, aufgelistet unter **Wird geschrieben**. Im Spiel nicht getestet. Der Pfeil links klappt ihn zu einer Zeile zusammen, die weiter zeigt, was kopiert wird.
 
 ## Auswahlbereich {#area}
 

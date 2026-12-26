@@ -33,7 +33,7 @@ Z narzędziem **Zaznacz** pasek jest podzielony na grupy: **Kształt** (**Prosto
 
 ## Co kopiować {#layers}
 
-Pasek pod belką, **Co kopiować**, ma znacznik dla każdej warstwy: **Obiekty**, **Woda i wysokość**, **Teren**, **Drogi**, **Rzeki**, **Malowanie stref**. **Wszystko** włącza wszystkie. Wszystkie oprócz **Obiekty** wymagają obszaru zaznaczenia i bez niego są przyciemnione. Wklejanie zapisuje tylko skopiowane warstwy, wymienione pod **Zostanie zapisane**. Nie testowane w grze.
+Pasek pod belką, **Co kopiować**, ma znacznik dla każdej warstwy: **Obiekty**, **Woda i wysokość**, **Teren**, **Drogi**, **Rzeki**, **Malowanie stref**. **Wszystko** włącza wszystkie. Wszystkie oprócz **Obiekty** wymagają obszaru zaznaczenia i bez niego są przyciemnione. Wklejanie zapisuje tylko skopiowane warstwy, wymienione pod **Zostanie zapisane**. Nie testowane w grze. Strzałka po lewej zwija go do jednej linii, która nadal pokazuje, co jest kopiowane.
 
 ## Obszar zaznaczenia {#area}
 

@@ -33,7 +33,7 @@ Avec **Sélection**, la barre est en groupes : **Forme** (**Rectangle**, **Lasso
 
 ## Que copier {#layers}
 
-Le bandeau sous la barre, **Que copier**, a une pastille par couche : **Objets**, **Eau et altitude**, **Terrain**, **Routes**, **Rivières**, **Peinture de zone**. **Tout** les active toutes. Toutes sauf **Objets** exigent une zone de sélection et sont estompées sans elle. Coller n’écrit que les couches copiées, listées sous **Sera écrit**. Non testé dans le jeu.
+Le bandeau sous la barre, **Que copier**, a une pastille par couche : **Objets**, **Eau et altitude**, **Terrain**, **Routes**, **Rivières**, **Peinture de zone**. **Tout** les active toutes. Toutes sauf **Objets** exigent une zone de sélection et sont estompées sans elle. Coller n’écrit que les couches copiées, listées sous **Sera écrit**. Non testé dans le jeu. La flèche à gauche le replie en une ligne qui indique toujours ce qui est copié.
 
 ## Zone de sélection {#area}
 

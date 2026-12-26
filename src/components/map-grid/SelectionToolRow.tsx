@@ -9,7 +9,8 @@ import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Switch } from '@/components/ui/switch'
 import { Slider } from '@/components/ui/slider'
-import { ClipboardCopy, ClipboardPaste, FlipHorizontal, Droplets, Freehand, Loader2, RectSelect, Repeat, RotateCw, Sparkles, SquareDashed, Trash2, Clean, Layers, Percent, X } from '@/components/ui/icons'
+import { useSelectBarStore } from '@/store/useSelectBarStore'
+import { ChevronDown, ChevronRight, ClipboardCopy, ClipboardPaste, FlipHorizontal,Droplets, Freehand, Loader2, RectSelect, Repeat, RotateCw, Sparkles, SquareDashed, Trash2, Clean, Layers, Percent, X } from '@/components/ui/icons'
 import ToolButton from './ToolButton'
 import { LayerChip } from './LayerChip'
 import { PrefabPreview } from './PrefabPreview'
@@ -88,6 +89,9 @@ export default function SelectionToolRow(p: Props) {
   const allLayers = COPY_LAYER_KEYS.every((k) => p.copyLayers[k])
   const tileLayerOn = COPY_LAYER_KEYS.some((k) => k !== 'objects' && p.copyLayers[k])
   const needsArea = tileLayerOn && p.areaCount === 0
+  const stripHidden = useSelectBarStore((s) => s.copyStripHidden)
+  const setStripHidden = useSelectBarStore((s) => s.setCopyStripHidden)
+  const onLayers = COPY_LAYER_KEYS.filter((k) => p.copyLayers[k])
 
   if (p.mode === 'paste') {
     const clip = p.clipboard
@@ -198,8 +202,31 @@ export default function SelectionToolRow(p: Props) {
       </div>
 
       <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-card px-3 py-2">
-        <Layers className="h-4 w-4 text-muted-foreground" />
-        <span className="text-xs font-semibold">{c('whatToCopy')}</span>
+        <button
+          type="button"
+          className="flex items-center gap-2 rounded-md text-xs font-semibold hover:text-primary"
+          aria-expanded={!stripHidden}
+          title={c(stripHidden ? 'stripShow' : 'stripHide')}
+          onClick={() => setStripHidden(!stripHidden)}
+        >
+          {stripHidden ? <ChevronRight className="h-4 w-4 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 text-muted-foreground" />}
+          <Layers className="h-4 w-4 text-muted-foreground" />
+          {c('whatToCopy')}
+        </button>
+        {stripHidden ? (
+          // One line that still says what a copy will take, so folding the strip never hides a setting you forgot about.
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+            {onLayers.length === 0 && <span className="text-muted-foreground">{c('copyNothing')}</span>}
+            {onLayers.map((key) => (
+              <span key={key} className={`inline-flex items-center gap-1.5 ${key !== 'objects' && p.areaCount === 0 ? 'opacity-50' : ''}`}>
+                <span className="h-2 w-2 rounded-full" style={{ background: COPY_LAYER_COLORS[key] }} aria-hidden />
+                {c(`chip_${key}`)}
+              </span>
+            ))}
+            {p.fuzzyEdge && <span className="text-muted-foreground">{c('fuzzyEdge')} · {p.fuzzyEdgeWidth}</span>}
+          </div>
+        ) : (
+          <>
         <LayerChip color="currentColor" on={allLayers} onClick={() => p.onCopyLayers({ objects: !allLayers, ground: !allLayers, terrain: !allLayers, roads: !allLayers, rivers: !allLayers, zones: !allLayers })}>{c('layerAll')}</LayerChip>
         {COPY_LAYER_KEYS.map((key) => (
           <LayerChip
@@ -225,6 +252,8 @@ export default function SelectionToolRow(p: Props) {
             <span className="tabular-nums">{p.fuzzyEdgeWidth}</span>
           </div>
         )}
+          </>
+        )}
         {p.deleteConfirming && (
           <div className="ml-auto flex items-center gap-1 text-xs">
             <span className="font-medium text-destructive">{t('mapGrid.mapGridDialog.copy.deleteCount', { count: p.selectedCount })}</span>
@@ -235,7 +264,7 @@ export default function SelectionToolRow(p: Props) {
           </div>
         )}
       </div>
-      {(needsArea || p.note) && (
+      {((needsArea && !stripHidden) || p.note) && (
         <p className="truncate text-[11px] text-muted-foreground" title={p.note ?? undefined}>{p.note ?? c('layerNeedsAreaNote')}</p>
       )}
     </div>
