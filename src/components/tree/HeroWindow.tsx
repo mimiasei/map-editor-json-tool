@@ -134,8 +134,8 @@ function useFitScale(): number {
     window.addEventListener('resize', on)
     return () => window.removeEventListener('resize', on)
   }, [])
-  // The dialog is at most 85vh; its header, footer and padding take about 190px.
-  return Math.max(0.45, Math.min(1, (h * 0.85 - 120) / CH))
+  // The dialog is at most 85vh and 940px wide; in Game view only the switch row and the padding are left around the window.
+  return Math.max(0.45, Math.min(1.1, (h * 0.85 - 105) / CH))
 }
 
 // ─── The window ──────────────────────────────────────────────────────────────

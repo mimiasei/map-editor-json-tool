@@ -1000,6 +1000,7 @@ export default function HeroEditorDialog({
           )}
         </div>
 
+        {!gameView && (
         <DialogFooter className="items-center sm:justify-between">
           <p className="text-xs text-muted-foreground" />
           <div className="flex gap-2">
@@ -1012,6 +1013,7 @@ export default function HeroEditorDialog({
             </Button>
           </div>
         </DialogFooter>
+        )}
       </DialogContent>
 
       <HeroPickerDialog
