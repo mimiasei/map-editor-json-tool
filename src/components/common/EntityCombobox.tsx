@@ -65,7 +65,7 @@ const mapObjectCategoryLabel = (category: CatalogMapObject['category']): string 
 
 // ─── Hook: build the entry list from catalog or static fallback ───────────────
 
-function useCatalogEntries(category: EntityCategory): EntityEntry[] {
+export function useCatalogEntries(category: EntityCategory): EntityEntry[] {
   const catalog = useCatalogStore((s) => s.catalog)
   // Custom artifacts (issue #150) aren't part of the Core.zip-built catalog —
   // they're scenario-local, so their display name resolves against this

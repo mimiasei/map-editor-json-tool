@@ -46,7 +46,7 @@
 
 import { biomeNameFromEnglish } from '@/lib/map-grid/terrain-names'
 import { localNameById } from '@/lib/catalog/local-name'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import {
   Dialog,
   DialogContent,
@@ -66,7 +66,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { AlertTriangle, Loader2 } from '@/components/ui/icons'
+import { AlertTriangle, List, Loader2, Swords } from '@/components/ui/icons'
+import { cn } from '@/lib/utils'
 import EntityCombobox from '@/components/common/EntityCombobox'
 import { ENTITY_REGISTRIES } from '@/schema/entities'
 import type { MapEntity } from '@/types/map-context'
@@ -89,6 +90,9 @@ import LocalizedTextField from '@/components/common/LocalizedTextField'
 import FieldInfo from '@/components/common/FieldInfo'
 import HeroCatalogListEditor from '@/components/tree/HeroCatalogListEditor'
 import HeroPickerDialog from '@/components/catalog/HeroPickerDialog'
+import HeroWindow from '@/components/tree/HeroWindow'
+import { useHeroEditorViewStore } from '@/store/useHeroEditorViewStore'
+import type { EntityEntry } from '@/schema/entities'
 import { PortraitThumb, heroPortraitPath } from '@/lib/catalog/thumbnails'
 import {assetLeafName, LARGE_PORTRAIT_SUFFIX} from '@/lib/catalog/icon-requests.ts';
 import { useTranslation, Trans } from 'react-i18next'
@@ -220,6 +224,8 @@ export default function HeroEditorDialog({
   const removeCustomHero = useScenarioStore((s) => s.removeCustomHero)
   const mapName = useScenarioStore((s) => s.mapName)
   const catalog = useCatalogStore((s) => s.catalog)
+  const view = useHeroEditorViewStore((s) => s.view)
+  const setView = useHeroEditorViewStore((s) => s.setView)
 
   const [mode, setMode] = useState<'clone' | 'scratch'>('clone')
   const [sourceHeroSid, setSourceHeroSid] = useState('')
@@ -499,10 +505,59 @@ export default function HeroEditorDialog({
     }
   }
 
+  const gameView = view === 'game' && readyToEdit
+  const factionLabel = fractionOptions.find((f) => f.id === fraction)?.label ?? fraction
+  const specEntries: EntityEntry[] = specializationOptions.map((s) => ({ id: s.id, label: `${s.heroName} (${s.id})` }))
+
+  // Shared by the form's Skills & spells card and the game view's spell book button.
+  const spellsEditor = (
+    <HeroCatalogListEditor
+      category="spell"
+      rows={startMagics}
+      onChange={setStartMagics}
+      maxRows={6}
+      refField="sidConfig"
+      emptyRow={{ sidConfig: '', level: 1, isLearned: true }}
+      addLabel={t('tree.heroEditorDialog.addSpell')}
+      renderExtraFields={(row, _i, update) => (
+        <>
+          <Input type="number" value={row.level} onChange={(e) => update({ level: Number(e.target.value) || 1 })} className="h-8 w-16 text-xs" title={t('mapGrid.mapGridDialog.level')} />
+          <div className="flex items-center gap-1 shrink-0">
+            <Checkbox checked={row.isLearned} onCheckedChange={(c) => update({ isLearned: c === true })} />
+            <Label className="text-xs cursor-pointer">{t('tree.heroEditorDialog.learned')}</Label>
+          </div>
+        </>
+      )}
+    />
+  )
+
+  const unitMinMax = (row: HeroSquadEntry, update: (patch: Partial<HeroSquadEntry>) => void) => (
+    <>
+      <Input type="number" value={row.min} onChange={(e) => update({ min: Number(e.target.value) || 0 })} className="h-8 w-16 text-xs" title={t('mapGrid.mapGridSettingsDialog.min')} />
+      <Input type="number" value={row.max} onChange={(e) => update({ max: Number(e.target.value) || 0 })} className="h-8 w-16 text-xs" title={t('mapGrid.mapGridSettingsDialog.max')} />
+    </>
+  )
+
+  const viewButton = (target: 'form' | 'game', icon: ReactNode, label: string, hint: string) => (
+    <button
+      type="button"
+      aria-pressed={view === target}
+      title={hint}
+      onClick={() => setView(target)}
+      className={cn(
+        'flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors',
+        view === target ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-accent hover:text-foreground',
+      )}
+    >
+      {icon}
+      {label}
+    </button>
+  )
+
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!saving) onOpenChange(o) }}>
       <DialogContent
-        className="max-w-2xl max-h-[85vh] overflow-y-auto"
+        className="max-w-[940px] max-h-[85vh] overflow-y-auto"
         // This dialog holds a large local draft (up to 18 fields, several of
         // them multi-row list editors) that only commits on "Save to .map" —
         // an accidental click just outside the dialog would otherwise
@@ -510,11 +565,42 @@ export default function HeroEditorDialog({
         onPointerDownOutside={(e) => e.preventDefault()}
       >
         <DialogHeader>
-          <DialogTitle>{entity ? t('mapGrid.mapGridCellContent.editFullHero') : existingCustomHero ? t('tree.heroEditorDialog.editCustomHero') : t('tree.heroEditorDialog.newCustomHero')}</DialogTitle>
+          <div className="flex items-start justify-between gap-4 pr-6">
+            <div className="min-w-0 space-y-1">
+              <DialogTitle>{entity ? t('mapGrid.mapGridCellContent.editFullHero') : existingCustomHero ? t('tree.heroEditorDialog.editCustomHero') : t('tree.heroEditorDialog.newCustomHero')}</DialogTitle>
+              {readyToEdit && (
+                <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                  <span>
+                    {mode === 'clone' && baseHeroSid ? (
+                      <Trans i18nKey={existingCustomHero ? 'tree.heroEditorDialog.basedOnHeroCustomized' : 'tree.heroEditorDialog.basedOnHero'} values={{ name: heroDisplayName(baseHeroSid) }} components={{ v: <span className="font-medium text-foreground" /> }} />
+                    ) : (
+                      t('tree.heroEditorDialog.buildingFromScratchMeshMount')
+                    )}
+                  </span>
+                  {mode === 'clone' && baseHeroSid && (
+                    <button
+                      type="button"
+                      onClick={handleChangeBase}
+                      className="shrink-0 rounded border border-transparent px-1.5 py-0.5 hover:border-border hover:bg-accent"
+                      title={t('tree.heroEditorDialog.clickToChangeTheBase')}
+                    >
+                      {t('tree.heroEditorDialog.changeBase')}
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+            {readyToEdit && (
+              <div role="group" aria-label={t('tree.heroEditorDialog.viewSwitch')} className="flex shrink-0 gap-1 rounded-xl border border-border bg-background p-1">
+                {viewButton('form', <List className="h-4 w-4" />, t('tree.heroEditorDialog.viewForm'), t('tree.heroEditorDialog.viewFormHint'))}
+                {viewButton('game', <Swords className="h-4 w-4" />, t('tree.heroEditorDialog.viewGame'), t('tree.heroEditorDialog.viewGameHint'))}
+              </div>
+            )}
+          </div>
         </DialogHeader>
 
         <div className="space-y-4">
-          {!entity && (
+          {!entity && !readyToEdit && (
             <p className="text-xs text-muted-foreground">
               {t('tree.heroEditorDialog.clonesARealHerosDefinition')}
             </p>
@@ -532,7 +618,7 @@ export default function HeroEditorDialog({
           )}
 
           {!heroHasNoBase && (
-            <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
               <div className="flex items-center gap-1">
                 <Label>{t('shared.mode')}</Label>
                 <FieldInfo text={t('tree.heroEditorDialog.cloneOneHeroEveryField')} />
@@ -568,336 +654,326 @@ export default function HeroEditorDialog({
 
           {readyToEdit && (
             <>
-              <div className="flex items-center justify-between gap-2">
-                <p className="text-xs text-muted-foreground">
-                  {mode === 'clone' && baseHeroSid ? (
-                    <Trans i18nKey={existingCustomHero ? 'tree.heroEditorDialog.basedOnHeroCustomized' : 'tree.heroEditorDialog.basedOnHero'} values={{ name: heroDisplayName(baseHeroSid) }} components={{ v: <span className="font-medium text-foreground" /> }} />
-                  ) : (
-                    t('tree.heroEditorDialog.buildingFromScratchMeshMount')
-                  )}
-                </p>
-                {mode === 'clone' && baseHeroSid && (
-                  <button
-                    type="button"
-                    onClick={handleChangeBase}
-                    className="shrink-0 rounded border border-transparent px-1.5 py-0.5 text-xs text-muted-foreground hover:border-border hover:bg-accent"
-                    title={t('tree.heroEditorDialog.clickToChangeTheBase')}
-                  >
-                    {t('tree.heroEditorDialog.changeBase')}
-                  </button>
-                )}
-              </div>
-
-              {/* ── Identity ─────────────────────────────────────────────── */}
-              <div className="space-y-1.5">
-                <div className="flex items-center gap-1">
-                  <Label htmlFor="hero-editor-id">{t('shared.id')}</Label>
-                  <FieldInfo text={t('tree.heroEditorDialog.theUniqueIdThisCustom')} />
-                </div>
-                <Input
-                  id="hero-editor-id"
-                  value={id}
-                  onChange={(e) => setId(e.target.value)}
-                  className="font-mono"
+              {/* ── Hero card: who this is, at a glance, and the id ── */}
+              <div className="flex flex-wrap items-center gap-4 rounded-xl border border-border bg-card/50 p-4">
+                <PortraitThumb
+                  iconId={icon}
+                  name={nameField.trimmedText || t('tree.heroEditorDialog.heroPortrait')}
+                  size={72}
+                  previewSize={224}
+                  resolve={heroPortraitPath}
+                  className="flex h-[72px] w-[72px] items-center justify-center overflow-hidden rounded-xl border border-border bg-card"
                 />
+                <div className="min-w-0 flex-1 space-y-1.5">
+                  <p className="truncate text-xl font-semibold">{nameField.trimmedText || '—'}</p>
+                  <div className="flex flex-wrap gap-1.5 text-[11px] font-medium">
+                    {factionLabel && <span className="rounded-full bg-primary/15 px-2.5 py-1 text-primary">{factionLabel}</span>}
+                    <span className="rounded-full bg-muted px-2.5 py-1">{t(`tree.heroEditorDialog.classTypes.${classType}`)}</span>
+                    <span className="rounded-full bg-muted px-2.5 py-1">{t('tree.heroEditorDialog.levelChip', { level: startLevel })}</span>
+                    {nativeBiome && <span className="rounded-full bg-muted px-2.5 py-1">{t('tree.heroEditorDialog.nativeChip', { biome: biomeNameFromEnglish(nativeBiome) })}</span>}
+                  </div>
+                </div>
+                <div className="w-56 space-y-1.5">
+                  <div className="flex items-center gap-1">
+                    <Label htmlFor="hero-editor-id">{t('shared.id')}</Label>
+                    <FieldInfo text={t('tree.heroEditorDialog.theUniqueIdThisCustom')} />
+                  </div>
+                  <Input
+                    id="hero-editor-id"
+                    value={id}
+                    onChange={(e) => setId(e.target.value)}
+                    className="h-8 font-mono text-xs"
+                  />
+                </div>
                 {idTaken && (
-                  <Alert variant="destructive">
+                  <Alert variant="destructive" className="basis-full">
                     <AlertTriangle className="h-4 w-4" />
                     <AlertDescription className="ml-2">{t('tree.heroEditorDialog.isAlreadyUsedByAnother', { trimmedId })}</AlertDescription>
                   </Alert>
                 )}
               </div>
 
-              <LocalizedTextField
-                idPrefix="hero-editor-name"
-                managedSidLabel={t('shared.namingSID')}
-                unmanagedLabel={t('tree.heroEditorDialog.heroNameWrittenDirectlyNo')}
-                textLabel={t('tree.heroEditorDialog.heroNameText')}
-                sidValue={nameField.sidValue}
-                textValue={nameField.textValue}
-                autoManageLoc
-                onSidChange={nameField.handleSidChange}
-                onTextChange={nameField.handleTextChange}
-                isDuplicate={nameField.trimmedSid !== previousSid && nameField.trimmedSid !== '' && existingSids.includes(nameField.trimmedSid)}
-                showFirstTimeNote={!previousSid}
-              />
-              <LocalizedTextField
-                idPrefix="hero-editor-desc"
-                managedSidLabel={t('shared.descriptionSID')}
-                unmanagedLabel={t('tree.heroEditorDialog.descriptionWrittenDirectlyNoLocalization')}
-                textLabel={t('shared.descriptionText')}
-                sidValue={descField.sidValue}
-                textValue={descField.textValue}
-                autoManageLoc
-                onSidChange={descField.handleSidChange}
-                onTextChange={descField.handleTextChange}
-                isDuplicate={descField.trimmedSid !== previousDescSid && descField.trimmedSid !== '' && existingSids.includes(descField.trimmedSid)}
-                optional
-                bordered
-              />
-              <LocalizedTextField
-                idPrefix="hero-editor-motto"
-                managedSidLabel={t('shared.mottoSID')}
-                unmanagedLabel={t('tree.heroEditorDialog.mottoWrittenDirectlyNoLocalization')}
-                textLabel={t('shared.mottoText')}
-                sidValue={mottoField.sidValue}
-                textValue={mottoField.textValue}
-                autoManageLoc
-                onSidChange={mottoField.handleSidChange}
-                onTextChange={mottoField.handleTextChange}
-                isDuplicate={mottoField.trimmedSid !== previousMottoSid && mottoField.trimmedSid !== '' && existingSids.includes(mottoField.trimmedSid)}
-                optional
-                bordered
-              />
-
-              {/* ── Appearance ───────────────────────────────────────────── */}
-              <div className="border-t border-border pt-3 space-y-3">
-                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">{t('tree.heroEditorDialog.appearance')}</p>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="space-y-1.5">
-                    <div className="flex items-center gap-1">
-                      <Label>{t('tree.heroEditorDialog.fraction')}</Label>
-                      <FieldInfo text={t('tree.heroEditorDialog.whichFactionThisHeroBelongs')} />
-                    </div>
-                    <Select value={fraction} onValueChange={handleFractionChange}>
-                      <SelectTrigger className="h-8 text-xs"><SelectValue placeholder={t('tree.heroEditorDialog.selectFraction')} /></SelectTrigger>
-                      <SelectContent>
-                        {fractionOptions.map((f) => (
-                          <SelectItem key={f.id} value={f.id}>{f.label}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <div className="flex items-center gap-1">
-                      <Label>{t('tree.heroEditorDialog.classType')}</Label>
-                      <FieldInfo text={t('tree.heroEditorDialog.mightWarriorOrMagicMage')} />
-                    </div>
-                    <Select value={classType} onValueChange={(v) => handleClassTypeChange(v as HeroDefinitionFields['classType'])}>
-                      <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
-                      <SelectContent>
-                        {CLASS_TYPES.map((c) => (
-                          <SelectItem key={c} value={c}>{t(`tree.heroEditorDialog.classTypes.${c}`)}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3 text-xs text-muted-foreground">
-                  <p>
-                    <Trans i18nKey="tree.heroEditorDialog.mesh" values={{ value: meshOptions[0] ?? '—' }} components={{ v: <span className="font-mono text-foreground" /> }} />{' '}
-                    <FieldInfo text={t('tree.heroEditorDialog.autoSelectedFromFractionClass')} />
-                  </p>
-                  <p>
-                    <Trans i18nKey="tree.heroEditorDialog.mount" values={{ value: mount ?? '—' }} components={{ v: <span className="font-mono text-foreground" /> }} />{' '}
-                    <FieldInfo text={t('tree.heroEditorDialog.autoSelectedFromFractionEach')} />
-                  </p>
-                </div>
-
-                <div className="flex items-center gap-3">
-                  <PortraitThumb
-                    iconId={icon}
-                    name={nameField.trimmedText || t('tree.heroEditorDialog.heroPortrait')}
-                    size={40}
-                    previewSize={224}
-                    resolve={heroPortraitPath}
-                    className="flex h-10 w-10 items-center justify-center rounded border border-border bg-card"
-                  />
-                  <div className="flex-1 min-w-0 space-y-1">
-                    <div className="flex items-center gap-1">
-                      <Label>{t('shared.icon')}</Label>
-                      <FieldInfo text={t('tree.heroEditorDialog.theHerosPortraitShownIn')} />
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Input value={icon} onChange={(e) => setIcon(e.target.value)} className="font-mono text-xs h-8" />
-                      <Button variant="outline" size="sm" className="h-8 text-xs shrink-0" onClick={() => setPortraitPickerOpen(true)}>
-                        {t('mapGrid.mapGridCellContent.browse')}
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="space-y-1.5">
-                  <div className="flex items-center gap-1">
-                    <Label>{t('tree.heroEditorDialog.nativeBiome')}</Label>
-                    <FieldInfo text={t('tree.heroEditorDialog.theTerrainTypeThisHero')} />
-                  </div>
-                  <Select value={nativeBiome} onValueChange={setNativeBiome}>
-                    <SelectTrigger className="h-8 text-xs"><SelectValue placeholder={t('tree.heroEditorDialog.selectBiome')} /></SelectTrigger>
-                    <SelectContent>
-                      {Object.values(BIOME_NAMES).map((b) => (
-                        <SelectItem key={b} value={b}>{biomeNameFromEnglish(b)}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-
-              {/* ── Core numbers ─────────────────────────────────────────── */}
-              <div className="border-t border-border pt-3 space-y-3">
-                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">{t('tree.heroEditorDialog.coreNumbers')}</p>
-                <div className="grid grid-cols-3 gap-3">
-                  <div className="space-y-1.5">
-                    <Label>{t('tree.heroEditorDialog.costGold')}</Label>
-                    <Input type="number" value={costGold} onChange={(e) => setCostGold(Number(e.target.value) || 0)} className="h-8 text-xs" />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label>{t('tree.heroEditorDialog.startLevel')}</Label>
-                    <Input type="number" value={startLevel} onChange={(e) => setStartLevel(Number(e.target.value) || 1)} className="h-8 text-xs" />
-                  </div>
-                  <div className="space-y-1.5">
-                    <div className="flex items-center gap-1">
-                      <Label>{t('tree.heroEditorDialog.attackSpeed')}</Label>
-                      <FieldInfo text={t('tree.heroEditorDialog.attacksTimesBefore0EveryRealHero')} />
-                    </div>
-                    <Input type="number" step="0.1" value={attackTime} onChange={(e) => setAttackTime(Number(e.target.value) || 0)} className="h-8 text-xs" />
-                  </div>
-                </div>
-              </div>
-
-              {/* ── Combat stats ─────────────────────────────────────────── */}
-              <div className="border-t border-border pt-3 space-y-3">
-                <div className="flex items-center gap-1">
-                  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">{t('tree.heroEditorDialog.combatStats')}</p>
-                  <FieldInfo text={t('tree.heroEditorDialog.seededFromARealHero')} />
-                </div>
-                <div className="grid grid-cols-3 gap-3">
-                  {STATS_FIELDS.map(({ key, label }) => (
-                    <div key={key} className="space-y-1.5">
-                      <Label className="text-xs">{label}</Label>
-                      <Input
-                        type="number"
-                        value={stats[key]}
-                        onChange={(e) => setStats({ ...stats, [key]: Number(e.target.value) || 0 })}
-                        className="h-8 text-xs"
+              {gameView ? (
+                <HeroWindow
+                  name={nameField.textValue}
+                  onNameChange={nameField.handleTextChange}
+                  description={descField.textValue}
+                  onDescriptionChange={descField.handleTextChange}
+                  factionLabel={factionLabel}
+                  classLabel={t(`tree.heroEditorDialog.classTypes.${classType}`)}
+                  classType={classType}
+                  icon={icon}
+                  onPickPortrait={() => setPortraitPickerOpen(true)}
+                  level={startLevel}
+                  onLevelChange={setStartLevel}
+                  stats={stats}
+                  onStatsChange={setStats}
+                  squad={startSquad}
+                  onSquadChange={setStartSquad}
+                  skills={startSkills}
+                  onSkillsChange={setStartSkills}
+                  artifacts={startArtifacts}
+                  onArtifactsChange={setStartArtifacts}
+                  specialization={specialization}
+                  specializationOptions={specEntries}
+                  onSpecializationChange={setSpecialization}
+                  spellsEditor={spellsEditor}
+                />
+              ) : (
+                <div className="grid items-start gap-4 md:grid-cols-2">
+                  <div className="space-y-4">
+                    <HeroCard title={t('tree.heroEditorDialog.nameAndStory')}>
+                      <LocalizedTextField
+                        idPrefix="hero-editor-name"
+                        managedSidLabel={t('shared.namingSID')}
+                        unmanagedLabel={t('tree.heroEditorDialog.heroNameWrittenDirectlyNo')}
+                        textLabel={t('tree.heroEditorDialog.heroNameText')}
+                        sidValue={nameField.sidValue}
+                        textValue={nameField.textValue}
+                        autoManageLoc
+                        onSidChange={nameField.handleSidChange}
+                        onTextChange={nameField.handleTextChange}
+                        isDuplicate={nameField.trimmedSid !== previousSid && nameField.trimmedSid !== '' && existingSids.includes(nameField.trimmedSid)}
+                        showFirstTimeNote={!previousSid}
                       />
-                    </div>
-                  ))}
-                </div>
-                <p className="text-xs text-muted-foreground">
-                  <Trans i18nKey="tree.heroEditorDialog.skillTable" values={{ value: skillsRollVariant ?? '—' }} components={{ v: <span className="font-mono text-foreground" /> }} />{' '}
-                  <FieldInfo text={t('tree.heroEditorDialog.skillsRollVariantWhichLevelUpSkill')} />
-                </p>
-              </div>
+                      <LocalizedTextField
+                        idPrefix="hero-editor-desc"
+                        managedSidLabel={t('shared.descriptionSID')}
+                        unmanagedLabel={t('tree.heroEditorDialog.descriptionWrittenDirectlyNoLocalization')}
+                        textLabel={t('shared.descriptionText')}
+                        sidValue={descField.sidValue}
+                        textValue={descField.textValue}
+                        autoManageLoc
+                        onSidChange={descField.handleSidChange}
+                        onTextChange={descField.handleTextChange}
+                        isDuplicate={descField.trimmedSid !== previousDescSid && descField.trimmedSid !== '' && existingSids.includes(descField.trimmedSid)}
+                        optional
+                        bordered
+                      />
+                      <LocalizedTextField
+                        idPrefix="hero-editor-motto"
+                        managedSidLabel={t('shared.mottoSID')}
+                        unmanagedLabel={t('tree.heroEditorDialog.mottoWrittenDirectlyNoLocalization')}
+                        textLabel={t('shared.mottoText')}
+                        sidValue={mottoField.sidValue}
+                        textValue={mottoField.textValue}
+                        autoManageLoc
+                        onSidChange={mottoField.handleSidChange}
+                        onTextChange={mottoField.handleTextChange}
+                        isDuplicate={mottoField.trimmedSid !== previousMottoSid && mottoField.trimmedSid !== '' && existingSids.includes(mottoField.trimmedSid)}
+                        optional
+                        bordered
+                      />
+                    </HeroCard>
 
-              {/* ── Specialization ───────────────────────────────────────── */}
-              <div className="border-t border-border pt-3 space-y-1.5">
-                <div className="flex items-center gap-1">
-                  <Label>{t('tree.heroEditorDialog.specialization')}</Label>
-                  <FieldInfo text={t('tree.heroEditorDialog.aHeroSpecializationCoreDB')} />
-                </div>
-                <Select value={specialization} onValueChange={setSpecialization}>
-                  <SelectTrigger className="h-8 text-xs"><SelectValue placeholder={t('tree.heroEditorDialog.selectSpecialization')} /></SelectTrigger>
-                  <SelectContent>
-                    {specializationOptions.map((s) => (
-                      <SelectItem key={s.id} value={s.id}>{s.heroName} ({s.id})</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
+                    <HeroCard title={t('tree.heroEditorDialog.appearance')}>
+                      <div className="grid grid-cols-2 gap-3">
+                        <div className="space-y-1.5">
+                          <div className="flex items-center gap-1">
+                            <Label>{t('tree.heroEditorDialog.fraction')}</Label>
+                            <FieldInfo text={t('tree.heroEditorDialog.whichFactionThisHeroBelongs')} />
+                          </div>
+                          <Select value={fraction} onValueChange={handleFractionChange}>
+                            <SelectTrigger className="h-8 text-xs"><SelectValue placeholder={t('tree.heroEditorDialog.selectFraction')} /></SelectTrigger>
+                            <SelectContent>
+                              {fractionOptions.map((f) => (
+                                <SelectItem key={f.id} value={f.id}>{f.label}</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
 
-              {/* ── Squads / skills / magics ─────────────────────────────── */}
-              <div className="border-t border-border pt-3 space-y-1.5">
-                <div className="flex items-center gap-1">
-                  <Label>{t('tree.heroEditorDialog.startSquad')}</Label>
-                  <FieldInfo text={t('tree.heroEditorDialog.unitsThisHeroStartsWith')} />
-                </div>
-                <HeroCatalogListEditor
-                  category="creature"
-                  rows={startSquad}
-                  onChange={setStartSquad}
-                  maxRows={7}
-                  refField="sid"
-                  emptyRow={{ sid: '', min: 1, max: 1 }}
-                  addLabel={t('mapGrid.mapGridCellContent.addUnit')}
-                  renderExtraFields={(row, _i, update) => (
-                    <>
-                      <Input type="number" value={row.min} onChange={(e) => update({ min: Number(e.target.value) || 0 })} className="h-8 w-16 text-xs" title={t('mapGrid.mapGridSettingsDialog.min')} />
-                      <Input type="number" value={row.max} onChange={(e) => update({ max: Number(e.target.value) || 0 })} className="h-8 w-16 text-xs" title={t('mapGrid.mapGridSettingsDialog.max')} />
-                    </>
-                  )}
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <div className="flex items-center gap-1">
-                  <Label>{t('tree.heroEditorDialog.startSquadAlt')}</Label>
-                  <FieldInfo text={t('tree.heroEditorDialog.anAlternateStartingSquadThe')} />
-                </div>
-                <HeroCatalogListEditor
-                  category="creature"
-                  rows={startSquadAlt}
-                  onChange={setStartSquadAlt}
-                  maxRows={7}
-                  refField="sid"
-                  emptyRow={{ sid: '', min: 1, max: 1 }}
-                  addLabel={t('mapGrid.mapGridCellContent.addUnit')}
-                  renderExtraFields={(row, _i, update) => (
-                    <>
-                      <Input type="number" value={row.min} onChange={(e) => update({ min: Number(e.target.value) || 0 })} className="h-8 w-16 text-xs" title={t('mapGrid.mapGridSettingsDialog.min')} />
-                      <Input type="number" value={row.max} onChange={(e) => update({ max: Number(e.target.value) || 0 })} className="h-8 w-16 text-xs" title={t('mapGrid.mapGridSettingsDialog.max')} />
-                    </>
-                  )}
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <Label>{t('tree.heroEditorDialog.startSkills')}</Label>
-                <HeroCatalogListEditor
-                  category="skill"
-                  rows={startSkills}
-                  onChange={setStartSkills}
-                  maxRows={6}
-                  refField="sid"
-                  emptyRow={{ sid: '', skillLevel: 1 }}
-                  addLabel={t('tree.heroEditorDialog.addSkill')}
-                  renderExtraFields={(row, _i, update) => (
-                    <Input type="number" min={1} max={3} value={row.skillLevel} onChange={(e) => update({ skillLevel: Number(e.target.value) || 1 })} className="h-8 w-16 text-xs" title={t('mapGrid.mapGridDialog.level')} />
-                  )}
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <Label>{t('tree.heroEditorDialog.startMagics')}</Label>
-                <HeroCatalogListEditor
-                  category="spell"
-                  rows={startMagics}
-                  onChange={setStartMagics}
-                  maxRows={6}
-                  refField="sidConfig"
-                  emptyRow={{ sidConfig: '', level: 1, isLearned: true }}
-                  addLabel={t('tree.heroEditorDialog.addSpell')}
-                  renderExtraFields={(row, _i, update) => (
-                    <>
-                      <Input type="number" value={row.level} onChange={(e) => update({ level: Number(e.target.value) || 1 })} className="h-8 w-16 text-xs" title={t('mapGrid.mapGridDialog.level')} />
-                      <div className="flex items-center gap-1 shrink-0">
-                        <Checkbox checked={row.isLearned} onCheckedChange={(c) => update({ isLearned: c === true })} />
-                        <Label className="text-xs cursor-pointer">{t('tree.heroEditorDialog.learned')}</Label>
+                        <div className="space-y-1.5">
+                          <div className="flex items-center gap-1">
+                            <Label>{t('tree.heroEditorDialog.classType')}</Label>
+                            <FieldInfo text={t('tree.heroEditorDialog.mightWarriorOrMagicMage')} />
+                          </div>
+                          <Select value={classType} onValueChange={(v) => handleClassTypeChange(v as HeroDefinitionFields['classType'])}>
+                            <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
+                            <SelectContent>
+                              {CLASS_TYPES.map((c) => (
+                                <SelectItem key={c} value={c}>{t(`tree.heroEditorDialog.classTypes.${c}`)}</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
                       </div>
-                    </>
-                  )}
-                />
-              </div>
 
-              <div className="space-y-1.5">
-                <Label>{t('tree.heroEditorDialog.startingArtifacts')}</Label>
-                <p className="text-xs text-muted-foreground">
-                  {t('tree.heroEditorDialog.theGameHasNoArtifact')}
-                </p>
-                <HeroCatalogListEditor
-                  category="artifact"
-                  rows={startArtifacts}
-                  onChange={setStartArtifacts}
-                  maxRows={20}
-                  refField="sid"
-                  emptyRow={{ sid: '' }}
-                  addLabel={t('tree.heroEditorDialog.addArtifact')}
-                  renderExtraFields={() => null}
-                />
-              </div>
+                      <div className="grid grid-cols-2 gap-3 text-xs text-muted-foreground">
+                        <p>
+                          <Trans i18nKey="tree.heroEditorDialog.mesh" values={{ value: meshOptions[0] ?? '—' }} components={{ v: <span className="font-mono text-foreground" /> }} />{' '}
+                          <FieldInfo text={t('tree.heroEditorDialog.autoSelectedFromFractionClass')} />
+                        </p>
+                        <p>
+                          <Trans i18nKey="tree.heroEditorDialog.mount" values={{ value: mount ?? '—' }} components={{ v: <span className="font-mono text-foreground" /> }} />{' '}
+                          <FieldInfo text={t('tree.heroEditorDialog.autoSelectedFromFractionEach')} />
+                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-3">
+                        <PortraitThumb
+                          iconId={icon}
+                          name={nameField.trimmedText || t('tree.heroEditorDialog.heroPortrait')}
+                          size={40}
+                          previewSize={224}
+                          resolve={heroPortraitPath}
+                          className="flex h-10 w-10 items-center justify-center rounded border border-border bg-card"
+                        />
+                        <div className="flex-1 min-w-0 space-y-1">
+                          <div className="flex items-center gap-1">
+                            <Label>{t('shared.icon')}</Label>
+                            <FieldInfo text={t('tree.heroEditorDialog.theHerosPortraitShownIn')} />
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Input value={icon} onChange={(e) => setIcon(e.target.value)} className="font-mono text-xs h-8" />
+                            <Button variant="outline" size="sm" className="h-8 text-xs shrink-0" onClick={() => setPortraitPickerOpen(true)}>
+                              {t('mapGrid.mapGridCellContent.browse')}
+                            </Button>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <div className="flex items-center gap-1">
+                          <Label>{t('tree.heroEditorDialog.nativeBiome')}</Label>
+                          <FieldInfo text={t('tree.heroEditorDialog.theTerrainTypeThisHero')} />
+                        </div>
+                        <Select value={nativeBiome} onValueChange={setNativeBiome}>
+                          <SelectTrigger className="h-8 text-xs"><SelectValue placeholder={t('tree.heroEditorDialog.selectBiome')} /></SelectTrigger>
+                          <SelectContent>
+                            {Object.values(BIOME_NAMES).map((b) => (
+                              <SelectItem key={b} value={b}>{biomeNameFromEnglish(b)}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </HeroCard>
+
+                    <HeroCard title={t('tree.heroEditorDialog.coreNumbers')}>
+                      <div className="grid grid-cols-3 gap-3">
+                        <div className="space-y-1.5">
+                          <Label>{t('tree.heroEditorDialog.costGold')}</Label>
+                          <Input type="number" value={costGold} onChange={(e) => setCostGold(Number(e.target.value) || 0)} className="h-8 text-xs" />
+                        </div>
+                        <div className="space-y-1.5">
+                          <Label>{t('tree.heroEditorDialog.startLevel')}</Label>
+                          <Input type="number" value={startLevel} onChange={(e) => setStartLevel(Number(e.target.value) || 1)} className="h-8 text-xs" />
+                        </div>
+                        <div className="space-y-1.5">
+                          <div className="flex items-center gap-1">
+                            <Label>{t('tree.heroEditorDialog.attackSpeed')}</Label>
+                            <FieldInfo text={t('tree.heroEditorDialog.attacksTimesBefore0EveryRealHero')} />
+                          </div>
+                          <Input type="number" step="0.1" value={attackTime} onChange={(e) => setAttackTime(Number(e.target.value) || 0)} className="h-8 text-xs" />
+                        </div>
+                      </div>
+                    </HeroCard>
+                  </div>
+
+                  <div className="space-y-4">
+                    <HeroCard title={t('tree.heroEditorDialog.combatStats')} hint={<FieldInfo text={t('tree.heroEditorDialog.seededFromARealHero')} />}>
+                      <div className="grid grid-cols-2 gap-3">
+                        {STATS_FIELDS.map(({ key, label }) => (
+                          <div key={key} className="space-y-1.5">
+                            <Label className="text-xs">{label}</Label>
+                            <Input
+                              type="number"
+                              value={stats[key]}
+                              onChange={(e) => setStats({ ...stats, [key]: Number(e.target.value) || 0 })}
+                              className="h-8 text-xs"
+                            />
+                          </div>
+                        ))}
+                      </div>
+                      <p className="text-xs text-muted-foreground">
+                        <Trans i18nKey="tree.heroEditorDialog.skillTable" values={{ value: skillsRollVariant ?? '—' }} components={{ v: <span className="font-mono text-foreground" /> }} />{' '}
+                        <FieldInfo text={t('tree.heroEditorDialog.skillsRollVariantWhichLevelUpSkill')} />
+                      </p>
+                      <div className="space-y-1.5">
+                        <div className="flex items-center gap-1">
+                          <Label>{t('tree.heroEditorDialog.specialization')}</Label>
+                          <FieldInfo text={t('tree.heroEditorDialog.aHeroSpecializationCoreDB')} />
+                        </div>
+                        <Select value={specialization} onValueChange={setSpecialization}>
+                          <SelectTrigger className="h-8 text-xs"><SelectValue placeholder={t('tree.heroEditorDialog.selectSpecialization')} /></SelectTrigger>
+                          <SelectContent>
+                            {specializationOptions.map((s) => (
+                              <SelectItem key={s.id} value={s.id}>{s.heroName} ({s.id})</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </HeroCard>
+
+                    <HeroCard title={t('tree.heroEditorDialog.startSquad')} hint={<FieldInfo text={t('tree.heroEditorDialog.unitsThisHeroStartsWith')} />}>
+                      <HeroCatalogListEditor
+                        category="creature"
+                        rows={startSquad}
+                        onChange={setStartSquad}
+                        maxRows={7}
+                        refField="sid"
+                        emptyRow={{ sid: '', min: 1, max: 1 }}
+                        addLabel={t('mapGrid.mapGridCellContent.addUnit')}
+                        renderExtraFields={(row, _i, update) => unitMinMax(row, update)}
+                      />
+                      <div className="space-y-1.5 border-t border-border pt-3">
+                        <div className="flex items-center gap-1">
+                          <Label>{t('tree.heroEditorDialog.startSquadAlt')}</Label>
+                          <FieldInfo text={t('tree.heroEditorDialog.anAlternateStartingSquadThe')} />
+                        </div>
+                        <HeroCatalogListEditor
+                          category="creature"
+                          rows={startSquadAlt}
+                          onChange={setStartSquadAlt}
+                          maxRows={7}
+                          refField="sid"
+                          emptyRow={{ sid: '', min: 1, max: 1 }}
+                          addLabel={t('mapGrid.mapGridCellContent.addUnit')}
+                          renderExtraFields={(row, _i, update) => unitMinMax(row, update)}
+                        />
+                      </div>
+                    </HeroCard>
+
+                    <HeroCard title={t('tree.heroEditorDialog.skillsAndSpells')}>
+                      <div className="space-y-1.5">
+                        <Label>{t('tree.heroEditorDialog.startSkills')}</Label>
+                        <HeroCatalogListEditor
+                          category="skill"
+                          rows={startSkills}
+                          onChange={setStartSkills}
+                          maxRows={6}
+                          refField="sid"
+                          emptyRow={{ sid: '', skillLevel: 1 }}
+                          addLabel={t('tree.heroEditorDialog.addSkill')}
+                          renderExtraFields={(row, _i, update) => (
+                            <Input type="number" min={1} max={3} value={row.skillLevel} onChange={(e) => update({ skillLevel: Number(e.target.value) || 1 })} className="h-8 w-16 text-xs" title={t('mapGrid.mapGridDialog.level')} />
+                          )}
+                        />
+                      </div>
+                      <div className="space-y-1.5 border-t border-border pt-3">
+                        <Label>{t('tree.heroEditorDialog.startMagics')}</Label>
+                        {spellsEditor}
+                      </div>
+                    </HeroCard>
+
+                    <HeroCard title={t('tree.heroEditorDialog.startingArtifacts')}>
+                      <p className="text-xs text-muted-foreground">
+                        {t('tree.heroEditorDialog.theGameHasNoArtifact')}
+                      </p>
+                      <HeroCatalogListEditor
+                        category="artifact"
+                        rows={startArtifacts}
+                        onChange={setStartArtifacts}
+                        maxRows={20}
+                        refField="sid"
+                        emptyRow={{ sid: '' }}
+                        addLabel={t('tree.heroEditorDialog.addArtifact')}
+                        renderExtraFields={() => null}
+                      />
+                    </HeroCard>
+                  </div>
+                </div>
+              )}
             </>
           )}
 
@@ -915,14 +991,17 @@ export default function HeroEditorDialog({
           )}
         </div>
 
-        <DialogFooter>
-          <Button variant="ghost" data-skin-large onClick={() => onOpenChange(false)} disabled={saving}>
-            {t('shared.cancel')}
-          </Button>
-          <Button data-skin-large onClick={handleSave} disabled={!canSave || saving}>
-            {saving && <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" />}
-            {entity ? t('tree.heroEditorDialog.saveToMap') : t('shared.save')}
-          </Button>
+        <DialogFooter className="items-center sm:justify-between">
+          <p className="text-xs text-muted-foreground">{gameView ? t('tree.heroEditorDialog.gameViewFooter') : ''}</p>
+          <div className="flex gap-2">
+            <Button variant="ghost" data-skin-large onClick={() => onOpenChange(false)} disabled={saving}>
+              {t('shared.cancel')}
+            </Button>
+            <Button data-skin-large onClick={handleSave} disabled={!canSave || saving}>
+              {saving && <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" />}
+              {entity ? t('tree.heroEditorDialog.saveToMap') : t('shared.save')}
+            </Button>
+          </div>
         </DialogFooter>
       </DialogContent>
 
@@ -934,5 +1013,18 @@ export default function HeroEditorDialog({
         onSelect={(entry) => setIcon(assetLeafName(entry.icon).replace(new RegExp(`${LARGE_PORTRAIT_SUFFIX}$`), ''))}
       />
     </Dialog>
+  )
+}
+
+/** A titled panel of the form view (the form's cards). */
+function HeroCard({ title, hint, children }: { title: string; hint?: ReactNode; children: ReactNode }) {
+  return (
+    <section className="space-y-3 rounded-xl border border-border bg-card/50 p-4">
+      <div className="flex items-center gap-1.5">
+        <h3 className="text-sm font-semibold">{title}</h3>
+        {hint}
+      </div>
+      {children}
+    </section>
   )
 }
