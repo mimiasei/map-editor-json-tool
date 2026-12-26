@@ -11,6 +11,7 @@
 // hero-start-items.ts), so which doll slot an item ends up in is the game's doing.
 
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -171,7 +172,10 @@ export interface HeroWindowProps {
 export default function HeroWindow(p: HeroWindowProps) {
   const { t } = useTranslation()
   const art = useHeroArt()
-  const scale = useFitScale()
+  const fitScale = useFitScale()
+  // TEMPORARY: lets the user pick how much of the dialog the window covers; remove once a size is chosen.
+  const [manualScale, setManualScale] = useState<number | null>(null)
+  const scale = manualScale ?? fitScale
   const [bioOpen, setBioOpen] = useState(false)
 
   const creatures = useCatalogEntries('creature')
@@ -207,6 +211,17 @@ export default function HeroWindow(p: HeroWindowProps) {
 
   return (
     <div className="flex flex-col items-center gap-2">
+      {/* Portalled out of the dialog so it floats beside it like the Map Grid toasters. */}
+      {createPortal(
+        <div className="pointer-events-auto fixed bottom-4 left-4 z-[1000] flex flex-col gap-1 rounded-lg bg-popover/95 p-2 text-xs shadow-lg ring-1 ring-border">
+          <span className="font-medium">{'Window size (temporary)'}</span>
+          <label className="flex items-center gap-2 text-muted-foreground">
+            <input type="range" min={0.4} max={1.6} step={0.01} value={scale} onChange={(e) => setManualScale(Number(e.target.value))} className="w-48" />
+            <span className="w-9 tabular-nums">{scale.toFixed(2)}</span>
+          </label>
+        </div>,
+        document.body,
+      )}
       <div style={{ width: CW * scale, height: CH * scale }}>
         <div style={{ position: 'relative', width: CW, height: CH, transform: `scale(${scale})`, transformOrigin: 'top left' }}>
           {/* ── Body: the crown (top 348 units of Back only, as the prefab masks it), the colour strip, the frame ── */}
@@ -432,6 +447,8 @@ export default function HeroWindow(p: HeroWindowProps) {
                 {row && (
                   <div style={{ ...box(-259 + i * 84.67, -357, 72, 86), borderRadius: 8, overflow: 'hidden', pointerEvents: 'none' }}>
                     <CatalogIcon size={72} height={86} iconId={entry?.icon} name={entry?.label ?? row.sid} style={{ objectFit: 'cover', width: '100%', height: '100%' }} />
+                    {/* The game darkens the foot of the portrait so the count stays readable. */}
+                    <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 34, background: 'linear-gradient(to bottom, rgba(0,0,0,0), rgba(0,0,0,0.78))' }} />
                   </div>
                 )}
                 {row && (
