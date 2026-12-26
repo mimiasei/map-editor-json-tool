@@ -29,7 +29,11 @@ Zahlen markieren den Start jedes Spielers.
 
 ## Auswählen und kopieren {#select}
 
-Mit **Auswahl**: Klicke ein Objekt an, Umschalt+Klick fügt hinzu, oder ziehe ein Rechteck oder Lasso auf. Strg+C kopiert. Klicke, um die Kopie abzusetzen, X spiegelt sie, R dreht sie, Esc beendet. Entf löscht die Auswahl.
+Mit **Auswahl** ist die Leiste in Gruppen geteilt: **Form** (**Rechteck**, **Lasso**), **Auswahl** (**Umkehren**, **Auswahl aufheben**), **Zwischenablage** (**Kopieren**, **Einfügen**, **Drehen**, **Begegnungen skalieren…**), **Bibliothek** und **Auf dem Bereich**. Klicke ein Objekt an, Umschalt+Klick fügt hinzu, oder ziehe auf. Strg+C kopiert; die Leiste zeigt dann, was du einfügst: X spiegelt, R dreht, Klick setzt ab, **Abbrechen** oder Esc beendet. Entf löscht die Auswahl.
+
+## Was kopiert wird {#layers}
+
+Der Streifen unter der Leiste, **Was kopiert wird**, hat pro Ebene einen Chip: **Objekte**, **Wasser & Höhe**, **Gelände**, **Straßen**, **Flüsse**, **Zonenfarbe**. **Alles** schaltet alle ein. Alle außer **Objekte** brauchen einen Auswahlbereich und sind ohne ihn abgeblendet. Einfügen schreibt nur die kopierten Ebenen, aufgelistet unter **Wird geschrieben**. Im Spiel nicht getestet.
 
 ## Auswahlbereich {#area}
 
@@ -68,7 +72,7 @@ Im Spiel ungetestet. Auf großen Karten kann es eine Minute dauern.
 
 ## Bibliothek {#library}
 
-Die **Bibliothek** speichert kopierte Bereiche unter einem Namen: mit **Auswahl** kopieren, dann speichern. Später einfügen, auch in einer anderen Karte. **Alle exportieren** und **Importieren** teilen sie als Datei. Objekte, die die geladenen Spieldaten nicht kennen, entfallen.
+Die **Bibliothek** speichert Kopien unter einem Namen: mit **Auswahl** kopieren, unter **Aktuelle Kopie speichern** einen Namen eingeben, speichern. Die Liste durchsuchen und eine einfügen, auch in einer anderen Karte. **Öffnen** zeigt sie als Bilder bei 100 % Zoom, mit Filtern (**Nur Objekte**...), Sortierung, Umbenennen und **Auf der Karte einfügen**. **Alle exportieren** und **Importieren** teilen eine Datei. Objekte, die die geladenen Spieldaten nicht kennen, entfallen.
 
 ## Karteneinstellungen {#map-settings}
 

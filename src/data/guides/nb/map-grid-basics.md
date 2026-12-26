@@ -29,7 +29,11 @@ Tall markerer starten til hver spiller.
 
 ## Velg og kopier {#select}
 
-Med **Velg**: klikk på et objekt, Shift+klikk for å legge til, eller dra et rektangel eller lasso. Ctrl+C kopierer. Klikk for å sette ned kopien, X speiler den, R dreier den, Esc stopper. Delete fjerner utvalget.
+Med **Velg** er linjen delt i grupper: **Form** (**Rektangel**, **Lasso**), **Utvalg** (**Inverter**, **Fjern utvalg**), **Utklippstavle** (**Kopier**, **Lim inn**, **Roter**, **Skaler møter…**), **Bibliotek** og **På området**. Klikk på et objekt, Shift+klikk for å legge til, eller dra. Ctrl+C kopierer; linjen viser da hva du limer inn: X speiler, R dreier, klikk setter ned, **Avbryt** eller Esc stopper. Delete fjerner utvalget.
+
+## Hva som kopieres {#layers}
+
+Stripen under linjen, **Hva som kopieres**, har en brikke per lag: **Objekter**, **Vann og høyde**, **Terreng**, **Veier**, **Elver**, **Sonemaling**. **Alt** slår alle på. Alle unntatt **Objekter** trenger et utvalgsområde og er nedtonet uten. Innliming skriver bare de kopierte lagene, listet under **Skrives**. Ikke testet i spillet.
 
 ## Utvalgsområde {#area}
 
@@ -68,7 +72,7 @@ Ikke testet i spillet. På store kart kan det ta et minutt.
 
 ## Bibliotek {#library}
 
-**Bibliotek** lagrer kopierte områder under et navn: kopier med **Velg**, og lagre. Lim inn senere, også i et annet kart. **Eksporter alle** og **Importer** deler dem som en fil. Objekter de innlastede spilldataene ikke kjenner, utelates.
+**Bibliotek** lagrer kopier under et navn: kopier med **Velg**, skriv et navn under **Lagre gjeldende kopi**, lagre. Søk i listen og lim inn en, også i et annet kart. **Åpne** viser dem som bilder i 100 % zoom, med filtre (**Bare objekter**...), sortering, omdøping og **Lim inn på kartet**. **Eksporter alle** og **Importer** deler en fil. Objekter de innlastede spilldataene ikke kjenner, utelates.
 
 ## Kartinnstillinger {#map-settings}
 

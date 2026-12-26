@@ -29,7 +29,11 @@ Numbers mark each player's start.
 
 ## Select and copy {#select}
 
-With **Select**: click an object, Shift+click to add, or drag a rectangle or lasso. Ctrl+C copies. Click to stamp the copy, X flips it, R turns it, Esc stops. Delete removes the selection.
+With **Select** the bar is in groups: **Shape** (**Rectangle**, **Lasso**), **Selection** (**Invert**, **Deselect**, **Clear selection**), **Clipboard** (**Copy**, **Paste**, **Turn**, **Scale encounters…**), **Library** and **On the area**. Click an object, Shift+click to add, or drag. Ctrl+C copies; the bar then shows what you paste: X flips, R turns, click places, **Cancel** or Esc stops. Delete removes the selection.
+
+## What to copy {#layers}
+
+The strip under the bar, **What to copy**, has a chip per layer: **Objects**, **Water & elevation**, **Terrain**, **Roads**, **Rivers**, **Zone paint**. **Everything** turns all on. All but **Objects** need a selection area and are dimmed without one. Paste writes only the copied layers, listed under **Will write**. Untested in the game.
 
 ## Selection area {#area}
 
@@ -68,7 +72,7 @@ Untested in the game. On big maps it can take a minute.
 
 ## Library {#library}
 
-**Library** keeps copied areas under a name: copy with **Select**, then save. Paste one later, also in another map. **Export all** and **Import** share them as a file. Objects the loaded game data does not know are left out.
+**Library** keeps copies under a name: copy with **Select**, type a name under **Save current copy**, save. Search the list and paste one, also in another map. **Open** shows them as pictures at 100 % zoom, with filters (**Objects only**...), sorting, rename and **Paste on map**. **Export all** and **Import** share a file. Objects the loaded game data does not know are left out.
 
 ## Map settings {#map-settings}
 

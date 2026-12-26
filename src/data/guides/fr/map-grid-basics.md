@@ -29,7 +29,11 @@ Des numéros marquent le départ de chaque joueur.
 
 ## Sélectionner et copier {#select}
 
-Avec **Sélection** : cliquez sur un objet, Maj+clic pour ajouter, ou tracez un rectangle ou un lasso. Ctrl+C copie. Cliquez pour poser la copie, X la retourne, R la tourne, Échap arrête. Suppr efface la sélection.
+Avec **Sélection**, la barre est en groupes : **Forme** (**Rectangle**, **Lasso**), **Sélection** (**Inverser**, **Désélectionner**), **Presse-papiers** (**Copier**, **Coller**, **Pivoter**, **Ajuster les rencontres…**), **Bibliothèque** et **Sur la zone**. Cliquez sur un objet, Maj+clic pour ajouter, ou tracez. Ctrl+C copie ; la barre montre alors ce que vous collez : X retourne, R tourne, un clic pose, **Annuler** ou Échap arrête. Suppr efface la sélection.
+
+## Que copier {#layers}
+
+Le bandeau sous la barre, **Que copier**, a une pastille par couche : **Objets**, **Eau et altitude**, **Terrain**, **Routes**, **Rivières**, **Peinture de zone**. **Tout** les active toutes. Toutes sauf **Objets** exigent une zone de sélection et sont estompées sans elle. Coller n’écrit que les couches copiées, listées sous **Sera écrit**. Non testé dans le jeu.
 
 ## Zone de sélection {#area}
 
@@ -68,7 +72,7 @@ Non testé dans le jeu. Sur de grandes cartes, cela peut prendre une minute.
 
 ## Bibliothèque {#library}
 
-La **Bibliothèque** garde des zones copiées sous un nom : copiez avec **Sélection**, puis enregistrez. Collez-les plus tard, aussi dans une autre carte. **Tout exporter** et **Importer** les partagent en fichier. Les objets inconnus des données de jeu chargées sont omis.
+La **Bibliothèque** garde des copies sous un nom : copiez avec **Sélection**, saisissez un nom sous **Enregistrer la copie actuelle**, enregistrez. Cherchez dans la liste et collez-en une, aussi dans une autre carte. **Ouvrir** les montre en images à 100 % de zoom, avec filtres (**Objets seulement**...), tri, renommage et **Coller sur la carte**. **Tout exporter** et **Importer** partagent un fichier. Les objets inconnus des données de jeu chargées sont omis.
 
 ## Paramètres de la carte {#map-settings}
 
