@@ -177,6 +177,7 @@ export default function HeroWindow(p: HeroWindowProps) {
   const [manualScale, setManualScale] = useState<number | null>(null)
   const scale = manualScale ?? fitScale
   const [offsetY, setOffsetY] = useState(0)
+  const [copied, setCopied] = useState(false)
   const [shadow, setShadow] = useState({ x: 0, y: 12, blur: 24, opacity: 0.6 })
   const [bioOpen, setBioOpen] = useState(false)
 
@@ -232,6 +233,18 @@ export default function HeroWindow(p: HeroWindowProps) {
               <span className="w-24 tabular-nums">{`${key} ${shadow[key]}`}</span>
             </label>
           ))}
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            className="mt-1 h-7 text-xs"
+            onClick={() => {
+              const text = JSON.stringify({ scale: Number(scale.toFixed(2)), offsetY, shadow }, null, 2)
+              void navigator.clipboard.writeText(text).then(() => { setCopied(true); window.setTimeout(() => setCopied(false), 1500) })
+            }}
+          >
+            {copied ? 'Copied' : 'Copy values'}
+          </Button>
         </div>,
         document.body,
       )}
