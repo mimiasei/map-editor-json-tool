@@ -559,7 +559,7 @@ export default function HeroEditorDialog({
     <Dialog open={open} onOpenChange={(o) => { if (!saving) onOpenChange(o) }}>
       <DialogContent
         // Game view drops the dialog's own panel: only the window floats over the dimmed page, the switch is a toaster.
-        className={cn('max-w-[940px] max-h-[85vh] overflow-y-auto', gameView && 'border-0 bg-transparent p-0 shadow-none [&>button]:hidden')}
+        className={cn('max-w-[940px] max-h-[85vh] overflow-y-auto', gameView && 'border-0 bg-transparent p-0 shadow-none [&>button]:hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden')}
         // This dialog holds a large local draft (up to 18 fields, several of
         // them multi-row list editors) that only commits on "Save to .map" —
         // an accidental click just outside the dialog would otherwise
