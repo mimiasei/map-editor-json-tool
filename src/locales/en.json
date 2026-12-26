@@ -2783,6 +2783,7 @@
         "noArt": "The game's own artwork has not been extracted yet. The window works, but looks plain.",
         "noArtWeb": "The game's artwork is only available in the desktop app.",
         "extractArt": "Extract the game's artwork",
+        "extractNoHeroArt": "The extraction finished but has no hero window artwork. The app's extractor is out of date: update or rebuild the app.",
         "backpackNote": "Start artifacts are shown in the backpack. A generated quest hands them to the hero.",
         "stats": {
           "offence": "Offence",

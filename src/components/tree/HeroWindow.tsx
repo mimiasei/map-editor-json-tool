@@ -19,7 +19,7 @@ import { CatalogIcon, heroPortraitPath } from '@/lib/catalog/thumbnails'
 import { useCatalogEntries } from '@/components/common/EntityCombobox'
 import { EntityPickList, HeroSlotPopover } from '@/components/tree/HeroSlotPopover'
 import { useHeroArt } from '@/hooks/useHeroArt'
-import { extractUiSkin, type HeroSprite } from '@/lib/ui-skin'
+import { extractUiSkin, heroSprites, type HeroSprite } from '@/lib/ui-skin'
 import { getGameDir } from '@/lib/game-dir'
 import { isTauri } from '@/lib/native-fs'
 import type { EntityEntry } from '@/schema/entities'
@@ -505,6 +505,8 @@ function ArtNotice() {
     setBusy(true)
     try {
       await extractUiSkin(gameDir)
+      // An extractor built before the hero window existed succeeds without these sprites; say so instead of resetting silently.
+      if (!(await heroSprites())) setMessage(t('tree.heroEditorDialog.gameWindow.extractNoHeroArt'))
     } catch (e) {
       setMessage(t('common.themeEditorDialog.gameSkinFailed', { message: e instanceof Error ? e.message : String(e) }))
     } finally {

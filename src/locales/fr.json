@@ -2801,6 +2801,7 @@
         "noArt": "Les illustrations du jeu n'ont pas encore été extraites. La fenêtre fonctionne, mais reste sobre.",
         "noArtWeb": "Les illustrations du jeu ne sont disponibles que dans l'application de bureau.",
         "extractArt": "Extraire les illustrations du jeu",
+        "extractNoHeroArt": "L'extraction est terminée mais sans illustrations de la fenêtre du héros. L'extracteur de l'application est périmé : mettez l'application à jour ou recompilez-la.",
         "backpackNote": "Les artefacts de départ sont affichés dans le sac. Une quête générée les remet au héros.",
         "stats": {
           "offence": "Attaque",
