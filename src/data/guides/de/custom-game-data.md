@@ -18,7 +18,7 @@ Ein eigener Held hat Fraktion, Klassentyp, Startstufe, Fertigkeiten, Zauber, Tru
 
 ## Spielansicht eines Helden {#hero-game-view}
 
-Der Editor hat zwei Ansichten, oben rechts umschaltbar. **Formular** zeigt alle Felder in Karten. **Spielansicht** zeigt das Heldenfenster des Spiels: Porträt, Einheit, Fertigkeit, Artefakt oder Wert anklicken zum Ändern, Startzauber über das Zauberbuch. Die Grafiken stammen aus derselben Extraktion wie **Spiel-Skin**; fehlen sie, bietet die Spielansicht das Extrahieren an. Felder ohne Platz im Fenster (ID, Textkennungen, Kosten, Angriffstempo, Biom) stehen im **Formular**.
+Der Editor hat zwei Ansichten, oben rechts umschaltbar. **Formular** zeigt alle Felder in Karten. **Spielansicht** zeigt das Heldenfenster des Spiels: Porträt, Einheit, Fertigkeit, Artefakt oder Wert anklicken zum Ändern, Startzauber über das Zauberbuch. Die Grafiken stammen aus derselben Extraktion wie **Spiel-Skin**; fehlen sie, bietet die Spielansicht das Extrahieren an. Felder ohne Platz im Fenster (ID, Textkennungen, Kosten, Biom) stehen im **Formular**.
 
 ## Objekte {#objects}
 

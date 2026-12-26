@@ -2707,8 +2707,6 @@
       "coreNumbers": "Grundwerte",
       "costGold": "Kosten (Gold)",
       "startLevel": "Startstufe",
-      "attackSpeed": "Angriffsgeschwindigkeit",
-      "attacksTimesBefore0EveryRealHero": "attacksTimesBefore[0] — jeder echte Held verwendet 0,5.",
       "combatStats": "Kampfwerte",
       "seededFromARealHero": "Aus einem echten Helden mit der gewählten Fraktion + Klassentyp vorbelegt, von dort aus bearbeitbar. Wird automatisch neu vorbelegt, sobald sich Fraktion oder Klassentyp oben ändern.",
       "skillsRollVariantWhichLevelUpSkill": "skillsRollVariant — welche Wahrscheinlichkeitstabelle für Fähigkeiten beim Stufenaufstieg dieser Held verwendet. Automatisch aus Fraktion + Klassentyp gewählt, nicht bearbeitbar.",

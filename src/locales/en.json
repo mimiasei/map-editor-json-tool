@@ -2731,8 +2731,6 @@
       "coreNumbers": "Core numbers",
       "costGold": "Cost (gold)",
       "startLevel": "Start level",
-      "attackSpeed": "Attack speed",
-      "attacksTimesBefore0EveryRealHero": "attacksTimesBefore[0] — every real hero uses 0.5.",
       "combatStats": "Combat stats",
       "seededFromARealHero": "Seeded from a real hero matching the chosen fraction + class type, editable from there. Re-seeds automatically whenever fraction or class type changes above.",
       "skillsRollVariantWhichLevelUpSkill": "skillsRollVariant — which level-up skill odds table this hero uses. Auto-selected from fraction + class type, not editable.",

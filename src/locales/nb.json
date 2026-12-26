@@ -2707,8 +2707,6 @@
       "coreNumbers": "Kjernetall",
       "costGold": "Kostnad (gull)",
       "startLevel": "Startnivå",
-      "attackSpeed": "Angrepshastighet",
-      "attacksTimesBefore0EveryRealHero": "attacksTimesBefore[0] — alle ekte helter bruker 0,5.",
       "combatStats": "Kampstatistikk",
       "seededFromARealHero": "Hentet fra en ekte helt som samsvarer med valgt fraksjon + klassetype, og kan redigeres derfra. Hentes på nytt automatisk hver gang fraksjon eller klassetype endres ovenfor.",
       "skillsRollVariantWhichLevelUpSkill": "skillsRollVariant — hvilken sannsynlighetstabell for ferdigheter ved nivåoppgang denne helten bruker. Valgt automatisk fra fraksjon + klassetype, kan ikke redigeres.",

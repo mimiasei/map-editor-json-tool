@@ -286,6 +286,7 @@ export default function HeroEditorDialog({
   const [nativeBiome, setNativeBiome] = useState('')
   const [costGold, setCostGold] = useState(2500)
   const [startLevel, setStartLevel] = useState(1)
+  // Not shown in the editor: every real hero uses 0.5, so the base hero's value is only carried through.
   const [attackTime, setAttackTime] = useState(0.5)
   const [specialization, setSpecialization] = useState('')
   const [stats, setStats] = useState<HeroStats>(DEFAULT_STATS)
@@ -884,13 +885,6 @@ export default function HeroEditorDialog({
                         <div className="space-y-1.5">
                           <Label>{t('tree.heroEditorDialog.startLevel')}</Label>
                           <Input type="number" value={startLevel} onChange={(e) => setStartLevel(Number(e.target.value) || 1)} className="h-8 text-xs" />
-                        </div>
-                        <div className="space-y-1.5">
-                          <div className="flex items-center gap-1">
-                            <Label>{t('tree.heroEditorDialog.attackSpeed')}</Label>
-                            <FieldInfo text={t('tree.heroEditorDialog.attacksTimesBefore0EveryRealHero')} />
-                          </div>
-                          <Input type="number" step="0.1" value={attackTime} onChange={(e) => setAttackTime(Number(e.target.value) || 0)} className="h-8 text-xs" />
                         </div>
                       </div>
                     </HeroCard>

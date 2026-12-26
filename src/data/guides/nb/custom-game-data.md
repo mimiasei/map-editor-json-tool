@@ -18,7 +18,7 @@ En egen helt har fraksjon, klassetype, startnivå, ferdigheter, trylleformler, t
 
 ## Spillvisning av en helt {#hero-game-view}
 
-Editoren har to visninger, byttet øverst til høyre. **Skjema** viser alle felt i kort. **Spillvisning** viser spillets eget heltevindu: klikk på portrettet, en enhet, en ferdighet, et artefakt eller en verdi for å endre den, og på trylleboken for startformler. Bildene kommer fra samme uthenting som **Spillskin**; mangler de, tilbyr Spillvisning å hente dem ut. Felt som ikke har plass i vinduet (ID, tekst-ID-er, pris, angrepshastighet, biom) finner du i **Skjema**.
+Editoren har to visninger, byttet øverst til høyre. **Skjema** viser alle felt i kort. **Spillvisning** viser spillets eget heltevindu: klikk på portrettet, en enhet, en ferdighet, et artefakt eller en verdi for å endre den, og på trylleboken for startformler. Bildene kommer fra samme uthenting som **Spillskin**; mangler de, tilbyr Spillvisning å hente dem ut. Felt som ikke har plass i vinduet (ID, tekst-ID-er, pris, biom) finner du i **Skjema**.
 
 ## Objekter {#objects}
 

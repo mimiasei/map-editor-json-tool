@@ -2791,8 +2791,6 @@
       "coreNumbers": "Podstawowe wartości",
       "costGold": "Koszt (złoto)",
       "startLevel": "Poziom początkowy",
-      "attackSpeed": "Szybkość ataku",
-      "attacksTimesBefore0EveryRealHero": "attacksTimesBefore[0] — każdy prawdziwy bohater używa 0,5.",
       "combatStats": "Statystyki bojowe",
       "seededFromARealHero": "Wypełnione na podstawie prawdziwego bohatera pasującego do wybranej frakcji i typu klasy, dalej do edycji. Przeliczane od nowa przy każdej zmianie frakcji lub typu klasy powyżej.",
       "skillsRollVariantWhichLevelUpSkill": "skillsRollVariant — której tabeli szans na umiejętności przy awansie używa ten bohater. Wybierana automatycznie na podstawie frakcji i typu klasy, bez możliwości edycji.",

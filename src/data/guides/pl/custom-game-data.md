@@ -18,7 +18,7 @@ Własny bohater ma frakcję, typ klasy, poziom startowy, umiejętności, czary, 
 
 ## Widok bohatera z gry {#hero-game-view}
 
-Edytor ma dwa widoki, przełączane w prawym górnym rogu. **Formularz** pokazuje wszystkie pola w kartach. **Widok z gry** pokazuje okno bohatera z gry: kliknij portret, jednostkę, umiejętność, artefakt lub wartość, aby ją zmienić, a księgę czarów, aby ustawić czary początkowe. Grafiki pochodzą z tego samego wyodrębnienia co **Motyw gry**; jeśli ich brak, Widok z gry zaproponuje wyodrębnienie. Pola bez miejsca w oknie (ID, identyfikatory tekstów, koszt, szybkość ataku, biom) są w widoku **Formularz**.
+Edytor ma dwa widoki, przełączane w prawym górnym rogu. **Formularz** pokazuje wszystkie pola w kartach. **Widok z gry** pokazuje okno bohatera z gry: kliknij portret, jednostkę, umiejętność, artefakt lub wartość, aby ją zmienić, a księgę czarów, aby ustawić czary początkowe. Grafiki pochodzą z tego samego wyodrębnienia co **Motyw gry**; jeśli ich brak, Widok z gry zaproponuje wyodrębnienie. Pola bez miejsca w oknie (ID, identyfikatory tekstów, koszt, biom) są w widoku **Formularz**.
 
 ## Obiekty {#objects}
 

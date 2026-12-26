@@ -2749,8 +2749,6 @@
       "coreNumbers": "Valeurs de base",
       "costGold": "Coût (or)",
       "startLevel": "Niveau de départ",
-      "attackSpeed": "Vitesse d'attaque",
-      "attacksTimesBefore0EveryRealHero": "attacksTimesBefore[0] : tous les vrais héros utilisent 0,5.",
       "combatStats": "Statistiques de combat",
       "seededFromARealHero": "Initialisées d'après un vrai héros correspondant à la faction + classe choisies, puis modifiables. Réinitialisées automatiquement dès que la faction ou la classe change ci-dessus.",
       "skillsRollVariantWhichLevelUpSkill": "skillsRollVariant : quelle table de probabilités de compétences de montée de niveau ce héros utilise. Sélectionnée automatiquement d'après la faction + la classe, non modifiable.",

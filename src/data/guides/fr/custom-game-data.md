@@ -18,7 +18,7 @@ Un héros personnalisé a une faction, un type de classe, un niveau de départ, 
 
 ## Vue du jeu d’un héros {#hero-game-view}
 
-L'éditeur a deux vues, à basculer en haut à droite. **Formulaire** montre tous les champs dans des cartes. **Vue du jeu** montre la fenêtre de héros du jeu : cliquez sur le portrait, une unité, une compétence, un artefact ou une valeur pour la modifier, et sur le livre de sorts pour les sorts de départ. Les graphismes viennent de la même extraction que **Habillage du jeu** ; s'ils manquent, la Vue du jeu propose de les extraire. Les champs sans place dans la fenêtre (ID, identifiants de texte, coût, vitesse d'attaque, biome) sont dans **Formulaire**.
+L'éditeur a deux vues, à basculer en haut à droite. **Formulaire** montre tous les champs dans des cartes. **Vue du jeu** montre la fenêtre de héros du jeu : cliquez sur le portrait, une unité, une compétence, un artefact ou une valeur pour la modifier, et sur le livre de sorts pour les sorts de départ. Les graphismes viennent de la même extraction que **Habillage du jeu** ; s'ils manquent, la Vue du jeu propose de les extraire. Les champs sans place dans la fenêtre (ID, identifiants de texte, coût, biome) sont dans **Formulaire**.
 
 ## Objets {#objects}
 
