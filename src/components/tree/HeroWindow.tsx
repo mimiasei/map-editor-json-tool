@@ -427,12 +427,13 @@ export default function HeroWindow(p: HeroWindowProps) {
               <div key={i}>
                 <Img art={art} k="hero_hud_downbar_unitslot" at={at} />
                 <Plain art={art} at={at} radius={6} />
+                {/* The empty-slot frame is opaque, so it goes under the portrait (it was hiding it when drawn after). */}
+                <Img art={art} k="hero_frame_unit_empty_default" at={frameAt} />
                 {row && (
-                  <div style={{ ...at, display: 'flex', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none' }}>
-                    <CatalogIcon size={72} height={86} iconId={entry?.icon} name={entry?.label ?? row.sid} />
+                  <div style={{ ...box(-259 + i * 84.67, -357, 72, 86), borderRadius: 8, overflow: 'hidden', pointerEvents: 'none' }}>
+                    <CatalogIcon size={72} height={86} iconId={entry?.icon} name={entry?.label ?? row.sid} style={{ objectFit: 'cover', width: '100%', height: '100%' }} />
                   </div>
                 )}
-                <Img art={art} k="hero_frame_unit_empty_default" at={frameAt} />
                 {row && (
                   <div style={{ ...at, top: (at.top as number) + 74, height: 20, display: 'flex', justifyContent: 'center', color: '#fff', fontSize: 14, fontWeight: 700, textShadow: '0 1px 3px #000, 0 0 3px #000', pointerEvents: 'none' }}>
                     {row.min === row.max ? row.min : `${row.min}–${row.max}`}
