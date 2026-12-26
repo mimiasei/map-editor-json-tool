@@ -322,7 +322,38 @@ async function collectBuffs(zip: JSZip, locMap: Map<string, string>): Promise<Ca
  * specialization that doesn't resolve to a known hero just falls back to
  * showing its raw sid at the UI layer instead of being hidden.
  */
-async function collectSpecializations(zip: JSZip): Promise<CatalogSpecialization[]> {
+// The texts of the hero editor's Game view: class names and descriptions, artifact slots and sort labels, mana and movement.
+const HERO_WINDOW_TEXT =
+  /^((might|magic)(_[a-z]+_name|_desc|_name)|artifactslot_[a-z]+|hero_window_ui_artifactslot_sort_\d|hero_window_mass_select|hero_ui_(mana|movement)(_description)?|base_class_tt_sub_class)$/
+
+/** The numbers for a specialization description's {0}, {1}, ...: see CatalogSpecialization.values. */
+function specDescriptionValues(bonuses: Record<string, unknown>[]): number[] {
+  const seen = new Set<string>()
+  const out: number[] = []
+  const add = (type: string, tag: string, value: number) => {
+    const key = `${type}|${tag}|${value}`
+    if (seen.has(key)) return
+    seen.add(key)
+    out.push(value)
+  }
+  for (const b of bonuses) {
+    const type = str(b.type)
+    const upgrade = b.upgrade as { increment?: unknown; levelStep?: unknown } | undefined
+    if (upgrade) {
+      add(type, 'inc', Math.abs(Number(upgrade.increment) || 0))
+      add(type, 'step', Number(upgrade.levelStep) || 0)
+      continue
+    }
+    const params = Array.isArray(b.parameters) ? (b.parameters as unknown[]) : []
+    const v = Math.abs(Number(params[params.length - 1]))
+    if (!Number.isFinite(v)) continue
+    // A fraction is shown as a percentage in the texts ("{2}% HP" for 0.2).
+    add(type, 'v', v > 0 && v < 1 ? Math.round(v * 100) : v)
+  }
+  return out
+}
+
+async function collectSpecializations(zip: JSZip, locMap: Map<string, string>): Promise<CatalogSpecialization[]> {
   const paths = zipFilesUnder(zip, 'DB/heroes_specializations/')
   const specializations: CatalogSpecialization[] = []
   const seen = new Set<string>()
@@ -333,7 +364,14 @@ async function collectSpecializations(zip: JSZip): Promise<CatalogSpecialization
       const id = str(entry.id)
       if (!id || seen.has(id)) continue
       seen.add(id)
-      specializations.push({ id, forHeroSid: id.replace(/_specialization$/, '') })
+      const bonuses = Array.isArray(entry.bonuses) ? (entry.bonuses as Record<string, unknown>[]) : []
+      specializations.push({
+        id,
+        forHeroSid: id.replace(/_specialization$/, ''),
+        name: loc(locMap, str(entry.name)),
+        description: loc(locMap, str(entry.desc)),
+        values: specDescriptionValues(bonuses),
+      })
     }
   }
   return specializations.sort((a, b) => a.id.localeCompare(b.id))
@@ -1002,7 +1040,7 @@ export async function buildCatalog(
       collectBuffs(zip, locMap),
       collectMapObjects(zip, locMap),
       collectFactions(zip, locMap),
-      collectSpecializations(zip),
+      collectSpecializations(zip, locMap),
       collectSquadTemplates(zip),
       collectObjectLogics(zip),
       collectDialogs(zip, locMap),
@@ -1040,10 +1078,16 @@ export async function buildCatalog(
     if (sid.startsWith('templates_')) rmgTemplateStrings[sid] = text
   }
 
+  const heroWindowTexts: Record<string, string> = {}
+  for (const [sid, text] of locMap) {
+    if (HERO_WINDOW_TEXT.test(sid)) heroWindowTexts[sid] = text
+  }
+
   return {
     version: CATALOG_SCHEMA_VERSION,
     generatedAt: new Date().toISOString(),
     sourceHint,
+    heroWindowTexts,
     heroes,
     creatures,
     artifacts,

@@ -166,7 +166,14 @@ HERO_WINDOW_SPRITES: dict[str, tuple] = {
     "hero_icon_stats_morale": ("Property 1=Icon_Stats_Morale", 40, 34, 1.0),
     "hero_icon_stats_intelligence": ("Property 1=Icon_Stats_Imtelegence", 30, 36, 1.0),
 }
+# Mana drop and movement boot beside the spell-book tabs (names found by scanning the game's sprites, Dec 2026).
+HERO_WINDOW_SPRITES["hero_mana"] = ("Icon_Stats_Mana", 40, 40, 1.0)
+HERO_WINDOW_SPRITES["hero_movement"] = ("BOOTS", 40, 40, 1.0)
 SPRITES.update(HERO_WINDOW_SPRITES)
+
+# Every hero's round specialization art (`<hero id>_specialization_icon`, 256x256), exported at half size under
+# `hero_specicon_<specialization id>` (the sprite name without `_icon`), plus the generic fallback.
+SPEC_ICON_SUFFIX = "_specialization_icon"
 
 
 def export_ui(game_dir: Path, out_dir: Path, emit: Callable[[dict], None]) -> None:
@@ -184,17 +191,23 @@ def export_ui(game_dir: Path, out_dir: Path, emit: Callable[[dict], None]) -> No
         if obj.type.name != "Sprite":
             continue
         s = obj.read()
-        if s.m_Name not in wanted:
+        if s.m_Name not in wanted and not s.m_Name.endswith(SPEC_ICON_SUFFIX):
             continue
         # The rendered size, not m_Rect: m_Rect includes transparent padding (buttom is 460x79 as a rect, 457x79 drawn),
         # and two Frame_MapParameters variants share one rect but draw at 546x491 and 546x515.
         img = s.image
         sprites.setdefault((s.m_Name, img.width, img.height), (s, img))
 
+    # The spec icons are all 256x256 on the game's side, so they join SPRITES by their drawn size.
+    all_sprites = dict(SPRITES)
+    for (name, w, h) in list(sprites):
+        if name.endswith(SPEC_ICON_SUFFIX):
+            all_sprites["hero_specicon_" + name[: -len("_icon")]] = (name, w, h, 0.5)
+
     manifest: dict[str, dict] = {}
     missing: list[str] = []
-    total = len(SPRITES)
-    for i, (key, (name, w, h, scale, *override)) in enumerate(SPRITES.items()):
+    total = len(all_sprites)
+    for i, (key, (name, w, h, scale, *override)) in enumerate(all_sprites.items()):
         found = sprites.get((name, w, h))
         if found is None:
             missing.append(key)

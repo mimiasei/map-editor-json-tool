@@ -179,6 +179,13 @@ export interface CatalogFaction {
 export interface CatalogSpecialization {
   id: string
   forHeroSid: string
+  /** English name and description from the hero's texts (the description still has its {n} placeholders and style tags). */
+  name?: string
+  description?: string
+  /** The numbers for the description's {0}, {1}, ...: the distinct (bonus type, value) pairs in bonus order, an upgrade
+   *  contributing its increment and its level step. Matches the one specialization checked against the game ("Salt of the
+   *  Earth"); an assumption for the others. */
+  values?: number[]
 }
 
 /** A pre-built squad template (Core/DB/squads/**\/*.json), issue #143 — what
@@ -408,6 +415,9 @@ export interface GameCatalog {
   mapObjects: CatalogMapObject[]
   factions: CatalogFaction[]
   specializations: CatalogSpecialization[]
+  /** Game texts the custom hero editor's Game view shows (class names and descriptions, artifact slot names, mana and
+   *  movement tooltips), by lower-cased sid, English. */
+  heroWindowTexts?: Record<string, string>
   squadTemplates: CatalogSquadTemplate[]
   objectLogics: CatalogObjectLogic[]
   dialogs: CatalogDialog[]
@@ -519,4 +529,5 @@ export interface GameCatalog {
 // the generic arrays above (they would skew interactable-rarity stats), looked up by name by the template-driven RMG content pass.
 // v17: CatalogMapObject.description has its {0}/{1} numbers filled in from objects_logic (ranges where variants differ).
 // v18: artifact descriptions (numbers filled in) and `value` on artifacts and map objects.
-export const CATALOG_SCHEMA_VERSION = 18
+// v19: specializations carry their name, description and description numbers; heroWindowTexts (Game view of the hero editor).
+export const CATALOG_SCHEMA_VERSION = 19

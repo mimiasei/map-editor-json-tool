@@ -125,6 +125,7 @@ export const STATIC_CATALOG: GameCatalog = {
   speakerTitles: [],
   zoneTemplates: [],
   cityBuildings: [],
+  heroWindowTexts: {},
   rmgTemplateStrings: {},
   rmgContentLists: [],
   rmgContentPools: [],

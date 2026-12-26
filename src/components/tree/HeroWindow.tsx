@@ -19,6 +19,7 @@ import { CatalogIcon, heroPortraitPath } from '@/lib/catalog/thumbnails'
 import { useCatalogEntries } from '@/components/common/EntityCombobox'
 import { EntityPickList, HeroSlotPopover } from '@/components/tree/HeroSlotPopover'
 import { useHeroArt } from '@/hooks/useHeroArt'
+import { HoverTip, RichText } from '@/components/tree/HeroTip'
 import { extractUiSkin, heroSprites, type HeroSprite } from '@/lib/ui-skin'
 import { getGameDir } from '@/lib/game-dir'
 import { isTauri } from '@/lib/native-fs'
@@ -51,10 +52,13 @@ const DOLL_SLOTS: Array<[number, number, string]> = [
   [-112, -143, 'sundries'], [113, -143, 'sundries'], [0, -101, 'boots'],
 ]
 
-// The filter icons in the order the game lays them out, as x from the row's left edge.
-const FILTER_ICONS: Array<[number, string]> = [
-  [10, 'all'], [34, 'righthand'], [58, 'lefthand'], [83, 'armor'], [107, 'helmet'], [131, 'boots'],
-  [156, 'belt'], [180, 'cloak'], [204, 'rings'], [229, 'sundries'], [253, 'banner'],
+// The filter icons in the order the game lays them out, as x from the row's left edge, with the sid of the text its hover shows
+// (the sword is "Main Hand" and the shield "Off Hand", read off the game's own hover boxes).
+const FILTER_ICONS: Array<[number, string, string]> = [
+  [10, 'all', 'artifactslot_all'], [34, 'armor', 'artifactslot_armor'], [58, 'helmet', 'artifactslot_head'], [83, 'cloak', 'artifactslot_back'],
+  [107, 'belt', 'artifactslot_belt'], [131, 'boots', 'artifactslot_boots'], [156, 'righthand', 'artifactslot_lefthand'],
+  [180, 'lefthand', 'artifactslot_righthand'], [204, 'banner', 'artifactslot_unic'], [229, 'rings', 'artifactslot_ring'],
+  [253, 'sundries', 'artifactslot_item'],
 ]
 
 // Row by row, in the order of the prefab's children.
@@ -167,6 +171,13 @@ export interface HeroWindowProps {
   specialization: string
   specializationOptions: EntityEntry[]
   onSpecializationChange: (id: string) => void
+  /** The game's texts by lower-cased sid (class and slot names, mana and movement). */
+  texts: Record<string, string>
+  /** The class's description and the hint to click for its elite classes, joined. */
+  classDescription: string
+  /** The chosen specialization's name and description, numbers filled in. */
+  specName: string
+  specDescription: string
   /** The start-spell list editor (shared with the form), shown from the spell book button. */
   spellsEditor: ReactNode
 }
@@ -222,6 +233,9 @@ export default function HeroWindow(p: HeroWindowProps) {
           <Img art={art} k="hero_stats_back" at={box(0, 240, 654, 183)} />
           <Plain art={art} at={box(0, 240, 654, 183)} />
           {p.classType === 'might' && <Img art={art} k="hero_icon_class_warrior" at={box(-118, 296.5, 50, 50)} />}
+          <HoverTip at={box(-118, 296.5, 50, 50)} title={p.classLabel.toUpperCase()} width={300}>
+            <RichText text={p.classDescription} art={art} />
+          </HoverTip>
           {[0, 1, 2].map((i) => (
             <Img key={i} art={art} k="hero_specialization_slot" at={box(-87 + 24.5 + i * 50, 296.5, 49, 49)} style={{ opacity: 0.55 }} />
           ))}
@@ -321,6 +335,23 @@ export default function HeroWindow(p: HeroWindowProps) {
             {art?.hero_biographyicon ? <img src={art.hero_biographyicon.url} alt="" draggable={false} style={{ width: '100%', height: '100%' }} /> : <span style={{ color: CREAM }}>{'i'}</span>}
           </button>
 
+          {/* Mana and movement points. The game's numbers come from code, not data: mana here is 10 per Knowledge and movement a
+              flat 175, both read off one screenshot (Knowledge 1: 10/10 and 175/175). */}
+          {([
+            ['hero_mana', -196, p.stats.intelligence * 10, 'hero_ui_mana'],
+            ['hero_movement', -96, 175, 'hero_ui_movement'],
+          ] as const).map(([icon, x, value, sid]) => (
+            <div key={sid}>
+              <Img art={art} k={icon} at={box(x, 126, 22, 22)} style={{ objectFit: 'contain', filter: icon === 'hero_movement' ? 'sepia(1) saturate(2.2) brightness(0.75)' : undefined }} />
+              <div style={{ ...box(x + 46, 126, 66, 24), display: 'flex', alignItems: 'center', color: CREAM, fontFamily: SERIF, fontSize: 17, pointerEvents: 'none' }}>
+                {value}/{value}
+              </div>
+              <HoverTip at={box(x + 22, 126, 110, 28)} title={p.texts[sid]} width={300}>
+                <RichText text={p.texts[`${sid}_description`] ?? ''} art={art} />
+              </HoverTip>
+            </div>
+          ))}
+
           {/* ── Portrait ── */}
           <Img art={art} k="hero_portrait_progressbar_beck" at={box(-316.5, 245, 42, 123)} />
           <Img art={art} k="hero_portrait_progressbar_beck" at={box(-173.5, 245, 42, 123)} />
@@ -336,10 +367,22 @@ export default function HeroWindow(p: HeroWindowProps) {
             style={{ ...box(-244.5, 255, 150, 150), borderRadius: '50%', background: 'transparent', border: 0, cursor: 'pointer' }}
           />
           <Img art={art} k="hero_portrait_specialization_back" at={box(-241.5, 175, 62, 62)} />
-          <div style={{ ...box(-241.5, 175, 52, 52), display: 'flex', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none' }}>
-            {p.specialization && <span style={{ color: CREAM, fontFamily: SERIF, fontSize: 20, fontWeight: 700 }}>{specLabel.charAt(0).toUpperCase() || '★'}</span>}
-          </div>
-          <HeroSlotPopover at={box(-241.5, 175, 56, 56)} title={specLabel || gw('pickSpecialization')} width={300}>
+          {p.specialization && (
+            <div style={{ ...box(-241.5, 175, 50, 50), borderRadius: '50%', overflow: 'hidden', pointerEvents: 'none' }}>
+              <img
+                src={(art?.[`hero_specicon_${p.specialization}`] ?? art?.hero_specicon_default_specialization)?.url}
+                alt=""
+                draggable={false}
+                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+              />
+            </div>
+          )}
+          <HeroSlotPopover
+            at={box(-241.5, 175, 56, 56)}
+            title={specLabel || gw('pickSpecialization')}
+            width={300}
+            tip={p.specialization && p.specName ? { title: p.specName, body: <RichText text={p.specDescription} art={art} />, width: 300 } : undefined}
+          >
             {(close) => (
               <EntityPickList
                 entries={p.specializationOptions}
@@ -387,11 +430,16 @@ export default function HeroWindow(p: HeroWindowProps) {
           <Nine art={art} k="hero_inventory_back" at={inventoryAt} />
           <Nine art={art} k="hero_window_modalwindow_darkgrey_back" at={box(164, -75, 316, 366)} scale={0.5} />
           <Nine art={art} k="hero_equipmentinventory_panel_frame" at={box(164, -75, 316, 366)} scale={0.5} />
-          {FILTER_ICONS.map(([x, type]) => (
-            <Img key={type} art={art} k={`hero_inventory_icon_filter${type}_default`} at={box(7.5 + x, 127, 20, 20)} style={{ opacity: 0.8 }} />
+          {FILTER_ICONS.map(([x, type, sid]) => (
+            <div key={type}>
+              <Img art={art} k={`hero_inventory_icon_filter${type}_default`} at={box(7.5 + x, 127, 20, 20)} style={{ opacity: 0.8 }} />
+              <HoverTip at={box(7.5 + x, 127, 22, 22)} title={p.texts[sid]} place="above" width={150} />
+            </div>
           ))}
           <Img art={art} k="hero_inventory_icon_rankingbylevel_hightolow_default" at={box(288, 127, 20, 20)} style={{ opacity: 0.8 }} />
+          <HoverTip at={box(288, 127, 22, 22)} title={p.texts.hero_window_ui_artifactslot_sort_1} place="above" width={170} />
           <Img art={art} k="hero_inventory_icon_massediting_default" at={box(310, 127, 20, 20)} style={{ opacity: 0.8 }} />
+          <HoverTip at={box(310, 127, 22, 22)} title={p.texts.hero_window_mass_select} place="above" width={150} />
           {Array.from({ length: MAX_ARTIFACTS }, (_, i) => {
             const at = box(160 - 136.5 + 33 + (i % BACKPACK_COLS) * 69, -73 + 185 - 33 - Math.floor(i / BACKPACK_COLS) * 69, 66, 66)
             const row = p.artifacts[i]

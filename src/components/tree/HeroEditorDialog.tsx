@@ -509,6 +509,11 @@ export default function HeroEditorDialog({
 
   const gameView = view === 'game' && readyToEdit
   const factionLabel = fractionOptions.find((f) => f.id === fraction)?.label ?? fraction
+  // The game's own class name and texts for the Game view (the catalog has them from Core.zip; the form's label is the fallback).
+  const heroTexts = catalog?.heroWindowTexts ?? {}
+  const gameClassName = heroTexts[`${classType}_${fraction}_name`]
+  const specInfo = catalog?.specializations.find((s) => s.id === specialization)
+  const specDescription = (specInfo?.description ?? '').replace(/\{(\d+)\}/g, (_m, i: string) => String(specInfo?.values?.[Number(i)] ?? '?'))
   const specEntries: EntityEntry[] = specializationOptions.map((s) => ({ id: s.id, label: `${s.heroName} (${s.id})` }))
 
   // Shared by the form's Skills & spells card and the game view's spell book button.
@@ -727,7 +732,11 @@ export default function HeroEditorDialog({
                   description={descField.textValue}
                   onDescriptionChange={descField.handleTextChange}
                   factionLabel={factionLabel}
-                  classLabel={t(`tree.heroEditorDialog.classTypes.${classType}`)}
+                  classLabel={gameClassName ?? t(`tree.heroEditorDialog.classTypes.${classType}`)}
+                  texts={heroTexts}
+                  classDescription={[heroTexts[`${classType}_desc`], heroTexts.base_class_tt_sub_class].filter(Boolean).join('\n\n')}
+                  specName={specInfo?.name ?? ''}
+                  specDescription={specDescription}
                   classType={classType}
                   icon={icon}
                   onPickPortrait={() => setPortraitPickerOpen(true)}

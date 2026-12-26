@@ -12,6 +12,7 @@ import { Trash2 } from '@/components/ui/icons'
 import { CatalogIcon } from '@/lib/catalog/thumbnails'
 import { useCatalogEntries } from '@/components/common/EntityCombobox'
 import type { EntityCategory, EntityEntry } from '@/schema/entities'
+import { HeroTipBox, useTip } from '@/components/tree/HeroTip'
 
 interface HeroSlotPopoverProps {
   /** Where the invisible hit area sits (the slot's own box inside the window). */
@@ -22,17 +23,22 @@ interface HeroSlotPopoverProps {
   disabled?: boolean
   /** Popover width in px (the list pickers want more than a number box). */
   width?: number
+  /** The game-style hover box shown instead of the browser's title tooltip. */
+  tip?: { title?: string; body: ReactNode; place?: 'above' | 'below'; width?: number }
 }
 
-export function HeroSlotPopover({ at, title, children, disabled, width = 260 }: HeroSlotPopoverProps) {
+export function HeroSlotPopover({ at, title, children, disabled, width = 260, tip }: HeroSlotPopoverProps) {
   const [open, setOpen] = useState(false)
+  const hover = useTip()
   return (
+    <>
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <button
           type="button"
-          title={title}
+          title={tip ? undefined : title}
           aria-label={title}
+          {...(tip ? hover.handlers : {})}
           disabled={disabled}
           className="rounded-md outline-none hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none"
           style={{ ...at, cursor: 'pointer', background: 'transparent', border: 0, padding: 0 }}
@@ -42,6 +48,8 @@ export function HeroSlotPopover({ at, title, children, disabled, width = 260 }: 
         {children(() => setOpen(false))}
       </PopoverContent>
     </Popover>
+    {tip && hover.on && !open && <HeroTipBox at={at} place={tip.place} width={tip.width} title={tip.title}>{tip.body}</HeroTipBox>}
+    </>
   )
 }
 
