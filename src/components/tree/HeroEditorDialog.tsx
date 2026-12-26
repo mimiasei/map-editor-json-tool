@@ -567,8 +567,8 @@ export default function HeroEditorDialog({
         <DialogHeader>
           <div className="flex items-start justify-between gap-4 pr-6">
             <div className="min-w-0 space-y-1">
-              <DialogTitle>{entity ? t('mapGrid.mapGridCellContent.editFullHero') : existingCustomHero ? t('tree.heroEditorDialog.editCustomHero') : t('tree.heroEditorDialog.newCustomHero')}</DialogTitle>
-              {readyToEdit && (
+              <DialogTitle className={gameView ? 'sr-only' : undefined}>{entity ? t('mapGrid.mapGridCellContent.editFullHero') : existingCustomHero ? t('tree.heroEditorDialog.editCustomHero') : t('tree.heroEditorDialog.newCustomHero')}</DialogTitle>
+              {readyToEdit && !gameView && (
                 <div className="flex items-center gap-2 text-xs text-muted-foreground">
                   <span>
                     {mode === 'clone' && baseHeroSid ? (
@@ -600,7 +600,7 @@ export default function HeroEditorDialog({
         </DialogHeader>
 
         <div className="space-y-4">
-          {!entity && !readyToEdit && (
+          {!gameView && !entity && !readyToEdit && (
             <p className="text-xs text-muted-foreground">
               {t('tree.heroEditorDialog.clonesARealHerosDefinition')}
             </p>
@@ -617,7 +617,7 @@ export default function HeroEditorDialog({
             </Alert>
           )}
 
-          {!heroHasNoBase && (
+          {!gameView && !heroHasNoBase && (
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
               <div className="flex items-center gap-1">
                 <Label>{t('shared.mode')}</Label>
@@ -655,6 +655,14 @@ export default function HeroEditorDialog({
           {readyToEdit && (
             <>
               {/* ── Hero card: who this is, at a glance, and the id ── */}
+              {gameView ? (
+                idTaken && (
+                  <Alert variant="destructive">
+                    <AlertTriangle className="h-4 w-4" />
+                    <AlertDescription className="ml-2">{t('tree.heroEditorDialog.isAlreadyUsedByAnother', { trimmedId })}</AlertDescription>
+                  </Alert>
+                )
+              ) : (
               <div className="flex flex-wrap items-center gap-4 rounded-xl border border-border bg-card/50 p-4">
                 <PortraitThumb
                   iconId={icon}
@@ -692,6 +700,7 @@ export default function HeroEditorDialog({
                   </Alert>
                 )}
               </div>
+              )}
 
               {gameView ? (
                 <HeroWindow
@@ -992,7 +1001,7 @@ export default function HeroEditorDialog({
         </div>
 
         <DialogFooter className="items-center sm:justify-between">
-          <p className="text-xs text-muted-foreground">{gameView ? t('tree.heroEditorDialog.gameViewFooter') : ''}</p>
+          <p className="text-xs text-muted-foreground" />
           <div className="flex gap-2">
             <Button variant="ghost" data-skin-large onClick={() => onOpenChange(false)} disabled={saving}>
               {t('shared.cancel')}

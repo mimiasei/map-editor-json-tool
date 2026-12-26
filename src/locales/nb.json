@@ -2742,7 +2742,6 @@
       "skillsAndSpells": "Ferdigheter og trylleformler",
       "levelChip": "Nivå {{level}}",
       "nativeChip": "Hjemmebiom: {{biome}}",
-      "gameViewFooter": "Tekst-ID-er, pris, angrepshastighet og biom finner du i skjemavisningen",
       "gameWindow": {
         "search": "Søk…",
         "noMatches": "Ingen treff",
@@ -2760,7 +2759,6 @@
         "noArtWeb": "Spillets bilder finnes bare i skrivebordsappen.",
         "extractArt": "Hent ut spillets bilder",
         "extractNoHeroArt": "Utvinningen er ferdig, men har ingen bilder til heltevinduet. Appens utvinner er utdatert: oppdater eller bygg appen på nytt.",
-        "backpackNote": "Startartefakter vises i ryggsekken. Et generert oppdrag gir dem til helten.",
         "stats": {
           "offence": "Angrep",
           "defence": "Forsvar",

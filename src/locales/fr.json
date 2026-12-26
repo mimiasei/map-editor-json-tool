@@ -2784,7 +2784,6 @@
       "skillsAndSpells": "Compétences et sorts",
       "levelChip": "Niveau {{level}}",
       "nativeChip": "Natif : {{biome}}",
-      "gameViewFooter": "Les identifiants de texte, le coût, la vitesse d'attaque et le biome se trouvent dans la vue Formulaire",
       "gameWindow": {
         "search": "Rechercher…",
         "noMatches": "Aucun résultat",
@@ -2802,7 +2801,6 @@
         "noArtWeb": "Les illustrations du jeu ne sont disponibles que dans l'application de bureau.",
         "extractArt": "Extraire les illustrations du jeu",
         "extractNoHeroArt": "L'extraction est terminée mais sans illustrations de la fenêtre du héros. L'extracteur de l'application est périmé : mettez l'application à jour ou recompilez-la.",
-        "backpackNote": "Les artefacts de départ sont affichés dans le sac. Une quête générée les remet au héros.",
         "stats": {
           "offence": "Attaque",
           "defence": "Défense",

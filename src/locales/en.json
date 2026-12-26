@@ -2766,7 +2766,6 @@
       "skillsAndSpells": "Skills & spells",
       "levelChip": "Level {{level}}",
       "nativeChip": "Native: {{biome}}",
-      "gameViewFooter": "Name text ids, cost, attack speed and biome are on the Form side",
       "gameWindow": {
         "search": "Search…",
         "noMatches": "Nothing found",
@@ -2784,7 +2783,6 @@
         "noArtWeb": "The game's artwork is only available in the desktop app.",
         "extractArt": "Extract the game's artwork",
         "extractNoHeroArt": "The extraction finished but has no hero window artwork. The app's extractor is out of date: update or rebuild the app.",
-        "backpackNote": "Start artifacts are shown in the backpack. A generated quest hands them to the hero.",
         "stats": {
           "offence": "Offence",
           "defence": "Defence",

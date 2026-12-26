@@ -69,7 +69,7 @@ const byId = (list: EntityEntry[]) => new Map(list.map((e) => [e.id, e]))
 type StatKey = (typeof STAT_TILES)[number]['key']
 type GameWindowKey =
   | 'emptyUnit' | 'emptyArtifact' | 'emptySkill' | 'spellBook' | 'biography' | 'biographyPlaceholder' | 'namePlaceholder'
-  | 'pickPortrait' | 'pickSpecialization' | 'startLevel' | 'backpackNote'
+  | 'pickPortrait' | 'pickSpecialization' | 'startLevel'
   | `stats.${StatKey}`
 
 const MAX_SKILLS = 6
@@ -135,7 +135,7 @@ function useFitScale(): number {
     return () => window.removeEventListener('resize', on)
   }, [])
   // The dialog is at most 85vh; its header, footer and padding take about 190px.
-  return Math.max(0.45, Math.min(1, (h * 0.85 - 190) / CH))
+  return Math.max(0.45, Math.min(1, (h * 0.85 - 120) / CH))
 }
 
 // ─── The window ──────────────────────────────────────────────────────────────
@@ -210,9 +210,7 @@ export default function HeroWindow(p: HeroWindowProps) {
       <div style={{ width: CW * scale, height: CH * scale }}>
         <div style={{ position: 'relative', width: CW, height: CH, transform: `scale(${scale})`, transformOrigin: 'top left' }}>
           {/* ── Body: the crown (top 348 units of Back only, as the prefab masks it), the colour strip, the frame ── */}
-          <div style={{ ...box(0, 321, CW, 348), overflow: 'hidden', pointerEvents: 'none' }}>
-            <Img art={art} k="hero_back" at={{ position: 'absolute', left: 31, top: 66, width: 736, height: 858 }} />
-          </div>
+          <Img art={art} k="hero_back" at={box(0, 0, 736, 858)} />
           <Plain art={art} at={box(0, 0, 736, 858)} radius={14} />
           <Nine art={art} k="hero_backcolored_0" at={box(0, -69, 653, 463)} />
           <Img art={art} k="hero_top" at={box(0, 0, 736, 858)} />
@@ -237,10 +235,7 @@ export default function HeroWindow(p: HeroWindowProps) {
               </div>
             )
           })}
-          <Nine art={art} k="hero_stats_back_1" at={box(-138 + 103, 191.5 - 16, 206, 32)} scale={0.5} />
-          <div style={{ ...box(-35, 175.5, 206, 32), display: 'flex', alignItems: 'center', justifyContent: 'center', color: CREAM, fontFamily: SERIF, fontSize: 13, pointerEvents: 'none' }}>
-            {p.factionLabel}
-          </div>
+          <Img art={art} k="hero_stats_ornament_1" at={box(-35, 184, 205, 29)} />
           {Array.from({ length: SKILL_SLOTS }, (_, i) => {
             const at = box(80 + 28 + (i % 4) * 62.7, 323.5 - 41 - Math.floor(i / 4) * 86, 56, 82)
             const row = p.skills[i]
@@ -381,7 +376,7 @@ export default function HeroWindow(p: HeroWindowProps) {
             style={{ ...box(0, 376, 420, 40), background: 'transparent', border: 0, outline: 'none', textAlign: 'center', color: CREAM, fontFamily: SERIF, fontSize: 24, fontWeight: 700, letterSpacing: 1, textShadow: '0 2px 3px #000' }}
           />
           <div style={{ ...box(0, 341, 382, 30), display: 'flex', alignItems: 'center', justifyContent: 'center', color: CREAM, fontFamily: SERIF, fontSize: 14, letterSpacing: 0.5, pointerEvents: 'none' }}>
-            {[p.factionLabel, p.classLabel].filter(Boolean).join(' · ')}
+            {p.classLabel}
           </div>
 
           {/* ── Backpack ── */}
@@ -484,7 +479,6 @@ export default function HeroWindow(p: HeroWindowProps) {
         </div>
       </div>
       {!art && <ArtNotice />}
-      <p className="max-w-[560px] text-center text-[11px] text-muted-foreground">{gw('backpackNote')}</p>
     </div>
   )
 }
