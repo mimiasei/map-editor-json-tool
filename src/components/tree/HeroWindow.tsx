@@ -11,7 +11,6 @@
 // hero-start-items.ts), so which doll slot an item ends up in is the game's doing.
 
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
-import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -35,6 +34,9 @@ const CH = 912
 function box(cx: number, cy: number, w: number, h: number): CSSProperties {
   return { position: 'absolute', left: CW / 2 + cx - w / 2, top: CH / 2 - cy - h / 2, width: w, height: h }
 }
+
+// Picked by the user with the temporary toaster: a soft shadow below the window, following its outline.
+const SHADOW = 'drop-shadow(0px 12px 24px rgba(0,0,0,0.6))'
 
 const SERIF = "Georgia, 'Times New Roman', serif"
 const CREAM = '#f3e9d2'
@@ -172,13 +174,7 @@ export interface HeroWindowProps {
 export default function HeroWindow(p: HeroWindowProps) {
   const { t } = useTranslation()
   const art = useHeroArt()
-  const fitScale = useFitScale()
-  // TEMPORARY: lets the user pick how much of the dialog the window covers; remove once a size is chosen.
-  const [manualScale, setManualScale] = useState<number | null>(null)
-  const scale = manualScale ?? fitScale
-  const [offsetY, setOffsetY] = useState(0)
-  const [copied, setCopied] = useState(false)
-  const [shadow, setShadow] = useState({ x: 0, y: 12, blur: 24, opacity: 0.6 })
+  const scale = useFitScale()
   const [bioOpen, setBioOpen] = useState(false)
 
   const creatures = useCatalogEntries('creature')
@@ -213,42 +209,8 @@ export default function HeroWindow(p: HeroWindowProps) {
   const inventoryAt = box(164, -74, 324, 443)
 
   return (
-    <div className="relative flex flex-col items-center gap-2" style={{ top: offsetY }}>
-      {/* Portalled out of the dialog so it floats beside it like the Map Grid toasters. */}
-      {createPortal(
-        <div className="pointer-events-auto fixed bottom-4 left-4 z-[1000] flex flex-col gap-1 rounded-lg bg-popover/95 p-2 text-xs shadow-lg ring-1 ring-border">
-          <span className="font-medium">{'Window size and height (temporary)'}</span>
-          <label className="flex items-center gap-2 text-muted-foreground">
-            <input type="range" min={0.4} max={1.6} step={0.01} value={scale} onChange={(e) => setManualScale(Number(e.target.value))} className="w-48" />
-            <span className="w-9 tabular-nums">{scale.toFixed(2)}</span>
-          </label>
-          <label className="flex items-center gap-2 text-muted-foreground">
-            <input type="range" min={-500} max={500} step={1} value={offsetY} onChange={(e) => setOffsetY(Number(e.target.value))} className="w-48" />
-            <span className="w-9 tabular-nums">{offsetY}</span>
-          </label>
-          <span className="mt-1 font-medium">{'Shadow'}</span>
-          {([['x', -60, 60, 1], ['y', -60, 60, 1], ['blur', 0, 100, 1], ['opacity', 0, 1, 0.01]] as const).map(([key, min, max, step]) => (
-            <label key={key} className="flex items-center gap-2 text-muted-foreground">
-              <input type="range" min={min} max={max} step={step} value={shadow[key]} onChange={(e) => setShadow({ ...shadow, [key]: Number(e.target.value) })} className="w-48" />
-              <span className="w-24 tabular-nums">{`${key} ${shadow[key]}`}</span>
-            </label>
-          ))}
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            className="mt-1 h-7 text-xs"
-            onClick={() => {
-              const text = JSON.stringify({ scale: Number(scale.toFixed(2)), offsetY, shadow }, null, 2)
-              void navigator.clipboard.writeText(text).then(() => { setCopied(true); window.setTimeout(() => setCopied(false), 1500) })
-            }}
-          >
-            {copied ? 'Copied' : 'Copy values'}
-          </Button>
-        </div>,
-        document.body,
-      )}
-      <div style={{ width: CW * scale, height: CH * scale, filter: `drop-shadow(${shadow.x}px ${shadow.y}px ${shadow.blur}px rgba(0,0,0,${shadow.opacity}))` }}>
+    <div className="flex flex-col items-center gap-2">
+      <div style={{ width: CW * scale, height: CH * scale, filter: SHADOW }}>
         <div style={{ position: 'relative', width: CW, height: CH, transform: `scale(${scale})`, transformOrigin: 'top left' }}>
           {/* ── Body: the crown (top 348 units of Back only, as the prefab masks it), the colour strip, the frame ── */}
           <Img art={art} k="hero_back" at={box(0, 0, 736, 858)} />
