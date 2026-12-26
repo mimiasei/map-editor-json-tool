@@ -135,8 +135,8 @@ function useFitScale(): number {
     window.addEventListener('resize', on)
     return () => window.removeEventListener('resize', on)
   }, [])
-  // The dialog is at most 85vh and 940px wide; in Game view only the switch row and the padding are left around the window.
-  return Math.max(0.45, Math.min(1.1, (h * 0.85 - 105) / CH))
+  // Follows the window height, never wider than the dialog (940px) and never below 0.9, the size the user picked as the smallest.
+  return Math.max(0.9, Math.min(940 / CW, h / CH))
 }
 
 // ─── The window ──────────────────────────────────────────────────────────────
