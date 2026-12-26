@@ -177,6 +177,7 @@ export default function HeroWindow(p: HeroWindowProps) {
   const [manualScale, setManualScale] = useState<number | null>(null)
   const scale = manualScale ?? fitScale
   const [offsetY, setOffsetY] = useState(0)
+  const [shadow, setShadow] = useState({ x: 0, y: 12, blur: 24, opacity: 0.6 })
   const [bioOpen, setBioOpen] = useState(false)
 
   const creatures = useCatalogEntries('creature')
@@ -224,10 +225,17 @@ export default function HeroWindow(p: HeroWindowProps) {
             <input type="range" min={-500} max={500} step={1} value={offsetY} onChange={(e) => setOffsetY(Number(e.target.value))} className="w-48" />
             <span className="w-9 tabular-nums">{offsetY}</span>
           </label>
+          <span className="mt-1 font-medium">{'Shadow'}</span>
+          {([['x', -60, 60, 1], ['y', -60, 60, 1], ['blur', 0, 100, 1], ['opacity', 0, 1, 0.01]] as const).map(([key, min, max, step]) => (
+            <label key={key} className="flex items-center gap-2 text-muted-foreground">
+              <input type="range" min={min} max={max} step={step} value={shadow[key]} onChange={(e) => setShadow({ ...shadow, [key]: Number(e.target.value) })} className="w-48" />
+              <span className="w-24 tabular-nums">{`${key} ${shadow[key]}`}</span>
+            </label>
+          ))}
         </div>,
         document.body,
       )}
-      <div style={{ width: CW * scale, height: CH * scale }}>
+      <div style={{ width: CW * scale, height: CH * scale, filter: `drop-shadow(${shadow.x}px ${shadow.y}px ${shadow.blur}px rgba(0,0,0,${shadow.opacity}))` }}>
         <div style={{ position: 'relative', width: CW, height: CH, transform: `scale(${scale})`, transformOrigin: 'top left' }}>
           {/* ── Body: the crown (top 348 units of Back only, as the prefab masks it), the colour strip, the frame ── */}
           <Img art={art} k="hero_back" at={box(0, 0, 736, 858)} />
