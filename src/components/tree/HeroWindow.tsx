@@ -176,6 +176,7 @@ export default function HeroWindow(p: HeroWindowProps) {
   // TEMPORARY: lets the user pick how much of the dialog the window covers; remove once a size is chosen.
   const [manualScale, setManualScale] = useState<number | null>(null)
   const scale = manualScale ?? fitScale
+  const [offsetY, setOffsetY] = useState(0)
   const [bioOpen, setBioOpen] = useState(false)
 
   const creatures = useCatalogEntries('creature')
@@ -210,14 +211,18 @@ export default function HeroWindow(p: HeroWindowProps) {
   const inventoryAt = box(164, -74, 324, 443)
 
   return (
-    <div className="flex flex-col items-center gap-2">
+    <div className="relative flex flex-col items-center gap-2" style={{ top: offsetY }}>
       {/* Portalled out of the dialog so it floats beside it like the Map Grid toasters. */}
       {createPortal(
         <div className="pointer-events-auto fixed bottom-4 left-4 z-[1000] flex flex-col gap-1 rounded-lg bg-popover/95 p-2 text-xs shadow-lg ring-1 ring-border">
-          <span className="font-medium">{'Window size (temporary)'}</span>
+          <span className="font-medium">{'Window size and height (temporary)'}</span>
           <label className="flex items-center gap-2 text-muted-foreground">
             <input type="range" min={0.4} max={1.6} step={0.01} value={scale} onChange={(e) => setManualScale(Number(e.target.value))} className="w-48" />
             <span className="w-9 tabular-nums">{scale.toFixed(2)}</span>
+          </label>
+          <label className="flex items-center gap-2 text-muted-foreground">
+            <input type="range" min={-500} max={500} step={1} value={offsetY} onChange={(e) => setOffsetY(Number(e.target.value))} className="w-48" />
+            <span className="w-9 tabular-nums">{offsetY}</span>
           </label>
         </div>,
         document.body,
