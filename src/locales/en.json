@@ -2026,7 +2026,23 @@
         "cliffs": "Cliff edges",
         "lines": "Roads and rivers"
       },
-      "canvasMemory": "Current: {{mb}} MB of canvas memory."
+      "canvasMemory": "Current: {{mb}} MB of canvas memory.",
+      "ui": {
+        "search": "Search settings…",
+        "clearSearch": "Clear search",
+        "resetAll": "Reset all",
+        "resetAllHint": "Put every display setting back to its default",
+        "noResults": "No settings match \"{{q}}\"",
+        "footer": "Changes apply instantly and are saved on this device.",
+        "replace": "Replace",
+        "bgLoaded": "Loaded for this session only",
+        "bgNone": "A picture to trace over the map",
+        "tab": { "display": "Display", "overlays": "Overlays", "quality": "Quality", "editing": "Editing" },
+        "group": {
+          "ground": "Ground", "objects": "Objects", "terrainFeatures": "Terrain features", "effects": "Effects",
+          "grid": "Grid", "mapInfo": "Map info", "editing": "Editing", "perLayer": "Custom · per layer"
+        }
+      }
     },
     "objectActionsEditor": {
       "addAction": "Add action",
