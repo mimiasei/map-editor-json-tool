@@ -30,6 +30,7 @@ import {
   ChevronRightIcon,
   ChevronUpIcon,
   CircleIcon,
+  CleanIcon,
   ArrowDown01Icon,
   BalanceScaleIcon,
   ArrowUp01Icon,
@@ -119,7 +120,16 @@ import {
   ShieldIcon,
   ShuffleIcon,
   SlidersHorizontalIcon,
+  SmileIcon,
   SparklesIcon,
+  TextBoldIcon,
+  TextItalicIcon,
+  StarsIcon,
+  CloudIcon,
+  SwarmIcon,
+  FlameIcon,
+  LightbulbIcon,
+  SunMediumIcon,
   SquareArrowOutUpRightIcon,
   SquareDashedIcon,
   SquirrelIcon,
@@ -293,6 +303,15 @@ export const ShieldCheck = make(ShieldCheckIcon, 'ShieldCheck')
 export const Shuffle = make(ShuffleIcon, 'Shuffle')
 export const SlidersHorizontal = make(SlidersHorizontalIcon, 'SlidersHorizontal')
 export const Sparkles = make(SparklesIcon, 'Sparkles')
+export const Bold = make(TextBoldIcon, 'Bold')
+export const Italic = make(TextItalicIcon, 'Italic')
+export const Smile = make(SmileIcon, 'Smile')
+export const Stars = make(StarsIcon, 'Stars')
+export const Cloud = make(CloudIcon, 'Cloud')
+export const Swarm = make(SwarmIcon, 'Swarm')
+export const Flame = make(FlameIcon, 'Flame')
+export const Lightbulb = make(LightbulbIcon, 'Lightbulb')
+export const SunMedium = make(SunMediumIcon, 'SunMedium')
 export const SquareArrowOutUpRight = make(SquareArrowOutUpRightIcon, 'SquareArrowOutUpRight')
 export const SquareDashed = make(SquareDashedIcon, 'SquareDashed')
 export const Squirrel = make(SquirrelIcon, 'Squirrel')
@@ -312,6 +331,7 @@ export const UserCog = make(UserCogIcon, 'UserCog')
 export const UserRound = make(UserRoundIcon, 'UserRound')
 export const Users = make(UsersIcon, 'Users')
 export const Wand2 = make(WandSparklesIcon, 'Wand2')
+export const Clean = make(CleanIcon, 'Clean')
 export const Waves = make(WavesIcon, 'Waves')
 export const Workflow = make(WorkflowCircle05Icon, 'Workflow')
 export const Wrench = make(WrenchIcon, 'Wrench')

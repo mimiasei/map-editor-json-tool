@@ -29,7 +29,11 @@ Numbers mark each player's start.
 
 ## Select and copy {#select}
 
-With **Select**: click an object, Shift+click to add, or drag a rectangle or lasso. Ctrl+C copies. Click to stamp the copy, X flips it, R turns it, Esc stops. Delete removes the selection.
+With **Select** the bar is in groups: **Shape** (**Rectangle**, **Lasso**), **Selection** (**Invert**, **Deselect**, **Clear selection**), **Clipboard** (**Copy**, **Paste**, **Turn**, **Scale encounters…**), **Library** and **On the area**. Click an object, Shift+click to add, or drag. Ctrl+C copies; the bar then shows what you paste: X flips, R turns, click places, **Cancel** or Esc stops. Delete removes the selection.
+
+## What to copy {#layers}
+
+The strip under the bar, **What to copy**, has a chip per layer: **Objects**, **Water & elevation**, **Terrain**, **Roads**, **Rivers**, **Zone paint**. **Everything** turns all on. All but **Objects** need a selection area and are dimmed without one. Paste writes only the copied layers, listed under **Will write**. Untested in the game. The arrow at its left folds it to one line that still lists what is copied.
 
 ## Selection area {#area}
 
@@ -51,13 +55,24 @@ The gear next to the zoom buttons sets textures, quality, grid lines and numbers
 
 With a selection area, **Fill area** fills it like Finish the map: it matches how full the ground around it is and continues forests, mountains, roads and rivers from the edge. One undo step. T repeats the last Select action (Fill area, Copy, Turn or Scale) on the current selection.
 
+## Beautify {#beautify}
+
+With a selection, **Beautify** (next to **Fill area**) improves the area by the random map generator's own rules. It adds no treasure, guards, lakes or new roads. One undo step; T repeats it. The **Beautify** tool in the toolbar does the same on whatever you paint with a brush, rectangle or bucket.
+
+- Roads painted twice (bands, ladders, grids) become one line.
+- Scenery, animals, river banks, reeds, bridges and trees at mines, and rocks and trees at the foot of mountains.
+- Single-tile spikes, dry specks in lakes and buried pickups are fixed.
+- **Smooth ground** also repaints bare ground: soft biome seams, small patches, beaches.
+
+Untested in the game. On big maps it can take a minute.
+
 ## Scale encounters {#scale}
 
 **Scale encounters** raises or lowers the strength of many guards at once, by a percentage. It works on the selected encounters, or on all of them. Pick a **Difficulty** to limit it; a preview shows the total value before and after.
 
 ## Library {#library}
 
-**Library** keeps copied areas under a name: copy with **Select**, then save. Paste one later, also in another map. **Export all** and **Import** share them as a file. Objects the loaded game data does not know are left out.
+**Library** keeps copies under a name: copy with **Select**, type a name under **Save current copy**, save. Search the list and paste one, also in another map. **Open** shows them as pictures at 100 % zoom, with filters (**Objects only**...), sorting, rename and **Paste on map**. **Export all** and **Import** share a file. Objects the loaded game data does not know are left out.
 
 ## Map settings {#map-settings}
 

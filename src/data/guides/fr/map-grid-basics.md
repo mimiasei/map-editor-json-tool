@@ -29,7 +29,11 @@ Des numéros marquent le départ de chaque joueur.
 
 ## Sélectionner et copier {#select}
 
-Avec **Sélection** : cliquez sur un objet, Maj+clic pour ajouter, ou tracez un rectangle ou un lasso. Ctrl+C copie. Cliquez pour poser la copie, X la retourne, R la tourne, Échap arrête. Suppr efface la sélection.
+Avec **Sélection**, la barre est en groupes : **Forme** (**Rectangle**, **Lasso**), **Sélection** (**Inverser**, **Désélectionner**), **Presse-papiers** (**Copier**, **Coller**, **Pivoter**, **Ajuster les rencontres…**), **Bibliothèque** et **Sur la zone**. Cliquez sur un objet, Maj+clic pour ajouter, ou tracez. Ctrl+C copie ; la barre montre alors ce que vous collez : X retourne, R tourne, un clic pose, **Annuler** ou Échap arrête. Suppr efface la sélection.
+
+## Que copier {#layers}
+
+Le bandeau sous la barre, **Que copier**, a une pastille par couche : **Objets**, **Eau et altitude**, **Terrain**, **Routes**, **Rivières**, **Peinture de zone**. **Tout** les active toutes. Toutes sauf **Objets** exigent une zone de sélection et sont estompées sans elle. Coller n’écrit que les couches copiées, listées sous **Sera écrit**. Non testé dans le jeu. La flèche à gauche le replie en une ligne qui indique toujours ce qui est copié.
 
 ## Zone de sélection {#area}
 
@@ -51,13 +55,24 @@ L'engrenage à côté des boutons de zoom règle les textures, la qualité, les 
 
 Avec une zone de sélection, **Remplir la zone** la remplit comme « Terminer la carte » : elle s'adapte à la densité alentour et prolonge forêts, montagnes, routes et rivières depuis le bord. Une seule étape d'annulation. T répète la dernière action de **Sélection** (remplir, copier, tourner ou mettre à l'échelle) sur la sélection courante.
 
+## Embellir {#beautify}
+
+Avec une sélection, **Embellir** (à côté de **Remplir la zone**) améliore la zone selon les règles du générateur de cartes aléatoires. Il n'ajoute ni trésors, ni gardes, ni lacs, ni nouvelles routes. Une seule étape d'annulation ; T la répète. L'outil **Embellir** de la barre d'outils fait de même sur ce que vous peignez au pinceau, au rectangle ou au pot de peinture.
+
+- Les routes peintes deux fois (bandes, échelles, grilles) deviennent une seule ligne.
+- Décors, animaux, berges, roseaux, ponts et arbres près des mines, rochers et arbres au pied des montagnes.
+- Les pointes d'une case, les taches sèches dans les lacs et les objets enterrés sont corrigés.
+- **Adoucir le sol** repeint aussi le sol nu : transitions de biomes douces, petites taches, plages.
+
+Non testé dans le jeu. Sur de grandes cartes, cela peut prendre une minute.
+
 ## Ajuster les rencontres {#scale}
 
 **Ajuster les rencontres** augmente ou réduit la force de nombreux gardes d'un pourcentage. Cela agit sur les rencontres sélectionnées ou sur toutes. **Difficulté** restreint le choix ; un aperçu montre la valeur totale avant et après.
 
 ## Bibliothèque {#library}
 
-La **Bibliothèque** garde des zones copiées sous un nom : copiez avec **Sélection**, puis enregistrez. Collez-les plus tard, aussi dans une autre carte. **Tout exporter** et **Importer** les partagent en fichier. Les objets inconnus des données de jeu chargées sont omis.
+La **Bibliothèque** garde des copies sous un nom : copiez avec **Sélection**, saisissez un nom sous **Enregistrer la copie actuelle**, enregistrez. Cherchez dans la liste et collez-en une, aussi dans une autre carte. **Ouvrir** les montre en images à 100 % de zoom, avec filtres (**Objets seulement**...), tri, renommage et **Coller sur la carte**. **Tout exporter** et **Importer** partagent un fichier. Les objets inconnus des données de jeu chargées sont omis.
 
 ## Paramètres de la carte {#map-settings}
 

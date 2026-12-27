@@ -19,6 +19,11 @@ interface SkinManifest {
   sprites: Record<string, SkinSprite>
 }
 
+/** A sprite of the game's hero window (keys start with `hero_`), ready to use as an <img> src. */
+export interface HeroSprite extends SkinSprite {
+  url: string
+}
+
 export interface SkinExtractResult {
   saved: number
   missing: string[]
@@ -32,6 +37,9 @@ export interface SkinProgress {
 
 /** Fired on `window` after a successful extraction, so an active skin re-reads the new sprites. */
 export const UI_SKIN_EXTRACTED_EVENT = 'oe:ui-skin-extracted'
+
+/** The hero window's sprites share the skin's folder and manifest but are not CSS variables (see skinCssVars). */
+const HERO_PREFIX = 'hero_'
 
 /** Bumped when the sprite set changes, so an older extraction counts as "not extracted" and the user is asked to extract again. */
 const SKIN_VERSION = 4
@@ -70,6 +78,15 @@ export function uiSkinBuild(): string | null {
   return manifest?.build ?? null
 }
 
+/**
+ * True when an earlier extraction exists but predates the hero window's newer sprites (mana, movement, specialization
+ * icons, the inline text icons). Never-extracted installs are not nagged: the Game skin is optional, and the hero Game view offers its own button.
+ */
+export async function uiSkinOutdated(): Promise<boolean> {
+  if (!(await loadUiSkin())) return false
+  return !manifest?.sprites[`${HERO_PREFIX}mana`] || !manifest.sprites[`${HERO_PREFIX}texticon_atk`]
+}
+
 /** Extracts the sprites from the game folder, then loads the manifest. Throws the sidecar's message on failure. */
 export async function extractUiSkin(
   gameDir: string,
@@ -94,6 +111,21 @@ export async function extractUiSkin(
 }
 
 /**
+ * The hero window sprites by key, or null when no extraction has them yet (an extraction made before the hero window
+ * was added has the Game skin sprites but not these, so the user is asked to extract again).
+ */
+export async function heroSprites(): Promise<Record<string, HeroSprite> | null> {
+  if (!manifest || !manifest.sprites[`${HERO_PREFIX}back`]) return null
+  const { convertFileSrc } = await import('@tauri-apps/api/core')
+  const dir = await resolveSkinDir()
+  const out: Record<string, HeroSprite> = {}
+  for (const [key, s] of Object.entries(manifest.sprites)) {
+    if (key.startsWith(HERO_PREFIX)) out[key] = { ...s, url: convertFileSrc(`${dir}${key}.png`) }
+  }
+  return out
+}
+
+/**
  * CSS custom properties for every extracted sprite: `--skin-<key>` is the `url(...)`, `--skin-<key>-slice` the
  * `border-image-slice` value (unitless pixels). Keys use dashes (`dropdown_frame` -> `--skin-dropdown-frame`).
  * Null when no skin is available.
@@ -104,6 +136,7 @@ export async function skinCssVars(): Promise<Record<string, string> | null> {
   const dir = await resolveSkinDir()
   const vars: Record<string, string> = {}
   for (const [key, s] of Object.entries(manifest.sprites)) {
+    if (key.startsWith(HERO_PREFIX)) continue
     const name = `--skin-${key.replace(/_/g, '-')}`
     vars[name] = `url("${convertFileSrc(`${dir}${key}.png`)}")`
     vars[`${name}-slice`] = s.border.join(' ')

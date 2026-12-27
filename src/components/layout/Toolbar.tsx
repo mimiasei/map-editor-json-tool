@@ -1161,6 +1161,13 @@ export default function Toolbar({
                 {t('layout.toolbar.menu.tutorials')}
               </DropdownMenuItem>
 
+              {mapGridOpen && (
+                <DropdownMenuItem onClick={() => setTimeout(() => window.dispatchEvent(new Event('oe:image-map')), 0)} title={t('mapGrid.mapGridDialog.loadAnImageAndMap')}>
+                  <ImageIcon className="h-4 w-4 mr-2" />
+                  {t('mapGrid.mapGridDialog.imageMap')}
+                </DropdownMenuItem>
+              )}
+
               <DropdownMenuSeparator />
 
               <DropdownMenuItem onClick={() => setTimeout(() => setLocalizationDialogOpen(true), 0)}>
@@ -1238,10 +1245,6 @@ export default function Toolbar({
                   <DropdownMenuItem onClick={() => setTimeout(() => window.dispatchEvent(new Event('oe:render-objects-open')), 0)}>
                     <ImageIcon className="h-4 w-4 mr-2" />
                     {t('layout.toolbar.menu.renderObjectImages')}
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => setTimeout(handleMapFromImageClick, 0)}>
-                    <AiMagic className="h-4 w-4 mr-2" />
-                    {t('layout.toolbar.menu.mapFromImage')}
                   </DropdownMenuItem>
                   <DropdownMenuItem onClick={() => setTimeout(handleImportH3mClick, 0)}>
                     <FileInput className="h-4 w-4 mr-2" />

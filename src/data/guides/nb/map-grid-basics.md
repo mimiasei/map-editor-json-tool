@@ -29,7 +29,11 @@ Tall markerer starten til hver spiller.
 
 ## Velg og kopier {#select}
 
-Med **Velg**: klikk på et objekt, Shift+klikk for å legge til, eller dra et rektangel eller lasso. Ctrl+C kopierer. Klikk for å sette ned kopien, X speiler den, R dreier den, Esc stopper. Delete fjerner utvalget.
+Med **Velg** er linjen delt i grupper: **Form** (**Rektangel**, **Lasso**), **Utvalg** (**Inverter**, **Fjern utvalg**), **Utklippstavle** (**Kopier**, **Lim inn**, **Roter**, **Skaler møter…**), **Bibliotek** og **På området**. Klikk på et objekt, Shift+klikk for å legge til, eller dra. Ctrl+C kopierer; linjen viser da hva du limer inn: X speiler, R dreier, klikk setter ned, **Avbryt** eller Esc stopper. Delete fjerner utvalget.
+
+## Hva som kopieres {#layers}
+
+Stripen under linjen, **Hva som kopieres**, har en brikke per lag: **Objekter**, **Vann og høyde**, **Terreng**, **Veier**, **Elver**, **Sonemaling**. **Alt** slår alle på. Alle unntatt **Objekter** trenger et utvalgsområde og er nedtonet uten. Innliming skriver bare de kopierte lagene, listet under **Skrives**. Ikke testet i spillet. Pilen til venstre bretter den sammen til én linje som fortsatt viser hva som kopieres.
 
 ## Utvalgsområde {#area}
 
@@ -51,13 +55,24 @@ Tannhjulet ved siden av zoomknappene styrer teksturer, kvalitet, rutenettlinjer 
 
 Med et valgt område fyller **Fyll område** det som «Fullfør kartet»: det tilpasser seg hvor fullt terrenget rundt er, og fortsetter skoger, fjell, veier og elver fra kanten. Ett angretrinn. T gjentar siste handling i **Velg** (fyll, kopier, roter eller skaler) på gjeldende utvalg.
 
+## Forskjønn {#beautify}
+
+Med et utvalg forbedrer **Forskjønn** (ved siden av **Fyll område**) området etter reglene til tilfeldig kartgenerator. Det legger ikke til skatter, vakter, innsjøer eller nye veier. Ett angresteg; T gjentar det. Verktøyet **Forskjønn** i verktøylinjen gjør det samme med det du maler med pensel, rektangel eller malebøtte.
+
+- Veier malt to ganger (bånd, stiger, rutenett) blir én linje.
+- Landskap, dyr, elvebredder, siv, broer og trær ved gruver, og stein og trær ved foten av fjell.
+- Enkeltrute-spisser, tørre flekker i innsjøer og nedgravde plukkobjekter rettes.
+- **Myk bakke** maler også om bar bakke: myke biomoverganger, små flekker, strender.
+
+Ikke testet i spillet. På store kart kan det ta et minutt.
+
 ## Skaler møter {#scale}
 
 **Skaler møter** øker eller reduserer styrken til mange voktere om gangen, med en prosent. Det virker på de valgte møtene, eller på alle. **Vanskelighetsgrad** avgrenser; en forhåndsvisning viser samlet verdi før og etter.
 
 ## Bibliotek {#library}
 
-**Bibliotek** lagrer kopierte områder under et navn: kopier med **Velg**, og lagre. Lim inn senere, også i et annet kart. **Eksporter alle** og **Importer** deler dem som en fil. Objekter de innlastede spilldataene ikke kjenner, utelates.
+**Bibliotek** lagrer kopier under et navn: kopier med **Velg**, skriv et navn under **Lagre gjeldende kopi**, lagre. Søk i listen og lim inn en, også i et annet kart. **Åpne** viser dem som bilder i 100 % zoom, med filtre (**Bare objekter**...), sortering, omdøping og **Lim inn på kartet**. **Eksporter alle** og **Importer** deler en fil. Objekter de innlastede spilldataene ikke kjenner, utelates.
 
 ## Kartinnstillinger {#map-settings}
 

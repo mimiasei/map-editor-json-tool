@@ -29,7 +29,7 @@ import type { GameCatalog } from '@/lib/catalog/types'
 import {computeFootprintTiles, entranceGroups, isFootprintInBounds} from './footprint'
 import { groupOf } from './tile-index'
 import { buildBlockedTileSet, footprintOnFlatGround } from './passability'
-import { entranceApproachNodes, findBlockedEntrancePlacements, type BlockedEntrancePlacement } from './entrance-validation'
+import { entranceApproachIndex, findBlockedEntrancePlacements, type BlockedEntrancePlacement } from './entrance-validation'
 import { wouldCutPassage } from './relocate'
 
 export interface EntranceAutoFixDeletion {
@@ -118,6 +118,7 @@ export function computeEntranceAutoFix(
     }
   }
 
+  const approachIndex = entranceApproachIndex(context, catalog)
   const deletions: EntranceAutoFixDeletion[] = []
   const relocations: EntranceAutoFixRelocation[] = []
   const unresolved: BlockedEntrancePlacement[] = []
@@ -179,7 +180,7 @@ export function computeEntranceAutoFix(
         const blockerGroup = groupOf(blocker, catalog)
         if (blockerGroup === 'artifacts' || blockerGroup === 'resources') {
           const blockerTemplate = catalogById.get(blocker.sid)
-          const target = findNearbyFreeTile(blocker, blockerTemplate, context, catalog, claimedDestinations)
+          const target = findNearbyFreeTile(blocker, blockerTemplate, context, catalog, claimedDestinations, approachIndex)
           if (target !== null) {
             claimNode(target, blockerTemplate, sizeX, claimedDestinations, blocker.rotation)
             relocations.push({ id: blocker.id, sid: blocker.sid, fromNode: blocker.node, toNode: target })
@@ -198,7 +199,7 @@ export function computeEntranceAutoFix(
     // instead of being left permanently blocked.
     if (PLAYER_START_SIDS.has(violation.sid)) { unresolved.push(violation); continue }
 
-    const relocated = findRelocationTarget(violation, template, context, catalog, claimedDestinations)
+    const relocated = findRelocationTarget(violation, template, context, catalog, claimedDestinations, approachIndex)
     if (relocated) {
       claimNode(relocated, template, sizeX, claimedDestinations, violation.rotation)
       relocations.push({ id: violation.id, sid: violation.sid, fromNode: violation.node, toNode: relocated })
@@ -254,6 +255,7 @@ function findNearbyFreeTile(
   context: EntranceAutoFixContext,
   catalog: GameCatalog | null,
   claimedDestinations: Set<number>,
+  approachIndex: ReturnType<typeof entranceApproachIndex>,
 ): number | null {
   const { sizeX, sizeZ } = context
   const blocked = buildBlockedTileSet(
@@ -262,11 +264,10 @@ function findNearbyFreeTile(
   )
 
   // Never into another object's entrance or approach ring: that would just block a different (or the same) entrance.
-  const approach = entranceApproachNodes(context, catalog, obj.key)
   const isValidCandidate = (x: number, z: number): boolean => {
     const cells = computeFootprintTiles(template, x, z, obj.rotation)
     if (!isFootprintInBounds(cells, sizeX, sizeZ) || !footprintOnFlatGround(cells, context)) return false
-    if (!cells.every((cell) => cell.value !== 1 || (!blocked.has(cell.z * sizeX + cell.x) && !claimedDestinations.has(cell.z * sizeX + cell.x) && !approach.has(cell.z * sizeX + cell.x)))) return false
+    if (!cells.every((cell) => cell.value !== 1 || (!blocked.has(cell.z * sizeX + cell.x) && !claimedDestinations.has(cell.z * sizeX + cell.x) && !approachIndex.claimedByOthers(obj.key, cell.z * sizeX + cell.x)))) return false
     // Not into a corridor (relocate.ts wouldCutPassage).
     return !wouldCutPassage(cells.filter((c) => c.value === 1).map((c) => c.z * sizeX + c.x), (n) => blocked.has(n) || claimedDestinations.has(n), sizeX, sizeZ)
   }
@@ -305,6 +306,7 @@ function findRelocationTarget(
   context: EntranceAutoFixContext,
   catalog: GameCatalog | null,
   claimedDestinations: Set<number>,
+  approachIndex: ReturnType<typeof entranceApproachIndex>,
 ): number | null {
   const { sizeX, sizeZ } = context
   const blocked = buildBlockedTileSet(
@@ -313,13 +315,12 @@ function findRelocationTarget(
   )
   const isBlocked = (n: number) => blocked.has(n) || claimedDestinations.has(n)
   // Not onto another object's entrance or approach ring either: that frees this entrance by closing someone else's (a portal moved onto a city's entrance).
-  const approach = entranceApproachNodes(context, catalog, `0:${violation.id}`)
 
   const isValidCandidate = (x: number, z: number): boolean => {
     const cells = computeFootprintTiles(template, x, z, violation.rotation)
     if (!isFootprintInBounds(cells, sizeX, sizeZ) || !footprintOnFlatGround(cells, context)) return false
     for (const cell of cells) {
-      if (cell.value === 1 && (isBlocked(cell.z * sizeX + cell.x) || approach.has(cell.z * sizeX + cell.x))) return false
+      if (cell.value === 1 && (isBlocked(cell.z * sizeX + cell.x) || approachIndex.claimedByOthers(`0:${violation.id}`, cell.z * sizeX + cell.x))) return false
     }
     if (!entranceGroups(cells, sizeX, sizeZ).some((g) => !isBlocked(g.entranceNode) && ![...g.protectedNodes].some((n) => isBlocked(n)))) return false
     return !wouldCutPassage(cells.filter((c) => c.value === 1).map((c) => c.z * sizeX + c.x), isBlocked, sizeX, sizeZ)

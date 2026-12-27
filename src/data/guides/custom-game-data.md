@@ -16,6 +16,10 @@ Each editor can clone a real entry (every field starts from its values) under a 
 
 A custom hero has a faction, class type, start level, skills, spells, squad and **Starting artifacts**. Artifacts are given by a generated quest on the first turn. For a hero made by a spawn action, they are given right after the spawn.
 
+## Game view of a hero {#hero-game-view}
+
+The editor has two views, switched at the top right. **Form** shows every field in cards. **Game view** shows the game's own hero window: click the portrait, a unit, a skill, an artifact or a stat to change it, and the spell book button for start spells. The graphics come from the same extraction as **Game skin**; if they are missing, Game view offers to extract them. Fields the window has no place for (ID, text ids, cost, biome) are in **Form**.
+
 ## Objects {#objects}
 
 A custom object borrows the look of a real **Base object** and its size, pivot and interaction cells, so a hero can trigger it by standing on a green cell. Its **Native behavior** comes from the object it clones.

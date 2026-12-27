@@ -1,6 +1,6 @@
 import { localName } from '@/lib/catalog/local-name'
 import { useState, useMemo, useRef } from 'react'
-import { ENTITY_REGISTRIES } from '@/schema/entities'
+import { ENTITY_REGISTRIES, toTitleCase } from '@/schema/entities'
 import type { EntityCategory, EntityEntry } from '@/schema/entities'
 import { useCatalogStore } from '@/store/useCatalogStore'
 import { useScenarioStore } from '@/store/useScenarioStore'
@@ -8,6 +8,7 @@ import type { CatalogMapObject } from '@/lib/catalog/types'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover'
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import {
   Command,
   CommandEmpty,
@@ -21,6 +22,9 @@ import { CatalogIcon, PortraitThumb, heroPortraitPath } from '@/lib/catalog/thum
 import HeroPickerDialog from '@/components/catalog/HeroPickerDialog'
 import SquadPickerDialog from '@/components/catalog/SquadPickerDialog'
 import { humanizeFxId } from '@/lib/vfx-options'
+import { describeArtifactEffects, summarizeArtifactEffects } from '@/lib/artifact-effects'
+import GridPicker from '@/components/common/GridPicker'
+import { plainGameText } from '@/components/common/GameText'
 import { useTranslation } from 'react-i18next'
 import i18n from '@/lib/i18n'
 
@@ -36,6 +40,8 @@ interface Props {
    *  objects that have a matching objects_logic entry" — CustomObjectEditorDialog's
    *  from-scratch native-behavior picker). Undefined means no restriction. */
   restrictToIds?: Set<string>
+  /** Ids that are taken already and are left out of the choices (a hero can hold an artifact only once). */
+  excludeIds?: string[]
   /** Group results by each entry's `group` label (map objects: their
    *  catalog category, e.g. "Decoration"/"Interactive"/"Artifact" — see
    *  MAP_OBJECT_CATEGORY_GROUP_LABELS) and sort both the groups and the
@@ -45,6 +51,8 @@ interface Props {
   groupByCategory?: boolean
   /** Choices listed before the category's own entries (the Random choice of a squad picker). */
   extraEntries?: EntityEntry[]
+  /** Show the choices as the grid picker (large cards, paged) instead of the plain list. Used by the custom hero, artifact, object and buff tools. */
+  grid?: boolean
 }
 
 // Excludes any id that looks campaign/tutorial-specific — used by the vfx/
@@ -65,7 +73,7 @@ const mapObjectCategoryLabel = (category: CatalogMapObject['category']): string 
 
 // ─── Hook: build the entry list from catalog or static fallback ───────────────
 
-function useCatalogEntries(category: EntityCategory): EntityEntry[] {
+export function useCatalogEntries(category: EntityCategory): EntityEntry[] {
   const catalog = useCatalogStore((s) => s.catalog)
   // Custom artifacts (issue #150) aren't part of the Core.zip-built catalog —
   // they're scenario-local, so their display name resolves against this
@@ -89,15 +97,25 @@ function useCatalogEntries(category: EntityCategory): EntityEntry[] {
 
     switch (category) {
       case 'hero':
-        return [...catalog.heroes.map((h) => ({ id: h.id, label: localName(catalog, 'heroes', h), icon: h.icon })), ...customHeroEntries()]
+        return [...catalog.heroes.map((h) => ({ id: h.id, label: localName(catalog, 'heroes', h), icon: h.icon, detail: [h.fraction && toTitleCase(h.fraction), h.classType && toTitleCase(h.classType)].filter(Boolean).join(' · ') || undefined })), ...customHeroEntries()]
       case 'creature':
-        return catalog.creatures.map((c) => ({ id: c.id, label: localName(catalog, 'creatures', c), icon: c.icon }))
+        return catalog.creatures.map((c) => ({ id: c.id, label: localName(catalog, 'creatures', c), icon: c.icon, group: c.fraction ? (catalog.factions.find((f) => f.id === c.fraction)?.name ?? toTitleCase(c.fraction)) : undefined }))
       case 'artifact': {
-        const real = catalog.artifacts.map((a) => ({ id: a.id, label: localName(catalog, 'artifacts', a), icon: a.icon }))
+        // The card shows what the artifact grants (its bonuses), falling back to rarity and slot for the few without any.
+        const names = {
+          spell: (id: string) => { const sp = catalog.spells.find((x) => x.id === id); return sp ? localName(catalog, 'spells', sp) : id },
+          skill: (id: string) => { const sk = catalog.skills.find((x) => x.id === id); return sk ? localName(catalog, 'skills', sk) : id },
+        }
+        const real = catalog.artifacts.map((a) => ({
+          id: a.id,
+          label: localName(catalog, 'artifacts', a),
+          icon: a.icon,
+          detail: summarizeArtifactEffects(describeArtifactEffects(a.raw, names)) || [a.rarity && toTitleCase(a.rarity), a.slot && toTitleCase(a.slot)].filter(Boolean).join(' · ') || undefined,
+        }))
         const custom = Object.values(customArtifacts).map((def) => {
           const nameSid = typeof def.template.name === 'string' ? def.template.name : def.id
           const icon = typeof def.template.icon === 'string' ? def.template.icon : undefined
-          return { id: def.id, label: localization[nameSid] ?? nameSid, icon }
+          return { id: def.id, label: localization[nameSid] ?? nameSid, icon, detail: summarizeArtifactEffects(describeArtifactEffects(def.template, names)) || undefined }
         })
         return [...real, ...custom]
       }
@@ -129,10 +147,16 @@ function useCatalogEntries(category: EntityCategory): EntityEntry[] {
         return catalog.mapObjects
           .filter((o) => o.category === 'environments' && !CAMPAIGN_OR_TUTORIAL_ID.test(o.id))
           .map((o) => ({ id: o.id, label: localName(catalog, 'mapObjects', o), icon: o.icon }))
-      case 'spell':
-        return catalog.spells.map((s) => ({ id: s.id, label: localName(catalog, 'spells', s), icon: s.icon }))
+      case 'spell': {
+        // Several real spells share one name and icon (the Summon Avatar ones exist per faction: bonus_magic_astral_summon_2,
+        // _unfrozen_2, _nature_2), so those cards show the id to tell them apart.
+        const nameCount = new Map<string, number>()
+        for (const s of catalog.spells) nameCount.set(s.name, (nameCount.get(s.name) ?? 0) + 1)
+        return catalog.spells.map((s) => ({ id: s.id, label: localName(catalog, 'spells', s), icon: s.icon, group: s.school ? (SPELL_SCHOOL_NAMES[s.school] ?? toTitleCase(s.school)) : undefined, detail: (nameCount.get(s.name) ?? 0) > 1 ? s.id : undefined, description: s.description }))
+      }
       case 'skill':
-        return catalog.skills.map((s) => ({ id: s.id, label: localName(catalog, 'skills', s), icon: s.icon }))
+        // The skill's own text tells apart the entries that share a name (the pseudo "Attribute Bonus" skills).
+        return catalog.skills.map((s) => ({ id: s.id, label: localName(catalog, 'skills', s), icon: s.icon, detail: s.description ? plainGameText(s.description) : undefined }))
       case 'buff': {
         const real = catalog.buffs.map((b) => ({ id: b.id, label: localName(catalog, 'buffs', b), icon: b.icon }))
         const custom = Object.values(customBuffs).map((def) => {
@@ -216,7 +240,10 @@ function renderEntityItem(entry: EntityEntry, onChange: (value: string) => void,
  * Display format: "Entity Name" visible, ID written to JSON.
  * Free-text entry is always accepted for forward-compatibility.
  */
-export default function EntityCombobox({ value, onChange, category, placeholder, restrictToIds, groupByCategory, extraEntries }: Props) {
+// The game's own names for the spell schools (ui.json: "Daylight Magic", "Nightshade Magic", "Arcane Magic", "Primal Magic").
+const SPELL_SCHOOL_NAMES: Record<string, string> = { day: 'Daylight', night: 'Nightshade', space: 'Arcane', primal: 'Primal', neutral: 'Neutral' }
+
+export default function EntityCombobox({ value, onChange, category, placeholder, restrictToIds, excludeIds, groupByCategory, extraEntries, grid }: Props) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const [filterOpen, setFilterOpen] = useState(false)
@@ -248,8 +275,8 @@ export default function EntityCombobox({ value, onChange, category, placeholder,
   )
 
   const restricted = useMemo(
-    () => (restrictToIds ? filteredByMapFilter.filter((e) => restrictToIds.has(e.id)) : filteredByMapFilter),
-    [filteredByMapFilter, restrictToIds],
+    () => filteredByMapFilter.filter((e) => (!restrictToIds || restrictToIds.has(e.id)) && !excludeIds?.includes(e.id)),
+    [filteredByMapFilter, restrictToIds, excludeIds],
   )
 
   const filtered = useMemo(() => {
@@ -310,19 +337,24 @@ export default function EntityCombobox({ value, onChange, category, placeholder,
     <>
       <div className="flex items-center gap-1.5">
         {heroPortrait}
-        <Popover open={open} onOpenChange={setOpen}>
+        {/* The grid browser is a dialog in the middle of the window, never a list hanging off the field (it ran off the screen from the lower rows). */}
+        <Popover open={open && !grid} onOpenChange={setOpen}>
           <div className="relative flex-1 min-w-0">
             <PopoverAnchor asChild>
               <Input
                 ref={inputRef}
-                value={value}
+                value={grid ? (allEntries.find((e) => e.id === value)?.label ?? value) : value}
+                // In the grid mode the field only shows the choice (by its display name, the id when the entry is unknown); picking and searching happen in the dialog.
+                readOnly={grid}
+                onClick={grid ? () => setOpen(true) : undefined}
+                onKeyDown={grid ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setOpen(true) } } : undefined}
                 onChange={(e) => {
                   onChange(e.target.value)
                   setOpen(true)
                 }}
-                onFocus={() => setOpen(true)}
+                onFocus={grid ? undefined : () => setOpen(true)}
                 placeholder={placeholder}
-                className={`h-7 text-xs ${
+                className={`h-7 text-xs ${grid ? 'cursor-pointer' : ''} ${
                   category === 'mapObject' ? (value ? 'pr-20' : 'pr-14') : value ? 'pr-14' : 'pr-7'
                 }`}
               />
@@ -462,6 +494,20 @@ export default function EntityCombobox({ value, onChange, category, placeholder,
             </Command>
           </PopoverContent>
         </Popover>
+        {grid && (
+          <Dialog open={open} onOpenChange={setOpen}>
+            <DialogContent className="max-h-[calc(100vh-24px)] w-[min(660px,calc(100vw-24px))] max-w-none overflow-y-auto p-3">
+              <DialogTitle className="sr-only">{placeholder ?? category}</DialogTitle>
+              <GridPicker
+                entries={restricted}
+                value={value}
+                onPick={onChange}
+                close={() => setOpen(false)}
+                hideClose
+              />
+            </DialogContent>
+          </Dialog>
+        )}
       </div>
 
       {/* Hero picker. Hero mode (the default) lists only primary hero tiles, so heroId is

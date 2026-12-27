@@ -30,8 +30,11 @@
 // picker lets the user borrow any real artifact's mesh — same "visual
 // decoupled from behavior" idea Custom Map Objects' from-scratch mode uses.
 
+import { seedLocalizedField } from '@/lib/clone-texts'
+import { describeArtifactEffects } from '@/lib/artifact-effects'
+import GameText from '@/components/common/GameText'
 import { localName, localNameById } from '@/lib/catalog/local-name'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import {
   Dialog,
   DialogContent,
@@ -50,7 +53,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { AlertTriangle, Loader2 } from '@/components/ui/icons'
+import { AlertTriangle, Check, ChevronRight, Loader2 } from '@/components/ui/icons'
 import EntityCombobox from '@/components/common/EntityCombobox'
 import { ENTITY_REGISTRIES } from '@/schema/entities'
 import { CatalogIcon } from '@/lib/catalog/thumbnails'
@@ -105,6 +108,18 @@ const SCRATCH_ARTIFACT_BASE: Record<string, unknown> = {
   rewardForDestroy: 0,
   slot_: SLOT_OPTIONS[0],
   upgradeDescription: '',
+}
+
+function ArtifactSection({ title, info, children }: { title: string; info?: string; children: ReactNode }) {
+  return (
+    <section className="space-y-3 rounded-xl border border-border bg-card p-[18px]">
+      <div className="flex items-center gap-1">
+        <h3 className="text-sm font-semibold">{title}</h3>
+        {info && <FieldInfo text={info} />}
+      </div>
+      {children}
+    </section>
+  )
 }
 
 export default function CustomArtifactEditorDialog({
@@ -203,8 +218,8 @@ export default function CustomArtifactEditorDialog({
   // readyToEdit (not templateBase directly) so scratch mode's synthetic base
   // seeds the form immediately, same as clone mode picking a real one.
   if (open && templateBase && readyToEdit && !initialized) {
-    nameField.reset(previousNameSid, previousNameSid ? (localization[previousNameSid] ?? '') : '')
-    descField.reset(previousDescSid, previousDescSid ? (localization[previousDescSid] ?? '') : '')
+    seedLocalizedField(nameField, previousNameSid, localization, catalog?.coreTexts, !!existingDefinition, baseCatalogArtifact?.name)
+    seedLocalizedField(descField, previousDescSid, localization, catalog?.coreTexts, !!existingDefinition)
     narrativeField.reset(previousNarrativeSid, previousNarrativeSid ? (localization[previousNarrativeSid] ?? '') : '')
     upgradeDescField.reset(previousUpgradeDescSid, previousUpgradeDescSid ? (localization[previousUpgradeDescSid] ?? '') : '')
     setIcon(str(templateBase.icon, baseCatalogArtifact?.icon ?? ''))
@@ -349,41 +364,70 @@ export default function CustomArtifactEditorDialog({
 
   const iconBrowserOptions = (catalog?.artifacts ?? []).map((a) => ({ id: a.icon, label: a.name }))
 
+  const typeNames = {
+    spell: (sid: string) => { const sp = catalog?.spells.find((x) => x.id === sid); return sp ? localName(catalog, 'spells', sp) : sid },
+    skill: (sid: string) => { const sk = catalog?.skills.find((x) => x.id === sid); return sk ? localName(catalog, 'skills', sk) : sid },
+  }
+  const previewEffects = describeArtifactEffects({ bonuses }, typeNames)
+  const sidRow = (label: string, field: { sidValue: string; handleSidChange: (v: string) => void }) => (
+    <div className="space-y-1">
+      <Label className="text-[11px] text-muted-foreground">{label}</Label>
+      <Input value={field.sidValue} onChange={(e) => field.handleSidChange(e.target.value)} className="h-8 font-mono text-xs" />
+    </div>
+  )
+
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!saving) onOpenChange(o) }}>
       <DialogContent
-        className="max-w-lg max-h-[85vh] overflow-y-auto"
+        className="flex max-h-[92vh] w-[min(920px,calc(100vw-24px))] max-w-none flex-col gap-0 overflow-hidden p-0"
         onPointerDownOutside={(e) => e.preventDefault()}
       >
-        <DialogHeader>
-          <DialogTitle>{existingDefinition ? t('tree.customArtifactEditorDialog.editCustomArtifact') : t('tree.customArtifactEditorDialog.newCustomArtifact')}</DialogTitle>
-        </DialogHeader>
-
-        <div className="space-y-4">
-          <p className="text-xs text-muted-foreground">
-            {t('tree.customArtifactEditorDialog.clonesARealArtifactsDefinition')}
-          </p>
-
-          <div className="space-y-1.5">
-            <div className="flex items-center gap-1">
-              <Label>{t('shared.mode')}</Label>
-              <FieldInfo text={t('tree.customArtifactEditorDialog.cloneOneArtifactEveryField')} />
+        <DialogHeader className="space-y-3 px-6 pb-4 pr-14 pt-5 text-left">
+          <DialogTitle className="text-xl">{existingDefinition ? t('tree.customArtifactEditorDialog.editCustomArtifact') : t('tree.customArtifactEditorDialog.newCustomArtifact')}</DialogTitle>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
+              {mode === 'clone' && sourceArtifactId ? (
+                <>
+                  <Trans i18nKey={existingDefinition ? 'shared.basedOnCustomized' : 'shared.basedOn'} values={{ name: baseDisplayName }} components={{ v: <span className="font-medium text-foreground" /> }} />
+                  <button
+                    type="button"
+                    onClick={handleChangeBase}
+                    className="flex shrink-0 items-center gap-1.5 rounded-full border border-border bg-card py-0.5 pl-1 pr-2.5 hover:bg-accent"
+                    title={t('tree.customArtifactEditorDialog.clickToChangeTheBase')}
+                  >
+                    <CatalogIcon iconId={baseCatalogArtifact?.icon} name={baseDisplayName} size={20} />
+                    <span className="font-semibold text-primary">{t('mapGrid.mapGridDialog.change')}</span>
+                  </button>
+                </>
+              ) : readyToEdit ? t('tree.customArtifactEditorDialog.buildingFromScratchItemStats') : null}
             </div>
-            <div className="flex gap-1.5">
-              <Button type="button" aria-pressed={mode === 'clone'} variant={mode === 'clone' ? 'default' : 'outline'} size="sm" className="h-7 text-xs" onClick={() => setMode('clone')}>
-                {t('tree.customArtifactEditorDialog.cloneOneArtifact')}
-              </Button>
-              <Button
+            <div className="flex items-center gap-1 rounded-lg bg-muted p-0.5" role="group" aria-label={t('shared.mode')}>
+              <button
                 type="button"
-                aria-pressed={mode === 'scratch'} variant={mode === 'scratch' ? 'default' : 'outline'}
-                size="sm"
-                className="h-7 text-xs"
+                aria-pressed={mode === 'clone'}
+                onClick={() => setMode('clone')}
+                className={`rounded-md px-3 py-1.5 text-xs ${mode === 'clone' ? 'border border-border bg-card font-semibold shadow-sm' : 'font-medium text-muted-foreground hover:text-foreground'}`}
+              >
+                {t('tree.customArtifactEditorDialog.cloneOneArtifact')}
+              </button>
+              <button
+                type="button"
+                aria-pressed={mode === 'scratch'}
                 onClick={() => { setMode('scratch'); setSourceArtifactId(''); setSourcePickerValue('') }}
+                className={`rounded-md px-3 py-1.5 text-xs ${mode === 'scratch' ? 'border border-border bg-card font-semibold shadow-sm' : 'font-medium text-muted-foreground hover:text-foreground'}`}
               >
                 {t('shared.buildFromScratch')}
-              </Button>
+              </button>
             </div>
           </div>
+        </DialogHeader>
+
+        <div className="flex-1 space-y-4 overflow-y-auto px-6 pb-5">
+          {!readyToEdit && (
+            <p className="text-xs text-muted-foreground">
+              {t('tree.customArtifactEditorDialog.clonesARealArtifactsDefinition')}
+            </p>
+          )}
 
           {mode === 'clone' && !sourceArtifactId && (
             <div className="space-y-1.5">
@@ -391,7 +435,7 @@ export default function CustomArtifactEditorDialog({
                 <Label>{t('tree.customArtifactEditorDialog.baseArtifact')}</Label>
                 <FieldInfo text={t('tree.customArtifactEditorDialog.theRealArtifactWhoseDefinition')} />
               </div>
-              <EntityCombobox
+              <EntityCombobox grid
                 value={sourcePickerValue}
                 onChange={handlePickSource}
                 category="artifact"
@@ -420,7 +464,7 @@ export default function CustomArtifactEditorDialog({
                   </button>
                 </div>
               ) : (
-                <EntityCombobox
+                <EntityCombobox grid
                   value={groundVisualPickerValue}
                   onChange={handlePickGroundVisual}
                   category="artifact"
@@ -440,53 +484,68 @@ export default function CustomArtifactEditorDialog({
           )}
 
           {readyToEdit && (
-            <>
-              <div className="flex items-center justify-between gap-2">
-                <p className="text-xs text-muted-foreground">
-                  {mode === 'clone' && sourceArtifactId ? (
-                    <Trans i18nKey={existingDefinition ? 'shared.basedOnCustomized' : 'shared.basedOn'} values={{ name: baseDisplayName }} components={{ v: <span className="font-medium text-foreground" /> }} />
-                  ) : (
-                    t('tree.customArtifactEditorDialog.buildingFromScratchItemStats')
-                  )}
-                </p>
-                {mode === 'clone' && sourceArtifactId && (
-                  <button
-                    type="button"
-                    onClick={handleChangeBase}
-                    className="shrink-0 rounded border border-transparent p-0.5 hover:border-border hover:bg-accent"
-                    title={t('tree.customArtifactEditorDialog.clickToChangeTheBase')}
-                  >
-                    <CatalogIcon iconId={baseCatalogArtifact?.icon} name={baseDisplayName} size={24} />
-                  </button>
-                )}
-              </div>
-
-              <div className="space-y-1.5">
-                <div className="flex items-center gap-1">
-                  <Label>{t('shared.icon')}</Label>
-                  <FieldInfo text={t('tree.customArtifactEditorDialog.the2DIconShownIn')} />
+            <div className="grid gap-5 md:grid-cols-[280px_minmax(0,1fr)]">
+              {/* ── Left: what the item will look like, its icon, the technical fields ── */}
+              <div className="space-y-3.5">
+                <div className="space-y-2">
+                  <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">{t('tree.customArtifactEditorDialog.livePreview')}</p>
+                  <div className="space-y-3 rounded-xl bg-[#1b1d33] p-4 text-[#e6e8fa]">
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-[60px] w-[60px] shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#c9a64e] bg-[#33365a]">
+                        <CatalogIcon iconId={icon} name={baseDisplayName} size={56} />
+                      </div>
+                      <div className="min-w-0 space-y-1.5">
+                        <p className="break-words text-[15px] font-semibold leading-tight text-[#e8c766]">{nameField.trimmedText || '—'}</p>
+                        <div className="flex flex-wrap gap-1.5 text-[11px] font-medium">
+                          <span className="rounded-full bg-[#33365a] px-2 py-0.5 text-[#e8c766]">{rarityName(rarity.charAt(0).toUpperCase() + rarity.slice(1))}</span>
+                          <span className="rounded-full bg-[#33365a] px-2 py-0.5 text-[#c9ccee]">{slot}</span>
+                        </div>
+                      </div>
+                    </div>
+                    {(previewEffects.length > 0 || descField.trimmedText) && <div className="h-px bg-[#3a3d63]" />}
+                    {previewEffects.length > 0 && (
+                      <ul className="space-y-1 text-xs font-medium">
+                        {previewEffects.map((e, i) => (
+                          <li key={i} className="flex gap-2"><span className="text-[#c9a64e]">•</span><span>{e.amount ? `${e.label} ${e.amount}` : e.label}</span></li>
+                        ))}
+                      </ul>
+                    )}
+                    {descField.trimmedText && <p className="text-xs text-[#a9add6]"><GameText text={descField.trimmedText} onDark /></p>}
+                  </div>
                 </div>
+
                 <button
                   type="button"
                   onClick={() => setIconBrowserOpen(true)}
-                  className="flex items-center gap-2 rounded-md border border-border p-2 hover:bg-accent/50"
+                  className="flex w-full items-center gap-3 rounded-xl border border-border bg-card p-3.5 text-left hover:bg-accent/50"
+                  title={t('tree.customArtifactEditorDialog.the2DIconShownIn')}
                 >
-                  <CatalogIcon iconId={icon} name={baseDisplayName} size={32} />
-                  <span className="text-xs text-muted-foreground">{t('shared.clickToChange')}</span>
+                  <CatalogIcon iconId={icon} name={baseDisplayName} size={44} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-semibold">{t('shared.icon')}</span>
+                    <span className="block text-[11px] text-muted-foreground">{t('shared.clickToChange')}</span>
+                  </span>
                 </button>
-              </div>
 
-              <div className="space-y-1.5">
-                <div className="flex items-center gap-1">
-                  <Label htmlFor="artifact-editor-id">{t('shared.id')}</Label>
-                  <FieldInfo text={t('tree.customArtifactEditorDialog.theUniqueIdThisCustom')} />
-                </div>
-                <Input
-                  id="artifact-editor-id"
-                  value={id}
-                  onChange={(e) => setId(e.target.value)}
-                  className="font-mono"
-                />
+                <details className="group rounded-xl border border-border bg-card p-3.5">
+                  <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-semibold">
+                    {t('tree.customArtifactEditorDialog.advanced')}
+                    <ChevronRight className="h-4 w-4 text-muted-foreground transition-transform group-open:rotate-90" />
+                  </summary>
+                  <div className="mt-3 space-y-3">
+                    <div className="space-y-1.5">
+                      <div className="flex items-center gap-1">
+                        <Label htmlFor="artifact-editor-id">{t('shared.id')}</Label>
+                        <FieldInfo text={t('tree.customArtifactEditorDialog.theUniqueIdThisCustom')} />
+                      </div>
+                      <Input id="artifact-editor-id" value={id} onChange={(e) => setId(e.target.value)} className="h-8 font-mono text-xs" />
+                    </div>
+                    {sidRow(t('shared.namingSID'), nameField)}
+                    {sidRow(t('shared.descriptionSID'), descField)}
+                    {sidRow(t('tree.customArtifactEditorDialog.narrativeDescriptionSID'), narrativeField)}
+                    {sidRow(t('tree.customArtifactEditorDialog.upgradeDescriptionSID'), upgradeDescField)}
+                  </div>
+                </details>
                 {idTaken && (
                   <Alert variant="destructive">
                     <AlertTriangle className="h-4 w-4" />
@@ -495,142 +554,152 @@ export default function CustomArtifactEditorDialog({
                 )}
               </div>
 
-              <LocalizedTextField
-                idPrefix="artifact-editor-name"
-                managedSidLabel={t('shared.namingSID')}
-                unmanagedLabel={t('tree.customArtifactEditorDialog.artifactNameWrittenDirectlyNo')}
-                textLabel={t('tree.customArtifactEditorDialog.artifactNameText')}
-                sidValue={nameField.sidValue}
-                textValue={nameField.textValue}
-                autoManageLoc
-                onSidChange={nameField.handleSidChange}
-                onTextChange={nameField.handleTextChange}
-                isDuplicate={nameField.trimmedSid !== previousNameSid && nameField.trimmedSid !== '' && existingSids.includes(nameField.trimmedSid)}
-                showFirstTimeNote={!previousNameSid}
-              />
-              <LocalizedTextField
-                idPrefix="artifact-editor-desc"
-                managedSidLabel={t('shared.descriptionSID')}
-                unmanagedLabel={t('tree.customArtifactEditorDialog.descriptionWrittenDirectlyNoLocalization')}
-                textLabel={t('shared.descriptionText')}
-                sidValue={descField.sidValue}
-                textValue={descField.textValue}
-                autoManageLoc
-                onSidChange={descField.handleSidChange}
-                onTextChange={descField.handleTextChange}
-                isDuplicate={descField.trimmedSid !== previousDescSid && descField.trimmedSid !== '' && existingSids.includes(descField.trimmedSid)}
-                optional
-                bordered
-              />
-              <LocalizedTextField
-                idPrefix="artifact-editor-narrative"
-                managedSidLabel={t('tree.customArtifactEditorDialog.narrativeDescriptionSID')}
-                unmanagedLabel={t('tree.customArtifactEditorDialog.narrativeDescriptionWrittenDirectlyNo')}
-                textLabel={t('tree.customArtifactEditorDialog.narrativeDescriptionText')}
-                sidValue={narrativeField.sidValue}
-                textValue={narrativeField.textValue}
-                autoManageLoc
-                onSidChange={narrativeField.handleSidChange}
-                onTextChange={narrativeField.handleTextChange}
-                isDuplicate={narrativeField.trimmedSid !== previousNarrativeSid && narrativeField.trimmedSid !== '' && existingSids.includes(narrativeField.trimmedSid)}
-                optional
-                bordered
-              />
+              {/* ── Right: the form, in sections ── */}
+              <div className="min-w-0 space-y-3.5">
+                <ArtifactSection title={t('tree.customArtifactEditorDialog.nameAndDescription')}>
+                  <LocalizedTextField
+                    idPrefix="artifact-editor-name"
+                    managedSidLabel={t('shared.namingSID')}
+                    unmanagedLabel={t('tree.customArtifactEditorDialog.artifactNameWrittenDirectlyNo')}
+                    textLabel={t('tree.customArtifactEditorDialog.artifactNameText')}
+                    sidValue={nameField.sidValue}
+                    textValue={nameField.textValue}
+                    autoManageLoc
+                    onSidChange={nameField.handleSidChange}
+                    onTextChange={nameField.handleTextChange}
+                    isDuplicate={nameField.trimmedSid !== previousNameSid && nameField.trimmedSid !== '' && existingSids.includes(nameField.trimmedSid)}
+                    hideSid
+                  />
+                  <LocalizedTextField
+                    idPrefix="artifact-editor-desc"
+                    managedSidLabel={t('shared.descriptionSID')}
+                    unmanagedLabel={t('tree.customArtifactEditorDialog.descriptionWrittenDirectlyNoLocalization')}
+                    textLabel={t('shared.descriptionText')}
+                    richText
+                    sidValue={descField.sidValue}
+                    textValue={descField.textValue}
+                    autoManageLoc
+                    onSidChange={descField.handleSidChange}
+                    onTextChange={descField.handleTextChange}
+                    isDuplicate={descField.trimmedSid !== previousDescSid && descField.trimmedSid !== '' && existingSids.includes(descField.trimmedSid)}
+                    optional
+                    hideSid
+                  />
+                  <details className="group">
+                    <summary className="flex cursor-pointer list-none items-center gap-2 text-xs font-medium text-muted-foreground hover:text-foreground">
+                      <ChevronRight className="h-3.5 w-3.5 transition-transform group-open:rotate-90" />
+                      {t('tree.customArtifactEditorDialog.moreTexts')}
+                      <span className="font-normal">{t('common.localizedTextField.optional')}</span>
+                    </summary>
+                    <div className="mt-3 space-y-3">
+                      <LocalizedTextField
+                        idPrefix="artifact-editor-narrative"
+                        managedSidLabel={t('tree.customArtifactEditorDialog.narrativeDescriptionSID')}
+                        unmanagedLabel={t('tree.customArtifactEditorDialog.narrativeDescriptionWrittenDirectlyNo')}
+                        textLabel={t('tree.customArtifactEditorDialog.narrativeDescriptionText')}
+                        richText
+                        sidValue={narrativeField.sidValue}
+                        textValue={narrativeField.textValue}
+                        autoManageLoc
+                        onSidChange={narrativeField.handleSidChange}
+                        onTextChange={narrativeField.handleTextChange}
+                        isDuplicate={narrativeField.trimmedSid !== previousNarrativeSid && narrativeField.trimmedSid !== '' && existingSids.includes(narrativeField.trimmedSid)}
+                        optional
+                        hideSid
+                      />
+                      <LocalizedTextField
+                        idPrefix="artifact-editor-upgrade-desc"
+                        managedSidLabel={t('tree.customArtifactEditorDialog.upgradeDescriptionSID')}
+                        unmanagedLabel={t('tree.customArtifactEditorDialog.upgradeDescriptionWrittenDirectlyNo')}
+                        textLabel={t('tree.customArtifactEditorDialog.upgradeDescriptionText')}
+                        richText
+                        sidValue={upgradeDescField.sidValue}
+                        textValue={upgradeDescField.textValue}
+                        autoManageLoc
+                        onSidChange={upgradeDescField.handleSidChange}
+                        onTextChange={upgradeDescField.handleTextChange}
+                        isDuplicate={upgradeDescField.trimmedSid !== previousUpgradeDescSid && upgradeDescField.trimmedSid !== '' && existingSids.includes(upgradeDescField.trimmedSid)}
+                        optional
+                        hideSid
+                      />
+                    </div>
+                  </details>
+                </ArtifactSection>
 
-              <LocalizedTextField
-                idPrefix="artifact-editor-upgrade-desc"
-                managedSidLabel={t('tree.customArtifactEditorDialog.upgradeDescriptionSID')}
-                unmanagedLabel={t('tree.customArtifactEditorDialog.upgradeDescriptionWrittenDirectlyNo')}
-                textLabel={t('tree.customArtifactEditorDialog.upgradeDescriptionText')}
-                sidValue={upgradeDescField.sidValue}
-                textValue={upgradeDescField.textValue}
-                autoManageLoc
-                onSidChange={upgradeDescField.handleSidChange}
-                onTextChange={upgradeDescField.handleTextChange}
-                isDuplicate={upgradeDescField.trimmedSid !== previousUpgradeDescSid && upgradeDescField.trimmedSid !== '' && existingSids.includes(upgradeDescField.trimmedSid)}
-                optional
-                bordered
-              />
+                <ArtifactSection title={t('tree.customArtifactEditorDialog.itemStats')}>
+                  <div className="grid grid-cols-3 gap-3">
+                    <div className="space-y-1.5">
+                      <div className="flex h-5 items-center"><Label>{t('common.artifactBanDialog.slot')}</Label></div>
+                      <Select value={slot} onValueChange={setSlot}>
+                        <SelectTrigger className="h-9 text-sm"><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          {SLOT_OPTIONS.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-1.5">
+                      <div className="flex h-5 items-center"><Label>{t('common.artifactBanDialog.rarity')}</Label></div>
+                      <Select value={rarity} onValueChange={setRarity}>
+                        <SelectTrigger className="h-9 text-sm"><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          {RARITY_OPTIONS.map((r) => <SelectItem key={r} value={r}>{rarityName(r.charAt(0).toUpperCase() + r.slice(1))}</SelectItem>)}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-1.5">
+                      <div className="flex h-5 items-center gap-1">
+                        <Label>{t('tree.customArtifactEditorDialog.maxLevel')}</Label>
+                        <FieldInfo text={t('tree.customArtifactEditorDialog.howManyTimesThisItem')} />
+                      </div>
+                      <Input type="number" value={maxLevel} onChange={(e) => setMaxLevel(Number(e.target.value) || 1)} className="h-9 text-sm" />
+                    </div>
+                  </div>
+                </ArtifactSection>
 
-              {/* ── Item stats ───────────────────────────────────────────── */}
-              <div className="border-t border-border pt-3 space-y-3">
-                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">{t('tree.customArtifactEditorDialog.itemStats')}</p>
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="space-y-1.5">
-                    <Label>{t('common.artifactBanDialog.slot')}</Label>
-                    <Select value={slot} onValueChange={setSlot}>
-                      <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
-                      <SelectContent>
-                        {SLOT_OPTIONS.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label>{t('common.artifactBanDialog.rarity')}</Label>
-                    <Select value={rarity} onValueChange={setRarity}>
-                      <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
-                      <SelectContent>
-                        {RARITY_OPTIONS.map((r) => <SelectItem key={r} value={r}>{rarityName(r.charAt(0).toUpperCase() + r.slice(1))}</SelectItem>)}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-                <div className="grid grid-cols-3 gap-3">
-                  <div className="space-y-1.5">
-                    <div className="flex items-center gap-1">
-                      <Label>{t('tree.customArtifactEditorDialog.goodsValue')}</Label>
-                      <FieldInfo text={t('tree.customArtifactEditorDialog.saleScrollMarketValue')} />
+                <ArtifactSection title={t('tree.customArtifactEditorDialog.bonuses')} info={t('tree.customArtifactEditorDialog.theMechanicalEffectsThisItem')}>
+                  <ArtifactBonusesEditor bonuses={bonuses} onChange={setBonuses} />
+                </ArtifactSection>
+
+                <ArtifactSection title={t('tree.customArtifactEditorDialog.valueAndCost')}>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-1.5">
+                      <div className="flex items-center gap-1">
+                        <Label>{t('tree.customArtifactEditorDialog.goodsValue')}</Label>
+                        <FieldInfo text={t('tree.customArtifactEditorDialog.saleScrollMarketValue')} />
+                      </div>
+                      <Input type="number" value={goodsValue} onChange={(e) => setGoodsValue(Number(e.target.value) || 0)} className="h-9 text-sm" />
                     </div>
-                    <Input type="number" value={goodsValue} onChange={(e) => setGoodsValue(Number(e.target.value) || 0)} className="h-8 text-xs" />
-                  </div>
-                  <div className="space-y-1.5">
-                    <div className="flex items-center gap-1">
-                      <Label>{t('tree.customArtifactEditorDialog.maxLevel')}</Label>
-                      <FieldInfo text={t('tree.customArtifactEditorDialog.howManyTimesThisItem')} />
+                    <div className="space-y-1.5">
+                      <div className="flex items-center gap-1">
+                        <Label>{t('tree.customArtifactEditorDialog.rewardForDestroy')}</Label>
+                        <FieldInfo text={t('tree.customArtifactEditorDialog.goldGrantedWhenThisItem')} />
+                      </div>
+                      <Input type="number" value={rewardForDestroy} onChange={(e) => setRewardForDestroy(Number(e.target.value) || 0)} className="h-9 text-sm" />
                     </div>
-                    <Input type="number" value={maxLevel} onChange={(e) => setMaxLevel(Number(e.target.value) || 1)} className="h-8 text-xs" />
-                  </div>
-                  <div className="space-y-1.5">
-                    <div className="flex items-center gap-1">
-                      <Label>{t('tree.customArtifactEditorDialog.rewardForDestroy')}</Label>
-                      <FieldInfo text={t('tree.customArtifactEditorDialog.goldGrantedWhenThisItem')} />
+                    <div className="space-y-1.5">
+                      <div className="flex items-center gap-1">
+                        <Label>{t('tree.customArtifactEditorDialog.costBase')}</Label>
+                        <FieldInfo text={t('tree.customArtifactEditorDialog.shopRewardPoolBaseCost')} />
+                      </div>
+                      <Input type="number" value={costBase} onChange={(e) => setCostBase(Number(e.target.value) || 0)} className="h-9 text-sm" />
                     </div>
-                    <Input type="number" value={rewardForDestroy} onChange={(e) => setRewardForDestroy(Number(e.target.value) || 0)} className="h-8 text-xs" />
-                  </div>
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="space-y-1.5">
-                    <div className="flex items-center gap-1">
-                      <Label>{t('tree.customArtifactEditorDialog.costBase')}</Label>
-                      <FieldInfo text={t('tree.customArtifactEditorDialog.shopRewardPoolBaseCost')} />
+                    <div className="space-y-1.5">
+                      <div className="flex items-center gap-1">
+                        <Label>{t('tree.customArtifactEditorDialog.costPerLevel')}</Label>
+                        <FieldInfo text={t('tree.customArtifactEditorDialog.addedToCostBasePer')} />
+                      </div>
+                      <Input type="number" value={costPerLevel} onChange={(e) => setCostPerLevel(Number(e.target.value) || 0)} className="h-9 text-sm" />
                     </div>
-                    <Input type="number" value={costBase} onChange={(e) => setCostBase(Number(e.target.value) || 0)} className="h-8 text-xs" />
                   </div>
-                  <div className="space-y-1.5">
-                    <div className="flex items-center gap-1">
-                      <Label>{t('tree.customArtifactEditorDialog.costPerLevel')}</Label>
-                      <FieldInfo text={t('tree.customArtifactEditorDialog.addedToCostBasePer')} />
-                    </div>
-                    <Input type="number" value={costPerLevel} onChange={(e) => setCostPerLevel(Number(e.target.value) || 0)} className="h-8 text-xs" />
-                  </div>
-                </div>
+                </ArtifactSection>
+
+                {!mapObjectTemplateBase && (
+                  <p className="text-xs text-muted-foreground">
+                    {t('tree.customArtifactEditorDialog.thisBaseArtifactHasNo')}
+                  </p>
+                )}
               </div>
-
-              {/* ── Bonuses ──────────────────────────────────────────────── */}
-              <div className="border-t border-border pt-3 space-y-1.5">
-                <div className="flex items-center gap-1">
-                  <Label>{t('tree.customArtifactEditorDialog.bonuses')}</Label>
-                  <FieldInfo text={t('tree.customArtifactEditorDialog.theMechanicalEffectsThisItem')} />
-                </div>
-                <ArtifactBonusesEditor bonuses={bonuses} onChange={setBonuses} />
-              </div>
-
-              {!mapObjectTemplateBase && (
-                <p className="text-xs text-muted-foreground border-t border-border pt-3">
-                  {t('tree.customArtifactEditorDialog.thisBaseArtifactHasNo')}
-                </p>
-              )}
-            </>
+            </div>
           )}
 
           {error && (
@@ -641,14 +710,19 @@ export default function CustomArtifactEditorDialog({
           )}
         </div>
 
-        <DialogFooter>
-          <Button variant="ghost" data-skin-large onClick={() => onOpenChange(false)} disabled={saving}>
-            {t('shared.cancel')}
-          </Button>
-          <Button data-skin-large onClick={handleSave} disabled={!canSave || saving}>
-            {saving && <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" />}
-            {t('shared.save')}
-          </Button>
+        <DialogFooter className="items-center border-t border-border bg-muted/40 px-6 py-3 sm:justify-between sm:space-x-0">
+          <span className="flex items-center gap-2 text-xs font-medium text-green-700">
+            {canSave && !saving && (<><Check className="h-3.5 w-3.5" />{t('tree.customArtifactEditorDialog.readyToSave')}</>)}
+          </span>
+          <div className="flex items-center gap-2">
+            <Button variant="ghost" data-skin-large onClick={() => onOpenChange(false)} disabled={saving}>
+              {t('shared.cancel')}
+            </Button>
+            <Button data-skin-large onClick={handleSave} disabled={!canSave || saving}>
+              {saving && <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" />}
+              {t('shared.save')}
+            </Button>
+          </div>
         </DialogFooter>
       </DialogContent>
 

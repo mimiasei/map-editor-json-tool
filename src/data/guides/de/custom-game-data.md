@@ -16,6 +16,10 @@ Jeder Editor kann einen echten Eintrag klonen (alle Felder starten mit seinen We
 
 Ein eigener Held hat Fraktion, Klassentyp, Startstufe, Fertigkeiten, Zauber, Truppe und **Startartefakte**. Die Artefakte vergibt eine erzeugte Aufgabe in der ersten Runde. Bei einem Helden aus einer Spawn-Aktion kommen sie direkt nach dem Spawn.
 
+## Spielansicht eines Helden {#hero-game-view}
+
+Der Editor hat zwei Ansichten, oben rechts umschaltbar. **Formular** zeigt alle Felder in Karten. **Spielansicht** zeigt das Heldenfenster des Spiels: Porträt, Einheit, Fertigkeit, Artefakt oder Wert anklicken zum Ändern, Startzauber über das Zauberbuch. Die Grafiken stammen aus derselben Extraktion wie **Spiel-Skin**; fehlen sie, bietet die Spielansicht das Extrahieren an. Felder ohne Platz im Fenster (ID, Textkennungen, Kosten, Biom) stehen im **Formular**.
+
 ## Objekte {#objects}
 
 Ein eigenes Objekt übernimmt das Aussehen eines echten Objekts (**Basisobjekt**) samt Größe, Drehpunkt und Interaktionsfeldern; ein Held löst es aus, indem er auf einem grünen Feld steht. Sein **Natives Verhalten** stammt vom geklonten Objekt.

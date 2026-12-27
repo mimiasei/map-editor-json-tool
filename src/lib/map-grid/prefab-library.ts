@@ -14,7 +14,8 @@ export interface Prefab {
 }
 
 export const PREFAB_FILE_FORMAT = 'tse-prefabs'
-export const PREFAB_FILE_VERSION = 1
+// 2: a tile may also carry biome, road, river and zone. Version 1 files still import (those fields are simply absent).
+export const PREFAB_FILE_VERSION = 2
 
 const isInt = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v)
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
@@ -47,7 +48,18 @@ function cleanItem(raw: unknown): ClipboardItem | null {
 
 function cleanGround(raw: unknown): GroundTile[] {
   if (!Array.isArray(raw)) return []
-  return raw.flatMap((g): GroundTile[] => (isObject(g) && isInt(g.dx) && isInt(g.dz) && isInt(g.water) && isInt(g.level) && (g.climb === 0 || g.climb === 1) ? [{ dx: g.dx, dz: g.dz, water: g.water, level: g.level, climb: g.climb }] : []))
+  return raw.flatMap((g): GroundTile[] => {
+    if (!isObject(g) || !isInt(g.dx) || !isInt(g.dz)) return []
+    const tile: GroundTile = { dx: g.dx, dz: g.dz }
+    if (isInt(g.water)) tile.water = g.water
+    if (isInt(g.level)) tile.level = g.level
+    if (g.climb === 0 || g.climb === 1) tile.climb = g.climb
+    if (isInt(g.biome)) tile.biome = g.biome
+    if (isInt(g.road)) tile.road = g.road
+    if (isInt(g.river)) tile.river = g.river
+    if (isInt(g.zone)) tile.zone = g.zone
+    return [tile]
+  })
 }
 
 function cleanClip(raw: unknown): ObjectClipboard | null {

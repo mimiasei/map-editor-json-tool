@@ -35,6 +35,8 @@ interface HeroCatalogListEditorProps<T extends Record<string, unknown>> {
    *  isLearned, ...) — receives the row and an updater for a partial patch. */
   renderExtraFields: (row: T, index: number, update: (patch: Partial<T>) => void) => ReactNode
   addLabel?: string
+  /** Each catalog id may appear in one row only: a row's picker leaves out what the other rows hold. */
+  unique?: boolean
 }
 
 export default function HeroCatalogListEditor<T extends Record<string, unknown>>({
@@ -46,6 +48,7 @@ export default function HeroCatalogListEditor<T extends Record<string, unknown>>
   refField,
   renderExtraFields,
   addLabel = 'Add',
+  unique = false,
 }: HeroCatalogListEditorProps<T>) {
   const { t } = useTranslation()
   const addRow = () => {
@@ -64,9 +67,10 @@ export default function HeroCatalogListEditor<T extends Record<string, unknown>>
       {rows.map((row, index) => (
         <div key={index} className="flex items-center gap-2">
           <div className="flex-1 min-w-0">
-            <EntityCombobox
+            <EntityCombobox grid
               category={category}
               value={String(row[refField] ?? '')}
+              excludeIds={unique ? rows.filter((_, i) => i !== index).map((r) => String(r[refField] ?? '')).filter(Boolean) : undefined}
               onChange={(v) => updateRow(index, { [refField]: v } as Partial<T>)}
             />
           </div>

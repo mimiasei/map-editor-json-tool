@@ -45,12 +45,20 @@ export interface ClipboardItem {
 export interface GroundTile {
   dx: number
   dz: number
-  /** waterMap value (0 = dry). */
-  water: number
+  /** waterMap value (0 = dry). Water, level and climb are absent when the ground layer was not copied (copy-layers.ts). */
+  water?: number
   /** levelsMap value (0 = ground level). */
-  level: number
+  level?: number
   /** climbsMap value: a ramp tile. */
-  climb: 0 | 1
+  climb?: 0 | 1
+  /** tilesMap biome id. Each of these layers is present on every tile or on none. */
+  biome?: number
+  /** roadsMap road type (0 = none). */
+  road?: number
+  /** 0 = no river, 1 = river, 2 = waterfall. Shape codes are rebuilt from the neighbours when pasted. */
+  river?: number
+  /** customAreasPainting zone paint (0 = none). */
+  zone?: number
 }
 
 export interface ObjectClipboard {
@@ -112,7 +120,7 @@ export function copyObjects(objects: PlacedObject[], lookup: TemplateLookup, isD
   return {
     width: maxX - minX + 1,
     height: maxZ - minZ + 1,
-    ...(ground.length > 0 ? { ground: ground.map((g) => ({ dx: g.x - minX, dz: g.z - minZ, water: g.water, level: g.level, climb: g.climb })) } : {}),
+    ...(ground.length > 0 ? { ground: ground.map(({ x, z, ...rest }) => ({ ...rest, dx: x - minX, dz: z - minZ })) } : {}),
     items: usable.map((o) => ({
       type: o.type as 0 | 2,
       sid: o.sid,

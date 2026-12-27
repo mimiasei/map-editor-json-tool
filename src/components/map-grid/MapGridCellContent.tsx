@@ -222,6 +222,14 @@ function formatRotation(rotation: number): string {
   return rotation >= 10 ? `${degrees}° (mirrored)` : `${degrees}°`
 }
 
+function databaseTargetOf(item: PlacedObject, catalog: GameCatalog | null): { tab: string; id: string } | null {
+  const heroSid = item.spawnerInfo?.heroSid ?? item.heroSid
+  if (heroSid && catalog?.heroes.some((h) => h.id === heroSid)) return { tab: 'heroes', id: heroSid }
+  if (item.type === 2 && item.firstUnitSid && catalog?.creatures.some((c) => c.id === item.firstUnitSid)) return { tab: 'creatures', id: item.firstUnitSid }
+  if (item.type === 0 && catalog?.mapObjects.some((o) => o.id === item.sid)) return { tab: 'mapObjects', id: item.sid }
+  return null
+}
+
 export default function MapGridCellContent({
   items,
   terrainLabel,
@@ -367,12 +375,14 @@ export default function MapGridCellContent({
           const group = groupOf(item, catalog)
           const name = item.displayName ? (localization[item.displayName]?.trim() || item.displayName) : (item.entitySid || item.sid)
           const isSelected = item.key === selected?.key
+          // A hero or squad opens its own hero or creature (a hero spawner or a placed hero: the hero; a squad: its first unit), anything else its map object.
+          const databaseTarget = databaseTargetOf(item, catalog)
           const index = items.indexOf(item)
           return (
             <div key={item.key} className={cn('flex items-center border-b border-border/50 transition-colors', isSelected ? 'bg-accent' : 'hover:bg-accent/50')}>
             <button
               onClick={() => { setSelectedKey(item.key); onFocusItem?.(item) }}
-              onDoubleClick={item.type === 0 && catalog?.mapObjects.some((o) => o.id === item.sid) ? () => openDatabaseItem('mapObjects', item.sid) : undefined}
+              onDoubleClick={databaseTarget ? () => openDatabaseItem(databaseTarget.tab, databaseTarget.id) : undefined}
               className="flex-1 min-w-0 flex items-center gap-2 px-3 py-2 text-left"
             >
               {(() => {

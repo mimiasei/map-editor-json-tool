@@ -6,7 +6,7 @@
 import type { MapContext, PlacedObject } from '@/types/map-context'
 import type { GameCatalog } from '@/lib/catalog/types'
 import { computeFootprintTiles, isFootprintInBounds } from './footprint'
-import { entranceApproachNodes } from './entrance-validation'
+import { entranceApproachIndex } from './entrance-validation'
 import { buildBlockedTileSet, footprintOnFlatGround, objectBlockedCells } from './passability'
 import { groupOf } from './tile-index'
 import { findOverlappingPlacements, type OverlappingPlacement } from './overlap-validation'
@@ -59,7 +59,8 @@ function pickMover(a: PlacedObject, b: PlacedObject, catalog: GameCatalog | null
   return a.id >= b.id ? a : b
 }
 
-export function computeOverlapAutoFix(context: OverlapAutoFixContext, catalog: GameCatalog | null): OverlapAutoFixResult {
+/** `mayMove`: a caller that throws away the relocations of some objects (Beautify keeps the user's own) says so up front, so no destination is searched for them. */
+export function computeOverlapAutoFix(context: OverlapAutoFixContext, catalog: GameCatalog | null, mayMove?: (entityType: number, id: number) => boolean): OverlapAutoFixResult {
   const { sizeX, sizeZ, placedObjects } = context
   const overlaps = findOverlappingPlacements(context, catalog)
   if (overlaps.length === 0) return { relocations: [], unresolved: [] }
@@ -103,6 +104,7 @@ export function computeOverlapAutoFix(context: OverlapAutoFixContext, catalog: G
       seeds.push(obj.node)
     }
   }
+  const approachIndex = entranceApproachIndex(context, catalog)
   const reachable = seeds.length > 0 ? floodFillReachable(seeds, blocked, sizeX, sizeZ) : null
 
   const relocations: OverlapAutoFixRelocation[] = []
@@ -115,6 +117,7 @@ export function computeOverlapAutoFix(context: OverlapAutoFixContext, catalog: G
     const b = placedByKey.get(overlap.overlapsWith.key)
     if (!a || !b) continue
     const mover = pickMover(a, b, catalog)
+    if (mayMove && !mayMove(mover.type, mover.id)) continue
     const template = mover.type === 0 ? catalogById.get(mover.sid) : undefined
 
     // Recomputed excluding only the mover — not a delete of its cells from
@@ -128,7 +131,6 @@ export function computeOverlapAutoFix(context: OverlapAutoFixContext, catalog: G
       has: (node: number) => terrainBlocked.has(node) || claimedDestinations.has(node) || (blockers.get(node) ?? 0) - (moverCells.has(node) ? 1 : 0) > 0,
     }
     // A moved object never lands on another object's entrance or approach ring (it would trade an overlap for a blocked entrance).
-    const approach = mover.type === 0 ? entranceApproachNodes(context, catalog, mover.key) : new Set<number>()
 
     const isValidCandidate = (x: number, z: number): boolean => {
       if (mover.type !== 0) {
@@ -142,7 +144,7 @@ export function computeOverlapAutoFix(context: OverlapAutoFixContext, catalog: G
       let anyReachable = !reachable
       for (const cell of cells) {
         const n = cell.z * sizeX + cell.x
-        if (cell.value === 1 && (moverBlocked.has(n) || approach.has(n))) return false
+        if (cell.value === 1 && (moverBlocked.has(n) || approachIndex.claimedByOthers(mover.key, n))) return false
         if (reachable?.has(n)) anyReachable = true
       }
       if (!anyReachable) return false

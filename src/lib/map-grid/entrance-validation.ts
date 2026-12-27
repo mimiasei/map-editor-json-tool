@@ -63,6 +63,28 @@ export function entranceApproachNodes(
   return nodes
 }
 
+/** The same nodes as `entranceApproachNodes`, indexed once for the whole map: how many objects claim each node, and which nodes each object claims. A caller that
+ *  asks "is this node on another object's approach ring" for many movers in a row reads it per mover instead of rebuilding every object's footprint each time
+ *  (the overlap auto-fix spent 24 s of a 40 s Beautify run doing that). */
+export function entranceApproachIndex(context: EntranceValidationContext, catalog: GameCatalog | null): { claimedByOthers: (key: string, node: number) => boolean } {
+  const catalogById = new Map((catalog?.mapObjects ?? []).map((o) => [o.id, o]))
+  const counts = new Map<number, number>()
+  const own = new Map<string, Set<number>>()
+  for (const placed of context.placedObjects as PlacedObject[]) {
+    if (placed.type !== 0) continue
+    const groups = entranceGroups(computeFootprintTiles(catalogById.get(placed.sid), placed.x, placed.z, placed.rotation), context.sizeX, context.sizeZ)
+    if (groups.length === 0) continue
+    const nodes = new Set<number>()
+    for (const g of groups) {
+      nodes.add(g.entranceNode)
+      for (const n of g.protectedNodes) nodes.add(n)
+    }
+    own.set(placed.key, nodes)
+    for (const n of nodes) counts.set(n, (counts.get(n) ?? 0) + 1)
+  }
+  return { claimedByOthers: (key, node) => (counts.get(node) ?? 0) - (own.get(key)?.has(node) ? 1 : 0) > 0 }
+}
+
 /** Every type-0 placement whose real entrance is entirely blocked — by
  *  another object's solid footprint, water, or an unramped elevation wall
  *  (the same three-source rule `buildBlockedTileSet` already uses for the

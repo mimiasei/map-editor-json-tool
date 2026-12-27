@@ -29,7 +29,11 @@ Zahlen markieren den Start jedes Spielers.
 
 ## Auswählen und kopieren {#select}
 
-Mit **Auswahl**: Klicke ein Objekt an, Umschalt+Klick fügt hinzu, oder ziehe ein Rechteck oder Lasso auf. Strg+C kopiert. Klicke, um die Kopie abzusetzen, X spiegelt sie, R dreht sie, Esc beendet. Entf löscht die Auswahl.
+Mit **Auswahl** ist die Leiste in Gruppen geteilt: **Form** (**Rechteck**, **Lasso**), **Auswahl** (**Umkehren**, **Auswahl aufheben**), **Zwischenablage** (**Kopieren**, **Einfügen**, **Drehen**, **Begegnungen skalieren…**), **Bibliothek** und **Auf dem Bereich**. Klicke ein Objekt an, Umschalt+Klick fügt hinzu, oder ziehe auf. Strg+C kopiert; die Leiste zeigt dann, was du einfügst: X spiegelt, R dreht, Klick setzt ab, **Abbrechen** oder Esc beendet. Entf löscht die Auswahl.
+
+## Was kopiert wird {#layers}
+
+Der Streifen unter der Leiste, **Was kopiert wird**, hat pro Ebene einen Chip: **Objekte**, **Wasser & Höhe**, **Gelände**, **Straßen**, **Flüsse**, **Zonenfarbe**. **Alles** schaltet alle ein. Alle außer **Objekte** brauchen einen Auswahlbereich und sind ohne ihn abgeblendet. Einfügen schreibt nur die kopierten Ebenen, aufgelistet unter **Wird geschrieben**. Im Spiel nicht getestet. Der Pfeil links klappt ihn zu einer Zeile zusammen, die weiter zeigt, was kopiert wird.
 
 ## Auswahlbereich {#area}
 
@@ -51,13 +55,24 @@ Das Zahnrad neben den Zoom-Schaltflächen stellt Texturen, Qualität, Gitterlini
 
 Mit einem Auswahlbereich füllt **Bereich füllen** ihn wie „Karte fertigstellen“: Er passt sich der Dichte der Umgebung an und setzt Wälder, Berge, Straßen und Flüsse vom Rand aus fort. Ein Rückgängig-Schritt. T wiederholt die letzte Aktion von **Auswahl** (Füllen, Kopieren, Drehen oder Skalieren) auf der aktuellen Auswahl.
 
+## Verschönern {#beautify}
+
+Mit einer Auswahl verbessert **Verschönern** (neben **Bereich füllen**) den Bereich nach den Regeln des Zufallskarten-Generators. Es fügt keine Schätze, Wächter, Seen oder neuen Straßen hinzu. Ein Rückgängig-Schritt; T wiederholt es. Das Werkzeug **Verschönern** in der Werkzeugleiste tut dasselbe mit allem, was du mit Pinsel, Rechteck oder Eimer übermalst.
+
+- Doppelt gemalte Straßen (Bänder, Leitern, Gitter) werden zu einer Linie.
+- Landschaft, Tiere, Flussufer, Schilf, Brücken und Bäume an Minen sowie Felsen und Bäume am Fuß von Bergen.
+- Einzelne Felder-Spitzen, trockene Flecken in Seen und verschüttete Pickups werden behoben.
+- **Boden glätten** malt auch freien Boden um: weiche Biomübergänge, kleine Flecken, Strände.
+
+Im Spiel ungetestet. Auf großen Karten kann es eine Minute dauern.
+
 ## Begegnungen skalieren {#scale}
 
 **Begegnungen skalieren** erhöht oder senkt die Stärke vieler Wächter auf einmal um einen Prozentsatz. Es wirkt auf die gewählten Begegnungen oder auf alle. Mit **Schwierigkeit** schränkst du es ein; eine Vorschau zeigt den Gesamtwert davor und danach.
 
 ## Bibliothek {#library}
 
-Die **Bibliothek** speichert kopierte Bereiche unter einem Namen: mit **Auswahl** kopieren, dann speichern. Später einfügen, auch in einer anderen Karte. **Alle exportieren** und **Importieren** teilen sie als Datei. Objekte, die die geladenen Spieldaten nicht kennen, entfallen.
+Die **Bibliothek** speichert Kopien unter einem Namen: mit **Auswahl** kopieren, unter **Aktuelle Kopie speichern** einen Namen eingeben, speichern. Die Liste durchsuchen und eine einfügen, auch in einer anderen Karte. **Öffnen** zeigt sie als Bilder bei 100 % Zoom, mit Filtern (**Nur Objekte**...), Sortierung, Umbenennen und **Auf der Karte einfügen**. **Alle exportieren** und **Importieren** teilen eine Datei. Objekte, die die geladenen Spieldaten nicht kennen, entfallen.
 
 ## Karteneinstellungen {#map-settings}
 

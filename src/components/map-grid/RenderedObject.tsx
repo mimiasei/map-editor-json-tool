@@ -16,6 +16,8 @@ interface Props {
   shiftY: number
   /** A visual effect (fog, light, flies): drawn half see-through with a sparkle on its anchor tile, so it reads as an effect, not an object. */
   fx?: boolean
+  /** Draw only the sparkle: the effect itself is drawn elsewhere (fog particles). */
+  sparkleOnly?: boolean
   /** Placed mirrored (rotations[] >= 10): flipped left-right about the footprint's centre column. */
   mirrored?: boolean
   /** Where the footprint's centre column lies, in tiles right of the anchor tile's centre. A mirrored image is flipped about
@@ -23,17 +25,17 @@ interface Props {
   mirrorCentreTiles?: number
 }
 
-export function RenderedObject({ render, name, cell, shiftX, shiftY, fx, mirrored, mirrorCentreTiles = 0 }: Props) {
+export function RenderedObject({ render, name, cell, shiftX, shiftY, fx, sparkleOnly, mirrored, mirrorCentreTiles = 0 }: Props) {
   const box = renderBoxFromAnchorTile(render, cell)
   return (
     <>
-      <img
+      {!sparkleOnly && <img
         src={render.src}
         alt={name}
         draggable={false}
         className="absolute max-w-none pointer-events-none select-none"
         style={{ left: shiftX + box.left, top: shiftY + box.top, width: box.width, height: box.height, ...(mirrored ? { transform: 'scaleX(-1)', transformOrigin: `${cell / 2 + mirrorCentreTiles * cell - box.left}px 50%` } : undefined), ...(fx ? FX_IMAGE_STYLE : undefined) }}
-      />
+      />}
       {fx && (
         <Sparkles
           size={cell * FX_SPARKLE_SIZE}

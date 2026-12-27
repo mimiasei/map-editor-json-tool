@@ -30,7 +30,7 @@ import type {
   CatalogRmgZoneLayout,
 } from './types'
 import { CATALOG_SCHEMA_VERSION } from './types'
-import { fillArtifactDescription, fillDescriptionPlaceholders, objectValue } from './description-values'
+import { fillArtifactDescription, fillBonusText, fillDescriptionPlaceholders, objectValue } from './description-values'
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -256,35 +256,84 @@ async function collectSpells(zip: JSZip, locMap: Map<string, string>): Promise<C
       seen.add(id)
       const nameSid = str(entry.name || entry.id)
       const name = loc(locMap, nameSid) ?? loc(locMap, id) ?? nameSid
+      // The text sids are a list (the plain text first, then the variants shown with upgrades); the plain one is the spell's description.
+      const descSid = Array.isArray(entry.description) ? str(entry.description[0]) : str(entry.description)
       spells.push({
         id,
         name,
         icon: str(entry.icon || entry.id),
-        school: str(entry.school || entry.element || '') || undefined,
+        // The real field is "school_" (trailing underscore, like "slot_"): day, night, space, primal or neutral.
+        school: str(entry.school_ || '') || undefined,
         rank: typeof entry.rank === 'number' ? entry.rank : undefined,
+        description: loc(locMap, descSid) ?? loc(locMap, `${id}_description`),
       })
     }
   }
   return spells.sort((a, b) => a.name.localeCompare(b.name))
 }
 
+/**
+ * The texture a skill's icon is stored under. Verified against Core.zip (Dec 2026): the base game's Logistics names a path
+ * (heroes/heroes_skills_icons/logistic), not a texture, so it missed; the first level's icon (skill_logistic, skill_luck, ...)
+ * is a real texture for every skill.
+ */
+function skillIcon(entry: Record<string, unknown>, id: string): string | undefined {
+  const levels = entry.parametersPerLevel
+  const first = Array.isArray(levels) ? str((levels[0] as Record<string, unknown> | undefined)?.icon) : ''
+  const own = str(entry.icon)
+  return first || own.split('/').pop() || id || undefined
+}
+
 async function collectSkills(zip: JSZip, locMap: Map<string, string>): Promise<CatalogSkill[]> {
   const paths = zipFilesUnder(zip, 'DB/heroes_skills/skills/')
   const skills: CatalogSkill[] = []
   const seen = new Set<string>()
+  const subSkillEntries = new Map<string, Record<string, unknown>>()
+  for (const path of zipFilesUnder(zip, 'DB/heroes_skills/sub_skills/')) {
+    for (const sub of await readJsonArray(zip, path)) {
+      const subId = str(sub.id)
+      if (subId) subSkillEntries.set(subId, sub)
+    }
+  }
+  const asList = (v: unknown): Record<string, unknown>[] => (Array.isArray(v) ? (v as Record<string, unknown>[]) : [])
 
   for (const path of paths) {
     const entries = await readJsonArray(zip, path)
     for (const entry of entries) {
       const id = str(entry.id)
-      if (!id || seen.has(id)) continue
+      // skills_arena.json holds an arena_ copy of each base skill (same name and icon) that only the Arena mode rolls (its
+      // arenaGame_* tables); on a normal map they would only show up as duplicates.
+      if (!id || id.startsWith('arena_') || seen.has(id)) continue
       seen.add(id)
       const nameSid = str(entry.name || entry.id)
       const name = loc(locMap, nameSid) ?? loc(locMap, id) ?? nameSid
+      const levelEntries = asList(entry.parametersPerLevel)
+      const levelBonuses = levelEntries.map((l) => asList(l.bonuses))
+      const levelText = (level: Record<string, unknown>) => loc(locMap, str(level.desc || entry.desc)) ?? loc(locMap, str(entry.desc))
+      const generic = levelText(levelEntries[0] ?? {})
+      const levels = levelEntries.flatMap((level, i) => {
+        const text = levelText(level)
+        const levelName = loc(locMap, str(level.name))
+        return text ? [{ name: levelName ?? `${name} ${i + 1}`, description: fillBonusText(text, [levelBonuses[i]]) }] : []
+      })
+      const subSkills = levelEntries.flatMap((level, i) =>
+        (Array.isArray(level.subSkills) ? (level.subSkills as string[]) : []).flatMap((subId) => {
+          const sub = subSkillEntries.get(subId)
+          if (!sub) return []
+          const subName = loc(locMap, str(sub.name)) ?? loc(locMap, `${subId}_name`)
+          const subText = loc(locMap, str(sub.desc)) ?? loc(locMap, `${subId}_desc`)
+          if (!subName || !subText) return []
+          return [{ id: subId, name: subName, description: fillBonusText(subText, [asList(sub.bonuses)]), level: i + 1 }]
+        }),
+      )
       skills.push({
         id,
         name,
-        icon: str(entry.icon || entry.id) || undefined,
+        icon: skillIcon(entry, id),
+        description: generic ? fillBonusText(generic, levelBonuses, true) : undefined,
+        levels: levels.length > 0 ? levels : undefined,
+        subSkills: subSkills.length > 0 ? subSkills : undefined,
+        raw: entry,
       })
     }
   }
@@ -322,7 +371,38 @@ async function collectBuffs(zip: JSZip, locMap: Map<string, string>): Promise<Ca
  * specialization that doesn't resolve to a known hero just falls back to
  * showing its raw sid at the UI layer instead of being hidden.
  */
-async function collectSpecializations(zip: JSZip): Promise<CatalogSpecialization[]> {
+// The texts of the hero editor's Game view: class names and descriptions, artifact slots and sort labels, mana and movement.
+const HERO_WINDOW_TEXT =
+  /^((might|magic)(_[a-z]+_name|_desc|_name)|artifactslot_[a-z]+|hero_window_ui_artifactslot_sort_\d|hero_window_mass_select|hero_ui_(mana|movement)(_description)?|base_class_tt_sub_class)$/
+
+/** The numbers for a specialization description's {0}, {1}, ...: see CatalogSpecialization.values. */
+function specDescriptionValues(bonuses: Record<string, unknown>[]): number[] {
+  const seen = new Set<string>()
+  const out: number[] = []
+  const add = (type: string, tag: string, value: number) => {
+    const key = `${type}|${tag}|${value}`
+    if (seen.has(key)) return
+    seen.add(key)
+    out.push(value)
+  }
+  for (const b of bonuses) {
+    const type = str(b.type)
+    const upgrade = b.upgrade as { increment?: unknown; levelStep?: unknown } | undefined
+    if (upgrade) {
+      add(type, 'inc', Math.abs(Number(upgrade.increment) || 0))
+      add(type, 'step', Number(upgrade.levelStep) || 0)
+      continue
+    }
+    const params = Array.isArray(b.parameters) ? (b.parameters as unknown[]) : []
+    const v = Math.abs(Number(params[params.length - 1]))
+    if (!Number.isFinite(v)) continue
+    // A fraction is shown as a percentage in the texts ("{2}% HP" for 0.2).
+    add(type, 'v', v > 0 && v < 1 ? Math.round(v * 100) : v)
+  }
+  return out
+}
+
+async function collectSpecializations(zip: JSZip, locMap: Map<string, string>): Promise<CatalogSpecialization[]> {
   const paths = zipFilesUnder(zip, 'DB/heroes_specializations/')
   const specializations: CatalogSpecialization[] = []
   const seen = new Set<string>()
@@ -333,7 +413,14 @@ async function collectSpecializations(zip: JSZip): Promise<CatalogSpecialization
       const id = str(entry.id)
       if (!id || seen.has(id)) continue
       seen.add(id)
-      specializations.push({ id, forHeroSid: id.replace(/_specialization$/, '') })
+      const bonuses = Array.isArray(entry.bonuses) ? (entry.bonuses as Record<string, unknown>[]) : []
+      specializations.push({
+        id,
+        forHeroSid: id.replace(/_specialization$/, ''),
+        name: loc(locMap, str(entry.name)),
+        description: loc(locMap, str(entry.desc)),
+        values: specDescriptionValues(bonuses),
+      })
     }
   }
   return specializations.sort((a, b) => a.id.localeCompare(b.id))
@@ -484,7 +571,11 @@ async function collectMapObjects(zip: JSZip, locMap: Map<string, string>): Promi
       // does — every real entry with a description uses the plain
       // `${id}_description` convention (confirmed: mine_crystals ->
       // mine_crystals_description), so no fallback chain needed here.
-      const description = loc(locMap, `${id}_description`)
+      // 84 of the 128 objects that fail that convention (the custom_* and campaign variants) name their text in `entry.description`, and a
+      // further 12 share the text of the object they copy (custom_x -> x). ~32 internal blocks, cities and test objects have no text at all.
+      const baseId = id.replace(/^custom_/, '').replace(/_campaign$/, '')
+      const description = loc(locMap, str(entry.description)) ?? loc(locMap, `${id}_description`) ?? loc(locMap, `${baseId}_description`)
+      const lore = loc(locMap, str(entry.narrativeDescription)) ?? loc(locMap, `${id}_narrativeDescription`) ?? loc(locMap, `${baseId}_narrativeDescription`)
       const entryInteractable = PER_ENTRY_INTERACTABLE_CATEGORIES.has(category)
         ? entry.isInteractable !== false
         : defaultInteractable
@@ -515,6 +606,7 @@ async function collectMapObjects(zip: JSZip, locMap: Map<string, string>): Promi
         pivotZ: typeof entry.pivotZ === 'number' ? entry.pivotZ : undefined,
         biome: str(entry.biome || '') || undefined,
         description,
+        lore,
         randomRotation: typeof entry.randomRotation === 'boolean' ? entry.randomRotation : undefined,
         raw: entry,
       })
@@ -1002,7 +1094,7 @@ export async function buildCatalog(
       collectBuffs(zip, locMap),
       collectMapObjects(zip, locMap),
       collectFactions(zip, locMap),
-      collectSpecializations(zip),
+      collectSpecializations(zip, locMap),
       collectSquadTemplates(zip),
       collectObjectLogics(zip),
       collectDialogs(zip, locMap),
@@ -1040,10 +1132,31 @@ export async function buildCatalog(
     if (sid.startsWith('templates_')) rmgTemplateStrings[sid] = text
   }
 
+  const heroWindowTexts: Record<string, string> = {}
+  for (const [sid, text] of locMap) {
+    if (HERO_WINDOW_TEXT.test(sid)) heroWindowTexts[sid] = text
+  }
+
+  // What a clone of a hero, artifact, buff or object starts with: the original's name and description text.
+  const coreTexts: Record<string, string> = {}
+  const addCoreTexts = (raw: Record<string, unknown> | undefined, keys: string[]) => {
+    for (const key of keys) {
+      const sid = str(raw?.[key])
+      const text = sid ? loc(locMap, sid) : undefined
+      if (text) coreTexts[sid.toLowerCase()] = text
+    }
+  }
+  for (const h of heroes) addCoreTexts(h.raw, ['name', 'description'])
+  for (const a of artifacts) addCoreTexts(a.raw, ['name', 'description'])
+  for (const b of buffs) addCoreTexts(b.raw, ['name_', 'description_'])
+  for (const o of mapObjects) addCoreTexts(o.raw, ['name', 'description'])
+
   return {
     version: CATALOG_SCHEMA_VERSION,
     generatedAt: new Date().toISOString(),
     sourceHint,
+    heroWindowTexts,
+    coreTexts,
     heroes,
     creatures,
     artifacts,

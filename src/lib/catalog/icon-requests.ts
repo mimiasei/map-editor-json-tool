@@ -124,6 +124,8 @@ export function buildIconRequests(catalog: GameCatalog | null): IconRequests {
       icons.push(h.icon)
       icons.push(heroPortraitIcon(h.icon))
     }
+    // The class badge of the hero window: might_<faction>_icon and magic_<faction>_icon (icons/hero_classes/ in the game).
+    for (const f of catalog.factions) icons.push(`might_${f.id}_icon`, `magic_${f.id}_icon`)
     // Dialogue avatar portraits. These were previously never requested, so no PNG
     // ever existed and the Dialog Editor could not show an avatar however it tried.
     icons.push(...avatarIconRequests(catalog.dialogAvatarIcons ?? []))

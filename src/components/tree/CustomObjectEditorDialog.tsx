@@ -59,6 +59,7 @@
 // an already-saved definition's `logic` on re-edit); every other family
 // still ships as an exact, unedited clone.
 
+import { seedLocalizedField } from '@/lib/clone-texts'
 import { localNameById } from '@/lib/catalog/local-name'
 import { useState } from 'react'
 import {
@@ -368,8 +369,8 @@ export default function CustomObjectEditorDialog({
   // available (dialog opened on an already-customized object, or the user
   // just picked one to clone from) and hasn't been seeded yet this session.
   if (open && templateBase && !initialized) {
-    nameField.reset(previousNameSid, previousNameSid ? (localization[previousNameSid] ?? '') : '')
-    descField.reset(previousDescSid, previousDescSid ? (localization[previousDescSid] ?? '') : '')
+    seedLocalizedField(nameField, previousNameSid, localization, catalog?.coreTexts, !!existingDefinition, baseCatalogObject?.name)
+    seedLocalizedField(descField, previousDescSid, localization, catalog?.coreTexts, !!existingDefinition, baseCatalogObject?.description)
     narrativeField.reset(previousNarrativeSid, previousNarrativeSid ? (localization[previousNarrativeSid] ?? '') : '')
     setIcon(existingDefinition?.displayIcon ?? baseCatalogObject?.icon ?? '')
     setId(
@@ -681,7 +682,7 @@ export default function CustomObjectEditorDialog({
                     }
                   />
                 </div>
-                <EntityCombobox
+                <EntityCombobox grid
                   value={sourcePickerValue}
                   onChange={handlePickSource}
                   category="mapObject"
@@ -830,7 +831,7 @@ export default function CustomObjectEditorDialog({
                     </Button>
                   </div>
                   {!noNativeLogic && !logicSourceObjectId && (
-                    <EntityCombobox
+                    <EntityCombobox grid
                       value={logicPickerValue}
                       onChange={handlePickLogicSource}
                       category="mapObject"
@@ -919,6 +920,7 @@ export default function CustomObjectEditorDialog({
                 managedSidLabel={t('shared.descriptionSID')}
                 unmanagedLabel={t('tree.customObjectEditorDialog.descriptionWrittenDirectlyNoLocalization')}
                 textLabel={t('shared.descriptionText')}
+                richText
                 sidValue={descField.sidValue}
                 textValue={descField.textValue}
                 autoManageLoc
@@ -933,6 +935,7 @@ export default function CustomObjectEditorDialog({
                 managedSidLabel={t('tree.customObjectEditorDialog.narrativeDescriptionSID')}
                 unmanagedLabel={t('tree.customObjectEditorDialog.narrativeDescriptionWrittenDirectlyNo')}
                 textLabel={t('tree.customObjectEditorDialog.narrativeDescriptionText')}
+                richText
                 sidValue={narrativeField.sidValue}
                 textValue={narrativeField.textValue}
                 autoManageLoc

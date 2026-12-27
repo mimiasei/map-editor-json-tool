@@ -8,10 +8,10 @@
 import type { MapContainer } from '@/lib/map-write'
 import type { GameCatalog } from '@/lib/catalog/types'
 import type { PlacedObject } from '@/types/map-context'
-import { applyMapEdit } from '@/lib/map-save'
+import { applyObjectEdits, type ObjectMoveOrDelete } from '@/lib/map-save'
 import { extractMapContext } from '@/lib/map-extract'
 import { containerToRawBlocks } from '@/store/useMapDocumentStore'
-import { computeFootprintTiles } from './footprint'
+import { computeFootprintTiles, protectedNeighborNodes } from './footprint'
 import { buildBlockedTileSet, NON_BLOCKING_SPAWNER_SIDS } from './passability'
 import { accessNodesFor, buildPortalEdges, floodFill, PLAYER_START_SIDS } from './reachability-validation'
 import { groupOf } from './tile-index'
@@ -56,13 +56,16 @@ export function unburyPickups(container: MapContainer, catalog: GameCatalog, may
   for (const o of others) {
     if (o.type !== 0) continue
     covered.add(o.node)
-    for (const c of computeFootprintTiles(catalogById.get(o.sid), o.x, o.z, o.rotation)) if (c.value >= 1) covered.add(c.z * sizeX + c.x)
+    const cells = computeFootprintTiles(catalogById.get(o.sid), o.x, o.z, o.rotation)
+    for (const c of cells) if (c.value >= 1) covered.add(c.z * sizeX + c.x)
+    // The tiles in front of an entrance stay open: a pickup moved onto one closes the object (seen on Dead_City and Prisoners).
+    for (const n of protectedNeighborNodes(cells, sizeX, sizeZ)) covered.add(n)
   }
   const taken = new Set<number>()
   for (const p of pickups) if (!buried.includes(p)) for (const c of computeFootprintTiles(catalogById.get(p.sid), p.x, p.z, p.rotation)) if (c.value === 1) taken.add(c.z * sizeX + c.x)
   for (const p of pickups) if (NON_BLOCKING_SPAWNER_SIDS.has(p.sid) && !buried.includes(p)) taken.add(p.node)
 
-  let fixed = container
+  const moves: ObjectMoveOrDelete[] = []
   let moved = 0
   let stuck = 0
   for (const pickup of buried) {
@@ -91,9 +94,9 @@ export function unburyPickups(container: MapContainer, catalog: GameCatalog, may
       }
     }
     if (target === null) { stuck += 1; continue }
-    fixed = applyMapEdit(fixed, { kind: 'moveObject', entityType: 0, entityId: pickup.id, newNode: target }).container
+    moves.push({ kind: 'moveObject', entityType: 0, entityId: pickup.id, newNode: target })
     for (const n of targetCells) taken.add(n)
     moved += 1
   }
-  return { container: fixed, moved, stuck }
+  return { container: applyObjectEdits(container, moves), moved, stuck }
 }

@@ -35,7 +35,8 @@ import type { AvailableUpdate } from '@/lib/updater'
 import { checkModelAtStartup } from '@/lib/text-writer'
 import { restoreSessionHandoff } from '@/lib/session-handoff'
 import type { RestoreResult } from '@/lib/session-handoff'
-import { UpdateBanner, RestoreBanner, ThumbnailsBanner, StoryDraftBanner } from '@/components/common/UpdateBanner'
+import { uiSkinOutdated, UI_SKIN_EXTRACTED_EVENT } from '@/lib/ui-skin'
+import { UpdateBanner, RestoreBanner, ThumbnailsBanner, SkinBanner, StoryDraftBanner } from '@/components/common/UpdateBanner'
 import UpdateDialog from '@/components/common/UpdateDialog'
 import UnsavedChangesDialog from '@/components/common/UnsavedChangesDialog'
 import MapValidationErrorDialog from '@/components/common/MapValidationErrorDialog'
@@ -167,6 +168,8 @@ export default function AppShell() {
   const reportGeneratedWarnings = useViewBridgeStore((s) => s.reportGeneratedWarnings)
   const pendingDatabaseFocus = useViewBridgeStore((s) => s.pendingDatabaseFocus)
   const clearDatabaseFocus = useViewBridgeStore((s) => s.clearDatabaseFocus)
+  const gridMounted = mapLoaded && !startScreenOpen
+  const gridVisible = gridMounted && mapGridOpen && !gameDatabaseOpen && !h3MappingOpen
   useEffect(() => {
     if (pendingDatabaseFocus) setGameDatabaseOpen(true)
   }, [pendingDatabaseFocus])
@@ -244,6 +247,9 @@ export default function AppShell() {
   // Count of icons the app now wants that the last extraction never asked for.
   const [pendingIcons, setPendingIcons] = useState(0)
   const [iconsDismissed, setIconsDismissed] = useState(false)
+  // The Game skin / hero window sprites were extracted before the app drew the newer ones.
+  const [skinOutdated, setSkinOutdated] = useState(false)
+  const [skinDismissed, setSkinDismissed] = useState(false)
 
   // Apply user-customized theme settings (CSS vars + font-size) on light theme.
   useApplyThemeSettings()
@@ -301,6 +307,14 @@ export default function AppShell() {
       unsubscribe()
       window.removeEventListener('oe:thumbnails-extracted', onExtracted)
     }
+  }, [])
+
+  useEffect(() => {
+    if (!isTauri()) return
+    const check = () => { void uiSkinOutdated().then(setSkinOutdated) }
+    check()
+    window.addEventListener(UI_SKIN_EXTRACTED_EVENT, check)
+    return () => window.removeEventListener(UI_SKIN_EXTRACTED_EVENT, check)
   }, [])
 
   // ── Object images ────────────────────────────────────────────────────────────
@@ -807,6 +821,7 @@ export default function AppShell() {
           onDismiss={() => setIconsDismissed(true)}
         />
       )}
+      {skinOutdated && !skinDismissed && <SkinBanner onDismiss={() => setSkinDismissed(true)} />}
       {pendingUpdate && !updateDismissed && (
         <UpdateBanner
           version={pendingUpdate.version}
@@ -880,6 +895,19 @@ export default function AppShell() {
         undocked={isUndocked('guides')}
       />
       <DialogBrowser open={dialogBrowserOpen} onOpenChange={setDialogBrowserOpen} />
+      {/* The Map Grid stays mounted while a map is loaded and is only hidden under the Quests editor and the Game Database, so its camera,
+          selection and tool survive and a very large map is not rebuilt each time. Views that replace the map (start screen, Random Map,
+          map from image) still take its place. */}
+      {gridMounted && (
+        <div className={gridVisible ? 'flex-1 overflow-hidden p-3' : 'hidden'}>
+          <MapGridDialog
+            open={gridVisible}
+            onOpenChange={(o) => (o ? openMapGrid() : showStartScreen())}
+            onUndock={() => handleUndock('mapGridCell')}
+            undocked={isUndocked('mapGridCell')}
+          />
+        </div>
+      )}
       {gameDatabaseOpen ? (
         // Same inline full-pane pattern as the views below: replaces what was showing until it is closed.
         <div className="flex-1 overflow-hidden p-3">
@@ -894,23 +922,13 @@ export default function AppShell() {
           <H3MappingView onClose={closeH3Mapping} />
         </div>
       ) : mapGridOpen ? (
-        // Inline view (issue #195 follow-up), not a modal — replaces this
-        // whole slot instead of layering on top, so it fills the same space
-        // the normal 3-pane editor Group occupies below and needs no resize
-        // chrome of its own.
-        <div className="flex-1 overflow-hidden p-3">
-          {mapLoaded && !startScreenOpen ? (
-            <MapGridDialog
-              open={mapGridOpen}
-              onOpenChange={(o) => (o ? openMapGrid() : showStartScreen())}
-              onUndock={() => handleUndock('mapGridCell')}
-              undocked={isUndocked('mapGridCell')}
-            />
-          ) : (
-            // The Map tab is where a session starts and where New Map / Import Map / Random Map live, so it must work without a map.
+        // The grid itself is rendered above (kept mounted); this slot is only the start screen.
+        // The Map tab is where a session starts and where New Map / Import Map / Random Map live, so it must work without a map.
+        gridMounted ? null : (
+          <div className="flex-1 overflow-hidden p-3">
             <StartScreen />
-          )}
-        </div>
+          </div>
+        )
       ) : rmgOpen ? (
         // Same inline-view pattern as Map Grid above (issue #232) — Generate
         // Random Map is a full-pane view now, not a floating dialog.
