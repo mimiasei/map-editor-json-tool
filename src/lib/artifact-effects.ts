@@ -108,7 +108,12 @@ export function describeArtifactEffects(raw: Raw | undefined, names: EffectNames
         out.push({ label: `${school} spell level`, amount: signed(amount, false), tone: toneOf(enemy ? -amount : amount), target, fromLevel })
         continue
       }
-      if (key === 'magicCounterSet') { out.push(flag('Can cast several spells of the same school')); continue }
+      // One bonus per school (Ancient Idol lists all five), so the school goes in the label or the same row repeats.
+      if (key === 'magicCounterSet') {
+        const school = MAGIC_SCHOOL_OPTIONS_WITH_NEUTRAL.find((o) => o.id === p[1])?.label ?? humanize(p[1] ?? '')
+        out.push(flag(`Can cast several ${school} spells`))
+        continue
+      }
       if (key === 'minAllowedMagicRank') { out.push({ label: `Spells of rank ${p[1]} and above are blocked in battle`, amount: '', tone: enemy ? 'positive' : 'neutral', target, fromLevel }); continue }
       const def = attributeById(battleOnly ? BATTLE_HERO_ATTRIBUTES : HERO_ATTRIBUTES, key) ?? attributeById(HERO_ATTRIBUTES, key)
       if (def) {
