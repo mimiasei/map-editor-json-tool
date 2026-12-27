@@ -394,6 +394,15 @@ export default function HeroWindow(p: HeroWindowProps) {
             {(close) => (
               <EntityPickList
                 entries={p.specializationOptions}
+                iconFor={(e) => (
+                  <img
+                    src={(art?.[`hero_specicon_${e.id}`] ?? art?.hero_specicon_default_specialization)?.url}
+                    alt=""
+                    draggable={false}
+                    style={{ width: 52, height: 52, borderRadius: '50%', objectFit: 'cover' }}
+                  />
+                )}
+                tipFor={(e) => (e.description ? { title: e.label, body: <RichText text={e.description} art={art} /> } : undefined)}
                 value={p.specialization}
                 onPick={p.onSpecializationChange}
                 onRemove={() => p.onSpecializationChange('')}

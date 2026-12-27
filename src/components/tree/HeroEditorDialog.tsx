@@ -421,7 +421,7 @@ export default function HeroEditorDialog({
   const specializationOptions = (catalog?.specializations ?? [])
     .map((s) => {
       const hero = catalog?.heroes.find((h) => h.id === s.forHeroSid)
-      return { id: s.id, heroName: hero?.name ?? s.forHeroSid, fraction: hero?.fraction }
+      return { id: s.id, heroName: hero?.name ?? s.forHeroSid, fraction: hero?.fraction, name: s.name, description: s.description, values: s.values }
     })
     .filter((s) => !fraction || s.fraction === fraction)
     .sort((a, b) => a.heroName.localeCompare(b.heroName))
@@ -536,7 +536,14 @@ export default function HeroEditorDialog({
   const gameClassName = heroTexts[`${classType}_${fraction}_name`]
   const specInfo = catalog?.specializations.find((s) => s.id === specialization)
   const specDescription = (specInfo?.description ?? '').replace(/\{(\d+)\}/g, (_m, i: string) => String(specInfo?.values?.[Number(i)] ?? '?'))
-  const specEntries: EntityEntry[] = specializationOptions.map((s) => ({ id: s.id, label: `${s.heroName} (${s.id})` }))
+  // The browser shows each specialization's own name (the hero it belongs to as the detail line) and carries its text for the hover box.
+  const fillSpecText = (text: string, values?: number[]) => text.replace(/\{(\d+)\}/g, (_m, i: string) => String(values?.[Number(i)] ?? '?'))
+  const specEntries: EntityEntry[] = specializationOptions.map((s) => ({
+    id: s.id,
+    label: s.name ?? s.id,
+    detail: s.heroName,
+    description: s.description ? fillSpecText(s.description, s.values) : undefined,
+  }))
 
   // Shared by the form's Skills & spells card and the game view's spell book button.
   const spellsEditor = (

@@ -4,6 +4,7 @@
 // own and carry its tags: <style=Positive_effect>..</style> (green), <b>..</b> and [icon:ATK].
 
 import { useState, type CSSProperties, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import type { HeroSprite } from '@/lib/ui-skin'
 
 const SERIF = "Georgia, 'Times New Roman', serif"
@@ -103,5 +104,27 @@ export function HoverTip(p: Omit<TipBoxProps, 'children'> & { children?: ReactNo
       <div {...handlers} style={{ ...p.at, position: 'absolute' }} />
       {on && <HeroTipBox {...p} />}
     </>
+  )
+}
+
+/** The same framed box for things outside the scaled canvas (the browser popovers): fixed beside a screen rectangle, on the right
+ *  of it when there is room, else on the left. Portalled to the body so no popover clips it. */
+export function ScreenTip({ rect, title, width = 300, children }: { rect: DOMRect; title?: string; width?: number; children?: ReactNode }) {
+  const fitsRight = rect.right + 12 + width < window.innerWidth
+  const left = fitsRight ? rect.right + 12 : Math.max(4, rect.left - 12 - width)
+  const top = Math.max(8, Math.min(window.innerHeight - 220, rect.top))
+  return createPortal(
+    <div
+      role="tooltip"
+      style={{
+        position: 'fixed', left, top, width, boxSizing: 'border-box', padding: '10px 14px', background: '#1b1d33', border: '2px solid #6f6e82', borderRadius: 6,
+        boxShadow: 'inset 0 0 0 2px #1b1d33, inset 0 0 0 3px #3d3c55, 0 6px 18px rgba(0,0,0,0.6)', color: CREAM, fontFamily: SERIF, fontSize: 15, lineHeight: 1.35,
+        pointerEvents: 'none', zIndex: 200,
+      }}
+    >
+      {title && <div style={{ color: GOLD, fontWeight: 700, fontSize: 16, marginBottom: 6 }}>{title}</div>}
+      {children}
+    </div>,
+    document.body,
   )
 }

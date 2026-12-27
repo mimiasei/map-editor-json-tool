@@ -11,6 +11,7 @@ import { Check, ChevronLeft, ChevronRight, Search, Trash2, X } from '@/component
 import { CatalogIcon } from '@/lib/catalog/thumbnails'
 import type { EntityEntry } from '@/schema/entities'
 import { cn } from '@/lib/utils'
+import { ScreenTip } from '@/components/tree/HeroTip'
 
 const COLUMNS = 4
 const ROWS = 3
@@ -34,9 +35,13 @@ interface GridPickerProps {
   groupChips?: boolean
   /** Lets the first card of an empty value be reached from the search field with the arrow keys. */
   autoFocusSearch?: boolean
+  /** Replaces the card's icon (the specialization art). */
+  iconFor?: (entry: EntityEntry) => ReactNode
+  /** A game-style hover box for the card's icon: its title and body, or nothing. */
+  tipFor?: (entry: EntityEntry) => { title: string; body: ReactNode } | undefined
 }
 
-export default function GridPicker({ entries, value, onPick, onRemove, footer, close, query: externalQuery, placeholder, groupChips = true, autoFocusSearch = true }: GridPickerProps) {
+export default function GridPicker({ entries, value, onPick, onRemove, footer, close, query: externalQuery, placeholder, groupChips = true, autoFocusSearch = true, iconFor, tipFor }: GridPickerProps) {
   const { t } = useTranslation()
   const [ownQuery, setOwnQuery] = useState('')
   const query = externalQuery ?? ownQuery
@@ -47,6 +52,7 @@ export default function GridPicker({ entries, value, onPick, onRemove, footer, c
   })
   const [active, setActive] = useState(() => Math.max(0, entries.findIndex((e) => e.id === value)) % PAGE_SIZE)
   const searchRef = useRef<HTMLInputElement>(null)
+  const [tip, setTip] = useState<{ id: string; rect: DOMRect } | null>(null)
 
   const groups = useMemo(() => {
     const seen = new Set<string>()
@@ -164,8 +170,12 @@ export default function GridPicker({ entries, value, onPick, onRemove, footer, c
                 )}
               >
                 {selected && <span className="absolute left-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-primary text-primary-foreground shadow"><Check className="h-4 w-4" /></span>}
-                <span className="flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-xl border border-border bg-muted/50">
-                  <CatalogIcon size={48} iconId={e.icon} name={e.label} />
+                <span
+                  className="flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-xl border border-border bg-muted/50"
+                  onMouseEnter={tipFor ? (ev) => setTip({ id: e.id, rect: ev.currentTarget.getBoundingClientRect() }) : undefined}
+                  onMouseLeave={tipFor ? () => setTip(null) : undefined}
+                >
+                  {iconFor ? iconFor(e) : <CatalogIcon size={48} iconId={e.icon} name={e.label} />}
                 </span>
                 <span className="line-clamp-2 w-full break-words text-xs font-semibold leading-tight">{e.label}</span>
                 {e.detail && <span className="line-clamp-3 w-full whitespace-pre-line break-words text-[10px] leading-tight text-muted-foreground">{e.detail}</span>}
@@ -190,6 +200,12 @@ export default function GridPicker({ entries, value, onPick, onRemove, footer, c
           })}
         </div>
       )}
+
+      {tip && tipFor && (() => {
+        const entry = entries.find((x) => x.id === tip.id)
+        const content = entry && tipFor(entry)
+        return content ? <ScreenTip rect={tip.rect} title={content.title}>{content.body}</ScreenTip> : null
+      })()}
 
       <div className="flex items-center gap-3 border-t border-border pt-3">
         {footer}

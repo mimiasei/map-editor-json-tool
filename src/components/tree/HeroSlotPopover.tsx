@@ -60,12 +60,14 @@ interface EntityPickListProps {
   footer?: ReactNode
   /** Ids that are taken elsewhere and are left out (the slot's own `value` stays). */
   excludeIds?: string[]
+  iconFor?: (entry: EntityEntry) => ReactNode
+  tipFor?: (entry: EntityEntry) => { title: string; body: ReactNode } | undefined
   close: () => void
 }
 
-export function EntityPickList({ category, entries, value, onPick, onRemove, footer, excludeIds, close }: EntityPickListProps) {
+export function EntityPickList({ category, entries, value, onPick, onRemove, footer, excludeIds, iconFor, tipFor, close }: EntityPickListProps) {
   const catalogEntries = useCatalogEntries(category ?? 'creature')
   const all = entries ?? (category ? catalogEntries : [])
   const list = excludeIds ? all.filter((e) => e.id === value || !excludeIds.includes(e.id)) : all
-  return <GridPicker entries={list} value={value} onPick={onPick} onRemove={onRemove} footer={footer} close={close} />
+  return <GridPicker entries={list} value={value} onPick={onPick} onRemove={onRemove} footer={footer} close={close} iconFor={iconFor} tipFor={tipFor} />
 }
