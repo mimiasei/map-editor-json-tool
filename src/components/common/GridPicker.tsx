@@ -65,9 +65,12 @@ export default function GridPicker({ entries, value, onPick, onRemove, footer, c
   const activeIndex = Math.min(active, Math.max(0, visible.length - 1))
 
   // A new search or group starts again from the first page. Not on mount: the picker opens on the page of the chosen item.
-  const mounted = useRef(false)
+  // Compared with the last values rather than skipping the first run: React's dev double-run of effects would otherwise reset the page.
+  const lastFilter = useRef(`${query}\u0000${group}`)
   useEffect(() => {
-    if (!mounted.current) { mounted.current = true; return }
+    const key = `${query}\u0000${group}`
+    if (key === lastFilter.current) return
+    lastFilter.current = key
     setPage(0)
     setActive(0)
   }, [query, group])
