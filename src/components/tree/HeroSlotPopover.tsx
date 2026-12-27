@@ -61,7 +61,7 @@ interface EntityPickListProps {
   /** Ids that are taken elsewhere and are left out (the slot's own `value` stays). */
   excludeIds?: string[]
   iconFor?: (entry: EntityEntry) => ReactNode
-  tipFor?: (entry: EntityEntry) => { title: string; body: ReactNode } | undefined
+  tipFor?: (entry: EntityEntry) => { title: string; body: ReactNode; art?: string } | undefined
   close: () => void
 }
 

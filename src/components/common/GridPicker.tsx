@@ -38,7 +38,7 @@ interface GridPickerProps {
   /** Replaces the card's icon (the specialization art). */
   iconFor?: (entry: EntityEntry) => ReactNode
   /** A game-style hover box for the card's icon: its title and body, or nothing. */
-  tipFor?: (entry: EntityEntry) => { title: string; body: ReactNode } | undefined
+  tipFor?: (entry: EntityEntry) => { title: string; body: ReactNode; art?: string } | undefined
 }
 
 export default function GridPicker({ entries, value, onPick, onRemove, footer, close, query: externalQuery, placeholder, groupChips = true, autoFocusSearch = true, iconFor, tipFor }: GridPickerProps) {
@@ -204,7 +204,7 @@ export default function GridPicker({ entries, value, onPick, onRemove, footer, c
       {tip && tipFor && (() => {
         const entry = entries.find((x) => x.id === tip.id)
         const content = entry && tipFor(entry)
-        return content ? <ScreenTip rect={tip.rect} title={content.title}>{content.body}</ScreenTip> : null
+        return content ? <ScreenTip rect={tip.rect} title={content.title} art={content.art}>{content.body}</ScreenTip> : null
       })()}
 
       <div className="flex items-center gap-3 border-t border-border pt-3">

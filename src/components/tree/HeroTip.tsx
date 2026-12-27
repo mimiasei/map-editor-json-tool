@@ -3,7 +3,7 @@
 // inside the scaled canvas (so they scale with the window) at a spot given in the canvas's own coordinates. Texts are the game's
 // own and carry its tags: <style=Positive_effect>..</style> (green), <b>..</b> and [icon:ATK].
 
-import { useState, type CSSProperties, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import type { HeroSprite } from '@/lib/ui-skin'
 
@@ -108,22 +108,37 @@ export function HoverTip(p: Omit<TipBoxProps, 'children'> & { children?: ReactNo
 }
 
 /** The same framed box for things outside the scaled canvas (the browser popovers): fixed beside a screen rectangle, on the right
- *  of it when there is room, else on the left. Portalled to the body so no popover clips it. */
-export function ScreenTip({ rect, title, width = 300, children }: { rect: DOMRect; title?: string; width?: number; children?: ReactNode }) {
-  const fitsRight = rect.right + 12 + width < window.innerWidth
-  const left = fitsRight ? rect.right + 12 : Math.max(4, rect.left - 12 - width)
+ *  of it when there is room, else on the left. Portalled to the body so no popover clips it. `art` is a larger picture shown next to
+ *  the box at the box's own height. */
+export function ScreenTip({ rect, title, width = 300, art, children }: { rect: DOMRect; title?: string; width?: number; art?: string; children?: ReactNode }) {
+  const boxRef = useRef<HTMLDivElement>(null)
+  const [artSize, setArtSize] = useState(0)
+  // The picture is square and as tall as the text box, which is only known once the text has laid out.
+  useLayoutEffect(() => { if (art && boxRef.current) setArtSize(boxRef.current.offsetHeight) }, [art, children, title])
+  const room = width + (art ? 220 : 0) + 24
+  const fitsRight = rect.right + room < window.innerWidth
   const top = Math.max(8, Math.min(window.innerHeight - 220, rect.top))
+  const side: CSSProperties = fitsRight ? { left: rect.right + 12 } : { right: window.innerWidth - rect.left + 12 }
   return createPortal(
-    <div
-      role="tooltip"
-      style={{
-        position: 'fixed', left, top, width, boxSizing: 'border-box', padding: '10px 14px', background: '#1b1d33', border: '2px solid #6f6e82', borderRadius: 6,
-        boxShadow: 'inset 0 0 0 2px #1b1d33, inset 0 0 0 3px #3d3c55, 0 6px 18px rgba(0,0,0,0.6)', color: CREAM, fontFamily: SERIF, fontSize: 15, lineHeight: 1.35,
-        pointerEvents: 'none', zIndex: 200,
-      }}
-    >
-      {title && <div style={{ color: GOLD, fontWeight: 700, fontSize: 16, marginBottom: 6 }}>{title}</div>}
-      {children}
+    <div role="tooltip" style={{ position: 'fixed', top, display: 'flex', gap: 10, alignItems: 'flex-start', pointerEvents: 'none', zIndex: 200, ...side }}>
+      <div
+        ref={boxRef}
+        style={{
+          width, boxSizing: 'border-box', padding: '10px 14px', background: '#1b1d33', border: '2px solid #6f6e82', borderRadius: 6,
+          boxShadow: 'inset 0 0 0 2px #1b1d33, inset 0 0 0 3px #3d3c55, 0 6px 18px rgba(0,0,0,0.6)', color: CREAM, fontFamily: SERIF, fontSize: 15, lineHeight: 1.35,
+        }}
+      >
+        {title && <div style={{ color: GOLD, fontWeight: 700, fontSize: 16, marginBottom: 6 }}>{title}</div>}
+        {children}
+      </div>
+      {art && artSize > 0 && (
+        <img
+          src={art}
+          alt=""
+          draggable={false}
+          style={{ order: fitsRight ? 1 : -1, width: artSize, height: artSize, objectFit: 'contain', borderRadius: 6, background: '#1b1d33', border: '2px solid #6f6e82', boxSizing: 'border-box', boxShadow: '0 6px 18px rgba(0,0,0,0.6)' }}
+        />
+      )}
     </div>,
     document.body,
   )
