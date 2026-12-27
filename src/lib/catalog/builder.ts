@@ -268,6 +268,18 @@ async function collectSpells(zip: JSZip, locMap: Map<string, string>): Promise<C
   return spells.sort((a, b) => a.name.localeCompare(b.name))
 }
 
+/**
+ * The texture a skill's icon is stored under. Verified against Core.zip (Dec 2026): the 30 arena_skill_* entries have no
+ * icon of their own and the base game's Logistics (and its arena copy) names a path (heroes/heroes_skills_icons/logistic),
+ * not a texture, so both missed; the first level's icon (skill_logistic, skill_luck, ...) is a real texture for all of them.
+ */
+function skillIcon(entry: Record<string, unknown>, id: string): string | undefined {
+  const levels = entry.parametersPerLevel
+  const first = Array.isArray(levels) ? str((levels[0] as Record<string, unknown> | undefined)?.icon) : ''
+  const own = str(entry.icon)
+  return first || own.split('/').pop() || id || undefined
+}
+
 async function collectSkills(zip: JSZip, locMap: Map<string, string>): Promise<CatalogSkill[]> {
   const paths = zipFilesUnder(zip, 'DB/heroes_skills/skills/')
   const skills: CatalogSkill[] = []
@@ -284,7 +296,7 @@ async function collectSkills(zip: JSZip, locMap: Map<string, string>): Promise<C
       skills.push({
         id,
         name,
-        icon: str(entry.icon || entry.id) || undefined,
+        icon: skillIcon(entry, id),
       })
     }
   }
