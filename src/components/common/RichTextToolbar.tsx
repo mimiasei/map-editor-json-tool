@@ -15,7 +15,7 @@ const STYLE_CLASS: Record<TextStyleKey, string> = {
 }
 
 interface Props {
-  inputRef: RefObject<HTMLInputElement | null>
+  inputRef: RefObject<HTMLInputElement | HTMLTextAreaElement | null>
   value: string
   onChange: (value: string) => void
 }

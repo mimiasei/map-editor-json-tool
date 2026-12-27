@@ -1,5 +1,6 @@
 // ─── Presentational half of the SID+text field pair — see useLocalizedTextField ─
 import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { AlertTriangle, Info } from '@/components/ui/icons'
@@ -58,7 +59,7 @@ export default function LocalizedTextField({
   richText,
 }: LocalizedTextFieldProps) {
   const { t } = useTranslation()
-  const textRef = useRef<HTMLInputElement>(null)
+  const textRef = useRef<HTMLInputElement | HTMLTextAreaElement>(null)
   const hasMarkup = /<\/?(style|b|i)\b|\[icon:/.test(textValue)
   return (
     <div className={bordered ? 'border-t border-border pt-3 space-y-1.5' : 'space-y-1.5'}>
@@ -83,13 +84,27 @@ export default function LocalizedTextField({
         <div className="space-y-1.5">
           <Label htmlFor={`${idPrefix}-text`}>{textLabel}{hideSid && optional && <span className="text-muted-foreground font-normal"> {t('common.localizedTextField.optional')}</span>}</Label>
           {richText && <RichTextToolbar inputRef={textRef} value={textValue} onChange={onTextChange} />}
-          <Input
-            id={`${idPrefix}-text`}
-            ref={textRef}
-            value={textValue}
-            onChange={(e) => onTextChange(e.target.value)}
-            autoFocus={hideSid && autoFocus}
-          />
+          {richText ? (
+            // The game's descriptions contain line breaks, which a single-line input silently drops (the shown text then
+            // no longer matches the stored one).
+            <Textarea
+              id={`${idPrefix}-text`}
+              ref={textRef as React.Ref<HTMLTextAreaElement>}
+              value={textValue}
+              onChange={(e) => onTextChange(e.target.value)}
+              autoFocus={hideSid && autoFocus}
+              rows={Math.min(6, Math.max(2, textValue.split('\n').length))}
+              className="min-h-0 resize-y rounded-lg bg-secondary px-2.5"
+            />
+          ) : (
+            <Input
+              id={`${idPrefix}-text`}
+              ref={textRef as React.Ref<HTMLInputElement>}
+              value={textValue}
+              onChange={(e) => onTextChange(e.target.value)}
+              autoFocus={hideSid && autoFocus}
+            />
+          )}
           {richText && hasMarkup && (
             <p className="rounded-md bg-muted/50 px-2 py-1.5 text-sm">
               <GameText text={textValue} />
