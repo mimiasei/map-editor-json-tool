@@ -2798,6 +2798,7 @@
         "noArt": "Les illustrations du jeu n'ont pas encore été extraites. La fenêtre fonctionne, mais reste sobre.",
         "noArtWeb": "Les illustrations du jeu ne sont disponibles que dans l'application de bureau.",
         "extractArt": "Extraire les illustrations du jeu",
+        "artOutdated": "Les illustrations extraites viennent d'une version plus ancienne de l'application et n'ont pas les icônes de mana, de déplacement et de spécialisation.",
         "extractNoHeroArt": "L'extraction est terminée mais sans illustrations de la fenêtre du héros. L'extracteur de l'application est périmé : mettez l'application à jour ou recompilez-la.",
         "stats": {
           "offence": "Attaque",

@@ -2840,6 +2840,7 @@
         "noArt": "Grafiki z gry nie zostały jeszcze wyodrębnione. Okno działa, ale wygląda skromnie.",
         "noArtWeb": "Grafiki z gry są dostępne tylko w aplikacji na komputer.",
         "extractArt": "Wyodrębnij grafiki z gry",
+        "artOutdated": "Wyodrębnione grafiki pochodzą ze starszej wersji aplikacji i nie mają ikon many, ruchu i specjalizacji.",
         "extractNoHeroArt": "Wyodrębnianie zakończone, ale bez grafik okna bohatera. Wyodrębniacz aplikacji jest przestarzały: zaktualizuj lub przebuduj aplikację.",
         "stats": {
           "offence": "Atak",

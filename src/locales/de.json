@@ -2756,6 +2756,7 @@
         "noArt": "Die Originalgrafiken des Spiels wurden noch nicht extrahiert. Das Fenster funktioniert, sieht aber schlicht aus.",
         "noArtWeb": "Die Grafiken des Spiels gibt es nur in der Desktop-App.",
         "extractArt": "Grafiken des Spiels extrahieren",
+        "artOutdated": "Die extrahierten Grafiken stammen aus einer älteren Version dieser App und enthalten die Symbole für Mana, Bewegung und Spezialisierung nicht.",
         "extractNoHeroArt": "Die Extraktion ist fertig, enthält aber keine Grafiken des Heldenfensters. Der Extraktor der App ist veraltet: App aktualisieren oder neu bauen.",
         "stats": {
           "offence": "Angriff",

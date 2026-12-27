@@ -532,13 +532,14 @@ export default function HeroWindow(p: HeroWindowProps) {
           )}
         </div>
       </div>
-      {!art && <ArtNotice />}
+      {/* An extraction from before the mana/movement/specialization sprites exist still loads, so it needs its own nudge. */}
+      {(!art || !art.hero_mana) && <ArtNotice outdated={!!art} />}
     </div>
   )
 }
 
 /** Offers the one-click extraction of the game's artwork (desktop build only). */
-function ArtNotice() {
+function ArtNotice({ outdated }: { outdated: boolean }) {
   const { t } = useTranslation()
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
@@ -554,7 +555,7 @@ function ArtNotice() {
     try {
       await extractUiSkin(gameDir)
       // An extractor built before the hero window existed succeeds without these sprites; say so instead of resetting silently.
-      if (!(await heroSprites())) setMessage(t('tree.heroEditorDialog.gameWindow.extractNoHeroArt'))
+      if (!(await heroSprites())?.hero_mana) setMessage(t('tree.heroEditorDialog.gameWindow.extractNoHeroArt'))
     } catch (e) {
       setMessage(t('common.themeEditorDialog.gameSkinFailed', { message: e instanceof Error ? e.message : String(e) }))
     } finally {
@@ -563,7 +564,7 @@ function ArtNotice() {
   }
   return (
     <div className="flex flex-col items-center gap-1.5 text-center text-xs text-muted-foreground">
-      <p>{t('tree.heroEditorDialog.gameWindow.noArt')}</p>
+      <p>{t(outdated ? 'tree.heroEditorDialog.gameWindow.artOutdated' : 'tree.heroEditorDialog.gameWindow.noArt')}</p>
       <Button size="sm" variant="outline" className="h-7 gap-1.5 text-xs" onClick={extract} disabled={busy}>
         {busy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
         {t('tree.heroEditorDialog.gameWindow.extractArt')}

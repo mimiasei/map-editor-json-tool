@@ -2756,6 +2756,7 @@
         "noArt": "Spillets egne bilder er ikke hentet ut ennå. Vinduet fungerer, men ser enkelt ut.",
         "noArtWeb": "Spillets bilder finnes bare i skrivebordsappen.",
         "extractArt": "Hent ut spillets bilder",
+        "artOutdated": "Bildene som er hentet ut, er fra en eldre versjon av appen og mangler ikonene for mana, bevegelse og spesialisering.",
         "extractNoHeroArt": "Utvinningen er ferdig, men har ingen bilder til heltevinduet. Appens utvinner er utdatert: oppdater eller bygg appen på nytt.",
         "stats": {
           "offence": "Angrep",
