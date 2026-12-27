@@ -236,6 +236,8 @@ export default function HeroEditorDialog({
   // `synced`, so "Change base" (which clears sourceHeroSid) sticks instead
   // of snapping back on the next render.
   const [synced, setSynced] = useState(false)
+  // The base and mode in force when "Change base" was clicked, so Cancel can step back to the form instead of closing the dialog.
+  const [previousBase, setPreviousBase] = useState<{ sid: string; mode: 'clone' | 'scratch' } | null>(null)
 
   const isEntityHero = entity?.source === 'heroSpawner'
   const currentHeroSid = isEntityHero ? (entity?.heroSid ?? '') : ''
@@ -355,22 +357,40 @@ export default function HeroEditorDialog({
     setMode('clone')
     setSourceHeroSid('')
     setSourcePickerValue('')
+    setPreviousBase(null)
   }
 
   // A non-null entity that isn't a hero spawner is a caller mistake — every
   // other case (no entity at all, or a real hero spawner) is valid.
   if (entity && !isEntityHero) return null
 
+  // The form keeps its values while the picker is open (it is hidden, not reset), so Cancel returns to exactly what was edited;
+  // the form is re-seeded only once a different base is actually picked.
   const handleChangeBase = () => {
+    setPreviousBase({ sid: baseHeroSid, mode })
     setSourceHeroSid('')
     setSourcePickerValue('')
-    setInitialized(false)
+  }
+
+  const handleCancel = () => {
+    if (!previousBase) {
+      onOpenChange(false)
+      return
+    }
+    setSourceHeroSid(previousBase.sid)
+    setSourcePickerValue(previousBase.sid)
+    setMode(previousBase.mode)
+    setPreviousBase(null)
   }
 
   const handlePickSource = (value: string) => {
     setSourcePickerValue(value)
     const knownIds = catalog ? catalog.heroes.map((h) => h.id) : ENTITY_REGISTRIES.hero.map((h) => h.id)
-    if (knownIds.includes(value)) setSourceHeroSid(value)
+    if (knownIds.includes(value)) {
+      setSourceHeroSid(value)
+      setInitialized(false)
+      setPreviousBase(null)
+    }
   }
 
   const meshOptions = getMeshOptions(catalog, fraction, classType)
@@ -659,7 +679,7 @@ export default function HeroEditorDialog({
                   aria-pressed={mode === 'scratch'} variant={mode === 'scratch' ? 'default' : 'outline'}
                   size="sm"
                   className="h-7 text-xs"
-                  onClick={() => { setMode('scratch'); setSourceHeroSid(''); setSourcePickerValue('') }}
+                  onClick={() => { setMode('scratch'); setSourceHeroSid(''); setSourcePickerValue(''); setInitialized(false); setPreviousBase(null) }}
                 >
                   {t('shared.buildFromScratch')}
                 </Button>
@@ -1028,7 +1048,7 @@ export default function HeroEditorDialog({
         <DialogFooter className="items-center sm:justify-between">
           <p className="text-xs text-muted-foreground" />
           <div className="flex gap-2">
-            <Button variant="ghost" data-skin-large onClick={() => onOpenChange(false)} disabled={saving}>
+            <Button variant="ghost" data-skin-large onClick={handleCancel} disabled={saving}>
               {t('shared.cancel')}
             </Button>
             <Button data-skin-large onClick={handleSave} disabled={!canSave || saving}>
