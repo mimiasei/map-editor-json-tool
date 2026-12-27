@@ -4711,6 +4711,13 @@
   },
   "onboarding": {
     "welcomeBody": "Створюйте мапи й завдання для Heroes of Might and Magic: Olden Era.",
+    "eyebrow": "Ласкаво просимо",
+    "sectionTitle": "Вчіться на практиці · Покрокове навчання",
+    "steps_one": "{{count}} крок",
+    "steps_few": "{{count}} кроки",
+    "steps_many": "{{count}} кроків",
+    "steps_other": "{{count}} кроку",
+    "startTutorial": "Почати навчання",
     "createTitle": "Створити мапу",
     "createHint": "Побудувати вручну",
     "generateTitle": "Згенерувати мапу",

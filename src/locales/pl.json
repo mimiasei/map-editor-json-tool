@@ -4711,6 +4711,13 @@
   },
   "onboarding": {
     "welcomeBody": "Twórz mapy i zadania do Heroes of Might and Magic: Olden Era.",
+    "eyebrow": "Witaj",
+    "sectionTitle": "Ucz się w praktyce · Samouczki krok po kroku",
+    "steps_one": "{{count}} krok",
+    "steps_few": "{{count}} kroki",
+    "steps_many": "{{count}} kroków",
+    "steps_other": "{{count}} kroku",
+    "startTutorial": "Zacznij samouczek",
     "createTitle": "Utwórz mapę",
     "createHint": "Zbuduj ją ręcznie",
     "generateTitle": "Wygeneruj mapę",

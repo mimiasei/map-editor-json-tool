@@ -4653,6 +4653,12 @@
   },
   "onboarding": {
     "welcomeBody": "Créez des cartes et des quêtes pour Heroes of Might and Magic: Olden Era.",
+    "eyebrow": "Bienvenue",
+    "sectionTitle": "Apprendre en faisant · Tutoriels guidés",
+    "steps_one": "{{count}} étape",
+    "steps_many": "{{count}} étapes",
+    "steps_other": "{{count}} étapes",
+    "startTutorial": "Démarrer le tutoriel",
     "createTitle": "Créer une carte",
     "createHint": "La construire à la main",
     "generateTitle": "Générer une carte",

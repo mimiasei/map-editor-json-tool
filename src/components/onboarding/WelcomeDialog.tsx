@@ -46,7 +46,8 @@ export default function WelcomeDialog({ open, onOpenChange }: Props) {
 
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o) skip(); else onOpenChange(true) }}>
-      <DialogContent className="max-w-[40rem] gap-0 overflow-hidden p-0 sm:rounded-2xl">
+      {/* Radix would focus the first card on open and draw its focus ring around "Create a map", which reads as a recommended choice. */}
+      <DialogContent className="max-w-[40rem] gap-0 overflow-hidden p-0 sm:rounded-2xl" onOpenAutoFocus={(e) => e.preventDefault()}>
         <DialogDescription className="sr-only">{t('onboarding.welcomeBody')}</DialogDescription>
         <div className="flex flex-col items-center gap-2.5 px-10 pb-7 pt-9 text-center">
           <span className="inline-flex items-center gap-2 rounded-full bg-accent px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-primary">

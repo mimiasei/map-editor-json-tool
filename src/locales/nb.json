@@ -4596,6 +4596,11 @@
   },
   "onboarding": {
     "welcomeBody": "Lag kart og oppdrag for Heroes of Might and Magic: Olden Era.",
+    "eyebrow": "Velkommen",
+    "sectionTitle": "Lær ved å gjøre · Guidet opplæring",
+    "steps_one": "{{count}} trinn",
+    "steps_other": "{{count}} trinn",
+    "startTutorial": "Start opplæringen",
     "createTitle": "Lag et kart",
     "createHint": "Bygg et for hånd",
     "generateTitle": "Generer et kart",
