@@ -8,6 +8,7 @@ import type { CatalogMapObject } from '@/lib/catalog/types'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover'
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import {
   Command,
   CommandEmpty,
@@ -147,7 +148,7 @@ export function useCatalogEntries(category: EntityCategory): EntityEntry[] {
           .filter((o) => o.category === 'environments' && !CAMPAIGN_OR_TUTORIAL_ID.test(o.id))
           .map((o) => ({ id: o.id, label: localName(catalog, 'mapObjects', o), icon: o.icon }))
       case 'spell':
-        return catalog.spells.map((s) => ({ id: s.id, label: localName(catalog, 'spells', s), icon: s.icon, detail: [s.school && toTitleCase(s.school), s.rank ? `Rank ${s.rank}` : ''].filter(Boolean).join(' · ') || undefined }))
+        return catalog.spells.map((s) => ({ id: s.id, label: localName(catalog, 'spells', s), icon: s.icon, detail: [s.school && toTitleCase(s.school), s.rank ? `Rank ${s.rank}` : ''].filter(Boolean).join(' · ') || undefined, description: s.description }))
       case 'skill':
         // The skill's own text tells apart the entries that share a name (the pseudo "Attribute Bonus" skills).
         return catalog.skills.map((s) => ({ id: s.id, label: localName(catalog, 'skills', s), icon: s.icon, detail: s.description ? plainGameText(s.description) : undefined }))
@@ -239,9 +240,6 @@ export default function EntityCombobox({ value, onChange, category, placeholder,
   const [open, setOpen] = useState(false)
   const [filterOpen, setFilterOpen] = useState(false)
   const [pickerOpen, setPickerOpen] = useState(false)
-  // The grid shows every choice when it opens (the field holds the current value, which would otherwise filter it to one card) and
-  // narrows only once the user types.
-  const [typed, setTyped] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
 
   const [filter, setFilter] = useState<MapObjectFilterState>(() => loadSavedFilter())
@@ -331,20 +329,24 @@ export default function EntityCombobox({ value, onChange, category, placeholder,
     <>
       <div className="flex items-center gap-1.5">
         {heroPortrait}
-        <Popover open={open} onOpenChange={(o) => { setOpen(o); if (o) setTyped(false) }}>
+        {/* The grid browser is a dialog in the middle of the window, never a list hanging off the field (it ran off the screen from the lower rows). */}
+        <Popover open={open && !grid} onOpenChange={setOpen}>
           <div className="relative flex-1 min-w-0">
             <PopoverAnchor asChild>
               <Input
                 ref={inputRef}
                 value={value}
+                // In the grid mode the field only shows the choice; picking and searching happen in the dialog.
+                readOnly={grid}
+                onClick={grid ? () => setOpen(true) : undefined}
+                onKeyDown={grid ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setOpen(true) } } : undefined}
                 onChange={(e) => {
                   onChange(e.target.value)
-                  setTyped(true)
                   setOpen(true)
                 }}
-                onFocus={() => { if (!open) setTyped(false); setOpen(true) }}
+                onFocus={grid ? undefined : () => setOpen(true)}
                 placeholder={placeholder}
-                className={`h-7 text-xs ${
+                className={`h-7 text-xs ${grid ? 'cursor-pointer' : ''} ${
                   category === 'mapObject' ? (value ? 'pr-20' : 'pr-14') : value ? 'pr-14' : 'pr-7'
                 }`}
               />
@@ -402,10 +404,8 @@ export default function EntityCombobox({ value, onChange, category, placeholder,
           )}
 
           <PopoverContent
-            className={grid ? 'p-3' : 'p-0'}
-            style={{ width: grid ? 'min(620px, calc(100vw - 24px))' : 'var(--radix-popover-anchor-width)' }}
-            align={grid ? 'start' : undefined}
-            collisionPadding={grid ? 12 : undefined}
+            className="p-0"
+            style={{ width: 'var(--radix-popover-anchor-width)' }}
             onOpenAutoFocus={(e) => e.preventDefault()}
             // Radix's own outside-interaction detection is what actually
             // closes this now — a click on the input itself needs to stay
@@ -427,15 +427,6 @@ export default function EntityCombobox({ value, onChange, category, placeholder,
               if (e.target === inputRef.current) e.preventDefault()
             }}
           >
-            {grid ? (
-              <GridPicker
-                entries={groupedEntries ? groupedEntries.flatMap(([, list]) => list) : restricted}
-                value={value}
-                query={typed ? value : ''}
-                onPick={onChange}
-                close={() => setOpen(false)}
-              />
-            ) : (
             <Command shouldFilter={false}>
               <CommandList>
                 {/* Named entry point for the picker, pinned above the results.
@@ -493,9 +484,22 @@ export default function EntityCombobox({ value, onChange, category, placeholder,
                 )}
               </CommandList>
             </Command>
-            )}
           </PopoverContent>
         </Popover>
+        {grid && (
+          <Dialog open={open} onOpenChange={setOpen}>
+            <DialogContent className="max-h-[calc(100vh-24px)] w-[min(660px,calc(100vw-24px))] max-w-none overflow-y-auto p-3">
+              <DialogTitle className="sr-only">{placeholder ?? category}</DialogTitle>
+              <GridPicker
+                entries={restricted}
+                value={value}
+                onPick={onChange}
+                close={() => setOpen(false)}
+                hideClose
+              />
+            </DialogContent>
+          </Dialog>
+        )}
       </div>
 
       {/* Hero picker. Hero mode (the default) lists only primary hero tiles, so heroId is

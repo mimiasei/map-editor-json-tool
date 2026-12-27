@@ -8,7 +8,8 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Check, ChevronLeft, ChevronRight, Search, Trash2, X } from '@/components/ui/icons'
-import { CatalogIcon } from '@/lib/catalog/thumbnails'
+import { CatalogIcon, thumbnailPath } from '@/lib/catalog/thumbnails'
+import GameText from '@/components/common/GameText'
 import type { EntityEntry } from '@/schema/entities'
 import { cn } from '@/lib/utils'
 import { ScreenTip } from '@/components/tree/HeroTip'
@@ -39,9 +40,11 @@ interface GridPickerProps {
   iconFor?: (entry: EntityEntry) => ReactNode
   /** A game-style hover box for the card's icon: its title and body, or nothing. */
   tipFor?: (entry: EntityEntry) => { title: string; body: ReactNode; art?: string } | undefined
+  /** The host (a dialog) draws its own close X. */
+  hideClose?: boolean
 }
 
-export default function GridPicker({ entries, value, onPick, onRemove, footer, close, query: externalQuery, placeholder, groupChips = true, autoFocusSearch = true, iconFor, tipFor }: GridPickerProps) {
+export default function GridPicker({ entries, value, onPick, onRemove, footer, close, query: externalQuery, placeholder, groupChips = true, autoFocusSearch = true, iconFor, tipFor, hideClose }: GridPickerProps) {
   const { t } = useTranslation()
   const [ownQuery, setOwnQuery] = useState('')
   const query = externalQuery ?? ownQuery
@@ -80,6 +83,10 @@ export default function GridPicker({ entries, value, onPick, onRemove, footer, c
     setPage(0)
     setActive(0)
   }, [query, group])
+
+  // A caller's own hover box wins; otherwise an entry that carries the game's text gets one with its icon enlarged beside it.
+  const tipOf = (e: EntityEntry) =>
+    tipFor?.(e) ?? (e.description ? { title: e.label, body: <GameText text={e.description} />, art: thumbnailPath(e.icon) ?? undefined } : undefined)
 
   const choose = (id: string) => {
     onPick(id)
@@ -125,7 +132,7 @@ export default function GridPicker({ entries, value, onPick, onRemove, footer, c
           <span className="shrink-0 text-[11px] font-medium text-muted-foreground">{t('common.gridPicker.count', { shown: filtered.length, total: entries.length })}</span>
         </div>
       ) : <div className="flex-1" />}
-      {close && (
+      {close && !hideClose && (
         <Button type="button" variant="ghost" size="icon" className="h-8 w-8 shrink-0" onClick={close} aria-label={t('ui.close')} title={t('ui.close')}>
           <X className="h-4 w-4" />
         </Button>
@@ -160,7 +167,7 @@ export default function GridPicker({ entries, value, onPick, onRemove, footer, c
                 role="option"
                 aria-selected={selected}
                 // A picker with its own hover box does not also get the browser's tooltip.
-                title={tipFor ? undefined : e.detail ? `${e.label}\n${e.detail}` : e.label}
+                title={tipOf(e) ? undefined : e.detail ? `${e.label}\n${e.detail}` : e.label}
                 onClick={() => choose(e.id)}
                 onMouseEnter={() => setActive(i)}
                 className={cn(
@@ -173,8 +180,8 @@ export default function GridPicker({ entries, value, onPick, onRemove, footer, c
                 {selected && <span className="absolute left-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-primary text-primary-foreground shadow"><Check className="h-4 w-4" /></span>}
                 <span
                   className="flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-xl border border-border bg-muted/50"
-                  onMouseEnter={tipFor ? (ev) => setTip({ id: e.id, rect: ev.currentTarget.getBoundingClientRect() }) : undefined}
-                  onMouseLeave={tipFor ? () => setTip(null) : undefined}
+                  onMouseEnter={tipOf(e) ? (ev) => setTip({ id: e.id, rect: ev.currentTarget.getBoundingClientRect() }) : undefined}
+                  onMouseLeave={tipOf(e) ? () => setTip(null) : undefined}
                 >
                   {iconFor ? iconFor(e) : <CatalogIcon size={48} iconId={e.icon} name={e.label} />}
                 </span>
@@ -202,9 +209,9 @@ export default function GridPicker({ entries, value, onPick, onRemove, footer, c
         </div>
       )}
 
-      {tip && tipFor && (() => {
+      {tip && (() => {
         const entry = entries.find((x) => x.id === tip.id)
-        const content = entry && tipFor(entry)
+        const content = entry && tipOf(entry)
         return content ? <ScreenTip rect={tip.rect} title={content.title} art={content.art}>{content.body}</ScreenTip> : null
       })()}
 
