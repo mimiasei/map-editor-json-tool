@@ -411,6 +411,7 @@ export default function SetDisplayNameDialog({
                     managedSidLabel={t('shared.descriptionSID')}
                     unmanagedLabel={t('tree.setDisplayNameDialog.descriptionWrittenDirectlyNoLocalization')}
                     textLabel={t('shared.descriptionText')}
+                    richText
                     sidValue={descField.sidValue}
                     textValue={descField.textValue}
                     autoManageLoc={autoManageLoc}

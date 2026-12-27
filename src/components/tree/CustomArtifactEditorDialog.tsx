@@ -597,6 +597,7 @@ export default function CustomArtifactEditorDialog({
                         managedSidLabel={t('tree.customArtifactEditorDialog.narrativeDescriptionSID')}
                         unmanagedLabel={t('tree.customArtifactEditorDialog.narrativeDescriptionWrittenDirectlyNo')}
                         textLabel={t('tree.customArtifactEditorDialog.narrativeDescriptionText')}
+                        richText
                         sidValue={narrativeField.sidValue}
                         textValue={narrativeField.textValue}
                         autoManageLoc

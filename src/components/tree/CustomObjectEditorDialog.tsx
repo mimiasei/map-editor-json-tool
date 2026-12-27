@@ -935,6 +935,7 @@ export default function CustomObjectEditorDialog({
                 managedSidLabel={t('tree.customObjectEditorDialog.narrativeDescriptionSID')}
                 unmanagedLabel={t('tree.customObjectEditorDialog.narrativeDescriptionWrittenDirectlyNo')}
                 textLabel={t('tree.customObjectEditorDialog.narrativeDescriptionText')}
+                richText
                 sidValue={narrativeField.sidValue}
                 textValue={narrativeField.textValue}
                 autoManageLoc

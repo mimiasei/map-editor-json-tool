@@ -815,6 +815,7 @@ export default function HeroEditorDialog({
                         managedSidLabel={t('shared.descriptionSID')}
                         unmanagedLabel={t('tree.heroEditorDialog.descriptionWrittenDirectlyNoLocalization')}
                         textLabel={t('shared.descriptionText')}
+                        richText
                         sidValue={descField.sidValue}
                         textValue={descField.textValue}
                         autoManageLoc
