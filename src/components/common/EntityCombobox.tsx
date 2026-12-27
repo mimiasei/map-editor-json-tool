@@ -148,7 +148,7 @@ export function useCatalogEntries(category: EntityCategory): EntityEntry[] {
           .filter((o) => o.category === 'environments' && !CAMPAIGN_OR_TUTORIAL_ID.test(o.id))
           .map((o) => ({ id: o.id, label: localName(catalog, 'mapObjects', o), icon: o.icon }))
       case 'spell':
-        return catalog.spells.map((s) => ({ id: s.id, label: localName(catalog, 'spells', s), icon: s.icon, detail: [s.school && toTitleCase(s.school), s.rank ? `Rank ${s.rank}` : ''].filter(Boolean).join(' · ') || undefined, description: s.description }))
+        return catalog.spells.map((s) => ({ id: s.id, label: localName(catalog, 'spells', s), icon: s.icon, group: s.school ? toTitleCase(s.school) : undefined, description: s.description }))
       case 'skill':
         // The skill's own text tells apart the entries that share a name (the pseudo "Attribute Bonus" skills).
         return catalog.skills.map((s) => ({ id: s.id, label: localName(catalog, 'skills', s), icon: s.icon, detail: s.description ? plainGameText(s.description) : undefined }))
