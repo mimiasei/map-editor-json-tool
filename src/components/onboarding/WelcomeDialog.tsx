@@ -1,6 +1,6 @@
 // ─── Welcome dialog ──────────────────────────────────────────────────────────
 // Shown once on a first launch (after setup and the render offer), and again from the start screen's Tutorials button.
-// Two big buttons start the two tutorials. "Create a map" needs New Map, which only the desktop build has.
+// Two cards start the two tutorials (each says so, with its step count). "Create a map" needs New Map, which only the desktop build has.
 
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -8,8 +8,9 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/compone
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
-import { Dices, FilePlus } from '@/components/ui/icons'
+import { ArrowRight, BookOpen, Dices, FilePlus, GraduationCap } from '@/components/ui/icons'
 import { isTauri } from '@/lib/native-fs'
+import { TOURS } from '@/lib/onboarding/tours'
 import { useOnboardingStore, type TourId } from '@/store/useOnboardingStore'
 
 interface Props {
@@ -38,47 +39,58 @@ export default function WelcomeDialog({ open, onOpenChange }: Props) {
     onOpenChange(false)
   }
 
+  const cards: { id: TourId; icon: typeof Dices; title: string; hint: string }[] = [
+    ...(desktop ? [{ id: 'create' as const, icon: FilePlus, title: t('onboarding.createTitle'), hint: t('onboarding.createHint') }] : []),
+    { id: 'generate', icon: Dices, title: t('onboarding.generateTitle'), hint: t('onboarding.generateHint') },
+  ]
+
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o) skip(); else onOpenChange(true) }}>
-      <DialogContent className="max-w-[37rem]">
-        <div className="space-y-8 py-5">
-          <div className="space-y-3 text-center">
-            <DialogTitle className="flex flex-col gap-3">
-              <span className="text-[11px] font-medium">{t('startScreen.title')}</span>
-              {/* Same title as the start screen; its subtitle has a line break that the dialog turns into a space. */}
-              <span data-skin-display className="text-[1.65rem] font-bold leading-tight text-secondary dark:text-muted-foreground">{t('startScreen.subtitle').split('\n').join(' ')}</span>
-            </DialogTitle>
-            <DialogDescription>{t('onboarding.welcomeBody')}</DialogDescription>
-          </div>
-          <div className={desktop ? 'grid grid-cols-2 gap-3' : 'grid grid-cols-1 gap-3'}>
-            {desktop && (
+      <DialogContent className="max-w-[40rem] gap-0 overflow-hidden p-0 sm:rounded-2xl">
+        <DialogDescription className="sr-only">{t('onboarding.welcomeBody')}</DialogDescription>
+        <div className="flex flex-col items-center gap-2.5 px-10 pb-7 pt-9 text-center">
+          <span className="inline-flex items-center gap-2 rounded-full bg-accent px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-primary">
+            <GraduationCap className="h-3.5 w-3.5" />{t('onboarding.eyebrow')}
+          </span>
+          {/* The editor's name is the heading; the game is the subtitle. The start screen's subtitle has a line break that the dialog turns into a space. */}
+          <DialogTitle className="flex flex-col items-center gap-2.5">
+            <span data-skin-display className="text-4xl font-bold leading-tight text-foreground">{t('startScreen.subtitle').split('\n').join(' ')}</span>
+            <span className="text-[15px] font-medium text-primary">{t('startScreen.title')}</span>
+          </DialogTitle>
+        </div>
+        <div className="space-y-3.5 px-8 pb-6">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-primary">{t('onboarding.sectionTitle')}</p>
+          <div className={desktop ? 'grid grid-cols-2 gap-3.5' : 'grid grid-cols-1 gap-3.5'}>
+            {cards.map(({ id, icon: Icon, title, hint }) => (
               <button
+                key={id}
                 type="button"
-                onClick={() => begin('create')}
-                className="flex flex-col items-center gap-3 rounded-lg border border-border bg-background px-6 py-9 text-center transition-colors hover:bg-accent/50"
+                onClick={() => begin(id)}
+                className="group flex flex-col gap-4 rounded-xl border border-border bg-card p-5 text-left shadow-sm transition-all hover:border-primary/60 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <FilePlus className="h-[3.25rem] w-[3.25rem] text-muted-foreground" />
-                <span className="text-lg font-semibold">{t('onboarding.createTitle')}</span>
-                <span className="text-xs text-muted-foreground">{t('onboarding.createHint')}</span>
+                <div className="flex items-center justify-between">
+                  <span className="rounded-xl bg-accent p-3 text-primary"><Icon className="h-8 w-8" /></span>
+                  <span className="rounded-full bg-muted px-2.5 py-1 text-[11px] font-semibold text-muted-foreground">
+                    {t('onboarding.steps', { count: TOURS[id].length })}
+                  </span>
+                </div>
+                <div className="space-y-1">
+                  <div className="text-xl font-bold leading-tight">{title}</div>
+                  <div className="text-[13px] text-muted-foreground">{hint}</div>
+                </div>
+                <span className="flex items-center justify-center gap-2 rounded-lg bg-primary px-3.5 py-2.5 text-[13px] font-semibold text-primary-foreground transition-colors group-hover:bg-primary/90">
+                  {t('onboarding.startTutorial')}<ArrowRight className="h-4 w-4" />
+                </span>
               </button>
-            )}
-            <button
-              type="button"
-              onClick={() => begin('generate')}
-              className="flex flex-col items-center gap-3 rounded-lg border border-border bg-background px-6 py-9 text-center transition-colors hover:bg-accent/50"
-            >
-              <Dices className="h-[3.25rem] w-[3.25rem] text-muted-foreground" />
-              <span className="text-lg font-semibold">{t('onboarding.generateTitle')}</span>
-              <span className="text-xs text-muted-foreground">{t('onboarding.generateHint')}</span>
-            </button>
+            ))}
           </div>
-          <div className="flex items-center gap-2">
-            <Checkbox id="welcome-dont-show" checked={dontShow} onCheckedChange={(c) => setDontShow(c === true)} />
-            <Label htmlFor="welcome-dont-show" className="text-xs">{t('onboarding.dontShow')}</Label>
-            <div className="flex-1" />
-            <Button variant="ghost" size="sm" onClick={openManual}>{t('onboarding.openManual')}</Button>
-            <Button variant="ghost" size="sm" onClick={skip}>{t('onboarding.skipDialog')}</Button>
-          </div>
+        </div>
+        <div className="flex items-center gap-3 border-t border-border bg-muted/50 px-8 py-4">
+          <Checkbox id="welcome-dont-show" checked={dontShow} onCheckedChange={(c) => setDontShow(c === true)} />
+          <Label htmlFor="welcome-dont-show" className="text-[12.5px] font-medium">{t('onboarding.dontShow')}</Label>
+          <div className="flex-1" />
+          <Button variant="outline" size="sm" className="gap-2" onClick={openManual}><BookOpen className="h-4 w-4" />{t('onboarding.openManual')}</Button>
+          <Button variant="ghost" size="sm" onClick={skip}>{t('onboarding.skipDialog')}</Button>
         </div>
       </DialogContent>
     </Dialog>
