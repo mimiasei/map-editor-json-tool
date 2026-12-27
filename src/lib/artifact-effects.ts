@@ -159,3 +159,12 @@ export function describeArtifactEffects(raw: Raw | undefined, names: EffectNames
   }
   return out
 }
+
+/** The effects as short lines for a picker card ("Attack +2", "Spell Power −4"): numbers first, then flags, at most `max` lines. */
+export function summarizeArtifactEffects(effects: ArtifactEffect[], max = 3): string {
+  // Numbers lead; the all-schools flag rows (Ancient Idol lists five) come last and fold into the "more" count.
+  const lines = [...effects.filter((e) => e.amount), ...effects.filter((e) => !e.amount)].map((e) => (e.amount ? `${e.label} ${e.amount}` : e.label))
+  const shown = lines.slice(0, max)
+  if (lines.length > max) shown[max - 1] = `+${lines.length - max + 1} more`
+  return shown.join('\n')
+}

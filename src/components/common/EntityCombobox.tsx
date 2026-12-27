@@ -21,6 +21,7 @@ import { CatalogIcon, PortraitThumb, heroPortraitPath } from '@/lib/catalog/thum
 import HeroPickerDialog from '@/components/catalog/HeroPickerDialog'
 import SquadPickerDialog from '@/components/catalog/SquadPickerDialog'
 import { humanizeFxId } from '@/lib/vfx-options'
+import { describeArtifactEffects, summarizeArtifactEffects } from '@/lib/artifact-effects'
 import GridPicker from '@/components/common/GridPicker'
 import { plainGameText } from '@/components/common/GameText'
 import { useTranslation } from 'react-i18next'
@@ -97,11 +98,21 @@ export function useCatalogEntries(category: EntityCategory): EntityEntry[] {
       case 'creature':
         return catalog.creatures.map((c) => ({ id: c.id, label: localName(catalog, 'creatures', c), icon: c.icon, detail: [c.fraction && toTitleCase(c.fraction), c.tier ? `Tier ${c.tier}` : ''].filter(Boolean).join(' · ') || undefined }))
       case 'artifact': {
-        const real = catalog.artifacts.map((a) => ({ id: a.id, label: localName(catalog, 'artifacts', a), icon: a.icon, detail: [a.rarity && toTitleCase(a.rarity), a.slot && toTitleCase(a.slot)].filter(Boolean).join(' · ') || undefined }))
+        // The card shows what the artifact grants (its bonuses), falling back to rarity and slot for the few without any.
+        const names = {
+          spell: (id: string) => { const sp = catalog.spells.find((x) => x.id === id); return sp ? localName(catalog, 'spells', sp) : id },
+          skill: (id: string) => { const sk = catalog.skills.find((x) => x.id === id); return sk ? localName(catalog, 'skills', sk) : id },
+        }
+        const real = catalog.artifacts.map((a) => ({
+          id: a.id,
+          label: localName(catalog, 'artifacts', a),
+          icon: a.icon,
+          detail: summarizeArtifactEffects(describeArtifactEffects(a.raw, names)) || [a.rarity && toTitleCase(a.rarity), a.slot && toTitleCase(a.slot)].filter(Boolean).join(' · ') || undefined,
+        }))
         const custom = Object.values(customArtifacts).map((def) => {
           const nameSid = typeof def.template.name === 'string' ? def.template.name : def.id
           const icon = typeof def.template.icon === 'string' ? def.template.icon : undefined
-          return { id: def.id, label: localization[nameSid] ?? nameSid, icon }
+          return { id: def.id, label: localization[nameSid] ?? nameSid, icon, detail: summarizeArtifactEffects(describeArtifactEffects(def.template, names)) || undefined }
         })
         return [...real, ...custom]
       }

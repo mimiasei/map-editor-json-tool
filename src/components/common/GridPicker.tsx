@@ -141,11 +141,11 @@ export default function GridPicker({ entries, value, onPick, onRemove, footer, c
                 type="button"
                 role="option"
                 aria-selected={selected}
-                title={e.detail ? `${e.label} — ${e.detail}` : e.label}
+                title={e.detail ? `${e.label}\n${e.detail}` : e.label}
                 onClick={() => choose(e.id)}
                 onMouseEnter={() => setActive(i)}
                 className={cn(
-                  'relative flex h-[136px] flex-col items-center gap-1.5 rounded-xl border px-2 py-2.5 text-center transition-colors',
+                  'relative flex h-[150px] flex-col items-center gap-1.5 rounded-xl border px-2 py-2.5 text-center transition-colors',
                   selected ? 'border-primary bg-primary/10' : 'border-border bg-card hover:bg-accent',
                   i === activeIndex && 'ring-2 ring-primary/60',
                 )}
@@ -155,7 +155,7 @@ export default function GridPicker({ entries, value, onPick, onRemove, footer, c
                   <CatalogIcon size={48} iconId={e.icon} name={e.label} />
                 </span>
                 <span className="line-clamp-2 w-full break-words text-xs font-semibold leading-tight">{e.label}</span>
-                {e.detail && <span className="line-clamp-2 w-full break-words text-[10px] leading-tight text-muted-foreground">{e.detail}</span>}
+                {e.detail && <span className="line-clamp-3 w-full whitespace-pre-line break-words text-[10px] leading-tight text-muted-foreground">{e.detail}</span>}
               </button>
             )
           })}
