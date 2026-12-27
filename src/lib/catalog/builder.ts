@@ -269,9 +269,9 @@ async function collectSpells(zip: JSZip, locMap: Map<string, string>): Promise<C
 }
 
 /**
- * The texture a skill's icon is stored under. Verified against Core.zip (Dec 2026): the 30 arena_skill_* entries have no
- * icon of their own and the base game's Logistics (and its arena copy) names a path (heroes/heroes_skills_icons/logistic),
- * not a texture, so both missed; the first level's icon (skill_logistic, skill_luck, ...) is a real texture for all of them.
+ * The texture a skill's icon is stored under. Verified against Core.zip (Dec 2026): the base game's Logistics names a path
+ * (heroes/heroes_skills_icons/logistic), not a texture, so it missed; the first level's icon (skill_logistic, skill_luck, ...)
+ * is a real texture for every skill.
  */
 function skillIcon(entry: Record<string, unknown>, id: string): string | undefined {
   const levels = entry.parametersPerLevel
@@ -289,7 +289,9 @@ async function collectSkills(zip: JSZip, locMap: Map<string, string>): Promise<C
     const entries = await readJsonArray(zip, path)
     for (const entry of entries) {
       const id = str(entry.id)
-      if (!id || seen.has(id)) continue
+      // skills_arena.json holds an arena_ copy of each base skill (same name and icon) that only the Arena mode rolls (its
+      // arenaGame_* tables); on a normal map they would only show up as duplicates.
+      if (!id || id.startsWith('arena_') || seen.has(id)) continue
       seen.add(id)
       const nameSid = str(entry.name || entry.id)
       const name = loc(locMap, nameSid) ?? loc(locMap, id) ?? nameSid
