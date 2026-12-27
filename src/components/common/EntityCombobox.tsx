@@ -147,8 +147,13 @@ export function useCatalogEntries(category: EntityCategory): EntityEntry[] {
         return catalog.mapObjects
           .filter((o) => o.category === 'environments' && !CAMPAIGN_OR_TUTORIAL_ID.test(o.id))
           .map((o) => ({ id: o.id, label: localName(catalog, 'mapObjects', o), icon: o.icon }))
-      case 'spell':
-        return catalog.spells.map((s) => ({ id: s.id, label: localName(catalog, 'spells', s), icon: s.icon, group: s.school ? (SPELL_SCHOOL_NAMES[s.school] ?? toTitleCase(s.school)) : undefined, description: s.description }))
+      case 'spell': {
+        // Several real spells share one name and icon (the Summon Avatar ones exist per faction: bonus_magic_astral_summon_2,
+        // _unfrozen_2, _nature_2), so those cards show the id to tell them apart.
+        const nameCount = new Map<string, number>()
+        for (const s of catalog.spells) nameCount.set(s.name, (nameCount.get(s.name) ?? 0) + 1)
+        return catalog.spells.map((s) => ({ id: s.id, label: localName(catalog, 'spells', s), icon: s.icon, group: s.school ? (SPELL_SCHOOL_NAMES[s.school] ?? toTitleCase(s.school)) : undefined, detail: (nameCount.get(s.name) ?? 0) > 1 ? s.id : undefined, description: s.description }))
+      }
       case 'skill':
         // The skill's own text tells apart the entries that share a name (the pseudo "Attribute Bonus" skills).
         return catalog.skills.map((s) => ({ id: s.id, label: localName(catalog, 'skills', s), icon: s.icon, detail: s.description ? plainGameText(s.description) : undefined }))
