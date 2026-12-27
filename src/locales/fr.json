@@ -3576,6 +3576,26 @@
       "properties": "Propriétés",
       "rawData": "Données brutes",
       "jsonPreview": "Aperçu JSON",
+      "effectGroup": {
+        "gives": "Ce qu’il donne",
+        "drawbacks": "Inconvénients",
+        "other": "Autres effets"
+      },
+      "effectTarget": {
+        "enemy": "Héros ennemi",
+        "creatures": "Créatures",
+        "enemyCreatures": "Créatures ennemies",
+        "city": "Villes"
+      },
+      "effectFromLevel": "à partir du niveau {{level}}",
+      "effectPerLevel": "{{amount}} par amélioration",
+      "effectNoCap": "Pas de limite d’amélioration.",
+      "effectMaxLevel": "Améliorable jusqu’au niveau {{level}}.",
+      "inGameText": "Texte du jeu",
+      "levelsTitle": "Niveaux",
+      "subSkillsTitle": "Sous-compétences",
+      "subSkillLevel": "Proposée au niveau {{level}}",
+      "unknownAmountNote": "X : une valeur que le jeu fixe dans son code, pas dans ses données.",
       "listCount_one": "{{count}} élément",
       "listCount_many": "{{count}} éléments",
       "listCount_other": "{{count}} éléments",

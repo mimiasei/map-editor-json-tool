@@ -53,6 +53,8 @@ import { factionDisplayName, factionLabel, groupByFaction } from '@/lib/factions
 import { useTranslation } from 'react-i18next'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { cn } from '@/lib/utils'
+import GameText, { hasUnknownAmount } from '@/components/common/GameText'
+import ArtifactEffects from '@/components/catalog/ArtifactEffects'
 
 // ─── Faction display name normalizer ─────────────────────────────────────────
 // Kept as a thin re-export so existing call sites read unchanged; the table and
@@ -144,10 +146,12 @@ function DetailPane({
   artifactPlacements,
   isMapObject,
   kind,
+  tab,
 }: {
   item: CatalogItem & Record<string, unknown>
   isMapObject: boolean
   kind: string
+  tab: TabId
   mapCount: number
   scriptCount: number
   mapEntities: { sid: string; type: string; x?: number; z?: number }[]
@@ -163,14 +167,18 @@ function DetailPane({
   const artifactCoords = artifactPlacements.filter((a) => a.sid === item.id)
   const creatureStats = item.stats as CreatureStats | undefined
   const creatureCost = item.cost as { resource: string; amount: number }[] | undefined
+  const skillLevels = item.levels as CatalogSkill['levels']
+  const subSkills = item.subSkills as CatalogSkill['subSkills']
 
   const properties = Object.entries(item).filter(([k, v]) => {
-    if (['id', 'name', 'icon', 'subtitle', 'description', 'raw', ...CREATURE_HANDLED_FIELDS].includes(k)) return false
+    if (['id', 'name', 'icon', 'subtitle', 'description', 'raw', 'levels', 'subSkills', ...CREATURE_HANDLED_FIELDS].includes(k)) return false
     // Plain objects/arrays would render as "[object Object]"; the table only holds primitives.
     return v !== undefined && v !== null && v !== '' && typeof v !== 'object'
   })
   const rawText = 'raw' in item && item.raw != null ? JSON.stringify(item.raw, null, 2) : null
-  const [rawOpen, setRawOpen] = useState(true)
+  // Collapsed by default, and again for every entry: the dump is for checking, the sections above are for reading.
+  const [rawOpen, setRawOpen] = useState(false)
+  useEffect(() => setRawOpen(false), [item.id])
   const [copied, setCopied] = useState(false)
   const copySid = () => {
     navigator.clipboard.writeText(item.id).then(() => {
@@ -214,10 +222,46 @@ function DetailPane({
         </button>
       </div>
 
+      {/* What an artifact gives, read from its bonuses: the game's own text hides the numbers in ranges and icon tags. */}
+      {tab === 'artifacts' && <ArtifactEffects artifact={item as unknown as CatalogArtifact} />}
+
       {item.description != null && item.description !== '' && (
         <div className="space-y-1.5">
-          <Eyebrow>{t('mapGrid.mapGameSettingsDialog.description')}</Eyebrow>
-          <p className="leading-relaxed">{String(item.description)}</p>
+          <Eyebrow>{tab === 'artifacts' ? t('catalog.gameDatabaseDialog.inGameText') : t('mapGrid.mapGameSettingsDialog.description')}</Eyebrow>
+          <p className={tab === 'artifacts' ? 'leading-relaxed text-muted-foreground' : 'leading-relaxed'}><GameText text={String(item.description)} /></p>
+          {hasUnknownAmount(String(item.description)) && <p className="text-xs text-muted-foreground">{t('catalog.gameDatabaseDialog.unknownAmountNote')}</p>}
+        </div>
+      )}
+
+      {/* A skill's levels (what each grants) and the sub-skills it offers. */}
+      {tab === 'skills' && skillLevels && skillLevels.length > 0 && (
+        <div className="space-y-1.5">
+          <Eyebrow>{t('catalog.gameDatabaseDialog.levelsTitle')}</Eyebrow>
+          <ol className="space-y-1.5">
+            {skillLevels.map((l, i) => (
+              <li key={i} className="rounded-lg border border-border bg-card px-4 py-2.5">
+                <p className="font-semibold">{l.name}</p>
+                <p className="text-muted-foreground"><GameText text={l.description} /></p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
+      {tab === 'skills' && subSkills && subSkills.length > 0 && (
+        <div className="space-y-1.5">
+          <Eyebrow>{t('catalog.gameDatabaseDialog.subSkillsTitle')}</Eyebrow>
+          <ul className="grid gap-1.5 sm:grid-cols-2">
+            {subSkills.map((x) => (
+              <li key={x.id} className="rounded-lg border border-border bg-card px-4 py-2.5">
+                <div className="flex items-baseline justify-between gap-2">
+                  <p className="font-semibold">{x.name}</p>
+                  <span className="shrink-0 text-[11px] text-muted-foreground">{t('catalog.gameDatabaseDialog.subSkillLevel', { level: x.level })}</span>
+                </div>
+                <p className="text-sm text-muted-foreground"><GameText text={x.description} /></p>
+              </li>
+            ))}
+          </ul>
+          {[...skillLevels ?? [], ...subSkills].some((x) => hasUnknownAmount(x.description)) && <p className="text-xs text-muted-foreground">{t('catalog.gameDatabaseDialog.unknownAmountNote')}</p>}
         </div>
       )}
 
@@ -924,6 +968,7 @@ export default function GameDatabaseView({ onClose, focusRequest }: Props) {
               creaturePlacements={creaturePlacements}
               artifactPlacements={artifactPlacements}
               isMapObject={activeTab === 'mapObjects'}
+              tab={activeTab}
             />
           ) : (
             <div className="flex h-full items-center justify-center text-sm text-muted-foreground">

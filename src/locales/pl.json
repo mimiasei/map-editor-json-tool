@@ -3629,6 +3629,26 @@
       "properties": "Właściwości",
       "rawData": "Surowe dane",
       "jsonPreview": "Podgląd JSON",
+      "effectGroup": {
+        "gives": "Co daje",
+        "drawbacks": "Wady",
+        "other": "Inne efekty"
+      },
+      "effectTarget": {
+        "enemy": "Bohater wroga",
+        "creatures": "Stworzenia",
+        "enemyCreatures": "Stworzenia wroga",
+        "city": "Miasta"
+      },
+      "effectFromLevel": "od poziomu {{level}}",
+      "effectPerLevel": "{{amount}} za ulepszenie",
+      "effectNoCap": "Bez limitu ulepszeń.",
+      "effectMaxLevel": "Ulepszenia do poziomu {{level}}.",
+      "inGameText": "Tekst w grze",
+      "levelsTitle": "Poziomy",
+      "subSkillsTitle": "Podumiejętności",
+      "subSkillLevel": "Dostępna na poziomie {{level}}",
+      "unknownAmountNote": "X: wartość ustawiana przez grę w kodzie, nie w danych.",
       "listCount_one": "{{count}} element",
       "listCount_few": "{{count}} elementy",
       "listCount_many": "{{count}} elementów",

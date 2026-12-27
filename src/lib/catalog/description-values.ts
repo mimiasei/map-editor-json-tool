@@ -152,6 +152,22 @@ export function fillArtifactDescription(description: string, entry: Json): strin
   })
 }
 
+/**
+ * A skill or sub-skill text with its {n} replaced by that entry's own bonus amounts (same rule as the artifact texts: the distinct
+ * last-parameter amounts in order, "{n}%" scaled by 100). `joinLevels` gives one bonus list per skill level and writes the amounts as
+ * "1 / 2 / 3" for the skill's own description. Placeholders the data does not cover stay.
+ */
+export function fillBonusText(text: string, bonusLists: Json[][], joinLevels = false): string {
+  if (!/\{\d\}/.test(text)) return text
+  const perLevel = bonusLists.map((bonuses) => artifactAmounts({ bonuses }))
+  return text.replace(/\{(\d)\}(%?)/g, (match, index: string, percent: string) => {
+    const scale = percent ? 100 : 1
+    const values = perLevel.map((amounts) => amounts[Number(index)]).map((a) => (a ? Math.round(a.base * scale * 1000) / 1000 : undefined))
+    if (values.some((v) => v === undefined)) return match
+    return joinLevels ? [...new Set(values)].map((v) => v + percent).join(' / ') : String(values[0]) + percent
+  })
+}
+
 // ─── Value ────────────────────────────────────────────────────────────────────
 
 /** The game's price for an objects_logic entry: its variants' `value` (roll-weighted mean, plus the min/max when they differ), else `goodsValue`. */

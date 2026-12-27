@@ -3524,6 +3524,26 @@
       "properties": "Egenskaper",
       "rawData": "Rådata",
       "jsonPreview": "JSON-forhåndsvisning",
+      "effectGroup": {
+        "gives": "Hva den gir",
+        "drawbacks": "Ulemper",
+        "other": "Andre effekter"
+      },
+      "effectTarget": {
+        "enemy": "Fiendehelt",
+        "creatures": "Skapninger",
+        "enemyCreatures": "Fiendens skapninger",
+        "city": "Byer"
+      },
+      "effectFromLevel": "fra nivå {{level}}",
+      "effectPerLevel": "{{amount}} per oppgradering",
+      "effectNoCap": "Ingen grense for oppgradering.",
+      "effectMaxLevel": "Kan oppgraderes til nivå {{level}}.",
+      "inGameText": "Tekst i spillet",
+      "levelsTitle": "Nivåer",
+      "subSkillsTitle": "Underferdigheter",
+      "subSkillLevel": "Tilbys på nivå {{level}}",
+      "unknownAmountNote": "X: en verdi spillet setter i koden, ikke i dataene.",
       "listCount_one": "{{count}} element",
       "listCount_other": "{{count}} elementer",
       "kinds": {

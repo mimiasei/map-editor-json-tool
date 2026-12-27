@@ -3629,6 +3629,26 @@
       "properties": "Свойства",
       "rawData": "Необработанные данные",
       "jsonPreview": "Просмотр JSON",
+      "effectGroup": {
+        "gives": "Что даёт",
+        "drawbacks": "Недостатки",
+        "other": "Прочие эффекты"
+      },
+      "effectTarget": {
+        "enemy": "Вражеский герой",
+        "creatures": "Существа",
+        "enemyCreatures": "Существа врага",
+        "city": "Города"
+      },
+      "effectFromLevel": "с уровня {{level}}",
+      "effectPerLevel": "{{amount}} за улучшение",
+      "effectNoCap": "Без предела улучшений.",
+      "effectMaxLevel": "Улучшается до уровня {{level}}.",
+      "inGameText": "Текст в игре",
+      "levelsTitle": "Уровни",
+      "subSkillsTitle": "Подумения",
+      "subSkillLevel": "Предлагается на уровне {{level}}",
+      "unknownAmountNote": "X: значение, которое игра задаёт в коде, а не в данных.",
       "listCount_one": "{{count}} элемент",
       "listCount_few": "{{count}} элемента",
       "listCount_many": "{{count}} элементов",

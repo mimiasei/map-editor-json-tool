@@ -3524,6 +3524,26 @@
       "properties": "Eigenschaften",
       "rawData": "Rohdaten",
       "jsonPreview": "JSON-Vorschau",
+      "effectGroup": {
+        "gives": "Was er gibt",
+        "drawbacks": "Nachteile",
+        "other": "Weitere Effekte"
+      },
+      "effectTarget": {
+        "enemy": "Gegnerischer Held",
+        "creatures": "Kreaturen",
+        "enemyCreatures": "Gegnerische Kreaturen",
+        "city": "Städte"
+      },
+      "effectFromLevel": "ab Stufe {{level}}",
+      "effectPerLevel": "{{amount}} pro Aufwertung",
+      "effectNoCap": "Keine Aufwertungsgrenze.",
+      "effectMaxLevel": "Aufwertbar bis Stufe {{level}}.",
+      "inGameText": "Text im Spiel",
+      "levelsTitle": "Stufen",
+      "subSkillsTitle": "Unterfertigkeiten",
+      "subSkillLevel": "Angeboten ab Stufe {{level}}",
+      "unknownAmountNote": "X: ein Wert, den das Spiel im Code festlegt, nicht in seinen Daten.",
       "listCount_one": "{{count}} Eintrag",
       "listCount_other": "{{count}} Einträge",
       "kinds": {

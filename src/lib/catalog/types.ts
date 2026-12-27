@@ -82,6 +82,14 @@ export interface CatalogSkill {
   id: string
   name: string
   icon?: string
+  /** The skill's text with its amounts across the levels ("The hero gains 1 / 2 / 3 Luck."). */
+  description?: string
+  /** One entry per skill level (Basic, Advanced, Expert, ...) with that level's own name and amounts. */
+  levels?: { name: string; description: string }[]
+  /** The sub-skills a hero can pick when the skill reaches `level` (DB/heroes_skills/sub_skills). */
+  subSkills?: { id: string; name: string; description: string; level: number }[]
+  /** The untouched Core/DB/heroes_skills/skills entry (shown as the Game Database's raw data). */
+  raw?: Record<string, unknown>
 }
 
 export interface CatalogBuff {
@@ -530,4 +538,4 @@ export interface GameCatalog {
 // v17: CatalogMapObject.description has its {0}/{1} numbers filled in from objects_logic (ranges where variants differ).
 // v18: artifact descriptions (numbers filled in) and `value` on artifacts and map objects.
 // v19: specializations carry their name, description and description numbers; heroWindowTexts (Game view of the hero editor).
-export const CATALOG_SCHEMA_VERSION = 21
+export const CATALOG_SCHEMA_VERSION = 22

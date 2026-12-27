@@ -3629,6 +3629,26 @@
       "properties": "Властивості",
       "rawData": "Необроблені дані",
       "jsonPreview": "Перегляд JSON",
+      "effectGroup": {
+        "gives": "Що дає",
+        "drawbacks": "Недоліки",
+        "other": "Інші ефекти"
+      },
+      "effectTarget": {
+        "enemy": "Ворожий герой",
+        "creatures": "Істоти",
+        "enemyCreatures": "Істоти ворога",
+        "city": "Міста"
+      },
+      "effectFromLevel": "з рівня {{level}}",
+      "effectPerLevel": "{{amount}} за покращення",
+      "effectNoCap": "Без межі покращень.",
+      "effectMaxLevel": "Покращується до рівня {{level}}.",
+      "inGameText": "Текст у грі",
+      "levelsTitle": "Рівні",
+      "subSkillsTitle": "Підвміння",
+      "subSkillLevel": "Пропонується на рівні {{level}}",
+      "unknownAmountNote": "X: значення, яке гра задає в коді, а не в даних.",
       "listCount_one": "{{count}} елемент",
       "listCount_few": "{{count}} елементи",
       "listCount_many": "{{count}} елементів",

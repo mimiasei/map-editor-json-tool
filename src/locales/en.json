@@ -3548,6 +3548,26 @@
       "properties": "Properties",
       "rawData": "Raw data",
       "jsonPreview": "JSON preview",
+      "effectGroup": {
+        "gives": "What it gives",
+        "drawbacks": "Drawbacks",
+        "other": "Other effects"
+      },
+      "effectTarget": {
+        "enemy": "Enemy hero",
+        "creatures": "Creatures",
+        "enemyCreatures": "Enemy creatures",
+        "city": "Cities"
+      },
+      "effectFromLevel": "from level {{level}}",
+      "effectPerLevel": "{{amount}} per upgrade",
+      "effectNoCap": "No upgrade limit.",
+      "effectMaxLevel": "Upgrades up to level {{level}}.",
+      "inGameText": "In-game text",
+      "levelsTitle": "Levels",
+      "subSkillsTitle": "Sub-skills",
+      "subSkillLevel": "Offered at level {{level}}",
+      "unknownAmountNote": "X: an amount the game sets in its code, not in its data.",
       "listCount_one": "{{count}} item",
       "listCount_other": "{{count}} items",
       "kinds": {

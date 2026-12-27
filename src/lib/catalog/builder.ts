@@ -30,7 +30,7 @@ import type {
   CatalogRmgZoneLayout,
 } from './types'
 import { CATALOG_SCHEMA_VERSION } from './types'
-import { fillArtifactDescription, fillDescriptionPlaceholders, objectValue } from './description-values'
+import { fillArtifactDescription, fillBonusText, fillDescriptionPlaceholders, objectValue } from './description-values'
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -284,6 +284,14 @@ async function collectSkills(zip: JSZip, locMap: Map<string, string>): Promise<C
   const paths = zipFilesUnder(zip, 'DB/heroes_skills/skills/')
   const skills: CatalogSkill[] = []
   const seen = new Set<string>()
+  const subSkillEntries = new Map<string, Record<string, unknown>>()
+  for (const path of zipFilesUnder(zip, 'DB/heroes_skills/sub_skills/')) {
+    for (const sub of await readJsonArray(zip, path)) {
+      const subId = str(sub.id)
+      if (subId) subSkillEntries.set(subId, sub)
+    }
+  }
+  const asList = (v: unknown): Record<string, unknown>[] => (Array.isArray(v) ? (v as Record<string, unknown>[]) : [])
 
   for (const path of paths) {
     const entries = await readJsonArray(zip, path)
@@ -295,10 +303,33 @@ async function collectSkills(zip: JSZip, locMap: Map<string, string>): Promise<C
       seen.add(id)
       const nameSid = str(entry.name || entry.id)
       const name = loc(locMap, nameSid) ?? loc(locMap, id) ?? nameSid
+      const levelEntries = asList(entry.parametersPerLevel)
+      const levelBonuses = levelEntries.map((l) => asList(l.bonuses))
+      const levelText = (level: Record<string, unknown>) => loc(locMap, str(level.desc || entry.desc)) ?? loc(locMap, str(entry.desc))
+      const generic = levelText(levelEntries[0] ?? {})
+      const levels = levelEntries.flatMap((level, i) => {
+        const text = levelText(level)
+        const levelName = loc(locMap, str(level.name))
+        return text ? [{ name: levelName ?? `${name} ${i + 1}`, description: fillBonusText(text, [levelBonuses[i]]) }] : []
+      })
+      const subSkills = levelEntries.flatMap((level, i) =>
+        (Array.isArray(level.subSkills) ? (level.subSkills as string[]) : []).flatMap((subId) => {
+          const sub = subSkillEntries.get(subId)
+          if (!sub) return []
+          const subName = loc(locMap, str(sub.name)) ?? loc(locMap, `${subId}_name`)
+          const subText = loc(locMap, str(sub.desc)) ?? loc(locMap, `${subId}_desc`)
+          if (!subName || !subText) return []
+          return [{ id: subId, name: subName, description: fillBonusText(subText, [asList(sub.bonuses)]), level: i + 1 }]
+        }),
+      )
       skills.push({
         id,
         name,
         icon: skillIcon(entry, id),
+        description: generic ? fillBonusText(generic, levelBonuses, true) : undefined,
+        levels: levels.length > 0 ? levels : undefined,
+        subSkills: subSkills.length > 0 ? subSkills : undefined,
+        raw: entry,
       })
     }
   }
