@@ -343,8 +343,8 @@ export default function EntityCombobox({ value, onChange, category, placeholder,
             <PopoverAnchor asChild>
               <Input
                 ref={inputRef}
-                value={value}
-                // In the grid mode the field only shows the choice; picking and searching happen in the dialog.
+                value={grid ? (allEntries.find((e) => e.id === value)?.label ?? value) : value}
+                // In the grid mode the field only shows the choice (by its display name, the id when the entry is unknown); picking and searching happen in the dialog.
                 readOnly={grid}
                 onClick={grid ? () => setOpen(true) : undefined}
                 onKeyDown={grid ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setOpen(true) } } : undefined}
