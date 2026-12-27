@@ -91,6 +91,7 @@ import LocalizedTextField from '@/components/common/LocalizedTextField'
 import FieldInfo from '@/components/common/FieldInfo'
 import HeroCatalogListEditor from '@/components/tree/HeroCatalogListEditor'
 import HeroPickerDialog from '@/components/catalog/HeroPickerDialog'
+import SpecializationPicker from '@/components/tree/SpecializationPicker'
 import HeroWindow from '@/components/tree/HeroWindow'
 import { useHeroEditorViewStore } from '@/store/useHeroEditorViewStore'
 import type { EntityEntry } from '@/schema/entities'
@@ -958,14 +959,7 @@ export default function HeroEditorDialog({
                           <Label>{t('tree.heroEditorDialog.specialization')}</Label>
                           <FieldInfo text={t('tree.heroEditorDialog.aHeroSpecializationCoreDB')} />
                         </div>
-                        <Select value={specialization} onValueChange={setSpecialization}>
-                          <SelectTrigger className="h-8 text-xs"><SelectValue placeholder={t('tree.heroEditorDialog.selectSpecialization')} /></SelectTrigger>
-                          <SelectContent>
-                            {specializationOptions.map((s) => (
-                              <SelectItem key={s.id} value={s.id}>{s.heroName} ({s.id})</SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
+                        <SpecializationPicker value={specialization} options={specEntries} onChange={setSpecialization} />
                       </div>
                     </HeroCard>
 
