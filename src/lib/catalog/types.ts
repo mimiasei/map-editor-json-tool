@@ -540,5 +540,5 @@ export interface GameCatalog {
 // v17: CatalogMapObject.description has its {0}/{1} numbers filled in from objects_logic (ranges where variants differ).
 // v18: artifact descriptions (numbers filled in) and `value` on artifacts and map objects.
 // v19: specializations carry their name, description and description numbers; heroWindowTexts (Game view of the hero editor).
-export const CATALOG_SCHEMA_VERSION = 23
+export const CATALOG_SCHEMA_VERSION = 24
 // v23: map objects resolve their description from `entry.description` and the base object's text, and carry `lore`.

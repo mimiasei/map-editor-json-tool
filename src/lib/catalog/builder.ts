@@ -256,12 +256,16 @@ async function collectSpells(zip: JSZip, locMap: Map<string, string>): Promise<C
       seen.add(id)
       const nameSid = str(entry.name || entry.id)
       const name = loc(locMap, nameSid) ?? loc(locMap, id) ?? nameSid
+      // The text sids are a list (the plain text first, then the variants shown with upgrades); the plain one is the spell's description.
+      const descSid = Array.isArray(entry.description) ? str(entry.description[0]) : str(entry.description)
       spells.push({
         id,
         name,
         icon: str(entry.icon || entry.id),
-        school: str(entry.school || entry.element || '') || undefined,
+        // The real field is "school_" (trailing underscore, like "slot_"): day, night, space, primal or neutral.
+        school: str(entry.school_ || '') || undefined,
         rank: typeof entry.rank === 'number' ? entry.rank : undefined,
+        description: loc(locMap, descSid) ?? loc(locMap, `${id}_description`),
       })
     }
   }

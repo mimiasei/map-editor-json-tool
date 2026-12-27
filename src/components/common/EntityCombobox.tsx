@@ -99,7 +99,7 @@ export function useCatalogEntries(category: EntityCategory): EntityEntry[] {
       case 'hero':
         return [...catalog.heroes.map((h) => ({ id: h.id, label: localName(catalog, 'heroes', h), icon: h.icon, detail: [h.fraction && toTitleCase(h.fraction), h.classType && toTitleCase(h.classType)].filter(Boolean).join(' · ') || undefined })), ...customHeroEntries()]
       case 'creature':
-        return catalog.creatures.map((c) => ({ id: c.id, label: localName(catalog, 'creatures', c), icon: c.icon, detail: [c.fraction && toTitleCase(c.fraction), c.tier ? `Tier ${c.tier}` : ''].filter(Boolean).join(' · ') || undefined }))
+        return catalog.creatures.map((c) => ({ id: c.id, label: localName(catalog, 'creatures', c), icon: c.icon, group: c.fraction ? (catalog.factions.find((f) => f.id === c.fraction)?.name ?? toTitleCase(c.fraction)) : undefined }))
       case 'artifact': {
         // The card shows what the artifact grants (its bonuses), falling back to rarity and slot for the few without any.
         const names = {
@@ -148,7 +148,7 @@ export function useCatalogEntries(category: EntityCategory): EntityEntry[] {
           .filter((o) => o.category === 'environments' && !CAMPAIGN_OR_TUTORIAL_ID.test(o.id))
           .map((o) => ({ id: o.id, label: localName(catalog, 'mapObjects', o), icon: o.icon }))
       case 'spell':
-        return catalog.spells.map((s) => ({ id: s.id, label: localName(catalog, 'spells', s), icon: s.icon, group: s.school ? toTitleCase(s.school) : undefined, description: s.description }))
+        return catalog.spells.map((s) => ({ id: s.id, label: localName(catalog, 'spells', s), icon: s.icon, group: s.school ? (SPELL_SCHOOL_NAMES[s.school] ?? toTitleCase(s.school)) : undefined, description: s.description }))
       case 'skill':
         // The skill's own text tells apart the entries that share a name (the pseudo "Attribute Bonus" skills).
         return catalog.skills.map((s) => ({ id: s.id, label: localName(catalog, 'skills', s), icon: s.icon, detail: s.description ? plainGameText(s.description) : undefined }))
@@ -235,6 +235,9 @@ function renderEntityItem(entry: EntityEntry, onChange: (value: string) => void,
  * Display format: "Entity Name" visible, ID written to JSON.
  * Free-text entry is always accepted for forward-compatibility.
  */
+// The game's own names for the spell schools (ui.json: "Daylight Magic", "Nightshade Magic", "Arcane Magic", "Primal Magic").
+const SPELL_SCHOOL_NAMES: Record<string, string> = { day: 'Daylight', night: 'Nightshade', space: 'Arcane', primal: 'Primal', neutral: 'Neutral' }
+
 export default function EntityCombobox({ value, onChange, category, placeholder, restrictToIds, excludeIds, groupByCategory, extraEntries, grid }: Props) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
