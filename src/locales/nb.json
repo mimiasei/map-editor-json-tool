@@ -669,6 +669,15 @@
       "aLocalizationTokenWillBe": "Et lokaliseringstoken opprettes automatisk ved hjelp av SID-en ovenfor.",
       "duplicateSid": "«{{sid}}» brukes allerede av en annen entitet eller et annet token."
     },
+    "richTextToolbar": {
+      "positive": "Positiv",
+      "negative": "Negativ",
+      "highlight": "Fremhev",
+      "bold": "Fet",
+      "italic": "Kursiv",
+      "insertIcon": "Sett inn et spillikon",
+      "noIconArt": "Ikonene vises som kode her. Pakk ut spillets UI-grafikk i oppsettet for å se de ekte ikonene."
+    },
     "mapEntityPickField": {
       "pickFromMap": "Velg fra kartet"
     },

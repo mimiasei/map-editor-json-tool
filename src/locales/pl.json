@@ -705,6 +705,15 @@
       "aLocalizationTokenWillBe": "Token lokalizacji zostanie utworzony automatycznie na podstawie powyższego SID.",
       "duplicateSid": "„{{sid}}” jest już używane przez inną encję lub token."
     },
+    "richTextToolbar": {
+      "positive": "Pozytywny",
+      "negative": "Negatywny",
+      "highlight": "Wyróżnienie",
+      "bold": "Pogrubienie",
+      "italic": "Kursywa",
+      "insertIcon": "Wstaw ikonę z gry",
+      "noIconArt": "Ikony są tu pokazane jako kody. Wyodrębnij grafiki interfejsu gry w ustawieniach, aby zobaczyć prawdziwe ikony."
+    },
     "mapEntityPickField": {
       "pickFromMap": "Wybierz z mapy"
     },

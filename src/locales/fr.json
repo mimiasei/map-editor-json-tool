@@ -687,6 +687,15 @@
       "aLocalizationTokenWillBe": "Un jeton de localisation sera créé automatiquement à partir du SID ci-dessus.",
       "duplicateSid": "« {{sid}} » est déjà utilisé par une autre entité ou un autre jeton."
     },
+    "richTextToolbar": {
+      "positive": "Positif",
+      "negative": "Négatif",
+      "highlight": "Mise en avant",
+      "bold": "Gras",
+      "italic": "Italique",
+      "insertIcon": "Insérer une icône du jeu",
+      "noIconArt": "Les icônes s'affichent ici sous forme de code. Extrayez les visuels d'interface du jeu dans la configuration pour voir les vraies icônes."
+    },
     "mapEntityPickField": {
       "pickFromMap": "Choisir sur la carte"
     },

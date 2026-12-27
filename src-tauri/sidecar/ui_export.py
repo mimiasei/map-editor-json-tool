@@ -166,6 +166,13 @@ HERO_WINDOW_SPRITES: dict[str, tuple] = {
     "hero_icon_stats_morale": ("Property 1=Icon_Stats_Morale", 40, 34, 1.0),
     "hero_icon_stats_intelligence": ("Property 1=Icon_Stats_Imtelegence", 30, 36, 1.0),
 }
+# The inline icons of the game's texts ("+4 [icon:SP]"): sprites named exactly like the tag's code, drawn sizes measured
+# Dec 2026. The description editor's icon menu and the rich-text preview read them as `hero_texticon_<code>`.
+for _code, _w, _h in [
+    ("ADMG", 32, 32), ("ATK", 32, 32), ("DEF", 28, 32), ("DMG", 26, 32), ("HP", 32, 32), ("INIT", 22, 32), ("KNW", 28, 32),
+    ("LUCK", 30, 32), ("MDMG", 31, 32), ("MOR", 32, 30), ("PDMG", 32, 32), ("SP", 32, 32), ("SPD", 28, 32),
+]:
+    HERO_WINDOW_SPRITES[f"hero_texticon_{_code.lower()}"] = (_code, _w, _h, 1.0)
 # Mana drop and movement boot beside the spell-book tabs (names found by scanning the game's sprites, Dec 2026).
 HERO_WINDOW_SPRITES["hero_mana"] = ("Icon_Stats_Mana", 40, 40, 1.0)
 HERO_WINDOW_SPRITES["hero_movement"] = ("BOOTS", 40, 40, 1.0)

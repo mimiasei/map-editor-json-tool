@@ -677,6 +677,15 @@
       "aLocalizationTokenWillBe": "A localization token will be created automatically using the SID above.",
       "duplicateSid": "\"{{sid}}\" is already used by another entity or token."
     },
+    "richTextToolbar": {
+      "positive": "Positive",
+      "negative": "Negative",
+      "highlight": "Highlight",
+      "bold": "Bold",
+      "italic": "Italic",
+      "insertIcon": "Insert a game icon",
+      "noIconArt": "Icons show their code here. Extract the game's UI art in the setup to see the real icons."
+    },
     "mapEntityPickField": {
       "pickFromMap": "Pick from map"
     },

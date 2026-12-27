@@ -120,7 +120,10 @@ import {
   ShieldIcon,
   ShuffleIcon,
   SlidersHorizontalIcon,
+  SmileIcon,
   SparklesIcon,
+  TextBoldIcon,
+  TextItalicIcon,
   StarsIcon,
   CloudIcon,
   SwarmIcon,
@@ -300,6 +303,9 @@ export const ShieldCheck = make(ShieldCheckIcon, 'ShieldCheck')
 export const Shuffle = make(ShuffleIcon, 'Shuffle')
 export const SlidersHorizontal = make(SlidersHorizontalIcon, 'SlidersHorizontal')
 export const Sparkles = make(SparklesIcon, 'Sparkles')
+export const Bold = make(TextBoldIcon, 'Bold')
+export const Italic = make(TextItalicIcon, 'Italic')
+export const Smile = make(SmileIcon, 'Smile')
 export const Stars = make(StarsIcon, 'Stars')
 export const Cloud = make(CloudIcon, 'Cloud')
 export const Swarm = make(SwarmIcon, 'Swarm')

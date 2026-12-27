@@ -80,11 +80,11 @@ export function uiSkinBuild(): string | null {
 
 /**
  * True when an earlier extraction exists but predates the hero window's newer sprites (mana, movement, specialization
- * icons). Never-extracted installs are not nagged: the Game skin is optional, and the hero Game view offers its own button.
+ * icons, the inline text icons). Never-extracted installs are not nagged: the Game skin is optional, and the hero Game view offers its own button.
  */
 export async function uiSkinOutdated(): Promise<boolean> {
   if (!(await loadUiSkin())) return false
-  return !manifest?.sprites[`${HERO_PREFIX}mana`]
+  return !manifest?.sprites[`${HERO_PREFIX}mana`] || !manifest.sprites[`${HERO_PREFIX}texticon_atk`]
 }
 
 /** Extracts the sprites from the game folder, then loads the manifest. Throws the sidecar's message on failure. */

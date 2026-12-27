@@ -510,7 +510,7 @@ export default function CustomArtifactEditorDialog({
                         ))}
                       </ul>
                     )}
-                    {descField.trimmedText && <p className="text-xs text-[#a9add6]"><GameText text={descField.trimmedText} /></p>}
+                    {descField.trimmedText && <p className="text-xs text-[#a9add6]"><GameText text={descField.trimmedText} onDark /></p>}
                   </div>
                 </div>
 
@@ -575,6 +575,7 @@ export default function CustomArtifactEditorDialog({
                     managedSidLabel={t('shared.descriptionSID')}
                     unmanagedLabel={t('tree.customArtifactEditorDialog.descriptionWrittenDirectlyNoLocalization')}
                     textLabel={t('shared.descriptionText')}
+                    richText
                     sidValue={descField.sidValue}
                     textValue={descField.textValue}
                     autoManageLoc
@@ -610,6 +611,7 @@ export default function CustomArtifactEditorDialog({
                         managedSidLabel={t('tree.customArtifactEditorDialog.upgradeDescriptionSID')}
                         unmanagedLabel={t('tree.customArtifactEditorDialog.upgradeDescriptionWrittenDirectlyNo')}
                         textLabel={t('tree.customArtifactEditorDialog.upgradeDescriptionText')}
+                        richText
                         sidValue={upgradeDescField.sidValue}
                         textValue={upgradeDescField.textValue}
                         autoManageLoc

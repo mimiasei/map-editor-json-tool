@@ -669,6 +669,15 @@
       "aLocalizationTokenWillBe": "Ein Lokalisierungstoken wird automatisch anhand der obigen SID erstellt.",
       "duplicateSid": "„{{sid}}“ wird bereits von einer anderen Entität oder einem anderen Token verwendet."
     },
+    "richTextToolbar": {
+      "positive": "Positiv",
+      "negative": "Negativ",
+      "highlight": "Hervorheben",
+      "bold": "Fett",
+      "italic": "Kursiv",
+      "insertIcon": "Spielsymbol einfügen",
+      "noIconArt": "Die Symbole erscheinen hier nur als Kürzel. Extrahiere die UI-Grafiken des Spiels im Setup, um die echten Symbole zu sehen."
+    },
     "mapEntityPickField": {
       "pickFromMap": "Aus Karte wählen"
     },

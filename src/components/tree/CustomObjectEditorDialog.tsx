@@ -920,6 +920,7 @@ export default function CustomObjectEditorDialog({
                 managedSidLabel={t('shared.descriptionSID')}
                 unmanagedLabel={t('tree.customObjectEditorDialog.descriptionWrittenDirectlyNoLocalization')}
                 textLabel={t('shared.descriptionText')}
+                richText
                 sidValue={descField.sidValue}
                 textValue={descField.textValue}
                 autoManageLoc

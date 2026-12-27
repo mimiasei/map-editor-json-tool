@@ -464,6 +464,7 @@ export default function CustomBuffEditorDialog({
                 managedSidLabel={t('shared.descriptionSID')}
                 unmanagedLabel={t('tree.customBuffEditorDialog.descriptionWrittenDirectlyNoLocalization')}
                 textLabel={t('shared.descriptionText')}
+                richText
                 sidValue={descField.sidValue}
                 textValue={descField.textValue}
                 autoManageLoc
