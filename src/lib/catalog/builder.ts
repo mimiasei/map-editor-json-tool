@@ -1137,11 +1137,26 @@ export async function buildCatalog(
     if (HERO_WINDOW_TEXT.test(sid)) heroWindowTexts[sid] = text
   }
 
+  // What a clone of a hero, artifact, buff or object starts with: the original's name and description text.
+  const coreTexts: Record<string, string> = {}
+  const addCoreTexts = (raw: Record<string, unknown> | undefined, keys: string[]) => {
+    for (const key of keys) {
+      const sid = str(raw?.[key])
+      const text = sid ? loc(locMap, sid) : undefined
+      if (text) coreTexts[sid.toLowerCase()] = text
+    }
+  }
+  for (const h of heroes) addCoreTexts(h.raw, ['name', 'description'])
+  for (const a of artifacts) addCoreTexts(a.raw, ['name', 'description'])
+  for (const b of buffs) addCoreTexts(b.raw, ['name_', 'description_'])
+  for (const o of mapObjects) addCoreTexts(o.raw, ['name', 'description'])
+
   return {
     version: CATALOG_SCHEMA_VERSION,
     generatedAt: new Date().toISOString(),
     sourceHint,
     heroWindowTexts,
+    coreTexts,
     heroes,
     creatures,
     artifacts,

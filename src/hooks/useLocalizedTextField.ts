@@ -51,6 +51,13 @@ export function useLocalizedTextField({ autoManageLoc, existingSids, suffix = 'n
     setSidTouched(!!made)
   }
 
+  /** Seeds a clone: the original's text under a new SID made from it, so the original's (game-owned) SID is never reused. */
+  const resetFollowingText = (text: string) => {
+    setTextValueRaw(text)
+    setSidValueRaw(optional && !text.trim() ? '' : autoSid ? newAutoSid() : generateDisplayNameSid(text, existingSids, suffix))
+    setSidTouched(false)
+  }
+
   /** Makes a fresh generated SID (when the field is switched to auto-managed and holds a raw value). */
   const regenerateSid = () => { if (autoSid) setSidValueRaw(newAutoSid()) }
 
@@ -90,6 +97,7 @@ export function useLocalizedTextField({ autoManageLoc, existingSids, suffix = 'n
     trimmedSid: sidValue.trim(),
     trimmedText: textValue.trim(),
     reset,
+    resetFollowingText,
     handleTextChange,
     handleSidChange,
     setTextIfEmpty,

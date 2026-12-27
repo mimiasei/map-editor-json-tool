@@ -24,6 +24,7 @@
 // the long tail — same pattern ArtifactBonusesEditor/EventBankLogicEditor
 // already established.
 
+import { seedLocalizedField } from '@/lib/clone-texts'
 import { localName } from '@/lib/catalog/local-name'
 import { useState } from 'react'
 import {
@@ -184,8 +185,8 @@ export default function CustomBuffEditorDialog({
   })
 
   if (open && templateBase && readyToEdit && !initialized) {
-    nameField.reset(previousNameSid, previousNameSid ? (localization[previousNameSid] ?? '') : '')
-    descField.reset(previousDescSid, previousDescSid ? (localization[previousDescSid] ?? '') : '')
+    seedLocalizedField(nameField, previousNameSid, localization, catalog?.coreTexts, !!existingDefinition, baseCatalogBuff?.name)
+    seedLocalizedField(descField, previousDescSid, localization, catalog?.coreTexts, !!existingDefinition)
     setIcon(str(templateBase.icon, baseCatalogBuff?.icon ?? ''))
     const tags = Array.isArray(templateBase.tags) ? (templateBase.tags as string[]) : []
     setIsPositive(bool(templateBase.isPositive, !tags.includes('negative')))

@@ -44,6 +44,7 @@
 // same as objects/artifacts — never a map edit, which only makes sense
 // when repointing an actual placed spawner (`entity` present).
 
+import { seedLocalizedField } from '@/lib/clone-texts'
 import { biomeNameFromEnglish } from '@/lib/map-grid/terrain-names'
 import { localNameById } from '@/lib/catalog/local-name'
 import { useState, type ReactNode } from 'react'
@@ -330,8 +331,8 @@ export default function HeroEditorDialog({
   // covers the full field set instead of 3 text fields.
   if (open && !initialized && (readyToEdit || heroHasNoBase || catalogMissing)) {
     const def = heroBaseDefinition
-    nameField.reset(previousSid, previousSid ? (localization[previousSid] ?? '') : '')
-    descField.reset(previousDescSid, previousDescSid ? (localization[previousDescSid] ?? '') : '')
+    seedLocalizedField(nameField, previousSid, localization, catalog?.coreTexts, !!existingCustomHero, baseCatalogHero?.name)
+    seedLocalizedField(descField, previousDescSid, localization, catalog?.coreTexts, !!existingCustomHero)
     mottoField.reset(previousMottoSid, previousMottoSid ? (localization[previousMottoSid] ?? '') : '')
     setId(existingCustomHero?.heroSid ?? mintCustomHeroSid(mapName, [...Object.keys(customHeroes), ...(catalog?.heroes.map((h) => h.id) ?? [])]))
     setIcon(str(def?.icon))

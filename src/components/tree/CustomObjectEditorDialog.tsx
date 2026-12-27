@@ -59,6 +59,7 @@
 // an already-saved definition's `logic` on re-edit); every other family
 // still ships as an exact, unedited clone.
 
+import { seedLocalizedField } from '@/lib/clone-texts'
 import { localNameById } from '@/lib/catalog/local-name'
 import { useState } from 'react'
 import {
@@ -368,8 +369,8 @@ export default function CustomObjectEditorDialog({
   // available (dialog opened on an already-customized object, or the user
   // just picked one to clone from) and hasn't been seeded yet this session.
   if (open && templateBase && !initialized) {
-    nameField.reset(previousNameSid, previousNameSid ? (localization[previousNameSid] ?? '') : '')
-    descField.reset(previousDescSid, previousDescSid ? (localization[previousDescSid] ?? '') : '')
+    seedLocalizedField(nameField, previousNameSid, localization, catalog?.coreTexts, !!existingDefinition, baseCatalogObject?.name)
+    seedLocalizedField(descField, previousDescSid, localization, catalog?.coreTexts, !!existingDefinition, baseCatalogObject?.description)
     narrativeField.reset(previousNarrativeSid, previousNarrativeSid ? (localization[previousNarrativeSid] ?? '') : '')
     setIcon(existingDefinition?.displayIcon ?? baseCatalogObject?.icon ?? '')
     setId(

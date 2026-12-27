@@ -30,6 +30,7 @@
 // picker lets the user borrow any real artifact's mesh — same "visual
 // decoupled from behavior" idea Custom Map Objects' from-scratch mode uses.
 
+import { seedLocalizedField } from '@/lib/clone-texts'
 import { localName, localNameById } from '@/lib/catalog/local-name'
 import { useState } from 'react'
 import {
@@ -203,8 +204,8 @@ export default function CustomArtifactEditorDialog({
   // readyToEdit (not templateBase directly) so scratch mode's synthetic base
   // seeds the form immediately, same as clone mode picking a real one.
   if (open && templateBase && readyToEdit && !initialized) {
-    nameField.reset(previousNameSid, previousNameSid ? (localization[previousNameSid] ?? '') : '')
-    descField.reset(previousDescSid, previousDescSid ? (localization[previousDescSid] ?? '') : '')
+    seedLocalizedField(nameField, previousNameSid, localization, catalog?.coreTexts, !!existingDefinition, baseCatalogArtifact?.name)
+    seedLocalizedField(descField, previousDescSid, localization, catalog?.coreTexts, !!existingDefinition)
     narrativeField.reset(previousNarrativeSid, previousNarrativeSid ? (localization[previousNarrativeSid] ?? '') : '')
     upgradeDescField.reset(previousUpgradeDescSid, previousUpgradeDescSid ? (localization[previousUpgradeDescSid] ?? '') : '')
     setIcon(str(templateBase.icon, baseCatalogArtifact?.icon ?? ''))
