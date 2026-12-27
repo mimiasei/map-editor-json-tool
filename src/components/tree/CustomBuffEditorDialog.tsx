@@ -371,7 +371,7 @@ export default function CustomBuffEditorDialog({
                 <Label>{t('tree.customBuffEditorDialog.baseBuff')}</Label>
                 <FieldInfo text={t('tree.customBuffEditorDialog.theRealBuffWhoseDefinition')} />
               </div>
-              <EntityCombobox
+              <EntityCombobox grid
                 value={sourcePickerValue}
                 onChange={handlePickSource}
                 category="buff"

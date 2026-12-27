@@ -66,6 +66,13 @@
       "newDialogTitle": "Nouveau dialogue",
       "newDialogHint": "Crée un dialogue d’une seule diapositive affichant ce texte. Ouvrez l’éditeur de dialogues plus tard pour ajouter des diapositives, des portraits ou des réponses."
     },
+    "gridPicker": {
+      "all": "Tous",
+      "count": "{{shown}} sur {{total}}",
+      "page": "{{page}} / {{pages}}",
+      "previous": "Page précédente",
+      "next": "Page suivante"
+    },
     "entityCombobox": {
       "browseHeroesGroupedByFaction": "Parcourir les héros groupés par faction",
       "browse": "Parcourir",

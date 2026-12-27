@@ -64,7 +64,7 @@ export default function HeroCatalogListEditor<T extends Record<string, unknown>>
       {rows.map((row, index) => (
         <div key={index} className="flex items-center gap-2">
           <div className="flex-1 min-w-0">
-            <EntityCombobox
+            <EntityCombobox grid
               category={category}
               value={String(row[refField] ?? '')}
               onChange={(v) => updateRow(index, { [refField]: v } as Partial<T>)}

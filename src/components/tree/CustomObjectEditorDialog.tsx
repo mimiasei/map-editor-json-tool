@@ -681,7 +681,7 @@ export default function CustomObjectEditorDialog({
                     }
                   />
                 </div>
-                <EntityCombobox
+                <EntityCombobox grid
                   value={sourcePickerValue}
                   onChange={handlePickSource}
                   category="mapObject"
@@ -830,7 +830,7 @@ export default function CustomObjectEditorDialog({
                     </Button>
                   </div>
                   {!noNativeLogic && !logicSourceObjectId && (
-                    <EntityCombobox
+                    <EntityCombobox grid
                       value={logicPickerValue}
                       onChange={handlePickLogicSource}
                       category="mapObject"

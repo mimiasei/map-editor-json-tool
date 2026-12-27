@@ -690,7 +690,7 @@ export default function HeroEditorDialog({
           {mode === 'clone' && !baseHeroSid && !heroHasNoBase && (
             <div className="space-y-1.5">
               <Label>{t('tree.heroEditorDialog.baseHero')}</Label>
-              <EntityCombobox
+              <EntityCombobox grid
                 value={sourcePickerValue}
                 onChange={handlePickSource}
                 category="hero"

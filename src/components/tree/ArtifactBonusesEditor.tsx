@@ -334,12 +334,12 @@ function BonusFieldsEditor({ effectId, bonus, onChange }: { effectId: string; bo
       )
 
     case 'grant-skill':
-      return <EntityCombobox category="skill" value={p[0] ?? ''} onChange={(v) => setParams([v])} placeholder={t('shared.skill')} />
+      return <EntityCombobox grid category="skill" value={p[0] ?? ''} onChange={(v) => setParams([v])} placeholder={t('shared.skill')} />
 
     case 'grant-spell':
       return (
         <div className="space-y-1.5">
-          <EntityCombobox category="spell" value={p[1] ?? ''} onChange={(v) => setParams(['magicSidSet', v, '3'])} placeholder={t('tree.artifactBonusesEditor.spell')} />
+          <EntityCombobox grid category="spell" value={p[1] ?? ''} onChange={(v) => setParams(['magicSidSet', v, '3'])} placeholder={t('tree.artifactBonusesEditor.spell')} />
           <p className="text-xs text-muted-foreground">{t('tree.artifactBonusesEditor.addsTheMaxLevelVersion')}</p>
         </div>
       )
@@ -347,7 +347,7 @@ function BonusFieldsEditor({ effectId, bonus, onChange }: { effectId: string; bo
     case 'free-cast-spell':
       return (
         <div className="space-y-1.5">
-          <EntityCombobox category="spell" value={p[1] ?? ''} onChange={(v) => setParams(['magicCostSidSet', v, '-999', '0'])} placeholder={t('tree.artifactBonusesEditor.spell')} />
+          <EntityCombobox grid category="spell" value={p[1] ?? ''} onChange={(v) => setParams(['magicCostSidSet', v, '-999', '0'])} placeholder={t('tree.artifactBonusesEditor.spell')} />
           <p className="text-xs text-muted-foreground">{t('tree.artifactBonusesEditor.makesThisSpellFreeTo')}</p>
         </div>
       )
@@ -409,9 +409,9 @@ function BonusFieldsEditor({ effectId, bonus, onChange }: { effectId: string; bo
       return (
         <div className="space-y-1.5">
           <div className="flex items-center gap-2">
-            <EntityCombobox category="spell" value={p[0] ?? ''} onChange={(v) => setParamAt(0, v)} placeholder={t('tree.artifactBonusesEditor.replaceThisSpell')} />
+            <EntityCombobox grid category="spell" value={p[0] ?? ''} onChange={(v) => setParamAt(0, v)} placeholder={t('tree.artifactBonusesEditor.replaceThisSpell')} />
             <span className="text-xs text-muted-foreground shrink-0">→</span>
-            <EntityCombobox category="spell" value={p[1] ?? ''} onChange={(v) => setParamAt(1, v)} placeholder={t('tree.artifactBonusesEditor.withThisSpell')} />
+            <EntityCombobox grid category="spell" value={p[1] ?? ''} onChange={(v) => setParamAt(1, v)} placeholder={t('tree.artifactBonusesEditor.withThisSpell')} />
           </div>
           <p className="text-xs text-muted-foreground">{t('tree.artifactBonusesEditor.wheneverTheHeroWouldKnow')}</p>
         </div>
@@ -530,7 +530,7 @@ function BonusFieldsEditor({ effectId, bonus, onChange }: { effectId: string; bo
               </SelectContent>
             </Select>
             <div className="flex-1 min-w-0">
-              <EntityCombobox category="buff" value={p[1] ?? ''} onChange={(v) => setParamAt(1, v)} placeholder={t('shared.buff')} />
+              <EntityCombobox grid category="buff" value={p[1] ?? ''} onChange={(v) => setParamAt(1, v)} placeholder={t('shared.buff')} />
             </div>
           </div>
           <p className="text-xs text-muted-foreground">

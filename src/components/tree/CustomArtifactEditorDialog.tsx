@@ -391,7 +391,7 @@ export default function CustomArtifactEditorDialog({
                 <Label>{t('tree.customArtifactEditorDialog.baseArtifact')}</Label>
                 <FieldInfo text={t('tree.customArtifactEditorDialog.theRealArtifactWhoseDefinition')} />
               </div>
-              <EntityCombobox
+              <EntityCombobox grid
                 value={sourcePickerValue}
                 onChange={handlePickSource}
                 category="artifact"
@@ -420,7 +420,7 @@ export default function CustomArtifactEditorDialog({
                   </button>
                 </div>
               ) : (
-                <EntityCombobox
+                <EntityCombobox grid
                   value={groundVisualPickerValue}
                   onChange={handlePickGroundVisual}
                   category="artifact"

@@ -66,6 +66,13 @@
       "newDialogTitle": "Новый диалог",
       "newDialogHint": "Создаёт диалог с одним слайдом с этим текстом. Позже откройте редактор диалогов, чтобы добавить слайды, портреты или ответы."
     },
+    "gridPicker": {
+      "all": "Все",
+      "count": "{{shown}} из {{total}}",
+      "page": "{{page}} / {{pages}}",
+      "previous": "Предыдущая страница",
+      "next": "Следующая страница"
+    },
     "entityCombobox": {
       "browseHeroesGroupedByFaction": "Просмотр героев по фракциям",
       "browse": "Обзор",

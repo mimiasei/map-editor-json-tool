@@ -66,6 +66,13 @@
       "newDialogTitle": "Nowy dialog",
       "newDialogHint": "Tworzy dialog z jednym slajdem pokazującym ten tekst. Później otwórz edytor dialogów, aby dodać slajdy, portrety lub odpowiedzi."
     },
+    "gridPicker": {
+      "all": "Wszystkie",
+      "count": "{{shown}} z {{total}}",
+      "page": "{{page}} / {{pages}}",
+      "previous": "Poprzednia strona",
+      "next": "Następna strona"
+    },
     "entityCombobox": {
       "browseHeroesGroupedByFaction": "Przeglądaj bohaterów pogrupowanych według frakcji",
       "browse": "Przeglądaj",

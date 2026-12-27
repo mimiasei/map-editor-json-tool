@@ -28,6 +28,9 @@ import type { HeroSkillEntry, HeroSquadEntry, HeroStats } from '@/types/hero-def
 
 type Art = Record<string, HeroSprite> | null
 
+// The grid picker's popover: four cards across.
+const PICKER_WIDTH = 640
+
 const CW = 798
 const CH = 912
 
@@ -269,7 +272,7 @@ export default function HeroWindow(p: HeroWindowProps) {
                   </div>
                 )}
                 {usable && (
-                  <HeroSlotPopover at={at} title={row ? (entry?.label ?? row.sid) : gw('emptySkill')}>
+                  <HeroSlotPopover at={at} title={row ? (entry?.label ?? row.sid) : gw('emptySkill')} width={PICKER_WIDTH}>
                     {(close) => (
                       <EntityPickList
                         category="skill"
@@ -380,7 +383,7 @@ export default function HeroWindow(p: HeroWindowProps) {
           <HeroSlotPopover
             at={box(-241.5, 175, 56, 56)}
             title={specLabel || gw('pickSpecialization')}
-            width={300}
+            width={PICKER_WIDTH}
             tip={p.specialization && p.specName ? { title: p.specName, body: <RichText text={p.specDescription} art={art} />, width: 300 } : undefined}
           >
             {(close) => (
@@ -452,7 +455,7 @@ export default function HeroWindow(p: HeroWindowProps) {
                     <CatalogIcon size={54} iconId={entry?.icon} name={entry?.label ?? row.sid} />
                   </div>
                 )}
-                <HeroSlotPopover at={at} title={row ? (entry?.label ?? row.sid) : gw('emptyArtifact')}>
+                <HeroSlotPopover at={at} title={row ? (entry?.label ?? row.sid) : gw('emptyArtifact')} width={PICKER_WIDTH}>
                   {(close) => (
                     <EntityPickList
                       category="artifact"
@@ -492,7 +495,7 @@ export default function HeroWindow(p: HeroWindowProps) {
                     {row.min === row.max ? row.min : `${row.min}–${row.max}`}
                   </div>
                 )}
-                <HeroSlotPopover at={at} title={row ? (entry?.label ?? row.sid) : gw('emptyUnit')} width={280}>
+                <HeroSlotPopover at={at} title={row ? (entry?.label ?? row.sid) : gw('emptyUnit')} width={PICKER_WIDTH}>
                   {(close) => (
                     <EntityPickList
                       category="creature"

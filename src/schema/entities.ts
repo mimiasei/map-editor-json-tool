@@ -20,6 +20,8 @@ export interface EntityEntry {
    *  readable) — only consumed when a caller opts into EntityCombobox's
    *  `groupByCategory` prop; otherwise ignored. */
   group?: string
+  /** One short line under the name in the grid picker (a skill's effect, an artifact's slot and rarity, a creature's faction and tier). */
+  detail?: string
 }
 
 /** Convert a snake_case ID to Title Case for display. */

@@ -1,6 +1,6 @@
 import { localName } from '@/lib/catalog/local-name'
 import { useState, useMemo, useRef } from 'react'
-import { ENTITY_REGISTRIES } from '@/schema/entities'
+import { ENTITY_REGISTRIES, toTitleCase } from '@/schema/entities'
 import type { EntityCategory, EntityEntry } from '@/schema/entities'
 import { useCatalogStore } from '@/store/useCatalogStore'
 import { useScenarioStore } from '@/store/useScenarioStore'
@@ -21,6 +21,8 @@ import { CatalogIcon, PortraitThumb, heroPortraitPath } from '@/lib/catalog/thum
 import HeroPickerDialog from '@/components/catalog/HeroPickerDialog'
 import SquadPickerDialog from '@/components/catalog/SquadPickerDialog'
 import { humanizeFxId } from '@/lib/vfx-options'
+import GridPicker from '@/components/common/GridPicker'
+import { plainGameText } from '@/components/common/GameText'
 import { useTranslation } from 'react-i18next'
 import i18n from '@/lib/i18n'
 
@@ -45,6 +47,8 @@ interface Props {
   groupByCategory?: boolean
   /** Choices listed before the category's own entries (the Random choice of a squad picker). */
   extraEntries?: EntityEntry[]
+  /** Show the choices as the grid picker (large cards, paged) instead of the plain list. Used by the custom hero, artifact, object and buff tools. */
+  grid?: boolean
 }
 
 // Excludes any id that looks campaign/tutorial-specific — used by the vfx/
@@ -89,11 +93,11 @@ export function useCatalogEntries(category: EntityCategory): EntityEntry[] {
 
     switch (category) {
       case 'hero':
-        return [...catalog.heroes.map((h) => ({ id: h.id, label: localName(catalog, 'heroes', h), icon: h.icon })), ...customHeroEntries()]
+        return [...catalog.heroes.map((h) => ({ id: h.id, label: localName(catalog, 'heroes', h), icon: h.icon, detail: [h.fraction && toTitleCase(h.fraction), h.classType && toTitleCase(h.classType)].filter(Boolean).join(' · ') || undefined })), ...customHeroEntries()]
       case 'creature':
-        return catalog.creatures.map((c) => ({ id: c.id, label: localName(catalog, 'creatures', c), icon: c.icon }))
+        return catalog.creatures.map((c) => ({ id: c.id, label: localName(catalog, 'creatures', c), icon: c.icon, detail: [c.fraction && toTitleCase(c.fraction), c.tier ? `Tier ${c.tier}` : ''].filter(Boolean).join(' · ') || undefined }))
       case 'artifact': {
-        const real = catalog.artifacts.map((a) => ({ id: a.id, label: localName(catalog, 'artifacts', a), icon: a.icon }))
+        const real = catalog.artifacts.map((a) => ({ id: a.id, label: localName(catalog, 'artifacts', a), icon: a.icon, detail: [a.rarity && toTitleCase(a.rarity), a.slot && toTitleCase(a.slot)].filter(Boolean).join(' · ') || undefined }))
         const custom = Object.values(customArtifacts).map((def) => {
           const nameSid = typeof def.template.name === 'string' ? def.template.name : def.id
           const icon = typeof def.template.icon === 'string' ? def.template.icon : undefined
@@ -130,9 +134,10 @@ export function useCatalogEntries(category: EntityCategory): EntityEntry[] {
           .filter((o) => o.category === 'environments' && !CAMPAIGN_OR_TUTORIAL_ID.test(o.id))
           .map((o) => ({ id: o.id, label: localName(catalog, 'mapObjects', o), icon: o.icon }))
       case 'spell':
-        return catalog.spells.map((s) => ({ id: s.id, label: localName(catalog, 'spells', s), icon: s.icon }))
+        return catalog.spells.map((s) => ({ id: s.id, label: localName(catalog, 'spells', s), icon: s.icon, detail: [s.school && toTitleCase(s.school), s.rank ? `Rank ${s.rank}` : ''].filter(Boolean).join(' · ') || undefined }))
       case 'skill':
-        return catalog.skills.map((s) => ({ id: s.id, label: localName(catalog, 'skills', s), icon: s.icon }))
+        // The skill's own text tells apart the entries that share a name (the pseudo "Attribute Bonus" skills).
+        return catalog.skills.map((s) => ({ id: s.id, label: localName(catalog, 'skills', s), icon: s.icon, detail: s.description ? plainGameText(s.description) : undefined }))
       case 'buff': {
         const real = catalog.buffs.map((b) => ({ id: b.id, label: localName(catalog, 'buffs', b), icon: b.icon }))
         const custom = Object.values(customBuffs).map((def) => {
@@ -216,11 +221,14 @@ function renderEntityItem(entry: EntityEntry, onChange: (value: string) => void,
  * Display format: "Entity Name" visible, ID written to JSON.
  * Free-text entry is always accepted for forward-compatibility.
  */
-export default function EntityCombobox({ value, onChange, category, placeholder, restrictToIds, groupByCategory, extraEntries }: Props) {
+export default function EntityCombobox({ value, onChange, category, placeholder, restrictToIds, groupByCategory, extraEntries, grid }: Props) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const [filterOpen, setFilterOpen] = useState(false)
   const [pickerOpen, setPickerOpen] = useState(false)
+  // The grid shows every choice when it opens (the field holds the current value, which would otherwise filter it to one card) and
+  // narrows only once the user types.
+  const [typed, setTyped] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
 
   const [filter, setFilter] = useState<MapObjectFilterState>(() => loadSavedFilter())
@@ -310,7 +318,7 @@ export default function EntityCombobox({ value, onChange, category, placeholder,
     <>
       <div className="flex items-center gap-1.5">
         {heroPortrait}
-        <Popover open={open} onOpenChange={setOpen}>
+        <Popover open={open} onOpenChange={(o) => { setOpen(o); if (o) setTyped(false) }}>
           <div className="relative flex-1 min-w-0">
             <PopoverAnchor asChild>
               <Input
@@ -318,9 +326,10 @@ export default function EntityCombobox({ value, onChange, category, placeholder,
                 value={value}
                 onChange={(e) => {
                   onChange(e.target.value)
+                  setTyped(true)
                   setOpen(true)
                 }}
-                onFocus={() => setOpen(true)}
+                onFocus={() => { if (!open) setTyped(false); setOpen(true) }}
                 placeholder={placeholder}
                 className={`h-7 text-xs ${
                   category === 'mapObject' ? (value ? 'pr-20' : 'pr-14') : value ? 'pr-14' : 'pr-7'
@@ -380,8 +389,10 @@ export default function EntityCombobox({ value, onChange, category, placeholder,
           )}
 
           <PopoverContent
-            className="p-0"
-            style={{ width: 'var(--radix-popover-anchor-width)' }}
+            className={grid ? 'p-3' : 'p-0'}
+            style={{ width: grid ? 'min(620px, calc(100vw - 24px))' : 'var(--radix-popover-anchor-width)' }}
+            align={grid ? 'start' : undefined}
+            collisionPadding={grid ? 12 : undefined}
             onOpenAutoFocus={(e) => e.preventDefault()}
             // Radix's own outside-interaction detection is what actually
             // closes this now — a click on the input itself needs to stay
@@ -403,6 +414,15 @@ export default function EntityCombobox({ value, onChange, category, placeholder,
               if (e.target === inputRef.current) e.preventDefault()
             }}
           >
+            {grid ? (
+              <GridPicker
+                entries={groupedEntries ? groupedEntries.flatMap(([, list]) => list) : restricted}
+                value={value}
+                query={typed ? value : ''}
+                onPick={onChange}
+                close={() => setOpen(false)}
+              />
+            ) : (
             <Command shouldFilter={false}>
               <CommandList>
                 {/* Named entry point for the picker, pinned above the results.
@@ -460,6 +480,7 @@ export default function EntityCombobox({ value, onChange, category, placeholder,
                 )}
               </CommandList>
             </Command>
+            )}
           </PopoverContent>
         </Popover>
       </div>

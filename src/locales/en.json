@@ -66,6 +66,13 @@
       "newDialogTitle": "New dialog",
       "newDialogHint": "Creates a dialog with one slide that shows this text. Open the Dialog editor later to add more slides, portraits or answers."
     },
+    "gridPicker": {
+      "all": "All",
+      "count": "{{shown}} of {{total}}",
+      "page": "{{page}} / {{pages}}",
+      "previous": "Previous page",
+      "next": "Next page"
+    },
     "entityCombobox": {
       "browseHeroesGroupedByFaction": "Browse heroes grouped by faction",
       "browse": "Browse",

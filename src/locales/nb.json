@@ -66,6 +66,13 @@
       "newDialogTitle": "Ny dialog",
       "newDialogHint": "Lager en dialog med ett lysbilde som viser denne teksten. Åpne dialogredigereren senere for å legge til flere lysbilder, portretter eller svar."
     },
+    "gridPicker": {
+      "all": "Alle",
+      "count": "{{shown}} av {{total}}",
+      "page": "{{page}} / {{pages}}",
+      "previous": "Forrige side",
+      "next": "Neste side"
+    },
     "entityCombobox": {
       "browseHeroesGroupedByFaction": "Bla gjennom helter gruppert etter fraksjon",
       "browse": "Bla gjennom",

@@ -66,6 +66,13 @@
       "newDialogTitle": "Neuer Dialog",
       "newDialogHint": "Erstellt einen Dialog mit einer Folie, die diesen Text zeigt. Im Dialogeditor kannst du später weitere Folien, Porträts oder Antworten hinzufügen."
     },
+    "gridPicker": {
+      "all": "Alle",
+      "count": "{{shown}} von {{total}}",
+      "page": "{{page}} / {{pages}}",
+      "previous": "Vorherige Seite",
+      "next": "Nächste Seite"
+    },
     "entityCombobox": {
       "browseHeroesGroupedByFaction": "Helden nach Fraktion gruppiert durchsuchen",
       "browse": "Durchsuchen",
