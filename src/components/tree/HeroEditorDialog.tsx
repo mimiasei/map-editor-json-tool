@@ -772,6 +772,7 @@ export default function HeroEditorDialog({
                   specName={specInfo?.name ?? ''}
                   specDescription={specDescription}
                   classType={classType}
+                  fraction={fraction}
                   icon={icon}
                   onPickPortrait={() => setPortraitPickerOpen(true)}
                   level={startLevel}

@@ -15,7 +15,7 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Loader2 } from '@/components/ui/icons'
-import { CatalogIcon, heroPortraitPath } from '@/lib/catalog/thumbnails'
+import { CatalogIcon, heroPortraitPath, thumbnailPath } from '@/lib/catalog/thumbnails'
 import { useCatalogEntries } from '@/components/common/EntityCombobox'
 import { EntityPickList, HeroSlotPopover } from '@/components/tree/HeroSlotPopover'
 import { useHeroArt } from '@/hooks/useHeroArt'
@@ -163,6 +163,8 @@ export interface HeroWindowProps {
   factionLabel: string
   classLabel: string
   classType: 'might' | 'magic'
+  /** The hero's faction id, which picks the class badge (might_<faction>_icon). */
+  fraction: string
   icon: string
   onPickPortrait: () => void
   level: number
@@ -195,6 +197,8 @@ export default function HeroWindow(p: HeroWindowProps) {
   const scale = useFitScale()
   const [bioOpen, setBioOpen] = useState(false)
 
+  // The faction's own class badge once it is extracted; until then the generic warrior sprite (might only).
+  const classBadge = thumbnailPath(`${p.classType}_${p.fraction}_icon`)
   const creatures = useCatalogEntries('creature')
   const artifactEntries = useCatalogEntries('artifact')
   const skillEntries = useCatalogEntries('skill')
@@ -239,7 +243,9 @@ export default function HeroWindow(p: HeroWindowProps) {
           {/* ── Info header: stats panel, class, stats, faction, skills ── */}
           <Img art={art} k="hero_stats_back" at={box(0, 240, 654, 183)} />
           <Plain art={art} at={box(0, 240, 654, 183)} />
-          {p.classType === 'might' && <Img art={art} k="hero_icon_class_warrior" at={box(-118, 296.5, 50, 50)} />}
+          {classBadge
+            ? <img src={classBadge} alt="" draggable={false} style={{ ...box(-118, 296.5, 50, 50), objectFit: 'contain', pointerEvents: 'none' }} />
+            : p.classType === 'might' && <Img art={art} k="hero_icon_class_warrior" at={box(-118, 296.5, 50, 50)} />}
           <HoverTip at={box(-118, 296.5, 50, 50)} title={p.classLabel.toUpperCase()} width={300}>
             <RichText text={p.classDescription} art={art} />
           </HoverTip>
