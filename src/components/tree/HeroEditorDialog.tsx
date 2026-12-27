@@ -592,14 +592,17 @@ export default function HeroEditorDialog({
               <DialogTitle>{entity ? t('mapGrid.mapGridCellContent.editFullHero') : existingCustomHero ? t('tree.heroEditorDialog.editCustomHero') : t('tree.heroEditorDialog.newCustomHero')}</DialogTitle>
               {readyToEdit && (
                 <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                  <span>
+                  {/* One short line: the long explanation stays available as the hover text, so the button sits right after the name. */}
+                  <span title={mode === 'clone' && baseHeroSid ? t(existingCustomHero ? 'tree.heroEditorDialog.basedOnHeroCustomized' : 'tree.heroEditorDialog.basedOnHero', { name: heroDisplayName(baseHeroSid), interpolation: { escapeValue: false } }).replace(/<\/?v>/g, '') : undefined}>
                     {mode === 'clone' && baseHeroSid ? (
-                      <Trans i18nKey={existingCustomHero ? 'tree.heroEditorDialog.basedOnHeroCustomized' : 'tree.heroEditorDialog.basedOnHero'} values={{ name: heroDisplayName(baseHeroSid) }} components={{ v: <span className="font-medium text-foreground" /> }} />
+                      <Trans i18nKey={existingCustomHero ? 'tree.heroEditorDialog.cloneOfCustomized' : 'tree.heroEditorDialog.cloneOf'} values={{ name: heroDisplayName(baseHeroSid) }} components={{ v: <span className="font-medium text-foreground" /> }} />
                     ) : (
                       t('tree.heroEditorDialog.buildingFromScratchMeshMount')
                     )}
                   </span>
                   {mode === 'clone' && baseHeroSid && (
+                    <>
+                    <span aria-hidden>·</span>
                     <button
                       type="button"
                       onClick={handleChangeBase}
@@ -608,6 +611,7 @@ export default function HeroEditorDialog({
                     >
                       {t('tree.heroEditorDialog.changeBase')}
                     </button>
+                    </>
                   )}
                 </div>
               )}

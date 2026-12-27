@@ -2729,6 +2729,8 @@
       "saveToMap": "Lagre til .map",
       "basedOnHero": "Basert på: <v>{{name}}</v> — mesh, rideskapninger, ferdighetstabell og startstatistikk utledes på nytt fra en ekte helt som samsvarer med fraksjonen/klassen du velger nedenfor.",
       "basedOnHeroCustomized": "Basert på: <v>{{name}}</v> (allerede tilpasset) — mesh, rideskapninger, ferdighetstabell og startstatistikk utledes på nytt fra en ekte helt som samsvarer med fraksjonen/klassen du velger nedenfor.",
+      "cloneOf": "Klone av <v>{{name}}</v>",
+      "cloneOfCustomized": "Tilpasset klone av <v>{{name}}</v>",
       "mesh": "Mesh: <v>{{value}}</v>",
       "mount": "Rideskapning: <v>{{value}}</v>",
       "skillTable": "Ferdighetstabell: <v>{{value}}</v>",

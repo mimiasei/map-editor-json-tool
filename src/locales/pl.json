@@ -2813,6 +2813,8 @@
       "saveToMap": "Zapisz do .map",
       "basedOnHero": "Na bazie: <v>{{name}}</v> — model, wierzchowce, tabela umiejętności i statystyki początkowe są wyliczane od nowa z prawdziwego bohatera pasującego do wybranej poniżej frakcji/klasy.",
       "basedOnHeroCustomized": "Na bazie: <v>{{name}}</v> (już zmodyfikowany) — model, wierzchowce, tabela umiejętności i statystyki początkowe są wyliczane od nowa z prawdziwego bohatera pasującego do wybranej poniżej frakcji/klasy.",
+      "cloneOf": "Klon: <v>{{name}}</v>",
+      "cloneOfCustomized": "Zmieniony klon: <v>{{name}}</v>",
       "mesh": "Model: <v>{{value}}</v>",
       "mount": "Wierzchowiec: <v>{{value}}</v>",
       "skillTable": "Tabela umiejętności: <v>{{value}}</v>",

@@ -2729,6 +2729,8 @@
       "saveToMap": "In .map speichern",
       "basedOnHero": "Basiert auf: <v>{{name}}</v> — Netz, Reittiere, Fähigkeitentabelle und Startwerte werden aus einem echten Helden mit der unten gewählten Fraktion/Klasse neu abgeleitet.",
       "basedOnHeroCustomized": "Basiert auf: <v>{{name}}</v> (bereits angepasst) — Netz, Reittiere, Fähigkeitentabelle und Startwerte werden aus einem echten Helden mit der unten gewählten Fraktion/Klasse neu abgeleitet.",
+      "cloneOf": "Klon von <v>{{name}}</v>",
+      "cloneOfCustomized": "Angepasster Klon von <v>{{name}}</v>",
       "mesh": "Netz: <v>{{value}}</v>",
       "mount": "Reittier: <v>{{value}}</v>",
       "skillTable": "Fähigkeitentabelle: <v>{{value}}</v>",

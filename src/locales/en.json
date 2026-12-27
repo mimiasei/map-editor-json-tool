@@ -2753,6 +2753,8 @@
       "saveToMap": "Save to .map",
       "basedOnHero": "Based on: <v>{{name}}</v> — mesh, mounts, skill table, and starting stats are re-derived from a real hero matching the fraction/class you pick below.",
       "basedOnHeroCustomized": "Based on: <v>{{name}}</v> (already customized) — mesh, mounts, skill table, and starting stats are re-derived from a real hero matching the fraction/class you pick below.",
+      "cloneOf": "Clone of <v>{{name}}</v>",
+      "cloneOfCustomized": "Customized clone of <v>{{name}}</v>",
       "mesh": "Mesh: <v>{{value}}</v>",
       "mount": "Mount: <v>{{value}}</v>",
       "skillTable": "Skill table: <v>{{value}}</v>",

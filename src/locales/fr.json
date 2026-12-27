@@ -2771,6 +2771,8 @@
       "saveToMap": "Enregistrer dans le .map",
       "basedOnHero": "Basé sur : <v>{{name}}</v> — le maillage, les montures, la table de compétences et les statistiques de départ sont recalculés d'après un vrai héros correspondant à la faction/classe choisie ci-dessous.",
       "basedOnHeroCustomized": "Basé sur : <v>{{name}}</v> (déjà personnalisé) — le maillage, les montures, la table de compétences et les statistiques de départ sont recalculés d'après un vrai héros correspondant à la faction/classe choisie ci-dessous.",
+      "cloneOf": "Clone de <v>{{name}}</v>",
+      "cloneOfCustomized": "Clone personnalisé de <v>{{name}}</v>",
       "mesh": "Maillage : <v>{{value}}</v>",
       "mount": "Monture : <v>{{value}}</v>",
       "skillTable": "Table de compétences : <v>{{value}}</v>",
