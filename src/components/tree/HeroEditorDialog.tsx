@@ -606,7 +606,7 @@ export default function HeroEditorDialog({
                     <button
                       type="button"
                       onClick={handleChangeBase}
-                      className="shrink-0 rounded border border-transparent px-1.5 py-0.5 hover:border-border hover:bg-accent"
+                      className="shrink-0 rounded-md border border-border bg-background px-2 py-0.5 font-medium text-foreground shadow-sm hover:bg-accent"
                       title={t('tree.heroEditorDialog.clickToChangeTheBase')}
                     >
                       {t('tree.heroEditorDialog.changeBase')}
