@@ -7,7 +7,7 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNod
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Check, ChevronLeft, ChevronRight, Search, Trash2 } from '@/components/ui/icons'
+import { Check, ChevronLeft, ChevronRight, Search, Trash2, X } from '@/components/ui/icons'
 import { CatalogIcon } from '@/lib/catalog/thumbnails'
 import type { EntityEntry } from '@/schema/entities'
 import { cn } from '@/lib/utils'
@@ -64,8 +64,10 @@ export default function GridPicker({ entries, value, onPick, onRemove, footer, c
   const visible = filtered.slice(safePage * PAGE_SIZE, (safePage + 1) * PAGE_SIZE)
   const activeIndex = Math.min(active, Math.max(0, visible.length - 1))
 
-  // A new search or group starts again from the first page.
+  // A new search or group starts again from the first page. Not on mount: the picker opens on the page of the chosen item.
+  const mounted = useRef(false)
   useEffect(() => {
+    if (!mounted.current) { mounted.current = true; return }
     setPage(0)
     setActive(0)
   }, [query, group])
@@ -99,8 +101,9 @@ export default function GridPicker({ entries, value, onPick, onRemove, footer, c
 
   return (
     <div className="flex flex-col gap-3" onKeyDown={externalQuery === undefined ? onKeyDown : undefined}>
-      {externalQuery === undefined && (
-        <div className="flex h-10 items-center gap-2 rounded-lg border border-input bg-background px-3 focus-within:border-primary">
+      <div className="flex items-center gap-2">
+      {externalQuery === undefined ? (
+        <div className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-lg border border-input bg-background px-3 focus-within:border-primary">
           <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
           <Input
             ref={searchRef}
@@ -112,7 +115,13 @@ export default function GridPicker({ entries, value, onPick, onRemove, footer, c
           />
           <span className="shrink-0 text-[11px] font-medium text-muted-foreground">{t('common.gridPicker.count', { shown: filtered.length, total: entries.length })}</span>
         </div>
+      ) : <div className="flex-1" />}
+      {close && (
+        <Button type="button" variant="ghost" size="icon" className="h-8 w-8 shrink-0" onClick={close} aria-label={t('ui.close')} title={t('ui.close')}>
+          <X className="h-4 w-4" />
+        </Button>
       )}
+      </div>
 
       {groups.length > 0 && (
         <div className="flex flex-wrap gap-1.5">
@@ -136,27 +145,44 @@ export default function GridPicker({ entries, value, onPick, onRemove, footer, c
           {visible.map((e, i) => {
             const selected = e.id === value
             return (
-              <button
+              <div
                 key={e.id}
-                type="button"
+                tabIndex={-1}
                 role="option"
                 aria-selected={selected}
                 title={e.detail ? `${e.label}\n${e.detail}` : e.label}
                 onClick={() => choose(e.id)}
                 onMouseEnter={() => setActive(i)}
                 className={cn(
-                  'relative flex h-[150px] flex-col items-center gap-1.5 rounded-xl border px-2 py-2.5 text-center transition-colors',
-                  selected ? 'border-primary bg-primary/10' : 'border-border bg-card hover:bg-accent',
+                  'relative flex min-h-[150px] cursor-pointer flex-col items-center gap-1.5 rounded-xl border-2 px-2 py-2.5 text-center transition-colors',
+                  // The chosen card is loud on purpose: a solid accent border, a glow and a tinted fill, so it is found at a glance.
+                  selected ? 'border-primary bg-primary/20 shadow-[0_0_0_3px_hsl(var(--primary)/0.25),0_0_18px_hsl(var(--primary)/0.35)]' : 'border-border bg-card hover:bg-accent',
                   i === activeIndex && 'ring-2 ring-primary/60',
                 )}
               >
-                {selected && <span className="absolute left-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-primary-foreground"><Check className="h-3 w-3" /></span>}
+                {selected && <span className="absolute left-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-primary text-primary-foreground shadow"><Check className="h-4 w-4" /></span>}
                 <span className="flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-xl border border-border bg-muted/50">
                   <CatalogIcon size={48} iconId={e.icon} name={e.label} />
                 </span>
                 <span className="line-clamp-2 w-full break-words text-xs font-semibold leading-tight">{e.label}</span>
                 {e.detail && <span className="line-clamp-3 w-full whitespace-pre-line break-words text-[10px] leading-tight text-muted-foreground">{e.detail}</span>}
-              </button>
+                {selected && onRemove && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="mt-auto h-7 w-full gap-1.5 border-destructive/50 text-xs text-destructive hover:bg-destructive/10 hover:text-destructive"
+                    onClick={(ev) => {
+                      ev.stopPropagation()
+                      onRemove()
+                      close?.()
+                    }}
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    {t('mapGrid.mapGridSettingsDialog.remove')}
+                  </Button>
+                )}
+              </div>
             )
           })}
         </div>
@@ -177,21 +203,6 @@ export default function GridPicker({ entries, value, onPick, onRemove, footer, c
             </>
           )}
         </div>
-        {onRemove && value && (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="h-8 gap-1.5 border-destructive/50 text-xs text-destructive hover:bg-destructive/10 hover:text-destructive"
-            onClick={() => {
-              onRemove()
-              close?.()
-            }}
-          >
-            <Trash2 className="h-3.5 w-3.5" />
-            {t('mapGrid.mapGridSettingsDialog.remove')}
-          </Button>
-        )}
       </div>
     </div>
   )
