@@ -521,9 +521,9 @@ export default function HeroWindow(p: HeroWindowProps) {
                       footer={row && (
                         <div className="flex items-center gap-2 text-xs">
                           <span className="text-muted-foreground">{t('mapGrid.mapGridSettingsDialog.min')}</span>
-                          <Input type="number" value={row.min} onChange={(e) => setUnit(i, { min: Number(e.target.value) || 0 })} className="h-8 w-16 text-xs" />
+                          <Input type="number" value={row.min} onChange={(e) => { const min = Number(e.target.value) || 0; setUnit(i, { min, max: Math.max(row.max, min) }) }} className="h-8 w-16 text-xs" />
                           <span className="text-muted-foreground">{t('mapGrid.mapGridSettingsDialog.max')}</span>
-                          <Input type="number" value={row.max} onChange={(e) => setUnit(i, { max: Number(e.target.value) || 0 })} className="h-8 w-16 text-xs" />
+                          <Input type="number" value={row.max} onChange={(e) => setUnit(i, { max: Number(e.target.value) || 0 })} onBlur={() => { if (row.max < row.min) setUnit(i, { max: row.min }) }} className="h-8 w-16 text-xs" />
                         </div>
                       )}
                     />

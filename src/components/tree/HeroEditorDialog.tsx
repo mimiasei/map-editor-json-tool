@@ -471,8 +471,8 @@ export default function HeroEditorDialog({
         costGold,
         startLevel,
         attacksTimesBefore: [attackTime],
-        startSquad,
-        startSquadAlt,
+        startSquad: startSquad.map((r) => ({ ...r, max: Math.max(r.min, r.max) })),
+        startSquadAlt: startSquadAlt.map((r) => ({ ...r, max: Math.max(r.min, r.max) })),
         specialization,
         stats,
         statsRolls,
@@ -569,8 +569,9 @@ export default function HeroEditorDialog({
 
   const unitMinMax = (row: HeroSquadEntry, update: (patch: Partial<HeroSquadEntry>) => void) => (
     <>
-      <Input type="number" value={row.min} onChange={(e) => update({ min: Number(e.target.value) || 0 })} className="h-8 w-16 text-xs" title={t('mapGrid.mapGridSettingsDialog.min')} />
-      <Input type="number" value={row.max} onChange={(e) => update({ max: Number(e.target.value) || 0 })} className="h-8 w-16 text-xs" title={t('mapGrid.mapGridSettingsDialog.max')} />
+      {/* "from" pushes "to" up while typing; "to" is only raised to "from" when the field is left, so typing 12 over 5 does not trip on the 1. */}
+      <Input type="number" value={row.min} onChange={(e) => { const min = Number(e.target.value) || 0; update({ min, max: Math.max(row.max, min) }) }} className="h-8 w-16 text-xs" title={t('mapGrid.mapGridSettingsDialog.min')} />
+      <Input type="number" value={row.max} onChange={(e) => update({ max: Number(e.target.value) || 0 })} onBlur={() => { if (row.max < row.min) update({ max: row.min }) }} className="h-8 w-16 text-xs" title={t('mapGrid.mapGridSettingsDialog.max')} />
     </>
   )
 
