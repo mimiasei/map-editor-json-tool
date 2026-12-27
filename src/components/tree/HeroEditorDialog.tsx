@@ -534,7 +534,8 @@ export default function HeroEditorDialog({
   const factionLabel = fractionOptions.find((f) => f.id === fraction)?.label ?? fraction
   // The game's own class name and texts for the Game view (the catalog has them from Core.zip; the form's label is the fallback).
   const heroTexts = catalog?.heroWindowTexts ?? {}
-  const gameClassName = heroTexts[`${classType}_${fraction}_name`]
+  // The faction's own class name (e.g. the Human might class) wherever the form names the class type; "Might (Warrior)" only without game data.
+  const classTypeName = (c: HeroDefinitionFields['classType']) => heroTexts[`${c}_${fraction}_name`] ?? t(`tree.heroEditorDialog.classTypes.${c}`)
   const specInfo = catalog?.specializations.find((s) => s.id === specialization)
   const specDescription = (specInfo?.description ?? '').replace(/\{(\d+)\}/g, (_m, i: string) => String(specInfo?.values?.[Number(i)] ?? '?'))
   // The browser shows each specialization's own name (the hero it belongs to as the detail line) and carries its text for the hover box.
@@ -734,7 +735,7 @@ export default function HeroEditorDialog({
                   <p className="truncate text-xl font-semibold">{nameField.trimmedText || '—'}</p>
                   <div className="flex flex-wrap gap-1.5 text-[11px] font-medium">
                     {factionLabel && <span className="rounded-full bg-primary/15 px-2.5 py-1 text-primary">{factionLabel}</span>}
-                    <span className="rounded-full bg-muted px-2.5 py-1">{t(`tree.heroEditorDialog.classTypes.${classType}`)}</span>
+                    <span className="rounded-full bg-muted px-2.5 py-1">{classTypeName(classType)}</span>
                     <span className="rounded-full bg-muted px-2.5 py-1">{t('tree.heroEditorDialog.levelChip', { level: startLevel })}</span>
                     {nativeBiome && <span className="rounded-full bg-muted px-2.5 py-1">{t('tree.heroEditorDialog.nativeChip', { biome: biomeNameFromEnglish(nativeBiome) })}</span>}
                   </div>
@@ -767,7 +768,7 @@ export default function HeroEditorDialog({
                   description={descField.textValue}
                   onDescriptionChange={descField.handleTextChange}
                   factionLabel={factionLabel}
-                  classLabel={gameClassName ?? t(`tree.heroEditorDialog.classTypes.${classType}`)}
+                  classLabel={classTypeName(classType)}
                   texts={heroTexts}
                   classDescription={[heroTexts[`${classType}_desc`], heroTexts.base_class_tt_sub_class].filter(Boolean).join('\n\n')}
                   specName={specInfo?.name ?? ''}
@@ -864,7 +865,7 @@ export default function HeroEditorDialog({
                             <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
                             <SelectContent>
                               {CLASS_TYPES.map((c) => (
-                                <SelectItem key={c} value={c}>{t(`tree.heroEditorDialog.classTypes.${c}`)}</SelectItem>
+                                <SelectItem key={c} value={c}>{classTypeName(c)}</SelectItem>
                               ))}
                             </SelectContent>
                           </Select>
