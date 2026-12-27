@@ -39,6 +39,9 @@ function box(cx: number, cy: number, w: number, h: number): CSSProperties {
   return { position: 'absolute', left: CW / 2 + cx - w / 2, top: CH / 2 - cy - h / 2, width: w, height: h }
 }
 
+// The first backpack row sits this much lower than the grid maths gave: measured against a game screenshot, the gap from the filter icons' centre to the slot top is ~18 units, we had ~14.6.
+const BACKPACK_TOP_GAP = 4
+
 // Picked by the user with the temporary toaster: a soft shadow below the window, following its outline.
 const SHADOW = 'drop-shadow(0px 12px 24px rgba(0,0,0,0.6))'
 
@@ -444,7 +447,7 @@ export default function HeroWindow(p: HeroWindowProps) {
           <Img art={art} k="hero_inventory_icon_massediting_default" at={box(310, 127, 20, 20)} style={{ opacity: 0.8 }} />
           <HoverTip at={box(310, 127, 22, 22)} title={p.texts.hero_window_mass_select} place="above" width={150} />
           {Array.from({ length: MAX_ARTIFACTS }, (_, i) => {
-            const at = box(160 - 136.5 + 33 + (i % BACKPACK_COLS) * 69, -73 + 185 - 33 - Math.floor(i / BACKPACK_COLS) * 69, 66, 66)
+            const at = box(160 - 136.5 + 33 + (i % BACKPACK_COLS) * 69, -73 + 185 - 33 - BACKPACK_TOP_GAP - Math.floor(i / BACKPACK_COLS) * 69, 66, 66)
             const row = p.artifacts[i]
             const entry = row ? artifactById.get(row.sid) : undefined
             return (
