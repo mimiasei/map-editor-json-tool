@@ -1184,6 +1184,7 @@
       "dismissRestoreNotice": "Ignorer l'avis de restauration",
       "extractNow": "Extraire maintenant",
       "dismissArtworkNotice": "Ignorer l'avis sur les illustrations",
+      "skinOutdated": "Les illustrations de l'interface du jeu ont été extraites par une ancienne version et n'ont pas les icônes plus récentes de la fenêtre de héros (mana, déplacement, spécialisations).",
       "versionAvailable": "La version <v>{{version}}</v> est disponible.",
       "restoredFile": "<f>{{fileName}}</f> restauré tel qu'avant la mise à jour.",
       "restoredWork": "Votre travail d'avant la mise à jour a été restauré.",

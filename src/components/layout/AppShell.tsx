@@ -35,7 +35,8 @@ import type { AvailableUpdate } from '@/lib/updater'
 import { checkModelAtStartup } from '@/lib/text-writer'
 import { restoreSessionHandoff } from '@/lib/session-handoff'
 import type { RestoreResult } from '@/lib/session-handoff'
-import { UpdateBanner, RestoreBanner, ThumbnailsBanner, StoryDraftBanner } from '@/components/common/UpdateBanner'
+import { uiSkinOutdated, UI_SKIN_EXTRACTED_EVENT } from '@/lib/ui-skin'
+import { UpdateBanner, RestoreBanner, ThumbnailsBanner, SkinBanner, StoryDraftBanner } from '@/components/common/UpdateBanner'
 import UpdateDialog from '@/components/common/UpdateDialog'
 import UnsavedChangesDialog from '@/components/common/UnsavedChangesDialog'
 import MapValidationErrorDialog from '@/components/common/MapValidationErrorDialog'
@@ -246,6 +247,9 @@ export default function AppShell() {
   // Count of icons the app now wants that the last extraction never asked for.
   const [pendingIcons, setPendingIcons] = useState(0)
   const [iconsDismissed, setIconsDismissed] = useState(false)
+  // The Game skin / hero window sprites were extracted before the app drew the newer ones.
+  const [skinOutdated, setSkinOutdated] = useState(false)
+  const [skinDismissed, setSkinDismissed] = useState(false)
 
   // Apply user-customized theme settings (CSS vars + font-size) on light theme.
   useApplyThemeSettings()
@@ -303,6 +307,14 @@ export default function AppShell() {
       unsubscribe()
       window.removeEventListener('oe:thumbnails-extracted', onExtracted)
     }
+  }, [])
+
+  useEffect(() => {
+    if (!isTauri()) return
+    const check = () => { void uiSkinOutdated().then(setSkinOutdated) }
+    check()
+    window.addEventListener(UI_SKIN_EXTRACTED_EVENT, check)
+    return () => window.removeEventListener(UI_SKIN_EXTRACTED_EVENT, check)
   }, [])
 
   // ── Object images ────────────────────────────────────────────────────────────
@@ -809,6 +821,7 @@ export default function AppShell() {
           onDismiss={() => setIconsDismissed(true)}
         />
       )}
+      {skinOutdated && !skinDismissed && <SkinBanner onDismiss={() => setSkinDismissed(true)} />}
       {pendingUpdate && !updateDismissed && (
         <UpdateBanner
           version={pendingUpdate.version}

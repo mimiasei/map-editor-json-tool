@@ -1152,6 +1152,7 @@
       "dismissRestoreNotice": "Lukk gjenopprettingsvarselet",
       "extractNow": "Trekk ut nå",
       "dismissArtworkNotice": "Lukk grafikkvarselet",
+      "skinOutdated": "Spillets grensesnittbilder ble hentet ut av en eldre versjon og mangler de nyere ikonene i heltevinduet (mana, bevegelse, spesialiseringer).",
       "versionAvailable": "Versjon <v>{{version}}</v> er tilgjengelig.",
       "restoredFile": "Gjenopprettet <f>{{fileName}}</f> fra før oppdateringen.",
       "restoredWork": "Gjenopprettet arbeidet ditt fra før oppdateringen.",

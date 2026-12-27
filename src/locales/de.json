@@ -1152,6 +1152,7 @@
       "dismissRestoreNotice": "Wiederherstellungshinweis schließen",
       "extractNow": "Jetzt extrahieren",
       "dismissArtworkNotice": "Grafikhinweis schließen",
+      "skinOutdated": "Die UI-Grafiken des Spiels wurden von einer älteren Version extrahiert und enthalten die neueren Symbole des Heldenfensters nicht (Mana, Bewegung, Spezialisierungen).",
       "versionAvailable": "Version <v>{{version}}</v> ist verfügbar.",
       "restoredFile": "<f>{{fileName}}</f> wurde aus der Zeit vor dem Update wiederhergestellt.",
       "restoredWork": "Ihre Arbeit von vor dem Update wurde wiederhergestellt.",

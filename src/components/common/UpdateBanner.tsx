@@ -3,7 +3,11 @@
 // interrupted by. Styling follows AnnotationBanner.
 
 import { BookOpen, Download, ImageIcon, Info, X } from '@/components/ui/icons'
+import { useState } from 'react'
 import { useTranslation, Trans } from 'react-i18next'
+import { Loader2 } from '@/components/ui/icons'
+import { getGameDir } from '@/lib/game-dir'
+import { extractUiSkin } from '@/lib/ui-skin'
 
 interface StoryDraftBannerProps {
   onResume: () => void
@@ -130,6 +134,61 @@ export function ThumbnailsBanner({ count, onExtract, onDismiss }: ThumbnailsBann
         onClick={onExtract}
         className="shrink-0 font-medium underline underline-offset-2 hover:no-underline"
       >
+        {t('common.updateBanner.extractNow')}
+      </button>
+      <button
+        type="button"
+        onClick={onDismiss}
+        className="shrink-0 text-amber-600 transition-colors hover:text-amber-800 dark:text-amber-400 dark:hover:text-amber-200"
+        aria-label={t('common.updateBanner.dismissArtworkNotice')}
+      >
+        <X className="h-3 w-3" />
+      </button>
+    </div>
+  )
+}
+
+interface SkinBannerProps {
+  onDismiss: () => void
+}
+
+/**
+ * Shown when the game's UI artwork (Game skin, hero window) was extracted by an older version and lacks sprites the
+ * app now draws. Extracts in place; the sprites reload through the extraction event.
+ */
+export function SkinBanner({ onDismiss }: SkinBannerProps) {
+  const { t } = useTranslation()
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const extract = async () => {
+    setError(null)
+    const gameDir = await getGameDir()
+    if (!gameDir) {
+      setError(t('common.themeEditorDialog.gameSkinNoGame'))
+      return
+    }
+    setBusy(true)
+    try {
+      await extractUiSkin(gameDir)
+    } catch (e) {
+      setError(t('common.themeEditorDialog.gameSkinFailed', { message: e instanceof Error ? e.message : String(e) }))
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <div className="mx-3 mt-2 flex items-center gap-2 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:border-amber-700/30 dark:bg-amber-950/40 dark:text-amber-200">
+      <ImageIcon className="h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
+      <span className="flex-1">
+        {error ?? t('common.updateBanner.skinOutdated')}
+      </span>
+      <button
+        type="button"
+        onClick={extract}
+        disabled={busy}
+        className="flex shrink-0 items-center gap-1 font-medium underline underline-offset-2 hover:no-underline disabled:opacity-60"
+      >
+        {busy && <Loader2 className="h-3 w-3 animate-spin" />}
         {t('common.updateBanner.extractNow')}
       </button>
       <button

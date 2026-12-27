@@ -1160,6 +1160,7 @@
       "dismissRestoreNotice": "Dismiss restore notice",
       "extractNow": "Extract now",
       "dismissArtworkNotice": "Dismiss artwork notice",
+      "skinOutdated": "The game's UI artwork was extracted by an older version and lacks the hero window's newer icons (mana, movement, specializations).",
       "versionAvailable": "Version <v>{{version}}</v> is available.",
       "restoredFile": "Restored <f>{{fileName}}</f> from before the update.",
       "restoredWork": "Restored your work from before the update.",

@@ -1216,6 +1216,7 @@
       "dismissRestoreNotice": "Zamknij powiadomienie o przywróceniu",
       "extractNow": "Wyodrębnij teraz",
       "dismissArtworkNotice": "Zamknij powiadomienie o grafikach",
+      "skinOutdated": "Grafiki interfejsu gry wyodrębniła starsza wersja i brakuje w nich nowszych ikon okna bohatera (mana, ruch, specjalizacje).",
       "versionAvailable": "Dostępna jest wersja <v>{{version}}</v>.",
       "restoredFile": "Przywrócono <f>{{fileName}}</f> sprzed aktualizacji.",
       "restoredWork": "Przywrócono Twoją pracę sprzed aktualizacji.",
