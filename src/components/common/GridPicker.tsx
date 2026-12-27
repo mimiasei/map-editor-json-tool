@@ -122,7 +122,8 @@ export default function GridPicker({ entries, value, onPick, onRemove, footer, c
 
   return (
     <div className="flex flex-col gap-3" onKeyDown={externalQuery === undefined ? onKeyDown : undefined}>
-      <div className="flex items-center gap-2">
+      {/* With hideClose the dialog draws its own X in the top-right corner, so the search row leaves room for it. */}
+      <div className={cn('flex items-center gap-2', hideClose && 'pr-8')}>
       {externalQuery === undefined ? (
         <div className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-lg border border-input bg-background px-3 focus-within:border-primary">
           <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
