@@ -39,8 +39,9 @@ function box(cx: number, cy: number, w: number, h: number): CSSProperties {
   return { position: 'absolute', left: CW / 2 + cx - w / 2, top: CH / 2 - cy - h / 2, width: w, height: h }
 }
 
-// The first backpack row sits this much lower than the grid maths gave: measured against a game screenshot, the gap from the filter icons' centre to the slot top is ~18 units, we had ~14.6.
-const BACKPACK_TOP_GAP = 4
+// Measured on a game screenshot (1.49 px per unit): the first slot row's top is ~30 units below the filter icons' centre and the dark panel's top
+// ~23.5 units below it; the grid maths alone put them at ~14.6 and ~19.
+const BACKPACK_TOP_GAP = 15
 
 // Picked by the user with the temporary toaster: a soft shadow below the window, following its outline.
 const SHADOW = 'drop-shadow(0px 12px 24px rgba(0,0,0,0.6))'
@@ -434,8 +435,8 @@ export default function HeroWindow(p: HeroWindowProps) {
           {/* ── Backpack ── */}
           <Plain art={art} at={inventoryAt} />
           <Nine art={art} k="hero_inventory_back" at={inventoryAt} />
-          <Nine art={art} k="hero_window_modalwindow_darkgrey_back" at={box(164, -75, 316, 366)} scale={0.5} />
-          <Nine art={art} k="hero_equipmentinventory_panel_frame" at={box(164, -75, 316, 366)} scale={0.5} />
+          <Nine art={art} k="hero_window_modalwindow_darkgrey_back" at={box(164, -77.25, 316, 361.5)} scale={0.5} />
+          <Nine art={art} k="hero_equipmentinventory_panel_frame" at={box(164, -77.25, 316, 361.5)} scale={0.5} />
           {FILTER_ICONS.map(([x, type, sid]) => (
             <div key={type}>
               <Img art={art} k={`hero_inventory_icon_filter${type}_default`} at={box(7.5 + x, 127, 20, 20)} style={{ opacity: 0.8 }} />
