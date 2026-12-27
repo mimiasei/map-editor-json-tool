@@ -39,6 +39,8 @@ interface Props {
    *  objects that have a matching objects_logic entry" — CustomObjectEditorDialog's
    *  from-scratch native-behavior picker). Undefined means no restriction. */
   restrictToIds?: Set<string>
+  /** Ids that are taken already and are left out of the choices (a hero can hold an artifact only once). */
+  excludeIds?: string[]
   /** Group results by each entry's `group` label (map objects: their
    *  catalog category, e.g. "Decoration"/"Interactive"/"Artifact" — see
    *  MAP_OBJECT_CATEGORY_GROUP_LABELS) and sort both the groups and the
@@ -232,7 +234,7 @@ function renderEntityItem(entry: EntityEntry, onChange: (value: string) => void,
  * Display format: "Entity Name" visible, ID written to JSON.
  * Free-text entry is always accepted for forward-compatibility.
  */
-export default function EntityCombobox({ value, onChange, category, placeholder, restrictToIds, groupByCategory, extraEntries, grid }: Props) {
+export default function EntityCombobox({ value, onChange, category, placeholder, restrictToIds, excludeIds, groupByCategory, extraEntries, grid }: Props) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const [filterOpen, setFilterOpen] = useState(false)
@@ -267,8 +269,8 @@ export default function EntityCombobox({ value, onChange, category, placeholder,
   )
 
   const restricted = useMemo(
-    () => (restrictToIds ? filteredByMapFilter.filter((e) => restrictToIds.has(e.id)) : filteredByMapFilter),
-    [filteredByMapFilter, restrictToIds],
+    () => filteredByMapFilter.filter((e) => (!restrictToIds || restrictToIds.has(e.id)) && !excludeIds?.includes(e.id)),
+    [filteredByMapFilter, restrictToIds, excludeIds],
   )
 
   const filtered = useMemo(() => {

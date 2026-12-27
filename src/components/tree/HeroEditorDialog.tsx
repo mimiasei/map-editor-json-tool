@@ -476,7 +476,8 @@ export default function HeroEditorDialog({
         specialization,
         stats,
         statsRolls,
-        startSkills,
+        // A typed id can repeat another row's skill, so keep the first of each.
+        startSkills: startSkills.filter((k, i) => !k.sid || startSkills.findIndex((o) => o.sid === k.sid) === i),
         startMagics,
       }
 
@@ -504,7 +505,8 @@ export default function HeroEditorDialog({
       // "Build from scratch" records no specific source hero — mesh/mount/
       // skill table trace back to fraction+classType instead, not one
       // individual hero's identity.
-      const artifacts = startArtifacts.map((a) => a.sid.trim()).filter(Boolean)
+      // A typed id can still repeat what another row holds, so the list is de-duplicated here too.
+      const artifacts = [...new Set(startArtifacts.map((a) => a.sid.trim()).filter(Boolean))]
       setCustomHero(trimmedId, {
         heroSid: trimmedId,
         sourceHeroSid: mode === 'scratch' ? '' : baseHeroSid,
@@ -993,6 +995,7 @@ export default function HeroEditorDialog({
                         <HeroCatalogListEditor
                           category="skill"
                           rows={startSkills}
+                          unique
                           onChange={setStartSkills}
                           maxRows={6}
                           refField="sid"
@@ -1016,6 +1019,7 @@ export default function HeroEditorDialog({
                       <HeroCatalogListEditor
                         category="artifact"
                         rows={startArtifacts}
+                        unique
                         onChange={setStartArtifacts}
                         maxRows={20}
                         refField="sid"

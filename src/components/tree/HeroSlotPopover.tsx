@@ -58,11 +58,14 @@ interface EntityPickListProps {
   onRemove?: () => void
   /** Extra controls under the list (min/max, level). */
   footer?: ReactNode
+  /** Ids that are taken elsewhere and are left out (the slot's own `value` stays). */
+  excludeIds?: string[]
   close: () => void
 }
 
-export function EntityPickList({ category, entries, value, onPick, onRemove, footer, close }: EntityPickListProps) {
+export function EntityPickList({ category, entries, value, onPick, onRemove, footer, excludeIds, close }: EntityPickListProps) {
   const catalogEntries = useCatalogEntries(category ?? 'creature')
-  const list = entries ?? (category ? catalogEntries : [])
+  const all = entries ?? (category ? catalogEntries : [])
+  const list = excludeIds ? all.filter((e) => e.id === value || !excludeIds.includes(e.id)) : all
   return <GridPicker entries={list} value={value} onPick={onPick} onRemove={onRemove} footer={footer} close={close} />
 }

@@ -280,6 +280,7 @@ export default function HeroWindow(p: HeroWindowProps) {
                     {(close) => (
                       <EntityPickList
                         category="skill"
+                        excludeIds={p.skills.map((k) => k.sid)}
                         value={row?.sid ?? ''}
                         onPick={(id) => (row ? setSkill(i, { sid: id }) : p.onSkillsChange([...p.skills, { sid: id, skillLevel: 1 }]))}
                         onRemove={row ? () => p.onSkillsChange(p.skills.filter((_, j) => j !== i)) : undefined}
@@ -463,6 +464,7 @@ export default function HeroWindow(p: HeroWindowProps) {
                   {(close) => (
                     <EntityPickList
                       category="artifact"
+                      excludeIds={p.artifacts.map((a) => a.sid)}
                       value={row?.sid ?? ''}
                       onPick={(id) => (row ? p.onArtifactsChange(p.artifacts.map((a, j) => (j === i ? { sid: id } : a))) : p.onArtifactsChange([...p.artifacts, { sid: id }]))}
                       onRemove={row ? () => p.onArtifactsChange(p.artifacts.filter((_, j) => j !== i)) : undefined}
