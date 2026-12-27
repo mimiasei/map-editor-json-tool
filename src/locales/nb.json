@@ -3547,6 +3547,7 @@
       "effectNoCap": "Ingen grense for oppgradering.",
       "effectMaxLevel": "Kan oppgraderes til nivå {{level}}.",
       "inGameText": "Tekst i spillet",
+      "lore": "Bakgrunn",
       "levelsTitle": "Nivåer",
       "subSkillsTitle": "Underferdigheter",
       "subSkillLevel": "Tilbys på nivå {{level}}",

@@ -171,7 +171,7 @@ function DetailPane({
   const subSkills = item.subSkills as CatalogSkill['subSkills']
 
   const properties = Object.entries(item).filter(([k, v]) => {
-    if (['id', 'name', 'icon', 'subtitle', 'description', 'raw', 'levels', 'subSkills', ...CREATURE_HANDLED_FIELDS].includes(k)) return false
+    if (['id', 'name', 'icon', 'subtitle', 'description', 'lore', 'raw', 'levels', 'subSkills', ...CREATURE_HANDLED_FIELDS].includes(k)) return false
     // Plain objects/arrays would render as "[object Object]"; the table only holds primitives.
     return v !== undefined && v !== null && v !== '' && typeof v !== 'object'
   })
@@ -230,6 +230,13 @@ function DetailPane({
           <Eyebrow>{tab === 'artifacts' ? t('catalog.gameDatabaseDialog.inGameText') : t('mapGrid.mapGameSettingsDialog.description')}</Eyebrow>
           <p className={tab === 'artifacts' ? 'leading-relaxed text-muted-foreground' : 'leading-relaxed'}><GameText text={String(item.description)} /></p>
           {hasUnknownAmount(String(item.description)) && <p className="text-xs text-muted-foreground">{t('catalog.gameDatabaseDialog.unknownAmountNote')}</p>}
+        </div>
+      )}
+
+      {tab === 'mapObjects' && typeof item.lore === 'string' && item.lore !== '' && (
+        <div className="space-y-1.5">
+          <Eyebrow>{t('catalog.gameDatabaseDialog.lore')}</Eyebrow>
+          <p className="italic leading-relaxed text-muted-foreground">{item.lore}</p>
         </div>
       )}
 

@@ -125,6 +125,8 @@ export interface CatalogMapObject {
    *  pure decorations/fx/animals/blocks generally don't. Used by the Map
    *  Grid's object browser hover tooltip. */
   description?: string
+  /** The object's flavour text (`narrativeDescription`), shown under the description in the Game Database. */
+  lore?: string
   /** The game's price for the object (objects_logic variants' `value`, roll-weighted mean; else `goodsValue`). `valueMin`/`valueMax` are set when
    *  variants differ. Absent for objects with no logic entry or no price (decorations, mines, resource piles). */
   value?: number
@@ -538,4 +540,5 @@ export interface GameCatalog {
 // v17: CatalogMapObject.description has its {0}/{1} numbers filled in from objects_logic (ranges where variants differ).
 // v18: artifact descriptions (numbers filled in) and `value` on artifacts and map objects.
 // v19: specializations carry their name, description and description numbers; heroWindowTexts (Game view of the hero editor).
-export const CATALOG_SCHEMA_VERSION = 22
+export const CATALOG_SCHEMA_VERSION = 23
+// v23: map objects resolve their description from `entry.description` and the base object's text, and carry `lore`.

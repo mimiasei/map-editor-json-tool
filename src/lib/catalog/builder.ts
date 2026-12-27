@@ -567,7 +567,11 @@ async function collectMapObjects(zip: JSZip, locMap: Map<string, string>): Promi
       // does — every real entry with a description uses the plain
       // `${id}_description` convention (confirmed: mine_crystals ->
       // mine_crystals_description), so no fallback chain needed here.
-      const description = loc(locMap, `${id}_description`)
+      // 84 of the 128 objects that fail that convention (the custom_* and campaign variants) name their text in `entry.description`, and a
+      // further 12 share the text of the object they copy (custom_x -> x). ~32 internal blocks, cities and test objects have no text at all.
+      const baseId = id.replace(/^custom_/, '').replace(/_campaign$/, '')
+      const description = loc(locMap, str(entry.description)) ?? loc(locMap, `${id}_description`) ?? loc(locMap, `${baseId}_description`)
+      const lore = loc(locMap, str(entry.narrativeDescription)) ?? loc(locMap, `${id}_narrativeDescription`) ?? loc(locMap, `${baseId}_narrativeDescription`)
       const entryInteractable = PER_ENTRY_INTERACTABLE_CATEGORIES.has(category)
         ? entry.isInteractable !== false
         : defaultInteractable
@@ -598,6 +602,7 @@ async function collectMapObjects(zip: JSZip, locMap: Map<string, string>): Promi
         pivotZ: typeof entry.pivotZ === 'number' ? entry.pivotZ : undefined,
         biome: str(entry.biome || '') || undefined,
         description,
+        lore,
         randomRotation: typeof entry.randomRotation === 'boolean' ? entry.randomRotation : undefined,
         raw: entry,
       })

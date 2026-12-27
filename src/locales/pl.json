@@ -3652,6 +3652,7 @@
       "effectNoCap": "Bez limitu ulepszeń.",
       "effectMaxLevel": "Ulepszenia do poziomu {{level}}.",
       "inGameText": "Tekst w grze",
+      "lore": "Opowieść",
       "levelsTitle": "Poziomy",
       "subSkillsTitle": "Podumiejętności",
       "subSkillLevel": "Dostępna na poziomie {{level}}",

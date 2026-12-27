@@ -3599,6 +3599,7 @@
       "effectNoCap": "Pas de limite d’amélioration.",
       "effectMaxLevel": "Améliorable jusqu’au niveau {{level}}.",
       "inGameText": "Texte du jeu",
+      "lore": "Histoire",
       "levelsTitle": "Niveaux",
       "subSkillsTitle": "Sous-compétences",
       "subSkillLevel": "Proposée au niveau {{level}}",

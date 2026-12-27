@@ -3571,6 +3571,7 @@
       "effectNoCap": "No upgrade limit.",
       "effectMaxLevel": "Upgrades up to level {{level}}.",
       "inGameText": "In-game text",
+      "lore": "Lore",
       "levelsTitle": "Levels",
       "subSkillsTitle": "Sub-skills",
       "subSkillLevel": "Offered at level {{level}}",

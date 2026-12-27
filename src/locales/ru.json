@@ -3652,6 +3652,7 @@
       "effectNoCap": "Без предела улучшений.",
       "effectMaxLevel": "Улучшается до уровня {{level}}.",
       "inGameText": "Текст в игре",
+      "lore": "Предыстория",
       "levelsTitle": "Уровни",
       "subSkillsTitle": "Подумения",
       "subSkillLevel": "Предлагается на уровне {{level}}",

@@ -3547,6 +3547,7 @@
       "effectNoCap": "Keine Aufwertungsgrenze.",
       "effectMaxLevel": "Aufwertbar bis Stufe {{level}}.",
       "inGameText": "Text im Spiel",
+      "lore": "Hintergrund",
       "levelsTitle": "Stufen",
       "subSkillsTitle": "Unterfertigkeiten",
       "subSkillLevel": "Angeboten ab Stufe {{level}}",

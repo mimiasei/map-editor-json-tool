@@ -3652,6 +3652,7 @@
       "effectNoCap": "Без межі покращень.",
       "effectMaxLevel": "Покращується до рівня {{level}}.",
       "inGameText": "Текст у грі",
+      "lore": "Передісторія",
       "levelsTitle": "Рівні",
       "subSkillsTitle": "Підвміння",
       "subSkillLevel": "Пропонується на рівні {{level}}",
