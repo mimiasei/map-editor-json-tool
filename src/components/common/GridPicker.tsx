@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Check, ChevronLeft, ChevronRight, Search, Trash2, X } from '@/components/ui/icons'
 import { CatalogIcon, thumbnailPath } from '@/lib/catalog/thumbnails'
-import GameText from '@/components/common/GameText'
+import GameText, { plainGameText } from '@/components/common/GameText'
 import type { EntityEntry } from '@/schema/entities'
 import { cn } from '@/lib/utils'
 import { ScreenTip } from '@/components/tree/HeroTip'
@@ -63,10 +63,15 @@ export default function GridPicker({ entries, value, onPick, onRemove, footer, c
     return groupChips && seen.size >= 2 ? [...seen].sort((a, b) => a.localeCompare(b)) : []
   }, [entries, groupChips])
 
+  // The search also reads the card's line and the game text (tags stripped), so "mana" finds the artifacts and spells that mention it.
+  const haystacks = useMemo(
+    () => new Map(entries.map((e) => [e, `${e.label}\n${e.id}\n${e.detail ?? ''}\n${e.description ? plainGameText(e.description) : ''}`.toLowerCase()])),
+    [entries],
+  )
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
-    return entries.filter((e) => (group === null || e.group === group) && (!q || e.label.toLowerCase().includes(q) || e.id.toLowerCase().includes(q)))
-  }, [entries, query, group])
+    return entries.filter((e) => (group === null || e.group === group) && (!q || haystacks.get(e)?.includes(q)))
+  }, [entries, haystacks, query, group])
 
   const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
   const safePage = Math.min(page, pages - 1)
