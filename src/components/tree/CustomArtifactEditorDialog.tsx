@@ -626,7 +626,7 @@ export default function CustomArtifactEditorDialog({
                 <ArtifactSection title={t('tree.customArtifactEditorDialog.itemStats')}>
                   <div className="grid grid-cols-3 gap-3">
                     <div className="space-y-1.5">
-                      <Label>{t('common.artifactBanDialog.slot')}</Label>
+                      <div className="flex h-5 items-center"><Label>{t('common.artifactBanDialog.slot')}</Label></div>
                       <Select value={slot} onValueChange={setSlot}>
                         <SelectTrigger className="h-9 text-sm"><SelectValue /></SelectTrigger>
                         <SelectContent>
@@ -635,7 +635,7 @@ export default function CustomArtifactEditorDialog({
                       </Select>
                     </div>
                     <div className="space-y-1.5">
-                      <Label>{t('common.artifactBanDialog.rarity')}</Label>
+                      <div className="flex h-5 items-center"><Label>{t('common.artifactBanDialog.rarity')}</Label></div>
                       <Select value={rarity} onValueChange={setRarity}>
                         <SelectTrigger className="h-9 text-sm"><SelectValue /></SelectTrigger>
                         <SelectContent>
@@ -644,7 +644,7 @@ export default function CustomArtifactEditorDialog({
                       </Select>
                     </div>
                     <div className="space-y-1.5">
-                      <div className="flex items-center gap-1">
+                      <div className="flex h-5 items-center gap-1">
                         <Label>{t('tree.customArtifactEditorDialog.maxLevel')}</Label>
                         <FieldInfo text={t('tree.customArtifactEditorDialog.howManyTimesThisItem')} />
                       </div>
