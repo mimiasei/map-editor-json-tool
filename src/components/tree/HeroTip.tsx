@@ -107,6 +107,9 @@ export function HoverTip(p: Omit<TipBoxProps, 'children'> & { children?: ReactNo
   )
 }
 
+/** The tallest the enlarged picture gets, even when the text box is taller (picked by the user on a screenshot). */
+const MAX_ART = 190
+
 /** The same framed box for things outside the scaled canvas (the browser popovers): fixed beside a screen rectangle, on the right
  *  of it when there is room, else on the left. Portalled to the body so no popover clips it. `art` is a larger picture shown next to
  *  the box at the box's own height. */
@@ -114,7 +117,7 @@ export function ScreenTip({ rect, title, width = 300, art, children }: { rect: D
   const boxRef = useRef<HTMLDivElement>(null)
   const [artSize, setArtSize] = useState(0)
   // The picture is square and as tall as the text box, which is only known once the text has laid out.
-  useLayoutEffect(() => { if (art && boxRef.current) setArtSize(boxRef.current.offsetHeight) }, [art, children, title])
+  useLayoutEffect(() => { if (art && boxRef.current) setArtSize(Math.min(boxRef.current.offsetHeight, MAX_ART)) }, [art, children, title])
   const room = width + (art ? 220 : 0) + 24
   const fitsRight = rect.right + room < window.innerWidth
   const top = Math.max(8, Math.min(window.innerHeight - 220, rect.top))

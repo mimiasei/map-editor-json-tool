@@ -159,7 +159,8 @@ export default function GridPicker({ entries, value, onPick, onRemove, footer, c
                 tabIndex={-1}
                 role="option"
                 aria-selected={selected}
-                title={e.detail ? `${e.label}\n${e.detail}` : e.label}
+                // A picker with its own hover box does not also get the browser's tooltip.
+                title={tipFor ? undefined : e.detail ? `${e.label}\n${e.detail}` : e.label}
                 onClick={() => choose(e.id)}
                 onMouseEnter={() => setActive(i)}
                 className={cn(
