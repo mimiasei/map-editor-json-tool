@@ -56,13 +56,6 @@ export function logInfo(msg: string): void {
   if (t) { t.info(msg) } else { console.log(`[INFO] ${msg}`) }
 }
 
-/** Debug-level — suppressed when VERBOSE is false. */
-export function logDebug(msg: string): void {
-  if (!VERBOSE) return
-  const t = getTauriLog()
-  if (t) { t.debug(msg) } else { console.debug(`[DEBUG] ${msg}`) }
-}
-
 /** Warn-level — always emitted. */
 export function logWarn(msg: string): void {
   const t = getTauriLog()

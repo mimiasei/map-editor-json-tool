@@ -16,11 +16,6 @@ export function isIconKnown(iconId: string): boolean {
   return knownIcons?.has(iconId.toLowerCase()) ?? false
 }
 
-/** Returns true if the manifest has been loaded (even if empty). */
-export function isManifestLoaded(): boolean {
-  return knownIcons !== null
-}
-
 /** Returns the number of known icon IDs. 0 means no thumbnails extracted yet. */
 export function getThumbnailCount(): number {
   return knownIcons?.size ?? 0
@@ -60,16 +55,4 @@ export async function loadThumbnailManifest(): Promise<void> {
   })()
 
   return inflightPromise
-}
-
-/**
- * Register a callback to be called once when the manifest finishes loading.
- * Used by components that need to re-render after the manifest arrives.
- */
-export function onManifestLoaded(cb: () => void): void {
-  if (knownIcons !== null) {
-    cb()
-  } else {
-    listeners.push(cb)
-  }
 }

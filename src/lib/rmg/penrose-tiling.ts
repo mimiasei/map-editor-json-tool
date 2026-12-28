@@ -106,13 +106,4 @@ export function generatePenroseTiling(gammas: number[], gridRange: number): Rhom
   return tiles
 }
 
-/** Ratio of fat:thin rhombus counts — should converge to φ ≈ 1.618034 as
- *  the sampled tile set grows (a real, checkable invariant of any valid
- *  Penrose P3 tiling, not specific to this implementation). */
-export function fatThinRatio(tiles: RhombusTile[]): number {
-  const fat = tiles.filter((t) => t.isFat).length
-  const thin = tiles.length - fat
-  return fat / thin
-}
-
 export { GOLDEN_RATIO }

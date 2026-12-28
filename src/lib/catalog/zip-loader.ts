@@ -24,16 +24,6 @@ export async function readZipEntry(zip: JSZip, path: string): Promise<string> {
   return text.startsWith('\uFEFF') ? text.slice(1) : text
 }
 
-/** Read a ZIP entry as JSON, returning null if the entry is missing. */
-export async function readZipJson(zip: JSZip, path: string): Promise<unknown | null> {
-  try {
-    const text = await readZipEntry(zip, path)
-    return JSON.parse(text)
-  } catch {
-    return null
-  }
-}
-
 // ─── Core.zip auto-discovery ─────────────────────────────────────────────────
 
 /**

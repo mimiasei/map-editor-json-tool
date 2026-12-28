@@ -471,17 +471,3 @@ export const ENTITY_REGISTRIES: Record<EntityCategory, EntityEntry[]> = {
   interactiveObject: [],
   decoration: [],
 }
-
-export const ENTITY_LABELS: Record<EntityCategory, string> = {
-  hero: 'heroes',
-  creature: 'creatures',
-  artifact: 'artifacts',
-  mapObject: 'map objects',
-  spell: 'spells',
-  skill: 'skills',
-  buff: 'buffs',
-  squadTemplate: 'squad templates',
-  vfx: 'VFX effects',
-  interactiveObject: 'interactive objects',
-  decoration: 'decoration objects',
-}

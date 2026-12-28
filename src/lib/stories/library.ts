@@ -177,10 +177,6 @@ const threeRoads: StoryDef = {
 
 export const STORY_LIBRARY: StoryDef[] = [cursedMoor, longSiege, borderOath, threeRoads]
 
-export function getStory(id: string): StoryDef | undefined {
-  return STORY_LIBRARY.find((s) => s.id === id)
-}
-
 // A broken premade story is a bug in this file; fail loudly in development.
 if (import.meta.env?.DEV) {
   for (const s of STORY_LIBRARY) {

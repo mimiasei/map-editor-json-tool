@@ -84,18 +84,3 @@ export function isScenarioEmpty(
     Object.keys(customBuffs).length === 0
   )
 }
-
-/**
- * Trigger a browser download of the JSON string.
- */
-export function downloadJson(json: string, filename = 'scenario.json'): void {
-  const blob = new Blob([json], { type: 'application/json' })
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = filename
-  document.body.appendChild(a)
-  a.click()
-  document.body.removeChild(a)
-  URL.revokeObjectURL(url)
-}

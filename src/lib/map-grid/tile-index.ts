@@ -7,7 +7,6 @@ import type { PlacedObject } from '@/types/map-context'
 import { findMapObject } from '@/lib/catalog/map-object-lookup'
 import type { CatalogMapObject, GameCatalog } from '@/lib/catalog/types'
 import { computeFootprintTiles, type FootprintCell } from '@/lib/map-grid/footprint'
-import { orderStack } from '@/lib/map-grid/stack-order'
 
 // ─── User-facing groups ───────────────────────────────────────────────────────
 // Collapses the 9 raw CatalogMapObject categories + squads + markers into the
@@ -125,16 +124,6 @@ export interface PrimaryPick {
   group: GridGroup
   /** Total items on this tile, including markers and anything excluded from priority. */
   count: number
-}
-
-/**
- * The item on top of a tile's stack (stack-order.ts: the newest object, or the user's arrangement in `manual`). Returns undefined only
- * for an empty `items` list.
- */
-export function pickPrimary(items: PlacedObject[], catalog: GameCatalog | null, manual?: readonly string[]): PrimaryPick | undefined {
-  const top = orderStack(items, catalog, manual)[0]
-  const group = top ? groupOf(top, catalog) : undefined
-  return top && group ? { primary: top, group, count: items.length } : undefined
 }
 
 // ─── Viewport windowing (tier-2 rendering) ───────────────────────────────────

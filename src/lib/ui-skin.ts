@@ -73,11 +73,6 @@ export function isUiSkinAvailable(): boolean {
   return manifest !== null
 }
 
-/** The game build the sprites were exported from, to tell whether a re-extract is due. */
-export function uiSkinBuild(): string | null {
-  return manifest?.build ?? null
-}
-
 /**
  * True when an earlier extraction exists but predates the hero window's newer sprites (mana, movement, specialization
  * icons, the inline text icons). Never-extracted installs are not nagged: the Game skin is optional, and the hero Game view offers its own button.
