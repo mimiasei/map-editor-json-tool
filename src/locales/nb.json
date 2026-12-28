@@ -3091,6 +3091,7 @@
       "importMapFile": "Importer .map-fil",
       "exportScenarioJSON": "Eksporter scenario-JSON",
       "checkMap": "Sjekk kartet",
+      "settings": "Innstillinger",
       "questOverview": "Oppdragsoversikt",
       "questOverviewTitle": "Hendelsestidslinje og oppdragsflyt",
       "addFromTemplate": "Legg til fra mal",

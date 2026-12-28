@@ -3091,6 +3091,7 @@
       "importMapFile": ".map-Datei importieren",
       "exportScenarioJSON": "Szenario-JSON exportieren",
       "checkMap": "Karte prüfen",
+      "settings": "Einstellungen",
       "questOverview": "Aufgaben-Übersicht",
       "questOverviewTitle": "Ereignis-Zeitleiste und Aufgaben-Flussdiagramm",
       "addFromTemplate": "Aus Vorlage hinzufügen",

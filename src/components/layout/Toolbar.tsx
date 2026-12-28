@@ -5,6 +5,8 @@ import { useGuideStore } from '@/store/useGuideStore'
 import { useCatalogStore } from '@/store/useCatalogStore'
 import { useMapContextStore } from '@/store/useMapContextStore'
 import GameArtworkDialog from '@/components/common/GameArtworkDialog'
+import SettingsDialog from '@/components/common/SettingsDialog'
+import TextWriterSettingsDialog from '@/components/story/TextWriterSettingsDialog'
 import { StatsContent, MapStatsContent } from '@/components/common/StatsContent'
 import UndockButton from '@/components/panels/UndockButton'
 import { useMapDocumentStore } from '@/store/useMapDocumentStore'
@@ -76,14 +78,13 @@ import { AiMagic,
   Sun,
   Moon,
   ChevronDown,
-  Palette,
+  Settings,
   RefreshCw,
   Save,
   Wand2,
   UploadCloud,
   FileInput,
   Dices,
-  Keyboard,
   LayoutGrid,
   Layers,
   ListChecks,
@@ -263,6 +264,8 @@ export default function Toolbar({
   const [thumbnailDialogOpen, setThumbnailDialogOpen] = useState(false)
   const [artworkOpen, setArtworkOpen] = useState(false)
   const [themeEditorOpen,     setThemeEditorOpen]     = useState(false)
+  const [settingsOpen,        setSettingsOpen]        = useState(false)
+  const [textWriterOpen,      setTextWriterOpen]      = useState(false)
   const [publishOpen,         setPublishOpen]         = useState(false)
   const [updateChecking,      setUpdateChecking]      = useState(false)
   const [updateMessage,       setUpdateMessage]       = useState<string | null>(null)
@@ -802,7 +805,7 @@ export default function Toolbar({
   }
 
   // Any of these dialogs opening ends the Map Grid's active tool (and so its toaster); see the listener in MapGridDialog.
-  const anyDialogOpen = checkOpen || generateOnMapOpen || rebalanceOpen || publishOpen || aboutOpen || whatsNewOpen || newMapOpen || mapFromImageOpen || importH3mOpen || hotkeysOpen || themeEditorOpen || catalogDialogOpen || importFeedbackOpen || thumbnailDialogOpen || zipErrorOpen
+  const anyDialogOpen = settingsOpen || textWriterOpen || checkOpen || generateOnMapOpen || rebalanceOpen || publishOpen || aboutOpen || whatsNewOpen || newMapOpen || mapFromImageOpen || importH3mOpen || hotkeysOpen || themeEditorOpen || catalogDialogOpen || importFeedbackOpen || thumbnailDialogOpen || zipErrorOpen
   useEffect(() => {
     if (anyDialogOpen) window.dispatchEvent(new Event('oe:close-tools'))
   }, [anyDialogOpen])
@@ -1233,11 +1236,6 @@ export default function Toolbar({
 
               <DropdownMenuSeparator />
 
-              <DropdownMenuItem onClick={() => setTimeout(() => setHotkeysOpen(true), 0)}>
-                <Keyboard className="h-4 w-4 mr-2" />
-                {t('hotkeys.title')}
-              </DropdownMenuItem>
-
               <DropdownMenuItem onClick={() => setTimeout(() => setAboutOpen(true), 0)}>
                 <Info className="h-4 w-4 mr-2" />
                 {t('common.aboutDialog.about')}
@@ -1284,7 +1282,7 @@ export default function Toolbar({
               onClick={toggleTheme}
             />
           )}
-          <ToolButton icon={<Palette className="h-3.5 w-3.5" />} label={t('layout.toolbar.themeEditor')} onClick={() => setThemeEditorOpen(true)} />
+          <ToolButton icon={<Settings className="h-3.5 w-3.5" />} label={t('layout.toolbar.settings')} onClick={() => setSettingsOpen(true)} />
         </div>
       </header>
 
@@ -1741,6 +1739,8 @@ export default function Toolbar({
       {/* About works in both builds — the version row just reads "web build" on the web. */}
       <AboutDialog open={aboutOpen} onOpenChange={setAboutOpen} />
       <HotkeysDialog open={hotkeysOpen} onOpenChange={setHotkeysOpen} />
+      <SettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} onOpenTheme={() => setThemeEditorOpen(true)} onOpenShortcuts={() => setHotkeysOpen(true)} onOpenTextWriter={() => setTextWriterOpen(true)} />
+      <TextWriterSettingsDialog open={textWriterOpen} onOpenChange={setTextWriterOpen} />
       <WhatsNewDialog open={whatsNewOpen} onOpenChange={setWhatsNewOpen} />
 
       {isTauri() && (

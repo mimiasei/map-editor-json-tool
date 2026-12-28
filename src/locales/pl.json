@@ -3181,6 +3181,7 @@
       "importMapFile": "Importuj plik .map",
       "exportScenarioJSON": "Eksportuj scenariusz jako JSON",
       "checkMap": "Sprawdź mapę",
+      "settings": "Ustawienia",
       "questOverview": "Przegląd zadań",
       "questOverviewTitle": "Oś czasu zdarzeń i diagram przepływu zadań",
       "addFromTemplate": "Dodaj z szablonu",

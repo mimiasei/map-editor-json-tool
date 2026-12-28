@@ -27,9 +27,7 @@ import {
 } from '@/components/ui/popover'
 import { useThemeSettingsStore, DEFAULT_LIGHT_COLORS, DEFAULT_FONT_SIZE, type ThemeColors, type ThemeSettings } from '@/store/useThemeSettingsStore'
 import { useTranslation } from 'react-i18next'
-import { useLocaleStore } from '@/store/useLocaleStore'
-import { UI_LANGUAGES, nativeLanguageLabel } from '@/lib/languages'
-import { isUiLocaleAvailable } from '@/lib/i18n'
+import LanguageSelect from '@/components/common/LanguageSelect'
 import { PRESET_CATEGORY_ORDER } from '@/lib/theme-presets'
 import { isTauri, openFile, saveFile } from '@/lib/native-fs'
 import { getGameDir } from '@/lib/game-dir'
@@ -130,8 +128,6 @@ function ColorRow({
 
 export default function ThemeEditorDialog({ open, onOpenChange }: ThemeEditorDialogProps) {
   const { t } = useTranslation()
-  const uiLocale = useLocaleStore((s) => s.uiLocale)
-  const setUiLocale = useLocaleStore((s) => s.setUiLocale)
   const {
     themes,
     activeThemeId,
@@ -243,20 +239,7 @@ export default function ThemeEditorDialog({ open, onOpenChange }: ThemeEditorDia
 
         <div className="space-y-4">
 
-          {/* ── Interface language ── */}
-          <div className="space-y-2">
-            <Label className="text-xs text-muted-foreground uppercase tracking-wide">{t('settings.language.label')}</Label>
-            <Select value={uiLocale} onValueChange={setUiLocale}>
-              <SelectTrigger className="h-8 text-sm">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {UI_LANGUAGES.filter((l) => isUiLocaleAvailable(l.id)).map((l) => (
-                  <SelectItem key={l.id} value={l.id}>{nativeLanguageLabel(l.id)}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+          <LanguageSelect />
 
           {/* ── Game skin first (desktop only: the sprites come from the game folder); while on it replaces the theme controls below ── */}
           {isDesktop && (

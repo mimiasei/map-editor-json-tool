@@ -3136,6 +3136,7 @@
       "importMapFile": "Importer un fichier .map",
       "exportScenarioJSON": "Exporter le JSON du scénario",
       "checkMap": "Vérifier la carte",
+      "settings": "Paramètres",
       "questOverview": "Aperçu des quêtes",
       "questOverviewTitle": "Chronologie des événements et diagramme des quêtes",
       "addFromTemplate": "Ajouter depuis un modèle",
