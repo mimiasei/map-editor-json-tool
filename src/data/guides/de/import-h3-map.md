@@ -30,6 +30,6 @@ Der Importdialog listet, was nicht behoben werden konnte: Portale ohne Gegenstü
 
 ## Danach {#after}
 
-1. Klicke auf **Validieren** und behebe, was aufgelistet wird (siehe [Prüfen und beheben](guide:validate-and-fix)).
+1. Klicke auf **Karte prüfen** und behebe, was aufgelistet wird (siehe [Prüfen und beheben](guide:validate-and-fix)).
 2. Prüfe Wachen und Belohnungen: Die Stärken aus H3 unterscheiden sich von Olden Era.
 3. Spiele sie im Spiel. Eine umgewandelte Karte ist ungetestet, bis sie gespielt wurde.

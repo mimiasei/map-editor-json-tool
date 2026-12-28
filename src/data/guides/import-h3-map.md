@@ -30,6 +30,6 @@ The import dialog lists what could not be fixed: portals without a partner, unre
 
 ## Afterwards {#after}
 
-1. Click **Validate** and fix what it lists (see [Validate and fix](guide:validate-and-fix)).
+1. Click **Check map** and fix what it lists (see [Validate and fix](guide:validate-and-fix)).
 2. Check guards and rewards: H3 strengths differ from Olden Era.
 3. Play it in the game. A converted map is untested until played.

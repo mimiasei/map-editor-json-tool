@@ -11,7 +11,7 @@ Click **Objects**, pick an object from the list, then click a tile to place it. 
 ## Players {#players}
 
 - **Spawner** places a city or a hero start. Each one belongs to a player.
-- A map needs at least two players to be played. **Validate** warns when it has fewer.
+- A map needs at least two players to be played. **Check map** warns when it has fewer.
 - **Hero** adds a hero to an existing player, one per click.
 
 ## Landmarks and resources {#landmarks}
@@ -26,4 +26,4 @@ Click **Objects**, pick an object from the list, then click a tile to place it. 
 
 ## Fit guards to rewards {#guards}
 
-**Validate** compares each guard with what it guards. **Scale guard** and **Scale all guards** set a typical strength.
+**Check map** compares each guard with what it guards. **Scale guard** and **Scale all guards** set a typical strength.

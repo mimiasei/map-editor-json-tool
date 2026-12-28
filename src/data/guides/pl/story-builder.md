@@ -6,7 +6,7 @@ order: 3
 
 ## Co robi
 
-Przycisk **Story** na pasku narzędzi dodaje do mapy kompletną, spójną opowieść: łańcuch zadań, dialogi, które ją opowiadają, i liczniki zapamiętujące wybory gracza. Wskazujesz miejsca na mapie i wybierasz ton; tekst zostaje napisany za ciebie. Wszystko, co powstaje, to zwykłe zadania, liczniki i dialogi, więc możesz je potem otworzyć i zmienić jak coś napisanego samodzielnie.
+**Dodaj z szablonu** → **Historia** na pasku narzędzi dodaje do mapy kompletną, spójną opowieść: łańcuch zadań, dialogi, które ją opowiadają, i liczniki zapamiętujące wybory gracza. Wskazujesz miejsca na mapie i wybierasz ton; tekst zostaje napisany za ciebie. Wszystko, co powstaje, to zwykłe zadania, liczniki i dialogi, więc możesz je potem otworzyć i zmienić jak coś napisanego samodzielnie.
 
 Jedno cofnięcie usuwa zadania i liczniki opowieści. Dialogi i ich teksty zostają w projekcie, więc usuń je z listy Dialogów, jeśli ich nie chcesz.
 

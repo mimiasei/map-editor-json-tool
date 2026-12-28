@@ -16,8 +16,8 @@ Wenn du die Karte mit ihrem X schließt, bringt **Zurück zur Karte** sie zurüc
 
 ## Symbolleiste {#toolbar}
 
-- Kartenansicht: **Neue Karte**, **Zufällige Karte generieren**, **H3-Karte importieren…**, **Fairness**, **Auf Karte generieren**, **Validieren**.
-- Beide Ansichten: **Statistiken**, **Anleitungen**, **Spieldatenbank**, **Mehr**, Rückgängig und Wiederholen, Suche (Strg+K).
+- Kartenansicht: **Neue Karte** (der Pfeil daneben listet **Zufällige Karte generieren**, **KI-Karteneinrichtung** und **H3-Karte importieren…**), **Aus Vorlage hinzufügen**, **Auf Karte generieren**, **Karte prüfen**.
+- Beide Ansichten: **Karte prüfen**, **Einstellungen**, **Anleitungen**, **Spieldatenbank**, **Mehr**, Rückgängig und Wiederholen, Suche (Strg+K).
 - **Mehr** enthält **Tutorials**, **Lokalisierung**, **ZIP exportieren**, **Spieldaten** und **H3-Objektzuordnung**.
 
 ## Rückgängig {#undo}

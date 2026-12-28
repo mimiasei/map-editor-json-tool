@@ -6,7 +6,7 @@ order: 1
 
 ## Otwórz go {#open}
 
-Kliknij **Generuj losową mapę** (Ctrl+Alt+R). Wybierz **Nazwa mapy**, **Rozmiar** i **Gracze**, a potem **Generuj**.
+Otwórz strzałkę obok **Nowa mapa** i kliknij **Generuj losową mapę** (Ctrl+Alt+R). Wybierz **Nazwa mapy**, **Rozmiar** i **Gracze**, a potem **Generuj**.
 
 ## Klasyczny czy Zaawansowany {#modes}
 
@@ -87,7 +87,7 @@ To samo **Ziarno** daje tę samą mapę. **Wylosuj ziarno ponownie** wybiera now
 
 **Otwórz mapę** wczytuje mapę w siatce mapy. **Generuj ponownie** losuje znowu z tymi samymi ustawieniami. **Zapisz szablon…** i **Wczytaj szablon…** zachowują twoje ustawienia.
 
-Sprawdź wynik przez **Sprawdź** i **Uczciwość**.
+Sprawdź wynik przez **Sprawdź mapę** (karty **Sprawdź** i **Uczciwość**).
 
 ## Dodaj do istniejącej mapy {#generate-on-map}
 

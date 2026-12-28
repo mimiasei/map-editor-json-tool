@@ -6,10 +6,10 @@ order: 1
 
 ## Créer une carte en cinq étapes {#steps}
 
-1. Cliquez sur **Nouvelle carte**, ou sur **Générer une carte aléatoire** pour une disposition toute prête.
+1. Cliquez sur **Nouvelle carte**, ou ouvrez sa flèche et choisissez **Générer une carte aléatoire** pour une disposition toute prête.
 2. Peignez le sol et placez des objets (voir [Outils de peinture](guide:paint-tools)).
 3. Ajoutez au moins deux joueurs avec l'outil **Point d'apparition**.
-4. Cliquez sur **Valider** et corrigez ce qui est listé (voir [Valider et corriger](guide:validate-and-fix)).
+4. Cliquez sur **Vérifier la carte** et corrigez ce qui est listé (voir [Valider et corriger](guide:validate-and-fix)).
 5. Enregistrez avec Ctrl+S, puis **Publier** (voir [Enregistrer et publier](guide:save-and-publish)).
 
 ## Apprendre en faisant {#tutorials}

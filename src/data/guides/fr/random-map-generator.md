@@ -6,7 +6,7 @@ order: 1
 
 ## L'ouvrir {#open}
 
-Cliquez sur **Générer une carte aléatoire** (Ctrl+Alt+R). Choisissez un **Nom de la carte**, une **Taille** et les **Joueurs**, puis **Générer**.
+Ouvrez la flèche à côté de **Nouvelle carte** et cliquez sur **Générer une carte aléatoire** (Ctrl+Alt+R). Choisissez un **Nom de la carte**, une **Taille** et les **Joueurs**, puis **Générer**.
 
 ## Classique ou Avancé {#modes}
 
@@ -87,7 +87,7 @@ La même **Graine** donne la même carte. **Retirer la graine** en choisit une n
 
 **Ouvrir la carte** charge la carte dans la grille de carte. **Régénérer** relance avec les mêmes réglages. **Enregistrer le modèle…** et **Charger un modèle…** conservent vos réglages.
 
-Vérifiez le résultat avec **Valider** et **Équité**.
+Vérifiez le résultat avec **Vérifier la carte** (les onglets **Valider** et **Équité**).
 
 ## Ajouter à une carte existante {#generate-on-map}
 

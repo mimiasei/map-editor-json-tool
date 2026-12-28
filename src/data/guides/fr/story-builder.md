@@ -6,7 +6,7 @@ order: 3
 
 ## Ce qu'il fait
 
-Le bouton **Histoire** de la barre d'outils ajoute à votre carte une histoire complète et cohérente : une chaîne de quêtes, les dialogues qui la racontent et les compteurs qui retiennent les choix du joueur. Vous désignez des lieux de votre carte et choisissez un ton ; le texte est écrit pour vous. Tout ce qu'il crée, ce sont des quêtes, des compteurs et des dialogues ordinaires : vous pouvez ensuite les ouvrir et les modifier comme si vous les aviez écrits vous-même.
+**Ajouter depuis un modèle** → **Histoire** dans la barre d'outils ajoute à votre carte une histoire complète et cohérente : une chaîne de quêtes, les dialogues qui la racontent et les compteurs qui retiennent les choix du joueur. Vous désignez des lieux de votre carte et choisissez un ton ; le texte est écrit pour vous. Tout ce qu'il crée, ce sont des quêtes, des compteurs et des dialogues ordinaires : vous pouvez ensuite les ouvrir et les modifier comme si vous les aviez écrits vous-même.
 
 Une seule annulation retire les quêtes et les compteurs de l'histoire. Les dialogues et leurs textes restent dans le projet : supprimez-les de la liste des dialogues si vous n'en voulez pas.
 

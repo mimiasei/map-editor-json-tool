@@ -6,7 +6,7 @@ order: 1
 
 ## Valider {#validate}
 
-Klikk på **Valider**. Listen har to deler: problemer i oppdragene og skriptene dine, og **Kartplassering og tilgjengelighet**. Klikk på en rad for å se den på kartet.
+Klikk på **Sjekk kartet**. Fanen **Valider** har to deler: problemer i oppdragene og skriptene dine, og **Kartplassering og tilgjengelighet**. Klikk på en rad for å se den på kartet.
 
 ## Hva kartsjekken finner {#checks}
 
@@ -29,8 +29,8 @@ Knappen **Slå av/på overlegg for blokkerte ruter** viser blokkerte ruter røde
 
 ## Rettferdighet {#fairness}
 
-**Rettferdighet** vurderer hvor jevne spillernes områder er. Den trenger **Spillerområder** (se [Soner og spillerområder](guide:zones-player-areas)). **Balanser på nytt…** foreslår endringer.
+Fanen **Rettferdighet** vurderer hvor jevne spillernes områder er. Den trenger **Spillerområder** (se [Soner og spillerområder](guide:zones-player-areas)). **Balanser på nytt…** foreslår endringer.
 
 ## Før spillet {#before}
 
-Valider viser problemer redigeringsprogrammet kan se. Om spillet godtar et kart, er utestet til du spiller det.
+Sjekk kartet viser problemer redigeringsprogrammet kan se. Om spillet godtar et kart, er utestet til du spiller det.

@@ -6,7 +6,7 @@ order: 1
 
 ## Valider {#validate}
 
-Cliquez sur **Valider**. La liste a deux parties : les problèmes de vos quêtes et scripts, et **Placement des objets et accessibilité de la carte**. Cliquez sur une ligne pour la voir sur la carte.
+Cliquez sur **Vérifier la carte**. L'onglet **Valider** a deux parties : les problèmes de vos quêtes et scripts, et **Placement des objets et accessibilité de la carte**. Cliquez sur une ligne pour la voir sur la carte.
 
 ## Ce que trouve la vérification de la carte {#checks}
 
@@ -29,8 +29,8 @@ Le bouton **Activer/désactiver la superposition des cases bloquées** montre le
 
 ## Équité {#fairness}
 
-**Équité** note l'équilibre des zones des joueurs. Elle demande des **Zones de joueur** (voir [Zones et zones de joueur](guide:zones-player-areas)). **Rééquilibrer…** propose des changements.
+L'onglet **Équité** note l'équilibre des zones des joueurs. Elle demande des **Zones de joueur** (voir [Zones et zones de joueur](guide:zones-player-areas)). **Rééquilibrer…** propose des changements.
 
 ## Avant le jeu {#before}
 
-Valider montre les problèmes que l'éditeur peut voir. Que le jeu accepte une carte reste non testé tant que vous ne l'avez pas jouée.
+Vérifier la carte montre les problèmes que l'éditeur peut voir. Que le jeu accepte une carte reste non testé tant que vous ne l'avez pas jouée.

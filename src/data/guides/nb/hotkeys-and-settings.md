@@ -25,11 +25,11 @@ Delete fjerner utvalget. Ctrl+C kopierer, Ctrl+V limer inn, X speiler det innlim
 
 ## Endre en tast {#rebind}
 
-**Hurtigtaster** på startskjermen lister hver handling, med søk. Velg en handling for å gi den en annen tast. Verktøy og minikartet har ingen tast før du velger en.
+**Hurtigtaster** (under **Innstillinger** og på startskjermen) lister hver handling, med søk. Velg en handling for å gi den en annen tast. Verktøy og minikartet har ingen tast før du velger en.
 
 ## Språk og tema {#theme}
 
-Knappen for temaeditoren på verktøylinjen styrer **Grensesnittspråk**, farger og lyst eller mørkt tema.
+**Innstillinger** på verktøylinjen har **Grensesnittspråk**. **Temaredigerer** styrer fargene; sol- eller måneknappen bytter mellom lyst og mørkt tema.
 
 ## Rutenettinnstillinger {#grid-settings}
 
@@ -41,4 +41,4 @@ Se [Kartrutenett – grunnleggende](guide:map-grid-basics#settings).
 
 ## Spillbilder {#thumbnails}
 
-**Trekk ut spillminiatyrer** kopierer spillets ikoner fra installasjonsmappen, så nedtrekkslister viser bilder. Last spilldataene først.
+**Mer** → **Spillgrafikk…** lister bildeoppgavene. **Trekk ut miniatyrer…** kopierer spillets ikoner fra installasjonsmappen, så nedtrekkslister viser bilder. Last spilldataene først. **Tegn objektbilder…**: Bilder av kartobjekter som tegnes på kartet. **Spillskin**: Tegner grensesnittet med spillets egen grafikk.

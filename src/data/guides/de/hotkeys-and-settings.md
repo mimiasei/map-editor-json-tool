@@ -25,11 +25,11 @@ Entf löscht die Auswahl. Strg+C kopiert, Strg+V fügt ein, X spiegelt den einge
 
 ## Eine Taste ändern {#rebind}
 
-**Tastenkürzel** auf der Startseite listet jede Aktion, mit Suche. Wähle eine Aktion, um ihr eine andere Taste zu geben. Werkzeuge und die Minikarte haben keine Taste, bis du eine festlegst.
+**Tastenkürzel** (unter **Einstellungen** und auf der Startseite) listet jede Aktion, mit Suche. Wähle eine Aktion, um ihr eine andere Taste zu geben. Werkzeuge und die Minikarte haben keine Taste, bis du eine festlegst.
 
 ## Sprache und Design {#theme}
 
-Die Schaltfläche des Design-Editors in der Symbolleiste stellt die **Oberflächensprache**, Farben und das helle oder dunkle Design ein.
+**Einstellungen** in der Symbolleiste enthält die **Oberflächensprache**. Der **Theme-Editor** stellt die Farben ein; die Sonne- oder Mond-Schaltfläche wechselt zwischen hellem und dunklem Design.
 
 ## Rastereinstellungen {#grid-settings}
 
@@ -41,4 +41,4 @@ Siehe [Kartenraster – Grundlagen](guide:map-grid-basics#settings).
 
 ## Spielbilder {#thumbnails}
 
-**Spiel-Miniaturen extrahieren** kopiert die Symbole des Spiels aus seinem Installationsordner, damit Auswahllisten Bilder zeigen. Lade zuerst die Spieldaten.
+**Mehr** → **Spielgrafiken…** listet die Bildaufgaben. **Miniaturen extrahieren…** kopiert die Symbole des Spiels aus seinem Installationsordner, damit Auswahllisten Bilder zeigen. Lade zuerst die Spieldaten. **Objektbilder rendern…**: Bilder der Kartenobjekte auf der Karte. **Spiel-Skin**: Zeichnet die Oberfläche mit den Grafiken des Spiels.

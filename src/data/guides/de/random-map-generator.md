@@ -6,7 +6,7 @@ order: 1
 
 ## Öffnen {#open}
 
-Klicke auf **Zufällige Karte generieren** (Strg+Alt+R). Wähle **Kartenname**, **Größe** und **Spieler**, dann **Generieren**.
+Öffne den Pfeil neben **Neue Karte** und klicke auf **Zufällige Karte generieren** (Strg+Alt+R). Wähle **Kartenname**, **Größe** und **Spieler**, dann **Generieren**.
 
 ## Klassisch oder Fortgeschritten {#modes}
 
@@ -87,7 +87,7 @@ Derselbe **Seed** ergibt dieselbe Karte. **Seed neu würfeln** wählt einen neue
 
 **Karte öffnen** lädt die Karte im Kartenraster. **Neu generieren** würfelt mit denselben Einstellungen neu. **Vorlage speichern…** und **Vorlage laden…** bewahren deine Einstellungen.
 
-Prüfe das Ergebnis mit **Validieren** und **Fairness**.
+Prüfe das Ergebnis mit **Karte prüfen** (den Reitern **Validieren** und **Fairness**).
 
 ## Zu einer bestehenden Karte hinzufügen {#generate-on-map}
 

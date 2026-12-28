@@ -24,7 +24,7 @@ Lagre og **Publiser** skriver oppdragene inn i selve .map-filen. .json-filen ved
 
 ## Bruk validering først
 
-Før du tester i spillet, klikk **Valider** i verktøylinjen. Valideringen fanger opp:
+Før du tester i spillet, klikk **Sjekk kartet** i verktøylinjen. Valideringen fanger opp:
 
 - Manglende lokaliseringstokens
 - Tellerreferanser som ikke samsvarer med deklarerte tellere

@@ -6,7 +6,7 @@ order: 1
 
 ## Validieren {#validate}
 
-Klicke auf **Validieren**. Die Liste hat zwei Teile: Probleme in deinen Aufgaben und Skripten sowie **Kartenplatzierung & Erreichbarkeit**. Klicke auf eine Zeile, um sie auf der Karte zu sehen.
+Klicke auf **Karte prüfen**. Der Reiter **Validieren** hat zwei Teile: Probleme in deinen Aufgaben und Skripten sowie **Kartenplatzierung & Erreichbarkeit**. Klicke auf eine Zeile, um sie auf der Karte zu sehen.
 
 ## Was die Kartenprüfung findet {#checks}
 
@@ -29,8 +29,8 @@ Die Schaltfläche **Überlagerung blockierter Kacheln umschalten** zeigt blockie
 
 ## Fairness {#fairness}
 
-**Fairness** bewertet, wie ausgeglichen die Spielerbereiche sind. Dazu braucht es **Spielerbereiche** (siehe [Zonen und Spielerbereiche](guide:zones-player-areas)). **Neu ausbalancieren…** schlägt Änderungen vor.
+Der Reiter **Fairness** bewertet, wie ausgeglichen die Spielerbereiche sind. Dazu braucht es **Spielerbereiche** (siehe [Zonen und Spielerbereiche](guide:zones-player-areas)). **Neu ausbalancieren…** schlägt Änderungen vor.
 
 ## Vor dem Spiel {#before}
 
-Validieren zeigt Probleme, die der Editor sehen kann. Ob das Spiel eine Karte akzeptiert, ist ungetestet, bis du sie spielst.
+Karte prüfen zeigt Probleme, die der Editor sehen kann. Ob das Spiel eine Karte akzeptiert, ist ungetestet, bis du sie spielst.

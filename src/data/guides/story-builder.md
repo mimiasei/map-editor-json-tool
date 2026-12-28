@@ -6,7 +6,7 @@ order: 3
 
 ## What it does
 
-The **Story** button in the toolbar adds a complete, connected story to your map: a chain of quests, the dialogs that tell it, and the counters that remember what the player chose. You point at places on your map and pick a tone; the text is written for you. Everything it makes is ordinary quests, counters and dialogs, so you can open and change any of it afterwards like something you wrote yourself.
+**Add from template** → **Story** in the toolbar adds a complete, connected story to your map: a chain of quests, the dialogs that tell it, and the counters that remember what the player chose. You point at places on your map and pick a tone; the text is written for you. Everything it makes is ordinary quests, counters and dialogs, so you can open and change any of it afterwards like something you wrote yourself.
 
 One undo removes the story's quests and counters. The dialogs and their texts stay in the project, so remove those from the Dialogs list if you do not want them.
 

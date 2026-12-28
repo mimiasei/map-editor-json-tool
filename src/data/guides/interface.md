@@ -16,8 +16,8 @@ After you close the map with its X, **Back to map** returns to it. The map stays
 
 ## Toolbar {#toolbar}
 
-- Map view: **New Map**, **Generate Random Map**, **Import H3 Map**, **Fairness**, **Generate on map**, **Validate**.
-- Both views: **Statistics**, **Guides**, **Game Database**, **More**, undo and redo, search (Ctrl+K).
+- Map view: **New Map** (its arrow lists **Generate Random Map**, **AI Map Setup** and **Import H3 Map**), **Add from template**, **Generate on map**, **Check map**.
+- Both views: **Check map**, **Settings**, **Guides**, **Game Database**, **More**, undo and redo, search (Ctrl+K).
 - **More** holds **Tutorials**, **Localization**, **Export ZIP**, **Game Data** and **H3 Object Mapping**.
 
 ## Undo {#undo}
