@@ -24,7 +24,7 @@ Choisis le nom, la taille et le sol des terres, puis clique sur **Créer**. La n
 
 ## Peindre et terminer {#finish}
 
-Peins biomes, lacs, rivières, routes, villes (une ville de joueur par joueur, des objets **Ville aléatoire** pour les neutres) et zones de forêt et de montagne avec **Régions**. Ouvre ensuite **Générer sur la carte** et clique sur **Terminer la carte** avec **Carte peinte** cochée. Cela déduit les zones des villes et des masses de terre, relie par des portails les masses de terre coupées par la mer, donne un héros à chaque ville de joueur et remplit les zones marquées. Non testé dans le jeu.
+Peins biomes, lacs, rivières, routes et villes (une ville de joueur par joueur, des objets **Ville aléatoire** pour les neutres). Ouvre ensuite **Générer sur la carte** et clique sur **Terminer la carte** avec **Carte peinte** cochée. Cela déduit les zones des villes et des masses de terre, relie par des portails les masses de terre coupées par la mer, donne un héros à chaque ville de joueur et remplit les zones de forêt et de montagne lues dans l’image. Non testé dans le jeu.
 
 ## Remplir des formes {#fills}
 
@@ -34,7 +34,7 @@ Peins biomes, lacs, rivières, routes, villes (une ville de joueur par joueur, d
 - **Pinceau** peint là où une forme n’a pas de contour ; **Ville** place la ville d’un joueur ou une ville neutre.
 - **Annuler** revient en arrière (20 étapes) ; **Effacer tous les remplissages** vide le calque.
 - **Remplir automatiquement** devine types de sol, forêts, montagnes et villes d’après les couleurs de l’image (exactement, si elle utilise les couleurs de la légende) ; corrigez le résultat ou **Annuler**. La molette zoome l’image.
-- **Créer** lit ensuite les remplissages : types de sol, lacs et villes, avec zones et portails entre masses de terre. Les remplissages de forêt et de montagne deviennent des indications Régions. Non testé dans le jeu.
+- **Créer** lit ensuite les remplissages : types de sol, lacs et villes, avec zones et portails entre masses de terre. Les remplissages de forêt et de montagne deviennent des indications de remplissage. Non testé dans le jeu.
 
 ## Décrire d’abord, façonner ensuite {#plan-here}
 

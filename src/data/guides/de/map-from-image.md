@@ -24,7 +24,7 @@ Lege Namen, Größe und Boden des Landes fest und klicke auf **Erstellen**. Die 
 
 ## Malen und fertigstellen {#finish}
 
-Male Biome, Seen, Flüsse, Straßen, Städte (eine Spielerstadt pro Spieler, **Zufallsstadt**-Objekte für neutrale) sowie Wald- und Berggebiete mit **Regionen**. Öffne dann **Auf Karte generieren** und klicke bei gesetztem **Gemalte Karte** auf **Karte fertigstellen**. Das leitet die Zonen aus Städten und Landmassen ab, verbindet vom Meer getrennte Landmassen mit Portalen, gibt jeder Spielerstadt einen Helden und füllt die markierten Gebiete. Im Spiel ungetestet.
+Male Biome, Seen, Flüsse, Straßen und Städte (eine Spielerstadt pro Spieler, **Zufallsstadt**-Objekte für neutrale). Öffne dann **Auf Karte generieren** und klicke bei gesetztem **Gemalte Karte** auf **Karte fertigstellen**. Das leitet die Zonen aus Städten und Landmassen ab, verbindet vom Meer getrennte Landmassen mit Portalen, gibt jeder Spielerstadt einen Helden und füllt die aus dem Bild gelesenen Wald- und Berggebiete. Im Spiel ungetestet.
 
 ## Flächen füllen {#fills}
 
@@ -34,7 +34,7 @@ Male Biome, Seen, Flüsse, Straßen, Städte (eine Spielerstadt pro Spieler, **Z
 - **Pinsel** malt dort, wo eine Fläche keinen Umriss hat; **Stadt** setzt die Stadt eines Spielers oder eine neutrale.
 - **Rückgängig** geht zurück (20 Schritte); **Alle Füllungen löschen** leert die Ebene.
 - **Automatisch füllen** schätzt Bodenarten, Wälder, Berge und Städte aus den Farben des Bildes (genau, wenn es die Farben der Legende nutzt); bearbeite das Ergebnis oder nutze **Rückgängig**. Das Mausrad zoomt das Bild.
-- **Erstellen** liest dann die Füllungen: Bodenarten, Seen und Städte, mit Zonen und Portalen zwischen Landmassen. Wald- und Berg-Füllungen werden zu Regionen-Hinweisen. Im Spiel ungetestet.
+- **Erstellen** liest dann die Füllungen: Bodenarten, Seen und Städte, mit Zonen und Portalen zwischen Landmassen. Wald- und Berg-Füllungen werden zu Füllhinweisen. Im Spiel ungetestet.
 
 ## Erst beschreiben, dann formen {#plan-here}
 

@@ -24,7 +24,7 @@ Set the name, the size and the ground of the land, then click **Create**. The ne
 
 ## Paint and finish {#finish}
 
-Paint biomes, lakes, rivers, roads, cities (a player city per player, **Random city** objects for neutral ones) and forest and mountain areas with **Regions**. Then open **Generate on map** and click **Finish the map** with **Painted map** ticked. It derives the zones from the cities and landmasses, joins landmasses the sea cuts off with portals, gives every player city a hero and fills the marked areas. Untested in the game.
+Paint biomes, lakes, rivers, roads and cities (a player city per player, **Random city** objects for neutral ones). Then open **Generate on map** and click **Finish the map** with **Painted map** ticked. It derives the zones from the cities and landmasses, joins landmasses the sea cuts off with portals, gives every player city a hero and fills the forest and mountain areas read from the picture. Untested in the game.
 
 ## Fill shapes {#fills}
 
@@ -34,7 +34,7 @@ Paint biomes, lakes, rivers, roads, cities (a player city per player, **Random c
 - **Brush** paints where a shape has no outline; **City** places a player's or a neutral city.
 - **Undo** steps back (20 steps); **Clear all fills** empties the layer.
 - **Fill automatically** guesses ground types, forests, mountains and cities from the picture’s colours (exactly, when it uses the legend’s colours); edit the result, or **Undo**. The mouse wheel zooms the picture.
-- **Create** then reads the fills: ground types, lakes and cities, with zones and portals between landmasses. Forest and mountain fills become Regions hints. Untested in the game.
+- **Create** then reads the fills: ground types, lakes and cities, with zones and portals between landmasses. Forest and mountain fills become hints for filling. Untested in the game.
 
 ## Describe first, then shape {#plan-here}
 
