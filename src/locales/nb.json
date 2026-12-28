@@ -3090,6 +3090,7 @@
       "importMap": "Importer kart",
       "importMapFile": "Importer .map-fil",
       "exportScenarioJSON": "Eksporter scenario-JSON",
+      "checkMap": "Sjekk kartet",
       "validateScenario": "Valider scenario",
       "fairness": "Rettferdighet",
       "checkHowEvenTheMap": "Sjekk hvor jevnt kartet er mellom spillerne",

@@ -3135,6 +3135,7 @@
       "importMap": "Importer une carte",
       "importMapFile": "Importer un fichier .map",
       "exportScenarioJSON": "Exporter le JSON du scénario",
+      "checkMap": "Vérifier la carte",
       "validateScenario": "Valider le scénario",
       "fairness": "Équité",
       "checkHowEvenTheMap": "Vérifier l'équilibre de la carte entre les joueurs",

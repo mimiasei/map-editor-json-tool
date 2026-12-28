@@ -4,6 +4,8 @@ import { useScenarioStore } from '@/store/useScenarioStore'
 import { useGuideStore } from '@/store/useGuideStore'
 import { useCatalogStore } from '@/store/useCatalogStore'
 import { useMapContextStore } from '@/store/useMapContextStore'
+import { StatsContent, MapStatsContent } from '@/components/common/StatsContent'
+import UndockButton from '@/components/panels/UndockButton'
 import { useMapDocumentStore } from '@/store/useMapDocumentStore'
 import { importScenario } from '@/lib/import'
 import { exportProjectJson, isScenarioEmpty } from '@/lib/export'
@@ -67,7 +69,6 @@ import { AiMagic,
   Workflow,
   Languages,
   Package,
-  BarChart2,
   BookOpen,
   Database,
   Loader2,
@@ -82,7 +83,6 @@ import { AiMagic,
   UploadCloud,
   FileInput,
   Dices,
-  BalanceScale,
   Keyboard,
   LayoutGrid,
   Layers,
@@ -119,7 +119,9 @@ interface ToolbarProps {
   onSearchOpen?: () => void
   onTimelineOpen?: () => void
   onDiagramOpen?: () => void
-  onStatsOpen?: () => void
+  /** Opens the Statistics panel in its own window (desktop). */
+  onStatsUndock?: () => void
+  statsUndocked?: boolean
   onTemplateOpen?: () => void
   onScriptTemplatesOpen?: () => void
   onStoryBuilderOpen?: () => void
@@ -165,11 +167,14 @@ const VIEW_TAB = 'flex h-7 items-center gap-2 rounded-md px-3 text-sm font-mediu
 const VIEW_TAB_ON = 'bg-[hsl(var(--accent)/0.5)] text-foreground'
 const VIEW_TAB_OFF = 'text-muted-foreground hover:bg-accent/50 hover:text-foreground'
 
+type CheckTab = 'problems' | 'fairness' | 'stats'
+
 export default function Toolbar({
   onSearchOpen,
   onTimelineOpen,
   onDiagramOpen,
-  onStatsOpen,
+  onStatsUndock,
+  statsUndocked,
   onTemplateOpen,
   onScriptTemplatesOpen,
   onStoryBuilderOpen,
@@ -214,13 +219,15 @@ export default function Toolbar({
 
   const mapIsDirty = useMapDocumentStore((s) => s.mapIsDirty)
 
-  const [validateOpen,        setValidateOpen]        = useState(false)
+  const [checkOpen,           setCheckOpen]           = useState(false)
+  const [checkTab,            setCheckTab]            = useState<CheckTab>('problems')
   // Same on-demand rule as the placement check: scored when the dialog opens, from the loaded map. The score is the one the random map
   // generator itself uses to pick and warn (computePlayerBalance).
-  const [fairnessOpen,        setFairnessOpen]        = useState(false)
   const [generateOnMapOpen,   setGenerateOnMapOpen]   = useState(false)
   // A boolean selector, so map edits don't re-render the toolbar.
   const hasMap = useMapContextStore((s) => !!s.context)
+  const mapContext = useMapContextStore((s) => s.context)
+  const setSelection = useScenarioStore((s) => s.setSelection)
   const rmgOpen = useViewBridgeStore((s) => s.rmgOpen)
   const mapFromImageOpen = useViewBridgeStore((s) => s.mapFromImageOpen)
   // The X of the Map Grid shows the start screen with the map still loaded; the map's own tools wait until it is shown again.
@@ -739,9 +746,10 @@ export default function Toolbar({
     setZoneEconomy(context && catalog ? computeZoneEconomy(context, catalog) : null)
     setAreaState({ hasAreas: !!context && hasPlayerAreas(context), cities: context ? playerCities(context).length : 0 })
   }
-  const handleOpenFairness = () => {
-    refreshFairness()
-    setFairnessOpen(true)
+  // The Fairness numbers are computed when their tab is shown, not on every open (see refreshFairness).
+  const selectCheckTab = (tab: CheckTab) => {
+    if (tab === 'fairness') refreshFairness()
+    setCheckTab(tab)
   }
 
   // Paints a Player Area around each player city, the way the random map generator lays out its player zones (one undo step).
@@ -794,7 +802,7 @@ export default function Toolbar({
   }
 
   // Any of these dialogs opening ends the Map Grid's active tool (and so its toaster); see the listener in MapGridDialog.
-  const anyDialogOpen = validateOpen || fairnessOpen || generateOnMapOpen || rebalanceOpen || publishOpen || aboutOpen || whatsNewOpen || newMapOpen || mapFromImageOpen || importH3mOpen || hotkeysOpen || themeEditorOpen || catalogDialogOpen || importFeedbackOpen || thumbnailDialogOpen || zipErrorOpen
+  const anyDialogOpen = checkOpen || generateOnMapOpen || rebalanceOpen || publishOpen || aboutOpen || whatsNewOpen || newMapOpen || mapFromImageOpen || importH3mOpen || hotkeysOpen || themeEditorOpen || catalogDialogOpen || importFeedbackOpen || thumbnailDialogOpen || zipErrorOpen
   useEffect(() => {
     if (anyDialogOpen) window.dispatchEvent(new Event('oe:close-tools'))
   }, [anyDialogOpen])
@@ -802,8 +810,20 @@ export default function Toolbar({
   const handleOpenValidate = () => {
     setBulkDelete(null)
     recheckPlacement()
-    setValidateOpen(true)
+    setCheckTab('problems')
+    setCheckOpen(true)
   }
+
+  // After a Save that found map problems, open the Check map window on Problems (it replaces the old post-save dialog).
+  const saveIssues = useMapDocumentStore((s) => s.mapValidationIssues)
+  const [openedBySave, setOpenedBySave] = useState(false)
+  useEffect(() => {
+    if (!saveIssues) return
+    useMapDocumentStore.getState().clearMapValidationIssues()
+    setOpenedBySave(true)
+    handleOpenValidate()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [saveIssues])
 
   /** Deletes objects/squads named by a Validate entry (undoable edits) and lists the problems again. */
   const deleteFromValidate = (targets: { entityType: 0 | 2; id: number }[]) => {
@@ -899,7 +919,7 @@ export default function Toolbar({
           )}
         </span>
       }
-      label={t('layout.toolbar.validate')}
+      label={t('layout.toolbar.checkMap')}
       title={t('layout.toolbar.validateScenario')}
       data-tour="validate"
       onClick={handleOpenValidate}
@@ -976,14 +996,6 @@ export default function Toolbar({
               icon={<Import className="h-3.5 w-3.5" />}
               label={t('layout.toolbar.menu.importH3Map')}
               onClick={handleImportH3mClick}
-            />
-          )}
-          {hasMap && !startScreenOpen && (
-            <ToolButton
-              icon={<BalanceScale className="h-3.5 w-3.5" />}
-              label={t('layout.toolbar.fairness')}
-              title={t('layout.toolbar.checkHowEvenTheMap')}
-              onClick={handleOpenFairness}
             />
           )}
           {hasMap && !startScreenOpen && (
@@ -1103,11 +1115,6 @@ export default function Toolbar({
             icon={<Search className="h-3.5 w-3.5" />}
             label={t('layout.toolbar.searchCtrlK')}
             onClick={onSearchOpen}
-          />
-          <ToolButton
-            icon={<BarChart2 className="h-3.5 w-3.5" />}
-            label={t('layout.toolbar.statistics')}
-            onClick={onStatsOpen}
           />
 
           <DropdownMenu>
@@ -1285,235 +1292,258 @@ export default function Toolbar({
 
       <GenerateOnMapDialog open={generateOnMapOpen} onOpenChange={setGenerateOnMapOpen} />
 
-      {/* Fairness dialog */}
-      <Dialog open={fairnessOpen} onOpenChange={setFairnessOpen}>
-        <DraggableDialogContent className="p-0 gap-0" defaultWidth={620} defaultHeight={640} minWidth={420} minHeight={320} storageKey="fairness">
-          <DraggableDialogDragHandle className="shrink-0 border-b border-border px-6 py-4 pr-10">
-            <DialogTitle>{t('layout.toolbar.mapFairness')}</DialogTitle>
+      {/* Check map: the old Validate, Fairness and Statistics windows as three tabs of one. */}
+      <Dialog open={checkOpen} onOpenChange={(o) => { setCheckOpen(o); if (!o) setOpenedBySave(false) }}>
+        <DraggableDialogContent className="p-0 gap-0 overflow-hidden" defaultWidth={720} defaultHeight={640} minWidth={460} minHeight={360} storageKey="check-map" onCloseAutoFocus={(e) => e.preventDefault()}>
+          <DraggableDialogDragHandle className="shrink-0 px-6 pt-4 pr-10">
+            <DialogTitle>{t('layout.toolbar.checkMap')}</DialogTitle>
           </DraggableDialogDragHandle>
-          <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-6">
-            {!areaState.hasAreas && areaState.cities >= 2 && (
-              <div className="space-y-2 rounded border border-border p-3">
-                <p className="text-xs text-muted-foreground">{t('layout.toolbar.paintPlayerAreasHint')}</p>
-                <Button size="sm" onClick={handlePaintPlayerAreas}>{t('layout.toolbar.paintPlayerAreas')}</Button>
-              </div>
+          <div role="tablist" className="flex shrink-0 items-center gap-1 border-b border-border px-6 pt-2" data-nodrag>
+            {([['problems', t('layout.toolbar.validate')], ...(hasMap ? [['fairness', t('layout.toolbar.fairness')]] : []), ['stats', t('layout.toolbar.statistics')]] as [CheckTab, string][]).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={checkTab === id}
+                onClick={() => selectCheckTab(id)}
+                className={`flex items-center gap-1.5 px-3 py-1.5 text-xs border-b-2 -mb-px whitespace-nowrap transition-colors ${checkTab === id ? 'border-primary text-foreground font-medium' : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-accent/40'}`}
+              >
+                {label}
+              </button>
+            ))}
+            {checkTab === 'stats' && onStatsUndock && (
+              <div className="group ml-auto pb-1"><UndockButton panelId="stats" onUndock={() => { setCheckOpen(false); onStatsUndock() }} disabled={statsUndocked} /></div>
             )}
-            <PlayerBalancePanel balance={fairness} />
-            {fairness && (
-              <Button size="sm" variant="outline" onClick={handleOpenRebalance}>{t('layout.toolbar.rebalance')}</Button>
-            )}
-            <ZoneEconomySection economy={zoneEconomy} />
-            <DecorationBalanceSection decoration={decorationBalance} />
-            <p className="text-xs text-muted-foreground">
-              {t('layout.toolbar.theSameScoreTheRandom')}
-            </p>
           </div>
+          {checkTab === 'problems' && openedBySave && (
+            <Alert variant="destructive" className="mx-6 mt-3 w-auto shrink-0">
+              <AlertTriangle className="h-4 w-4" />
+              <AlertDescription className="ml-2">
+                <span className="font-medium">{t('common.mapValidationErrorDialog.mapSavedWithIssues')}</span> {t('common.mapValidationErrorDialog.intro')}
+              </AlertDescription>
+            </Alert>
+          )}
+          {checkTab === 'problems' && (
+            <div className="space-y-3 flex-1 min-h-0 overflow-y-auto px-6 py-4">
+              <button
+                type="button"
+                className="flex items-center gap-1 text-xs font-medium text-muted-foreground w-full"
+                onClick={() => setScenarioSectionOpen((v) => !v)}
+              >
+                <ChevronDown className={`h-3.5 w-3.5 transition-transform ${scenarioSectionOpen ? '' : '-rotate-90'}`} />
+                {t('layout.toolbar.scenario')}
+              </button>
+              {scenarioSectionOpen && (
+                  <>
+                  {validation.errors.length === 0 && validation.warnings.length === 0 && (
+                    <div className="flex items-center gap-2 text-sm text-green-600">
+                      <CheckCircle className="h-4 w-4" />
+                      {t('layout.toolbar.noIssuesFound')}
+                    </div>
+                  )}
+                  {validation.errors.map((e, i) => (
+                    <Alert key={i} variant="destructive">
+                      <AlertTriangle className="h-4 w-4" />
+                      <AlertDescription className="ml-2">
+                        <span className="font-medium text-xs opacity-70">{e.path}</span>
+                        <br />
+                        {e.message}
+                      </AlertDescription>
+                    </Alert>
+                  ))}
+                  {validation.warnings.map((w, i) => (
+                    <Alert key={i} className="border-yellow-600/50 bg-yellow-50 dark:bg-yellow-950/30">
+                      <AlertTriangle className="h-4 w-4 text-yellow-600 dark:text-yellow-500" />
+                      <AlertDescription className="ml-2">
+                        <span className="font-medium text-xs opacity-70">{w.path}</span>
+                        <br />
+                        {w.message}
+                      </AlertDescription>
+                    </Alert>
+                  ))}
+                </>
+              )}
+              <div className="flex items-center justify-between pt-2 border-t border-border">
+                <button
+                  type="button"
+                  className="flex items-center gap-1 text-xs font-medium text-muted-foreground w-full"
+                  onClick={() => setPlacementSectionOpen((v) => !v)}
+                >
+                  <ChevronDown className={`h-3.5 w-3.5 transition-transform ${placementSectionOpen ? '' : '-rotate-90'}`} />
+                  {t('layout.toolbar.mapPlacementReachability')}
+                </button>
+                {mapPlacementCheck && (mapPlacementCheck.issues.length > 0 || mapPlacementCheck.unreachable.length > 0) && (
+                  <Button size="sm" variant="outline" className="h-6 px-2 text-xs" onClick={handleAutoFixPlacement} disabled={placementAutoFixing}>
+                    {placementAutoFixing ? t('layout.toolbar.fixing') : t('common.mapValidationErrorDialog.autoFix')}
+                  </Button>
+                )}
+              </div>
+              {bulkTargets.objects.length > 0 && (
+                <div className="flex flex-wrap items-center justify-end gap-1.5">
+                  {bulkDelete === null ? (
+                    <>
+                      {bulkTargets.blockers.length > 0 && (
+                        <Button size="sm" variant="outline" className="h-6 px-2 text-xs" onClick={() => setBulkDelete('blockers')}>
+                          <Trash2 className="mr-1 h-3 w-3" />{t('layout.toolbar.deleteAllBlockers', { count: bulkTargets.blockers.length })}
+                        </Button>
+                      )}
+                      <Button size="sm" variant="outline" className="h-6 px-2 text-xs" onClick={() => setBulkDelete('objects')}>
+                        <Trash2 className="mr-1 h-3 w-3" />{t('layout.toolbar.deleteAllObjects', { count: bulkTargets.objects.length })}
+                      </Button>
+                    </>
+                  ) : (
+                    <div className="flex w-full flex-wrap items-center justify-end gap-2 rounded-md border border-destructive/40 bg-destructive/10 px-2 py-1">
+                      <span className="flex-1 text-xs">
+                        {t('layout.toolbar.confirmDeleteObjects', { count: (bulkDelete === 'blockers' ? bulkTargets.blockers : bulkTargets.objects).length })}
+                        {bulkDelete === 'objects' && bulkTargets.objects.some((o) => PLAYER_START_SIDS.has(o.sid)) && (
+                          <> {t('layout.toolbar.confirmDeleteStarts', { count: bulkTargets.objects.filter((o) => PLAYER_START_SIDS.has(o.sid)).length })}</>
+                        )}
+                      </span>
+                      <Button size="sm" variant="destructive" className="h-6 px-2 text-xs" onClick={runBulkDelete}>{t('layout.toolbar.confirmDelete')}</Button>
+                      <Button size="sm" variant="ghost" className="h-6 px-2 text-xs" onClick={() => setBulkDelete(null)}>{t('layout.toolbar.cancelDelete')}</Button>
+                    </div>
+                  )}
+                </div>
+              )}
+              {placementSectionOpen && (
+                <>
+              {!mapPlacementCheck && (
+                <p className="text-xs text-muted-foreground">{t('layout.toolbar.openAMapFileTo')}</p>
+              )}
+              {mapPlacementCheck
+                && mapPlacementCheck.issues.length === 0
+                && mapPlacementCheck.unreachable.length === 0
+                && mapPlacementCheck.isolated.length === 0
+                && mapPlacementCheck.setup.length === 0 && (
+                <div className="flex items-center gap-2 text-sm text-green-600">
+                  <CheckCircle className="h-4 w-4" />
+                  {t('layout.toolbar.noMapPlacementIssuesFound')}
+                </div>
+              )}
+              {mapPlacementCheck?.setup.map((problem, i) => (
+                <Alert
+                  key={`setup-${i}`}
+                  variant="destructive"
+                  className={problem.kind === 'startWithoutSlot' ? 'cursor-pointer hover:opacity-80' : undefined}
+                  onClick={problem.kind === 'startWithoutSlot' ? () => focusOnTile(problem.x, problem.z, problem.node) : undefined}
+                >
+                  <AlertTriangle className="h-4 w-4" />
+                  <AlertDescription className="ml-2">{describePlayerSetupProblem(problem)}</AlertDescription>
+                </Alert>
+              ))}
+              {mapPlacementCheck?.issues.map((issue, i) => (
+                <Alert key={`bounds-entrance-${i}`} variant="destructive" className="cursor-pointer hover:bg-destructive/10" title={t('common.mapValidationErrorDialog.showOnMap')} onClick={() => focusOnTile(issue.x, issue.z, issue.node)}>
+                  <AlertTriangle className="h-4 w-4" />
+                  <AlertDescription className="ml-2 flex items-start gap-2">
+                    <span className="flex-1">{describeMapValidationIssue(issue)}</span>
+                    <IssueDeleteButtons
+                      onDelete={() => deleteFromValidate([{ entityType: 0, id: issue.id }])}
+                      onDeleteBlockers={issue.kind === 'blockedEntrance' ? () => deleteFromValidate(entranceBlockers(issue.id)) : undefined}
+                      blockerCount={issue.kind === 'blockedEntrance' ? entranceBlockers(issue.id).length : 0}
+                    />
+                  </AlertDescription>
+                </Alert>
+              ))}
+              {mapPlacementCheck?.unreachable.map((issue, i) => (
+                <Alert key={`unreachable-${i}`}
+                       className="border-yellow-600/50 bg-yellow-50 dark:bg-yellow-950/30 cursor-pointer hover:bg-yellow-100 dark:hover:bg-yellow-900/40"
+                       onClick={() => focusOnTile(issue.x, issue.z, issue.node)}
+                >
+                  <AlertTriangle className="h-4 w-4 text-yellow-600 dark:text-yellow-500" />
+                  <AlertDescription className="ml-2 flex items-start gap-2">
+                    <span className="flex-1">{describeUnreachablePlacement(issue)}</span>
+                    <IssueDeleteButtons
+                      onDelete={() => deleteFromValidate([{ entityType: issue.entityType, id: issue.id }])}
+                      onDeleteBlockers={() => deleteFromValidate(issue.blockedBy.map((b) => ({ entityType: 0 as const, id: b.id })))}
+                      blockerCount={issue.blockedBy.length}
+                    />
+                  </AlertDescription>
+                </Alert>
+              ))}
+                {mapPlacementCheck && mapPlacementCheck.isolated.length > 0 && (
+                    <>
+                        <p className="text-xs text-muted-foreground">{t('layout.toolbar.notAutoFixableReconnectingIsolated')}</p>
+                        {mapPlacementCheck.isolated.map((issue, i) => (
+                            <Alert
+                                key={`isolated-${i}`}
+                                variant="destructive"
+                                className="cursor-pointer hover:opacity-80"
+                                onClick={() => focusOnTile(issue.x, issue.z, issue.node)}
+                            >
+                                <AlertTriangle className="h-4 w-4" />
+                                <AlertDescription className="ml-2 flex items-start gap-2">
+                                  <span className="flex-1">{describeIsolatedPlayerStart(issue)}</span>
+                                  <IssueDeleteButtons onDelete={() => deleteFromValidate([{ entityType: 0, id: issue.id }])} />
+                                </AlertDescription>
+                            </Alert>
+                        ))}
+                    </>
+                )}
+              </>
+              )}
+              {guardRewards.length > 0 && (
+                <>
+                  <div className="flex items-center justify-between gap-2 border-t border-border pt-2 text-xs font-medium text-muted-foreground">
+                    <span>{t('layout.toolbar.guardRewardSection')}</span>
+                    {guardRewards.some((m) => scaleGuardEdit(m, catalog) !== null) && (
+                      <Button size="sm" variant="outline" className="h-6 px-2 text-xs" title={t('common.mapValidationErrorDialog.scaleAllGuardsTitle')} onClick={scaleAllGuards}>
+                        {t('common.mapValidationErrorDialog.scaleAllGuards')}
+                      </Button>
+                    )}
+                  </div>
+                  {guardRewards.map((m, i) => (
+                    <Alert key={`guard-reward-${i}`}
+                           className="border-yellow-600/50 bg-yellow-50 dark:bg-yellow-950/30 cursor-pointer hover:bg-yellow-100 dark:hover:bg-yellow-900/40"
+                           onClick={() => focusOnTile(m.object.x, m.object.z, m.object.node)}
+                    >
+                      <AlertTriangle className="h-4 w-4 text-yellow-600 dark:text-yellow-500" />
+                      <AlertDescription className="ml-2 flex items-start gap-2">
+                        <span className="flex-1">{describeGuardRewardMismatch(m)}</span>
+                        <span className="flex shrink-0 items-start gap-1">
+                          {scaleGuardEdit(m, catalog) !== null && (
+                            <button type="button" className="rounded px-1 text-xs underline-offset-2 hover:underline" title={t('common.mapValidationErrorDialog.scaleGuardTitle')}
+                                    onClick={(e) => { e.stopPropagation(); scaleGuard(m) }}>
+                              {t('common.mapValidationErrorDialog.scaleGuard')}
+                            </button>
+                          )}
+                          <button type="button" className="rounded p-0.5 hover:bg-destructive/20" title={t('common.mapValidationErrorDialog.deleteObject')}
+                                  onClick={(e) => { e.stopPropagation(); deleteFromValidate([{ entityType: 0, id: m.object.id }]) }}>
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </span>
+                      </AlertDescription>
+                    </Alert>
+                  ))}
+                </>
+              )}
+            </div>
+          )}
+          {checkTab === 'fairness' && hasMap && (
+            <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-6">
+              {!areaState.hasAreas && areaState.cities >= 2 && (
+                <div className="space-y-2 rounded border border-border p-3">
+                  <p className="text-xs text-muted-foreground">{t('layout.toolbar.paintPlayerAreasHint')}</p>
+                  <Button size="sm" onClick={handlePaintPlayerAreas}>{t('layout.toolbar.paintPlayerAreas')}</Button>
+                </div>
+              )}
+              <PlayerBalancePanel balance={fairness} />
+              {fairness && (
+                <Button size="sm" variant="outline" onClick={handleOpenRebalance}>{t('layout.toolbar.rebalance')}</Button>
+              )}
+              <ZoneEconomySection economy={zoneEconomy} />
+              <DecorationBalanceSection decoration={decorationBalance} />
+              <p className="text-xs text-muted-foreground">
+                {t('layout.toolbar.theSameScoreTheRandom')}
+              </p>
+            </div>
+          )}
+          {checkTab === 'stats' && (mapGridOpen && mapContext
+            ? <MapStatsContent context={mapContext} catalog={catalog} />
+            : <StatsContent scenario={scenario} onNavigate={(type, path) => setSelection(type, path)} onCloseRequested={() => setCheckOpen(false)} />)}
         </DraggableDialogContent>
       </Dialog>
 
       <RebalanceDialog open={rebalanceOpen} onOpenChange={setRebalanceOpen} suggestions={rebalancePlan} onRebalance={handleRebalance} />
-
-      {/* Validate dialog */}
-      <Dialog open={validateOpen} onOpenChange={setValidateOpen}>
-        <DraggableDialogContent className="p-0 gap-0" defaultWidth={560} defaultHeight={560} minWidth={380} minHeight={280} storageKey="validation-results">
-          <DraggableDialogDragHandle className="shrink-0 border-b border-border px-6 py-4 pr-10">
-            <DialogTitle>{t('layout.toolbar.validationResults')}</DialogTitle>
-          </DraggableDialogDragHandle>
-          <div className="space-y-3 flex-1 min-h-0 overflow-y-auto px-6 py-4">
-            <button
-              type="button"
-              className="flex items-center gap-1 text-xs font-medium text-muted-foreground w-full"
-              onClick={() => setScenarioSectionOpen((v) => !v)}
-            >
-              <ChevronDown className={`h-3.5 w-3.5 transition-transform ${scenarioSectionOpen ? '' : '-rotate-90'}`} />
-              {t('layout.toolbar.scenario')}
-            </button>
-            {scenarioSectionOpen && (
-                <>
-                {validation.errors.length === 0 && validation.warnings.length === 0 && (
-                  <div className="flex items-center gap-2 text-sm text-green-600">
-                    <CheckCircle className="h-4 w-4" />
-                    {t('layout.toolbar.noIssuesFound')}
-                  </div>
-                )}
-                {validation.errors.map((e, i) => (
-                  <Alert key={i} variant="destructive">
-                    <AlertTriangle className="h-4 w-4" />
-                    <AlertDescription className="ml-2">
-                      <span className="font-medium text-xs opacity-70">{e.path}</span>
-                      <br />
-                      {e.message}
-                    </AlertDescription>
-                  </Alert>
-                ))}
-                {validation.warnings.map((w, i) => (
-                  <Alert key={i} className="border-yellow-600/50 bg-yellow-50 dark:bg-yellow-950/30">
-                    <AlertTriangle className="h-4 w-4 text-yellow-600 dark:text-yellow-500" />
-                    <AlertDescription className="ml-2">
-                      <span className="font-medium text-xs opacity-70">{w.path}</span>
-                      <br />
-                      {w.message}
-                    </AlertDescription>
-                  </Alert>
-                ))}
-              </>
-            )}
-            <div className="flex items-center justify-between pt-2 border-t border-border">
-              <button
-                type="button"
-                className="flex items-center gap-1 text-xs font-medium text-muted-foreground w-full"
-                onClick={() => setPlacementSectionOpen((v) => !v)}
-              >
-                <ChevronDown className={`h-3.5 w-3.5 transition-transform ${placementSectionOpen ? '' : '-rotate-90'}`} />
-                {t('layout.toolbar.mapPlacementReachability')}
-              </button>
-              {mapPlacementCheck && (mapPlacementCheck.issues.length > 0 || mapPlacementCheck.unreachable.length > 0) && (
-                <Button size="sm" variant="outline" className="h-6 px-2 text-xs" onClick={handleAutoFixPlacement} disabled={placementAutoFixing}>
-                  {placementAutoFixing ? t('layout.toolbar.fixing') : t('common.mapValidationErrorDialog.autoFix')}
-                </Button>
-              )}
-            </div>
-            {bulkTargets.objects.length > 0 && (
-              <div className="flex flex-wrap items-center justify-end gap-1.5">
-                {bulkDelete === null ? (
-                  <>
-                    {bulkTargets.blockers.length > 0 && (
-                      <Button size="sm" variant="outline" className="h-6 px-2 text-xs" onClick={() => setBulkDelete('blockers')}>
-                        <Trash2 className="mr-1 h-3 w-3" />{t('layout.toolbar.deleteAllBlockers', { count: bulkTargets.blockers.length })}
-                      </Button>
-                    )}
-                    <Button size="sm" variant="outline" className="h-6 px-2 text-xs" onClick={() => setBulkDelete('objects')}>
-                      <Trash2 className="mr-1 h-3 w-3" />{t('layout.toolbar.deleteAllObjects', { count: bulkTargets.objects.length })}
-                    </Button>
-                  </>
-                ) : (
-                  <div className="flex w-full flex-wrap items-center justify-end gap-2 rounded-md border border-destructive/40 bg-destructive/10 px-2 py-1">
-                    <span className="flex-1 text-xs">
-                      {t('layout.toolbar.confirmDeleteObjects', { count: (bulkDelete === 'blockers' ? bulkTargets.blockers : bulkTargets.objects).length })}
-                      {bulkDelete === 'objects' && bulkTargets.objects.some((o) => PLAYER_START_SIDS.has(o.sid)) && (
-                        <> {t('layout.toolbar.confirmDeleteStarts', { count: bulkTargets.objects.filter((o) => PLAYER_START_SIDS.has(o.sid)).length })}</>
-                      )}
-                    </span>
-                    <Button size="sm" variant="destructive" className="h-6 px-2 text-xs" onClick={runBulkDelete}>{t('layout.toolbar.confirmDelete')}</Button>
-                    <Button size="sm" variant="ghost" className="h-6 px-2 text-xs" onClick={() => setBulkDelete(null)}>{t('layout.toolbar.cancelDelete')}</Button>
-                  </div>
-                )}
-              </div>
-            )}
-            {placementSectionOpen && (
-              <>
-            {!mapPlacementCheck && (
-              <p className="text-xs text-muted-foreground">{t('layout.toolbar.openAMapFileTo')}</p>
-            )}
-            {mapPlacementCheck
-              && mapPlacementCheck.issues.length === 0
-              && mapPlacementCheck.unreachable.length === 0
-              && mapPlacementCheck.isolated.length === 0
-              && mapPlacementCheck.setup.length === 0 && (
-              <div className="flex items-center gap-2 text-sm text-green-600">
-                <CheckCircle className="h-4 w-4" />
-                {t('layout.toolbar.noMapPlacementIssuesFound')}
-              </div>
-            )}
-            {mapPlacementCheck?.setup.map((problem, i) => (
-              <Alert
-                key={`setup-${i}`}
-                variant="destructive"
-                className={problem.kind === 'startWithoutSlot' ? 'cursor-pointer hover:opacity-80' : undefined}
-                onClick={problem.kind === 'startWithoutSlot' ? () => focusOnTile(problem.x, problem.z, problem.node) : undefined}
-              >
-                <AlertTriangle className="h-4 w-4" />
-                <AlertDescription className="ml-2">{describePlayerSetupProblem(problem)}</AlertDescription>
-              </Alert>
-            ))}
-            {mapPlacementCheck?.issues.map((issue, i) => (
-              <Alert key={`bounds-entrance-${i}`} variant="destructive" className="cursor-pointer hover:bg-destructive/10" title={t('common.mapValidationErrorDialog.showOnMap')} onClick={() => focusOnTile(issue.x, issue.z, issue.node)}>
-                <AlertTriangle className="h-4 w-4" />
-                <AlertDescription className="ml-2 flex items-start gap-2">
-                  <span className="flex-1">{describeMapValidationIssue(issue)}</span>
-                  <IssueDeleteButtons
-                    onDelete={() => deleteFromValidate([{ entityType: 0, id: issue.id }])}
-                    onDeleteBlockers={issue.kind === 'blockedEntrance' ? () => deleteFromValidate(entranceBlockers(issue.id)) : undefined}
-                    blockerCount={issue.kind === 'blockedEntrance' ? entranceBlockers(issue.id).length : 0}
-                  />
-                </AlertDescription>
-              </Alert>
-            ))}
-            {mapPlacementCheck?.unreachable.map((issue, i) => (
-              <Alert key={`unreachable-${i}`}
-                     className="border-yellow-600/50 bg-yellow-50 dark:bg-yellow-950/30 cursor-pointer hover:bg-yellow-100 dark:hover:bg-yellow-900/40"
-                     onClick={() => focusOnTile(issue.x, issue.z, issue.node)}
-              >
-                <AlertTriangle className="h-4 w-4 text-yellow-600 dark:text-yellow-500" />
-                <AlertDescription className="ml-2 flex items-start gap-2">
-                  <span className="flex-1">{describeUnreachablePlacement(issue)}</span>
-                  <IssueDeleteButtons
-                    onDelete={() => deleteFromValidate([{ entityType: issue.entityType, id: issue.id }])}
-                    onDeleteBlockers={() => deleteFromValidate(issue.blockedBy.map((b) => ({ entityType: 0 as const, id: b.id })))}
-                    blockerCount={issue.blockedBy.length}
-                  />
-                </AlertDescription>
-              </Alert>
-            ))}
-              {mapPlacementCheck && mapPlacementCheck.isolated.length > 0 && (
-                  <>
-                      <p className="text-xs text-muted-foreground">{t('layout.toolbar.notAutoFixableReconnectingIsolated')}</p>
-                      {mapPlacementCheck.isolated.map((issue, i) => (
-                          <Alert
-                              key={`isolated-${i}`}
-                              variant="destructive"
-                              className="cursor-pointer hover:opacity-80"
-                              onClick={() => focusOnTile(issue.x, issue.z, issue.node)}
-                          >
-                              <AlertTriangle className="h-4 w-4" />
-                              <AlertDescription className="ml-2 flex items-start gap-2">
-                                <span className="flex-1">{describeIsolatedPlayerStart(issue)}</span>
-                                <IssueDeleteButtons onDelete={() => deleteFromValidate([{ entityType: 0, id: issue.id }])} />
-                              </AlertDescription>
-                          </Alert>
-                      ))}
-                  </>
-              )}
-            </>
-            )}
-            {guardRewards.length > 0 && (
-              <>
-                <div className="flex items-center justify-between gap-2 border-t border-border pt-2 text-xs font-medium text-muted-foreground">
-                  <span>{t('layout.toolbar.guardRewardSection')}</span>
-                  {guardRewards.some((m) => scaleGuardEdit(m, catalog) !== null) && (
-                    <Button size="sm" variant="outline" className="h-6 px-2 text-xs" title={t('common.mapValidationErrorDialog.scaleAllGuardsTitle')} onClick={scaleAllGuards}>
-                      {t('common.mapValidationErrorDialog.scaleAllGuards')}
-                    </Button>
-                  )}
-                </div>
-                {guardRewards.map((m, i) => (
-                  <Alert key={`guard-reward-${i}`}
-                         className="border-yellow-600/50 bg-yellow-50 dark:bg-yellow-950/30 cursor-pointer hover:bg-yellow-100 dark:hover:bg-yellow-900/40"
-                         onClick={() => focusOnTile(m.object.x, m.object.z, m.object.node)}
-                  >
-                    <AlertTriangle className="h-4 w-4 text-yellow-600 dark:text-yellow-500" />
-                    <AlertDescription className="ml-2 flex items-start gap-2">
-                      <span className="flex-1">{describeGuardRewardMismatch(m)}</span>
-                      <span className="flex shrink-0 items-start gap-1">
-                        {scaleGuardEdit(m, catalog) !== null && (
-                          <button type="button" className="rounded px-1 text-xs underline-offset-2 hover:underline" title={t('common.mapValidationErrorDialog.scaleGuardTitle')}
-                                  onClick={(e) => { e.stopPropagation(); scaleGuard(m) }}>
-                            {t('common.mapValidationErrorDialog.scaleGuard')}
-                          </button>
-                        )}
-                        <button type="button" className="rounded p-0.5 hover:bg-destructive/20" title={t('common.mapValidationErrorDialog.deleteObject')}
-                                onClick={(e) => { e.stopPropagation(); deleteFromValidate([{ entityType: 0, id: m.object.id }]) }}>
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
-                      </span>
-                    </AlertDescription>
-                  </Alert>
-                ))}
-              </>
-            )}
-          </div>
-        </DraggableDialogContent>
-      </Dialog>
 
       {/* Import feedback dialog */}
       <Dialog open={importFeedbackOpen} onOpenChange={setImportFeedbackOpen}>

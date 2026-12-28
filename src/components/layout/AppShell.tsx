@@ -39,7 +39,6 @@ import { uiSkinOutdated, UI_SKIN_EXTRACTED_EVENT } from '@/lib/ui-skin'
 import { UpdateBanner, RestoreBanner, ThumbnailsBanner, SkinBanner, StoryDraftBanner } from '@/components/common/UpdateBanner'
 import UpdateDialog from '@/components/common/UpdateDialog'
 import UnsavedChangesDialog from '@/components/common/UnsavedChangesDialog'
-import MapValidationErrorDialog from '@/components/common/MapValidationErrorDialog'
 import Toolbar from './Toolbar'
 import ScenarioTree from '@/components/tree/ScenarioTree'
 import EditorPanel from '@/components/editors/EditorPanel'
@@ -47,7 +46,6 @@ import JsonPreview from '@/components/common/JsonPreview'
 import CommandPalette from '@/components/common/CommandPalette'
 import TimelineDialog from '@/components/common/TimelineDialog'
 import QuestFlowDialog from '@/components/common/QuestFlowDialog'
-import StatsDialog from '@/components/common/StatsDialog'
 import DevMenuDialog from '@/components/common/DevMenuDialog'
 import DialogEditor from '@/components/dialogs/DialogEditor'
 import LocalizationDialog from '@/components/dialogs/LocalizationDialog'
@@ -142,7 +140,6 @@ export default function AppShell() {
   const [devMenuOpen,   setDevMenuOpen]   = useState(false)
   const [timelineOpen,  setTimelineOpen]  = useState(false)
   const [diagramOpen,   setDiagramOpen]   = useState(false)
-  const [statsOpen,     setStatsOpen]     = useState(false)
   const [templateOpen,  setTemplateOpen]  = useState(false)
   const [scriptTemplatesOpen, setScriptTemplatesOpen] = useState(false)
   const [storyBuilderOpen, setStoryBuilderOpen] = useState(false)
@@ -779,7 +776,8 @@ export default function AppShell() {
         onSearchOpen={() => setPaletteOpen(true)}
         onTimelineOpen={() => setTimelineOpen(true)}
         onDiagramOpen={() => setDiagramOpen(true)}
-        onStatsOpen={() => setStatsOpen(true)}
+        onStatsUndock={() => handleUndock('stats')}
+        statsUndocked={isUndocked('stats')}
         onTemplateOpen={() => setTemplateOpen(true)}
         onScriptTemplatesOpen={() => setScriptTemplatesOpen(true)}
         onStoryBuilderOpen={() => setStoryBuilderOpen(true)}
@@ -835,7 +833,6 @@ export default function AppShell() {
         onDiscard={() => resolveExitChoice('discard')}
         onCancel={() => resolveExitChoice('cancel')}
       />
-      <MapValidationErrorDialog />
 
       <ThumbnailExtractDialog
         open={thumbnailDialogOpen}
@@ -866,13 +863,6 @@ export default function AppShell() {
         undocked={isUndocked('flow')}
       />
       <DevMenuDialog open={devMenuOpen} onOpenChange={setDevMenuOpen} />
-      <StatsDialog
-        open={statsOpen}
-        onOpenChange={setStatsOpen}
-        onUndock={() => { setStatsOpen(false); handleUndock('stats') }}
-        undocked={isUndocked('stats')}
-        mapGridOpen={mapGridOpen}
-      />
       <DialogEditor />
       <LocalizationDialog />
       <TemplatePickerDialog open={templateOpen} onOpenChange={setTemplateOpen} />

@@ -3180,6 +3180,7 @@
       "importMap": "Импорт карты",
       "importMapFile": "Импортировать файл .map",
       "exportScenarioJSON": "Экспорт JSON сценария",
+      "checkMap": "Проверить карту",
       "validateScenario": "Проверить сценарий",
       "fairness": "Справедливость",
       "checkHowEvenTheMap": "Проверить, насколько карта равна для игроков",

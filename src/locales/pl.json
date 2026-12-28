@@ -3180,6 +3180,7 @@
       "importMap": "Importuj mapę",
       "importMapFile": "Importuj plik .map",
       "exportScenarioJSON": "Eksportuj scenariusz jako JSON",
+      "checkMap": "Sprawdź mapę",
       "validateScenario": "Sprawdź scenariusz",
       "fairness": "Uczciwość",
       "checkHowEvenTheMap": "Sprawdź, jak wyrównana jest mapa między graczami",

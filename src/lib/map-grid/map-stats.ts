@@ -1,6 +1,6 @@
 // ─── Map Grid statistics ──────────────────────────────────────────────────────
 // Real, data-backed counts/percentages for the currently-open .map document —
-// shown by StatsDialog in place of the scenario-JSON stats while the Map Grid
+// shown by the Check map window in place of the scenario-JSON stats while the Map Grid
 // is open. Every category reuses an existing categorization already trusted
 // elsewhere in this codebase (INTERACTABLE_SUBCATEGORY_*, RESOURCE_SIDS/
 // STORAGE_SIDS, buildBlockedTileSet, ROAD_TYPE_NAMES) rather than inventing a
