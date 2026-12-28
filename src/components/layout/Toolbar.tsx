@@ -4,7 +4,7 @@ import { useScenarioStore } from '@/store/useScenarioStore'
 import { useGuideStore } from '@/store/useGuideStore'
 import { useCatalogStore } from '@/store/useCatalogStore'
 import { useMapContextStore } from '@/store/useMapContextStore'
-import { useMapDocumentStore, commitMapIfDirty } from '@/store/useMapDocumentStore'
+import { useMapDocumentStore } from '@/store/useMapDocumentStore'
 import { importScenario } from '@/lib/import'
 import { exportProjectJson, isScenarioEmpty } from '@/lib/export'
 import { exportMapZip } from '@/lib/zip-export'
@@ -187,8 +187,6 @@ export default function Toolbar({
     isDirty,
     panels,
     currentFileName,
-    currentFilePath,
-    sidecarPath,
     mapFilePath,
     mapName,
     dialogs,
@@ -560,42 +558,11 @@ export default function Toolbar({
     }
   }
 
-  // ── Save (Ctrl+S) — writes to known path; for anchored .map projects this is
-  //   the sidecar JSON. Falls back to Save As when no path is known. Also
-  //   commits any pending Map Grid edits (issue #195 follow-up: Save is
-  //   unified — one action for both halves, matching how the .map side no
-  //   longer has its own separate save trigger).
-  const handleSave = async () => {
-    await saveProject()
-    nudgeToPublishIfNeeded()
-  }
-
   // After a Save or Save As the notice (set by nudgeToPublishIfNeeded) says the game still lacks the ZIP, with the way to Publish.
   const publishNudge = useViewBridgeStore((s) => s.publishNudge)
   const setPublishNudge = useViewBridgeStore((s) => s.setPublishNudge)
   const publishNeeded = usePublishNeeded()
   useEffect(() => { if (!publishNeeded) setPublishNudge(false) }, [publishNeeded, setPublishNudge])
-
-  const saveProject = async () => {
-    await commitMapIfDirty(mapFilePath)
-    if (isScenarioEmpty(scenario, dialogs, localization, translations, customHeroes, customMapObjects, customArtifacts, customBuffs)) {
-      markClean()
-      return
-    }
-    const json = exportProjectJson(scenario, mapName, dialogs, localization, translations, customHeroes, customMapObjects, customArtifacts, customBuffs)
-    if (isTauri() && sidecarPath) {
-      await saveToPath(sidecarPath, json)
-      markClean()
-      return
-    }
-    if (isTauri() && currentFilePath) {
-      await saveToPath(currentFilePath, json)
-      markClean()
-      return
-    }
-    // No known path — fall through to Save As
-    await handleExport()
-  }
 
   // ── Save As ───────────────────────────────────────────────────────────────────
   // Always shows a file-save dialog, even when a .map/sidecar path is known —
@@ -698,8 +665,8 @@ export default function Toolbar({
   // Dispatching through a ref that is refreshed on every render removes the dependency
   // array as a correctness requirement, rather than listing four more names that the next
   // new field would miss again.
-  const handlersRef = useRef({ handleNewMapClick, handleGenerateMapClick, handleImport, handleOpenMap, handleLoad, handleImportH3mClick, handleMapFromImageClick, handleSave, handleExport, handleCheckForUpdates, handleOpenRecentEntry })
-  handlersRef.current = { handleNewMapClick, handleGenerateMapClick, handleImport, handleOpenMap, handleLoad, handleImportH3mClick, handleMapFromImageClick, handleSave, handleExport, handleCheckForUpdates, handleOpenRecentEntry }
+  const handlersRef = useRef({ handleNewMapClick, handleGenerateMapClick, handleImport, handleOpenMap, handleLoad, handleImportH3mClick, handleMapFromImageClick, handleExport, handleCheckForUpdates, handleOpenRecentEntry })
+  handlersRef.current = { handleNewMapClick, handleGenerateMapClick, handleImport, handleOpenMap, handleLoad, handleImportH3mClick, handleMapFromImageClick, handleExport, handleCheckForUpdates, handleOpenRecentEntry }
 
   useEffect(() => {
     // Desktop has one Open for maps and scripts; the web build keeps its two (a .json import and a .map import).
@@ -716,7 +683,6 @@ export default function Toolbar({
     }
     const onImportH3m = () => { void handlersRef.current.handleImportH3mClick() }
     const onAiMapSetup = () => { void handlersRef.current.handleMapFromImageClick() }
-    const onSave      = () => { handlersRef.current.handleSave() }
     const onSaveAs    = () => { handlersRef.current.handleExport() }
 
     const onAbout   = () => { setAboutOpen(true) }
@@ -736,7 +702,6 @@ export default function Toolbar({
     window.addEventListener('oe:open-recent-file', onOpenRecentFile)
     window.addEventListener('oe:import-h3m', onImportH3m)
     window.addEventListener('oe:ai-map-setup', onAiMapSetup)
-    window.addEventListener('oe:save',       onSave)
     window.addEventListener('oe:save-as',    onSaveAs)
     return () => {
       window.removeEventListener('oe:about',         onAbout)
@@ -752,7 +717,6 @@ export default function Toolbar({
       window.removeEventListener('oe:open-recent-file', onOpenRecentFile)
       window.removeEventListener('oe:import-h3m', onImportH3m)
       window.removeEventListener('oe:ai-map-setup', onAiMapSetup)
-      window.removeEventListener('oe:save',       onSave)
       window.removeEventListener('oe:save-as',    onSaveAs)
     }
   }, [])
