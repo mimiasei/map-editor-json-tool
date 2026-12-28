@@ -4,6 +4,7 @@ import { useScenarioStore } from '@/store/useScenarioStore'
 import { useGuideStore } from '@/store/useGuideStore'
 import { useCatalogStore } from '@/store/useCatalogStore'
 import { useMapContextStore } from '@/store/useMapContextStore'
+import GameArtworkDialog from '@/components/common/GameArtworkDialog'
 import { StatsContent, MapStatsContent } from '@/components/common/StatsContent'
 import UndockButton from '@/components/panels/UndockButton'
 import { useMapDocumentStore } from '@/store/useMapDocumentStore'
@@ -260,6 +261,7 @@ export default function Toolbar({
   const [importWarnings,      setImportWarnings]      = useState<string[]>([])
   const [importFeedbackOpen,  setImportFeedbackOpen]  = useState(false)
   const [thumbnailDialogOpen, setThumbnailDialogOpen] = useState(false)
+  const [artworkOpen, setArtworkOpen] = useState(false)
   const [themeEditorOpen,     setThemeEditorOpen]     = useState(false)
   const [publishOpen,         setPublishOpen]         = useState(false)
   const [updateChecking,      setUpdateChecking]      = useState(false)
@@ -1202,9 +1204,9 @@ export default function Toolbar({
               {isTauri() && (
                 <>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={() => setTimeout(() => setThumbnailDialogOpen(true), 0)}>
+                  <DropdownMenuItem onClick={() => setTimeout(() => setArtworkOpen(true), 0)}>
                     <ImageIcon className="h-4 w-4 mr-2" />
-                    {t('layout.toolbar.menu.extractThumbnails')}
+                    {t('layout.toolbar.menu.gameArtwork')}
                     {/* Stays visible after the banner is dismissed, so the cue remains
                         findable without nagging. */}
                     {pendingIcons > 0 && (
@@ -1212,10 +1214,6 @@ export default function Toolbar({
                         {pendingIcons}
                       </Badge>
                     )}
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => setTimeout(() => window.dispatchEvent(new Event('oe:render-objects-open')), 0)}>
-                    <ImageIcon className="h-4 w-4 mr-2" />
-                    {t('layout.toolbar.menu.renderObjectImages')}
                   </DropdownMenuItem>
                   <DropdownMenuItem onClick={() => setTimeout(handleImportH3mClick, 0)}>
                     <FileInput className="h-4 w-4 mr-2" />
@@ -1689,6 +1687,17 @@ export default function Toolbar({
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* Game artwork: thumbnails, object images and the game skin in one list (Tauri only) */}
+      {isTauri() && (
+        <GameArtworkDialog
+          open={artworkOpen}
+          onOpenChange={setArtworkOpen}
+          pendingIcons={pendingIcons}
+          onOpenThumbnails={() => setThumbnailDialogOpen(true)}
+          onOpenObjectImages={() => window.dispatchEvent(new Event('oe:render-objects-open'))}
+        />
+      )}
 
       {/* Thumbnail extract dialog (Tauri only) */}
       {isTauri() && (
