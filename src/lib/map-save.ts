@@ -3,9 +3,14 @@
 // can be applied to whatever container is currently held in memory
 // (`useMapDocumentStore`) without touching disk at all, and disk is only
 // ever touched by an explicit Save. `applyMapEdit` and `writeMapChunks`
-// below are the two halves of the old one-shot read-apply-write (issue #120): the
-// verify-before-commit rigor is unchanged, it now verifies against an in-memory
-// container instead of a freshly-read one.
+// below are exactly the two halves `saveMapFile` (issue #120's original
+// "does the game accept a repacked map" test feature) used to do as one
+// atomic disk-read-then-disk-write operation — the verify-before-commit
+// rigor is unchanged, it just now verifies against an in-memory container
+// instead of a freshly-read one. `saveMapFile` itself survives as a thin
+// read-apply-write wrapper, since Toolbar.tsx's debug "re-save unchanged"
+// menu item (issue #120's original no-op-repack test) still needs exactly
+// that one-shot shape and has nothing to do with this feature.
 
 import { readBinaryFile, writeBinaryFile, checkFileExists } from '@/lib/native-fs'
 import type { ScenarioFile } from '@/types/scenario'
@@ -15,6 +20,7 @@ import {
   buildMapContainer,
   embedScenarioInContainer,
   gzipBytes,
+  gunzipBytes,
   renameEntitySid,
   upsertPropsName,
   upsertPropEntities,
@@ -1080,4 +1086,25 @@ export async function writeMapChunks(mapFilePath: string, container: MapContaine
   }
 
   return { backupPath, backupCreated, bytesWritten: gzipped.length }
+}
+
+/**
+ * Read `.map` at `mapFilePath`, apply one edit (or, with no `edit`, just a
+ * no-op "re-save unchanged" control action — same write path, zero semantic
+ * changes, used to isolate whether re-packing itself is accepted by the
+ * game), and write the result — the one-shot read+apply+write combination
+ * `applyMapEdit`/`writeMapChunks` split apart. Kept only for Toolbar.tsx's
+ * debug "Re-save map (no changes)" menu item (issue #120's original test);
+ * everything else should hold its own `MapContainer` in memory
+ * (`useMapDocumentStore`) and call `applyMapEdit`/`writeMapChunks` directly.
+ */
+export async function saveMapFile(mapFilePath: string, edit?: MapSaveEdit): Promise<MapSaveResult & { newId?: number }> {
+  const originalBuffer = await readBinaryFile(mapFilePath)
+  if (!originalBuffer) throw new Error(`Could not read "${mapFilePath}"`)
+  const decompressed = await gunzipBytes(new Uint8Array(originalBuffer))
+  const container = readMapContainer(decompressed)
+
+  const { container: editedContainer, newId } = applyMapEdit(container, edit)
+  const result = await writeMapChunks(mapFilePath, editedContainer)
+  return { ...result, newId }
 }

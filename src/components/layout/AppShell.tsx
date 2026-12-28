@@ -445,7 +445,12 @@ export default function AppShell() {
   // ── Save helper (used by Ctrl+S and native menu) ─────────────────────────────
   // issue #195 follow-up: Save is unified — also commits any pending Map
   // Grid edit, and skips creating a sidecar .json when the scenario has no
-  // real content.
+  // real content. Was previously missing customHeroes/customMapObjects/
+  // customArtifacts/customBuffs (dropped silently on every native-menu/
+  // Ctrl+S save — Toolbar.tsx's own handleSave, unreachable dead code since
+  // nothing ever dispatches 'oe:save', had the correct/complete version) and
+  // the sidecarPath branch a .map-anchored project needs — both fixed here
+  // while unifying, matching Toolbar.tsx's own logic exactly.
   // commitMapWithPathPrompt (map-file.ts) additionally prompts for a save
   // location the very first time a never-saved-to-disk .map document (e.g.
   // one just created via New Map) is committed — plain Save's first real
