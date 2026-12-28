@@ -146,7 +146,7 @@ export default function StartScreen() {
             <h2 className={H2}>{t('startScreen.createTitle')}</h2>
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {desktop && <CreateCard icon={<FilePlus />} title={t('layout.toolbar.newMap')} text={t('startScreen.newMapText')} action={t('startScreen.startBlank')} tour="new-map" onClick={() => fire('oe:new-map')} />}
-              {desktop && <CreateCard icon={<Dices />} title={t('common.generateRandomMapDialog.generateRandomMap')} text={t('startScreen.randomText')} action={t('startScreen.openGenerator')} tour="random-map" onClick={() => fire('oe:random-map')} />}
+              <CreateCard icon={<Dices />} title={t('common.generateRandomMapDialog.generateRandomMap')} text={t('startScreen.randomText')} action={t('startScreen.openGenerator')} tour="random-map" onClick={() => fire('oe:random-map')} />
               {desktop && <CreateCard icon={<AiMagic />} title={t('layout.toolbar.menu.mapFromImage')} text={t('startScreen.aiText')} action={t('startScreen.openAiSetup')} onClick={() => fire('oe:ai-map-setup')} />}
             </div>
           </section>

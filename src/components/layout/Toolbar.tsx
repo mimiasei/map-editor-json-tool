@@ -931,14 +931,12 @@ export default function Toolbar({
               onClick={handleOpenMap}
             />
           )}
-          {isTauri() && (
-            <ToolButton
-              icon={<Dices className="h-3.5 w-3.5" />}
-              label={t('common.generateRandomMapDialog.generateRandomMap')}
-              data-tour="random-map"
-              onClick={handleGenerateMapClick}
-            />
-          )}
+          <ToolButton
+            icon={<Dices className="h-3.5 w-3.5" />}
+            label={t('common.generateRandomMapDialog.generateRandomMap')}
+            data-tour="random-map"
+            onClick={handleGenerateMapClick}
+          />
           {isTauri() && (
             <ToolButton
               icon={<AiMagic className="h-3.5 w-3.5" />}
@@ -1184,12 +1182,10 @@ export default function Toolbar({
                 </>
               )}
 
-              {isTauri() && (
-                <DropdownMenuItem onClick={() => setTimeout(() => useViewBridgeStore.getState().openH3Mapping(), 0)}>
-                  <LayoutGrid className="h-4 w-4 mr-2" />
-                  {t('layout.toolbar.menu.h3ObjectMapping')}
-                </DropdownMenuItem>
-              )}
+              <DropdownMenuItem onClick={() => setTimeout(() => useViewBridgeStore.getState().openH3Mapping(), 0)}>
+                <LayoutGrid className="h-4 w-4 mr-2" />
+                {t('layout.toolbar.menu.h3ObjectMapping')}
+              </DropdownMenuItem>
 
               <DropdownMenuSeparator />
 
