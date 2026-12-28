@@ -44,8 +44,7 @@ import ScenarioTree from '@/components/tree/ScenarioTree'
 import EditorPanel from '@/components/editors/EditorPanel'
 import JsonPreview from '@/components/common/JsonPreview'
 import CommandPalette from '@/components/common/CommandPalette'
-import TimelineDialog from '@/components/common/TimelineDialog'
-import QuestFlowDialog from '@/components/common/QuestFlowDialog'
+import QuestOverviewDialog, { type QuestOverviewTab } from '@/components/common/QuestOverviewDialog'
 import DevMenuDialog from '@/components/common/DevMenuDialog'
 import DialogEditor from '@/components/dialogs/DialogEditor'
 import LocalizationDialog from '@/components/dialogs/LocalizationDialog'
@@ -138,8 +137,8 @@ export default function AppShell() {
 
   const [paletteOpen,   setPaletteOpen]   = useState(false)
   const [devMenuOpen,   setDevMenuOpen]   = useState(false)
-  const [timelineOpen,  setTimelineOpen]  = useState(false)
-  const [diagramOpen,   setDiagramOpen]   = useState(false)
+  const [overviewOpen,  setOverviewOpen]  = useState(false)
+  const [overviewTab,   setOverviewTab]   = useState<QuestOverviewTab>('timeline')
   const [templateOpen,  setTemplateOpen]  = useState(false)
   const [scriptTemplatesOpen, setScriptTemplatesOpen] = useState(false)
   const [storyBuilderOpen, setStoryBuilderOpen] = useState(false)
@@ -774,8 +773,7 @@ export default function AppShell() {
     <div data-app-root className="relative flex h-screen flex-col overflow-hidden bg-[var(--app-background)] dark:bg-background">
       <Toolbar
         onSearchOpen={() => setPaletteOpen(true)}
-        onTimelineOpen={() => setTimelineOpen(true)}
-        onDiagramOpen={() => setDiagramOpen(true)}
+        onQuestOverviewOpen={() => setOverviewOpen(true)}
         onStatsUndock={() => handleUndock('stats')}
         statsUndocked={isUndocked('stats')}
         onTemplateOpen={() => setTemplateOpen(true)}
@@ -850,17 +848,13 @@ export default function AppShell() {
         startup={renderDialogStartup}
       />
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
-      <TimelineDialog
-        open={timelineOpen}
-        onOpenChange={setTimelineOpen}
-        onUndock={() => { setTimelineOpen(false); handleUndock('timeline') }}
-        undocked={isUndocked('timeline')}
-      />
-      <QuestFlowDialog
-        open={diagramOpen}
-        onOpenChange={setDiagramOpen}
-        onUndock={() => { setDiagramOpen(false); handleUndock('flow') }}
-        undocked={isUndocked('flow')}
+      <QuestOverviewDialog
+        open={overviewOpen}
+        onOpenChange={setOverviewOpen}
+        tab={overviewTab}
+        onTabChange={setOverviewTab}
+        onUndock={(tab) => { setOverviewOpen(false); handleUndock(tab) }}
+        undocked={{ timeline: isUndocked('timeline'), flow: isUndocked('flow') }}
       />
       <DevMenuDialog open={devMenuOpen} onOpenChange={setDevMenuOpen} />
       <DialogEditor />

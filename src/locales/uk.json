@@ -3181,6 +3181,8 @@
       "importMapFile": "Імпортувати файл .map",
       "exportScenarioJSON": "Експортувати JSON сценарію",
       "checkMap": "Перевірити мапу",
+      "questOverview": "Огляд завдань",
+      "questOverviewTitle": "Часова шкала подій і схема завдань",
       "addFromTemplate": "Додати із шаблону",
       "addFromTemplateTitle": "Готові скрипти, історії та приклади проєктів",
       "otherWaysToStart": "Інші способи почати мапу",

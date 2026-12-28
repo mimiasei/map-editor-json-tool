@@ -1,22 +1,16 @@
 import { useMemo, useState } from 'react'
-import { useScenarioStore } from '@/store/useScenarioStore'
 import {
   buildTimeline,
   TIMELINE_CATEGORIES,
   type TimelineCategory,
   type TimelineEntry,
 } from '@/lib/timeline'
-import { Dialog, DialogTitle } from '@/components/ui/dialog'
-import {
-  DraggableDialogContent,
-  DraggableDialogDragHandle,
-} from '@/components/common/DraggableDialogContent'
+import { DraggableDialogDragHandle } from '@/components/common/DraggableDialogContent'
 import { Badge } from '@/components/ui/badge'
 import { Switch } from '@/components/ui/switch'
 import { Label } from '@/components/ui/label'
 import { Clock, Hash, Zap, Shuffle, Repeat2 } from '@/components/ui/icons'
 import type { ScenarioFile, SelectionType } from '@/types/scenario'
-import UndockButton from '@/components/panels/UndockButton'
 import { useTranslation } from 'react-i18next'
 
 // ─── Category icons ───────────────────────────────────────────────────────────
@@ -216,53 +210,5 @@ export function TimelineContent({ scenario, onSelect, closeOnNav, onCloseRequest
         </div>
       </div>
     </>
-  )
-}
-
-// ─── Dialog (docked) ──────────────────────────────────────────────────────────
-
-interface TimelineDialogProps {
-  open: boolean
-  onOpenChange: (open: boolean) => void
-  /** Called when the user clicks the undock button. Tauri-only. */
-  onUndock?: () => void
-  /** True while the panel is already open in a separate window. */
-  undocked?: boolean
-}
-
-export default function TimelineDialog({ open, onOpenChange, onUndock, undocked }: TimelineDialogProps) {
-  const { t } = useTranslation()
-  const { scenario, setSelection } = useScenarioStore()
-
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DraggableDialogContent
-        className="p-0 gap-0 overflow-hidden"
-        defaultWidth={900}
-        defaultHeight={600}
-        minWidth={600}
-        minHeight={400}
-        storageKey="timeline"
-        onCloseAutoFocus={(e) => e.preventDefault()}
-      >
-        <DialogTitle className="sr-only">{t('common.timelineDialog.eventTimeline')}</DialogTitle>
-
-        {/* UndockButton — stop propagation so clicking it doesn't start a drag */}
-        {onUndock && (
-          <div
-            className="group absolute top-3 right-10 z-40"
-            onPointerDown={(e) => e.stopPropagation()}
-          >
-            <UndockButton panelId="timeline" onUndock={onUndock} disabled={undocked} />
-          </div>
-        )}
-
-        <TimelineContent
-          scenario={scenario}
-          onSelect={(type, path) => setSelection(type, path)}
-          onCloseRequested={() => onOpenChange(false)}
-        />
-      </DraggableDialogContent>
-    </Dialog>
   )
 }

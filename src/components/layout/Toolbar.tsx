@@ -65,7 +65,6 @@ import { AiMagic,
   Undo2,
   Redo2,
   Search,
-  CalendarClock,
   Workflow,
   Languages,
   Package,
@@ -117,8 +116,7 @@ import { useTranslation } from 'react-i18next'
 
 interface ToolbarProps {
   onSearchOpen?: () => void
-  onTimelineOpen?: () => void
-  onDiagramOpen?: () => void
+  onQuestOverviewOpen?: () => void
   /** Opens the Statistics panel in its own window (desktop). */
   onStatsUndock?: () => void
   statsUndocked?: boolean
@@ -171,8 +169,7 @@ type CheckTab = 'problems' | 'fairness' | 'stats'
 
 export default function Toolbar({
   onSearchOpen,
-  onTimelineOpen,
-  onDiagramOpen,
+  onQuestOverviewOpen,
   onStatsUndock,
   statsUndocked,
   onTemplateOpen,
@@ -1070,14 +1067,10 @@ export default function Toolbar({
             />
           )}
           <ToolButton
-            icon={<CalendarClock className="h-3.5 w-3.5" />}
-            label={t('common.timelineDialog.eventTimeline')}
-            onClick={onTimelineOpen}
-          />
-          <ToolButton
             icon={<Workflow className="h-3.5 w-3.5" />}
-            label={t('common.questFlowDialog.questFlowDiagram')}
-            onClick={onDiagramOpen}
+            label={t('layout.toolbar.questOverview')}
+            title={t('layout.toolbar.questOverviewTitle')}
+            onClick={onQuestOverviewOpen}
           />
           </>
           )}

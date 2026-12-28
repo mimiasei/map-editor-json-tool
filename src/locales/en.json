@@ -3115,6 +3115,8 @@
       "importMapFile": "Import .map file",
       "exportScenarioJSON": "Export scenario JSON",
       "checkMap": "Check map",
+      "questOverview": "Quest overview",
+      "questOverviewTitle": "Event timeline and quest flow diagram",
       "addFromTemplate": "Add from template",
       "addFromTemplateTitle": "Ready-made scripts, stories and example projects",
       "otherWaysToStart": "Other ways to start a map",
