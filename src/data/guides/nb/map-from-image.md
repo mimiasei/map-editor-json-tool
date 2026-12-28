@@ -24,7 +24,7 @@ Velg navn, størrelse og grunn i landet, og klikk **Opprett**. Det nye kartet ha
 
 ## Mal og fullfør {#finish}
 
-Mal biomer, innsjøer, elver, veier og byer (én spillerby per spiller, **Tilfeldig by**-objekter for nøytrale). Åpne så **Generer på kartet** og klikk **Fullfør kartet** med **Malt kart** avkrysset. Det utleder sonene fra byene og landmassene, binder landmasser som havet skiller sammen med portaler, gir hver spillerby en helt og fyller skog- og fjellområdene som er lest fra bildet. Ikke testet i spillet.
+Mal biomer, innsjøer, elver, veier, byer (én spillerby per spiller, **Tilfeldig by**-objekter for nøytrale) og skog- og fjellområder med **Regioner**. Åpne så **Generer på kartet** og klikk **Fullfør kartet** med **Malt kart** avkrysset. Det utleder sonene fra byene og landmassene, binder landmasser som havet skiller sammen med portaler, gir hver spillerby en helt og fyller de markerte områdene. Ikke testet i spillet.
 
 ## Fyll former {#fills}
 
@@ -34,7 +34,7 @@ Mal biomer, innsjøer, elver, veier og byer (én spillerby per spiller, **Tilfel
 - **Pensel** maler der en form ikke har omriss; **By** setter en spillers by eller en nøytral by.
 - **Angre** går tilbake (20 steg); **Fjern alle fyllinger** tømmer laget.
 - **Fyll automatisk** gjetter grunntyper, skoger, fjell og byer ut fra fargene i bildet (nøyaktig hvis det bruker fargene i tegnforklaringen); rediger resultatet, eller **Angre**. Musehjulet zoomer bildet.
-- **Opprett** leser så fyllingene: grunntyper, innsjøer og byer, med soner og portaler mellom landmasser. Skog- og fjellfyllinger blir fyllhint. Ikke testet i spillet.
+- **Opprett** leser så fyllingene: grunntyper, innsjøer og byer, med soner og portaler mellom landmasser. Skog- og fjellfyllinger blir Regioner-hint. Ikke testet i spillet.
 
 ## Beskriv først, form så {#plan-here}
 
