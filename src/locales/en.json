@@ -3115,6 +3115,7 @@
       "importMapFile": "Import .map file",
       "exportScenarioJSON": "Export scenario JSON",
       "checkMap": "Check map",
+      "otherWaysToStart": "Other ways to start a map",
       "validateScenario": "Validate scenario",
       "fairness": "Fairness",
       "checkHowEvenTheMap": "Check how even the map is between players",

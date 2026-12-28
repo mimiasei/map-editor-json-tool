@@ -3181,6 +3181,7 @@
       "importMapFile": "Імпортувати файл .map",
       "exportScenarioJSON": "Експортувати JSON сценарію",
       "checkMap": "Перевірити мапу",
+      "otherWaysToStart": "Інші способи почати мапу",
       "validateScenario": "Перевірити сценарій",
       "fairness": "Справедливість",
       "checkHowEvenTheMap": "Перевірте, наскільки мапа рівна для гравців",

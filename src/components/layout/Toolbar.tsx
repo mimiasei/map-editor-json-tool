@@ -961,14 +961,44 @@ export default function Toolbar({
         <div className="flex items-center gap-0.5">
           {mapView ? (
             <>
+          {/* One New map button: the click starts a blank map; the chevron lists the other ways to start one. */}
           {isTauri() && (
-            <ToolButton
-              icon={<FilePlus className="h-3.5 w-3.5" />}
-              label={t('layout.toolbar.newMap')}
-              title={t('layout.toolbar.createANewBlankMap')}
-              data-tour="new-map"
-              onClick={handleNewMapClick}
-            />
+            <div className="flex items-center">
+              <ToolButton
+                icon={<FilePlus className="h-3.5 w-3.5" />}
+                label={t('layout.toolbar.newMap')}
+                title={t('layout.toolbar.createANewBlankMap')}
+                data-tour="new-map"
+                onClick={handleNewMapClick}
+              />
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button
+                    type="button"
+                    data-tour="new-map-more"
+                    aria-label={t('layout.toolbar.otherWaysToStart')}
+                    title={t('layout.toolbar.otherWaysToStart')}
+                    className="flex h-7 w-5 items-center justify-center rounded text-muted-foreground hover:bg-accent hover:text-foreground"
+                  >
+                    <ChevronDown className="h-3.5 w-3.5" />
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start">
+                  <DropdownMenuItem onClick={() => setTimeout(handleGenerateMapClick, 0)}>
+                    <Dices className="h-4 w-4 mr-2" />
+                    {t('common.generateRandomMapDialog.generateRandomMap')}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setTimeout(handleMapFromImageClick, 0)}>
+                    <AiMagic className="h-4 w-4 mr-2" />
+                    {t('layout.toolbar.menu.mapFromImage')}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setTimeout(handleImportH3mClick, 0)}>
+                    <Import className="h-4 w-4 mr-2" />
+                    {t('layout.toolbar.menu.importH3Map')}
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
           )}
           {!isTauri() && (
             <ToolButton
@@ -978,24 +1008,12 @@ export default function Toolbar({
               onClick={handleOpenMap}
             />
           )}
-          <ToolButton
-            icon={<Dices className="h-3.5 w-3.5" />}
-            label={t('common.generateRandomMapDialog.generateRandomMap')}
-            data-tour="random-map"
-            onClick={handleGenerateMapClick}
-          />
-          {isTauri() && (
+          {!isTauri() && (
             <ToolButton
-              icon={<AiMagic className="h-3.5 w-3.5" />}
-              label={t('layout.toolbar.menu.mapFromImage')}
-              onClick={handleMapFromImageClick}
-            />
-          )}
-          {isTauri() && (
-            <ToolButton
-              icon={<Import className="h-3.5 w-3.5" />}
-              label={t('layout.toolbar.menu.importH3Map')}
-              onClick={handleImportH3mClick}
+              icon={<Dices className="h-3.5 w-3.5" />}
+              label={t('common.generateRandomMapDialog.generateRandomMap')}
+              data-tour="random-map"
+              onClick={handleGenerateMapClick}
             />
           )}
           {hasMap && !startScreenOpen && (
