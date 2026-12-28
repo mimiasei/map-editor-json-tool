@@ -1460,8 +1460,7 @@
       "h3Map": "Carte Heroes 3",
       "image": "Image",
       "text": "Texte",
-      "zipArchive": "Archive ZIP",
-      "imageMapping": "Correspondance Image2Map"
+      "zipArchive": "Archive ZIP"
     },
     "fileDialogs": {
       "saveMap": "Sauvegarder la carte"
@@ -1660,41 +1659,6 @@
       "roadBonus2": "Route 2, économie %",
       "diagonalFactor": "Facteur diagonal",
       "reset": "Réinitialiser"
-    },
-    "imageColorMappingDialog": {
-      "mapImageColorsToThe": "Associer les couleurs de l'image à la carte",
-      "colorsAreReducedToAt": "Les couleurs sont réduites à {{colorLimit}} au maximum avant l'association. Les couleurs non associées sont ignorées.",
-      "loadedImage": "Image chargée",
-      "loadedSource": "Source chargée",
-      "quantizedPreviewColors": "Aperçu quantifié ({{colorLimit}} couleurs)",
-      "reduceColors": "Réduire les couleurs :",
-      "8Colors": "8 couleurs",
-      "16Colors": "16 couleurs",
-      "32Colors": "32 couleurs",
-      "ignoreThisColor": "Ignorer cette couleur",
-      "water": "Eau : {{name}}",
-      "loadMapping": "Charger une association",
-      "saveMapping": "Enregistrer l'association",
-      "paintMappedColors": "Peindre les couleurs associées",
-      "sizeSummary": "{{name}} · {{w}} × {{h}} pixels → {{sx}} × {{sz}} cases de carte",
-      "colorTiles": "{{n}} cases",
-      "scaledToMap": "L'image est d'abord mise à l'échelle de la carte ; les nombres ci-dessous sont des cases de la carte.",
-      "aspectWarning": "L'image fait {{iw}} × {{ih}} et la carte {{sx}} × {{sz}} cases : elle sera étirée.",
-      "upscaleWarning": "L'image est plus petite que la carte : ses pixels sont agrandis en cases entières.",
-      "mappingLoaded": "{{matched}} couleurs enregistrées sur {{total}} correspondent à cette image.",
-      "suggestMapping": "Proposer d'après les couleurs du terrain",
-      "fillFromNearest": "Remplir les couleurs ignorées avec la couleur associée la plus proche",
-      "terrainOption": "Terrain : {{name}}",
-      "cannotReadPixels": "Impossible de lire les pixels de l'image.",
-      "invalidMappingFile": "Fichier d'association Image2Map non valide.",
-      "quantizedAlt": "Quantifiée en {{colorLimit}} couleurs",
-      "decorationGroup": "Décors (variante aléatoire)",
-      "decorationOption": "Décor : {{name}}",
-      "biomes": "Biomes :",
-      "variantsCount": "Variantes : {{n}}",
-      "noVariants": "Aucun objet pour ce choix.",
-      "enlargePreview": "Agrandir l'aperçu",
-      "previewHoverHint": "Survolez l'image pour voir le nombre de cases de chaque couleur."
     },
     "mapGameSettingsDialog": {
       "mapSettings": "Paramètres de la carte",
@@ -2368,8 +2332,6 @@
         "shapeFreehand": "Main levée"
       },
       "confirm": "Confirmer",
-      "imageMap": "Carte d'image",
-      "loadAnImageAndMap": "Charge une image et associe ses couleurs à des éléments de terrain, d'eau, de forêt ou de montagne",
       "mode": "Mode :",
       "dragToPaintTileBy": "Glissez pour peindre case par case",
       "dragARectangleShiftSquare": "Glissez un rectangle — Maj = carré, Alt = depuis le centre",

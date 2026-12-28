@@ -1434,8 +1434,7 @@
       "h3Map": "Heroes 3 Map",
       "image": "Image",
       "text": "Text",
-      "zipArchive": "ZIP Archive",
-      "imageMapping": "Image2Map mapping"
+      "zipArchive": "ZIP Archive"
     },
     "fileDialogs": {
       "saveMap": "Save map"
@@ -1632,41 +1631,6 @@
       "roadBonus2": "Road 2, saving %",
       "diagonalFactor": "Diagonal factor",
       "reset": "Reset"
-    },
-    "imageColorMappingDialog": {
-      "mapImageColorsToThe": "Map image colors to the map",
-      "colorsAreReducedToAt": "Colors are reduced to at most {{colorLimit}} colors before mapping. Unmapped colors are ignored.",
-      "loadedImage": "Loaded image",
-      "loadedSource": "Loaded source",
-      "quantizedPreviewColors": "Quantized preview ({{colorLimit}} colors)",
-      "reduceColors": "Reduce colors:",
-      "8Colors": "8 colors",
-      "16Colors": "16 colors",
-      "32Colors": "32 colors",
-      "ignoreThisColor": "Ignore this color",
-      "water": "Water: {{name}}",
-      "loadMapping": "Load mapping",
-      "saveMapping": "Save mapping",
-      "paintMappedColors": "Paint mapped colors",
-      "sizeSummary": "{{name}} · {{w}} × {{h}} pixels → {{sx}} × {{sz}} map tiles",
-      "colorTiles": "{{n}} tiles",
-      "scaledToMap": "The image is scaled to the map size first, so the counts below are map tiles.",
-      "aspectWarning": "The image is {{iw}} × {{ih}} but the map is {{sx}} × {{sz}} tiles, so it will be stretched.",
-      "upscaleWarning": "The image is smaller than the map, so its pixels are enlarged to whole tiles.",
-      "mappingLoaded": "{{matched}} of {{total}} saved colors matched this image.",
-      "suggestMapping": "Suggest from terrain colors",
-      "fillFromNearest": "Fill ignored colors from the nearest mapped color",
-      "terrainOption": "Terrain: {{name}}",
-      "cannotReadPixels": "Could not read the image pixels.",
-      "invalidMappingFile": "Not a valid Image2Map mapping file.",
-      "quantizedAlt": "Quantized to {{colorLimit}} colors",
-      "decorationGroup": "Decorations (random variant)",
-      "decorationOption": "Decoration: {{name}}",
-      "biomes": "Biomes:",
-      "variantsCount": "Variants: {{n}}",
-      "noVariants": "No objects for this choice.",
-      "enlargePreview": "Enlarge preview",
-      "previewHoverHint": "Hover over the image to see how many tiles each color covers."
     },
     "mapGameSettingsDialog": {
       "mapSettings": "Map settings",
@@ -2352,8 +2316,6 @@
         "shapeFreehand": "Freehand"
       },
       "confirm": "Confirm",
-      "imageMap": "Image map",
-      "loadAnImageAndMap": "Load an image and map its colors to terrain, water, forest, or mountain assets",
       "mode": "Mode:",
       "dragToPaintTileBy": "Drag to paint tile by tile",
       "dragARectangleShiftSquare": "Drag a rectangle — Shift=square, Alt=from center",

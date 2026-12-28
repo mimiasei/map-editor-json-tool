@@ -1494,8 +1494,7 @@
       "h3Map": "Мапа Heroes 3",
       "image": "Зображення",
       "text": "Текст",
-      "zipArchive": "ZIP-архів",
-      "imageMapping": "Відповідність Image2Map"
+      "zipArchive": "ZIP-архів"
     },
     "fileDialogs": {
       "saveMap": "Зберегти мапу"
@@ -1696,41 +1695,6 @@
       "roadBonus2": "Дорога 2, економія %",
       "diagonalFactor": "Коефіцієнт діагоналі",
       "reset": "Скинути"
-    },
-    "imageColorMappingDialog": {
-      "mapImageColorsToThe": "Відобразити кольори зображення на мапу",
-      "colorsAreReducedToAt": "Кольори зменшуються щонайбільше до {{colorLimit}} перед відображенням. Невідображені кольори ігноруються.",
-      "loadedImage": "Завантажене зображення",
-      "loadedSource": "Завантажене джерело",
-      "quantizedPreviewColors": "Квантований перегляд ({{colorLimit}} кольорів)",
-      "reduceColors": "Зменшити кольори:",
-      "8Colors": "8 кольорів",
-      "16Colors": "16 кольорів",
-      "32Colors": "32 кольори",
-      "ignoreThisColor": "Ігнорувати цей колір",
-      "water": "Вода: {{name}}",
-      "loadMapping": "Завантажити відповідність",
-      "saveMapping": "Зберегти відповідність",
-      "paintMappedColors": "Намалювати відображені кольори",
-      "sizeSummary": "{{name}} · {{w}} × {{h}} пікселів → {{sx}} × {{sz}} тайлів мапи",
-      "colorTiles": "{{n}} клітинок",
-      "scaledToMap": "Спочатку зображення масштабується до розміру мапи, тож числа нижче — клітинки мапи.",
-      "aspectWarning": "Зображення {{iw}} × {{ih}}, а мапа {{sx}} × {{sz}} клітинок, тому його буде розтягнуто.",
-      "upscaleWarning": "Зображення менше за мапу, тож його пікселі збільшуються до цілих клітинок.",
-      "mappingLoaded": "{{matched}} із {{total}} збережених кольорів підійшли до цього зображення.",
-      "suggestMapping": "Запропонувати за кольорами місцевості",
-      "fillFromNearest": "Заповнювати ігноровані кольори найближчим відображеним кольором",
-      "terrainOption": "Ландшафт: {{name}}",
-      "cannotReadPixels": "Не вдалося прочитати пікселі зображення.",
-      "invalidMappingFile": "Недійсний файл відповідності Image2Map.",
-      "quantizedAlt": "Квантовано до {{colorLimit}} кольорів",
-      "decorationGroup": "Декорації (випадковий варіант)",
-      "decorationOption": "Декорація: {{name}}",
-      "biomes": "Біоми:",
-      "variantsCount": "Варіантів: {{n}}",
-      "noVariants": "Для цього вибору немає об’єктів.",
-      "enlargePreview": "Збільшити попередній перегляд",
-      "previewHoverHint": "Наведіть курсор на зображення, щоб побачити, скільки клітинок займає кожен колір."
     },
     "mapGameSettingsDialog": {
       "mapSettings": "Параметри мапи",
@@ -2408,8 +2372,6 @@
         "shapeFreehand": "Від руки"
       },
       "confirm": "Підтвердити",
-      "imageMap": "Мапа зображення",
-      "loadAnImageAndMap": "Завантажте зображення й відобразіть його кольори на ресурси ландшафту, води, лісу чи гір",
       "mode": "Режим:",
       "dragToPaintTileBy": "Перетягніть, щоб малювати тайл за тайлом",
       "dragARectangleShiftSquare": "Перетягніть прямокутник — Shift=квадрат, Alt=від центру",

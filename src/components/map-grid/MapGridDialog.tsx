@@ -161,8 +161,6 @@ import MapGridSettingsDialog, {
   TERRAIN_TEXTURE_STRENGTH,
   saveMapGridSettings,
 } from '@/components/map-grid/MapGridSettingsDialog'
-import { pickFittingSid } from '@/lib/map-grid/image-color-mapping'
-import ImageColorMappingDialog, { type ImageColorMappingResult, type ImportedImage } from '@/components/map-grid/ImageColorMappingDialog'
 import {
     ZoomIn,
     ZoomOut,
@@ -577,15 +575,6 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     // Only a new picture counts: switching the toggle off afterwards must stay off.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [backgroundImageUrl])
-
-  const [imageMappingOpen, setImageMappingOpen] = useState(false)
-  const [imageMappingSource, setImageMappingSource] = useState<ImportedImage | null>(null)
-  const handleLoadImageMapping = async () => {
-    const picked = await openImageFile()
-    if (!picked) return
-    setImageMappingSource(picked)
-    setImageMappingOpen(true)
-  }
 
   // ── Tile index + per-tile primary pick (only for OCCUPIED tiles — a few
   // thousand at most, never the full sizeX*sizeZ space) ──────────────────────
@@ -4590,14 +4579,6 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   // A dialog opened elsewhere (the Toolbar's Validate, Publish, New Map...) ends the tool in use, so no tool toaster stays open behind it.
   const closeToolsRef = useRef<() => void>(() => {})
   closeToolsRef.current = () => { stopAllTools(); stopCopyMode() }
-  // The image map tool lives in the app toolbar's More menu.
-  const imageMapRef = useRef<() => void>(() => {})
-  imageMapRef.current = () => { stopAllTools(); void handleLoadImageMapping() }
-  useEffect(() => {
-    const onImageMap = () => imageMapRef.current()
-    window.addEventListener('oe:image-map', onImageMap)
-    return () => window.removeEventListener('oe:image-map', onImageMap)
-  }, [])
   useEffect(() => {
     const onCloseTools = () => closeToolsRef.current()
     window.addEventListener('oe:close-tools', onCloseTools)
@@ -4878,57 +4859,6 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
 
   // While the selection is dragged: where it would land, and whether every object fits there.
   const groupGhost = groupDelta && (groupDelta.dx !== 0 || groupDelta.dz !== 0) ? { ...groupDelta, ok: planSelectionMove(groupDelta.dx, groupDelta.dz).ok } : null
-
-  const applyImageColorMapping = useCallback(async (
-    result: ImageColorMappingResult,
-    onProgress: (completed: number, total: number) => void,
-  ) => {
-    const terrainChanges = new Map<number, number>()
-    const waterChanges = new Map<number, number>()
-    const waterLevelChanges = new Map<number, -1>()
-    const additions: { node: number; sid: string; rotation?: number }[] = []
-    // Solid tiles of the decorations chosen so far: like a paint stroke's own footprints they keep a new one off them.
-    const claimed = new Set<number>()
-    const total = sizeX * sizeZ
-    const yieldToUi = () => new Promise<void>((resolve) => window.setTimeout(resolve, 0))
-    for (let screenRow = 0; screenRow < sizeZ; screenRow++) {
-      const imageY = Math.min(result.height - 1, Math.floor(screenRow * result.height / sizeZ))
-      for (let x = 0; x < sizeX; x++) {
-        const imageX = Math.min(result.width - 1, Math.floor(x * result.width / sizeX))
-        const target = result.mapping[result.pixels[imageY * result.width + imageX]]
-        if (!target) continue
-        const node = (sizeZ - 1 - screenRow) * sizeX + x
-        if (target.kind === 'terrain') terrainChanges.set(node, target.biomeId)
-        else if (target.kind === 'water') {
-          waterChanges.set(node, target.waterId)
-          waterLevelChanges.set(node, -1)
-        }
-        else {
-          const cellsOf = (sid: string) => objectBlockedCells(sid, node % sizeX, Math.floor(node / sizeX), catalog).map((cell) => cell.z * sizeX + cell.x)
-          const sid = pickFittingSid(target.sids, Math.random, (s) => isNodeInBoundsForPlacement(s, node) && !isNodeBlockedForObjectPaint(node) && cellsOf(s).every((n) => !claimed.has(n)))
-          if (sid) {
-            for (const n of cellsOf(sid)) claimed.add(n)
-            additions.push({ node, sid, rotation: randomInitialRotation(sid) })
-          }
-        }
-      }
-      const completed = Math.min(total, (screenRow + 1) * sizeX)
-      onProgress(completed, total)
-      if (screenRow % 8 === 0) await yieldToUi()
-    }
-    if (terrainChanges.size > 0) {
-      applyEdit({ kind: 'paintTerrain', changes: [...terrainChanges].map(([node, biomeId]) => ({ node, biomeId })) }, 'paint terrain from image')
-    }
-    onProgress(total > 0 ? total : 1, total > 0 ? total : 1)
-    if (waterChanges.size > 0) {
-      applyEdit({ kind: 'paintLevel', changes: [...waterLevelChanges].map(([node, level]) => ({ node, level })) }, 'set water levels from image')
-      applyEdit({ kind: 'paintWater', changes: [...waterChanges].map(([node, waterId]) => ({ node, waterId })) }, 'paint water from image')
-    }
-    if (additions.length > 0) {
-      applyEdit({ kind: 'paintObjects', additions, deletions: [] }, 'paint assets from image')
-    }
-    setImageMappingOpen(false)
-  }, [sizeX, sizeZ, catalog, isNodeInBoundsForPlacement, isNodeBlockedForObjectPaint, randomInitialRotation, applyEdit])
 
   // Brush-radius parity with Terrain/Level/Obstacles (stagePaintNode's own
   // tilesInRadius expansion) — every tile in the circular brush gets the
@@ -7470,16 +7400,6 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
         </Panel>
         </Group>
     </div>
-
-    <ImageColorMappingDialog
-      open={imageMappingOpen}
-      onOpenChange={setImageMappingOpen}
-      image={imageMappingSource}
-      sizeX={sizeX}
-      sizeZ={sizeZ}
-      catalog={catalog}
-      onApply={applyImageColorMapping}
-    />
 
     <RenameEntitySidDialog
       open={renameTarget !== null}

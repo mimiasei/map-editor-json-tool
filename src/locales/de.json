@@ -1426,8 +1426,7 @@
       "h3Map": "Heroes-3-Karte",
       "image": "Bild",
       "text": "Text",
-      "zipArchive": "ZIP-Archiv",
-      "imageMapping": "Image2Map-Zuordnung"
+      "zipArchive": "ZIP-Archiv"
     },
     "fileDialogs": {
       "saveMap": "Karte speichern"
@@ -1624,41 +1623,6 @@
       "roadBonus2": "Straße 2, Ersparnis %",
       "diagonalFactor": "Diagonalfaktor",
       "reset": "Zurücksetzen"
-    },
-    "imageColorMappingDialog": {
-      "mapImageColorsToThe": "Bildfarben der Karte zuordnen",
-      "colorsAreReducedToAt": "Die Farben werden vor dem Zuordnen auf höchstens {{colorLimit}} Farben reduziert. Nicht zugeordnete Farben werden ignoriert.",
-      "loadedImage": "Geladenes Bild",
-      "loadedSource": "Geladene Quelle",
-      "quantizedPreviewColors": "Quantisierte Vorschau ({{colorLimit}} Farben)",
-      "reduceColors": "Farben reduzieren:",
-      "8Colors": "8 Farben",
-      "16Colors": "16 Farben",
-      "32Colors": "32 Farben",
-      "ignoreThisColor": "Diese Farbe ignorieren",
-      "water": "Wasser: {{name}}",
-      "loadMapping": "Zuordnung laden",
-      "saveMapping": "Zuordnung speichern",
-      "paintMappedColors": "Zugeordnete Farben malen",
-      "sizeSummary": "{{name}} · {{w}} × {{h}} Pixel → {{sx}} × {{sz}} Kartenkacheln",
-      "colorTiles": "{{n}} Felder",
-      "scaledToMap": "Das Bild wird zuerst auf die Kartengröße skaliert, daher sind die Zahlen unten Kartenfelder.",
-      "aspectWarning": "Das Bild ist {{iw}} × {{ih}}, die Karte {{sx}} × {{sz}} Felder; es wird daher gestreckt.",
-      "upscaleWarning": "Das Bild ist kleiner als die Karte, daher werden seine Pixel auf ganze Felder vergrößert.",
-      "mappingLoaded": "{{matched}} von {{total}} gespeicherten Farben passen zu diesem Bild.",
-      "suggestMapping": "Aus Geländefarben vorschlagen",
-      "fillFromNearest": "Ignorierte Farben mit der nächsten zugeordneten Farbe füllen",
-      "terrainOption": "Gelände: {{name}}",
-      "cannotReadPixels": "Die Bildpixel konnten nicht gelesen werden.",
-      "invalidMappingFile": "Keine gültige Image2Map-Zuordnungsdatei.",
-      "quantizedAlt": "Auf {{colorLimit}} Farben quantisiert",
-      "decorationGroup": "Dekorationen (zufällige Variante)",
-      "decorationOption": "Dekoration: {{name}}",
-      "biomes": "Biome:",
-      "variantsCount": "Varianten: {{n}}",
-      "noVariants": "Keine Objekte für diese Auswahl.",
-      "enlargePreview": "Vorschau vergrößern",
-      "previewHoverHint": "Mit der Maus über das Bild fahren, um die Feldzahl jeder Farbe zu sehen."
     },
     "mapGameSettingsDialog": {
       "mapSettings": "Karteneinstellungen",
@@ -2328,8 +2292,6 @@
         "shapeFreehand": "Freihand"
       },
       "confirm": "Bestätigen",
-      "imageMap": "Bildkarte",
-      "loadAnImageAndMap": "Ein Bild laden und seine Farben Gelände-, Wasser-, Wald- oder Gebirgs-Assets zuordnen",
       "mode": "Modus:",
       "dragToPaintTileBy": "Ziehen, um Kachel für Kachel zu malen",
       "dragARectangleShiftSquare": "Rechteck aufziehen — Umschalt=Quadrat, Alt=von der Mitte",

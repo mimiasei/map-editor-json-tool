@@ -1494,8 +1494,7 @@
       "h3Map": "Карта Heroes 3",
       "image": "Изображение",
       "text": "Текст",
-      "zipArchive": "ZIP-архив",
-      "imageMapping": "Сопоставление Image2Map"
+      "zipArchive": "ZIP-архив"
     },
     "fileDialogs": {
       "saveMap": "Сохранить карту"
@@ -1696,41 +1695,6 @@
       "roadBonus2": "Дорога 2, экономия %",
       "diagonalFactor": "Коэффициент диагонали",
       "reset": "Сбросить"
-    },
-    "imageColorMappingDialog": {
-      "mapImageColorsToThe": "Сопоставить цвета изображения с картой",
-      "colorsAreReducedToAt": "Цвета сокращаются не более чем до {{colorLimit}} перед сопоставлением. Несопоставленные цвета игнорируются.",
-      "loadedImage": "Загруженное изображение",
-      "loadedSource": "Загруженный источник",
-      "quantizedPreviewColors": "Предпросмотр с квантованием ({{colorLimit}} цветов)",
-      "reduceColors": "Сократить цвета:",
-      "8Colors": "8 цветов",
-      "16Colors": "16 цветов",
-      "32Colors": "32 цвета",
-      "ignoreThisColor": "Игнорировать этот цвет",
-      "water": "Вода: {{name}}",
-      "loadMapping": "Загрузить сопоставление",
-      "saveMapping": "Сохранить сопоставление",
-      "paintMappedColors": "Нарисовать сопоставленные цвета",
-      "sizeSummary": "{{name}} · {{w}} × {{h}} пикселей → {{sx}} × {{sz}} клеток карты",
-      "colorTiles": "{{n}} клеток",
-      "scaledToMap": "Сначала изображение масштабируется до размера карты, поэтому числа ниже — клетки карты.",
-      "aspectWarning": "Изображение {{iw}} × {{ih}}, а карта {{sx}} × {{sz}} клеток, поэтому оно будет растянуто.",
-      "upscaleWarning": "Изображение меньше карты, поэтому его пиксели увеличиваются до целых клеток.",
-      "mappingLoaded": "{{matched}} из {{total}} сохранённых цветов подошли к этому изображению.",
-      "suggestMapping": "Предложить по цветам местности",
-      "fillFromNearest": "Заполнять игнорируемые цвета ближайшим сопоставленным цветом",
-      "terrainOption": "Ландшафт: {{name}}",
-      "cannotReadPixels": "Не удалось прочитать пиксели изображения.",
-      "invalidMappingFile": "Недопустимый файл сопоставления Image2Map.",
-      "quantizedAlt": "Квантовано до {{colorLimit}} цветов",
-      "decorationGroup": "Декорации (случайный вариант)",
-      "decorationOption": "Декорация: {{name}}",
-      "biomes": "Биомы:",
-      "variantsCount": "Вариантов: {{n}}",
-      "noVariants": "Для этого выбора нет объектов.",
-      "enlargePreview": "Увеличить предпросмотр",
-      "previewHoverHint": "Наведите курсор на изображение, чтобы увидеть, сколько клеток занимает каждый цвет."
     },
     "mapGameSettingsDialog": {
       "mapSettings": "Настройки карты",
@@ -2408,8 +2372,6 @@
         "shapeFreehand": "От руки"
       },
       "confirm": "Подтвердить",
-      "imageMap": "Карта из изображения",
-      "loadAnImageAndMap": "Загрузить изображение и сопоставить его цвета с ассетами ландшафта, воды, леса или гор",
       "mode": "Режим:",
       "dragToPaintTileBy": "Перетаскивайте, чтобы рисовать по клеткам",
       "dragARectangleShiftSquare": "Перетащите прямоугольник — Shift = квадрат, Alt = от центра",

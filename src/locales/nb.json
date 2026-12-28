@@ -1426,8 +1426,7 @@
       "h3Map": "Heroes 3-kart",
       "image": "Bilde",
       "text": "Tekst",
-      "zipArchive": "ZIP-arkiv",
-      "imageMapping": "Image2Map-tilordning"
+      "zipArchive": "ZIP-arkiv"
     },
     "fileDialogs": {
       "saveMap": "Lagre kart"
@@ -1624,41 +1623,6 @@
       "roadBonus2": "Vei 2, besparelse %",
       "diagonalFactor": "Diagonalfaktor",
       "reset": "Tilbakestill"
-    },
-    "imageColorMappingDialog": {
-      "mapImageColorsToThe": "Tilordne bildefarger til kartet",
-      "colorsAreReducedToAt": "Fargene reduseres til høyst {{colorLimit}} farger før tilordning. Utilordnede farger ignoreres.",
-      "loadedImage": "Innlastet bilde",
-      "loadedSource": "Innlastet kilde",
-      "quantizedPreviewColors": "Kvantisert forhåndsvisning ({{colorLimit}} farger)",
-      "reduceColors": "Reduser farger:",
-      "8Colors": "8 farger",
-      "16Colors": "16 farger",
-      "32Colors": "32 farger",
-      "ignoreThisColor": "Ignorer denne fargen",
-      "water": "Vann: {{name}}",
-      "loadMapping": "Last inn tilordning",
-      "saveMapping": "Lagre tilordning",
-      "paintMappedColors": "Mal tilordnede farger",
-      "sizeSummary": "{{name}} · {{w}} × {{h}} piksler → {{sx}} × {{sz}} kartruter",
-      "colorTiles": "{{n}} ruter",
-      "scaledToMap": "Bildet skaleres først til kartstørrelsen, så tallene under er kartruter.",
-      "aspectWarning": "Bildet er {{iw}} × {{ih}}, men kartet er {{sx}} × {{sz}} ruter, så det blir strukket.",
-      "upscaleWarning": "Bildet er mindre enn kartet, så pikslene forstørres til hele ruter.",
-      "mappingLoaded": "{{matched}} av {{total}} lagrede farger passet til dette bildet.",
-      "suggestMapping": "Foreslå fra terrengfarger",
-      "fillFromNearest": "Fyll ignorerte farger med nærmeste tilordnede farge",
-      "terrainOption": "Terreng: {{name}}",
-      "cannotReadPixels": "Kunne ikke lese bildepikslene.",
-      "invalidMappingFile": "Ikke en gyldig Image2Map-tilordningsfil.",
-      "quantizedAlt": "Kvantisert til {{colorLimit}} farger",
-      "decorationGroup": "Dekorasjoner (tilfeldig variant)",
-      "decorationOption": "Dekorasjon: {{name}}",
-      "biomes": "Biomer:",
-      "variantsCount": "Varianter: {{n}}",
-      "noVariants": "Ingen objekter for dette valget.",
-      "enlargePreview": "Forstørr forhåndsvisning",
-      "previewHoverHint": "Hold musepekeren over bildet for å se hvor mange ruter hver farge dekker."
     },
     "mapGameSettingsDialog": {
       "mapSettings": "Kartinnstillinger",
@@ -2328,8 +2292,6 @@
         "shapeFreehand": "Frihånd"
       },
       "confirm": "Bekreft",
-      "imageMap": "Bildekart",
-      "loadAnImageAndMap": "Last inn et bilde og tilordne fargene til terreng-, vann-, skog- eller fjellressurser",
       "mode": "Modus:",
       "dragToPaintTileBy": "Dra for å male rute for rute",
       "dragARectangleShiftSquare": "Dra et rektangel — Shift=kvadrat, Alt=fra midten",

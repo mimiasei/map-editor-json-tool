@@ -1494,8 +1494,7 @@
       "h3Map": "Mapa Heroes 3",
       "image": "Obraz",
       "text": "Tekst",
-      "zipArchive": "Archiwum ZIP",
-      "imageMapping": "Mapowanie Image2Map"
+      "zipArchive": "Archiwum ZIP"
     },
     "fileDialogs": {
       "saveMap": "Zapisz mapę"
@@ -1696,41 +1695,6 @@
       "roadBonus2": "Droga 2, oszczędność %",
       "diagonalFactor": "Współczynnik przekątnej",
       "reset": "Resetuj"
-    },
-    "imageColorMappingDialog": {
-      "mapImageColorsToThe": "Przypisz kolory obrazu do mapy",
-      "colorsAreReducedToAt": "Przed przypisaniem liczba kolorów jest zmniejszana do maksymalnie {{colorLimit}}. Nieprzypisane kolory są ignorowane.",
-      "loadedImage": "Wczytany obraz",
-      "loadedSource": "Wczytane źródło",
-      "quantizedPreviewColors": "Podgląd po kwantyzacji ({{colorLimit}} kolorów)",
-      "reduceColors": "Zmniejsz liczbę kolorów:",
-      "8Colors": "8 kolorów",
-      "16Colors": "16 kolorów",
-      "32Colors": "32 kolory",
-      "ignoreThisColor": "Ignoruj ten kolor",
-      "water": "Woda: {{name}}",
-      "loadMapping": "Wczytaj przypisanie",
-      "saveMapping": "Zapisz przypisanie",
-      "paintMappedColors": "Maluj przypisane kolory",
-      "sizeSummary": "{{name}} · {{w}} × {{h}} pikseli → {{sx}} × {{sz}} pól mapy",
-      "colorTiles": "{{n}} pól",
-      "scaledToMap": "Obraz jest najpierw skalowany do rozmiaru mapy, więc liczby poniżej to pola mapy.",
-      "aspectWarning": "Obraz ma {{iw}} × {{ih}}, a mapa {{sx}} × {{sz}} pól, więc zostanie rozciągnięty.",
-      "upscaleWarning": "Obraz jest mniejszy niż mapa, więc jego piksele zostaną powiększone do całych pól.",
-      "mappingLoaded": "{{matched}} z {{total}} zapisanych kolorów pasuje do tego obrazu.",
-      "suggestMapping": "Zaproponuj z kolorów terenu",
-      "fillFromNearest": "Wypełnij ignorowane kolory najbliższym przypisanym kolorem",
-      "terrainOption": "Teren: {{name}}",
-      "cannotReadPixels": "Nie udało się odczytać pikseli obrazu.",
-      "invalidMappingFile": "To nie jest prawidłowy plik przypisania Image2Map.",
-      "quantizedAlt": "Zredukowano do {{colorLimit}} kolorów",
-      "decorationGroup": "Dekoracje (losowy wariant)",
-      "decorationOption": "Dekoracja: {{name}}",
-      "biomes": "Biomy:",
-      "variantsCount": "Warianty: {{n}}",
-      "noVariants": "Brak obiektów dla tego wyboru.",
-      "enlargePreview": "Powiększ podgląd",
-      "previewHoverHint": "Najedź na obraz, aby zobaczyć, ile pól zajmuje każdy kolor."
     },
     "mapGameSettingsDialog": {
       "mapSettings": "Ustawienia mapy",
@@ -2408,8 +2372,6 @@
         "shapeFreehand": "Odręcznie"
       },
       "confirm": "Potwierdź",
-      "imageMap": "Mapa z obrazu",
-      "loadAnImageAndMap": "Wczytaj obraz i przypisz jego kolory do terenu, wody, lasu lub zasobów górskich",
       "mode": "Tryb:",
       "dragToPaintTileBy": "Przeciągnij, aby malować pole po polu",
       "dragARectangleShiftSquare": "Przeciągnij prostokąt — Shift=kwadrat, Alt=od środka",
