@@ -3091,6 +3091,8 @@
       "importMapFile": "Importer .map-fil",
       "exportScenarioJSON": "Eksporter scenario-JSON",
       "checkMap": "Sjekk kartet",
+      "addFromTemplate": "Legg til fra mal",
+      "addFromTemplateTitle": "Ferdige skript, historier og eksempelprosjekter",
       "otherWaysToStart": "Andre måter å starte et kart på",
       "validateScenario": "Valider scenario",
       "fairness": "Rettferdighet",

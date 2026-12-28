@@ -3181,6 +3181,8 @@
       "importMapFile": "Импортировать файл .map",
       "exportScenarioJSON": "Экспорт JSON сценария",
       "checkMap": "Проверить карту",
+      "addFromTemplate": "Добавить из шаблона",
+      "addFromTemplateTitle": "Готовые скрипты, истории и примеры проектов",
       "otherWaysToStart": "Другие способы начать карту",
       "validateScenario": "Проверить сценарий",
       "fairness": "Справедливость",

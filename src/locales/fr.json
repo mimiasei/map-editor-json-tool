@@ -3136,6 +3136,8 @@
       "importMapFile": "Importer un fichier .map",
       "exportScenarioJSON": "Exporter le JSON du scénario",
       "checkMap": "Vérifier la carte",
+      "addFromTemplate": "Ajouter depuis un modèle",
+      "addFromTemplateTitle": "Scripts, histoires et projets d’exemple prêts à l’emploi",
       "otherWaysToStart": "Autres façons de commencer une carte",
       "validateScenario": "Valider le scénario",
       "fairness": "Équité",

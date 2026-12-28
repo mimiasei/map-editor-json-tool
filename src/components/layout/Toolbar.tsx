@@ -219,6 +219,7 @@ export default function Toolbar({
 
   const mapIsDirty = useMapDocumentStore((s) => s.mapIsDirty)
 
+  const [templateGalleryOpen, setTemplateGalleryOpen] = useState(false)
   const [checkOpen,           setCheckOpen]           = useState(false)
   const [checkTab,            setCheckTab]            = useState<CheckTab>('problems')
   // Same on-demand rule as the placement check: scored when the dialog opens, from the loaded map. The score is the one the random map
@@ -1038,21 +1039,9 @@ export default function Toolbar({
           )}
           <ToolButton
             icon={<Layers className="h-3.5 w-3.5" />}
-            label={t('layout.toolbar.template')}
-            title={t('layout.toolbar.newFromTemplate')}
-            onClick={onTemplateOpen}
-          />
-          <ToolButton
-            icon={<Wand2 className="h-3.5 w-3.5" />}
-            label={t('tree.scriptTemplateDialog.scriptTemplates')}
-            title={t('layout.toolbar.generateScriptingForClassicHoMM3')}
-            onClick={onScriptTemplatesOpen}
-          />
-          <ToolButton
-            icon={<ScrollText className="h-3.5 w-3.5" />}
-            label={t('layout.toolbar.story')}
-            title={t('layout.toolbar.addAReadyMadeOr')}
-            onClick={onStoryBuilderOpen}
+            label={t('layout.toolbar.addFromTemplate')}
+            title={t('layout.toolbar.addFromTemplateTitle')}
+            onClick={() => setTemplateGalleryOpen(true)}
           />
           {!isTauri() && (
             <ToolButton
@@ -1309,6 +1298,35 @@ export default function Toolbar({
       </header>
 
       <GenerateOnMapDialog open={generateOnMapOpen} onOpenChange={setGenerateOnMapOpen} />
+
+      {/* Add from template: one place for the three kinds of ready-made content; each opens its own dialog. */}
+      <Dialog open={templateGalleryOpen} onOpenChange={setTemplateGalleryOpen}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>{t('layout.toolbar.addFromTemplate')}</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-2">
+            {([
+              [Wand2, t('tree.scriptTemplateDialog.scriptTemplates'), t('layout.toolbar.generateScriptingForClassicHoMM3'), onScriptTemplatesOpen],
+              [ScrollText, t('layout.toolbar.story'), t('layout.toolbar.addAReadyMadeOr'), onStoryBuilderOpen],
+              [Layers, t('layout.toolbar.template'), t('layout.toolbar.newFromTemplate'), onTemplateOpen],
+            ] as [typeof Layers, string, string, (() => void) | undefined][]).map(([Icon, label, description, open]) => (
+              <button
+                key={label}
+                type="button"
+                className="flex w-full items-center gap-3 rounded-lg border border-border bg-card p-3 text-left transition-colors hover:bg-accent/50"
+                onClick={() => { setTemplateGalleryOpen(false); setTimeout(() => open?.(), 0) }}
+              >
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary"><Icon className="h-4 w-4" /></span>
+                <span className="min-w-0">
+                  <span className="block text-sm font-semibold">{label}</span>
+                  <span className="block text-xs text-muted-foreground">{description}</span>
+                </span>
+              </button>
+            ))}
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {/* Check map: the old Validate, Fairness and Statistics windows as three tabs of one. */}
       <Dialog open={checkOpen} onOpenChange={(o) => { setCheckOpen(o); if (!o) setOpenedBySave(false) }}>

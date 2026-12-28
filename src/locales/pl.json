@@ -3181,6 +3181,8 @@
       "importMapFile": "Importuj plik .map",
       "exportScenarioJSON": "Eksportuj scenariusz jako JSON",
       "checkMap": "Sprawdź mapę",
+      "addFromTemplate": "Dodaj z szablonu",
+      "addFromTemplateTitle": "Gotowe skrypty, historie i projekty przykładowe",
       "otherWaysToStart": "Inne sposoby rozpoczęcia mapy",
       "validateScenario": "Sprawdź scenariusz",
       "fairness": "Uczciwość",
