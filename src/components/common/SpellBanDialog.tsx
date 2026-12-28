@@ -15,11 +15,12 @@ import { DraggableDialogContent, DraggableDialogDragHandle } from '@/components/
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { ScrollArea } from '@/components/ui/scroll-area'
-import { Search, X } from '@/components/ui/icons'
+import { Search } from '@/components/ui/icons'
 import { useCatalogStore } from '@/store/useCatalogStore'
 import { CatalogIcon } from '@/lib/catalog/thumbnails'
 import spellIndex from '@/data/spell-index.json'
 import { useTranslation } from 'react-i18next'
+import { toggled, BanMark, Chip, ChipRow, tabClass, countBadge } from '@/components/common/ban-dialog-parts'
 import { spellSchoolName } from '@/lib/game-labels'
 import { localNameById } from '@/lib/catalog/local-name'
 
@@ -38,47 +39,6 @@ const TYPES: IndexedSpell['type'][] = ['battle', 'world']
 const TIERS = [...new Set(SPELLS.map((s) => s.tier))].sort((a, b) => a - b)
 /** The tab that lists every school at once. */
 const ALL_SCHOOLS = 'All'
-
-/** A set with `value` added or removed. */
-function toggled<T>(set: Set<T>, value: T): Set<T> {
-  const next = new Set(set)
-  if (next.has(value)) next.delete(value)
-  else next.add(value)
-  return next
-}
-
-/** The ban box: empty, or a muted red X when banned (a ban reads better as an X than a checkmark). */
-function BanMark({ banned }: { banned: boolean }) {
-  return (
-    <span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-[4px] border ${banned ? 'border-destructive/60 bg-destructive/10' : 'border-input'}`}>
-      {banned && <X className="h-3 w-3 text-destructive/70" strokeWidth={3} />}
-    </span>
-  )
-}
-
-function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
-  return (
-    <button
-      type="button"
-      aria-pressed={on}
-      onClick={onClick}
-      className={`text-[11px] px-2 py-0.5 rounded border transition-colors ${
-        on ? 'border-primary bg-primary/10 text-foreground' : 'border-border text-muted-foreground line-through hover:bg-accent/50'
-      }`}
-    >
-      {children}
-    </button>
-  )
-}
-
-function ChipRow({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="flex items-center gap-1.5">
-      <span className="text-[10px] uppercase tracking-wider text-muted-foreground">{label}</span>
-      {children}
-    </div>
-  )
-}
 
 interface Props {
   open: boolean
@@ -127,15 +87,6 @@ export default function SpellBanDialog({ open, onOpenChange, bannedSids, onChang
   }
   const filtersActive = hiddenSchools.size > 0 || hiddenTypes.size > 0 || hiddenTiers.size > 0
   const allVisibleBanned = visible.length > 0 && visible.every((s) => bannedSids.has(s.sid))
-  const tabClass = (active: boolean) =>
-    `flex items-center gap-1.5 px-3 py-1.5 text-xs border-b-2 -mb-px whitespace-nowrap transition-colors ${
-      active ? 'border-primary text-foreground font-medium' : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-accent/40'
-    }`
-  const countBadge = (banned: number, total: number) => (
-    <span className={`rounded px-1 text-[10px] tabular-nums ${banned > 0 ? 'bg-destructive/15 text-destructive' : 'bg-muted text-muted-foreground'}`}>
-      {banned}/{total}
-    </span>
-  )
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
