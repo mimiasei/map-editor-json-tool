@@ -7,12 +7,7 @@
     "footerNote": "Endringer gjelder med en gang",
     "tabAppearance": "Utseende",
     "tabLanguage": "Språk",
-    "themeHint": "Farger og skrifter i editoren",
-    "languageHint": "Teksten i menyer og dialoger. Spillnavn følger språket i spillet.",
-    "shortcutsHint": "Endre hvilken som helst tast",
-    "keyTitle": "API-nøkkel",
-    "keyHint": "Lagres i operativsystemets legitimasjonslager",
-    "changeKey": "Bytt nøkkel"
+    "languageHint": "Teksten i menyer og dialoger. Spillnavn følger språket i spillet."
   },
   "ui": {
     "close": "Lukk",

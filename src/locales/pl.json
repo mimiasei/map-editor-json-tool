@@ -7,12 +7,7 @@
     "footerNote": "Zmiany działają od razu",
     "tabAppearance": "Wygląd",
     "tabLanguage": "Język",
-    "themeHint": "Kolory i czcionki edytora",
-    "languageHint": "Tekst menu i okien dialogowych. Nazwy z gry są w języku gry.",
-    "shortcutsHint": "Zmień przypisanie dowolnego klawisza",
-    "keyTitle": "Klucz API",
-    "keyHint": "Przechowywany w magazynie poświadczeń systemu operacyjnego",
-    "changeKey": "Zmień klucz"
+    "languageHint": "Tekst menu i okien dialogowych. Nazwy z gry są w języku gry."
   },
   "ui": {
     "close": "Zamknij",

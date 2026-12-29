@@ -29,7 +29,7 @@ Delete fjerner utvalget. Ctrl+C kopierer, Ctrl+V limer inn, X speiler det innlim
 
 ## Språk og tema {#theme}
 
-**Innstillinger** på verktøylinjen har **Grensesnittspråk**. **Temaredigerer** styrer fargene; sol- eller måneknappen bytter mellom lyst og mørkt tema.
+**Innstillinger** på verktøylinjen har fire faner. **Utseende** styrer fargene, skriftstørrelsen og spillets utseende. **Språk** styrer **Grensesnittspråk**. **Hurtigtaster** endrer tastene. **Tekstskriver** har nøkkelen til tekstjenesten (bare skrivebordsappen). Sol- eller måneknappen bytter mellom lyst og mørkt tema.
 
 ## Rutenettinnstillinger {#grid-settings}
 

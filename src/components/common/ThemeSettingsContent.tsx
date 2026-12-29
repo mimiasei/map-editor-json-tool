@@ -1,11 +1,5 @@
 import { useState, useCallback, useEffect } from 'react'
 import { HexColorPicker } from 'react-colorful'
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -27,16 +21,10 @@ import {
 } from '@/components/ui/popover'
 import { useThemeSettingsStore, DEFAULT_LIGHT_COLORS, DEFAULT_FONT_SIZE, type ThemeColors, type ThemeSettings } from '@/store/useThemeSettingsStore'
 import { useTranslation } from 'react-i18next'
-import LanguageSelect from '@/components/common/LanguageSelect'
 import { PRESET_CATEGORY_ORDER } from '@/lib/theme-presets'
 import { isTauri, openFile, saveFile } from '@/lib/native-fs'
 import { getGameDir } from '@/lib/game-dir'
 import { extractUiSkin, isUiSkinAvailable, loadUiSkin } from '@/lib/ui-skin'
-
-interface ThemeEditorDialogProps {
-  open: boolean
-  onOpenChange: (open: boolean) => void
-}
 
 // ─── Color field definitions ───────────────────────────────────────────────
 
@@ -124,9 +112,9 @@ function ColorRow({
   )
 }
 
-// ─── Main dialog ──────────────────────────────────────────────────────────
+// ─── The Appearance tab of the Settings window ────────────────────────────
 
-export default function ThemeEditorDialog({ open, onOpenChange }: ThemeEditorDialogProps) {
+export default function ThemeSettingsContent() {
   const { t } = useTranslation()
   const {
     themes,
@@ -168,8 +156,8 @@ export default function ThemeEditorDialog({ open, onOpenChange }: ThemeEditorDia
   )
 
   useEffect(() => {
-    if (open && isTauri()) void loadUiSkin().then(setSkinReady)
-  }, [open])
+    if (isTauri()) void loadUiSkin().then(setSkinReady)
+  }, [])
 
   // The skin forces dark mode and hides the light/dark toggle (useTheme).
   const turnGameSkin = (on: boolean) => setGameSkin(on)
@@ -231,20 +219,11 @@ export default function ThemeEditorDialog({ open, onOpenChange }: ThemeEditorDia
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className={skinOn ? "max-w-md" : "max-w-3xl"}>
-        <DialogHeader>
-          <DialogTitle>{t('common.themeEditorDialog.themeEditor')}</DialogTitle>
-        </DialogHeader>
-
         <div className="space-y-4">
-
-          <LanguageSelect />
 
           {/* ── Game skin first (desktop only: the sprites come from the game folder); while on it replaces the theme controls below ── */}
           {isDesktop && (
             <>
-              <Separator />
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-3">
                   <div>
@@ -271,7 +250,7 @@ export default function ThemeEditorDialog({ open, onOpenChange }: ThemeEditorDia
           {/* ── Theme controls (only meaningful without the skin, which brings its own palette) ── */}
           {!skinOn && (
             <>
-              <Separator />
+              {isDesktop && <Separator />}
 
               {/* ── Theme selector ── */}
               <div className="space-y-2">
@@ -428,7 +407,5 @@ export default function ThemeEditorDialog({ open, onOpenChange }: ThemeEditorDia
           )}
 
         </div>
-      </DialogContent>
-    </Dialog>
   )
 }

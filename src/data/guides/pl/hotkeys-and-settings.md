@@ -29,7 +29,7 @@ Delete usuwa zaznaczenie. Ctrl+C kopiuje, Ctrl+V wkleja, X odbija wklejony obsza
 
 ## Język i motyw {#theme}
 
-**Ustawienia** na pasku narzędzi zawierają **Język interfejsu**. **Edytor motywu** ustawia kolory; przycisk słońca lub księżyca przełącza jasny i ciemny motyw.
+**Ustawienia** na pasku narzędzi mają cztery karty. **Wygląd** ustawia kolory, rozmiar czcionki i wygląd gry. **Język** ustawia **Język interfejsu**. **Skróty klawiszowe** zmienia klawisze. **Pisarz tekstów** zawiera klucz usługi tekstowej (tylko aplikacja na komputer). Przycisk słońca lub księżyca przełącza jasny i ciemny motyw.
 
 ## Ustawienia siatki {#grid-settings}
 

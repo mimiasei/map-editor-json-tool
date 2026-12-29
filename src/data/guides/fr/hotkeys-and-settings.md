@@ -29,7 +29,7 @@ Suppr efface la sélection. Ctrl+C copie, Ctrl+V colle, X retourne la zone coll�
 
 ## Langue et thème {#theme}
 
-**Paramètres** dans la barre d'outils contient la **Langue de l'interface**. L'**Éditeur de thème** règle les couleurs ; le bouton soleil ou lune bascule entre le thème clair et sombre.
+**Paramètres** dans la barre d'outils a quatre onglets. **Apparence** règle les couleurs, la taille de police et le thème du jeu. **Langue** règle la **Langue de l'interface**. **Raccourcis clavier** réattribue les touches. **Rédacteur de texte** contient la clé du service de texte (application de bureau uniquement). Le bouton soleil ou lune bascule entre le thème clair et sombre.
 
 ## Réglages de la grille {#grid-settings}
 

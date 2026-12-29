@@ -5,8 +5,7 @@ import { useGuideStore } from '@/store/useGuideStore'
 import { useCatalogStore } from '@/store/useCatalogStore'
 import { useMapContextStore } from '@/store/useMapContextStore'
 import GameArtworkDialog from '@/components/common/GameArtworkDialog'
-import SettingsDialog from '@/components/common/SettingsDialog'
-import TextWriterSettingsDialog from '@/components/story/TextWriterSettingsDialog'
+import SettingsDialog, { type SettingsTab } from '@/components/common/SettingsDialog'
 import { StatsContent, MapStatsContent } from '@/components/common/StatsContent'
 import UndockButton from '@/components/panels/UndockButton'
 import { useMapDocumentStore } from '@/store/useMapDocumentStore'
@@ -98,10 +97,8 @@ import { findEntranceBlockers } from '@/lib/map-grid/entrance-validation'
 import { useTheme } from '@/hooks/useTheme'
 import ThumbnailExtractDialog from '@/components/common/ThumbnailExtractDialog'
 import ImportH3mDialog from '@/components/common/ImportH3mDialog'
-import ThemeEditorDialog from '@/components/common/ThemeEditorDialog'
 import PublishDialog from '@/components/common/PublishDialog'
 import AboutDialog from '@/components/common/AboutDialog'
-import HotkeysDialog from '@/components/common/HotkeysDialog'
 import { useHotkeyCombo } from '@/store/useHotkeyStore'
 import { comboLabel } from '@/lib/hotkeys'
 import WhatsNewDialog from '@/components/common/WhatsNewDialog'
@@ -235,7 +232,6 @@ export default function Toolbar({
   const goToQuests = useViewBridgeStore((s) => s.goToQuests)
   const viewMapCombo = useHotkeyCombo('viewMap')
   const viewQuestsCombo = useHotkeyCombo('viewQuests')
-  const [hotkeysOpen, setHotkeysOpen] = useState(false)
   // A pick started from the quests editor owns the view switch until it resolves or is cancelled.
   const pickPending = useViewBridgeStore((s) => s.pendingPick !== null)
   const mapView = !!mapGridOpen || rmgOpen || mapFromImageOpen
@@ -263,9 +259,8 @@ export default function Toolbar({
   const [importFeedbackOpen,  setImportFeedbackOpen]  = useState(false)
   const [thumbnailDialogOpen, setThumbnailDialogOpen] = useState(false)
   const [artworkOpen, setArtworkOpen] = useState(false)
-  const [themeEditorOpen,     setThemeEditorOpen]     = useState(false)
   const [settingsOpen,        setSettingsOpen]        = useState(false)
-  const [textWriterOpen,      setTextWriterOpen]      = useState(false)
+  const [settingsTab, setSettingsTab] = useState<SettingsTab>('appearance')
   const [publishOpen,         setPublishOpen]         = useState(false)
   const [updateChecking,      setUpdateChecking]      = useState(false)
   const [updateMessage,       setUpdateMessage]       = useState<string | null>(null)
@@ -685,7 +680,7 @@ export default function Toolbar({
     const onImportJson = () => { handlersRef.current.handleImport() }
     const onNewMap    = () => { void handlersRef.current.handleNewMapClick() }
     const onRandomMap = () => { void handlersRef.current.handleGenerateMapClick() }
-    const onHotkeys    = () => { setHotkeysOpen(true) }
+    const onHotkeys    = () => { setSettingsTab('shortcuts'); setSettingsOpen(true) }
     const onGenerateOnMap = () => { setGenerateOnMapOpen(true) }
     const onOpenRecentFile = (e: Event) => {
       const entry = getRecentFiles().find((f) => f.path === (e as CustomEvent<string>).detail)
@@ -805,7 +800,7 @@ export default function Toolbar({
   }
 
   // Any of these dialogs opening ends the Map Grid's active tool (and so its toaster); see the listener in MapGridDialog.
-  const anyDialogOpen = settingsOpen || textWriterOpen || checkOpen || generateOnMapOpen || rebalanceOpen || publishOpen || aboutOpen || whatsNewOpen || newMapOpen || mapFromImageOpen || importH3mOpen || hotkeysOpen || themeEditorOpen || catalogDialogOpen || importFeedbackOpen || thumbnailDialogOpen || zipErrorOpen
+  const anyDialogOpen = settingsOpen || checkOpen || generateOnMapOpen || rebalanceOpen || publishOpen || aboutOpen || whatsNewOpen || newMapOpen || mapFromImageOpen || importH3mOpen || catalogDialogOpen || importFeedbackOpen || thumbnailDialogOpen || zipErrorOpen
   useEffect(() => {
     if (anyDialogOpen) window.dispatchEvent(new Event('oe:close-tools'))
   }, [anyDialogOpen])
@@ -1275,7 +1270,7 @@ export default function Toolbar({
               onClick={toggleTheme}
             />
           )}
-          <ToolButton icon={<Settings className="h-3.5 w-3.5" />} label={t('layout.toolbar.settings')} onClick={() => setSettingsOpen(true)} />
+          <ToolButton icon={<Settings className="h-3.5 w-3.5" />} label={t('layout.toolbar.settings')} onClick={() => { setSettingsTab('appearance'); setSettingsOpen(true) }} />
         </div>
       </header>
 
@@ -1698,12 +1693,6 @@ export default function Toolbar({
         />
       )}
 
-      {/* Theme editor dialog */}
-      <ThemeEditorDialog
-        open={themeEditorOpen}
-        onOpenChange={setThemeEditorOpen}
-      />
-
       {/* Publish dialog (Tauri only) */}
       {isTauri() && (
         <PublishDialog open={publishOpen} onOpenChange={setPublishOpen} />
@@ -1731,9 +1720,7 @@ export default function Toolbar({
 
       {/* About works in both builds — the version row just reads "web build" on the web. */}
       <AboutDialog open={aboutOpen} onOpenChange={setAboutOpen} />
-      <HotkeysDialog open={hotkeysOpen} onOpenChange={setHotkeysOpen} />
-      <SettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} onOpenTheme={() => setThemeEditorOpen(true)} onOpenShortcuts={() => setHotkeysOpen(true)} onOpenTextWriter={() => setTextWriterOpen(true)} />
-      <TextWriterSettingsDialog open={textWriterOpen} onOpenChange={setTextWriterOpen} />
+      <SettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} initialTab={settingsTab} />
       <WhatsNewDialog open={whatsNewOpen} onOpenChange={setWhatsNewOpen} />
 
       {isTauri() && (

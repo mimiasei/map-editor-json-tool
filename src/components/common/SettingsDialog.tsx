@@ -1,27 +1,28 @@
-// One place for the app's settings, laid out as in the Figma "Settings / General" frame: a title with a note, tabs, rows with a
-// title, a hint and a control, and a footer with Done. The interface language is set right here; the theme editor, shortcuts and
-// text writer key each keep their own window and open from their tab.
+// One place for the app's settings, laid out as in the Figma "Settings / General" frame: a title with a note, tabs, and a footer with Done.
+// Appearance (theme editor), Language, Shortcuts and the Text writer key each live in their own tab, so there are no separate windows.
 
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import LanguageSelect from '@/components/common/LanguageSelect'
+import ThemeSettingsContent from '@/components/common/ThemeSettingsContent'
+import HotkeysContent from '@/components/common/HotkeysContent'
+import { TextWriterContent } from '@/components/story/TextWriterSettingsDialog'
 import { isTauri } from '@/lib/native-fs'
+
+export type SettingsTab = 'appearance' | 'language' | 'shortcuts' | 'textWriter'
 
 interface Props {
   open: boolean
   onOpenChange: (open: boolean) => void
-  onOpenTheme: () => void
-  onOpenShortcuts: () => void
-  onOpenTextWriter: () => void
+  /** The tab shown each time the window opens. */
+  initialTab?: SettingsTab
 }
-
-type TabId = 'appearance' | 'language' | 'shortcuts' | 'textWriter'
 
 function Row({ title, hint, children }: { title: string; hint: string; children: ReactNode }) {
   return (
-    <div className="flex items-center gap-3 px-3.5 py-2.5">
+    <div className="flex items-center gap-3 rounded-[10px] border border-border bg-card px-3.5 py-2.5">
       <div className="min-w-0 flex-1">
         <div className="text-[13px] font-medium">{title}</div>
         <div className="text-xs text-muted-foreground">{hint}</div>
@@ -31,14 +32,12 @@ function Row({ title, hint, children }: { title: string; hint: string; children:
   )
 }
 
-export default function SettingsDialog({ open, onOpenChange, onOpenTheme, onOpenShortcuts, onOpenTextWriter }: Props) {
+export default function SettingsDialog({ open, onOpenChange, initialTab = 'appearance' }: Props) {
   const { t } = useTranslation()
-  const [tab, setTab] = useState<TabId>('appearance')
-  // These open their own dialog, so this one closes first.
-  const openOther = (fn: () => void) => () => { onOpenChange(false); setTimeout(fn, 0) }
-  const open_ = t('layout.toolbar.menu.artworkOpen')
+  const [tab, setTab] = useState<SettingsTab>(initialTab)
+  useEffect(() => { if (open) setTab(initialTab) }, [open, initialTab])
   // The key lives in the operating system's credential store, which only the desktop app can reach.
-  const tabs: { id: TabId; label: string }[] = [
+  const tabs: { id: SettingsTab; label: string }[] = [
     { id: 'appearance', label: t('settings.tabAppearance') },
     { id: 'language', label: t('settings.tabLanguage') },
     { id: 'shortcuts', label: t('hotkeys.title') },
@@ -46,7 +45,7 @@ export default function SettingsDialog({ open, onOpenChange, onOpenTheme, onOpen
   ]
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg gap-0 p-0">
+      <DialogContent className="max-w-3xl gap-0 overflow-hidden p-0" onCloseAutoFocus={(e) => e.preventDefault()}>
         <DialogHeader className="space-y-0.5 px-6 pb-4 pt-5">
           <DialogTitle className="text-xl font-bold">{t('layout.toolbar.settings')}</DialogTitle>
           <DialogDescription className="text-[13px]">{t('settings.subtitle')}</DialogDescription>
@@ -65,32 +64,20 @@ export default function SettingsDialog({ open, onOpenChange, onOpenTheme, onOpen
             </button>
           ))}
         </div>
-        <div className="space-y-3 px-6 py-4">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-primary">{tabs.find((x) => x.id === tab)?.label}</p>
-          <div className="divide-y divide-border overflow-hidden rounded-[10px] border border-border bg-card">
-            {tab === 'appearance' && (
-              <Row title={t('layout.toolbar.themeEditor')} hint={t('settings.themeHint')}>
-                <Button size="sm" variant="secondary" onClick={openOther(onOpenTheme)}>{open_}</Button>
-              </Row>
-            )}
-            {tab === 'language' && (
-              <Row title={t('settings.language.label')} hint={t('settings.languageHint')}>
-                <LanguageSelect bare />
-              </Row>
-            )}
-            {tab === 'shortcuts' && (
-              <Row title={t('hotkeys.title')} hint={t('settings.shortcutsHint')}>
-                <Button size="sm" variant="secondary" onClick={openOther(onOpenShortcuts)}>{open_}</Button>
-              </Row>
-            )}
-            {tab === 'textWriter' && (
-              <Row title={t('settings.keyTitle')} hint={t('settings.keyHint')}>
-                <Button size="sm" variant="secondary" onClick={openOther(onOpenTextWriter)}>{t('settings.changeKey')}</Button>
-              </Row>
-            )}
-          </div>
+        <div className="flex h-[min(540px,62vh)] flex-col">
+          {tab === 'shortcuts' ? <HotkeysContent /> : (
+            <div className="min-h-0 flex-1 overflow-y-auto px-6 py-4">
+              {tab === 'appearance' && <ThemeSettingsContent />}
+              {tab === 'language' && (
+                <Row title={t('settings.language.label')} hint={t('settings.languageHint')}>
+                  <LanguageSelect bare />
+                </Row>
+              )}
+              {tab === 'textWriter' && <TextWriterContent />}
+            </div>
+          )}
         </div>
-        <DialogFooter className="items-center rounded-b-lg border-t border-border bg-muted/40 px-6 py-3.5 sm:justify-between">
+        <DialogFooter className="items-center border-t border-border bg-muted/40 px-6 py-3.5 sm:justify-between">
           <span className="text-xs text-muted-foreground">{t('settings.footerNote')}</span>
           <Button size="sm" onClick={() => onOpenChange(false)}>{t('shared.done')}</Button>
         </DialogFooter>

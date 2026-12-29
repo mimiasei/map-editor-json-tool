@@ -25,11 +25,11 @@ Delete removes the selection. Ctrl+C copies, Ctrl+V pastes, X flips the pasted a
 
 ## Change a key {#rebind}
 
-**Keyboard shortcuts** (**Settings** → **Keyboard shortcuts**, or the start screen) lists every action, with search. Pick an action to give it another key. Tools and the minimap have no key until you set one.
+**Keyboard shortcuts** (in **Settings**, or on the start screen) lists every action, with search. Pick an action to give it another key. Tools and the minimap have no key until you set one.
 
 ## Language and theme {#theme}
 
-**Settings** in the toolbar holds the **Interface language**. Its **Theme editor** sets colours; the sun or moon button switches between the light and dark theme.
+**Settings** in the toolbar has four tabs. **Appearance** sets the theme colours, font size and game skin. **Language** sets the **Interface language**. **Keyboard shortcuts** rebinds keys. **Text writer** holds the key for the text service (desktop app only). The sun or moon button switches between the light and dark theme.
 
 ## Grid settings {#grid-settings}
 
