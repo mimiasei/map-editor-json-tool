@@ -21,7 +21,6 @@ export function prefabLayerKeys(clip: ObjectClipboard): PrefabLayerKey[] {
   return keys
 }
 
-const EMPTY_TILE = '#2b2f36'
 const UNKNOWN_OBJECT = '#6b6b6b'
 
 /** Draws the clip at `px` canvas pixels a tile; the canvas must be width*px by height*px. North (higher z) is up, like the grid. */
@@ -35,8 +34,7 @@ export function drawPrefabPreview(
   pictured: (index: number) => boolean = () => false,
 ): void {
   const top = (dz: number) => (clip.height - 1 - dz) * px
-  ctx.fillStyle = EMPTY_TILE
-  ctx.fillRect(0, 0, clip.width * px, clip.height * px)
+  // No backdrop fill: tiles the clip does not paint stay transparent, so the surface behind (the preview pane, a card) shows through.
   const inset = Math.max(1, Math.round(px * 0.25))
   for (const g of clip.ground ?? []) {
     const x = g.dx * px
