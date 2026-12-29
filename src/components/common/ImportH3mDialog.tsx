@@ -208,7 +208,12 @@ export default function ImportH3mDialog({ open, onOpenChange }: Props) {
   const [progress, setProgress] = useState<{ pct: number; label: string } | null>(null)
   const [result, setResult] = useState<ImportH3mResult | null>(null)
   const [errorMsg, setErrorMsg] = useState('')
-  const [dontShowAgain, setDontShowAgain] = useState(false)
+  // Starts from what is saved, so the box is ticked whenever the picker opens by itself, and unticking it turns the intro back on.
+  const [dontShowAgain, setDontShowAgain] = useState(() => localStorage.getItem(INTRO_SHOWN_KEY) === '1')
+  const setSkipIntro = (skip: boolean) => {
+    setDontShowAgain(skip)
+    if (skip) localStorage.setItem(INTRO_SHOWN_KEY, '1'); else localStorage.removeItem(INTRO_SHOWN_KEY)
+  }
 
   // Skip the intro/credits screen straight to the file picker when the user
   // previously checked "Don't show this again" — but only once Game Data is
@@ -222,7 +227,6 @@ export default function ImportH3mDialog({ open, onOpenChange }: Props) {
   }, [open, catalog])
 
   const handleImport = async () => {
-    if (dontShowAgain) localStorage.setItem(INTRO_SHOWN_KEY, '1')
     setProgress(null)
     setPhase('running')
     setErrorMsg('')
@@ -242,7 +246,6 @@ export default function ImportH3mDialog({ open, onOpenChange }: Props) {
 
   const handleClose = () => {
     if (phase === 'running') return
-    if (dontShowAgain) localStorage.setItem(INTRO_SHOWN_KEY, '1')
     setPhase('idle')
     setResult(null)
     setErrorMsg('')
@@ -505,7 +508,7 @@ export default function ImportH3mDialog({ open, onOpenChange }: Props) {
               <Checkbox
                 id="import-h3m-dont-show"
                 checked={dontShowAgain}
-                onCheckedChange={(v) => setDontShowAgain(!!v)}
+                onCheckedChange={(v) => setSkipIntro(!!v)}
               />
               <Label htmlFor="import-h3m-dont-show" className="text-xs text-muted-foreground cursor-pointer">
                 {t('common.importH3mDialog.dontShowThisAgain')}
