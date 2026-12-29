@@ -1354,7 +1354,7 @@
         "Default": "Par défaut",
         "Custom": "Personnalisés"
       },
-      "defaultLightName": "Clair par défaut"
+      "defaultLightName": "Nordic Mist"
     },
     "mapEntityCombobox": {
       "noMapEntitiesLoadA": "Aucune entité de carte : chargez d'abord un fichier .map"

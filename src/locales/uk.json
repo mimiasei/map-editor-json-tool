@@ -1388,7 +1388,7 @@
         "Default": "Стандарт",
         "Custom": "Власна"
       },
-      "defaultLightName": "Стандартна світла"
+      "defaultLightName": "Nordic Mist"
     },
     "mapEntityCombobox": {
       "noMapEntitiesLoadA": "Немає сутностей мапи — спершу завантажте файл .map"

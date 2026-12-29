@@ -1328,7 +1328,7 @@
         "Default": "Default",
         "Custom": "Custom"
       },
-      "defaultLightName": "Default Light"
+      "defaultLightName": "Nordic Mist"
     },
     "mapEntityCombobox": {
       "noMapEntitiesLoadA": "No map entities — load a .map file first"

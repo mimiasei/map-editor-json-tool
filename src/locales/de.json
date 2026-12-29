@@ -1320,7 +1320,7 @@
         "Default": "Standard",
         "Custom": "Benutzerdefiniert"
       },
-      "defaultLightName": "Standard Hell"
+      "defaultLightName": "Nordic Mist"
     },
     "mapEntityCombobox": {
       "noMapEntitiesLoadA": "Keine Karten-Entitäten — laden Sie zuerst eine .map-Datei"

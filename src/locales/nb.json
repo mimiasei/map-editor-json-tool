@@ -1320,7 +1320,7 @@
         "Default": "Standard",
         "Custom": "Egendefinert"
       },
-      "defaultLightName": "Standard lys"
+      "defaultLightName": "Nordic Mist"
     },
     "mapEntityCombobox": {
       "noMapEntitiesLoadA": "Ingen kartentiteter — last inn en .map-fil først"

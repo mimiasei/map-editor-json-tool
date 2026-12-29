@@ -1,19 +1,14 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import { PRESET_THEMES } from '@/lib/theme-presets'
+import { NORDIC_MIST_COLORS, PRESET_THEMES } from '@/lib/theme-presets'
 
 // ─── Default factory values ────────────────────────────────────────────────
 
-export const DEFAULT_LIGHT_COLORS: ThemeColors = {
-  appBackground: '#7c919d',
-  background: '#f3f5f9',
-  columnLeft: '#d8eff5',
-  columnCenter: '#bad8e5',
-  columnRight: '#a1c3dc',
-  popover: '#ffffff',
-  primary: '#2d7a5a',
-  secondary: '#dde1ea',
-}
+// Nordic Mist. The theme keeps the id `default-light` so saved settings and "revert to defaults" keep working.
+export const DEFAULT_LIGHT_COLORS: ThemeColors = NORDIC_MIST_COLORS
+
+// The previous default's frame colour; only used to tell an untouched stored default from one the user edited.
+const PREVIOUS_DEFAULT_APP_BACKGROUND = '#7c919d'
 
 export const DEFAULT_FONT_SIZE = 14
 
@@ -59,7 +54,7 @@ interface ThemeSettingsState {
 function makeDefaultTheme(): ThemeSettings {
   return {
     id: 'default-light',
-    name: 'Default Light',
+    name: 'Nordic Mist',
     colors: { ...DEFAULT_LIGHT_COLORS },
     fontSize: DEFAULT_FONT_SIZE,
     use3dButtons: true,
@@ -133,19 +128,24 @@ export const useThemeSettingsStore = create<ThemeSettingsState>()(
     }),
     {
       name: 'oe-theme-settings',
-      version: 4,
+      version: 5,
       // Syncs the saved theme list with PRESET_THEMES whenever the stored version is
       // stale: built-in presets (id "preset-…") that no longer exist are dropped,
       // missing ones are added, and the active theme falls back to the default if it
-      // was dropped. Default and custom themes are kept. Runs once per browser
+      // was dropped. Custom themes are kept. The default theme becomes Nordic Mist
+      // unless the user edited its colours. Runs once per browser
       // profile per version, so deleting a preset afterwards is permanent. Bump
       // `version` and the `version <` check below whenever PRESET_THEMES changes.
       migrate: (persisted, version) => {
         const state = persisted as ThemeSettingsState
-        if (version < 4) {
+        if (version < 5) {
           const current = new Set(PRESET_THEMES.map((t) => t.id))
           // drop old presets that no longer exist, keep default + custom themes
           state.themes = state.themes.filter((t) => !t.id.startsWith('preset-') || current.has(t.id))
+          // an untouched old default becomes Nordic Mist; an edited one keeps the user's colours
+          state.themes = state.themes.map((t) =>
+            t.id === 'default-light' && t.colors.appBackground.toLowerCase() === PREVIOUS_DEFAULT_APP_BACKGROUND ? makeDefaultTheme() : t,
+          )
           // then append the missing ones as before
           if (!state.themes.some((t) => t.id === state.activeThemeId)) state.activeThemeId = 'default-light'
           const existingIds = new Set(state.themes.map((t) => t.id))
