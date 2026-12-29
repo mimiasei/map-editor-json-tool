@@ -989,15 +989,15 @@ export default function Toolbar({
                   </button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="start">
-                  <DropdownMenuItem className="text-xs font-medium" onClick={() => setTimeout(handleGenerateMapClick, 0)}>
+                  <DropdownMenuItem className="text-xs font-medium [&_svg]:h-[15px] [&_svg]:w-[15px]" onClick={() => setTimeout(handleGenerateMapClick, 0)}>
                     <Dices className="mr-2 h-[15px] w-[15px]" />
                     {t('common.generateRandomMapDialog.generateRandomMap')}
                   </DropdownMenuItem>
-                  <DropdownMenuItem className="text-xs font-medium" onClick={() => setTimeout(handleMapFromImageClick, 0)}>
+                  <DropdownMenuItem className="text-xs font-medium [&_svg]:h-[15px] [&_svg]:w-[15px]" onClick={() => setTimeout(handleMapFromImageClick, 0)}>
                     <AiMagic className="mr-2 h-[15px] w-[15px]" />
                     {t('layout.toolbar.menu.mapFromImage')}
                   </DropdownMenuItem>
-                  <DropdownMenuItem className="text-xs font-medium" onClick={() => setTimeout(handleImportH3mClick, 0)}>
+                  <DropdownMenuItem className="text-xs font-medium [&_svg]:h-[15px] [&_svg]:w-[15px]" onClick={() => setTimeout(handleImportH3mClick, 0)}>
                     <Import className="mr-2 h-[15px] w-[15px]" />
                     {t('layout.toolbar.menu.importH3Map')}
                   </DropdownMenuItem>
