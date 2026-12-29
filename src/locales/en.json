@@ -826,7 +826,15 @@
       "createNewMap": "Create New Map",
       "terrainBiome": "Terrain biome",
       "createsABlankMapWith": "Creates a blank map with no players. Add city/hero spawners afterward in the Map Grid — each one automatically claims (or, when deleted, frees) a player slot.",
-      "creating": "Creating…"
+      "creating": "Creating…",
+      "subtitle": "A blank map with no players. Pick its size and ground.",
+      "sizeTiles": "Size (tiles)",
+      "heightHint": "Height is the width or half of it.",
+      "preview": "Preview",
+      "tilesBiome": "{{tiles}} tiles · {{biome}}",
+      "notWritten": "Nothing is written to disk until you save.",
+      "createMap": "Create map",
+      "newRandomName": "Suggest another name"
     },
     "objectRenderDialog": {
       "nicerObjectImagesForThe": "Nicer object images for the Map Grid",

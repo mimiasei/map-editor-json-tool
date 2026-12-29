@@ -818,7 +818,15 @@
       "createNewMap": "Opprett nytt kart",
       "terrainBiome": "Terrengbiom",
       "createsABlankMapWith": "Oppretter et tomt kart uten spillere. Legg til by-/helte-spawnere etterpå i Kartrutenettet — hver av dem opptar automatisk (eller frigjør, når den slettes) en spillerplass.",
-      "creating": "Oppretter…"
+      "creating": "Oppretter…",
+      "subtitle": "Et tomt kart uten spillere. Velg størrelse og underlag.",
+      "sizeTiles": "Størrelse (ruter)",
+      "heightHint": "Høyden er bredden eller halvparten av den.",
+      "preview": "Forhåndsvisning",
+      "tilesBiome": "{{tiles}} ruter · {{biome}}",
+      "notWritten": "Ingenting skrives til disk før du lagrer.",
+      "createMap": "Opprett kart",
+      "newRandomName": "Foreslå et annet navn"
     },
     "objectRenderDialog": {
       "nicerObjectImagesForThe": "Penere objektbilder til Kartrutenettet",

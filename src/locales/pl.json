@@ -854,7 +854,15 @@
       "createNewMap": "Utwórz nową mapę",
       "terrainBiome": "Biom terenu",
       "createsABlankMapWith": "Tworzy pustą mapę bez graczy. Spawnery miast/bohaterów dodaj potem w Siatce mapy — każdy z nich automatycznie zajmuje slot gracza (a po usunięciu go zwalnia).",
-      "creating": "Tworzenie…"
+      "creating": "Tworzenie…",
+      "subtitle": "Pusta mapa bez graczy. Wybierz jej rozmiar i podłoże.",
+      "sizeTiles": "Rozmiar (pola)",
+      "heightHint": "Wysokość to szerokość lub jej połowa.",
+      "preview": "Podgląd",
+      "tilesBiome": "{{tiles}} pól · {{biome}}",
+      "notWritten": "Nic nie jest zapisywane na dysku, dopóki nie zapiszesz.",
+      "createMap": "Utwórz mapę",
+      "newRandomName": "Zaproponuj inną nazwę"
     },
     "objectRenderDialog": {
       "nicerObjectImagesForThe": "Ładniejsze obrazy obiektów w Siatce mapy",

@@ -818,7 +818,15 @@
       "createNewMap": "Neue Karte erstellen",
       "terrainBiome": "Geländebiom",
       "createsABlankMapWith": "Erstellt eine leere Karte ohne Spieler. Fügen Sie danach im Kartenraster Stadt-/Helden-Startpunkte hinzu — jeder belegt automatisch einen Spielerplatz (und gibt ihn beim Löschen wieder frei).",
-      "creating": "Wird erstellt…"
+      "creating": "Wird erstellt…",
+      "subtitle": "Eine leere Karte ohne Spieler. Wähle Größe und Untergrund.",
+      "sizeTiles": "Größe (Felder)",
+      "heightHint": "Die Höhe ist die Breite oder die Hälfte davon.",
+      "preview": "Vorschau",
+      "tilesBiome": "{{tiles}} Felder · {{biome}}",
+      "notWritten": "Es wird nichts auf die Festplatte geschrieben, bis du speicherst.",
+      "createMap": "Karte erstellen",
+      "newRandomName": "Anderen Namen vorschlagen"
     },
     "objectRenderDialog": {
       "nicerObjectImagesForThe": "Schönere Objektbilder für das Kartenraster",

@@ -836,7 +836,15 @@
       "createNewMap": "Créer une nouvelle carte",
       "terrainBiome": "Biome du terrain",
       "createsABlankMapWith": "Crée une carte vierge sans joueurs. Ajoutez ensuite des points d'apparition de ville/héros dans la Grille de carte : chacun réserve automatiquement (ou, s'il est supprimé, libère) un emplacement de joueur.",
-      "creating": "Création…"
+      "creating": "Création…",
+      "subtitle": "Une carte vierge sans joueurs. Choisissez sa taille et son sol.",
+      "sizeTiles": "Taille (cases)",
+      "heightHint": "La hauteur est la largeur ou sa moitié.",
+      "preview": "Aperçu",
+      "tilesBiome": "{{tiles}} cases · {{biome}}",
+      "notWritten": "Rien n’est écrit sur le disque avant l’enregistrement.",
+      "createMap": "Créer la carte",
+      "newRandomName": "Proposer un autre nom"
     },
     "objectRenderDialog": {
       "nicerObjectImagesForThe": "De plus belles images d'objets pour la Grille de carte",
