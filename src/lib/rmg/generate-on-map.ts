@@ -19,7 +19,7 @@ import { BUILTIN_RMG_SCHEMA } from './rmg-schema'
 import { buildObjectLogicsIndex } from './value-model'
 import { collectArtifactSids } from './object-variety'
 import { guardCategoryOf, isGuardCandidate, scatterProximityGuards } from './zone-guard-scatter'
-import { scatterCompanions, type CompanionAnchor } from './zone-companions'
+import { sceneryAnchorNodes, scatterCompanions, type CompanionAnchor } from './zone-companions'
 import { scatterZoneElevation, splitElevationChances } from './zone-elevation'
 import { scatterZoneFauna } from './zone-fauna'
 import { scatterZoneInteractables } from './zone-interactables'
@@ -941,7 +941,7 @@ async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, 
     }
   }
 
-  // Pickups, items and guards that would stand alone get a little scenery beside them (zone-companions.ts), like the full generator. Only what this run
+  // Pickups, items and guards with no scenery beside them get a little (zone-companions.ts), like the full generator. Only what this run
   // placed, and only when the scenery layer is on, with its type choices respected.
   if (deco && deco.density > 0) {
     const artifactSidSet = new Set(collectArtifactSids(catalog))
@@ -953,6 +953,7 @@ async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, 
     const company = scatterCompanions({
       sizeX, sizeZ, zoneIdByNode: terrain.zoneIdByNode, zoneBiome: terrain.zoneBiome, catalog, catalogById, state, rng, anchors: lone,
       excludedNodes: new Set([...excluded, ...roadNodes, ...riverNodes, ...waterNodes]),
+      decorationNodes: sceneryAnchorNodes([...ctx.placedObjects.filter((o) => o.type === 0), ...additions], catalogById),
       allow: (sid) => deco.types.has(decorationTypeOf(sid, catalogById) as DecorationType),
     })
     additions.push(...company)

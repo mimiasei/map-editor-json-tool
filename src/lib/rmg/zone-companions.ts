@@ -1,8 +1,8 @@
 // ─── Company for lone pickups, items and guards ──────────────────────────────
-// A resource pile, an item or a guard squad standing alone on open ground looks
-// placed, not grown. This adds a little scenery beside the ones that have no
-// neighbour: walkable ground cover, now and then one small tree, rock or
-// mountain. It is deliberately sparse (a chance per anchor, at most one solid
+// A resource pile, an item or a guard squad with no scenery beside it at all (no
+// tree, rock, ground cover, mountain or pool) looks placed, not grown. Every such
+// one gets a little: walkable ground cover, now and then one small tree, rock or
+// mountain. It is deliberately sparse (one or two walkables, at most one solid
 // piece each) and it never blocks the way: nothing goes on or beside an
 // entrance, a guard's tile, and a solid piece only on a diagonal corner of a
 // tile the player has to step on, so the four sides of a squad stay open.
@@ -15,17 +15,21 @@ import { computeFootprintTiles } from '@/lib/map-grid/footprint'
 import { randomDecorRotation } from '@/lib/h3-import/scenery-clusters'
 import { entranceApproachTiles, isRotationallySymmetricFootprint, tryPlaceAt, type PlacementState, type ZonePlacement } from './zone-population'
 
-/** Chance a lone anchor gets company at all. */
-export const COMPANION_CHANCE = 0.65
+/** Chance a bare anchor gets company: always, since a bare pickup is what this rule is against. */
+export const COMPANION_CHANCE = 1
 /** A solid companion is a tree, rock or small mountain of at most this many solid tiles. */
 const MAX_SOLID_TILES = 4
 /** Chance the company includes one solid piece (otherwise ground cover only). */
 const SOLID_CHANCE = 0.35
 /** Chance that solid piece is a mountain rather than a tree or rock. */
 const MOUNTAIN_SHARE = 0.25
-/** An anchor already counts as accompanied when this many other things stand within `NEIGHBOUR_RADIUS` tiles. */
+/** An anchor counts as accompanied when any scenery object is anchored within this many tiles. Other pickups and guards do not count. */
 const NEIGHBOUR_RADIUS = 2
-const NEIGHBOURS_ENOUGH = 2
+
+/** The anchors of the scenery (`environments`) objects among `list`, for `decorationNodes`. */
+export function sceneryAnchorNodes(list: { sid: string; node: number }[], catalogById: Map<string, CatalogMapObject>): number[] {
+  return list.filter((p) => catalogById.get(p.sid)?.category === 'environments').map((p) => p.node)
+}
 
 export interface CompanionAnchor {
   sid: string
@@ -44,6 +48,8 @@ export interface ScatterCompanionsOptions {
   catalogById: Map<string, CatalogMapObject>
   state: PlacementState
   rng: () => number
+  /** Anchors of the scenery already on the map (see sceneryAnchorNodes): an anchor with one of these close by is not bare. */
+  decorationNodes: Iterable<number>
   /** Roads, rivers and water: nothing goes there. */
   excludedNodes: ReadonlySet<number>
   /** Whether this sid may be used (the caller's own decoration-type filter). Default: all. */
@@ -71,8 +77,8 @@ export function scatterCompanions(options: ScatterCompanionsOptions): ZonePlacem
   const solidNodes = (sid: string, node: number): number[] =>
     computeFootprintTiles(catalogById.get(sid), node % sizeX, Math.floor(node / sizeX)).filter((c) => c.value === 1).map((c) => c.z * sizeX + c.x)
 
-  // Every tile an anchor of anything stands on, to tell a lone object from one that already has company.
-  const standing = (): number[] => [...state.usedAnchors].filter((n) => !state.reservedGuardTiles.has(n))
+  // Companions placed here count as scenery for the anchors after them.
+  const scenery = new Set<number>(options.decorationNodes)
 
   for (const anchor of anchors) {
     if (rng() >= chance) continue
@@ -83,12 +89,11 @@ export function scatterCompanions(options: ScatterCompanionsOptions): ZonePlacem
     footprint.add(anchor.node)
     const guardTile = state.guardTileByNode.get(anchor.node)
 
-    let near = 0
-    for (const n of standing()) {
-      if (footprint.has(n) || n === guardTile) continue
-      if (Math.max(Math.abs((n % sizeX) - ax), Math.abs(Math.floor(n / sizeX) - az)) <= NEIGHBOUR_RADIUS) near++
+    let accompanied = false
+    for (const n of scenery) {
+      if (Math.max(Math.abs((n % sizeX) - ax), Math.abs(Math.floor(n / sizeX) - az)) <= NEIGHBOUR_RADIUS) { accompanied = true; break }
     }
-    if (near >= NEIGHBOURS_ENOUGH) continue
+    if (accompanied) continue
 
     const biome = (state.tileBiome?.[anchor.node] ?? zoneBiome.get(zoneIdByNode[anchor.node])) as BiomeId | undefined
     if (biome === undefined) continue
@@ -121,6 +126,7 @@ export function scatterCompanions(options: ScatterCompanionsOptions): ZonePlacem
     const put = (sid: string, node: number): boolean => {
       if (!tryPlaceAt(sid, node, sizeX, sizeZ, catalogById, state)) return false
       placements.push({ tempId: state.nextTempId++, sid, node, rotation: isRotationallySymmetricFootprint(sid, catalogById) ? randomDecorRotation(rng) : undefined })
+      scenery.add(node)
       return true
     }
 

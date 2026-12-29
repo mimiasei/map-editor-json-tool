@@ -88,7 +88,7 @@ import { PORTAL_SIDS, selectIslandConnections } from './zone-islands'
 import type { PlacedObject } from '@/types/map-context'
 import { boundaryBand, closeBorderLeaks, fortifyZoneBoundaries, placeBorderScenery, sealBoundaryBand, type BoundaryGuardStrength } from './zone-boundary'
 import { guardCategoryOf, scatterProximityGuards } from './zone-guard-scatter'
-import { scatterCompanions } from './zone-companions'
+import { sceneryAnchorNodes, scatterCompanions } from './zone-companions'
 import { collectArtifactSids } from './object-variety'
 import { sceneryFamily } from './zone-decoration'
 import { buildFlatPlaced, reclaimWaterCollisions, repairIsolatedPlayerStarts, repairSealedZones } from './zone-validation'
@@ -1627,14 +1627,7 @@ export async function generateRandomMap(template: MapContainer, catalog: GameCat
     sizeX, sizeZ, mines: placements.filter((p) => MINE_SIDS_LOCAL.has(p.sid)), zoneBiome, zoneIdByNode, catalogById,
     mapObjects: catalog.mapObjects, state, rng,
   })
-  // Company for the resources and items that would stand alone (zone-companions.ts); sparse, and never on or beside an entrance.
-  const artifactSidSet = new Set(collectArtifactSids(catalog))
-  const companionExcluded = new Set([...roadNodes, ...riverNodes, ...waterNodesAll])
-  const itemCompanions = obstacleDensity === 0 ? [] : scatterCompanions({
-    sizeX, sizeZ, zoneIdByNode, zoneBiome, catalog, catalogById, state, rng, excludedNodes: companionExcluded,
-    anchors: placements.filter((p) => { const c = guardCategoryOf(p.sid, artifactSidSet); return c === 'resource' || c === 'artifact' }).map((p) => ({ sid: p.sid, node: p.node })),
-  })
-  const obstaclePlacements = edgeFramePlacements.concat(riverPoolPlacements, bridgePlacements, mineSurroundPlacements, itemCompanions, scatterZoneObstacles({
+  const obstaclePlacements = edgeFramePlacements.concat(riverPoolPlacements, bridgePlacements, mineSurroundPlacements, scatterZoneObstacles({
     sizeX, sizeZ, zones: graph.zones, centers, tilesByZone, zoneBiome, catalogById,
     mapObjects: catalog.mapObjects, excludedNodes: new Set([...roadNodes, ...riverNodes, ...waterNodesAll]), state, rng,
     density: obstacleDensity, densityByZone, densityScale: obstacleScale, ambientPickupByZone,
@@ -1653,6 +1646,17 @@ export async function generateRandomMap(template: MapContainer, catalog: GameCat
       if (!p.sid.startsWith('mountain_water')) continue
       for (const cell of computeFootprintTiles(catalogById.get(p.sid), p.node % sizeX, Math.floor(p.node / sizeX))) state.usedAnchors.add(cell.z * sizeX + cell.x)
     }
+  }
+
+  // Resources and items still standing bare after all the scenery get a little (zone-companions.ts); sparse, and never on or beside an entrance.
+  const artifactSidSet = new Set(collectArtifactSids(catalog))
+  const companionExcluded = new Set([...roadNodes, ...riverNodes, ...waterNodesAll])
+  if (obstacleDensity !== 0) {
+    obstaclePlacements.push(...scatterCompanions({
+      sizeX, sizeZ, zoneIdByNode, zoneBiome, catalog, catalogById, state, rng, excludedNodes: companionExcluded,
+      decorationNodes: sceneryAnchorNodes(obstaclePlacements, catalogById),
+      anchors: placements.filter((p) => { const c = guardCategoryOf(p.sid, artifactSidSet); return c === 'resource' || c === 'artifact' }).map((p) => ({ sid: p.sid, node: p.node })),
+    }))
   }
 
   // Dedicated interactable scatter (issue #237 parts 1/2) — runs after
@@ -1757,6 +1761,7 @@ export async function generateRandomMap(template: MapContainer, catalog: GameCat
   if (obstacleDensity !== 0) {
     obstaclePlacements.push(...scatterCompanions({
       sizeX, sizeZ, zoneIdByNode, zoneBiome, catalog, catalogById, state, rng, excludedNodes: companionExcluded,
+      decorationNodes: sceneryAnchorNodes([...obstaclePlacements, ...faunaPlacements, ...bankPlacements, ...beachResult.placements], catalogById),
       anchors: [...proximityGuards.guardPlacements, ...proximityGuards.concreteSquads].map((p) => ({ sid: p.sid, node: p.node, single: true })),
     }))
   }
