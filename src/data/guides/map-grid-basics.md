@@ -29,7 +29,7 @@ Numbers mark each player's start.
 
 ## Select and copy {#select}
 
-With **Select** the bar is in groups: **Shape** (**Rectangle**, **Lasso**), **Selection** (**Invert**, **Deselect**, **Clear**), **Clipboard** (**Copy**, **Paste**, **Turn**, **Scale encounters…**), **Library** and **On the area**. Click an object, Shift+click to add, or drag. Ctrl+C copies; the bar then shows what you paste: X flips, R turns, click places, **Cancel** or Esc stops. Delete removes the selection.
+With **Select** the bar is in groups: **Shape** (**Rectangle**, **Lasso**), **Selection** (**Invert**, **Deselect**, **Clear**), **Clipboard** (**Copy**, **Paste**, **Turn**), **Library** and **On the area**. Click an object, Shift+click to add, or drag. Ctrl+C copies; the bar then shows what you paste: X flips, R turns, click places, **Cancel** or Esc stops. Delete removes the selection.
 
 ## What to copy {#layers}
 

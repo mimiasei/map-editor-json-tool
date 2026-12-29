@@ -29,7 +29,7 @@ Des numéros marquent le départ de chaque joueur.
 
 ## Sélectionner et copier {#select}
 
-Avec **Sélection**, la barre est en groupes : **Forme** (**Rectangle**, **Lasso**), **Sélection** (**Inverser**, **Effacer**), **Presse-papiers** (**Copier**, **Coller**, **Pivoter**, **Ajuster les rencontres…**), **Bibliothèque** et **Sur la zone**. Cliquez sur un objet, Maj+clic pour ajouter, ou tracez. Ctrl+C copie ; la barre montre alors ce que vous collez : X retourne, R tourne, un clic pose, **Annuler** ou Échap arrête. Suppr efface la sélection.
+Avec **Sélection**, la barre est en groupes : **Forme** (**Rectangle**, **Lasso**), **Sélection** (**Inverser**, **Effacer**), **Presse-papiers** (**Copier**, **Coller**, **Pivoter**), **Bibliothèque** et **Sur la zone**. Cliquez sur un objet, Maj+clic pour ajouter, ou tracez. Ctrl+C copie ; la barre montre alors ce que vous collez : X retourne, R tourne, un clic pose, **Annuler** ou Échap arrête. Suppr efface la sélection.
 
 ## Que copier {#layers}
 

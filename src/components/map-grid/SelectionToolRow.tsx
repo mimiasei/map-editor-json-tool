@@ -10,7 +10,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Switch } from '@/components/ui/switch'
 import { Slider } from '@/components/ui/slider'
 import { useSelectBarStore } from '@/store/useSelectBarStore'
-import { ChevronDown, ChevronRight, ClipboardCopy, ClipboardPaste, FlipHorizontal,Droplets, Freehand, Loader2, RectSelect, Repeat, RotateCw, Sparkles, SquareDashed, Trash2, Clean, Layers, Percent, X } from '@/components/ui/icons'
+import { ChevronDown, ChevronRight, ClipboardCopy, ClipboardPaste, FlipHorizontal,Droplets, Freehand, Loader2, RectSelect, Repeat, RotateCw, Sparkles, SquareDashed, Trash2, Clean, Layers, X } from '@/components/ui/icons'
 import ToolButton from './ToolButton'
 import { LayerChip } from './LayerChip'
 import { PrefabPreview } from './PrefabPreview'
@@ -19,7 +19,7 @@ import { prefabLayerKeys } from '@/lib/map-grid/prefab-preview'
 import type { ObjectClipboard } from '@/lib/map-grid/clipboard'
 
 /** The Select actions that work on a selection or area; the repeat key (T) runs the last one used again. */
-export type RepeatAction = 'fill' | 'beautify' | 'copy' | 'turn' | 'scale'
+export type RepeatAction = 'fill' | 'beautify' | 'copy' | 'turn'
 
 interface Props {
   mode: 'select' | 'paste'
@@ -30,8 +30,6 @@ interface Props {
   clipboard: ObjectClipboard | null
   /** The library prefab being pasted, when it came from the library. */
   pasteName: string | null
-  /** The selection holds encounters the scaler can work on. */
-  canScale: boolean
   deleteConfirming: boolean
   shape: 'rectangle' | 'lasso'
   onShape: (shape: 'rectangle' | 'lasso') => void
@@ -62,7 +60,6 @@ interface Props {
   onCancelPaste: () => void
   onFlip: () => void
   onTurn: () => void
-  onScale: () => void
   onClearSelection: () => void
   onDeleteConfirm: () => void
   onDeleteCancel: () => void
@@ -151,7 +148,6 @@ export default function SelectionToolRow(p: Props) {
           <ToolButton icon={dot('copy', <ClipboardCopy />)} text={c('copy')} label={c('copy')} hotkeyId="gridCopy" title={c('copyTitle')} disabled={none && p.areaCount === 0} onClick={p.onCopy} />
           <ToolButton icon={<ClipboardPaste />} text={c('paste')} label={c('paste')} hotkeyId="gridPaste" title={c('pasteTitle')} disabled={!p.hasClipboard} onClick={p.onPaste} />
           {p.canEdit && <ToolButton icon={dot('turn', <RotateCw />)} text={c('turn')} label={c('turn')} hotkeyId="gridRotate" title={c('rotateTitle')} disabled={none} onClick={p.onTurn} />}
-          {p.canEdit && p.canScale && <ToolButton icon={dot('scale', <Percent />)} text={c('scale')} label={c('scale')} onClick={p.onScale} />}
         </Group>
         <Divider />
         <Group label={c('groupLibrary')}>{p.prefabs}</Group>

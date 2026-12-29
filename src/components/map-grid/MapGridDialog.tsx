@@ -5081,8 +5081,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     if (a === 'fill') return !!catalog && areaCount > 0 && !filling && !beautifying && canEditEntities
     if (a === 'beautify') return !!catalog && areaCount > 0 && !filling && !beautifying && canEditEntities
     if (a === 'copy') return selectedKeys.size > 0 || areaCount > 0
-    if (a === 'turn') return selectedKeys.size > 0 && canEditEntities
-    return canEditEntities && scalerEncounters.fromSelection
+    return selectedKeys.size > 0 && canEditEntities
   }
   const runAction = (a: RepeatAction): boolean => {
     if (!canRunAction(a)) return false
@@ -5090,8 +5089,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     if (a === 'fill') void fillSelectedArea()
     else if (a === 'beautify') void beautifySelectedArea()
     else if (a === 'copy') copySelection()
-    else if (a === 'turn') turnSelection()
-    else setScalerOpen(true)
+    else turnSelection()
     return true
   }
 
@@ -6136,7 +6134,6 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                   clipboard={clipboard}
                   pasteName={pasteName}
                   onCancelPaste={() => { setCopyMode('select'); setPasteAnchor(null) }}
-                  canScale={scalerEncounters.fromSelection}
                   deleteConfirming={batchDeleteConfirming}
                   shape={selectShape}
                   onShape={setSelectShape}
@@ -6167,7 +6164,6 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                   onPaste={() => setCopyMode('paste')}
                   onFlip={flipClipboard}
                   onTurn={copyMode === 'paste' ? turnClipboard : () => { runAction('turn') }}
-                  onScale={() => { runAction('scale') }}
                   onClearSelection={() => setSelectedKeys(new Set())}
                   onDeleteConfirm={deleteSelection}
                   onDeleteCancel={() => setBatchDeleteConfirming(false)}

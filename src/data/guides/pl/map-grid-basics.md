@@ -29,7 +29,7 @@ Liczby oznaczają start każdego gracza.
 
 ## Zaznaczanie i kopiowanie {#select}
 
-Z narzędziem **Zaznacz** pasek jest podzielony na grupy: **Kształt** (**Prostokąt**, **Lasso**), **Zaznaczenie** (**Odwróć**, **Odznacz**, **Wyczyść**), **Schowek** (**Kopiuj**, **Wklej**, **Obróć**, **Skaluj spotkania…**), **Biblioteka** i **Na obszarze**. Kliknij obiekt, Shift+klik dodaje, albo przeciągnij. Ctrl+C kopiuje; pasek pokazuje wtedy, co wklejasz: X odbija, R obraca, klik stawia, **Anuluj** lub Esc kończy. Delete usuwa zaznaczenie.
+Z narzędziem **Zaznacz** pasek jest podzielony na grupy: **Kształt** (**Prostokąt**, **Lasso**), **Zaznaczenie** (**Odwróć**, **Odznacz**, **Wyczyść**), **Schowek** (**Kopiuj**, **Wklej**, **Obróć**), **Biblioteka** i **Na obszarze**. Kliknij obiekt, Shift+klik dodaje, albo przeciągnij. Ctrl+C kopiuje; pasek pokazuje wtedy, co wklejasz: X odbija, R obraca, klik stawia, **Anuluj** lub Esc kończy. Delete usuwa zaznaczenie.
 
 ## Co kopiować {#layers}
 

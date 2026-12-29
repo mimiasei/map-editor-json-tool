@@ -29,7 +29,7 @@ Zahlen markieren den Start jedes Spielers.
 
 ## Auswählen und kopieren {#select}
 
-Mit **Auswahl** ist die Leiste in Gruppen geteilt: **Form** (**Rechteck**, **Lasso**), **Auswahl** (**Umkehren**, **Aufheben**), **Zwischenablage** (**Kopieren**, **Einfügen**, **Drehen**, **Begegnungen skalieren…**), **Bibliothek** und **Auf dem Bereich**. Klicke ein Objekt an, Umschalt+Klick fügt hinzu, oder ziehe auf. Strg+C kopiert; die Leiste zeigt dann, was du einfügst: X spiegelt, R dreht, Klick setzt ab, **Abbrechen** oder Esc beendet. Entf löscht die Auswahl.
+Mit **Auswahl** ist die Leiste in Gruppen geteilt: **Form** (**Rechteck**, **Lasso**), **Auswahl** (**Umkehren**, **Aufheben**), **Zwischenablage** (**Kopieren**, **Einfügen**, **Drehen**), **Bibliothek** und **Auf dem Bereich**. Klicke ein Objekt an, Umschalt+Klick fügt hinzu, oder ziehe auf. Strg+C kopiert; die Leiste zeigt dann, was du einfügst: X spiegelt, R dreht, Klick setzt ab, **Abbrechen** oder Esc beendet. Entf löscht die Auswahl.
 
 ## Was kopiert wird {#layers}
 
