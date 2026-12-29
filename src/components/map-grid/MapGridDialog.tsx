@@ -6087,8 +6087,8 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
               {/* Select: its actions are the icons that follow it in this row (SelectionToolRow) while it is on. */}
               {copyMode !== 'off' ? (
                 // While the tool is on the Select button becomes a labelled chip that also leaves the tool, so the mode is named and so is the way out.
-                // 47px = the Shape group's height next to it (SelectionToolRow Group), so the count lines up with the bottom of the Rectangle/Lasso toggle.
-                <div className="mt-2 flex h-[47px] shrink-0 flex-col items-start justify-between self-start">
+                // 42px: tuned by hand so the count lines up with the bottom of the Rectangle/Lasso toggle; the Shape group's height (SelectionToolRow Group) is what it follows next to it (SelectionToolRow Group), so the count lines up with the bottom of the Rectangle/Lasso toggle.
+                <div className="mt-2 flex h-[42px] shrink-0 flex-col items-start justify-between self-start">
                   <button
                     type="button"
                     onClick={stopCopyMode}
@@ -6097,12 +6097,12 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                   >
                     <RectSelect className="h-3.5 w-3.5" />
                     {t('mapGrid.mapGridDialog.copy.select')}
-                    {selectedKeys.size > 0 && <span className="rounded-full bg-primary-foreground/25 px-1.5 text-[10px] leading-4">{selectedKeys.size}</span>}
+                    {/* Fixed width (5 digits fit) so the chip does not change size as the selection grows; empty while nothing is selected. */}
+                    <span className={`w-11 rounded-full px-1.5 text-center text-[10px] leading-4 tabular-nums ${selectedKeys.size > 0 ? 'bg-primary-foreground/25' : ''}`}>{selectedKeys.size > 0 ? selectedKeys.size : ''}</span>
                     <X className="h-3.5 w-3.5 opacity-80" />
                   </button>
-                  <span className="pl-1 text-[10px] leading-none text-muted-foreground" title={t('mapGrid.mapGridDialog.copy.summaryTitle')}>
-                    {t('mapGrid.mapGridDialog.copy.summaryObjects')} <span className="font-semibold tabular-nums text-foreground">{selectedKeys.size}</span>
-                    {' · '}{t('mapGrid.mapGridDialog.copy.summaryTiles')} <span className="font-semibold tabular-nums text-foreground">{areaCount}</span>
+                  <span className="pl-1 text-[9px] leading-none text-muted-foreground" title={t('mapGrid.mapGridDialog.copy.summaryTitle')}>
+                    {t('mapGrid.mapGridDialog.copy.summaryTiles')} <span className="font-semibold tabular-nums text-foreground">{areaCount}</span>
                   </span>
                 </div>
               ) : (
@@ -6124,7 +6124,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                   setCopyNote(null)
                   setCopyMode('select')
                 }}
-              />
+                />
               )}
 
               {copyMode !== 'off' && (

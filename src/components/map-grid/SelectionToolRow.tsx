@@ -87,8 +87,6 @@ export default function SelectionToolRow(p: Props) {
   const none = p.selectedCount === 0
   const dot = (a: RepeatAction, icon: ReactNode) => (p.repeatAction === a ? <span className="relative inline-flex">{icon}<span className="absolute -right-1.5 -top-1 h-1.5 w-1.5 rounded-full bg-primary" aria-hidden /></span> : icon)
   const allLayers = COPY_LAYER_KEYS.every((k) => p.copyLayers[k])
-  const tileLayerOn = COPY_LAYER_KEYS.some((k) => k !== 'objects' && p.copyLayers[k])
-  const needsArea = tileLayerOn && p.areaCount === 0
   const stripHidden = useSelectBarStore((s) => s.copyStripHidden)
   const setStripHidden = useSelectBarStore((s) => s.setCopyStripHidden)
   const onLayers = COPY_LAYER_KEYS.filter((k) => p.copyLayers[k])
@@ -259,8 +257,8 @@ export default function SelectionToolRow(p: Props) {
           </div>
         )}
       </div>
-      {((needsArea && !stripHidden) || p.note) && (
-        <p className="truncate text-[11px] text-muted-foreground" title={p.note ?? undefined}>{p.note ?? c('layerNeedsAreaNote')}</p>
+      {p.note && (
+        <p className="truncate text-[11px] text-muted-foreground" title={p.note}>{p.note}</p>
       )}
     </div>
   )
