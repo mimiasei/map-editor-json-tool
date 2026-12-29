@@ -5380,15 +5380,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
           bucket={{ value: treeBucketMode, onChange: setTreeBucketMode, ...scatterTitles }}
           shape={shape} brush={brush}
         >
-          {treeKind === 'vfx' ? (
-            <>
-              {vfxPicker}
-              <label className="flex items-center justify-between gap-2">
-                <span>{t('mapGrid.mapGridDialog.vfxFogStars')}</span>
-                <Switch checked={settings.fogSparkle} onCheckedChange={(v) => updateSettings({ ...settings, fogSparkle: v })} />
-              </label>
-            </>
-          ) : brushSettings(treeKind)}
+          {treeKind === 'vfx' ? vfxPicker : brushSettings(treeKind)}
         </PaintToaster>
       )
     }
