@@ -13,7 +13,7 @@ interface Props {
   onRebalance: (chosen: RebalanceSuggestion[]) => void
 }
 
-/** The rebalance report: every suggested change with a tick box, all ticked to begin with. The X, Cancel and Esc close it without
+/** The rebalance report (opened only when there is something to suggest; the Fairness tab explains otherwise): every suggested change with a tick box, all ticked to begin with. The X, Cancel and Esc close it without
  *  changing anything; a click outside does not close it, so a ticked list is not lost by accident. */
 export default function RebalanceDialog({ open, onOpenChange, suggestions, onRebalance }: Props) {
   const { t } = useTranslation()
@@ -37,20 +37,16 @@ export default function RebalanceDialog({ open, onOpenChange, suggestions, onReb
           <DialogTitle>{t('common.rebalanceDialog.title')}</DialogTitle>
           <DialogDescription>{t('common.rebalanceDialog.intro')}</DialogDescription>
         </DialogHeader>
-        {suggestions.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t('common.rebalanceDialog.nothing')}</p>
-        ) : (
-          <ul className="max-h-[50vh] space-y-2 overflow-y-auto">
-            {suggestions.map((s) => (
-              <li key={s.id}>
-                <label className="flex cursor-pointer items-start gap-2 rounded border border-border/60 p-2 text-sm hover:bg-accent/40">
-                  <Checkbox className="mt-0.5" checked={ticked.has(s.id)} onCheckedChange={(on) => toggle(s.id, on === true)} />
-                  <span>{s.text}</span>
-                </label>
-              </li>
-            ))}
-          </ul>
-        )}
+        <ul className="max-h-[50vh] space-y-2 overflow-y-auto">
+          {suggestions.map((s) => (
+            <li key={s.id}>
+              <label className="flex cursor-pointer items-start gap-2 rounded border border-border/60 p-2 text-sm hover:bg-accent/40">
+                <Checkbox className="mt-0.5" checked={ticked.has(s.id)} onCheckedChange={(on) => toggle(s.id, on === true)} />
+                <span>{s.text}</span>
+              </label>
+            </li>
+          ))}
+        </ul>
         <p className="text-xs text-muted-foreground">{t('common.rebalanceDialog.note')}</p>
         <DialogFooter>
           <Button type="button" variant="ghost" data-skin-large onClick={() => onOpenChange(false)}>

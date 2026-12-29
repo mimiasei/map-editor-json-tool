@@ -837,7 +837,6 @@
     "rebalanceDialog": {
       "title": "Balanser kartet på nytt",
       "intro": "Foreslåtte endringer for å jevne ut spillerne. Fjern haken ved de du ikke vil ha, og trykk så Balanser på nytt.",
-      "nothing": "Ingenting kan balanseres automatisk: forskjellene er små, eller de ligger i ting dette verktøyet ikke endrer.",
       "note": "Avstander til gruver og høyde endres ikke automatisk. Kartet vurderes på nytt etter endringen, og Ctrl+Z angrer alt i ett steg.",
       "rebalance": "Balanser på nytt"
     },
@@ -3082,6 +3081,7 @@
       "paintPlayerAreas": "Mal spillerområder",
       "paintPlayerAreasHint": "Dette kartet har ingen spillerområder, så spillerne kan ikke sammenlignes. Mal ett rundt hver spillerby, lagt ut slik tilfeldig-kart-generatoren legger ut spillersonene sine.",
       "rebalance": "Balanser på nytt…",
+      "rebalanceNothing": "Ingenting å balansere automatisk: forskjellene er små, eller ligger i ting dette verktøyet ikke endrer.",
       "guides": "Guider",
       "gameDatabase": "Spilldatabase",
       "undoCtrlZ": "Angre (Ctrl+Z)",

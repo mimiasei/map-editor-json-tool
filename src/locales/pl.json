@@ -873,7 +873,6 @@
     "rebalanceDialog": {
       "title": "Wyrównaj mapę",
       "intro": "Proponowane zmiany wyrównujące graczy. Odznacz te, których nie chcesz, a potem naciśnij Wyrównaj.",
-      "nothing": "Nic nie da się wyrównać automatycznie: różnice są małe albo dotyczą rzeczy, których to narzędzie nie zmienia.",
       "note": "Odległości do kopalń i wysokość terenu nie są zmieniane automatycznie. Po zmianie mapa jest oceniana ponownie, a Ctrl+Z cofa wszystko jednym krokiem.",
       "rebalance": "Wyrównaj"
     },
@@ -3172,6 +3171,7 @@
       "paintPlayerAreas": "Maluj obszary graczy",
       "paintPlayerAreasHint": "Ta mapa nie ma obszarów graczy, więc nie można porównać graczy. Namaluj po jednym wokół każdego miasta gracza, rozmieszczone tak, jak generator map losowych rozmieszcza strefy graczy.",
       "rebalance": "Wyrównaj…",
+      "rebalanceNothing": "Nic do automatycznego wyrównania: różnice są małe lub dotyczą rzeczy, których to narzędzie nie zmienia.",
       "guides": "Poradniki",
       "gameDatabase": "Baza danych gry",
       "undoCtrlZ": "Cofnij (Ctrl+Z)",

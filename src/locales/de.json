@@ -837,7 +837,6 @@
     "rebalanceDialog": {
       "title": "Karte neu ausbalancieren",
       "intro": "Vorgeschlagene Änderungen, um die Spieler anzugleichen. Entferne die Haken bei unerwünschten und drücke dann Neu ausbalancieren.",
-      "nothing": "Nichts lässt sich automatisch ausbalancieren: Die Unterschiede sind klein oder liegen in Dingen, die dieses Werkzeug nicht ändert.",
       "note": "Minenabstände und Höhen werden nicht automatisch geändert. Die Karte wird danach neu bewertet, und Strg+Z macht alles in einem Schritt rückgängig.",
       "rebalance": "Neu ausbalancieren"
     },
@@ -3082,6 +3081,7 @@
       "paintPlayerAreas": "Spielerbereiche malen",
       "paintPlayerAreasHint": "Diese Karte hat keine Spielerbereiche, daher lassen sich die Spieler nicht vergleichen. Male um jede Spielerstadt einen, so angelegt wie der Zufallskartengenerator seine Spielerzonen anlegt.",
       "rebalance": "Neu ausbalancieren…",
+      "rebalanceNothing": "Nichts automatisch auszugleichen: die Unterschiede sind klein oder liegen in Dingen, die dieses Werkzeug nicht ändert.",
       "guides": "Anleitungen",
       "gameDatabase": "Spieldatenbank",
       "undoCtrlZ": "Rückgängig (Strg+Z)",

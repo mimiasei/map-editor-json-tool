@@ -855,7 +855,6 @@
     "rebalanceDialog": {
       "title": "Rééquilibrer la carte",
       "intro": "Modifications suggérées pour égaliser les joueurs. Décochez celles que vous ne voulez pas, puis appuyez sur Rééquilibrer.",
-      "nothing": "Rien ne peut être rééquilibré automatiquement : les écarts sont faibles ou portent sur des éléments que cet outil ne modifie pas.",
       "note": "Les distances aux mines et le relief ne sont pas modifiés automatiquement. La carte est notée de nouveau après la modification, et Ctrl+Z annule tout en une seule étape.",
       "rebalance": "Rééquilibrer"
     },
@@ -3127,6 +3126,7 @@
       "paintPlayerAreas": "Peindre les zones des joueurs",
       "paintPlayerAreasHint": "Cette carte n’a pas de zones de joueur, les joueurs ne peuvent donc pas être comparés. Peignez-en une autour de chaque ville de joueur, disposée comme le générateur de cartes aléatoires dispose ses zones de joueur.",
       "rebalance": "Rééquilibrer…",
+      "rebalanceNothing": "Rien à rééquilibrer automatiquement : les écarts sont faibles ou portent sur des éléments que cet outil ne modifie pas.",
       "guides": "Guides",
       "gameDatabase": "Base de données du jeu",
       "undoCtrlZ": "Annuler (Ctrl+Z)",

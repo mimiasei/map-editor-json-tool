@@ -845,7 +845,6 @@
     "rebalanceDialog": {
       "title": "Rebalance the map",
       "intro": "Suggested changes to even out the players. Untick the ones you do not want, then press Rebalance.",
-      "nothing": "Nothing can be rebalanced automatically: the gaps are small, or they are in things this tool does not change.",
       "note": "Mine distances and elevation are not changed automatically. The map is re-scored after the change, and Ctrl+Z undoes it all in one step.",
       "rebalance": "Rebalance"
     },
@@ -3106,6 +3105,7 @@
       "paintPlayerAreas": "Paint player areas",
       "paintPlayerAreasHint": "This map has no player areas, so the players cannot be compared. Paint one around each player city, laid out the way the random map generator lays out its player zones.",
       "rebalance": "Rebalance…",
+      "rebalanceNothing": "Nothing to rebalance automatically: the gaps are small, or in things this tool does not change.",
       "guides": "Guides",
       "gameDatabase": "Game Database",
       "undoCtrlZ": "Undo (Ctrl+Z)",

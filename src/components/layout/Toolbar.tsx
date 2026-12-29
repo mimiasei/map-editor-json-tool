@@ -764,6 +764,12 @@ export default function Toolbar({
     refreshFairness()
   }
 
+  // Worked out while the Fairness tab is showing, so the button can say up front that there is nothing to do instead of opening an empty dialog.
+  const nothingToRebalance = useMemo(
+    () => checkOpen && checkTab === 'fairness' && mapContext && fairness ? planRebalance(mapContext, catalog, fairness).length === 0 : false,
+    [checkOpen, checkTab, mapContext, catalog, fairness],
+  )
+
   const handleOpenRebalance = () => {
     const context = useMapContextStore.getState().context
     setRebalancePlan(context ? planRebalance(context, catalog, fairness) : [])
@@ -1541,7 +1547,10 @@ export default function Toolbar({
               )}
               <PlayerBalancePanel balance={fairness} />
               {fairness && (
-                <Button size="sm" variant="outline" onClick={handleOpenRebalance}>{t('layout.toolbar.rebalance')}</Button>
+                <div className="flex flex-wrap items-center gap-3">
+                  <Button size="sm" variant="outline" disabled={nothingToRebalance} onClick={handleOpenRebalance}>{t('layout.toolbar.rebalance')}</Button>
+                  {nothingToRebalance && <p className="text-xs text-muted-foreground">{t('layout.toolbar.rebalanceNothing')}</p>}
+                </div>
               )}
               <ZoneEconomySection economy={zoneEconomy} />
               <DecorationBalanceSection decoration={decorationBalance} />
