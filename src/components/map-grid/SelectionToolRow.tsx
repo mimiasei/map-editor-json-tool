@@ -190,7 +190,9 @@ export default function SelectionToolRow(p: Props) {
         )}
       </div>
 
-      <div className={`flex flex-wrap items-center rounded-xl border border-border bg-card px-3 ${stripHidden ? 'w-fit max-w-full gap-3 py-1' : 'gap-2 py-2'}`}>
+      {/* The result line of the last action ("Pasted 25; 0 blocked…") sits beside the folded What to copy bar and is hidden while it is open. */}
+      <div className="flex min-w-0 items-center gap-3">
+      <div className={`flex flex-wrap items-center rounded-xl border border-border bg-card px-3 ${stripHidden ? 'w-fit max-w-full gap-3 py-1' : 'min-w-0 flex-1 gap-2 py-2'}`}>
         <button
           type="button"
           className={`flex items-center gap-2 rounded-md font-semibold hover:text-primary ${stripHidden ? 'text-[10px]' : 'text-xs'}`}
@@ -253,9 +255,8 @@ export default function SelectionToolRow(p: Props) {
           </div>
         )}
       </div>
-      {p.note && (
-        <p className="truncate text-[11px] text-muted-foreground" title={p.note}>{p.note}</p>
-      )}
+      {stripHidden && p.note && <span className="min-w-0 truncate text-[11px] text-muted-foreground" title={p.note}>{p.note}</span>}
+      </div>
     </div>
   )
 }
