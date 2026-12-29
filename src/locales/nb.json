@@ -1936,7 +1936,7 @@
     "mapGridSettingsDialog": {
       "ui": {
         "group": { "presets": "Forhåndsvalg" },
-        "presetDesc": { "low": "Raskest. Ingen klippekanter, vannbølger eller partikler.", "medium": "Raskere. Ingen teksturovergang eller vannbølger; røyk og ild fra bufrede sløyfer.", "high": "Standardutseendet. Alt på, unntatt å vise objekter ved alle zoomnivåer.", "ultra": "Mest detaljert. Viser også objekter uansett hvor langt du zoomer ut." },
+        "presetDesc": { "low": "Raskest. Ingen klippekanter, vannbølger eller partikler.", "medium": "Raskere. Ingen teksturovergang eller vannbølger.", "high": "Standardutseendet. Alt på, unntatt å vise objekter ved alle zoomnivåer.", "ultra": "Mest detaljert. Viser også objekter uansett hvor langt du zoomer ut." },
         "presetCustom": "Egendefinert: din egen blanding av innstillinger.",
         "presetsHint": "Setter tegneinnstillingene under og tegnekvaliteten på én gang. Velg Lav for veldig store kart."
       },
