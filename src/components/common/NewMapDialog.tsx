@@ -97,7 +97,7 @@ export default function NewMapDialog({ open, onOpenChange, onCreated }: Props) {
                 <button
                   type="button" title={t('common.newMapDialog.newRandomName')} aria-label={t('common.newMapDialog.newRandomName')}
                   className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-                  onClick={() => setMapName(randomMapName())}
+                  onClick={() => setMapName((current) => randomMapName(current))}
                 >
                   <Dices className="h-4 w-4" />
                 </button>

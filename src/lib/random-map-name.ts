@@ -11,7 +11,12 @@ const NOUNS = [
   'Marches', 'Moors', 'Outpost', 'Pass', 'Reach', 'Ruins', 'Shores', 'Spire', 'Throne', 'Valley', 'Vale', 'Wastes',
 ]
 
-export function randomMapName(): string {
-  const pick = (list: string[]) => list[Math.floor(Math.random() * list.length)]
-  return `${pick(ADJECTIVES)} ${pick(NOUNS)}`
+/** `previous` is the name on show: both words differ from it, so a re-roll is never mistaken for "nothing happened". */
+export function randomMapName(previous = ''): string {
+  const [prevAdjective, prevNoun] = previous.split(' ')
+  const pick = (list: string[], not: string | undefined) => {
+    const choices = list.filter((w) => w !== not)
+    return choices[Math.floor(Math.random() * choices.length)]
+  }
+  return `${pick(ADJECTIVES, prevAdjective)} ${pick(NOUNS, prevNoun)}`
 }
