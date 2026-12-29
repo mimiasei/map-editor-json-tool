@@ -29,7 +29,7 @@ Tall markerer starten til hver spiller.
 
 ## Velg og kopier {#select}
 
-Med **Velg** er linjen delt i grupper: **Form** (**Rektangel**, **Lasso**), **Utvalg** (**Inverter**, **Fjern utvalg**), **Utklippstavle** (**Kopier**, **Lim inn**, **Roter**, **Skaler møter…**), **Bibliotek** og **På området**. Klikk på et objekt, Shift+klikk for å legge til, eller dra. Ctrl+C kopierer; linjen viser da hva du limer inn: X speiler, R dreier, klikk setter ned, **Avbryt** eller Esc stopper. Delete fjerner utvalget.
+Med **Velg** er linjen delt i grupper: **Form** (**Rektangel**, **Lasso**), **Utvalg** (**Inverter**, **Fjern**), **Utklippstavle** (**Kopier**, **Lim inn**, **Roter**, **Skaler møter…**), **Bibliotek** og **På området**. Klikk på et objekt, Shift+klikk for å legge til, eller dra. Ctrl+C kopierer; linjen viser da hva du limer inn: X speiler, R dreier, klikk setter ned, **Avbryt** eller Esc stopper. Delete fjerner utvalget.
 
 ## Hva som kopieres {#layers}
 

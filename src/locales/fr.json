@@ -2275,6 +2275,7 @@
         "flip": "Retourner",
         "turn": "Pivoter",
         "clearSelection": "Désélectionner",
+        "clear": "Effacer",
         "scale": "Ajuster les rencontres…",
         "deleteNone": "Supprimer la sélection",
         "deleteNow": "Supprimer maintenant",

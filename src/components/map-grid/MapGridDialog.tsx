@@ -6087,17 +6087,23 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
               {/* Select: its actions are the icons that follow it in this row (SelectionToolRow) while it is on. */}
               {copyMode !== 'off' ? (
                 // While the tool is on the Select button becomes a labelled chip that also leaves the tool, so the mode is named and so is the way out.
-                <button
-                  type="button"
-                  onClick={stopCopyMode}
-                  title={`${t('mapGrid.mapGridDialog.copy.select')} (Esc)`}
-                  className="flex h-7 shrink-0 items-center gap-1.5 rounded-full bg-primary pl-2.5 pr-2 text-xs font-semibold text-primary-foreground hover:bg-primary/90"
-                >
-                  <RectSelect className="h-3.5 w-3.5" />
-                  {t('mapGrid.mapGridDialog.copy.select')}
-                  {selectedKeys.size > 0 && <span className="rounded-full bg-primary-foreground/25 px-1.5 text-[10px] leading-4">{selectedKeys.size}</span>}
-                  <X className="h-3.5 w-3.5 opacity-80" />
-                </button>
+                <div className="flex shrink-0 flex-col items-start gap-1">
+                  <button
+                    type="button"
+                    onClick={stopCopyMode}
+                    title={`${t('mapGrid.mapGridDialog.copy.select')} (Esc)`}
+                    className="flex h-7 shrink-0 items-center gap-1.5 rounded-full bg-primary pl-2.5 pr-2 text-xs font-semibold text-primary-foreground hover:bg-primary/90"
+                  >
+                    <RectSelect className="h-3.5 w-3.5" />
+                    {t('mapGrid.mapGridDialog.copy.select')}
+                    {selectedKeys.size > 0 && <span className="rounded-full bg-primary-foreground/25 px-1.5 text-[10px] leading-4">{selectedKeys.size}</span>}
+                    <X className="h-3.5 w-3.5 opacity-80" />
+                  </button>
+                  <span className="pl-1 text-[10px] leading-none text-muted-foreground" title={t('mapGrid.mapGridDialog.copy.summaryTitle')}>
+                    {t('mapGrid.mapGridDialog.copy.summaryObjects')} <span className="font-semibold tabular-nums text-foreground">{selectedKeys.size}</span>
+                    {' · '}{t('mapGrid.mapGridDialog.copy.summaryTiles')} <span className="font-semibold tabular-nums text-foreground">{areaCount}</span>
+                  </span>
+                </div>
               ) : (
               <ToolButton
                 active={false}

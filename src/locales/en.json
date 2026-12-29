@@ -2260,6 +2260,7 @@
         "flip": "Flip",
         "turn": "Turn",
         "clearSelection": "Clear selection",
+        "clear": "Clear",
         "scale": "Scale encounters…",
         "deleteNone": "Delete selection",
         "deleteNow": "Delete now",

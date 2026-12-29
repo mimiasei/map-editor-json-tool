@@ -46,7 +46,7 @@ const ToolButton = forwardRef<HTMLButtonElement, Props>(function ToolButton({ ic
         >
           {icon}
           {text !== undefined && <span className="whitespace-nowrap text-foreground">{text}</span>}
-          {text !== undefined && combo && <kbd className="rounded bg-muted px-1 py-px text-[10px] font-normal text-muted-foreground">{comboLabel(combo)}</kbd>}
+          {text !== undefined && combo && <kbd className="rounded bg-muted px-1 py-px text-[9px] font-normal text-muted-foreground">{comboLabel(combo)}</kbd>}
           {badge}
         </button>
       </TooltipPrimitive.Trigger>

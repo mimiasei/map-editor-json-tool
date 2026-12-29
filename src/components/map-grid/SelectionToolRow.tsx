@@ -146,7 +146,7 @@ export default function SelectionToolRow(p: Props) {
         <Group label={c('groupSelection')}>
           <ToolButton icon={<Repeat />} text={c('invertArea')} label={c('invertArea')} hotkeyId="gridInvertSelection" onClick={p.onInvertArea} />
           <ToolButton icon={<SquareDashed className={p.areaCount > 0 ? 'text-primary' : ''} />} text={c('deselectArea')} label={c('deselectArea')} hotkeyId="gridDeselect" disabled={p.areaCount === 0} onClick={p.onDeselectArea} />
-          <ToolButton icon={<X />} text={c('clearSelection')} label={c('clearSelection')} title={`${c('clearSelection')} (Esc)`} disabled={none} onClick={p.onClearSelection} />
+          <ToolButton icon={<X />} text={c('clear')} label={c('clearSelection')} title={`${c('clearSelection')} (Esc)`} disabled={none} onClick={p.onClearSelection} />
         </Group>
         <Divider />
         <Group label={c('groupClipboard')}>
@@ -194,17 +194,12 @@ export default function SelectionToolRow(p: Props) {
             </Group>
           </>
         )}
-        <div className="ml-auto flex items-center gap-2 rounded-lg bg-muted px-3 py-1.5 text-xs" title={c('summaryTitle')}>
-          <span className="text-muted-foreground">{c('summaryObjects')}</span><span className="font-semibold tabular-nums">{p.selectedCount}</span>
-          <span className="text-muted-foreground" aria-hidden>·</span>
-          <span className="text-muted-foreground">{c('summaryTiles')}</span><span className="font-semibold tabular-nums">{p.areaCount}</span>
-        </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-card px-3 py-2">
+      <div className={`flex flex-wrap items-center gap-2 rounded-xl border border-border bg-card px-3 ${stripHidden ? 'w-fit max-w-full py-1.5' : 'py-2'}`}>
         <button
           type="button"
-          className="flex items-center gap-2 rounded-md text-xs font-semibold hover:text-primary"
+          className={`flex items-center gap-2 rounded-md font-semibold hover:text-primary ${stripHidden ? 'text-[11px]' : 'text-xs'}`}
           aria-expanded={!stripHidden}
           title={c(stripHidden ? 'stripShow' : 'stripHide')}
           onClick={() => setStripHidden(!stripHidden)}
@@ -215,7 +210,7 @@ export default function SelectionToolRow(p: Props) {
         </button>
         {stripHidden ? (
           // One line that still says what a copy will take, so folding the strip never hides a setting you forgot about.
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]">
             {onLayers.length === 0 && <span className="text-muted-foreground">{c('copyNothing')}</span>}
             {onLayers.map((key) => (
               <span key={key} className={`inline-flex items-center gap-1.5 ${key !== 'objects' && p.areaCount === 0 ? 'opacity-50' : ''}`}>
