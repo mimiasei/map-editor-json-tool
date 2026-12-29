@@ -2,7 +2,17 @@
   "settings": {
     "language": {
       "label": "Oberflächensprache"
-    }
+    },
+    "subtitle": "Auf diesem Gerät gespeichert.",
+    "footerNote": "Änderungen gelten sofort",
+    "tabAppearance": "Darstellung",
+    "tabLanguage": "Sprache",
+    "themeHint": "Farben und Schriften des Editors",
+    "languageHint": "Der Text von Menüs und Dialogen. Spielnamen folgen der Sprache des Spiels.",
+    "shortcutsHint": "Jede Taste neu belegen",
+    "keyTitle": "API-Schlüssel",
+    "keyHint": "Im Anmeldedatenspeicher des Betriebssystems abgelegt",
+    "changeKey": "Schlüssel ändern"
   },
   "ui": {
     "close": "Schließen",

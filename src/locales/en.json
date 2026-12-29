@@ -2,7 +2,17 @@
   "settings": {
     "language": {
       "label": "Interface language"
-    }
+    },
+    "subtitle": "Saved on this device.",
+    "footerNote": "Changes apply instantly",
+    "tabAppearance": "Appearance",
+    "tabLanguage": "Language",
+    "themeHint": "Colours and fonts of the editor",
+    "languageHint": "The text of menus and dialogs. Game names follow the game’s language.",
+    "shortcutsHint": "Rebind any key",
+    "keyTitle": "API key",
+    "keyHint": "Kept in the operating system’s credential store",
+    "changeKey": "Change key"
   },
   "ui": {
     "close": "Close",

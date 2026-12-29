@@ -2,7 +2,17 @@
   "settings": {
     "language": {
       "label": "Langue de l'interface"
-    }
+    },
+    "subtitle": "Enregistré sur cet appareil.",
+    "footerNote": "Les changements s’appliquent immédiatement",
+    "tabAppearance": "Apparence",
+    "tabLanguage": "Langue",
+    "themeHint": "Couleurs et polices de l’éditeur",
+    "languageHint": "Le texte des menus et des boîtes de dialogue. Les noms du jeu suivent la langue du jeu.",
+    "shortcutsHint": "Réattribuer n’importe quelle touche",
+    "keyTitle": "Clé d’API",
+    "keyHint": "Conservée dans le coffre d’identifiants du système d’exploitation",
+    "changeKey": "Changer la clé"
   },
   "ui": {
     "close": "Fermer",
