@@ -65,6 +65,7 @@ interface Props {
   onDeleteCancel: () => void
   /** The last thing the Select tool had to say (a library note, the result of Fill area). */
   note: string | null
+  onDismissNote: () => void
 }
 
 function Group({ label, children }: { label: string; children: ReactNode }) {
@@ -255,7 +256,14 @@ export default function SelectionToolRow(p: Props) {
           </div>
         )}
       </div>
-      {stripHidden && p.note && <span className="min-w-0 truncate text-[11px] text-muted-foreground" title={p.note}>{p.note}</span>}
+      {stripHidden && p.note && (
+        <div className="flex min-w-0 items-center gap-1">
+          <span className="min-w-0 truncate text-[11px] text-muted-foreground" title={p.note}>{p.note}</span>
+          <button type="button" className="shrink-0 rounded p-0.5 text-muted-foreground hover:bg-secondary hover:text-foreground" title={t('ui.close')} aria-label={t('ui.close')} onClick={p.onDismissNote}>
+            <X className="h-3 w-3" />
+          </button>
+        </div>
+      )}
       </div>
     </div>
   )

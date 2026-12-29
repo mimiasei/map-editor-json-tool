@@ -6169,6 +6169,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                   onDeleteConfirm={deleteSelection}
                   onDeleteCancel={() => setBatchDeleteConfirming(false)}
                   note={copyNote}
+                  onDismissNote={() => setCopyNote(null)}
                 />
               )}
 
