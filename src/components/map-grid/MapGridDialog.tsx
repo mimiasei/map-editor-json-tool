@@ -6156,6 +6156,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                     <PrefabLibraryPopover
                       label={t('mapGrid.mapGridDialog.library.title')}
                       clipboard={clipboard}
+                      hasSelection={selectedKeys.size > 0 || areaCount > 0}
                       knowsSid={(sid, type) => type === 2 || !!findMapObject(catalog, sid)}
                       onUse={(clip, note, name) => { stopAllTools(); setClipboard(clip); setPasteName(name); setPasteAnchor(null); setCopyNote(note); setCopyMode('paste') }}
                     />
