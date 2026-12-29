@@ -963,6 +963,18 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     for (const [node, level] of paintLevelStaged) merged[node] = level
     return buildElevationTintMap(merged)
   }, [levelsMap, paintLevelStaged])
+  // Water on the tiles an in-progress Level stroke has raised off -1. Committing clears that water (paintLevelTiles), so the preview shows the
+  // ground under it (the tile's biome) right away instead of waiting for the release; the cliff pieces still only appear on release.
+  const waterClearedByStroke = useMemo(
+    () => [...paintLevelStaged].flatMap(([node, level]) => (level !== -1 && waterMap[node] ? [node] : [])),
+    [paintLevelStaged, waterMap],
+  )
+  const stagedWaterMap = useMemo(() => {
+    if (waterClearedByStroke.length === 0) return waterMap
+    const next = waterMap.slice()
+    for (const node of waterClearedByStroke) next[node] = 0
+    return next
+  }, [waterMap, waterClearedByStroke])
 
   // ── Fuzzy obstacle brush (issue #193 Phase 5) — a freehand drag (or a
   // Rectangle-mode selection, reusing the same drag machinery declared
@@ -3004,7 +3016,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     // One path per texture, filled once: far fewer fill calls than one per tile.
     const paths = new Map<TextureKey, Path2D>()
     for (let node = 0; node < sizeX * sizeZ; node++) {
-      const key = textureKeyFor(stagedTilesMap[node], waterMap[node])
+      const key = textureKeyFor(stagedTilesMap[node], stagedWaterMap[node])
       if (key === null || !patterns.has(key)) continue
       let path = paths.get(key)
       if (!path) paths.set(key, (path = new Path2D()))
@@ -3015,10 +3027,10 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
       ctx.fill(path)
     }
     if (settings.biomeEdgeFade) {
-      const keys = stagedTilesMap.map((t, node) => textureKeyFor(t, waterMap[node]))
+      const keys = stagedTilesMap.map((t, node) => textureKeyFor(t, stagedWaterMap[node]))
       drawBiomeEdgeFade(ctx, patterns, keys, sizeX, sizeZ, scale)
     }
-  }, [textureCanvasEl, biomeTextures, textureStrength, tilesMap, waterMap, sizeX, sizeZ, paintStaged, quality.terrain, settings.biomeEdgeFade])
+  }, [textureCanvasEl, biomeTextures, textureStrength, tilesMap, stagedWaterMap, sizeX, sizeZ, paintStaged, quality.terrain, settings.biomeEdgeFade])
   // Cliff pieces along the edges of raised ground: the game's own cliff meshes, rendered locally (cliff-autotile.ts). Sprites are drawn
   // back to front, so a nearer wall overlaps the one behind it. Staged elevation/ramp strokes are included so a brush previews live.
   // As in the game, the upward-facing surfaces of the rock carry the ground texture of the tile's biome: each piece is baked once per biome
@@ -3239,7 +3251,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     // Shared with GenerateRandomMapDialog.tsx's own live-preview canvas
     // (`paintTerrainCanvas`) so both stay in sync by construction.
     const stagedTilesMap = paintStaged.size > 0 ? tilesMap.map((t, node) => paintStaged.get(node) ?? t) : tilesMap
-    paintTerrainCanvas(ctx, sizeX, sizeZ, stagedTilesMap, waterMap, settings.terrainOpacity, undefined, 1 - textureStrength)
+    paintTerrainCanvas(ctx, sizeX, sizeZ, stagedTilesMap, stagedWaterMap, settings.terrainOpacity, undefined, 1 - textureStrength)
     // Occupied-tile pass: opaque group-color swatch on top, as before.
     for (const [node, top] of primaryByNode) {
       // Fog drawn as particles has no swatch of its own: the object under it (if any) keeps its colour.
@@ -3278,7 +3290,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
       }
     }
   }, [
-    canvasEl, primaryByNode, underlayByNode, stackByNode, settings.fogParticles, tilesMap, waterMap, sizeX, sizeZ, settings.terrainOpacity, textureStrength,
+    canvasEl, primaryByNode, underlayByNode, stackByNode, settings.fogParticles, tilesMap, stagedWaterMap, sizeX, sizeZ, settings.terrainOpacity, textureStrength,
     settings.showElevationShading, elevationStroke, paintLevelStaged, elevationTintMap, paintStaged, iconsVisibleForSwatch, settings.iconImagesEnabled, renderIndex,
   ])
 
@@ -3312,9 +3324,14 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     if (!ctx || !settings.waterSurface || !iconsVisibleForSwatch || !waterSurface) return
     // The shore fade (32 strips over every shore edge) is what makes this slow, so the finished layer is kept and only copied back when the
     // layer is switched on again or the canvas is remounted; it is rebuilt only when the water, its size or the texture changed.
+    // Tiles a Level stroke is raising out of the water are cut out of the finished layer, so the cache itself stays valid for the stroke.
+    const cutOutStroke = () => {
+      for (const node of waterClearedByStroke) ctx.clearRect((node % sizeX) * scale, (sizeZ - 1 - Math.floor(node / sizeX)) * scale, scale, scale)
+    }
     const cached = waterLayerCacheRef.current
     if (cached && cached.waterMap === waterMap && cached.surface === waterSurface && cached.scale === scale && cached.sizeX === sizeX && cached.sizeZ === sizeZ) {
       ctx.drawImage(cached.canvas, 0, 0)
+      cutOutStroke()
       return
     }
     const layer = document.createElement('canvas')
@@ -3347,7 +3364,8 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     fadeWaterShore(lctx, (node) => !!waterMap[node], sizeX, sizeZ, scale)
     waterLayerCacheRef.current = { canvas: layer, waterMap, surface: waterSurface, scale, sizeX, sizeZ }
     ctx.drawImage(layer, 0, 0)
-  }, [waterCanvasEl, waterSurface, waterMap, sizeX, sizeZ, settings.waterSurface, iconsVisibleForSwatch, quality.cliffs])
+    cutOutStroke()
+  }, [waterCanvasEl, waterSurface, waterMap, waterClearedByStroke, sizeX, sizeZ, settings.waterSurface, iconsVisibleForSwatch, quality.cliffs])
   const [lineFeatureCanvasEl, setLineFeatureCanvasEl] = useState<HTMLCanvasElement | null>(null)
   // Tiles whose top object hides a road/river under it (a flat swatch, not a picture). The line canvas is expensive to redraw, so this keeps
   // its previous Set when an edit (rotating a tree) doesn't change which tiles are covered; depending on primaryByNode redrew it every edit.

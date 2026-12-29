@@ -14,7 +14,7 @@
 // small maps with several players; letting the user place each one by hand
 // via the existing Add flow sidesteps that whole class of bug entirely.
 
-import { biomeName } from '@/lib/map-grid/terrain-names'
+import { biomeName, waterTypeName } from '@/lib/map-grid/terrain-names'
 import { useEffect, useState } from 'react'
 import { Dialog, DialogTitle } from '@/components/ui/dialog'
 import { DraggableDialogContent, DraggableDialogDragHandle } from '@/components/common/DraggableDialogContent'
@@ -23,7 +23,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import MapSizeSelects from '@/components/common/MapSizeSelects'
 import { DEFAULT_MAP_SIZE, parseSizeKey, presetKey } from '@/lib/map-size'
-import { BIOME_BASE_COLORS, type BiomeId } from '@/lib/map-grid/terrain-colors'
+import { BIOME_BASE_COLORS, WATER_BASE_COLORS, type BiomeId } from '@/lib/map-grid/terrain-colors'
 import { createNewMap } from '@/lib/create-map'
 import { randomMapName } from '@/lib/random-map-name'
 import { Dices } from '@/components/ui/icons'
@@ -42,6 +42,9 @@ const DEFAULT_SIZE_KEY = presetKey(DEFAULT_MAP_SIZE)
 
 const BIOME_ORDER: BiomeId[] = [1, 2, 3, 4, 5, 6, 7]
 
+/** The "Water" choice: Grass water (id 7) over every tile at level -1. The ground under it is Grass, so a tile raised to level 0 shows grass. */
+const WATER_ID = 7
+
 /** Quick picks; every one is an allowed width/height pair (see map-size.ts). */
 const SIZE_PRESETS = ['64x64', '96x96', '128x128', '128x64', '192x192', '256x256']
 
@@ -58,6 +61,7 @@ export default function NewMapDialog({ open, onOpenChange, onCreated }: Props) {
   const [mapName, setMapName] = useState(randomMapName)
   const [sizeKey, setSizeKey] = useState(DEFAULT_SIZE_KEY)
   const [biomeId, setBiomeId] = useState<BiomeId>(1)
+  const [water, setWater] = useState(false)
   const [creating, setCreating] = useState(false)
 
   // A fresh suggestion every time the dialog opens.
@@ -71,7 +75,7 @@ export default function NewMapDialog({ open, onOpenChange, onCreated }: Props) {
   const handleCreate = async () => {
     setCreating(true)
     try {
-      const result = await createNewMap({ mapName, sizeX: selectedSize.sizeX, sizeZ: selectedSize.sizeZ, biomeId, players: [] })
+      const result = await createNewMap({ mapName, sizeX: selectedSize.sizeX, sizeZ: selectedSize.sizeZ, biomeId: water ? 1 : biomeId, waterId: water ? WATER_ID : undefined, players: [] })
       if (!result) return // not Tauri — no filesystem access to read the template
       logInfo(`Created new map: ${result.name}`)
       onCreated({ name: result.name, warnings: result.warnings })
@@ -132,17 +136,28 @@ export default function NewMapDialog({ open, onOpenChange, onCreated }: Props) {
               <div className="flex flex-wrap gap-2">
                 {BIOME_ORDER.map((b) => (
                   <button
-                    key={b} type="button" aria-pressed={biomeId === b}
-                    onClick={() => setBiomeId(b)}
+                    key={b} type="button" aria-pressed={!water && biomeId === b}
+                    onClick={() => { setWater(false); setBiomeId(b) }}
                     className={cn(
                       'flex items-center gap-2 rounded-[10px] border px-3 py-2.5 text-[13px] transition-colors',
-                      biomeId === b ? 'border-2 border-primary bg-accent font-semibold' : 'border-border bg-card font-medium hover:bg-accent/50',
+                      !water && biomeId === b ? 'border-2 border-primary bg-accent font-semibold' : 'border-border bg-card font-medium hover:bg-accent/50',
                     )}
                   >
                     <span className="inline-block h-4 w-4 rounded-full border border-black/15" style={{ backgroundColor: SWATCH_COLORS[b] }} />
                     {biomeName(b)}
                   </button>
                 ))}
+                <button
+                  type="button" aria-pressed={water}
+                  onClick={() => setWater(true)}
+                  className={cn(
+                    'flex items-center gap-2 rounded-[10px] border px-3 py-2.5 text-[13px] transition-colors',
+                    water ? 'border-2 border-primary bg-accent font-semibold' : 'border-border bg-card font-medium hover:bg-accent/50',
+                  )}
+                >
+                  <span className="inline-block h-4 w-4 rounded-full border border-black/15" style={{ backgroundColor: WATER_BASE_COLORS[WATER_ID] }} />
+                  {waterTypeName(WATER_ID)}
+                </button>
               </div>
             </div>
           </div>
@@ -152,13 +167,13 @@ export default function NewMapDialog({ open, onOpenChange, onCreated }: Props) {
             <div className="flex h-[170px] items-center justify-center rounded-lg bg-muted">
               <div
                 className="rounded-[3px] border border-black/20 shadow-md"
-                style={{ width: previewW, height: previewH, backgroundColor: SWATCH_COLORS[biomeId] }}
+                style={{ width: previewW, height: previewH, backgroundColor: water ? WATER_BASE_COLORS[WATER_ID] : SWATCH_COLORS[biomeId] }}
               />
             </div>
             <div>
               <div className="text-xl font-bold">{selectedSize.sizeX} × {selectedSize.sizeZ}</div>
               <div className="text-[13px] text-muted-foreground">
-                {t('common.newMapDialog.tilesBiome', { tiles: (selectedSize.sizeX * selectedSize.sizeZ).toLocaleString(), biome: biomeName(biomeId) })}
+                {t('common.newMapDialog.tilesBiome', { tiles: (selectedSize.sizeX * selectedSize.sizeZ).toLocaleString(), biome: water ? waterTypeName(WATER_ID) : biomeName(biomeId) })}
               </div>
             </div>
             <hr className="border-border" />
