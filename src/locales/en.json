@@ -2025,7 +2025,7 @@
       },
       "canvasMemory": "Current: {{mb}} MB of canvas memory.",
       "ui": {
-        "presetDesc": { "low": "Fastest. No ground textures, cliff edges, water ripples or particles.", "medium": "Faster. No texture fading or water ripples; smoke and fire from cached loops.", "high": "The default look. Everything on except keeping objects visible at every zoom.", "ultra": "Most detailed. Also keeps objects visible however far you zoom out." },
+        "presetDesc": { "low": "Fastest. No cliff edges, water ripples or particles.", "medium": "Faster. No texture fading or water ripples; smoke and fire from cached loops.", "high": "The default look. Everything on except keeping objects visible at every zoom.", "ultra": "Most detailed. Also keeps objects visible however far you zoom out." },
         "presetCustom": "Custom: your own mix of settings.",
         "presetsHint": "Sets the drawing settings below and the drawing quality in one go. Choose Low for very large maps.",
         "search": "Search settings…",

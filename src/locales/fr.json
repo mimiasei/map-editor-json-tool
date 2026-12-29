@@ -1974,7 +1974,7 @@
     "mapGridSettingsDialog": {
       "ui": {
         "group": { "presets": "Préréglages" },
-        "presetDesc": { "low": "Le plus rapide. Pas de textures du sol, de bords de falaise, d’ondulations d’eau ni de particules.", "medium": "Plus rapide. Pas de fondu des textures ni d’ondulations d’eau ; fumée et feu en boucles en cache.", "high": "L’affichage par défaut. Tout activé sauf garder les objets visibles à tous les zooms.", "ultra": "Le plus détaillé. Garde aussi les objets visibles même très dézoomé." },
+        "presetDesc": { "low": "Le plus rapide. Pas de bords de falaise, d’ondulations d’eau ni de particules.", "medium": "Plus rapide. Pas de fondu des textures ni d’ondulations d’eau ; fumée et feu en boucles en cache.", "high": "L’affichage par défaut. Tout activé sauf garder les objets visibles à tous les zooms.", "ultra": "Le plus détaillé. Garde aussi les objets visibles même très dézoomé." },
         "presetCustom": "Personnalisé : votre propre combinaison de réglages.",
         "presetsHint": "Règle d’un coup les réglages d’affichage ci-dessous et la qualité de dessin. Choisissez Bas pour les très grandes cartes."
       },
