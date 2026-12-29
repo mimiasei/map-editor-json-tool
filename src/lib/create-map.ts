@@ -25,6 +25,8 @@ export interface CreateNewMapOptions {
   sizeZ: number
   /** Biome id 1-7 (BIOME_NAMES in terrain-colors.ts). */
   biomeId: number
+  /** Fills the whole map with water of this id at level -1 (see BlankMapOptions); `biomeId` stays the ground under it. */
+  waterId?: number
   players: BlankMapPlayer[]
 }
 
@@ -63,7 +65,7 @@ async function loadNewMap(mapName: string, build: (template: MapContainer) => Ma
  */
 export async function createNewMap(options: CreateNewMapOptions): Promise<OpenMapResult | null> {
   if (!isTauri()) return null
-  return loadNewMap(options.mapName, (template) => buildBlankMap(template, { sizeX: options.sizeX, sizeZ: options.sizeZ, biomeId: options.biomeId, players: options.players }))
+  return loadNewMap(options.mapName, (template) => buildBlankMap(template, { sizeX: options.sizeX, sizeZ: options.sizeZ, biomeId: options.biomeId, waterId: options.waterId, players: options.players }))
 }
 
 /** A new map whose land and water come from a reduced picture ("Map from image"); null in the web build, like `createNewMap`. */

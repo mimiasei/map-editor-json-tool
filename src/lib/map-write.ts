@@ -2766,6 +2766,8 @@ export interface BlankMapOptions {
   sizeZ: number
   /** Biome id 1-7 (BIOME_NAMES in terrain-colors.ts) — fills the whole map. */
   biomeId: number
+  /** Water id 1-7 (WATER_TYPE_NAMES): the whole map is water below the surface, i.e. level -1 with this water on every tile. `biomeId` is then the ground under it (what shows when a tile is raised to level 0). */
+  waterId?: number
   /** One entry per player. Each gets a real placed spawner object via the
    *  same addObjectInstance() path the Add-object feature already uses —
    *  no spawner construction logic is re-derived here. */
@@ -2789,7 +2791,7 @@ export const BLANK_MAP_BIOME_NAMES: Record<number, string> = {
 }
 
 export function buildBlankMap(template: MapContainer, options: BlankMapOptions): MapContainer {
-  const { sizeX, sizeZ, biomeId, players } = options
+  const { sizeX, sizeZ, biomeId, waterId, players } = options
   const tileCount = sizeX * sizeZ
 
   const templateB1 = JSON.parse(new TextDecoder('utf-8').decode(template.chunks[0])) as Record<string, unknown>
@@ -2856,8 +2858,8 @@ export function buildBlankMap(template: MapContainer, options: BlankMapOptions):
     sizeX_: sizeX,
     sizeZ_: sizeZ,
     tilesMap: new Array(tileCount).fill(biomeId),
-    waterMap: new Array(tileCount).fill(0),
-    levelsMap: new Array(tileCount).fill(0),
+    waterMap: new Array(tileCount).fill(waterId ?? 0),
+    levelsMap: new Array(tileCount).fill(waterId ? -1 : 0),
     climbsMap: new Array(tileCount).fill(0),
     roadsMap: new Array(tileCount).fill(0),
     settings: {
