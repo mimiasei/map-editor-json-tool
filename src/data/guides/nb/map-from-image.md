@@ -50,6 +50,10 @@ Har beskrivelsen ingen plan ennå, heter knappen **Lag plan**: den planlegger f�
 
 I **Generer på dette kartet** virker **Beskriv kartet (valgfritt)**-boksen som for et tilfeldig kart, og med et bilde bak kartet lar **Send også bildet bak kartet, så planen følger det** Gemini lese det også. Planen gir da hver sone en posisjon på bildet, som kobles til kartets regioner. **Bruk denne planen på kartet** beholder den til du klikker **Fullfør kartet**: vakter skaleres med faren i hver sone, byer og helter får navnene sine, og målet, fiendens festning, ekstra helter, gjenstander og historien legges til; mengdene (skatt, steder, vakter) følger også planen. Land, vann og biomer kommer alltid fra selve bildet. Bare Gemini leser bilder; bildet krympes til 1024 px og lagres ikke. Ikke testet i spillet.
 
+## Mal på et åpent kart {#open-map}
+
+Med et kart åpent maler **Mal på åpent kart** (ved siden av knappen for å lage) land og vann fra bildet på det, i stedet for å lage et nytt kart. Sett først kartstørrelsen til det åpne kartets. Biomer kommer fra fyllene; skog-, fjell- og byfyll lar terrenget være. Ett angretrinn. Utestet i spillet.
+
 ## Begrensninger {#limits}
 
 Bare land og vann leses fra bildet. Et bilde over 16 megapiksler avvises. Bare i skrivebordsappen.

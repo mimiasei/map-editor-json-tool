@@ -50,6 +50,10 @@ Gdy opis nie ma jeszcze planu, przycisk nazywa się **Utwórz plan**: najpierw p
 
 W **Generuj na tej mapie** pole **Opisz mapę (opcjonalnie)** działa jak dla mapy losowej, a przy obrazie za mapą opcja **Wyślij także obraz za mapą, aby plan się do niego stosował** pozwala Gemini go odczytać. Plan nadaje wtedy każdej strefie położenie na obrazie, dopasowane do regionów mapy. **Użyj tego planu na mapie** zachowuje go do kliknięcia **Dokończ mapę**: strażnicy skalują się z zagrożeniem strefy, miasta i bohaterowie dostają nazwy, a cel, wroga twierdza, dodatkowi bohaterowie, przedmioty i historia są dodawane; ilości (skarby, miejsca, strażnicy) też idą za planem. Ląd, woda i biomy zawsze pochodzą z samego obrazu. Tylko Gemini czyta obrazy; obraz jest zmniejszany do 1024 px i nie jest przechowywany. Nieprzetestowane w grze.
 
+## Malowanie na otwartej mapie {#open-map}
+
+Gdy mapa jest otwarta, **Maluj na otwartej mapie** (obok przycisku tworzenia) maluje ląd i wodę z obrazu na niej zamiast tworzyć nową mapę. Najpierw ustaw rozmiar otwartej mapy. Biomy pochodzą z wypełnień; wypełnienia lasu, gór i miast zostawiają teren bez zmian. Jeden krok cofania. Nieprzetestowane w grze.
+
 ## Ograniczenia {#limits}
 
 Z obrazu czytane są tylko ląd i woda. Obraz powyżej 16 megapikseli jest odrzucany. Tylko aplikacja desktopowa.

@@ -125,3 +125,25 @@ export function buildMapFromImage(options: {
   report.portals = portals.report
   return { container, report }
 }
+
+/**
+ * The same picture read onto a map that is already open: edits for the land biomes and the water, nothing else. Forest, mountain and city tiles keep the terrain the map has under them,
+ * and land the picture shows where the map has water is left as it is. `landTerrain` false (nothing painted, so every land tile would just be the base biome) changes water only.
+ */
+export function openMapEdits(detail: DetailMap, defaultBiome: BiomeId, landTerrain: boolean): {
+  terrain: { node: number; biomeId: number }[]
+  levels: { node: number; level: number }[]
+  water: { node: number; waterId: number }[]
+} {
+  const { sizeX, sizeZ } = detail
+  const terrain: { node: number; biomeId: number }[] = []
+  const waterNodes: number[] = []
+  const biomeOf = new Array<number>(sizeX * sizeZ).fill(0)
+  for (let node = 0; node < sizeX * sizeZ; node++) {
+    const m = detail.legend[detail.entryOfNode[node]].meaning
+    if (m.kind === 'water') { waterNodes.push(node); continue }
+    biomeOf[node] = m.kind === 'biome' ? m.biomeId : defaultBiome
+    if (landTerrain && m.kind === 'biome') terrain.push({ node, biomeId: m.biomeId })
+  }
+  return { terrain, levels: waterNodes.map((node) => ({ node, level: -1 })), water: waterChangesByBody(waterNodes, sizeX, sizeZ, biomeOf, 7) }
+}

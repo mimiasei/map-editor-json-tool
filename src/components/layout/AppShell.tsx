@@ -926,6 +926,7 @@ export default function AppShell() {
           <MapFromImageView
             onClose={closeMapFromImage}
             onCreated={({ warnings }) => { if (warnings.length > 0) reportGeneratedWarnings(warnings) }}
+            onPaintedOnMap={() => { closeMapFromImage(); openMapGrid() }}
           />
         </div>
       ) : (

@@ -50,6 +50,10 @@ When the description has no plan yet, the button reads **Create plan**: it plans
 
 In **Generate on this map**, the **Describe the map (optional)** box works as for a random map, and with a picture behind the map **Also send the picture behind the map, so the plan follows it** lets Gemini read it too. The plan then gives each zone a position on the picture, which is matched to the map's regions. **Use this plan on the map** keeps it until you click **Finish the map**: guards scale with each zone's danger, towns and heroes get their names, and the goal, the enemy stronghold, extra heroes, items and the story are added; the amounts (treasure, sites, guards) follow the plan too. The land, water and biomes always come from the picture itself. Only Gemini reads pictures; the picture is shrunk to 1024 px and not kept. Untested in the game.
 
+## Paint onto an open map {#open-map}
+
+With a map open, **Paint onto open map** (next to the create button) paints the picture's land and water onto it instead of making a new map. Set the map size to the open map's size first. Biomes come from the fills; forest, mountain and city fills leave the terrain as it is. One undo step. Untested in the game.
+
 ## Limits {#limits}
 
 Only land and water are read from the picture. A picture over 16 megapixels is refused. Desktop app only.

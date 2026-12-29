@@ -50,6 +50,10 @@ Tant que la description n'a pas de plan, le bouton indique **Créer le plan** : 
 
 Dans **Générer sur cette carte**, la zone **Décrire la carte (facultatif)** fonctionne comme pour une carte aléatoire, et avec une image derrière la carte, **Envoyer aussi l’image derrière la carte, pour que le plan la suive** laisse Gemini la lire aussi. Le plan donne alors à chaque zone une position sur l’image, associée aux régions de la carte. **Utiliser ce plan sur la carte** le garde jusqu’au clic sur **Terminer la carte** : les gardes suivent le danger de chaque zone, les villes et les héros reçoivent leurs noms, et l’objectif, la forteresse ennemie, les héros supplémentaires, les objets et l’histoire sont ajoutés ; les quantités (trésors, sites, gardes) suivent aussi le plan. Terre, eau et biomes viennent toujours de l’image elle-même. Seul Gemini lit les images ; l’image est réduite à 1024 px et non conservée. Non testé dans le jeu.
 
+## Peindre sur une carte ouverte {#open-map}
+
+Avec une carte ouverte, **Peindre sur la carte ouverte** (à côté du bouton de création) peint la terre et l'eau de l'image dessus au lieu de créer une nouvelle carte. Réglez d'abord la taille sur celle de la carte ouverte. Les biomes viennent des remplissages ; les remplissages forêt, montagne et ville laissent le terrain tel quel. Une seule étape d'annulation. Non testé dans le jeu.
+
 ## Limites {#limits}
 
 Seuls les terres et l’eau sont lues dans l’image. Une image de plus de 16 mégapixels est refusée. Application de bureau uniquement.

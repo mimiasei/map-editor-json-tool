@@ -50,6 +50,10 @@ Hat die Beschreibung noch keinen Plan, heißt die Schaltfläche **Plan erstellen
 
 In **Auf dieser Karte generieren** funktioniert das Feld **Karte beschreiben (optional)** wie bei einer Zufallskarte, und mit einem Bild hinter der Karte lässt **Auch das Bild hinter der Karte senden, damit der Plan ihm folgt** Gemini es ebenfalls lesen. Der Plan gibt dann jeder Zone eine Position auf dem Bild, die den Regionen der Karte zugeordnet wird. **Diesen Plan auf der Karte verwenden** behält ihn, bis du auf **Karte fertigstellen** klickst: Wachen skalieren mit der Gefahr jeder Zone, Städte und Helden bekommen ihre Namen, und das Ziel, die gegnerische Festung, zusätzliche Helden, Gegenstände und die Geschichte kommen hinzu; auch die Mengen (Schätze, Stätten, Wachen) folgen dem Plan. Land, Wasser und Biome kommen immer aus dem Bild selbst. Nur Gemini liest Bilder; das Bild wird auf 1024 px verkleinert und nicht gespeichert. Im Spiel ungetestet.
 
+## Auf eine geöffnete Karte malen {#open-map}
+
+Ist eine Karte geöffnet, malt **Auf geöffnete Karte malen** (neben der Schaltfläche zum Erstellen) Land und Wasser des Bildes darauf, statt eine neue Karte zu machen. Stelle zuerst die Kartengröße der geöffneten Karte ein. Biome kommen aus den Füllungen; Wald-, Berg- und Stadtfüllungen lassen das Gelände unverändert. Ein Rückgängig-Schritt. Im Spiel ungetestet.
+
 ## Grenzen {#limits}
 
 Aus dem Bild werden nur Land und Wasser gelesen. Ein Bild über 16 Megapixel wird abgelehnt. Nur in der Desktop-App.
