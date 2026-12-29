@@ -18,7 +18,7 @@ import { createMapFromMask, createMapWith } from '@/lib/create-map'
 import { readDetailMap } from '@/lib/map-grid/image-legend'
 import { paintLegend, paintedRaster } from '@/lib/map-grid/image-fill'
 import { deriveZones, zoneInputFromDetailMap } from '@/lib/rmg/image-zones'
-import { buildMapFromImage, openMapEdits } from '@/lib/rmg/map-from-image'
+import { buildMapFromImage, openMapEdits, openMapScenery } from '@/lib/rmg/map-from-image'
 import { addPlanCities } from '@/lib/rmg/plan-cities'
 import { pictureFromRgba } from '@/lib/rmg/plan-picture'
 import { createSeededRng } from '@/lib/rmg/seeded-rng'
@@ -96,6 +96,8 @@ export default function MapFromImageView({ onClose, onCreated, onPaintedOnMap }:
       const raster = paintedRaster({ layer: p.layer, layerWidth: p.image.width, layerHeight: p.image.height, water, sizeX, sizeZ, baseBiome: p.baseBiome })
       const detail = readDetailMap(sizeX, sizeZ, raster, paintLegend(), { sizeX, sizeZ })
       const edits = openMapEdits(detail, p.baseBiome, p.painted)
+      // Cities, trees and mountains for the picture's city, forest and mountain fills, read against the map as it is before the edits below.
+      const scenery = openMapScenery({ detail, context: openContext, catalog, defaultBiome: p.baseBiome, rng: createSeededRng(Math.floor(Math.random() * 2 ** 31)) })
       // One undo step for the whole picture.
       useMapDocumentStore.getState().applyEditsAsOne((apply) => {
         if (edits.terrain.length > 0) apply({ kind: 'paintTerrain', changes: edits.terrain })
@@ -103,8 +105,13 @@ export default function MapFromImageView({ onClose, onCreated, onPaintedOnMap }:
           apply({ kind: 'paintLevel', changes: edits.levels })
           apply({ kind: 'paintWater', changes: edits.water })
         }
+        for (const c of scenery.cities) {
+          const id = apply({ kind: 'addObject', entityType: 0, sid: c.sid, node: c.node })
+          if (id !== undefined && c.factionSid) apply(c.sid === 'city-spawner' ? { kind: 'setCityFaction', entityType: 0, entityId: id, factionSid: c.factionSid } : { kind: 'setRandomCityFaction', entityType: 0, entityId: id, factionSid: c.factionSid })
+        }
+        if (scenery.objects.length > 0) apply({ kind: 'paintObjects', additions: scenery.objects, deletions: [] })
       })
-      logInfo(`Painted a picture onto the open map (${sizeX}x${sizeZ}): ${edits.terrain.length} terrain tiles, ${edits.levels.length} water tiles`)
+      logInfo(`Painted a picture onto the open map (${sizeX}x${sizeZ}): ${edits.terrain.length} terrain tiles, ${edits.levels.length} water tiles, ${scenery.report.cities} cities (${scenery.report.skippedCities} skipped), ${scenery.report.trees} trees, ${scenery.report.mountains} mountains`)
       onPaintedOnMap()
     } catch (e) {
       logError(`Failed to paint a picture onto the open map: ${e instanceof Error ? e.message : String(e)}`)

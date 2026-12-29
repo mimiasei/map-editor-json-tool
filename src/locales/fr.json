@@ -765,7 +765,7 @@
       "toolEllipse": "Ellipse",
       "nothingPainted": "Peignez d’abord de la terre : la carte vide n’est que de la mer.",
       "paintOnMap": "Peindre sur la carte ouverte",
-      "paintOnMapHint": "Peint la terre et l'eau de cette image sur la carte ouverte. Une seule étape d'annulation.",
+      "paintOnMapHint": "Peint cette image sur la carte ouverte : terre et eau, villes, et arbres et montagnes pour les zones de forêt et de montagne. Une seule étape d'annulation.",
       "paintOnMapSize": "Réglez la taille de la carte sur {{size}} (la carte ouverte) pour peindre dessus.",
       "tolerance": "Tolérance de la mer : {{value}}",
       "toleranceHint": "Augmentez-la quand des parties de la mer apparaissent comme de la terre ; diminuez-la quand la terre près de la côte devient de la mer.",

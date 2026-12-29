@@ -747,7 +747,7 @@
       "toolEllipse": "Ellipse",
       "nothingPainted": "Male zuerst etwas Land: die leere Karte ist nur Meer.",
       "paintOnMap": "Auf geöffnete Karte malen",
-      "paintOnMapHint": "Malt Land und Wasser dieses Bildes auf die geöffnete Karte. Ein Rückgängig-Schritt.",
+      "paintOnMapHint": "Malt dieses Bild auf die geöffnete Karte: Land und Wasser, Städte sowie Bäume und Berge für die Wald- und Berggebiete. Ein Rückgängig-Schritt.",
       "paintOnMapSize": "Stelle die Kartengröße auf {{size}} (die geöffnete Karte), um darauf zu malen.",
       "tolerance": "Meer-Toleranz: {{value}}",
       "toleranceHint": "Erhöhen, wenn Teile des Meeres als Land erscheinen; verringern, wenn Land an der Küste zu Meer wird.",

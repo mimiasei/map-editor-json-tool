@@ -52,7 +52,7 @@ In **Generate on this map**, the **Describe the map (optional)** box works as fo
 
 ## Paint onto an open map {#open-map}
 
-With a map open, **Paint onto open map** (next to the create button) paints the picture's land and water onto it instead of making a new map. Set the map size to the open map's size first. Biomes come from the fills; forest, mountain and city fills leave the terrain as it is. One undo step. Untested in the game.
+With a map open, **Paint onto open map** (next to the create button) paints this picture onto it. Set the map size to the open map's first. Biomes come from the fills. City fills add cities (player cities take the next free slots, not the painted numbers; neutral ones become random cities). Forest fills get trees and mountain fills mountains, matched to the ground with up to 10% from other biomes. One undo step. Untested in the game.
 
 ## Limits {#limits}
 

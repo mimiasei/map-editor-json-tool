@@ -755,7 +755,7 @@
       "toolEllipse": "Ellipse",
       "nothingPainted": "Paint some land first: the blank map is all sea.",
       "paintOnMap": "Paint onto open map",
-      "paintOnMapHint": "Paints the land and water of this picture onto the map that is open. One undo step.",
+      "paintOnMapHint": "Paints this picture onto the open map: land and water, cities, and trees and mountains for the forest and mountain areas. One undo step.",
       "paintOnMapSize": "Set the map size to {{size}} (the open map) to paint onto it.",
       "tolerance": "Sea tolerance: {{value}}",
       "toleranceHint": "Raise it when parts of the sea show up as land; lower it when land near the coast turns into sea.",

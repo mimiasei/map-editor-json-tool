@@ -52,7 +52,7 @@ I **Generer på dette kartet** virker **Beskriv kartet (valgfritt)**-boksen som 
 
 ## Mal på et åpent kart {#open-map}
 
-Med et kart åpent maler **Mal på åpent kart** (ved siden av knappen for å lage) land og vann fra bildet på det, i stedet for å lage et nytt kart. Sett først kartstørrelsen til det åpne kartets. Biomer kommer fra fyllene; skog-, fjell- og byfyll lar terrenget være. Ett angretrinn. Utestet i spillet.
+Med et kart åpent maler **Mal på åpent kart** (ved siden av knappen for å lage) land og vann fra bildet på det, i stedet for å lage et nytt kart. Sett først kartstørrelsen til det åpne kartets. Biomer kommer fra fyllene. Byfyll legger til byer: spillerbyer tar de neste ledige spillerplassene (i kartrekkefølge, ikke etter de malte numrene), nøytrale blir tilfeldige byer. Skogfyll får trær og fjellfyll får fjell, valgt etter underlaget, med opptil 10 % fra andre biomer (aldri et med sterk kontrast). Vann og ruter som allerede er tatt av objekter røres ikke. Ett angretrinn. Utestet i spillet.
 
 ## Begrensninger {#limits}
 

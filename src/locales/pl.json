@@ -783,7 +783,7 @@
       "toolEllipse": "Elipsa",
       "nothingPainted": "Najpierw namaluj trochę lądu: pusta mapa to samo morze.",
       "paintOnMap": "Maluj na otwartej mapie",
-      "paintOnMapHint": "Maluje ląd i wodę z tego obrazu na otwartej mapie. Jeden krok cofania.",
+      "paintOnMapHint": "Maluje ten obraz na otwartej mapie: ląd i wodę, miasta oraz drzewa i góry dla obszarów lasu i gór. Jeden krok cofania.",
       "paintOnMapSize": "Ustaw rozmiar mapy na {{size}} (otwarta mapa), aby na niej malować.",
       "tolerance": "Tolerancja morza: {{value}}",
       "toleranceHint": "Zwiększ, gdy części morza wychodzą jako ląd; zmniejsz, gdy ląd przy wybrzeżu zamienia się w morze.",

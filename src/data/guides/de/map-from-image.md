@@ -52,7 +52,7 @@ In **Auf dieser Karte generieren** funktioniert das Feld **Karte beschreiben (op
 
 ## Auf eine geöffnete Karte malen {#open-map}
 
-Ist eine Karte geöffnet, malt **Auf geöffnete Karte malen** (neben der Schaltfläche zum Erstellen) Land und Wasser des Bildes darauf, statt eine neue Karte zu machen. Stelle zuerst die Kartengröße der geöffneten Karte ein. Biome kommen aus den Füllungen; Wald-, Berg- und Stadtfüllungen lassen das Gelände unverändert. Ein Rückgängig-Schritt. Im Spiel ungetestet.
+Ist eine Karte geöffnet, malt **Auf geöffnete Karte malen** (neben der Schaltfläche zum Erstellen) Land und Wasser des Bildes darauf, statt eine neue Karte zu machen. Stelle zuerst die Kartengröße der geöffneten Karte ein. Biome kommen aus den Füllungen. Stadtfüllungen fügen Städte hinzu: Spielerstädte nehmen die nächsten freien Spielerplätze (in Kartenreihenfolge, nicht nach den gemalten Nummern), neutrale werden zu zufälligen Städten. Waldfüllungen bekommen Bäume, Bergfüllungen Berge, passend zum Untergrund, mit bis zu 10 % aus anderen Biomen (nie einem mit starkem Kontrast). Wasser und von Objekten belegte Felder bleiben unberührt. Ein Rückgängig-Schritt. Im Spiel ungetestet.
 
 ## Grenzen {#limits}
 

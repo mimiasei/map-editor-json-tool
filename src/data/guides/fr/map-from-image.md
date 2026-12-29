@@ -52,7 +52,7 @@ Dans **Générer sur cette carte**, la zone **Décrire la carte (facultatif)** f
 
 ## Peindre sur une carte ouverte {#open-map}
 
-Avec une carte ouverte, **Peindre sur la carte ouverte** (à côté du bouton de création) peint la terre et l'eau de l'image dessus au lieu de créer une nouvelle carte. Réglez d'abord la taille sur celle de la carte ouverte. Les biomes viennent des remplissages ; les remplissages forêt, montagne et ville laissent le terrain tel quel. Une seule étape d'annulation. Non testé dans le jeu.
+Avec une carte ouverte, **Peindre sur la carte ouverte** (à côté du bouton de création) peint cette image dessus. Réglez d'abord la taille sur celle de la carte ouverte. Les biomes viennent des remplissages. Les remplissages ville ajoutent des villes (celles des joueurs prennent les prochains emplacements libres, pas les numéros peints ; les neutres deviennent aléatoires). Forêt reçoit des arbres, montagne des montagnes, selon le sol, avec jusqu'à 10 % d'autres biomes. L'eau et les cases occupées sont laissées telles quelles. Une seule étape d'annulation. Non testé dans le jeu.
 
 ## Limites {#limits}
 

@@ -52,7 +52,7 @@ W **Generuj na tej mapie** pole **Opisz mapę (opcjonalnie)** działa jak dla ma
 
 ## Malowanie na otwartej mapie {#open-map}
 
-Gdy mapa jest otwarta, **Maluj na otwartej mapie** (obok przycisku tworzenia) maluje ląd i wodę z obrazu na niej zamiast tworzyć nową mapę. Najpierw ustaw rozmiar otwartej mapy. Biomy pochodzą z wypełnień; wypełnienia lasu, gór i miast zostawiają teren bez zmian. Jeden krok cofania. Nieprzetestowane w grze.
+Gdy mapa jest otwarta, **Maluj na otwartej mapie** (obok przycisku tworzenia) maluje ląd i wodę z obrazu na niej zamiast tworzyć nową mapę. Najpierw ustaw rozmiar otwartej mapy. Biomy pochodzą z wypełnień. Wypełnienia miast dodają miasta: miasta graczy zajmują kolejne wolne miejsca graczy (w kolejności mapy, nie wg malowanych numerów), neutralne stają się losowymi miastami. Wypełnienia lasu dostają drzewa, a gór — góry, dobrane do podłoża, z do 10% z innych biomów (nigdy mocno kontrastowego). Woda i pola zajęte już przez obiekty zostają bez zmian. Jeden krok cofania. Nieprzetestowane w grze.
 
 ## Ograniczenia {#limits}
 
