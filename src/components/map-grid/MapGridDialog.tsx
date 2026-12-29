@@ -4653,7 +4653,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
       useMapDocumentStore.setState({ container: out.container, mapIsDirty: true })
       useMapContextStore.getState().setContext(extractMapContext(containerToRawBlocks(out.container)))
       const a = out.added
-      setCopyNote(t('mapGrid.mapGridDialog.copy.beautifyDone', { objects: a.decorations + a.fauna, tiles: out.tidy.roadTilesFixed + out.roads.tilesChanged + out.tidy.spikesLevelled + out.tidy.specksFlooded + a.terrain }))
+      setCopyNote(t('mapGrid.mapGridDialog.copy.beautifyDone', { objects: a.decorations + a.fauna, tiles: out.tidy.roadTilesFixed + out.roads.tilesChanged + out.tidy.spikesLevelled + a.terrain }))
       logInfo(`Beautify: ${tiles} tiles, scenery amount ${out.decorationDensity.toFixed(2)} (${out.measured ? 'measured from the surroundings' : 'default'}), tidied ${JSON.stringify(out.tidy)}, roads ${JSON.stringify(out.roads)}, ${out.pickupsMoved} pickups freed, ${out.entrancesOpened} objects taken out to open entrances, ${a.terrain} ground tiles repainted`)
     } catch (e) {
       setCopyNote(t('mapGrid.mapGridDialog.copy.beautifyFailed', { message: e instanceof Error ? e.message : String(e) }))

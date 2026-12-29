@@ -61,7 +61,7 @@ Avec une sélection, **Embellir** (à côté de **Remplir la zone**) améliore l
 
 - Les routes peintes deux fois (bandes, échelles, grilles) deviennent une seule ligne.
 - Décors, animaux, berges, roseaux, ponts et arbres près des mines, rochers et arbres au pied des montagnes.
-- Les pointes d'une case, les taches sèches dans les lacs et les objets enterrés sont corrigés.
+- Les pointes d'une case et les objets enterrés sont corrigés.
 - **Adoucir le sol** repeint aussi le sol nu : transitions de biomes douces, petites taches, plages.
 
 Non testé dans le jeu. Sur de grandes cartes, cela peut prendre une minute.

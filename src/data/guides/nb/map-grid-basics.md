@@ -61,7 +61,7 @@ Med et utvalg forbedrer **Forskjønn** (ved siden av **Fyll område**) området 
 
 - Veier malt to ganger (bånd, stiger, rutenett) blir én linje.
 - Landskap, dyr, elvebredder, siv, broer og trær ved gruver, og stein og trær ved foten av fjell.
-- Enkeltrute-spisser, tørre flekker i innsjøer og nedgravde plukkobjekter rettes.
+- Enkeltrute-spisser og nedgravde plukkobjekter rettes.
 - **Myk bakke** maler også om bar bakke: myke biomoverganger, små flekker, strender.
 
 Ikke testet i spillet. På store kart kan det ta et minutt.

@@ -61,7 +61,7 @@ Mit einer Auswahl verbessert **Verschönern** (neben **Bereich füllen**) den Be
 
 - Doppelt gemalte Straßen (Bänder, Leitern, Gitter) werden zu einer Linie.
 - Landschaft, Tiere, Flussufer, Schilf, Brücken und Bäume an Minen sowie Felsen und Bäume am Fuß von Bergen.
-- Einzelne Felder-Spitzen, trockene Flecken in Seen und verschüttete Pickups werden behoben.
+- Einzelne Felder-Spitzen und verschüttete Pickups werden behoben.
 - **Boden glätten** malt auch freien Boden um: weiche Biomübergänge, kleine Flecken, Strände.
 
 Im Spiel ungetestet. Auf großen Karten kann es eine Minute dauern.

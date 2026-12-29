@@ -61,7 +61,7 @@ With a selection, **Beautify** (next to **Fill area**) improves the area by the 
 
 - Roads painted twice (bands, ladders, grids) become one line.
 - Scenery, animals, river banks, reeds, bridges and trees at mines, and rocks and trees at the foot of mountains.
-- Single-tile spikes, dry specks in lakes and buried pickups are fixed.
+- Single-tile spikes and buried pickups are fixed.
 - **Smooth ground** also repaints bare ground: soft biome seams, small patches, beaches.
 
 Untested in the game. On big maps it can take a minute.

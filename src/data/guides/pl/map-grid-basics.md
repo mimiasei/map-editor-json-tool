@@ -61,7 +61,7 @@ Przy zaznaczeniu **Upiększ** (obok **Wypełnij obszar**) poprawia obszar wedłu
 
 - Drogi malowane dwa razy (pasy, drabinki, siatki) stają się jedną linią.
 - Krajobraz, zwierzęta, brzegi rzek, trzcina, mosty i drzewa przy kopalniach oraz skały i drzewa u podnóża gór.
-- Pojedyncze kolce, suche plamy w jeziorach i zasypane przedmioty zostają naprawione.
+- Pojedyncze kolce i zasypane przedmioty zostają naprawione.
 - **Wygładź grunt** przemalowuje też gołą ziemię: miękkie przejścia biomów, małe plamy, plaże.
 
 Nieprzetestowane w grze. Na dużych mapach może to potrwać minutę.
