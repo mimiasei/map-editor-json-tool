@@ -8,6 +8,11 @@ import type { GameCatalog } from '@/lib/catalog/types'
 import type { DetailMap } from '@/lib/map-grid/image-legend'
 import type { LandWaterMask } from '@/lib/map-grid/image-reduce'
 import type { BiomeId } from '@/lib/map-grid/terrain-colors'
+import type { MapContext } from '@/types/map-context'
+import { findMapObject } from '@/lib/catalog/map-object-lookup'
+import { computeFootprintTiles } from '@/lib/map-grid/footprint'
+import { buildBlockedTileSet, buildEntranceTileSet, footprintOnFlatGround } from '@/lib/map-grid/passability'
+import { buildFuzzyObstaclePools, buildTreePools, computeFuzzyDistances, sampleFuzzyObstacles, type FuzzyObstaclePool } from '@/lib/map-grid/fuzzy-obstacle'
 import { BIOME_FACTION } from '@/lib/map-grid/squad-pool'
 import {
   addObjectInstances, buildBlankMap, paintLevelTiles, paintTerrainTiles, paintWaterTiles, paintZoneTiles, setSpawnerLocked, setSpawnerPlayerType,
@@ -124,4 +129,137 @@ export function buildMapFromImage(options: {
   container = portals.container
   report.portals = portals.report
   return { container, report }
+}
+
+/**
+ * The same picture read onto a map that is already open: edits for the land biomes and the water, nothing else. Forest, mountain and city tiles keep the terrain the map has under them,
+ * and land the picture shows where the map has water is left as it is. `landTerrain` false (nothing painted, so every land tile would just be the base biome) changes water only.
+ */
+export function openMapEdits(detail: DetailMap, defaultBiome: BiomeId, landTerrain: boolean): {
+  terrain: { node: number; biomeId: number }[]
+  levels: { node: number; level: number }[]
+  water: { node: number; waterId: number }[]
+} {
+  const { sizeX, sizeZ } = detail
+  const terrain: { node: number; biomeId: number }[] = []
+  const waterNodes: number[] = []
+  const biomeOf = new Array<number>(sizeX * sizeZ).fill(0)
+  for (let node = 0; node < sizeX * sizeZ; node++) {
+    const m = detail.legend[detail.entryOfNode[node]].meaning
+    if (m.kind === 'water') { waterNodes.push(node); continue }
+    biomeOf[node] = m.kind === 'biome' ? m.biomeId : defaultBiome
+    if (landTerrain && m.kind === 'biome') terrain.push({ node, biomeId: m.biomeId })
+  }
+  return { terrain, levels: waterNodes.map((node) => ({ node, level: -1 })), water: waterChangesByBody(waterNodes, sizeX, sizeZ, biomeOf, 7) }
+}
+
+/** Most player slots a map has. */
+const MAX_PLAYERS = 8
+/** The share of trees and mountains that may come from another biome than the ground they stand on (high-contrast biomes never do). */
+const BIOME_MIX = 0.1
+
+export interface OpenMapScenery {
+  /** Cities to add: a player city (`city-spawner`, which takes the next free player slot) or a neutral one (`random-city`), each with the faction of the ground it stands on. */
+  cities: { sid: 'city-spawner' | 'random-city'; node: number; factionSid: string }[]
+  /** Trees and mountains for the forest and mountain areas. */
+  objects: { node: number; sid: string }[]
+  report: { trees: number; mountains: number; cities: number; skippedCities: number }
+}
+
+/**
+ * What the picture's forest, mountain and city fills put on an open map. Forest areas get trees and mountain areas mountains, picked for the ground under them (the map's own biome, or
+ * the picture's where it paints one) with `BIOME_MIX` allowed from other biomes, thinning toward the edge of each area like the Map Grid's tree and obstacle brushes. Nothing goes on water,
+ * on a tile that is already blocked or an entrance, or onto ground a footprint would straddle; cities are placed first so the scenery leaves their ground alone. Pure: the caller applies it.
+ * Not played in the game.
+ */
+export function openMapScenery(args: { detail: DetailMap; context: MapContext; catalog: GameCatalog; defaultBiome: BiomeId; rng: () => number }): OpenMapScenery {
+  const { detail, context, catalog, defaultBiome, rng } = args
+  const { sizeX, sizeZ } = detail
+  const tiles = sizeX * sizeZ
+  const meaningOf = (node: number) => detail.legend[detail.entryOfNode[node]].meaning
+  const biomeOf = (node: number): BiomeId => {
+    const m = meaningOf(node)
+    if (m.kind === 'biome') return m.biomeId
+    const own = context.tilesMap[node]
+    return own >= 1 && own <= 7 ? (own as BiomeId) : defaultBiome
+  }
+
+  // Tiles nothing new may stand on: the open map's blocked tiles and entrances, its objects' own tiles, and the water the picture adds.
+  const occupied = new Uint8Array(tiles)
+  for (const node of buildBlockedTileSet(context, catalog)) occupied[node] = 1
+  for (const node of buildEntranceTileSet(context, catalog)) occupied[node] = 1
+  for (const o of context.placedObjects) if (o.x >= 0 && o.x < sizeX && o.z >= 0 && o.z < sizeZ) occupied[o.z * sizeX + o.x] = 1
+  for (let node = 0; node < tiles; node++) if (meaningOf(node).kind === 'water') occupied[node] = 1
+
+  /** Whether the solid and entrance cells all lie on free, flat, in-bounds ground (and, with `region`, inside that kind of fill); claims them when they do. */
+  const claim = (cells: { x: number; z: number; value: number }[], region?: 'forest' | 'mountain'): boolean => {
+    const solid = cells.filter((c) => c.value >= 1)
+    for (const c of solid) {
+      if (c.x < 0 || c.x >= sizeX || c.z < 0 || c.z >= sizeZ) return false
+      const node = c.z * sizeX + c.x
+      if (occupied[node] || (region && meaningOf(node).kind !== region)) return false
+    }
+    if (!footprintOnFlatGround(solid, context)) return false
+    for (const c of solid) occupied[c.z * sizeX + c.x] = 1
+    return true
+  }
+  const at = (sid: string, node: number) => computeFootprintTiles(findMapObject(catalog, sid), node % sizeX, Math.floor(node / sizeX))
+
+  const out: OpenMapScenery = { cities: [], objects: [], report: { trees: 0, mountains: 0, cities: 0, skippedCities: 0 } }
+  let newPlayers = 0
+  for (const c of detail.cities) {
+    const player = c.owner !== 'neutral'
+    const sid = player ? 'city-spawner' : 'random-city'
+    if ((player && context.playersCount + newPlayers >= MAX_PLAYERS) || !claim(at(sid, c.node))) { out.report.skippedCities++; continue }
+    if (player) newPlayers++
+    out.cities.push({ sid, node: c.node, factionSid: BIOME_FACTION[biomeOf(c.node)] ?? BIOME_FACTION[defaultBiome] ?? '' })
+    out.report.cities++
+  }
+
+  const treePools = buildTreePools(catalog.mapObjects)
+  // Mountain areas: the mountains of each biome in the obstacle slots too, so the sampler still has something to borrow from another biome.
+  const mountainPools = Object.fromEntries(Object.entries(buildFuzzyObstaclePools(catalog.mapObjects)).map(([biome, p]) => [biome, { obstacles: p.mountains, clutter: [], mountains: p.mountains, pools: [] } as FuzzyObstaclePool])) as Record<BiomeId, FuzzyObstaclePool>
+
+  const blobsOf = (kind: 'forest' | 'mountain'): number[][] => {
+    const seen = new Uint8Array(tiles)
+    const blobs: number[][] = []
+    for (let start = 0; start < tiles; start++) {
+      if (seen[start] || meaningOf(start).kind !== kind) continue
+      const blob: number[] = []
+      const queue = [start]
+      seen[start] = 1
+      for (let head = 0; head < queue.length; head++) {
+        const node = queue[head]
+        blob.push(node)
+        const x = node % sizeX, z = Math.floor(node / sizeX)
+        for (const [nx, nz] of [[x - 1, z], [x + 1, z], [x, z - 1], [x, z + 1]]) {
+          if (nx < 0 || nx >= sizeX || nz < 0 || nz >= sizeZ) continue
+          const next = nz * sizeX + nx
+          if (!seen[next] && meaningOf(next).kind === kind) { seen[next] = 1; queue.push(next) }
+        }
+      }
+      blobs.push(blob)
+    }
+    return blobs
+  }
+  const scatter = (kind: 'forest' | 'mountain') => {
+    const pools = kind === 'forest' ? treePools : mountainPools
+    for (const blob of blobsOf(kind)) {
+      const free = blob.filter((node) => !occupied[node])
+      // Shuffled, so big objects do not always claim the same side of an area first.
+      for (let i = free.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [free[i], free[j]] = [free[j], free[i]] }
+      const sampled = sampleFuzzyObstacles(computeFuzzyDistances(free, sizeX), biomeOf, pools, {
+        crossBiomeChance: BIOME_MIX, allowHighContrastBiomes: false, mountainChance: kind === 'mountain' ? 1 : 0, rng,
+      })
+      for (const a of sampled) {
+        if (!claim(at(a.sid, a.node), kind)) continue
+        out.objects.push(a)
+        if (kind === 'forest') out.report.trees++; else out.report.mountains++
+      }
+    }
+  }
+  // Mountains first: they are the big ones; trees fill what is left of the forest areas.
+  scatter('mountain')
+  scatter('forest')
+  return out
 }

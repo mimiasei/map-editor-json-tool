@@ -39,15 +39,12 @@ import { uiSkinOutdated, UI_SKIN_EXTRACTED_EVENT } from '@/lib/ui-skin'
 import { UpdateBanner, RestoreBanner, ThumbnailsBanner, SkinBanner, StoryDraftBanner } from '@/components/common/UpdateBanner'
 import UpdateDialog from '@/components/common/UpdateDialog'
 import UnsavedChangesDialog from '@/components/common/UnsavedChangesDialog'
-import MapValidationErrorDialog from '@/components/common/MapValidationErrorDialog'
 import Toolbar from './Toolbar'
 import ScenarioTree from '@/components/tree/ScenarioTree'
 import EditorPanel from '@/components/editors/EditorPanel'
 import JsonPreview from '@/components/common/JsonPreview'
 import CommandPalette from '@/components/common/CommandPalette'
-import TimelineDialog from '@/components/common/TimelineDialog'
-import QuestFlowDialog from '@/components/common/QuestFlowDialog'
-import StatsDialog from '@/components/common/StatsDialog'
+import QuestOverviewDialog, { type QuestOverviewTab } from '@/components/common/QuestOverviewDialog'
 import DevMenuDialog from '@/components/common/DevMenuDialog'
 import DialogEditor from '@/components/dialogs/DialogEditor'
 import LocalizationDialog from '@/components/dialogs/LocalizationDialog'
@@ -140,9 +137,8 @@ export default function AppShell() {
 
   const [paletteOpen,   setPaletteOpen]   = useState(false)
   const [devMenuOpen,   setDevMenuOpen]   = useState(false)
-  const [timelineOpen,  setTimelineOpen]  = useState(false)
-  const [diagramOpen,   setDiagramOpen]   = useState(false)
-  const [statsOpen,     setStatsOpen]     = useState(false)
+  const [overviewOpen,  setOverviewOpen]  = useState(false)
+  const [overviewTab,   setOverviewTab]   = useState<QuestOverviewTab>('timeline')
   const [templateOpen,  setTemplateOpen]  = useState(false)
   const [scriptTemplatesOpen, setScriptTemplatesOpen] = useState(false)
   const [storyBuilderOpen, setStoryBuilderOpen] = useState(false)
@@ -445,12 +441,7 @@ export default function AppShell() {
   // ── Save helper (used by Ctrl+S and native menu) ─────────────────────────────
   // issue #195 follow-up: Save is unified — also commits any pending Map
   // Grid edit, and skips creating a sidecar .json when the scenario has no
-  // real content. Was previously missing customHeroes/customMapObjects/
-  // customArtifacts/customBuffs (dropped silently on every native-menu/
-  // Ctrl+S save — Toolbar.tsx's own handleSave, unreachable dead code since
-  // nothing ever dispatches 'oe:save', had the correct/complete version) and
-  // the sidecarPath branch a .map-anchored project needs — both fixed here
-  // while unifying, matching Toolbar.tsx's own logic exactly.
+  // real content.
   // commitMapWithPathPrompt (map-file.ts) additionally prompts for a save
   // location the very first time a never-saved-to-disk .map document (e.g.
   // one just created via New Map) is committed — plain Save's first real
@@ -782,9 +773,9 @@ export default function AppShell() {
     <div data-app-root className="relative flex h-screen flex-col overflow-hidden bg-[var(--app-background)] dark:bg-background">
       <Toolbar
         onSearchOpen={() => setPaletteOpen(true)}
-        onTimelineOpen={() => setTimelineOpen(true)}
-        onDiagramOpen={() => setDiagramOpen(true)}
-        onStatsOpen={() => setStatsOpen(true)}
+        onQuestOverviewOpen={() => setOverviewOpen(true)}
+        onStatsUndock={() => handleUndock('stats')}
+        statsUndocked={isUndocked('stats')}
         onTemplateOpen={() => setTemplateOpen(true)}
         onScriptTemplatesOpen={() => setScriptTemplatesOpen(true)}
         onStoryBuilderOpen={() => setStoryBuilderOpen(true)}
@@ -840,7 +831,6 @@ export default function AppShell() {
         onDiscard={() => resolveExitChoice('discard')}
         onCancel={() => resolveExitChoice('cancel')}
       />
-      <MapValidationErrorDialog />
 
       <ThumbnailExtractDialog
         open={thumbnailDialogOpen}
@@ -858,26 +848,15 @@ export default function AppShell() {
         startup={renderDialogStartup}
       />
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
-      <TimelineDialog
-        open={timelineOpen}
-        onOpenChange={setTimelineOpen}
-        onUndock={() => { setTimelineOpen(false); handleUndock('timeline') }}
-        undocked={isUndocked('timeline')}
-      />
-      <QuestFlowDialog
-        open={diagramOpen}
-        onOpenChange={setDiagramOpen}
-        onUndock={() => { setDiagramOpen(false); handleUndock('flow') }}
-        undocked={isUndocked('flow')}
+      <QuestOverviewDialog
+        open={overviewOpen}
+        onOpenChange={setOverviewOpen}
+        tab={overviewTab}
+        onTabChange={setOverviewTab}
+        onUndock={(tab) => { setOverviewOpen(false); handleUndock(tab) }}
+        undocked={{ timeline: isUndocked('timeline'), flow: isUndocked('flow') }}
       />
       <DevMenuDialog open={devMenuOpen} onOpenChange={setDevMenuOpen} />
-      <StatsDialog
-        open={statsOpen}
-        onOpenChange={setStatsOpen}
-        onUndock={() => { setStatsOpen(false); handleUndock('stats') }}
-        undocked={isUndocked('stats')}
-        mapGridOpen={mapGridOpen}
-      />
       <DialogEditor />
       <LocalizationDialog />
       <TemplatePickerDialog open={templateOpen} onOpenChange={setTemplateOpen} />
@@ -947,6 +926,7 @@ export default function AppShell() {
           <MapFromImageView
             onClose={closeMapFromImage}
             onCreated={({ warnings }) => { if (warnings.length > 0) reportGeneratedWarnings(warnings) }}
+            onPaintedOnMap={() => { closeMapFromImage(); openMapGrid() }}
           />
         </div>
       ) : (

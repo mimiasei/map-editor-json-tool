@@ -2,7 +2,12 @@
   "settings": {
     "language": {
       "label": "Interface language"
-    }
+    },
+    "subtitle": "Saved on this device.",
+    "footerNote": "Changes apply instantly",
+    "tabAppearance": "Appearance",
+    "tabLanguage": "Language",
+    "languageHint": "The text of menus and dialogs. Game names follow the game’s language."
   },
   "ui": {
     "close": "Close",
@@ -749,6 +754,9 @@
       "toolRect": "Rectangle",
       "toolEllipse": "Ellipse",
       "nothingPainted": "Paint some land first: the blank map is all sea.",
+      "paintOnMap": "Paint onto open map",
+      "paintOnMapHint": "Paints this picture onto the open map: land and water, cities, and trees and mountains for the forest and mountain areas. One undo step.",
+      "paintOnMapSize": "Set the map size to {{size}} (the open map) to paint onto it.",
       "tolerance": "Sea tolerance: {{value}}",
       "toleranceHint": "Raise it when parts of the sea show up as land; lower it when land near the coast turns into sea.",
       "landBiome": "Ground of the land",
@@ -818,7 +826,15 @@
       "createNewMap": "Create New Map",
       "terrainBiome": "Terrain biome",
       "createsABlankMapWith": "Creates a blank map with no players. Add city/hero spawners afterward in the Map Grid — each one automatically claims (or, when deleted, frees) a player slot.",
-      "creating": "Creating…"
+      "creating": "Creating…",
+      "subtitle": "A blank map with no players. Pick its size and ground.",
+      "sizeTiles": "Size (tiles)",
+      "heightHint": "Height is the width or half of it.",
+      "preview": "Preview",
+      "tilesBiome": "{{tiles}} tiles · {{biome}}",
+      "notWritten": "Nothing is written to disk until you save.",
+      "createMap": "Create map",
+      "newRandomName": "Suggest another name"
     },
     "objectRenderDialog": {
       "nicerObjectImagesForThe": "Nicer object images for the Map Grid",
@@ -837,7 +853,6 @@
     "rebalanceDialog": {
       "title": "Rebalance the map",
       "intro": "Suggested changes to even out the players. Untick the ones you do not want, then press Rebalance.",
-      "nothing": "Nothing can be rebalanced automatically: the gaps are small, or they are in things this tool does not change.",
       "note": "Mine distances and elevation are not changed automatically. The map is re-scored after the change, and Ctrl+Z undoes it all in one step.",
       "rebalance": "Rebalance"
     },
@@ -1434,8 +1449,7 @@
       "h3Map": "Heroes 3 Map",
       "image": "Image",
       "text": "Text",
-      "zipArchive": "ZIP Archive",
-      "imageMapping": "Image2Map mapping"
+      "zipArchive": "ZIP Archive"
     },
     "fileDialogs": {
       "saveMap": "Save map"
@@ -1632,41 +1646,6 @@
       "roadBonus2": "Road 2, saving %",
       "diagonalFactor": "Diagonal factor",
       "reset": "Reset"
-    },
-    "imageColorMappingDialog": {
-      "mapImageColorsToThe": "Map image colors to the map",
-      "colorsAreReducedToAt": "Colors are reduced to at most {{colorLimit}} colors before mapping. Unmapped colors are ignored.",
-      "loadedImage": "Loaded image",
-      "loadedSource": "Loaded source",
-      "quantizedPreviewColors": "Quantized preview ({{colorLimit}} colors)",
-      "reduceColors": "Reduce colors:",
-      "8Colors": "8 colors",
-      "16Colors": "16 colors",
-      "32Colors": "32 colors",
-      "ignoreThisColor": "Ignore this color",
-      "water": "Water: {{name}}",
-      "loadMapping": "Load mapping",
-      "saveMapping": "Save mapping",
-      "paintMappedColors": "Paint mapped colors",
-      "sizeSummary": "{{name}} · {{w}} × {{h}} pixels → {{sx}} × {{sz}} map tiles",
-      "colorTiles": "{{n}} tiles",
-      "scaledToMap": "The image is scaled to the map size first, so the counts below are map tiles.",
-      "aspectWarning": "The image is {{iw}} × {{ih}} but the map is {{sx}} × {{sz}} tiles, so it will be stretched.",
-      "upscaleWarning": "The image is smaller than the map, so its pixels are enlarged to whole tiles.",
-      "mappingLoaded": "{{matched}} of {{total}} saved colors matched this image.",
-      "suggestMapping": "Suggest from terrain colors",
-      "fillFromNearest": "Fill ignored colors from the nearest mapped color",
-      "terrainOption": "Terrain: {{name}}",
-      "cannotReadPixels": "Could not read the image pixels.",
-      "invalidMappingFile": "Not a valid Image2Map mapping file.",
-      "quantizedAlt": "Quantized to {{colorLimit}} colors",
-      "decorationGroup": "Decorations (random variant)",
-      "decorationOption": "Decoration: {{name}}",
-      "biomes": "Biomes:",
-      "variantsCount": "Variants: {{n}}",
-      "noVariants": "No objects for this choice.",
-      "enlargePreview": "Enlarge preview",
-      "previewHoverHint": "Hover over the image to see how many tiles each color covers."
     },
     "mapGameSettingsDialog": {
       "mapSettings": "Map settings",
@@ -1968,9 +1947,10 @@
         "terrainOpacity": "How strongly the biome colours show.",
         "fadeBetweenBiomes": "Blend ground textures softly where biomes meet.",
         "iconImages": "Show real object pictures instead of letter badges.",
-        "fogParticles": "Draws fog, smoke and fireflies as moving particles instead of the flat pictures. Turn off if the map view feels slow.",
+        "fogParticles": "Moving particles instead of flat pictures. Turn off if slow.",
         "showFps": "Shows the frames per second in the top left corner of the map view.",
-        "vfxCache": "Draws smoke and fire from short pre-rendered loops. Much lighter on slow computers, but each repeats every 8 seconds and looks a little less random.",
+        "vfxCache": "Pre-rendered loops: lighter, but repeats every 8 s.",
+        "handleIcon": "The small stars icon on each effect.",
         "rotationNumbers": "Show a rotated object's angle as a small number.",
         "drawingQuality": "Lower it if the map is slow. Higher is sharper but uses more memory.",
         "objectCount": "Show how many objects share a tile.",
@@ -2045,6 +2025,9 @@
       },
       "canvasMemory": "Current: {{mb}} MB of canvas memory.",
       "ui": {
+        "presetDesc": { "low": "Fastest. No cliff edges, water ripples or particles.", "medium": "Faster. No texture fading or water ripples.", "high": "The default look. Everything on except keeping objects visible at every zoom.", "ultra": "Most detailed. Also keeps objects visible however far you zoom out." },
+        "presetCustom": "Custom: your own mix of settings.",
+        "presetsHint": "Sets the drawing settings below and the drawing quality in one go. Choose Low for very large maps.",
         "search": "Search settings…",
         "clearSearch": "Clear search",
         "resetAll": "Reset all",
@@ -2055,7 +2038,7 @@
         "bgLoaded": "Loaded for this session only",
         "bgNone": "A picture to trace over the map",
         "tab": { "display": "Display", "overlays": "Overlays", "quality": "Quality", "editing": "Editing" },
-        "group": {
+        "group": { "presets": "Presets",
           "ground": "Ground", "objects": "Objects", "terrainFeatures": "Terrain features", "effects": "Effects",
           "grid": "Grid", "mapInfo": "Map info", "editing": "Editing", "perLayer": "Custom · per layer"
         }
@@ -2280,6 +2263,7 @@
         "flip": "Flip",
         "turn": "Turn",
         "clearSelection": "Clear selection",
+        "clear": "Clear",
         "scale": "Scale encounters…",
         "deleteNone": "Delete selection",
         "deleteNow": "Delete now",
@@ -2352,8 +2336,6 @@
         "shapeFreehand": "Freehand"
       },
       "confirm": "Confirm",
-      "imageMap": "Image map",
-      "loadAnImageAndMap": "Load an image and map its colors to terrain, water, forest, or mountain assets",
       "mode": "Mode:",
       "dragToPaintTileBy": "Drag to paint tile by tile",
       "dragARectangleShiftSquare": "Drag a rectangle — Shift=square, Alt=from center",
@@ -3114,6 +3096,13 @@
       "importMap": "Import Map",
       "importMapFile": "Import .map file",
       "exportScenarioJSON": "Export scenario JSON",
+      "checkMap": "Check map",
+      "settings": "Settings",
+      "questOverview": "Quest overview",
+      "questOverviewTitle": "Event timeline and quest flow diagram",
+      "addFromTemplate": "Add from template",
+      "addFromTemplateTitle": "Ready-made scripts, stories and example projects",
+      "otherWaysToStart": "Other ways to start a map",
       "validateScenario": "Validate scenario",
       "fairness": "Fairness",
       "checkHowEvenTheMap": "Check how even the map is between players",
@@ -3129,6 +3118,7 @@
       "paintPlayerAreas": "Paint player areas",
       "paintPlayerAreasHint": "This map has no player areas, so the players cannot be compared. Paint one around each player city, laid out the way the random map generator lays out its player zones.",
       "rebalance": "Rebalance…",
+      "rebalanceNothing": "Nothing to rebalance automatically: the gaps are small, or in things this tool does not change.",
       "guides": "Guides",
       "gameDatabase": "Game Database",
       "undoCtrlZ": "Undo (Ctrl+Z)",
@@ -3201,6 +3191,10 @@
         "resaveMap": "Re-save map (no changes)",
         "checkForUpdates": "Check for updates…",
         "gameData": "Game Data",
+        "gameArtwork": "Game artwork…",
+        "artworkThumbnailsDescription": "Icons shown in lists and dropdowns.",
+        "artworkObjectImagesDescription": "Pictures of map objects drawn on the map.",
+        "artworkOpen": "Open",
         "extractThumbnails": "Extract Thumbnails…",
         "renderObjectImages": "Render Object Images…",
         "importScript": "Import script (.json)…",

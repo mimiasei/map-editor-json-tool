@@ -10,6 +10,8 @@ Klikk på **Oppdrag** (eller trykk Q). Sidepanelet lister oppdragene, deloppdrag
 
 ## Start med noe {#start}
 
+**Legg til fra mal** åpner et lite galleri:
+
 - **Mal**: et ferdig oppdragsmønster.
 - **Skriptmaler**: skripting for klassiske H3-objekter som mangler i Olden Era.
 - **Historie**: en ferdig eller egendefinert historie med oppdrag, dialoger og valg.
@@ -17,7 +19,7 @@ Klikk på **Oppdrag** (eller trykk Q). Sidepanelet lister oppdragene, deloppdrag
 
 ## Sjekk og publiser {#check}
 
-**Valider** sjekker oppdragene dine. **Hendelsestidslinje** og **Oppdragsflytdiagram** viser hvordan de henger sammen. **Publiser** legger alt inn i spillet (se [Lagre og publiser](guide:save-and-publish)).
+**Sjekk kartet** sjekker oppdragene dine. **Oppdragsoversikt** viser hvordan de henger sammen, på to faner: **Hendelsestidslinje** og **Oppdragsflytdiagram**. **Publiser** legger alt inn i spillet (se [Lagre og publiser](guide:save-and-publish)).
 
 ## Guider om oppdrag {#guides}
 
@@ -40,4 +42,4 @@ Klikk på **Oppdrag** (eller trykk Q). Sidepanelet lister oppdragene, deloppdrag
 
 ## Statistikk {#stats}
 
-**Statistikk** åpner **Kartstatistikk**: antall oppdrag, utløsere, handlinger, betingelser, tellere og avbrudd, en kompleksitetsscore per oppdrag (underoppdrag ×0,5 + utløsere + handlinger + betingelser ×0,5) og fakta om kartet. Klikk et oppdrag for å hoppe dit.
+**Sjekk kartet** → **Statistikk** åpner **Kartstatistikk**: antall oppdrag, utløsere, handlinger, betingelser, tellere og avbrudd, en kompleksitetsscore per oppdrag (underoppdrag ×0,5 + utløsere + handlinger + betingelser ×0,5) og fakta om kartet. Klikk et oppdrag for å hoppe dit.

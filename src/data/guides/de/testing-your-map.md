@@ -24,7 +24,7 @@ Speichern und **Veröffentlichen** schreiben die Aufgaben in die .map selbst. Di
 
 ## Zuerst validieren
 
-Klicken Sie vor dem Testen im Spiel in der Werkzeugleiste auf **Validieren**. Der Validator erkennt:
+Klicken Sie vor dem Testen im Spiel in der Werkzeugleiste auf **Karte prüfen**. Der Validator erkennt:
 
 - Fehlende Lokalisierungstokens
 - Zählerverweise, die nicht zu deklarierten Zählern passen

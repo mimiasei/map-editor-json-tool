@@ -10,6 +10,8 @@ Kliknij **Zadania** (lub naciśnij Q). Pasek boczny wypisuje twoje zadania, podz
 
 ## Zacznij od czegoś {#start}
 
+**Dodaj z szablonu** otwiera małą galerię:
+
 - **Szablon**: gotowy wzór zadania.
 - **Szablony skryptów**: skrypty dla klasycznych obiektów H3, których brakuje w Olden Era.
 - **Historia**: gotowa lub własna historia z zadaniami, dialogami i wyborami.
@@ -17,7 +19,7 @@ Kliknij **Zadania** (lub naciśnij Q). Pasek boczny wypisuje twoje zadania, podz
 
 ## Sprawdź i opublikuj {#check}
 
-**Sprawdź** sprawdza twoje zadania. **Oś czasu zdarzeń** i **Diagram przebiegu zadań** pokazują, jak się łączą. **Opublikuj** przenosi wszystko do gry (zobacz [Zapis i publikacja](guide:save-and-publish)).
+**Sprawdź mapę** sprawdza twoje zadania. **Przegląd zadań** pokazuje, jak się łączą, na dwóch kartach: **Oś czasu zdarzeń** i **Diagram przebiegu zadań**. **Opublikuj** przenosi wszystko do gry (zobacz [Zapis i publikacja](guide:save-and-publish)).
 
 ## Poradniki o zadaniach {#guides}
 
@@ -40,4 +42,4 @@ Kliknij **Zadania** (lub naciśnij Q). Pasek boczny wypisuje twoje zadania, podz
 
 ## Statystyki {#stats}
 
-**Statystyki** otwierają **Statystyki mapy**: liczby zadań, wyzwalaczy, akcji, warunków, liczników i przerwań, ocenę złożoności każdego zadania (podzadania ×0,5 + wyzwalacze + akcje + warunki ×0,5) i dane o mapie. Kliknij zadanie, by do niego przejść.
+**Sprawdź mapę** → **Statystyki** otwierają **Statystyki mapy**: liczby zadań, wyzwalaczy, akcji, warunków, liczników i przerwań, ocenę złożoności każdego zadania (podzadania ×0,5 + wyzwalacze + akcje + warunki ×0,5) i dane o mapie. Kliknij zadanie, by do niego przejść.

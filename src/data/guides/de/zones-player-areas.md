@@ -8,8 +8,8 @@ order: 4
 
 **Spielerbereiche** malt einen farbcodierten Bereich um den Start eines Spielers. Male einen für jeden Spieler.
 
-- **Fairness** vergleicht die Spieler anhand dessen, was in ihren Bereichen liegt.
-- **Validieren** prüft jeden Bereich für sich: Ein Objekt ist erreichbar, wenn der Start seines Spielers es erreicht.
+- **Karte prüfen** → **Fairness** vergleicht die Spieler anhand dessen, was in ihren Bereichen liegt.
+- **Karte prüfen** → **Validieren** prüft jeden Bereich für sich: Ein Objekt ist erreichbar, wenn der Start seines Spielers es erreicht.
 - Die Überlagerung lässt sich in den Rastereinstellungen ausschalten; dann zeigt das Malen nichts.
 
 ## Zonen {#zones}

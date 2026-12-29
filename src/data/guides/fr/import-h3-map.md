@@ -30,6 +30,6 @@ La fenêtre d'import liste ce qui n'a pu être corrigé : portails sans partenai
 
 ## Ensuite {#after}
 
-1. Cliquez sur **Valider** et corrigez ce qui est listé (voir [Valider et corriger](guide:validate-and-fix)).
+1. Cliquez sur **Vérifier la carte** et corrigez ce qui est listé (voir [Valider et corriger](guide:validate-and-fix)).
 2. Vérifiez gardes et récompenses : les forces de H3 diffèrent d'Olden Era.
 3. Jouez-la dans le jeu. Une carte convertie n'est pas testée tant qu'elle n'a pas été jouée.

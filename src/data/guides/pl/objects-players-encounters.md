@@ -6,12 +6,12 @@ order: 3
 
 ## Obiekty {#objects}
 
-Kliknij **Obiekty**, wybierz obiekt z listy, a potem kliknij pole, aby go postawić. Przeciągnij, aby postawić kilka. **Wiadro** stawia go na całym obszarze tego samego terenu. Obiekty mają wolne wejście: zablokowane wejście pojawia się w **Sprawdź**.
+Kliknij **Obiekty**, wybierz obiekt z listy, a potem kliknij pole, aby go postawić. Przeciągnij, aby postawić kilka. **Wiadro** stawia go na całym obszarze tego samego terenu. Obiekty mają wolne wejście: zablokowane wejście pojawia się w **Sprawdź mapę**.
 
 ## Gracze {#players}
 
 - **Punkt startowy** stawia start miasta lub bohatera. Każdy należy do gracza.
-- Mapa potrzebuje co najmniej dwóch graczy, aby można było w nią grać. **Sprawdź** ostrzega, gdy jest ich mniej.
+- Mapa potrzebuje co najmniej dwóch graczy, aby można było w nią grać. **Sprawdź mapę** ostrzega, gdy jest ich mniej.
 - **Bohater** dodaje bohatera istniejącemu graczowi, jednego na kliknięcie.
 
 ## Punkty orientacyjne i zasoby {#landmarks}
@@ -26,4 +26,4 @@ Kliknij **Obiekty**, wybierz obiekt z listy, a potem kliknij pole, aby go postaw
 
 ## Dopasuj strażników do nagród {#guards}
 
-**Sprawdź** porównuje każdego strażnika z tym, czego pilnuje. **Dopasuj straż** i **Dopasuj wszystkie straże** ustawiają typową siłę.
+**Sprawdź mapę** porównuje każdego strażnika z tym, czego pilnuje. **Dopasuj straż** i **Dopasuj wszystkie straże** ustawiają typową siłę.

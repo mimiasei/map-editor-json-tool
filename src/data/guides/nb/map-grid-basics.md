@@ -29,7 +29,7 @@ Tall markerer starten til hver spiller.
 
 ## Velg og kopier {#select}
 
-Med **Velg** er linjen delt i grupper: **Form** (**Rektangel**, **Lasso**), **Utvalg** (**Inverter**, **Fjern utvalg**), **Utklippstavle** (**Kopier**, **Lim inn**, **Roter**, **Skaler møter…**), **Bibliotek** og **På området**. Klikk på et objekt, Shift+klikk for å legge til, eller dra. Ctrl+C kopierer; linjen viser da hva du limer inn: X speiler, R dreier, klikk setter ned, **Avbryt** eller Esc stopper. Delete fjerner utvalget.
+Med **Velg** er linjen delt i grupper: **Form** (**Rektangel**, **Lasso**), **Utvalg** (**Inverter**, **Fjern**), **Utklippstavle** (**Kopier**, **Lim inn**, **Roter**), **Bibliotek** og **På området**. Klikk på et objekt, Shift+klikk for å legge til, eller dra. Ctrl+C kopierer; linjen viser da hva du limer inn: X speiler, R dreier, klikk setter ned, **Avbryt** eller Esc stopper. Delete fjerner utvalget.
 
 ## Hva som kopieres {#layers}
 
@@ -49,11 +49,11 @@ Knappen **Favoritter** åpner et panel med objekter og kategorier (Gruver, Åser
 
 ## Rutenettinnstillinger {#settings}
 
-Tannhjulet ved siden av zoomknappene styrer teksturer, kvalitet, rutenettlinjer og tall, skyggelegging og mer. Hold musen over en innstilling for en kort beskrivelse.
+Tannhjulet ved siden av zoomknappene styrer teksturer, kvalitet, rutenettlinjer og tall, skyggelegging og mer. Hold musen over en innstilling for en kort beskrivelse. Den første fanen, **Forhåndsvalg**, setter de tyngste tegneinnstillingene på én gang (**Lav**, **Middels**, **Høy**, **Ultra**); velg **Lav** for veldig store kart.
 
 ## Fyll område {#fill}
 
-Med et valgt område fyller **Fyll område** det som «Fullfør kartet»: det tilpasser seg hvor fullt terrenget rundt er, og fortsetter skoger, fjell, veier og elver fra kanten. Ett angretrinn. T gjentar siste handling i **Velg** (fyll, kopier, roter eller skaler) på gjeldende utvalg.
+Med et valgt område fyller **Fyll område** det som «Fullfør kartet»: det tilpasser seg hvor fullt terrenget rundt er, og fortsetter skoger, fjell, veier og elver fra kanten. Ett angretrinn. T gjentar siste handling i **Velg** (fyll, kopier eller roter) på gjeldende utvalg.
 
 ## Forskjønn {#beautify}
 
@@ -61,7 +61,7 @@ Med et utvalg forbedrer **Forskjønn** (ved siden av **Fyll område**) området 
 
 - Veier malt to ganger (bånd, stiger, rutenett) blir én linje.
 - Landskap, dyr, elvebredder, siv, broer og trær ved gruver, og stein og trær ved foten av fjell.
-- Enkeltrute-spisser, tørre flekker i innsjøer og nedgravde plukkobjekter rettes.
+- Enkeltrute-spisser og nedgravde plukkobjekter rettes.
 - **Myk bakke** maler også om bar bakke: myke biomoverganger, små flekker, strender.
 
 Ikke testet i spillet. På store kart kan det ta et minutt.

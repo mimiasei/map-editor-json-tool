@@ -8,8 +8,8 @@ order: 4
 
 **Zones de joueur** peint une zone codée par couleur autour du départ d'un joueur. Peignez-en une pour chaque joueur.
 
-- **Équité** compare les joueurs selon ce que contiennent leurs zones.
-- **Valider** vérifie chaque zone séparément : un objet est accessible quand le départ de son joueur peut l'atteindre.
+- **Vérifier la carte** → **Équité** compare les joueurs selon ce que contiennent leurs zones.
+- **Vérifier la carte** → **Valider** vérifie chaque zone séparément : un objet est accessible quand le départ de son joueur peut l'atteindre.
 - La superposition peut être désactivée dans les réglages de la grille ; alors la peinture ne montre rien.
 
 ## Zones {#zones}

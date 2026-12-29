@@ -2,7 +2,12 @@
   "settings": {
     "language": {
       "label": "Język interfejsu"
-    }
+    },
+    "subtitle": "Zapisane na tym urządzeniu.",
+    "footerNote": "Zmiany działają od razu",
+    "tabAppearance": "Wygląd",
+    "tabLanguage": "Język",
+    "languageHint": "Tekst menu i okien dialogowych. Nazwy z gry są w języku gry."
   },
   "ui": {
     "close": "Zamknij",
@@ -777,6 +782,9 @@
       "toolRect": "Prostokąt",
       "toolEllipse": "Elipsa",
       "nothingPainted": "Najpierw namaluj trochę lądu: pusta mapa to samo morze.",
+      "paintOnMap": "Maluj na otwartej mapie",
+      "paintOnMapHint": "Maluje ten obraz na otwartej mapie: ląd i wodę, miasta oraz drzewa i góry dla obszarów lasu i gór. Jeden krok cofania.",
+      "paintOnMapSize": "Ustaw rozmiar mapy na {{size}} (otwarta mapa), aby na niej malować.",
       "tolerance": "Tolerancja morza: {{value}}",
       "toleranceHint": "Zwiększ, gdy części morza wychodzą jako ląd; zmniejsz, gdy ląd przy wybrzeżu zamienia się w morze.",
       "landBiome": "Podłoże lądu",
@@ -846,7 +854,15 @@
       "createNewMap": "Utwórz nową mapę",
       "terrainBiome": "Biom terenu",
       "createsABlankMapWith": "Tworzy pustą mapę bez graczy. Spawnery miast/bohaterów dodaj potem w Siatce mapy — każdy z nich automatycznie zajmuje slot gracza (a po usunięciu go zwalnia).",
-      "creating": "Tworzenie…"
+      "creating": "Tworzenie…",
+      "subtitle": "Pusta mapa bez graczy. Wybierz jej rozmiar i podłoże.",
+      "sizeTiles": "Rozmiar (pola)",
+      "heightHint": "Wysokość to szerokość lub jej połowa.",
+      "preview": "Podgląd",
+      "tilesBiome": "{{tiles}} pól · {{biome}}",
+      "notWritten": "Nic nie jest zapisywane na dysku, dopóki nie zapiszesz.",
+      "createMap": "Utwórz mapę",
+      "newRandomName": "Zaproponuj inną nazwę"
     },
     "objectRenderDialog": {
       "nicerObjectImagesForThe": "Ładniejsze obrazy obiektów w Siatce mapy",
@@ -865,7 +881,6 @@
     "rebalanceDialog": {
       "title": "Wyrównaj mapę",
       "intro": "Proponowane zmiany wyrównujące graczy. Odznacz te, których nie chcesz, a potem naciśnij Wyrównaj.",
-      "nothing": "Nic nie da się wyrównać automatycznie: różnice są małe albo dotyczą rzeczy, których to narzędzie nie zmienia.",
       "note": "Odległości do kopalń i wysokość terenu nie są zmieniane automatycznie. Po zmianie mapa jest oceniana ponownie, a Ctrl+Z cofa wszystko jednym krokiem.",
       "rebalance": "Wyrównaj"
     },
@@ -1494,8 +1509,7 @@
       "h3Map": "Mapa Heroes 3",
       "image": "Obraz",
       "text": "Tekst",
-      "zipArchive": "Archiwum ZIP",
-      "imageMapping": "Mapowanie Image2Map"
+      "zipArchive": "Archiwum ZIP"
     },
     "fileDialogs": {
       "saveMap": "Zapisz mapę"
@@ -1696,41 +1710,6 @@
       "roadBonus2": "Droga 2, oszczędność %",
       "diagonalFactor": "Współczynnik przekątnej",
       "reset": "Resetuj"
-    },
-    "imageColorMappingDialog": {
-      "mapImageColorsToThe": "Przypisz kolory obrazu do mapy",
-      "colorsAreReducedToAt": "Przed przypisaniem liczba kolorów jest zmniejszana do maksymalnie {{colorLimit}}. Nieprzypisane kolory są ignorowane.",
-      "loadedImage": "Wczytany obraz",
-      "loadedSource": "Wczytane źródło",
-      "quantizedPreviewColors": "Podgląd po kwantyzacji ({{colorLimit}} kolorów)",
-      "reduceColors": "Zmniejsz liczbę kolorów:",
-      "8Colors": "8 kolorów",
-      "16Colors": "16 kolorów",
-      "32Colors": "32 kolory",
-      "ignoreThisColor": "Ignoruj ten kolor",
-      "water": "Woda: {{name}}",
-      "loadMapping": "Wczytaj przypisanie",
-      "saveMapping": "Zapisz przypisanie",
-      "paintMappedColors": "Maluj przypisane kolory",
-      "sizeSummary": "{{name}} · {{w}} × {{h}} pikseli → {{sx}} × {{sz}} pól mapy",
-      "colorTiles": "{{n}} pól",
-      "scaledToMap": "Obraz jest najpierw skalowany do rozmiaru mapy, więc liczby poniżej to pola mapy.",
-      "aspectWarning": "Obraz ma {{iw}} × {{ih}}, a mapa {{sx}} × {{sz}} pól, więc zostanie rozciągnięty.",
-      "upscaleWarning": "Obraz jest mniejszy niż mapa, więc jego piksele zostaną powiększone do całych pól.",
-      "mappingLoaded": "{{matched}} z {{total}} zapisanych kolorów pasuje do tego obrazu.",
-      "suggestMapping": "Zaproponuj z kolorów terenu",
-      "fillFromNearest": "Wypełnij ignorowane kolory najbliższym przypisanym kolorem",
-      "terrainOption": "Teren: {{name}}",
-      "cannotReadPixels": "Nie udało się odczytać pikseli obrazu.",
-      "invalidMappingFile": "To nie jest prawidłowy plik przypisania Image2Map.",
-      "quantizedAlt": "Zredukowano do {{colorLimit}} kolorów",
-      "decorationGroup": "Dekoracje (losowy wariant)",
-      "decorationOption": "Dekoracja: {{name}}",
-      "biomes": "Biomy:",
-      "variantsCount": "Warianty: {{n}}",
-      "noVariants": "Brak obiektów dla tego wyboru.",
-      "enlargePreview": "Powiększ podgląd",
-      "previewHoverHint": "Najedź na obraz, aby zobaczyć, ile pól zajmuje każdy kolor."
     },
     "mapGameSettingsDialog": {
       "mapSettings": "Ustawienia mapy",
@@ -2031,14 +2010,21 @@
       "highlightPortal": "Podświetl"
     },
     "mapGridSettingsDialog": {
+      "ui": {
+        "group": { "presets": "Ustawienia wstępne" },
+        "presetDesc": { "low": "Najszybsze. Bez krawędzi klifów, fal na wodzie i cząsteczek.", "medium": "Szybsze. Bez płynnych przejść tekstur i fal na wodzie.", "high": "Wygląd domyślny. Wszystko włączone poza pokazywaniem obiektów przy każdym powiększeniu.", "ultra": "Najbardziej szczegółowe. Obiekty widać także przy dużym oddaleniu." },
+        "presetCustom": "Własne: twój zestaw ustawień.",
+        "presetsHint": "Ustawia poniższe opcje rysowania i jakość rysowania naraz. Dla bardzo dużych map wybierz Niska."
+      },
       "tip": {
         "terrainTexture": "Rysuje tekstury podłoża z gry pod mapą.",
         "terrainOpacity": "Jak mocno widać kolory biomów.",
         "fadeBetweenBiomes": "Łagodnie łączy tekstury tam, gdzie biomy się stykają.",
         "iconImages": "Pokazuje prawdziwe obrazy obiektów zamiast liter.",
-        "fogParticles": "Rysuje mgłę, dym i świetliki jako ruchome cząsteczki zamiast płaskich obrazów. Wyłącz, jeśli widok mapy działa wolno.",
+        "fogParticles": "Ruchome cząsteczki zamiast płaskich obrazów. Wyłącz, jeśli wolno.",
         "showFps": "Pokazuje liczbę klatek na sekundę w lewym górnym rogu widoku mapy.",
-        "vfxCache": "Rysuje dym i ogień z krótkich, wstępnie wyrenderowanych pętli. Znacznie lżejsze na wolnych komputerach, ale każda pętla powtarza się co 8 sekund i wygląda nieco mniej losowo.",
+        "vfxCache": "Wstępnie wyrenderowane pętle: lżej, powtarzają się co 8 s.",
+        "handleIcon": "Mała ikona gwiazdek na każdym efekcie.",
         "rotationNumbers": "Pokazuje kąt obróconego obiektu jako małą liczbę.",
         "drawingQuality": "Obniż, jeśli mapa działa wolno. Wyższa jest ostrzejsza, ale zużywa więcej pamięci.",
         "objectCount": "Pokazuje, ile obiektów leży na jednym polu.",
@@ -2334,6 +2320,7 @@
         "flip": "Odbij",
         "turn": "Obróć",
         "clearSelection": "Wyczyść zaznaczenie",
+        "clear": "Wyczyść",
         "scale": "Skaluj spotkania…",
         "deleteNone": "Usuń zaznaczenie",
         "deleteNow": "Usuń teraz",
@@ -2408,8 +2395,6 @@
         "shapeFreehand": "Odręcznie"
       },
       "confirm": "Potwierdź",
-      "imageMap": "Mapa z obrazu",
-      "loadAnImageAndMap": "Wczytaj obraz i przypisz jego kolory do terenu, wody, lasu lub zasobów górskich",
       "mode": "Tryb:",
       "dragToPaintTileBy": "Przeciągnij, aby malować pole po polu",
       "dragARectangleShiftSquare": "Przeciągnij prostokąt — Shift=kwadrat, Alt=od środka",
@@ -3180,6 +3165,13 @@
       "importMap": "Importuj mapę",
       "importMapFile": "Importuj plik .map",
       "exportScenarioJSON": "Eksportuj scenariusz jako JSON",
+      "checkMap": "Sprawdź mapę",
+      "settings": "Ustawienia",
+      "questOverview": "Przegląd zadań",
+      "questOverviewTitle": "Oś czasu zdarzeń i diagram przepływu zadań",
+      "addFromTemplate": "Dodaj z szablonu",
+      "addFromTemplateTitle": "Gotowe skrypty, historie i projekty przykładowe",
+      "otherWaysToStart": "Inne sposoby rozpoczęcia mapy",
       "validateScenario": "Sprawdź scenariusz",
       "fairness": "Uczciwość",
       "checkHowEvenTheMap": "Sprawdź, jak wyrównana jest mapa między graczami",
@@ -3195,6 +3187,7 @@
       "paintPlayerAreas": "Maluj obszary graczy",
       "paintPlayerAreasHint": "Ta mapa nie ma obszarów graczy, więc nie można porównać graczy. Namaluj po jednym wokół każdego miasta gracza, rozmieszczone tak, jak generator map losowych rozmieszcza strefy graczy.",
       "rebalance": "Wyrównaj…",
+      "rebalanceNothing": "Nic do automatycznego wyrównania: różnice są małe lub dotyczą rzeczy, których to narzędzie nie zmienia.",
       "guides": "Poradniki",
       "gameDatabase": "Baza danych gry",
       "undoCtrlZ": "Cofnij (Ctrl+Z)",
@@ -3267,6 +3260,10 @@
         "resaveMap": "Zapisz mapę ponownie (bez zmian)",
         "checkForUpdates": "Sprawdź aktualizacje…",
         "gameData": "Dane gry",
+        "gameArtwork": "Grafiki gry…",
+        "artworkThumbnailsDescription": "Ikony pokazywane na listach i w rozwijanych polach.",
+        "artworkObjectImagesDescription": "Obrazy obiektów rysowane na mapie.",
+        "artworkOpen": "Otwórz",
         "extractThumbnails": "Wyodrębnij miniatury…",
         "renderObjectImages": "Renderuj obrazy obiektów…",
         "importScript": "Importuj skrypt (.json)…",

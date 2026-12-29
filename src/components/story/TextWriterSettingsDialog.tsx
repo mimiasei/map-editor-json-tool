@@ -5,7 +5,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { AlertTriangle, CheckCircle2, ExternalLink } from '@/components/ui/icons'
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog'
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -34,13 +34,14 @@ import {
 import { useTranslation } from 'react-i18next'
 
 interface Props {
-  open: boolean
-  onOpenChange: (open: boolean) => void
   /** Called after the key or consent changed, so callers can re-check readiness. */
   onChanged?: () => void
+  /** Shows a Close button next to the actions (the stand-alone dialog); the Settings window has its own Done. */
+  onClose?: () => void
 }
 
-export default function TextWriterSettingsDialog({ open, onOpenChange, onChanged }: Props) {
+// The Text writer tab of the Settings window, and the body of the stand-alone dialog the story and plan flows open when they need a key.
+export function TextWriterContent({ onChanged, onClose }: Props) {
   const { t } = useTranslation()
   const [provider, setProviderState] = useState<Provider>(getProvider)
   const [keyInput, setKeyInput] = useState('')
@@ -75,11 +76,9 @@ export default function TextWriterSettingsDialog({ open, onOpenChange, onChanged
   }, [busy])
 
   useEffect(() => {
-    if (open) {
-      setConsentState(hasConsent())
-      void refresh(provider)
-    }
-  }, [open, provider, refresh])
+    setConsentState(hasConsent())
+    void refresh(provider)
+  }, [provider, refresh])
 
   const info = PROVIDERS.find((p) => p.id === provider)!
 
@@ -173,11 +172,7 @@ export default function TextWriterSettingsDialog({ open, onOpenChange, onChanged
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg">
-        <DialogHeader>
-          <DialogTitle>{t('story.textWriterSettingsDialog.textWriter')}</DialogTitle>
-        </DialogHeader>
+    <div className="space-y-4">
         <div className="space-y-4">
           <p className="text-xs text-muted-foreground">
             {t('story.textWriterSettingsDialog.optionalWithAFreeKey')}
@@ -258,7 +253,7 @@ export default function TextWriterSettingsDialog({ open, onOpenChange, onChanged
             </Alert>
           )}
         </div>
-        <DialogFooter className="flex-wrap gap-2 sm:space-x-0">
+        <div className="flex flex-wrap justify-end gap-2">
           {stored && (
             <Button variant="outline" onClick={test} disabled={busy || !consent} title={consent ? undefined : t('story.textWriterSettingsDialog.tickTheBoxAboveFirst')}>
               {busy ? t('story.textWriterSettingsDialog.checking') : t('story.textWriterSettingsDialog.testConnection')}
@@ -269,13 +264,28 @@ export default function TextWriterSettingsDialog({ open, onOpenChange, onChanged
               {t('story.textWriterSettingsDialog.removeKey')}
             </Button>
           )}
-          <Button variant="ghost" onClick={() => onOpenChange(false)}>
-            {t('ui.close')}
-          </Button>
+          {onClose && (
+            <Button variant="ghost" onClick={onClose}>
+              {t('ui.close')}
+            </Button>
+          )}
           <Button onClick={save} disabled={busy || !consent || keyInput.trim().length < 8}>
             {busy ? t('story.textWriterSettingsDialog.checking') : t('story.textWriterSettingsDialog.saveAndTest')}
           </Button>
-        </DialogFooter>
+        </div>
+    </div>
+  )
+}
+
+export default function TextWriterSettingsDialog({ open, onOpenChange, onChanged }: { open: boolean; onOpenChange: (open: boolean) => void; onChanged?: () => void }) {
+  const { t } = useTranslation()
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-lg">
+        <DialogHeader>
+          <DialogTitle>{t('story.textWriterSettingsDialog.textWriter')}</DialogTitle>
+        </DialogHeader>
+        <TextWriterContent onChanged={onChanged} onClose={() => onOpenChange(false)} />
       </DialogContent>
     </Dialog>
   )

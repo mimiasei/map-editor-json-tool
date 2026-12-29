@@ -25,11 +25,11 @@ Suppr efface la sélection. Ctrl+C copie, Ctrl+V colle, X retourne la zone coll�
 
 ## Changer une touche {#rebind}
 
-**Raccourcis clavier**, sur l'écran d'accueil, liste chaque action, avec recherche. Choisissez une action pour lui donner une autre touche. Les outils et la mini-carte n'ont pas de touche tant que vous n'en définissez pas.
+**Raccourcis clavier** (dans **Paramètres** et sur l'écran d'accueil) liste chaque action, avec recherche. Choisissez une action pour lui donner une autre touche. Les outils et la mini-carte n'ont pas de touche tant que vous n'en définissez pas.
 
 ## Langue et thème {#theme}
 
-Le bouton de l'éditeur de thème dans la barre d'outils règle la **Langue de l'interface**, les couleurs et le thème clair ou sombre.
+**Paramètres** dans la barre d'outils a quatre onglets. **Apparence** règle les couleurs, la taille de police et le thème du jeu. **Langue** règle la **Langue de l'interface**. **Raccourcis clavier** réattribue les touches. **Rédacteur de texte** contient la clé du service de texte (application de bureau uniquement). Le bouton soleil ou lune bascule entre le thème clair et sombre.
 
 ## Réglages de la grille {#grid-settings}
 
@@ -41,4 +41,4 @@ Voir [Grille de carte : les bases](guide:map-grid-basics#settings).
 
 ## Images du jeu {#thumbnails}
 
-**Extraire les miniatures du jeu** copie les icônes du jeu depuis son dossier d'installation, pour que les listes montrent des images. Chargez d'abord les données du jeu.
+**Plus** → **Illustrations du jeu…** liste les tâches d'images. **Extraire les miniatures…** copie les icônes du jeu depuis son dossier d'installation, pour que les listes montrent des images. Chargez d'abord les données du jeu. **Générer les images d'objets…**: Images des objets dessinées sur la carte. **Habillage du jeu**: Dessine l'interface avec les graphismes du jeu.

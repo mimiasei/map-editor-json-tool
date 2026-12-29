@@ -29,7 +29,7 @@ Des numéros marquent le départ de chaque joueur.
 
 ## Sélectionner et copier {#select}
 
-Avec **Sélection**, la barre est en groupes : **Forme** (**Rectangle**, **Lasso**), **Sélection** (**Inverser**, **Désélectionner**), **Presse-papiers** (**Copier**, **Coller**, **Pivoter**, **Ajuster les rencontres…**), **Bibliothèque** et **Sur la zone**. Cliquez sur un objet, Maj+clic pour ajouter, ou tracez. Ctrl+C copie ; la barre montre alors ce que vous collez : X retourne, R tourne, un clic pose, **Annuler** ou Échap arrête. Suppr efface la sélection.
+Avec **Sélection**, la barre est en groupes : **Forme** (**Rectangle**, **Lasso**), **Sélection** (**Inverser**, **Effacer**), **Presse-papiers** (**Copier**, **Coller**, **Pivoter**), **Bibliothèque** et **Sur la zone**. Cliquez sur un objet, Maj+clic pour ajouter, ou tracez. Ctrl+C copie ; la barre montre alors ce que vous collez : X retourne, R tourne, un clic pose, **Annuler** ou Échap arrête. Suppr efface la sélection.
 
 ## Que copier {#layers}
 
@@ -49,11 +49,11 @@ Le bouton **Favoris** ouvre un panneau d'objets et de catégories (Mines, Collin
 
 ## Réglages de la grille {#settings}
 
-L'engrenage à côté des boutons de zoom règle les textures, la qualité, les lignes et les numéros de la grille, les ombrages et plus. Survolez un réglage pour une courte description.
+L'engrenage à côté des boutons de zoom règle les textures, la qualité, les lignes et les numéros de la grille, les ombrages et plus. Survolez un réglage pour une courte description. Le premier onglet, **Préréglages**, règle d'un coup les réglages de dessin les plus coûteux (**Faible**, **Moyenne**, **Élevée**, **Ultra**) ; choisissez **Faible** pour les très grandes cartes.
 
 ## Remplir la zone {#fill}
 
-Avec une zone de sélection, **Remplir la zone** la remplit comme « Terminer la carte » : elle s'adapte à la densité alentour et prolonge forêts, montagnes, routes et rivières depuis le bord. Une seule étape d'annulation. T répète la dernière action de **Sélection** (remplir, copier, tourner ou mettre à l'échelle) sur la sélection courante.
+Avec une zone de sélection, **Remplir la zone** la remplit comme « Terminer la carte » : elle s'adapte à la densité alentour et prolonge forêts, montagnes, routes et rivières depuis le bord. Une seule étape d'annulation. T répète la dernière action de **Sélection** (remplir, copier ou tourner) sur la sélection courante.
 
 ## Embellir {#beautify}
 
@@ -61,7 +61,7 @@ Avec une sélection, **Embellir** (à côté de **Remplir la zone**) améliore l
 
 - Les routes peintes deux fois (bandes, échelles, grilles) deviennent une seule ligne.
 - Décors, animaux, berges, roseaux, ponts et arbres près des mines, rochers et arbres au pied des montagnes.
-- Les pointes d'une case, les taches sèches dans les lacs et les objets enterrés sont corrigés.
+- Les pointes d'une case et les objets enterrés sont corrigés.
 - **Adoucir le sol** repeint aussi le sol nu : transitions de biomes douces, petites taches, plages.
 
 Non testé dans le jeu. Sur de grandes cartes, cela peut prendre une minute.

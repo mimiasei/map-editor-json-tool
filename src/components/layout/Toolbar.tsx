@@ -4,7 +4,11 @@ import { useScenarioStore } from '@/store/useScenarioStore'
 import { useGuideStore } from '@/store/useGuideStore'
 import { useCatalogStore } from '@/store/useCatalogStore'
 import { useMapContextStore } from '@/store/useMapContextStore'
-import { useMapDocumentStore, commitMapIfDirty } from '@/store/useMapDocumentStore'
+import GameArtworkDialog from '@/components/common/GameArtworkDialog'
+import SettingsDialog, { type SettingsTab } from '@/components/common/SettingsDialog'
+import { StatsContent, MapStatsContent } from '@/components/common/StatsContent'
+import UndockButton from '@/components/panels/UndockButton'
+import { useMapDocumentStore } from '@/store/useMapDocumentStore'
 import { importScenario } from '@/lib/import'
 import { exportProjectJson, isScenarioEmpty } from '@/lib/export'
 import { exportMapZip } from '@/lib/zip-export'
@@ -63,11 +67,9 @@ import { AiMagic,
   Undo2,
   Redo2,
   Search,
-  CalendarClock,
   Workflow,
   Languages,
   Package,
-  BarChart2,
   BookOpen,
   Database,
   Loader2,
@@ -75,20 +77,19 @@ import { AiMagic,
   Sun,
   Moon,
   ChevronDown,
-  Palette,
+  Settings,
   RefreshCw,
   Save,
   Wand2,
   UploadCloud,
   FileInput,
   Dices,
-  BalanceScale,
-  Keyboard,
   LayoutGrid,
   Layers,
   ListChecks,
   MoreHorizontal,
   ScrollText,
+  MapsSearch,
 } from '@/components/ui/icons'
 import ToolButton from '@/components/map-grid/ToolButton'
 import { cn } from '@/lib/utils'
@@ -97,10 +98,8 @@ import { findEntranceBlockers } from '@/lib/map-grid/entrance-validation'
 import { useTheme } from '@/hooks/useTheme'
 import ThumbnailExtractDialog from '@/components/common/ThumbnailExtractDialog'
 import ImportH3mDialog from '@/components/common/ImportH3mDialog'
-import ThemeEditorDialog from '@/components/common/ThemeEditorDialog'
 import PublishDialog from '@/components/common/PublishDialog'
 import AboutDialog from '@/components/common/AboutDialog'
-import HotkeysDialog from '@/components/common/HotkeysDialog'
 import { useHotkeyCombo } from '@/store/useHotkeyStore'
 import { comboLabel } from '@/lib/hotkeys'
 import WhatsNewDialog from '@/components/common/WhatsNewDialog'
@@ -110,16 +109,17 @@ import { computePlayerBalance, type PlayerBalance } from '@/lib/map-grid/player-
 import { hasPlayerAreas, planPlayerAreas, playerCities } from '@/lib/map-grid/auto-player-areas'
 import { planRebalance, type RebalanceSuggestion } from '@/lib/map-grid/player-rebalance'
 import RebalanceDialog from '@/components/common/RebalanceDialog'
-import { Eraser, GraduationCap, ImageIcon, Import } from '@/components/ui/icons'
+import { BalanceScale, BarChart2, type AppIcon, Eraser, GraduationCap, ImageIcon, Import } from '@/components/ui/icons'
 
 import { useMapGridStore } from '@/store/useMapGridStore'
 import { useTranslation } from 'react-i18next'
 
 interface ToolbarProps {
   onSearchOpen?: () => void
-  onTimelineOpen?: () => void
-  onDiagramOpen?: () => void
-  onStatsOpen?: () => void
+  onQuestOverviewOpen?: () => void
+  /** Opens the Statistics panel in its own window (desktop). */
+  onStatsUndock?: () => void
+  statsUndocked?: boolean
   onTemplateOpen?: () => void
   onScriptTemplatesOpen?: () => void
   onStoryBuilderOpen?: () => void
@@ -165,11 +165,13 @@ const VIEW_TAB = 'flex h-7 items-center gap-2 rounded-md px-3 text-sm font-mediu
 const VIEW_TAB_ON = 'bg-[hsl(var(--accent)/0.5)] text-foreground'
 const VIEW_TAB_OFF = 'text-muted-foreground hover:bg-accent/50 hover:text-foreground'
 
+type CheckTab = 'problems' | 'fairness' | 'stats'
+
 export default function Toolbar({
   onSearchOpen,
-  onTimelineOpen,
-  onDiagramOpen,
-  onStatsOpen,
+  onQuestOverviewOpen,
+  onStatsUndock,
+  statsUndocked,
   onTemplateOpen,
   onScriptTemplatesOpen,
   onStoryBuilderOpen,
@@ -187,8 +189,6 @@ export default function Toolbar({
     isDirty,
     panels,
     currentFileName,
-    currentFilePath,
-    sidecarPath,
     mapFilePath,
     mapName,
     dialogs,
@@ -216,13 +216,16 @@ export default function Toolbar({
 
   const mapIsDirty = useMapDocumentStore((s) => s.mapIsDirty)
 
-  const [validateOpen,        setValidateOpen]        = useState(false)
+  const [templateGalleryOpen, setTemplateGalleryOpen] = useState(false)
+  const [checkOpen,           setCheckOpen]           = useState(false)
+  const [checkTab,            setCheckTab]            = useState<CheckTab>('problems')
   // Same on-demand rule as the placement check: scored when the dialog opens, from the loaded map. The score is the one the random map
   // generator itself uses to pick and warn (computePlayerBalance).
-  const [fairnessOpen,        setFairnessOpen]        = useState(false)
   const [generateOnMapOpen,   setGenerateOnMapOpen]   = useState(false)
   // A boolean selector, so map edits don't re-render the toolbar.
   const hasMap = useMapContextStore((s) => !!s.context)
+  const mapContext = useMapContextStore((s) => s.context)
+  const setSelection = useScenarioStore((s) => s.setSelection)
   const rmgOpen = useViewBridgeStore((s) => s.rmgOpen)
   const mapFromImageOpen = useViewBridgeStore((s) => s.mapFromImageOpen)
   // The X of the Map Grid shows the start screen with the map still loaded; the map's own tools wait until it is shown again.
@@ -230,7 +233,6 @@ export default function Toolbar({
   const goToQuests = useViewBridgeStore((s) => s.goToQuests)
   const viewMapCombo = useHotkeyCombo('viewMap')
   const viewQuestsCombo = useHotkeyCombo('viewQuests')
-  const [hotkeysOpen, setHotkeysOpen] = useState(false)
   // A pick started from the quests editor owns the view switch until it resolves or is cancelled.
   const pickPending = useViewBridgeStore((s) => s.pendingPick !== null)
   const mapView = !!mapGridOpen || rmgOpen || mapFromImageOpen
@@ -257,7 +259,9 @@ export default function Toolbar({
   const [importWarnings,      setImportWarnings]      = useState<string[]>([])
   const [importFeedbackOpen,  setImportFeedbackOpen]  = useState(false)
   const [thumbnailDialogOpen, setThumbnailDialogOpen] = useState(false)
-  const [themeEditorOpen,     setThemeEditorOpen]     = useState(false)
+  const [artworkOpen, setArtworkOpen] = useState(false)
+  const [settingsOpen,        setSettingsOpen]        = useState(false)
+  const [settingsTab, setSettingsTab] = useState<SettingsTab>('appearance')
   const [publishOpen,         setPublishOpen]         = useState(false)
   const [updateChecking,      setUpdateChecking]      = useState(false)
   const [updateMessage,       setUpdateMessage]       = useState<string | null>(null)
@@ -560,42 +564,11 @@ export default function Toolbar({
     }
   }
 
-  // ── Save (Ctrl+S) — writes to known path; for anchored .map projects this is
-  //   the sidecar JSON. Falls back to Save As when no path is known. Also
-  //   commits any pending Map Grid edits (issue #195 follow-up: Save is
-  //   unified — one action for both halves, matching how the .map side no
-  //   longer has its own separate save trigger).
-  const handleSave = async () => {
-    await saveProject()
-    nudgeToPublishIfNeeded()
-  }
-
   // After a Save or Save As the notice (set by nudgeToPublishIfNeeded) says the game still lacks the ZIP, with the way to Publish.
   const publishNudge = useViewBridgeStore((s) => s.publishNudge)
   const setPublishNudge = useViewBridgeStore((s) => s.setPublishNudge)
   const publishNeeded = usePublishNeeded()
   useEffect(() => { if (!publishNeeded) setPublishNudge(false) }, [publishNeeded, setPublishNudge])
-
-  const saveProject = async () => {
-    await commitMapIfDirty(mapFilePath)
-    if (isScenarioEmpty(scenario, dialogs, localization, translations, customHeroes, customMapObjects, customArtifacts, customBuffs)) {
-      markClean()
-      return
-    }
-    const json = exportProjectJson(scenario, mapName, dialogs, localization, translations, customHeroes, customMapObjects, customArtifacts, customBuffs)
-    if (isTauri() && sidecarPath) {
-      await saveToPath(sidecarPath, json)
-      markClean()
-      return
-    }
-    if (isTauri() && currentFilePath) {
-      await saveToPath(currentFilePath, json)
-      markClean()
-      return
-    }
-    // No known path — fall through to Save As
-    await handleExport()
-  }
 
   // ── Save As ───────────────────────────────────────────────────────────────────
   // Always shows a file-save dialog, even when a .map/sidecar path is known —
@@ -698,8 +671,8 @@ export default function Toolbar({
   // Dispatching through a ref that is refreshed on every render removes the dependency
   // array as a correctness requirement, rather than listing four more names that the next
   // new field would miss again.
-  const handlersRef = useRef({ handleNewMapClick, handleGenerateMapClick, handleImport, handleOpenMap, handleLoad, handleImportH3mClick, handleMapFromImageClick, handleSave, handleExport, handleCheckForUpdates, handleOpenRecentEntry })
-  handlersRef.current = { handleNewMapClick, handleGenerateMapClick, handleImport, handleOpenMap, handleLoad, handleImportH3mClick, handleMapFromImageClick, handleSave, handleExport, handleCheckForUpdates, handleOpenRecentEntry }
+  const handlersRef = useRef({ handleNewMapClick, handleGenerateMapClick, handleImport, handleOpenMap, handleLoad, handleImportH3mClick, handleMapFromImageClick, handleExport, handleCheckForUpdates, handleOpenRecentEntry })
+  handlersRef.current = { handleNewMapClick, handleGenerateMapClick, handleImport, handleOpenMap, handleLoad, handleImportH3mClick, handleMapFromImageClick, handleExport, handleCheckForUpdates, handleOpenRecentEntry }
 
   useEffect(() => {
     // Desktop has one Open for maps and scripts; the web build keeps its two (a .json import and a .map import).
@@ -708,7 +681,7 @@ export default function Toolbar({
     const onImportJson = () => { handlersRef.current.handleImport() }
     const onNewMap    = () => { void handlersRef.current.handleNewMapClick() }
     const onRandomMap = () => { void handlersRef.current.handleGenerateMapClick() }
-    const onHotkeys    = () => { setHotkeysOpen(true) }
+    const onHotkeys    = () => { setSettingsTab('shortcuts'); setSettingsOpen(true) }
     const onGenerateOnMap = () => { setGenerateOnMapOpen(true) }
     const onOpenRecentFile = (e: Event) => {
       const entry = getRecentFiles().find((f) => f.path === (e as CustomEvent<string>).detail)
@@ -716,7 +689,6 @@ export default function Toolbar({
     }
     const onImportH3m = () => { void handlersRef.current.handleImportH3mClick() }
     const onAiMapSetup = () => { void handlersRef.current.handleMapFromImageClick() }
-    const onSave      = () => { handlersRef.current.handleSave() }
     const onSaveAs    = () => { handlersRef.current.handleExport() }
 
     const onAbout   = () => { setAboutOpen(true) }
@@ -736,7 +708,6 @@ export default function Toolbar({
     window.addEventListener('oe:open-recent-file', onOpenRecentFile)
     window.addEventListener('oe:import-h3m', onImportH3m)
     window.addEventListener('oe:ai-map-setup', onAiMapSetup)
-    window.addEventListener('oe:save',       onSave)
     window.addEventListener('oe:save-as',    onSaveAs)
     return () => {
       window.removeEventListener('oe:about',         onAbout)
@@ -752,7 +723,6 @@ export default function Toolbar({
       window.removeEventListener('oe:open-recent-file', onOpenRecentFile)
       window.removeEventListener('oe:import-h3m', onImportH3m)
       window.removeEventListener('oe:ai-map-setup', onAiMapSetup)
-      window.removeEventListener('oe:save',       onSave)
       window.removeEventListener('oe:save-as',    onSaveAs)
     }
   }, [])
@@ -775,9 +745,10 @@ export default function Toolbar({
     setZoneEconomy(context && catalog ? computeZoneEconomy(context, catalog) : null)
     setAreaState({ hasAreas: !!context && hasPlayerAreas(context), cities: context ? playerCities(context).length : 0 })
   }
-  const handleOpenFairness = () => {
-    refreshFairness()
-    setFairnessOpen(true)
+  // The Fairness numbers are computed when their tab is shown, not on every open (see refreshFairness).
+  const selectCheckTab = (tab: CheckTab) => {
+    if (tab === 'fairness') refreshFairness()
+    setCheckTab(tab)
   }
 
   // Paints a Player Area around each player city, the way the random map generator lays out its player zones (one undo step).
@@ -793,6 +764,12 @@ export default function Toolbar({
     }
     refreshFairness()
   }
+
+  // Worked out while the Fairness tab is showing, so the button can say up front that there is nothing to do instead of opening an empty dialog.
+  const nothingToRebalance = useMemo(
+    () => checkOpen && checkTab === 'fairness' && mapContext && fairness ? planRebalance(mapContext, catalog, fairness).length === 0 : false,
+    [checkOpen, checkTab, mapContext, catalog, fairness],
+  )
 
   const handleOpenRebalance = () => {
     const context = useMapContextStore.getState().context
@@ -830,7 +807,7 @@ export default function Toolbar({
   }
 
   // Any of these dialogs opening ends the Map Grid's active tool (and so its toaster); see the listener in MapGridDialog.
-  const anyDialogOpen = validateOpen || fairnessOpen || generateOnMapOpen || rebalanceOpen || publishOpen || aboutOpen || whatsNewOpen || newMapOpen || mapFromImageOpen || importH3mOpen || hotkeysOpen || themeEditorOpen || catalogDialogOpen || importFeedbackOpen || thumbnailDialogOpen || zipErrorOpen
+  const anyDialogOpen = settingsOpen || checkOpen || generateOnMapOpen || rebalanceOpen || publishOpen || aboutOpen || whatsNewOpen || newMapOpen || mapFromImageOpen || importH3mOpen || catalogDialogOpen || importFeedbackOpen || thumbnailDialogOpen || zipErrorOpen
   useEffect(() => {
     if (anyDialogOpen) window.dispatchEvent(new Event('oe:close-tools'))
   }, [anyDialogOpen])
@@ -838,8 +815,20 @@ export default function Toolbar({
   const handleOpenValidate = () => {
     setBulkDelete(null)
     recheckPlacement()
-    setValidateOpen(true)
+    setCheckTab('problems')
+    setCheckOpen(true)
   }
+
+  // After a Save that found map problems, open the Check map window on Problems (it replaces the old post-save dialog).
+  const saveIssues = useMapDocumentStore((s) => s.mapValidationIssues)
+  const [openedBySave, setOpenedBySave] = useState(false)
+  useEffect(() => {
+    if (!saveIssues) return
+    useMapDocumentStore.getState().clearMapValidationIssues()
+    setOpenedBySave(true)
+    handleOpenValidate()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [saveIssues])
 
   /** Deletes objects/squads named by a Validate entry (undoable edits) and lists the problems again. */
   const deleteFromValidate = (targets: { entityType: 0 | 2; id: number }[]) => {
@@ -923,7 +912,7 @@ export default function Toolbar({
     <ToolButton
       icon={
         <span className="relative">
-          <ShieldCheck className="h-3.5 w-3.5" />
+          <MapsSearch className="h-3.5 w-3.5" />
           {/* Sits on the icon's corner, so it adds no width. */}
           {(validation.errors.length > 0 || validation.warnings.length > 0) && (
             <Badge
@@ -935,7 +924,7 @@ export default function Toolbar({
           )}
         </span>
       }
-      label={t('layout.toolbar.validate')}
+      label={t('layout.toolbar.checkMap')}
       title={t('layout.toolbar.validateScenario')}
       data-tour="validate"
       onClick={handleOpenValidate}
@@ -977,14 +966,44 @@ export default function Toolbar({
         <div className="flex items-center gap-0.5">
           {mapView ? (
             <>
+          {/* One New map button: the click starts a blank map; the chevron lists the other ways to start one. */}
           {isTauri() && (
-            <ToolButton
-              icon={<FilePlus className="h-3.5 w-3.5" />}
-              label={t('layout.toolbar.newMap')}
-              title={t('layout.toolbar.createANewBlankMap')}
-              data-tour="new-map"
-              onClick={handleNewMapClick}
-            />
+            <div className="flex items-center">
+              <ToolButton
+                icon={<FilePlus className="h-3.5 w-3.5" />}
+                label={t('layout.toolbar.newMap')}
+                title={t('layout.toolbar.createANewBlankMap')}
+                data-tour="new-map"
+                onClick={handleNewMapClick}
+              />
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button
+                    type="button"
+                    data-tour="new-map-more"
+                    aria-label={t('layout.toolbar.otherWaysToStart')}
+                    title={t('layout.toolbar.otherWaysToStart')}
+                    className="flex h-7 w-5 items-center justify-center rounded text-muted-foreground hover:bg-accent hover:text-foreground"
+                  >
+                    <ChevronDown className="h-3.5 w-3.5" />
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start">
+                  <DropdownMenuItem className="py-2 text-xs font-medium [&_svg]:h-[15px] [&_svg]:w-[15px]" onClick={() => setTimeout(handleGenerateMapClick, 0)}>
+                    <Dices className="mr-2 h-[15px] w-[15px]" />
+                    {t('common.generateRandomMapDialog.generateRandomMap')}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem className="py-2 text-xs font-medium [&_svg]:h-[15px] [&_svg]:w-[15px]" onClick={() => setTimeout(handleMapFromImageClick, 0)}>
+                    <AiMagic className="mr-2 h-[15px] w-[15px]" />
+                    {t('layout.toolbar.menu.mapFromImage')}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem className="py-2 text-xs font-medium [&_svg]:h-[15px] [&_svg]:w-[15px]" onClick={() => setTimeout(handleImportH3mClick, 0)}>
+                    <Import className="mr-2 h-[15px] w-[15px]" />
+                    {t('layout.toolbar.menu.importH3Map')}
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
           )}
           {!isTauri() && (
             <ToolButton
@@ -994,32 +1013,12 @@ export default function Toolbar({
               onClick={handleOpenMap}
             />
           )}
-          <ToolButton
-            icon={<Dices className="h-3.5 w-3.5" />}
-            label={t('common.generateRandomMapDialog.generateRandomMap')}
-            data-tour="random-map"
-            onClick={handleGenerateMapClick}
-          />
-          {isTauri() && (
+          {!isTauri() && (
             <ToolButton
-              icon={<AiMagic className="h-3.5 w-3.5" />}
-              label={t('layout.toolbar.menu.mapFromImage')}
-              onClick={handleMapFromImageClick}
-            />
-          )}
-          {isTauri() && (
-            <ToolButton
-              icon={<Import className="h-3.5 w-3.5" />}
-              label={t('layout.toolbar.menu.importH3Map')}
-              onClick={handleImportH3mClick}
-            />
-          )}
-          {hasMap && !startScreenOpen && (
-            <ToolButton
-              icon={<BalanceScale className="h-3.5 w-3.5" />}
-              label={t('layout.toolbar.fairness')}
-              title={t('layout.toolbar.checkHowEvenTheMap')}
-              onClick={handleOpenFairness}
+              icon={<Dices className="h-3.5 w-3.5" />}
+              label={t('common.generateRandomMapDialog.generateRandomMap')}
+              data-tour="random-map"
+              onClick={handleGenerateMapClick}
             />
           )}
           {hasMap && !startScreenOpen && (
@@ -1044,21 +1043,9 @@ export default function Toolbar({
           )}
           <ToolButton
             icon={<Layers className="h-3.5 w-3.5" />}
-            label={t('layout.toolbar.template')}
-            title={t('layout.toolbar.newFromTemplate')}
-            onClick={onTemplateOpen}
-          />
-          <ToolButton
-            icon={<Wand2 className="h-3.5 w-3.5" />}
-            label={t('tree.scriptTemplateDialog.scriptTemplates')}
-            title={t('layout.toolbar.generateScriptingForClassicHoMM3')}
-            onClick={onScriptTemplatesOpen}
-          />
-          <ToolButton
-            icon={<ScrollText className="h-3.5 w-3.5" />}
-            label={t('layout.toolbar.story')}
-            title={t('layout.toolbar.addAReadyMadeOr')}
-            onClick={onStoryBuilderOpen}
+            label={t('layout.toolbar.addFromTemplate')}
+            title={t('layout.toolbar.addFromTemplateTitle')}
+            onClick={() => setTemplateGalleryOpen(true)}
           />
           {!isTauri() && (
             <ToolButton
@@ -1087,14 +1074,10 @@ export default function Toolbar({
             />
           )}
           <ToolButton
-            icon={<CalendarClock className="h-3.5 w-3.5" />}
-            label={t('common.timelineDialog.eventTimeline')}
-            onClick={onTimelineOpen}
-          />
-          <ToolButton
             icon={<Workflow className="h-3.5 w-3.5" />}
-            label={t('common.questFlowDialog.questFlowDiagram')}
-            onClick={onDiagramOpen}
+            label={t('layout.toolbar.questOverview')}
+            title={t('layout.toolbar.questOverviewTitle')}
+            onClick={onQuestOverviewOpen}
           />
           </>
           )}
@@ -1140,11 +1123,6 @@ export default function Toolbar({
             label={t('layout.toolbar.searchCtrlK')}
             onClick={onSearchOpen}
           />
-          <ToolButton
-            icon={<BarChart2 className="h-3.5 w-3.5" />}
-            label={t('layout.toolbar.statistics')}
-            onClick={onStatsOpen}
-          />
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -1160,13 +1138,6 @@ export default function Toolbar({
                 <GraduationCap className="h-4 w-4 mr-2" />
                 {t('layout.toolbar.menu.tutorials')}
               </DropdownMenuItem>
-
-              {mapGridOpen && (
-                <DropdownMenuItem onClick={() => setTimeout(() => window.dispatchEvent(new Event('oe:image-map')), 0)} title={t('mapGrid.mapGridDialog.loadAnImageAndMap')}>
-                  <ImageIcon className="h-4 w-4 mr-2" />
-                  {t('mapGrid.mapGridDialog.imageMap')}
-                </DropdownMenuItem>
-              )}
 
               <DropdownMenuSeparator />
 
@@ -1231,9 +1202,9 @@ export default function Toolbar({
               {isTauri() && (
                 <>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={() => setTimeout(() => setThumbnailDialogOpen(true), 0)}>
+                  <DropdownMenuItem onClick={() => setTimeout(() => setArtworkOpen(true), 0)}>
                     <ImageIcon className="h-4 w-4 mr-2" />
-                    {t('layout.toolbar.menu.extractThumbnails')}
+                    {t('layout.toolbar.menu.gameArtwork')}
                     {/* Stays visible after the banner is dismissed, so the cue remains
                         findable without nagging. */}
                     {pendingIcons > 0 && (
@@ -1241,10 +1212,6 @@ export default function Toolbar({
                         {pendingIcons}
                       </Badge>
                     )}
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => setTimeout(() => window.dispatchEvent(new Event('oe:render-objects-open')), 0)}>
-                    <ImageIcon className="h-4 w-4 mr-2" />
-                    {t('layout.toolbar.menu.renderObjectImages')}
                   </DropdownMenuItem>
                   <DropdownMenuItem onClick={() => setTimeout(handleImportH3mClick, 0)}>
                     <FileInput className="h-4 w-4 mr-2" />
@@ -1263,11 +1230,6 @@ export default function Toolbar({
               </DropdownMenuItem>
 
               <DropdownMenuSeparator />
-
-              <DropdownMenuItem onClick={() => setTimeout(() => setHotkeysOpen(true), 0)}>
-                <Keyboard className="h-4 w-4 mr-2" />
-                {t('hotkeys.title')}
-              </DropdownMenuItem>
 
               <DropdownMenuItem onClick={() => setTimeout(() => setAboutOpen(true), 0)}>
                 <Info className="h-4 w-4 mr-2" />
@@ -1315,241 +1277,297 @@ export default function Toolbar({
               onClick={toggleTheme}
             />
           )}
-          <ToolButton icon={<Palette className="h-3.5 w-3.5" />} label={t('layout.toolbar.themeEditor')} onClick={() => setThemeEditorOpen(true)} />
+          <ToolButton icon={<Settings className="h-3.5 w-3.5" />} label={t('layout.toolbar.settings')} onClick={() => { setSettingsTab('appearance'); setSettingsOpen(true) }} />
         </div>
       </header>
 
       <GenerateOnMapDialog open={generateOnMapOpen} onOpenChange={setGenerateOnMapOpen} />
 
-      {/* Fairness dialog */}
-      <Dialog open={fairnessOpen} onOpenChange={setFairnessOpen}>
-        <DraggableDialogContent className="p-0 gap-0" defaultWidth={620} defaultHeight={640} minWidth={420} minHeight={320} storageKey="fairness">
-          <DraggableDialogDragHandle className="shrink-0 border-b border-border px-6 py-4 pr-10">
-            <DialogTitle>{t('layout.toolbar.mapFairness')}</DialogTitle>
-          </DraggableDialogDragHandle>
-          <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-6">
-            {!areaState.hasAreas && areaState.cities >= 2 && (
-              <div className="space-y-2 rounded border border-border p-3">
-                <p className="text-xs text-muted-foreground">{t('layout.toolbar.paintPlayerAreasHint')}</p>
-                <Button size="sm" onClick={handlePaintPlayerAreas}>{t('layout.toolbar.paintPlayerAreas')}</Button>
-              </div>
-            )}
-            <PlayerBalancePanel balance={fairness} />
-            {fairness && (
-              <Button size="sm" variant="outline" onClick={handleOpenRebalance}>{t('layout.toolbar.rebalance')}</Button>
-            )}
-            <ZoneEconomySection economy={zoneEconomy} />
-            <DecorationBalanceSection decoration={decorationBalance} />
-            <p className="text-xs text-muted-foreground">
-              {t('layout.toolbar.theSameScoreTheRandom')}
-            </p>
+      {/* Add from template: one place for the three kinds of ready-made content; each opens its own dialog. */}
+      <Dialog open={templateGalleryOpen} onOpenChange={setTemplateGalleryOpen}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>{t('layout.toolbar.addFromTemplate')}</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-2">
+            {([
+              [Wand2, t('tree.scriptTemplateDialog.scriptTemplates'), t('layout.toolbar.generateScriptingForClassicHoMM3'), onScriptTemplatesOpen],
+              [ScrollText, t('layout.toolbar.story'), t('layout.toolbar.addAReadyMadeOr'), onStoryBuilderOpen],
+              [Layers, t('layout.toolbar.template'), t('layout.toolbar.newFromTemplate'), onTemplateOpen],
+            ] as [typeof Layers, string, string, (() => void) | undefined][]).map(([Icon, label, description, open]) => (
+              <button
+                key={label}
+                type="button"
+                className="flex w-full items-center gap-3 rounded-lg border border-border bg-card p-3 text-left transition-colors hover:bg-accent/50"
+                onClick={() => { setTemplateGalleryOpen(false); setTimeout(() => open?.(), 0) }}
+              >
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary"><Icon className="h-4 w-4" /></span>
+                <span className="min-w-0">
+                  <span className="block text-sm font-semibold">{label}</span>
+                  <span className="block text-xs text-muted-foreground">{description}</span>
+                </span>
+              </button>
+            ))}
           </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Check map: the old Validate, Fairness and Statistics windows as three tabs of one. */}
+      <Dialog open={checkOpen} onOpenChange={(o) => { setCheckOpen(o); if (!o) setOpenedBySave(false) }}>
+        <DraggableDialogContent className="p-0 gap-0 overflow-hidden" defaultWidth={720} defaultHeight={640} minWidth={460} minHeight={360} storageKey="check-map" onCloseAutoFocus={(e) => e.preventDefault()}>
+          <DraggableDialogDragHandle className="shrink-0 px-6 pt-4 pr-10">
+            <DialogTitle className="text-2xl">{t('layout.toolbar.checkMap')}</DialogTitle>
+          </DraggableDialogDragHandle>
+          <div role="tablist" className="flex shrink-0 items-center gap-1 border-b border-border px-6 pt-2" data-nodrag>
+            {([['problems', t('layout.toolbar.validate'), ShieldCheck], ...(hasMap ? [['fairness', t('layout.toolbar.fairness'), BalanceScale]] : []), ['stats', t('layout.toolbar.statistics'), BarChart2]] as [CheckTab, string, AppIcon][]).map(([id, label, Icon]) => (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={checkTab === id}
+                onClick={() => selectCheckTab(id)}
+                className={`flex items-center gap-2 px-4 py-2 text-sm border-b-2 -mb-px whitespace-nowrap transition-colors ${checkTab === id ? 'border-primary text-foreground font-medium' : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-accent/40'}`}
+              >
+                <Icon className="h-[18px] w-[18px]" />
+                {label}
+              </button>
+            ))}
+            {checkTab === 'stats' && onStatsUndock && (
+              <div className="group ml-auto pb-1"><UndockButton panelId="stats" onUndock={() => { setCheckOpen(false); onStatsUndock() }} disabled={statsUndocked} /></div>
+            )}
+          </div>
+          {checkTab === 'problems' && openedBySave && (
+            <Alert variant="destructive" className="mx-6 mt-3 w-auto shrink-0">
+              <AlertTriangle className="h-4 w-4" />
+              <AlertDescription className="ml-2">
+                <span className="font-medium">{t('common.mapValidationErrorDialog.mapSavedWithIssues')}</span> {t('common.mapValidationErrorDialog.intro')}
+              </AlertDescription>
+            </Alert>
+          )}
+          {checkTab === 'problems' && (
+            <div className="space-y-3 flex-1 min-h-0 overflow-y-auto px-6 py-4">
+              <button
+                type="button"
+                className="flex items-center gap-1 text-xs font-medium text-muted-foreground w-full"
+                onClick={() => setScenarioSectionOpen((v) => !v)}
+              >
+                <ChevronDown className={`h-3.5 w-3.5 transition-transform ${scenarioSectionOpen ? '' : '-rotate-90'}`} />
+                {t('layout.toolbar.scenario')}
+              </button>
+              {scenarioSectionOpen && (
+                  <>
+                  {validation.errors.length === 0 && validation.warnings.length === 0 && (
+                    <div className="flex items-center gap-2 text-sm text-green-600">
+                      <CheckCircle className="h-4 w-4" />
+                      {t('layout.toolbar.noIssuesFound')}
+                    </div>
+                  )}
+                  {validation.errors.map((e, i) => (
+                    <Alert key={i} variant="destructive">
+                      <AlertTriangle className="h-4 w-4" />
+                      <AlertDescription className="ml-2">
+                        <span className="font-medium text-xs opacity-70">{e.path}</span>
+                        <br />
+                        {e.message}
+                      </AlertDescription>
+                    </Alert>
+                  ))}
+                  {validation.warnings.map((w, i) => (
+                    <Alert key={i} className="border-yellow-600/50 bg-yellow-50 dark:bg-yellow-950/30">
+                      <AlertTriangle className="h-4 w-4 text-yellow-600 dark:text-yellow-500" />
+                      <AlertDescription className="ml-2">
+                        <span className="font-medium text-xs opacity-70">{w.path}</span>
+                        <br />
+                        {w.message}
+                      </AlertDescription>
+                    </Alert>
+                  ))}
+                </>
+              )}
+              <div className="flex items-center justify-between pt-2 border-t border-border">
+                <button
+                  type="button"
+                  className="flex items-center gap-1 text-xs font-medium text-muted-foreground w-full"
+                  onClick={() => setPlacementSectionOpen((v) => !v)}
+                >
+                  <ChevronDown className={`h-3.5 w-3.5 transition-transform ${placementSectionOpen ? '' : '-rotate-90'}`} />
+                  {t('layout.toolbar.mapPlacementReachability')}
+                </button>
+                {mapPlacementCheck && (mapPlacementCheck.issues.length > 0 || mapPlacementCheck.unreachable.length > 0) && (
+                  <Button size="sm" variant="outline" className="h-6 px-2 text-xs" onClick={handleAutoFixPlacement} disabled={placementAutoFixing}>
+                    {placementAutoFixing ? t('layout.toolbar.fixing') : t('common.mapValidationErrorDialog.autoFix')}
+                  </Button>
+                )}
+              </div>
+              {bulkTargets.objects.length > 0 && (
+                <div className="flex flex-wrap items-center justify-end gap-1.5">
+                  {bulkDelete === null ? (
+                    <>
+                      {bulkTargets.blockers.length > 0 && (
+                        <Button size="sm" variant="outline" className="h-6 px-2 text-xs" onClick={() => setBulkDelete('blockers')}>
+                          <Trash2 className="mr-1 h-3 w-3" />{t('layout.toolbar.deleteAllBlockers', { count: bulkTargets.blockers.length })}
+                        </Button>
+                      )}
+                      <Button size="sm" variant="outline" className="h-6 px-2 text-xs" onClick={() => setBulkDelete('objects')}>
+                        <Trash2 className="mr-1 h-3 w-3" />{t('layout.toolbar.deleteAllObjects', { count: bulkTargets.objects.length })}
+                      </Button>
+                    </>
+                  ) : (
+                    <div className="flex w-full flex-wrap items-center justify-end gap-2 rounded-md border border-destructive/40 bg-destructive/10 px-2 py-1">
+                      <span className="flex-1 text-xs">
+                        {t('layout.toolbar.confirmDeleteObjects', { count: (bulkDelete === 'blockers' ? bulkTargets.blockers : bulkTargets.objects).length })}
+                        {bulkDelete === 'objects' && bulkTargets.objects.some((o) => PLAYER_START_SIDS.has(o.sid)) && (
+                          <> {t('layout.toolbar.confirmDeleteStarts', { count: bulkTargets.objects.filter((o) => PLAYER_START_SIDS.has(o.sid)).length })}</>
+                        )}
+                      </span>
+                      <Button size="sm" variant="destructive" className="h-6 px-2 text-xs" onClick={runBulkDelete}>{t('layout.toolbar.confirmDelete')}</Button>
+                      <Button size="sm" variant="ghost" className="h-6 px-2 text-xs" onClick={() => setBulkDelete(null)}>{t('layout.toolbar.cancelDelete')}</Button>
+                    </div>
+                  )}
+                </div>
+              )}
+              {placementSectionOpen && (
+                <>
+              {!mapPlacementCheck && (
+                <p className="text-xs text-muted-foreground">{t('layout.toolbar.openAMapFileTo')}</p>
+              )}
+              {mapPlacementCheck
+                && mapPlacementCheck.issues.length === 0
+                && mapPlacementCheck.unreachable.length === 0
+                && mapPlacementCheck.isolated.length === 0
+                && mapPlacementCheck.setup.length === 0 && (
+                <div className="flex items-center gap-2 text-sm text-green-600">
+                  <CheckCircle className="h-4 w-4" />
+                  {t('layout.toolbar.noMapPlacementIssuesFound')}
+                </div>
+              )}
+              {mapPlacementCheck?.setup.map((problem, i) => (
+                <Alert
+                  key={`setup-${i}`}
+                  variant="destructive"
+                  className={problem.kind === 'startWithoutSlot' ? 'cursor-pointer hover:opacity-80' : undefined}
+                  onClick={problem.kind === 'startWithoutSlot' ? () => focusOnTile(problem.x, problem.z, problem.node) : undefined}
+                >
+                  <AlertTriangle className="h-4 w-4" />
+                  <AlertDescription className="ml-2">{describePlayerSetupProblem(problem)}</AlertDescription>
+                </Alert>
+              ))}
+              {mapPlacementCheck?.issues.map((issue, i) => (
+                <Alert key={`bounds-entrance-${i}`} variant="destructive" className="cursor-pointer hover:bg-destructive/10" title={t('common.mapValidationErrorDialog.showOnMap')} onClick={() => focusOnTile(issue.x, issue.z, issue.node)}>
+                  <AlertTriangle className="h-4 w-4" />
+                  <AlertDescription className="ml-2 flex items-start gap-2">
+                    <span className="flex-1">{describeMapValidationIssue(issue)}</span>
+                    <IssueDeleteButtons
+                      onDelete={() => deleteFromValidate([{ entityType: 0, id: issue.id }])}
+                      onDeleteBlockers={issue.kind === 'blockedEntrance' ? () => deleteFromValidate(entranceBlockers(issue.id)) : undefined}
+                      blockerCount={issue.kind === 'blockedEntrance' ? entranceBlockers(issue.id).length : 0}
+                    />
+                  </AlertDescription>
+                </Alert>
+              ))}
+              {mapPlacementCheck?.unreachable.map((issue, i) => (
+                <Alert key={`unreachable-${i}`}
+                       className="border-yellow-600/50 bg-yellow-50 dark:bg-yellow-950/30 cursor-pointer hover:bg-yellow-100 dark:hover:bg-yellow-900/40"
+                       onClick={() => focusOnTile(issue.x, issue.z, issue.node)}
+                >
+                  <AlertTriangle className="h-4 w-4 text-yellow-600 dark:text-yellow-500" />
+                  <AlertDescription className="ml-2 flex items-start gap-2">
+                    <span className="flex-1">{describeUnreachablePlacement(issue)}</span>
+                    <IssueDeleteButtons
+                      onDelete={() => deleteFromValidate([{ entityType: issue.entityType, id: issue.id }])}
+                      onDeleteBlockers={() => deleteFromValidate(issue.blockedBy.map((b) => ({ entityType: 0 as const, id: b.id })))}
+                      blockerCount={issue.blockedBy.length}
+                    />
+                  </AlertDescription>
+                </Alert>
+              ))}
+                {mapPlacementCheck && mapPlacementCheck.isolated.length > 0 && (
+                    <>
+                        <p className="text-xs text-muted-foreground">{t('layout.toolbar.notAutoFixableReconnectingIsolated')}</p>
+                        {mapPlacementCheck.isolated.map((issue, i) => (
+                            <Alert
+                                key={`isolated-${i}`}
+                                variant="destructive"
+                                className="cursor-pointer hover:opacity-80"
+                                onClick={() => focusOnTile(issue.x, issue.z, issue.node)}
+                            >
+                                <AlertTriangle className="h-4 w-4" />
+                                <AlertDescription className="ml-2 flex items-start gap-2">
+                                  <span className="flex-1">{describeIsolatedPlayerStart(issue)}</span>
+                                  <IssueDeleteButtons onDelete={() => deleteFromValidate([{ entityType: 0, id: issue.id }])} />
+                                </AlertDescription>
+                            </Alert>
+                        ))}
+                    </>
+                )}
+              </>
+              )}
+              {guardRewards.length > 0 && (
+                <>
+                  <div className="flex items-center justify-between gap-2 border-t border-border pt-2 text-xs font-medium text-muted-foreground">
+                    <span>{t('layout.toolbar.guardRewardSection')}</span>
+                    {guardRewards.some((m) => scaleGuardEdit(m, catalog) !== null) && (
+                      <Button size="sm" variant="outline" className="h-6 px-2 text-xs" title={t('common.mapValidationErrorDialog.scaleAllGuardsTitle')} onClick={scaleAllGuards}>
+                        {t('common.mapValidationErrorDialog.scaleAllGuards')}
+                      </Button>
+                    )}
+                  </div>
+                  {guardRewards.map((m, i) => (
+                    <Alert key={`guard-reward-${i}`}
+                           className="border-yellow-600/50 bg-yellow-50 dark:bg-yellow-950/30 cursor-pointer hover:bg-yellow-100 dark:hover:bg-yellow-900/40"
+                           onClick={() => focusOnTile(m.object.x, m.object.z, m.object.node)}
+                    >
+                      <AlertTriangle className="h-4 w-4 text-yellow-600 dark:text-yellow-500" />
+                      <AlertDescription className="ml-2 flex items-start gap-2">
+                        <span className="flex-1">{describeGuardRewardMismatch(m)}</span>
+                        <span className="flex shrink-0 items-start gap-1">
+                          {scaleGuardEdit(m, catalog) !== null && (
+                            <button type="button" className="rounded px-1 text-xs underline-offset-2 hover:underline" title={t('common.mapValidationErrorDialog.scaleGuardTitle')}
+                                    onClick={(e) => { e.stopPropagation(); scaleGuard(m) }}>
+                              {t('common.mapValidationErrorDialog.scaleGuard')}
+                            </button>
+                          )}
+                          <button type="button" className="rounded p-0.5 hover:bg-destructive/20" title={t('common.mapValidationErrorDialog.deleteObject')}
+                                  onClick={(e) => { e.stopPropagation(); deleteFromValidate([{ entityType: 0, id: m.object.id }]) }}>
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </span>
+                      </AlertDescription>
+                    </Alert>
+                  ))}
+                </>
+              )}
+            </div>
+          )}
+          {checkTab === 'fairness' && hasMap && (
+            <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-6">
+              {!areaState.hasAreas && areaState.cities >= 2 && (
+                <div className="space-y-2 rounded border border-border p-3">
+                  <p className="text-xs text-muted-foreground">{t('layout.toolbar.paintPlayerAreasHint')}</p>
+                  <Button size="sm" onClick={handlePaintPlayerAreas}>{t('layout.toolbar.paintPlayerAreas')}</Button>
+                </div>
+              )}
+              <PlayerBalancePanel balance={fairness} />
+              {fairness && (
+                <div className="flex flex-wrap items-center gap-3">
+                  <Button size="sm" variant="outline" disabled={nothingToRebalance} onClick={handleOpenRebalance}>{t('layout.toolbar.rebalance')}</Button>
+                  {nothingToRebalance && <p className="text-xs text-muted-foreground">{t('layout.toolbar.rebalanceNothing')}</p>}
+                </div>
+              )}
+              <ZoneEconomySection economy={zoneEconomy} />
+              <DecorationBalanceSection decoration={decorationBalance} />
+              <p className="text-xs text-muted-foreground">
+                {t('layout.toolbar.theSameScoreTheRandom')}
+              </p>
+            </div>
+          )}
+          {checkTab === 'stats' && (mapGridOpen && mapContext
+            ? <MapStatsContent context={mapContext} catalog={catalog} />
+            : <StatsContent scenario={scenario} onNavigate={(type, path) => setSelection(type, path)} onCloseRequested={() => setCheckOpen(false)} />)}
         </DraggableDialogContent>
       </Dialog>
 
       <RebalanceDialog open={rebalanceOpen} onOpenChange={setRebalanceOpen} suggestions={rebalancePlan} onRebalance={handleRebalance} />
-
-      {/* Validate dialog */}
-      <Dialog open={validateOpen} onOpenChange={setValidateOpen}>
-        <DraggableDialogContent className="p-0 gap-0" defaultWidth={560} defaultHeight={560} minWidth={380} minHeight={280} storageKey="validation-results">
-          <DraggableDialogDragHandle className="shrink-0 border-b border-border px-6 py-4 pr-10">
-            <DialogTitle>{t('layout.toolbar.validationResults')}</DialogTitle>
-          </DraggableDialogDragHandle>
-          <div className="space-y-3 flex-1 min-h-0 overflow-y-auto px-6 py-4">
-            <button
-              type="button"
-              className="flex items-center gap-1 text-xs font-medium text-muted-foreground w-full"
-              onClick={() => setScenarioSectionOpen((v) => !v)}
-            >
-              <ChevronDown className={`h-3.5 w-3.5 transition-transform ${scenarioSectionOpen ? '' : '-rotate-90'}`} />
-              {t('layout.toolbar.scenario')}
-            </button>
-            {scenarioSectionOpen && (
-                <>
-                {validation.errors.length === 0 && validation.warnings.length === 0 && (
-                  <div className="flex items-center gap-2 text-sm text-green-600">
-                    <CheckCircle className="h-4 w-4" />
-                    {t('layout.toolbar.noIssuesFound')}
-                  </div>
-                )}
-                {validation.errors.map((e, i) => (
-                  <Alert key={i} variant="destructive">
-                    <AlertTriangle className="h-4 w-4" />
-                    <AlertDescription className="ml-2">
-                      <span className="font-medium text-xs opacity-70">{e.path}</span>
-                      <br />
-                      {e.message}
-                    </AlertDescription>
-                  </Alert>
-                ))}
-                {validation.warnings.map((w, i) => (
-                  <Alert key={i} className="border-yellow-600/50 bg-yellow-50 dark:bg-yellow-950/30">
-                    <AlertTriangle className="h-4 w-4 text-yellow-600 dark:text-yellow-500" />
-                    <AlertDescription className="ml-2">
-                      <span className="font-medium text-xs opacity-70">{w.path}</span>
-                      <br />
-                      {w.message}
-                    </AlertDescription>
-                  </Alert>
-                ))}
-              </>
-            )}
-            <div className="flex items-center justify-between pt-2 border-t border-border">
-              <button
-                type="button"
-                className="flex items-center gap-1 text-xs font-medium text-muted-foreground w-full"
-                onClick={() => setPlacementSectionOpen((v) => !v)}
-              >
-                <ChevronDown className={`h-3.5 w-3.5 transition-transform ${placementSectionOpen ? '' : '-rotate-90'}`} />
-                {t('layout.toolbar.mapPlacementReachability')}
-              </button>
-              {mapPlacementCheck && (mapPlacementCheck.issues.length > 0 || mapPlacementCheck.unreachable.length > 0) && (
-                <Button size="sm" variant="outline" className="h-6 px-2 text-xs" onClick={handleAutoFixPlacement} disabled={placementAutoFixing}>
-                  {placementAutoFixing ? t('layout.toolbar.fixing') : t('common.mapValidationErrorDialog.autoFix')}
-                </Button>
-              )}
-            </div>
-            {bulkTargets.objects.length > 0 && (
-              <div className="flex flex-wrap items-center justify-end gap-1.5">
-                {bulkDelete === null ? (
-                  <>
-                    {bulkTargets.blockers.length > 0 && (
-                      <Button size="sm" variant="outline" className="h-6 px-2 text-xs" onClick={() => setBulkDelete('blockers')}>
-                        <Trash2 className="mr-1 h-3 w-3" />{t('layout.toolbar.deleteAllBlockers', { count: bulkTargets.blockers.length })}
-                      </Button>
-                    )}
-                    <Button size="sm" variant="outline" className="h-6 px-2 text-xs" onClick={() => setBulkDelete('objects')}>
-                      <Trash2 className="mr-1 h-3 w-3" />{t('layout.toolbar.deleteAllObjects', { count: bulkTargets.objects.length })}
-                    </Button>
-                  </>
-                ) : (
-                  <div className="flex w-full flex-wrap items-center justify-end gap-2 rounded-md border border-destructive/40 bg-destructive/10 px-2 py-1">
-                    <span className="flex-1 text-xs">
-                      {t('layout.toolbar.confirmDeleteObjects', { count: (bulkDelete === 'blockers' ? bulkTargets.blockers : bulkTargets.objects).length })}
-                      {bulkDelete === 'objects' && bulkTargets.objects.some((o) => PLAYER_START_SIDS.has(o.sid)) && (
-                        <> {t('layout.toolbar.confirmDeleteStarts', { count: bulkTargets.objects.filter((o) => PLAYER_START_SIDS.has(o.sid)).length })}</>
-                      )}
-                    </span>
-                    <Button size="sm" variant="destructive" className="h-6 px-2 text-xs" onClick={runBulkDelete}>{t('layout.toolbar.confirmDelete')}</Button>
-                    <Button size="sm" variant="ghost" className="h-6 px-2 text-xs" onClick={() => setBulkDelete(null)}>{t('layout.toolbar.cancelDelete')}</Button>
-                  </div>
-                )}
-              </div>
-            )}
-            {placementSectionOpen && (
-              <>
-            {!mapPlacementCheck && (
-              <p className="text-xs text-muted-foreground">{t('layout.toolbar.openAMapFileTo')}</p>
-            )}
-            {mapPlacementCheck
-              && mapPlacementCheck.issues.length === 0
-              && mapPlacementCheck.unreachable.length === 0
-              && mapPlacementCheck.isolated.length === 0
-              && mapPlacementCheck.setup.length === 0 && (
-              <div className="flex items-center gap-2 text-sm text-green-600">
-                <CheckCircle className="h-4 w-4" />
-                {t('layout.toolbar.noMapPlacementIssuesFound')}
-              </div>
-            )}
-            {mapPlacementCheck?.setup.map((problem, i) => (
-              <Alert
-                key={`setup-${i}`}
-                variant="destructive"
-                className={problem.kind === 'startWithoutSlot' ? 'cursor-pointer hover:opacity-80' : undefined}
-                onClick={problem.kind === 'startWithoutSlot' ? () => focusOnTile(problem.x, problem.z, problem.node) : undefined}
-              >
-                <AlertTriangle className="h-4 w-4" />
-                <AlertDescription className="ml-2">{describePlayerSetupProblem(problem)}</AlertDescription>
-              </Alert>
-            ))}
-            {mapPlacementCheck?.issues.map((issue, i) => (
-              <Alert key={`bounds-entrance-${i}`} variant="destructive" className="cursor-pointer hover:bg-destructive/10" title={t('common.mapValidationErrorDialog.showOnMap')} onClick={() => focusOnTile(issue.x, issue.z, issue.node)}>
-                <AlertTriangle className="h-4 w-4" />
-                <AlertDescription className="ml-2 flex items-start gap-2">
-                  <span className="flex-1">{describeMapValidationIssue(issue)}</span>
-                  <IssueDeleteButtons
-                    onDelete={() => deleteFromValidate([{ entityType: 0, id: issue.id }])}
-                    onDeleteBlockers={issue.kind === 'blockedEntrance' ? () => deleteFromValidate(entranceBlockers(issue.id)) : undefined}
-                    blockerCount={issue.kind === 'blockedEntrance' ? entranceBlockers(issue.id).length : 0}
-                  />
-                </AlertDescription>
-              </Alert>
-            ))}
-            {mapPlacementCheck?.unreachable.map((issue, i) => (
-              <Alert key={`unreachable-${i}`}
-                     className="border-yellow-600/50 bg-yellow-50 dark:bg-yellow-950/30 cursor-pointer hover:bg-yellow-100 dark:hover:bg-yellow-900/40"
-                     onClick={() => focusOnTile(issue.x, issue.z, issue.node)}
-              >
-                <AlertTriangle className="h-4 w-4 text-yellow-600 dark:text-yellow-500" />
-                <AlertDescription className="ml-2 flex items-start gap-2">
-                  <span className="flex-1">{describeUnreachablePlacement(issue)}</span>
-                  <IssueDeleteButtons
-                    onDelete={() => deleteFromValidate([{ entityType: issue.entityType, id: issue.id }])}
-                    onDeleteBlockers={() => deleteFromValidate(issue.blockedBy.map((b) => ({ entityType: 0 as const, id: b.id })))}
-                    blockerCount={issue.blockedBy.length}
-                  />
-                </AlertDescription>
-              </Alert>
-            ))}
-              {mapPlacementCheck && mapPlacementCheck.isolated.length > 0 && (
-                  <>
-                      <p className="text-xs text-muted-foreground">{t('layout.toolbar.notAutoFixableReconnectingIsolated')}</p>
-                      {mapPlacementCheck.isolated.map((issue, i) => (
-                          <Alert
-                              key={`isolated-${i}`}
-                              variant="destructive"
-                              className="cursor-pointer hover:opacity-80"
-                              onClick={() => focusOnTile(issue.x, issue.z, issue.node)}
-                          >
-                              <AlertTriangle className="h-4 w-4" />
-                              <AlertDescription className="ml-2 flex items-start gap-2">
-                                <span className="flex-1">{describeIsolatedPlayerStart(issue)}</span>
-                                <IssueDeleteButtons onDelete={() => deleteFromValidate([{ entityType: 0, id: issue.id }])} />
-                              </AlertDescription>
-                          </Alert>
-                      ))}
-                  </>
-              )}
-            </>
-            )}
-            {guardRewards.length > 0 && (
-              <>
-                <div className="flex items-center justify-between gap-2 border-t border-border pt-2 text-xs font-medium text-muted-foreground">
-                  <span>{t('layout.toolbar.guardRewardSection')}</span>
-                  {guardRewards.some((m) => scaleGuardEdit(m, catalog) !== null) && (
-                    <Button size="sm" variant="outline" className="h-6 px-2 text-xs" title={t('common.mapValidationErrorDialog.scaleAllGuardsTitle')} onClick={scaleAllGuards}>
-                      {t('common.mapValidationErrorDialog.scaleAllGuards')}
-                    </Button>
-                  )}
-                </div>
-                {guardRewards.map((m, i) => (
-                  <Alert key={`guard-reward-${i}`}
-                         className="border-yellow-600/50 bg-yellow-50 dark:bg-yellow-950/30 cursor-pointer hover:bg-yellow-100 dark:hover:bg-yellow-900/40"
-                         onClick={() => focusOnTile(m.object.x, m.object.z, m.object.node)}
-                  >
-                    <AlertTriangle className="h-4 w-4 text-yellow-600 dark:text-yellow-500" />
-                    <AlertDescription className="ml-2 flex items-start gap-2">
-                      <span className="flex-1">{describeGuardRewardMismatch(m)}</span>
-                      <span className="flex shrink-0 items-start gap-1">
-                        {scaleGuardEdit(m, catalog) !== null && (
-                          <button type="button" className="rounded px-1 text-xs underline-offset-2 hover:underline" title={t('common.mapValidationErrorDialog.scaleGuardTitle')}
-                                  onClick={(e) => { e.stopPropagation(); scaleGuard(m) }}>
-                            {t('common.mapValidationErrorDialog.scaleGuard')}
-                          </button>
-                        )}
-                        <button type="button" className="rounded p-0.5 hover:bg-destructive/20" title={t('common.mapValidationErrorDialog.deleteObject')}
-                                onClick={(e) => { e.stopPropagation(); deleteFromValidate([{ entityType: 0, id: m.object.id }]) }}>
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
-                      </span>
-                    </AlertDescription>
-                  </Alert>
-                ))}
-              </>
-            )}
-          </div>
-        </DraggableDialogContent>
-      </Dialog>
 
       {/* Import feedback dialog */}
       <Dialog open={importFeedbackOpen} onOpenChange={setImportFeedbackOpen}>
@@ -1667,6 +1685,17 @@ export default function Toolbar({
         </DialogContent>
       </Dialog>
 
+      {/* Game artwork: thumbnails, object images and the game skin in one list (Tauri only) */}
+      {isTauri() && (
+        <GameArtworkDialog
+          open={artworkOpen}
+          onOpenChange={setArtworkOpen}
+          pendingIcons={pendingIcons}
+          onOpenThumbnails={() => setThumbnailDialogOpen(true)}
+          onOpenObjectImages={() => window.dispatchEvent(new Event('oe:render-objects-open'))}
+        />
+      )}
+
       {/* Thumbnail extract dialog (Tauri only) */}
       {isTauri() && (
         <ThumbnailExtractDialog
@@ -1674,12 +1703,6 @@ export default function Toolbar({
           onOpenChange={setThumbnailDialogOpen}
         />
       )}
-
-      {/* Theme editor dialog */}
-      <ThemeEditorDialog
-        open={themeEditorOpen}
-        onOpenChange={setThemeEditorOpen}
-      />
 
       {/* Publish dialog (Tauri only) */}
       {isTauri() && (
@@ -1708,7 +1731,7 @@ export default function Toolbar({
 
       {/* About works in both builds — the version row just reads "web build" on the web. */}
       <AboutDialog open={aboutOpen} onOpenChange={setAboutOpen} />
-      <HotkeysDialog open={hotkeysOpen} onOpenChange={setHotkeysOpen} />
+      <SettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} initialTab={settingsTab} />
       <WhatsNewDialog open={whatsNewOpen} onOpenChange={setWhatsNewOpen} />
 
       {isTauri() && (

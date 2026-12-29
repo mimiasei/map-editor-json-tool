@@ -50,8 +50,6 @@ const JOBS: JobName[] = ['interactables', 'decorations', 'cliffs', 'rivers']
 let listed: Promise<ListedObject[]> | null = null
 let running: AbortController | null = null
 
-export const isRenderJobRunning = () => running !== null
-
 async function invokeMeshes<T>(mode: 'list-objects' | 'export-meshes', gameDir: string, outputDir: string, sids: string[]): Promise<T> {
   const { invoke } = await import('@tauri-apps/api/core')
   return invoke<T>('object_meshes', { mode, gameDir, outputDir, sids })

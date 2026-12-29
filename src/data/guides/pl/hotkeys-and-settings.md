@@ -25,11 +25,11 @@ Delete usuwa zaznaczenie. Ctrl+C kopiuje, Ctrl+V wkleja, X odbija wklejony obsza
 
 ## Zmiana klawisza {#rebind}
 
-**Skróty klawiszowe** na ekranie startowym wypisują każdą akcję, z wyszukiwaniem. Wybierz akcję, aby nadać jej inny klawisz. Narzędzia i minimapa nie mają klawisza, dopóki go nie ustawisz.
+**Skróty klawiszowe** (w oknie **Ustawienia** i na ekranie startowym) wypisują każdą akcję, z wyszukiwaniem. Wybierz akcję, aby nadać jej inny klawisz. Narzędzia i minimapa nie mają klawisza, dopóki go nie ustawisz.
 
 ## Język i motyw {#theme}
 
-Przycisk edytora motywów na pasku narzędzi ustawia **Język interfejsu**, kolory oraz jasny lub ciemny motyw.
+**Ustawienia** na pasku narzędzi mają cztery karty. **Wygląd** ustawia kolory, rozmiar czcionki i wygląd gry. **Język** ustawia **Język interfejsu**. **Skróty klawiszowe** zmienia klawisze. **Pisarz tekstów** zawiera klucz usługi tekstowej (tylko aplikacja na komputer). Przycisk słońca lub księżyca przełącza jasny i ciemny motyw.
 
 ## Ustawienia siatki {#grid-settings}
 
@@ -41,4 +41,4 @@ Zobacz [Siatka mapy – podstawy](guide:map-grid-basics#settings).
 
 ## Obrazy z gry {#thumbnails}
 
-**Wyodrębnij miniatury z gry** kopiuje ikony gry z folderu instalacji, by listy rozwijane pokazywały obrazy. Najpierw wczytaj dane gry.
+**Więcej** → **Grafiki gry…** wypisuje zadania obrazów. **Wyodrębnij miniatury…** kopiuje ikony gry z folderu instalacji, by listy rozwijane pokazywały obrazy. Najpierw wczytaj dane gry. **Renderuj obrazy obiektów…**: Obrazy obiektów rysowane na mapie. **Motyw gry**: Rysuje interfejs grafiką samej gry.

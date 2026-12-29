@@ -2,7 +2,12 @@
   "settings": {
     "language": {
       "label": "Oberflächensprache"
-    }
+    },
+    "subtitle": "Auf diesem Gerät gespeichert.",
+    "footerNote": "Änderungen gelten sofort",
+    "tabAppearance": "Darstellung",
+    "tabLanguage": "Sprache",
+    "languageHint": "Der Text von Menüs und Dialogen. Spielnamen folgen der Sprache des Spiels."
   },
   "ui": {
     "close": "Schließen",
@@ -741,6 +746,9 @@
       "toolRect": "Rechteck",
       "toolEllipse": "Ellipse",
       "nothingPainted": "Male zuerst etwas Land: die leere Karte ist nur Meer.",
+      "paintOnMap": "Auf geöffnete Karte malen",
+      "paintOnMapHint": "Malt dieses Bild auf die geöffnete Karte: Land und Wasser, Städte sowie Bäume und Berge für die Wald- und Berggebiete. Ein Rückgängig-Schritt.",
+      "paintOnMapSize": "Stelle die Kartengröße auf {{size}} (die geöffnete Karte), um darauf zu malen.",
       "tolerance": "Meer-Toleranz: {{value}}",
       "toleranceHint": "Erhöhen, wenn Teile des Meeres als Land erscheinen; verringern, wenn Land an der Küste zu Meer wird.",
       "landBiome": "Boden des Landes",
@@ -810,7 +818,15 @@
       "createNewMap": "Neue Karte erstellen",
       "terrainBiome": "Geländebiom",
       "createsABlankMapWith": "Erstellt eine leere Karte ohne Spieler. Fügen Sie danach im Kartenraster Stadt-/Helden-Startpunkte hinzu — jeder belegt automatisch einen Spielerplatz (und gibt ihn beim Löschen wieder frei).",
-      "creating": "Wird erstellt…"
+      "creating": "Wird erstellt…",
+      "subtitle": "Eine leere Karte ohne Spieler. Wähle Größe und Untergrund.",
+      "sizeTiles": "Größe (Felder)",
+      "heightHint": "Die Höhe ist die Breite oder die Hälfte davon.",
+      "preview": "Vorschau",
+      "tilesBiome": "{{tiles}} Felder · {{biome}}",
+      "notWritten": "Es wird nichts auf die Festplatte geschrieben, bis du speicherst.",
+      "createMap": "Karte erstellen",
+      "newRandomName": "Anderen Namen vorschlagen"
     },
     "objectRenderDialog": {
       "nicerObjectImagesForThe": "Schönere Objektbilder für das Kartenraster",
@@ -829,7 +845,6 @@
     "rebalanceDialog": {
       "title": "Karte neu ausbalancieren",
       "intro": "Vorgeschlagene Änderungen, um die Spieler anzugleichen. Entferne die Haken bei unerwünschten und drücke dann Neu ausbalancieren.",
-      "nothing": "Nichts lässt sich automatisch ausbalancieren: Die Unterschiede sind klein oder liegen in Dingen, die dieses Werkzeug nicht ändert.",
       "note": "Minenabstände und Höhen werden nicht automatisch geändert. Die Karte wird danach neu bewertet, und Strg+Z macht alles in einem Schritt rückgängig.",
       "rebalance": "Neu ausbalancieren"
     },
@@ -1426,8 +1441,7 @@
       "h3Map": "Heroes-3-Karte",
       "image": "Bild",
       "text": "Text",
-      "zipArchive": "ZIP-Archiv",
-      "imageMapping": "Image2Map-Zuordnung"
+      "zipArchive": "ZIP-Archiv"
     },
     "fileDialogs": {
       "saveMap": "Karte speichern"
@@ -1624,41 +1638,6 @@
       "roadBonus2": "Straße 2, Ersparnis %",
       "diagonalFactor": "Diagonalfaktor",
       "reset": "Zurücksetzen"
-    },
-    "imageColorMappingDialog": {
-      "mapImageColorsToThe": "Bildfarben der Karte zuordnen",
-      "colorsAreReducedToAt": "Die Farben werden vor dem Zuordnen auf höchstens {{colorLimit}} Farben reduziert. Nicht zugeordnete Farben werden ignoriert.",
-      "loadedImage": "Geladenes Bild",
-      "loadedSource": "Geladene Quelle",
-      "quantizedPreviewColors": "Quantisierte Vorschau ({{colorLimit}} Farben)",
-      "reduceColors": "Farben reduzieren:",
-      "8Colors": "8 Farben",
-      "16Colors": "16 Farben",
-      "32Colors": "32 Farben",
-      "ignoreThisColor": "Diese Farbe ignorieren",
-      "water": "Wasser: {{name}}",
-      "loadMapping": "Zuordnung laden",
-      "saveMapping": "Zuordnung speichern",
-      "paintMappedColors": "Zugeordnete Farben malen",
-      "sizeSummary": "{{name}} · {{w}} × {{h}} Pixel → {{sx}} × {{sz}} Kartenkacheln",
-      "colorTiles": "{{n}} Felder",
-      "scaledToMap": "Das Bild wird zuerst auf die Kartengröße skaliert, daher sind die Zahlen unten Kartenfelder.",
-      "aspectWarning": "Das Bild ist {{iw}} × {{ih}}, die Karte {{sx}} × {{sz}} Felder; es wird daher gestreckt.",
-      "upscaleWarning": "Das Bild ist kleiner als die Karte, daher werden seine Pixel auf ganze Felder vergrößert.",
-      "mappingLoaded": "{{matched}} von {{total}} gespeicherten Farben passen zu diesem Bild.",
-      "suggestMapping": "Aus Geländefarben vorschlagen",
-      "fillFromNearest": "Ignorierte Farben mit der nächsten zugeordneten Farbe füllen",
-      "terrainOption": "Gelände: {{name}}",
-      "cannotReadPixels": "Die Bildpixel konnten nicht gelesen werden.",
-      "invalidMappingFile": "Keine gültige Image2Map-Zuordnungsdatei.",
-      "quantizedAlt": "Auf {{colorLimit}} Farben quantisiert",
-      "decorationGroup": "Dekorationen (zufällige Variante)",
-      "decorationOption": "Dekoration: {{name}}",
-      "biomes": "Biome:",
-      "variantsCount": "Varianten: {{n}}",
-      "noVariants": "Keine Objekte für diese Auswahl.",
-      "enlargePreview": "Vorschau vergrößern",
-      "previewHoverHint": "Mit der Maus über das Bild fahren, um die Feldzahl jeder Farbe zu sehen."
     },
     "mapGameSettingsDialog": {
       "mapSettings": "Karteneinstellungen",
@@ -1955,14 +1934,21 @@
       "highlightPortal": "Hervorheben"
     },
     "mapGridSettingsDialog": {
+      "ui": {
+        "group": { "presets": "Voreinstellungen" },
+        "presetDesc": { "low": "Am schnellsten. Keine Klippenkanten, Wasserwellen oder Partikel.", "medium": "Schneller. Kein Texturübergang, keine Wasserwellen.", "high": "Die Standardansicht. Alles an, außer Objekte bei jedem Zoom sichtbar zu halten.", "ultra": "Am detailreichsten. Hält Objekte auch bei weitem Herauszoomen sichtbar." },
+        "presetCustom": "Benutzerdefiniert: deine eigene Mischung der Einstellungen.",
+        "presetsHint": "Setzt die Zeichen-Einstellungen unten und die Zeichenqualität auf einmal. Wähle Niedrig für sehr große Karten."
+      },
       "tip": {
         "terrainTexture": "Zeichnet die Bodentexturen des Spiels unter der Karte.",
         "terrainOpacity": "Wie stark die Biomfarben zu sehen sind.",
         "fadeBetweenBiomes": "Blendet Bodentexturen weich ein, wo Biome aufeinandertreffen.",
         "iconImages": "Zeigt echte Objektbilder statt Buchstabenmarken.",
-        "fogParticles": "Zeichnet Nebel, Rauch und Glühwürmchen als bewegte Partikel statt der flachen Bilder. Ausschalten, wenn die Kartenansicht langsam wird.",
+        "fogParticles": "Bewegte Partikel statt flacher Bilder. Bei Verlangsamung ausschalten.",
         "showFps": "Zeigt die Bilder pro Sekunde in der oberen linken Ecke der Kartenansicht.",
-        "vfxCache": "Zeichnet Rauch und Feuer aus kurzen vorgerenderten Schleifen. Viel leichter für langsame Rechner, aber jede Schleife wiederholt sich alle 8 Sekunden und wirkt etwas weniger zufällig.",
+        "vfxCache": "Vorgerenderte Schleifen: leichter, wiederholt sich alle 8 s.",
+        "handleIcon": "Das kleine Sternsymbol auf jedem Effekt.",
         "rotationNumbers": "Zeigt den Winkel gedrehter Objekte als kleine Zahl.",
         "drawingQuality": "Niedriger, wenn die Karte langsam ist. Höher ist schärfer, braucht aber mehr Speicher.",
         "objectCount": "Zeigt, wie viele Objekte auf einem Feld liegen.",
@@ -2256,6 +2242,7 @@
         "flip": "Spiegeln",
         "turn": "Drehen",
         "clearSelection": "Auswahl aufheben",
+        "clear": "Aufheben",
         "scale": "Begegnungen skalieren…",
         "deleteNone": "Auswahl löschen",
         "deleteNow": "Jetzt löschen",
@@ -2328,8 +2315,6 @@
         "shapeFreehand": "Freihand"
       },
       "confirm": "Bestätigen",
-      "imageMap": "Bildkarte",
-      "loadAnImageAndMap": "Ein Bild laden und seine Farben Gelände-, Wasser-, Wald- oder Gebirgs-Assets zuordnen",
       "mode": "Modus:",
       "dragToPaintTileBy": "Ziehen, um Kachel für Kachel zu malen",
       "dragARectangleShiftSquare": "Rechteck aufziehen — Umschalt=Quadrat, Alt=von der Mitte",
@@ -3090,6 +3075,13 @@
       "importMap": "Karte importieren",
       "importMapFile": ".map-Datei importieren",
       "exportScenarioJSON": "Szenario-JSON exportieren",
+      "checkMap": "Karte prüfen",
+      "settings": "Einstellungen",
+      "questOverview": "Aufgaben-Übersicht",
+      "questOverviewTitle": "Ereignis-Zeitleiste und Aufgaben-Flussdiagramm",
+      "addFromTemplate": "Aus Vorlage hinzufügen",
+      "addFromTemplateTitle": "Fertige Skripte, Geschichten und Beispielprojekte",
+      "otherWaysToStart": "Weitere Möglichkeiten, eine Karte zu beginnen",
       "validateScenario": "Szenario validieren",
       "fairness": "Fairness",
       "checkHowEvenTheMap": "Prüfen, wie ausgeglichen die Karte zwischen den Spielern ist",
@@ -3105,6 +3097,7 @@
       "paintPlayerAreas": "Spielerbereiche malen",
       "paintPlayerAreasHint": "Diese Karte hat keine Spielerbereiche, daher lassen sich die Spieler nicht vergleichen. Male um jede Spielerstadt einen, so angelegt wie der Zufallskartengenerator seine Spielerzonen anlegt.",
       "rebalance": "Neu ausbalancieren…",
+      "rebalanceNothing": "Nichts automatisch auszugleichen: die Unterschiede sind klein oder liegen in Dingen, die dieses Werkzeug nicht ändert.",
       "guides": "Anleitungen",
       "gameDatabase": "Spieldatenbank",
       "undoCtrlZ": "Rückgängig (Strg+Z)",
@@ -3177,6 +3170,10 @@
         "resaveMap": "Karte erneut speichern (keine Änderungen)",
         "checkForUpdates": "Nach Updates suchen…",
         "gameData": "Spieldaten",
+        "gameArtwork": "Spielgrafiken…",
+        "artworkThumbnailsDescription": "Symbole in Listen und Auswahlfeldern.",
+        "artworkObjectImagesDescription": "Bilder der Kartenobjekte auf der Karte.",
+        "artworkOpen": "Öffnen",
         "extractThumbnails": "Miniaturen extrahieren…",
         "renderObjectImages": "Objektbilder rendern…",
         "importScript": "Skript importieren (.json)…",

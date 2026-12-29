@@ -30,6 +30,6 @@ Importvinduet lister det som ikke kunne rettes opp: portaler uten partner, utilg
 
 ## Etterpå {#after}
 
-1. Klikk på **Valider** og rett opp det som listes (se [Valider og rett opp](guide:validate-and-fix)).
+1. Klikk på **Sjekk kartet** og rett opp det som listes (se [Valider og rett opp](guide:validate-and-fix)).
 2. Sjekk vakter og belønninger: styrkene fra H3 er annerledes enn i Olden Era.
 3. Spill det i spillet. Et konvertert kart er utestet til det er spilt.

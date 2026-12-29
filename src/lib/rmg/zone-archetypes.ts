@@ -19,30 +19,6 @@ import type { ZoneCenter } from './zone-layout'
 export const LAYOUT_ARCHETYPES = ['ring', 'ringCenter', 'innerRing', 'doubleNeutral', 'pockets', 'hub', 'wheel', 'twoLanes', 'gatehouse', 'chain'] as const
 export type LayoutArchetype = (typeof LAYOUT_ARCHETYPES)[number]
 
-/** Name, one-line description and a fuller explanation (how the map looks and the zone rules) of each layout, for the generator dialog. */
-export const LAYOUT_LABELS: Record<LayoutArchetype, { label: string; description: string; details: string }> = {
-  ring: { label: 'Ring', description: 'Player and neutral zones alternate on one ring.',
-    details: 'One ring around the map: a player zone, a neutral zone, the next player zone, and so on, so there are as many neutral zones as players. Every zone touches only the two zones beside it. Each player has one neutral zone on either side, and a rival can only be reached by going through neutral zones around the ring.' },
-  ringCenter: { label: 'Ring with center', description: 'The ring plus a treasure zone in the middle, reachable from every neutral zone.',
-    details: 'The same ring of player and neutral zones as Ring, plus one large treasure zone in the middle of the map. Every neutral zone on the ring connects to the middle zone, which holds extra treasure, so there are shortcuts across the map. Player zones do not connect to the middle directly.' },
-  innerRing: { label: 'Inner ring', description: 'Players on the outside; the neutral zones form an inner ring of their own.',
-    details: 'Players sit at the edge of the map and the neutral zones form a smaller ring in the middle. Each player zone connects to the two inner zones nearest to it, and the inner zones connect to each other around the ring. Player zones never touch each other, so every route between players runs through the middle. Offered for up to 7 players.' },
-  doubleNeutral: { label: 'Double neutral', description: 'Two neutral zones between neighbouring players.',
-    details: 'A ring where each pair of neighbouring player zones has two neutral zones in a row between them (player, neutral, neutral, player, ...). Rivals are further apart and the map has twice as many neutral zones as players. Every zone touches only the two beside it. Offered for up to 4 players.' },
-  pockets: { label: 'Pockets', description: 'An inner ring, plus a dead-end treasure pocket behind each neutral zone.',
-    details: 'A tighter ring of player and neutral zones in the middle of the map, as in Ring. Behind each neutral zone, towards the map edge, lies a small dead-end treasure pocket with richer treasure that is reached only through that neutral zone. Offered for up to 4 players.' },
-  hub: { label: 'Hub', description: 'A spoke from every player to a shared center; no direct ring between players.',
-    details: 'Like the hub of a wheel: each player has a single neutral zone towards the middle, and all of these connect to one large central zone with extra treasure. There is no ring between players, so the only way to a rival is through your neutral zone and the centre. Offered for up to 4 players.' },
-  wheel: { label: 'Wheel', description: 'A hub with a spoke from every player, and the spokes linked to each other around the rim.',
-    details: 'Like Hub: each player has one neutral zone towards the middle, and all of them connect to one large central zone with extra treasure. In addition, each spoke zone connects to the next one around the map, so a rival can also be reached along the rim without crossing the middle. Offered for up to 4 players.' },
-  twoLanes: { label: 'Two lanes', description: 'Two neutral routes between neighbouring players, an outer one and an inner one.',
-    details: 'Between each pair of neighbouring player zones there are two separate neutral zones: one near the map edge and one towards the middle. Each player connects to both of them, so there are two parallel routes to every neighbour. Each neutral zone touches only the two players beside it. Offered for up to 4 players.' },
-  gatehouse: { label: 'Gatehouse', description: 'Each player sits behind a single gate zone that opens onto a shared inner ring.',
-    details: 'Each player zone is a dead end with one neutral gate zone in front of it, the only way in or out. The gates are joined by a ring of neutral zones in the middle of the map, so every route between players runs through the middle. A start is easy to defend and nobody is reached from behind. Offered for up to 4 players.' },
-  chain: { label: 'Chain', description: 'A ring with a chain of neutral zones between neighbouring players; the number of zones follows the map size.',
-    details: 'A ring where each pair of neighbouring player zones has a chain of neutral zones between them. How long the chain is depends on the map size, so a large map gets many small zones, as in the game templates. From three neutral zones per player a large treasure zone is added in the middle, reachable from the middle of every chain.' },
-}
-
 interface UnitZone {
   /** Name inside the unit; edges refer to it, `+`/`-` suffix = next/previous sector's zone. */
   key: string

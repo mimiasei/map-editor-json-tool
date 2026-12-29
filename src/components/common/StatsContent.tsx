@@ -1,17 +1,8 @@
 import { useMemo, useState } from 'react'
-import { useScenarioStore } from '@/store/useScenarioStore'
-import { useMapContextStore } from '@/store/useMapContextStore'
-import { useCatalogStore } from '@/store/useCatalogStore'
 import { ACTION_REGISTRY } from '@/schema/actions'
 import { CONDITION_REGISTRY } from '@/schema/conditions'
-import { Dialog, DialogTitle } from '@/components/ui/dialog'
-import {
-  DraggableDialogContent,
-  DraggableDialogDragHandle,
-} from '@/components/common/DraggableDialogContent'
 import { Button } from '@/components/ui/button'
 import type { ScenarioFile, SelectionType } from '@/types/scenario'
-import UndockButton from '@/components/panels/UndockButton'
 import { computeMapStats, type MapStats } from '@/lib/map-grid/map-stats'
 import type { MapContext } from '@/types/map-context'
 import type { GameCatalog } from '@/lib/catalog/types'
@@ -540,71 +531,5 @@ export function MapStatsContent({ context, catalog }: { context: MapContext; cat
         />
       </div>
     </div>
-  )
-}
-
-// ─── Dialog (docked) ──────────────────────────────────────────────────────────
-
-interface Props {
-  open: boolean
-  onOpenChange: (open: boolean) => void
-  /** Called when the user clicks the undock button. Tauri-only. */
-  onUndock?: () => void
-  /** True while the panel is already open in a separate window. */
-  undocked?: boolean
-  /** True while the Map Grid is open (AppShell's own `mapGridOpen`) —
-   *  swaps this dialog's content to real .map document statistics instead
-   *  of the scenario-JSON quest/trigger stats, since the Map Grid replaces
-   *  the whole editor view and the scenario side isn't what's being
-   *  worked on at that point. */
-  mapGridOpen?: boolean
-}
-
-export default function StatsDialog({ open, onOpenChange, onUndock, undocked, mapGridOpen }: Props) {
-  const { t } = useTranslation()
-  const scenario    = useScenarioStore((s) => s.scenario)
-  const setSelection = useScenarioStore((s) => s.setSelection)
-  const mapContext  = useMapContextStore((s) => s.context)
-  const catalog     = useCatalogStore((s) => s.catalog)
-  const showMapStats = !!mapGridOpen && !!mapContext
-
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DraggableDialogContent
-        className="p-0 gap-0 overflow-hidden"
-        defaultWidth={820}
-        defaultHeight={620}
-        minWidth={560}
-        minHeight={400}
-        storageKey="stats"
-        onCloseAutoFocus={(e) => e.preventDefault()}
-      >
-        {/* StatsContent has no header of its own, so the title bar is here and
-            doubles as the drag handle. pr-10 clears the close button. */}
-        <DraggableDialogDragHandle className="flex items-center px-6 py-3 pr-10 border-b border-border shrink-0">
-          <DialogTitle className="text-sm font-semibold">{showMapStats ? t('common.statsDialog.mapStatistics') : t('common.statsDialog.scenarioStatistics')}</DialogTitle>
-
-          {/* UndockButton — stop propagation so clicking it doesn't start a drag */}
-          {onUndock && (
-            <div
-              className="group ml-auto"
-              onPointerDown={(e) => e.stopPropagation()}
-            >
-              <UndockButton panelId="stats" onUndock={onUndock} disabled={undocked} />
-            </div>
-          )}
-        </DraggableDialogDragHandle>
-
-        {showMapStats && mapContext ? (
-          <MapStatsContent context={mapContext} catalog={catalog} />
-        ) : (
-          <StatsContent
-            scenario={scenario}
-            onNavigate={(type, path) => setSelection(type, path)}
-            onCloseRequested={() => onOpenChange(false)}
-          />
-        )}
-      </DraggableDialogContent>
-    </Dialog>
   )
 }

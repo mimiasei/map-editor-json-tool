@@ -24,7 +24,7 @@ Zapis i **Opublikuj** wpisują zadania do samego pliku .map. Plik .json obok to 
 
 ## Najpierw walidacja
 
-Przed testem w grze kliknij **Validate** na pasku narzędzi. Walidator wychwytuje:
+Przed testem w grze kliknij **Sprawdź mapę** na pasku narzędzi. Walidator wychwytuje:
 
 - Brakujące tokeny lokalizacji
 - Odwołania do liczników, które nie pasują do zadeklarowanych liczników

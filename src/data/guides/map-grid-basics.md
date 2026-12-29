@@ -29,7 +29,7 @@ Numbers mark each player's start.
 
 ## Select and copy {#select}
 
-With **Select** the bar is in groups: **Shape** (**Rectangle**, **Lasso**), **Selection** (**Invert**, **Deselect**, **Clear selection**), **Clipboard** (**Copy**, **Paste**, **Turn**, **Scale encounters…**), **Library** and **On the area**. Click an object, Shift+click to add, or drag. Ctrl+C copies; the bar then shows what you paste: X flips, R turns, click places, **Cancel** or Esc stops. Delete removes the selection.
+With **Select** the bar is in groups: **Shape** (**Rectangle**, **Lasso**), **Selection** (**Invert**, **Deselect**, **Clear**), **Clipboard** (**Copy**, **Paste**, **Turn**), **Library** and **On the area**. Click an object, Shift+click to add, or drag. Ctrl+C copies; the bar then shows what you paste: X flips, R turns, click places, **Cancel** or Esc stops. Delete removes the selection.
 
 ## What to copy {#layers}
 
@@ -49,11 +49,11 @@ The **Favorites** button opens a panel of objects and categories (Mines, Hills, 
 
 ## Grid settings {#settings}
 
-The gear next to the zoom buttons sets textures, quality, grid lines and numbers, shading and more. Hover a setting for a short description.
+The gear next to the zoom buttons sets textures, quality, grid lines and numbers, shading and more. Hover a setting for a short description. The first tab, **Presets**, sets the drawing settings that cost the most frames in one go (**Low**, **Medium**, **High**, **Ultra**); pick **Low** for very large maps.
 
 ## Fill area {#fill}
 
-With a selection area, **Fill area** fills it like Finish the map: it matches how full the ground around it is and continues forests, mountains, roads and rivers from the edge. One undo step. T repeats the last Select action (Fill area, Copy, Turn or Scale) on the current selection.
+With a selection area, **Fill area** fills it like Finish the map: it matches how full the ground around it is and continues forests, mountains, roads and rivers from the edge. One undo step. T repeats the last Select action (Fill area, Copy or Turn) on the current selection.
 
 ## Beautify {#beautify}
 
@@ -61,7 +61,7 @@ With a selection, **Beautify** (next to **Fill area**) improves the area by the 
 
 - Roads painted twice (bands, ladders, grids) become one line.
 - Scenery, animals, river banks, reeds, bridges and trees at mines, and rocks and trees at the foot of mountains.
-- Single-tile spikes, dry specks in lakes and buried pickups are fixed.
+- Single-tile spikes and buried pickups are fixed.
 - **Smooth ground** also repaints bare ground: soft biome seams, small patches, beaches.
 
 Untested in the game. On big maps it can take a minute.

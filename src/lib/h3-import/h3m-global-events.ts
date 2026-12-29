@@ -88,14 +88,3 @@ export function readGlobalTimedEvents(data: Uint8Array, walkEndOffset: number, h
   }
   return events
 }
-
-/** Probe whether `walkEndOffset` really is the global-timed-events table —
- *  returns `null` on any decode failure instead of throwing, since callers
- *  use this to disambiguate real end-of-object-table from other tail shapes. */
-export function tryReadGlobalTimedEvents(data: Uint8Array, walkEndOffset: number, h3mVersion: number, formatLevel = 0): H3mGlobalTimedEvent[] | null {
-  try {
-    return readGlobalTimedEvents(data, walkEndOffset, h3mVersion, formatLevel)
-  } catch {
-    return null
-  }
-}

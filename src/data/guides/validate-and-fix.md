@@ -6,7 +6,7 @@ order: 1
 
 ## Validate {#validate}
 
-Click **Validate**. The list has two parts: problems in your quests and scripts, and **Map placement & reachability**. Click a row to see it on the map.
+Click **Check map**. The **Validate** tab lists has two parts: problems in your quests and scripts, and **Map placement & reachability**. Click a row to see it on the map.
 
 ## What the map check finds {#checks}
 
@@ -29,8 +29,8 @@ The **Toggle blocked-tile overlay** button shows red blocked tiles and green ent
 
 ## Fairness {#fairness}
 
-**Fairness** scores how even the players' areas are. It needs **Player Areas** (see [Zones and player areas](guide:zones-player-areas)). **Rebalance…** suggests changes.
+The **Fairness** tab scores how even the players' areas are. It needs **Player Areas** (see [Zones and player areas](guide:zones-player-areas)). **Rebalance…** suggests changes.
 
 ## Before the game {#before}
 
-Validate shows problems the editor can see. Whether the game accepts a map is untested until you play it.
+Check map shows problems the editor can see. Whether the game accepts a map is untested until you play it.

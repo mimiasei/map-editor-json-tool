@@ -6,7 +6,7 @@ order: 1
 
 ## Open it {#open}
 
-Click **Generate Random Map** (Ctrl+Alt+R). Choose a **Map name**, **Size** and **Players**, then **Generate**.
+Open the arrow beside **New Map** and click **Generate Random Map** (Ctrl+Alt+R). Choose a **Map name**, **Size** and **Players**, then **Generate**.
 
 ## Classic or Advanced {#modes}
 
@@ -87,7 +87,7 @@ The same **Seed** gives the same map. **Reroll seed** picks a new one. You can t
 
 **Open map** loads the map in the Map Grid. **Regenerate** rolls again with the same settings. **Save Template…** and **Load Template…** keep your settings.
 
-Check the result with **Validate** and **Fairness**.
+Check the result with **Check map** (the **Validate** and **Fairness** tabs).
 
 ## Add to an existing map {#generate-on-map}
 

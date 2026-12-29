@@ -30,6 +30,6 @@ Okno importu wypisuje to, czego nie udało się naprawić: portale bez pary, nie
 
 ## Potem {#after}
 
-1. Kliknij **Sprawdź** i napraw to, co wypisano (zobacz [Sprawdzanie i naprawa](guide:validate-and-fix)).
+1. Kliknij **Sprawdź mapę** i napraw to, co wypisano (zobacz [Sprawdzanie i naprawa](guide:validate-and-fix)).
 2. Sprawdź strażników i nagrody: siły z H3 różnią się od Olden Era.
 3. Zagraj w niej w grze. Skonwertowana mapa jest nieprzetestowana, dopóki nie zostanie rozegrana.

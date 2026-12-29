@@ -144,8 +144,3 @@ const RESERVED_COMBOS = new Set(['escape', 'mod+w', 'mod+t', 'mod+shift+t', 'mod
 export function isReservedCombo(combo: string): boolean {
   return RESERVED_COMBOS.has(combo)
 }
-
-/** Well-formed combo: no empty parts. */
-export function isValidCombo(combo: string): boolean {
-  return combo.length > 0 && combo.split('+').every(Boolean)
-}

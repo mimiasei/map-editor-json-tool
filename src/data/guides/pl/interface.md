@@ -16,8 +16,8 @@ Gdy zamkniesz mapę jej X-em, **Wróć do mapy** ją przywraca. Mapa zostaje otw
 
 ## Pasek narzędzi {#toolbar}
 
-- Widok mapy: **Nowa mapa**, **Generuj losową mapę**, **Importuj mapę H3…**, **Uczciwość**, **Generuj na mapie**, **Sprawdź**.
-- Oba widoki: **Statystyki**, **Poradniki**, **Baza danych gry**, **Więcej**, cofnij i ponów, wyszukiwanie (Ctrl+K).
+- Widok mapy: **Nowa mapa** (strzałka obok wypisuje **Generuj losową mapę**, **Konfiguracja mapy z AI** i **Importuj mapę H3…**), **Dodaj z szablonu**, **Generuj na mapie**, **Sprawdź mapę**.
+- Oba widoki: **Sprawdź mapę**, **Ustawienia**, **Poradniki**, **Baza danych gry**, **Więcej**, cofnij i ponów, wyszukiwanie (Ctrl+K).
 - **Więcej** zawiera **Samouczki**, **Lokalizacja**, **Eksportuj ZIP**, **Dane gry** i **Mapowanie obiektów H3**.
 
 ## Cofanie {#undo}

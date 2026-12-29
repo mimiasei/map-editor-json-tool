@@ -10,6 +10,8 @@ Klicke auf **Aufgaben** (oder drücke Q). Die Seitenleiste listet deine Aufgaben
 
 ## Mit etwas beginnen {#start}
 
+**Aus Vorlage hinzufügen** öffnet eine kleine Galerie:
+
 - **Vorlage**: ein fertiges Aufgabenmuster.
 - **Skriptvorlagen**: Skripte für klassische H3-Objekte, die Olden Era fehlen.
 - **Geschichte**: eine fertige oder eigene Geschichte mit Aufgaben, Dialogen und Entscheidungen.
@@ -17,7 +19,7 @@ Klicke auf **Aufgaben** (oder drücke Q). Die Seitenleiste listet deine Aufgaben
 
 ## Prüfen und veröffentlichen {#check}
 
-**Validieren** prüft deine Aufgaben. **Ereignis-Zeitleiste** und das **Aufgabenfluss-Diagramm** zeigen, wie sie zusammenhängen. **Veröffentlichen** bringt alles ins Spiel (siehe [Speichern und veröffentlichen](guide:save-and-publish)).
+**Karte prüfen** prüft deine Aufgaben. **Aufgaben-Übersicht** zeigt auf zwei Reitern, wie sie zusammenhängen: **Ereignis-Zeitleiste** und **Aufgabenfluss-Diagramm**. **Veröffentlichen** bringt alles ins Spiel (siehe [Speichern und veröffentlichen](guide:save-and-publish)).
 
 ## Anleitungen zu Aufgaben {#guides}
 
@@ -40,4 +42,4 @@ Klicke auf **Aufgaben** (oder drücke Q). Die Seitenleiste listet deine Aufgaben
 
 ## Statistiken {#stats}
 
-**Statistiken** öffnet **Kartenstatistik**: Zahlen zu Aufgaben, Auslösern, Aktionen, Bedingungen, Zählern und Unterbrechungen, eine Komplexitätswertung je Aufgabe (Teilaufgaben ×0,5 + Auslöser + Aktionen + Bedingungen ×0,5) und Angaben zur Karte. Klicke eine Aufgabe, um dorthin zu springen.
+**Karte prüfen** → **Statistiken** öffnet **Kartenstatistik**: Zahlen zu Aufgaben, Auslösern, Aktionen, Bedingungen, Zählern und Unterbrechungen, eine Komplexitätswertung je Aufgabe (Teilaufgaben ×0,5 + Auslöser + Aktionen + Bedingungen ×0,5) und Angaben zur Karte. Klicke eine Aufgabe, um dorthin zu springen.

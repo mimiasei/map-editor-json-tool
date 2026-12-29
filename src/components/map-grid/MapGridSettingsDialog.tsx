@@ -23,6 +23,7 @@ import { biomeTexturesAvailable } from '@/lib/map-grid/terrain-textures'
 import { DEFAULT_SQUAD_DIFFICULTY_RANGES, DEFAULT_SQUAD_RANDOM_WEIGHTS, squadDifficultyName, type DifficultyRange, type DifficultyWeight } from '@/lib/map-grid/squad-pool'
 import { Settings, Search, Undo2, X } from '@/components/ui/icons'
 import { cn } from '@/lib/utils'
+import { DISPLAY_PRESETS, DISPLAY_PRESET_IDS, matchingDisplayPreset } from '@/lib/map-grid/display-presets'
 import LabelWithTooltip from '@/components/map-grid/LabelWithTooltip'
 import { useTranslation } from 'react-i18next'
 
@@ -132,8 +133,8 @@ export const DEFAULT_MAP_GRID_SETTINGS: MapGridSettings = {
   showFps: false,
   vfxCache: false,
   fogSparkle: true,
-  rotationNumberEnabled: true,
-  objectCountEnabled: true,
+  rotationNumberEnabled: false,
+  objectCountEnabled: false,
   biomeEdgeFade: true,
   alwaysShowObjects: false,
   drawQuality: 'high',
@@ -230,10 +231,10 @@ function SettingRow({ item }: { item: SettingItem }) {
   )
 }
 
-function GroupCard({ title, children }: { title: string; children: ReactNode }) {
+function GroupCard({ title, children }: { title?: string; children: ReactNode }) {
   return (
     <section className="space-y-1.5">
-      <h3 className="px-1 text-[10.5px] font-semibold uppercase tracking-wider text-muted-foreground">{title}</h3>
+      {title && <h3 className="px-1 text-[10.5px] font-semibold uppercase tracking-wider text-muted-foreground">{title}</h3>}
       <div className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-card">{children}</div>
     </section>
   )
@@ -259,6 +260,8 @@ export default function MapGridSettingsDialog({
   // Not persisted: which tab and search text the user left open is session UI state, like any popover's open/closed state.
   const [tab, setTab] = useState<TabId>('display')
   const [query, setQuery] = useState('')
+  // The sub-tab last picked in each tab; a tab without an entry opens on its first section.
+  const [subTab, setSubTab] = useState<Partial<Record<TabId, string>>>({})
   // Select primitives: an object built inside the selector is a new reference every call and loops the render.
   const mapSizeX = useMapContextStore((s) => s.context?.sizeX)
   const mapSizeZ = useMapContextStore((s) => s.context?.sizeZ)
@@ -317,6 +320,7 @@ export default function MapGridSettingsDialog({
       { indent: true, hidden: settings.lineFeatureTextures }),
     s('fog-particles', t('mapGrid.mapGridSettingsDialog.fogParticles'), tip('fogParticles'), settings.fogParticles, (v) => update({ fogParticles: v }), 'display', gEffects),
     s('vfx-cache', t('mapGrid.mapGridSettingsDialog.vfxCache'), tip('vfxCache'), settings.vfxCache, (v) => update({ vfxCache: v }), 'display', gEffects, { indent: true, hidden: !settings.fogParticles }),
+    s('fog-sparkle', t('mapGrid.mapGridDialog.vfxFogStars'), tip('handleIcon'), settings.fogSparkle, (v) => update({ fogSparkle: v }), 'display', gEffects, { indent: true, hidden: !settings.fogParticles }),
 
     s('show-lines', t('mapGrid.mapGridSettingsDialog.gridLines'), tip('gridLines'), settings.showGridLines, (v) => update({ showGridLines: v }), 'overlays', gGrid),
     s('show-numbers', t('mapGrid.mapGridSettingsDialog.gridNumbers'), tip('gridNumbers'), settings.showGridNumbers, (v) => update({ showGridNumbers: v }), 'overlays', gGrid),
@@ -349,8 +353,203 @@ export default function MapGridSettingsDialog({
   const bgTitle = t('mapGrid.mapGridSettingsDialog.backgroundImage')
   const weightsTitle = t('mapGrid.mapGridSettingsDialog.encounterRandomWeights')
   const rangesTitle = t('mapGrid.mapGridSettingsDialog.encounterValueRanges')
-  const nothingFound = searching && groups.length === 0 && !showBlock('quality', qualityTitle) && !showBlock('overlays', bgTitle)
-    && !showBlock('advanced', weightsTitle) && !showBlock('advanced', rangesTitle)
+  const presetsTitle = ui('group.presets')
+  const activePreset = matchingDisplayPreset(settings)
+
+  // Every section of the tab on show (every tab while searching). Several in one tab become the sub-tabs under the main tabs.
+  const sections: { key: string; title: string; render: (showTitle: boolean) => ReactNode }[] = [
+    // First in Display: one pick sets all the drawing settings that cost frames (display-presets.ts).
+    ...(showBlock('display', presetsTitle) ? [{
+      key: 'presets', title: presetsTitle,
+      render: (showTitle: boolean) => (
+        <GroupCard title={showTitle ? presetsTitle : undefined}>
+          <div className="space-y-2.5 p-3">
+            <div role="radiogroup" aria-label={presetsTitle} className="flex gap-0.5 rounded-lg bg-muted p-[3px]">
+              {DISPLAY_PRESET_IDS.map((id) => (
+                <button
+                  key={id} type="button" role="radio" aria-checked={activePreset === id}
+                  className={cn(
+                    'flex-1 rounded-md px-1 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground',
+                    activePreset === id && 'bg-background font-semibold text-foreground shadow-sm',
+                  )}
+                  onClick={() => update(DISPLAY_PRESETS[id])}
+                >
+                  {tr(`mapGrid.mapGridSettingsDialog.${id}`)}
+                </button>
+              ))}
+            </div>
+            <p className="text-xs">{activePreset ? ui(`presetDesc.${activePreset}`) : ui('presetCustom')}</p>
+            <p className="text-[11px] text-muted-foreground">{ui('presetsHint')}</p>
+          </div>
+        </GroupCard>
+      ),
+    }] : []),
+    ...groups.map((g) => ({
+      key: g.title, title: g.title,
+      render: (showTitle: boolean) => (
+        <GroupCard title={showTitle ? g.title : undefined}>
+          {g.rows.map((i) => <SettingRow key={i.id} item={i} />)}
+        </GroupCard>
+      ),
+    })),
+    ...(showBlock('overlays', bgTitle) ? [{
+      key: 'background', title: bgTitle,
+      render: (showTitle: boolean) => (
+        <GroupCard title={showTitle ? bgTitle : undefined}>
+          <div className="flex items-center gap-3 px-3 py-2.5">
+            <div className="min-w-0 flex-1">
+              <LabelWithTooltip tooltip={tip('backgroundImage')}>{bgTitle}</LabelWithTooltip>
+              <p className="mt-0.5 text-[11px] text-muted-foreground">{hasBackgroundImage ? ui('bgLoaded') : ui('bgNone')}</p>
+            </div>
+            <Button variant="outline" size="sm" className="h-7 px-2.5 text-xs" onClick={onLoadBackgroundImage}>
+              {hasBackgroundImage ? ui('replace') : t('mapGrid.mapGridSettingsDialog.load')}
+            </Button>
+            {hasBackgroundImage && (
+              <Button variant="outline" size="sm" className="h-7 px-2.5 text-xs" onClick={onRemoveBackgroundImage}>
+                {t('mapGrid.mapGridSettingsDialog.remove')}
+              </Button>
+            )}
+          </div>
+          {hasBackgroundImage && (
+            <>
+              <SettingRow item={{
+                id: 'grid-bg-image-visible', tab: 'overlays', group: bgTitle, label: t('mapGrid.mapGridSettingsDialog.showBackgroundImage'),
+                control: <Switch id="grid-bg-image-visible" checked={settings.backgroundImageVisible} onCheckedChange={(v) => update({ backgroundImageVisible: v })} />,
+              }} />
+              <div className="px-3 py-2.5">
+                <SliderLine label={t('mapGrid.mapGridSettingsDialog.backgroundImageOpacity')} value={`${Math.round(settings.backgroundImageOpacity * 100)}%`}>
+                  <Slider min={0} max={1} step={0.01} value={[settings.backgroundImageOpacity]} onValueChange={([v]) => update({ backgroundImageOpacity: v })} />
+                </SliderLine>
+              </div>
+            </>
+          )}
+        </GroupCard>
+      ),
+    }] : []),
+    ...(showBlock('quality', qualityTitle) ? [{
+      key: 'quality', title: qualityTitle,
+      // The one section of its tab, so its heading (with the tooltip) always shows.
+      render: () => (
+        <>
+          <section className="space-y-1.5">
+            <h3 className="px-1 text-[10.5px] font-semibold uppercase tracking-wider text-muted-foreground">
+              <LabelWithTooltip tooltip={tip('drawingQuality')}>{qualityTitle}</LabelWithTooltip>
+            </h3>
+            <div className="space-y-2.5 rounded-lg border border-border bg-card p-3">
+              <div role="radiogroup" aria-label={qualityTitle} className="flex gap-0.5 rounded-lg bg-muted p-[3px]">
+                {(['low', 'medium', 'high', 'ultra', 'custom'] as const).map((id) => (
+                  <button
+                    key={id} type="button" role="radio" aria-checked={settings.drawQuality === id}
+                    className={cn(
+                      'flex-1 rounded-md px-1 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground',
+                      settings.drawQuality === id && 'bg-background font-semibold text-foreground shadow-sm',
+                    )}
+                    onClick={() => setQualityChoice(id)}
+                  >
+                    {tr(`mapGrid.mapGridSettingsDialog.${id}`)}
+                  </button>
+                ))}
+              </div>
+              {memory !== null && (
+                <p className="text-xs text-muted-foreground">{t('mapGrid.mapGridSettingsDialog.canvasMemory', { mb: memory })}</p>
+              )}
+            </div>
+          </section>
+
+          {settings.drawQuality === 'custom' && (
+            <GroupCard title={ui('group.perLayer')}>
+              {layerRows.map(({ key, label }) => (
+                <div key={key} className="space-y-2 px-3 py-2.5">
+                  <SliderLine label={label} value={mapSize
+                    ? t('mapGrid.mapGridSettingsDialog.pxPerTileNow', { px: quality[key].pxPerTile, now: layerPxPerTile(quality[key], mapSize.x, mapSize.z) })
+                    : t('mapGrid.mapGridSettingsDialog.pxPerTile', { px: quality[key].pxPerTile })}>
+                    <Slider
+                      min={DRAW_QUALITY_LIMITS.pxPerTile.min} max={DRAW_QUALITY_LIMITS.pxPerTile.max} step={4}
+                      value={[quality[key].pxPerTile]}
+                      onValueChange={([v]) => updateCustom({ [key]: { ...quality[key], pxPerTile: v } as CanvasLayerQuality })}
+                    />
+                  </SliderLine>
+                  <SliderLine small label={t('mapGrid.mapGridSettingsDialog.largestCanvasSide')} value={t('mapGrid.mapGridSettingsDialog.px', { n: quality[key].maxSide })}>
+                    <Slider
+                      min={DRAW_QUALITY_LIMITS.maxSide.min} max={DRAW_QUALITY_LIMITS.maxSide.max} step={512}
+                      value={[quality[key].maxSide]}
+                      onValueChange={([v]) => updateCustom({ [key]: { ...quality[key], maxSide: v } as CanvasLayerQuality })}
+                    />
+                  </SliderLine>
+                </div>
+              ))}
+              <div className="px-3 py-2.5">
+                <SliderLine label={t('mapGrid.mapGridSettingsDialog.objectIconsFrom')} value={t('mapGrid.mapGridSettingsDialog.pxPerTileOnScreen', { iconFromPx: quality.objects.iconFromPx })}>
+                  <Slider
+                    min={DRAW_QUALITY_LIMITS.iconFromPx.min} max={DRAW_QUALITY_LIMITS.iconFromPx.max} step={2}
+                    value={[quality.objects.iconFromPx]}
+                    onValueChange={([v]) => updateCustom({ objects: { ...quality.objects, iconFromPx: v } })}
+                  />
+                </SliderLine>
+              </div>
+            </GroupCard>
+          )}
+        </>
+      ),
+    }] : []),
+    ...(showBlock('advanced', weightsTitle) ? [{
+      key: 'weights', title: weightsTitle,
+      render: (showTitle: boolean) => (
+        <GroupCard title={showTitle ? weightsTitle : undefined}>
+          <p className="px-3 pt-2.5 text-[11px] text-muted-foreground">{t('mapGrid.mapGridSettingsDialog.howOftenTheEncounterTools')}</p>
+          {settings.squadRandomWeights.map((w) => (
+            <div key={w.label} className="flex items-center gap-2 px-3 py-1.5">
+              <Label className="w-24 shrink-0 text-xs font-medium">{squadDifficultyName(w.label)}</Label>
+              <Input
+                type="number" min={0} value={w.weight}
+                onChange={(e) => updateWeight(w.label, Math.max(0, Number(e.target.value) || 0))}
+                className="h-7 w-20 text-xs"
+              />
+              <span className="ml-auto w-10 text-right text-xs tabular-nums text-muted-foreground">
+                {totalWeight > 0 ? `${Math.round((w.weight / totalWeight) * 100)}%` : '—'}
+              </span>
+            </div>
+          ))}
+        </GroupCard>
+      ),
+    }] : []),
+    ...(showBlock('advanced', rangesTitle) ? [{
+      key: 'ranges', title: rangesTitle,
+      render: (showTitle: boolean) => (
+        <GroupCard title={showTitle ? rangesTitle : undefined}>
+          <p className="px-3 pt-2.5 text-[11px] text-muted-foreground">{t('mapGrid.mapGridSettingsDialog.totalArmyValueRolledFor')}</p>
+          {settings.squadDifficultyRanges.map((r) => (
+            <div key={r.label} className="flex items-center gap-2 px-3 py-1.5">
+              <Label className="w-20 shrink-0 text-xs font-medium">{squadDifficultyName(r.label)}</Label>
+              <Input
+                type="number" min={0} value={r.min} title={t('mapGrid.mapGridSettingsDialog.min')}
+                onChange={(e) => updateRange(r.label, { min: Math.max(0, Number(e.target.value) || 0) })}
+                className="h-7 min-w-0 flex-1 text-xs"
+              />
+              <span className="text-xs text-muted-foreground">–</span>
+              <Input
+                type="number" min={0} value={r.max} title={t('mapGrid.mapGridSettingsDialog.max')}
+                onChange={(e) => updateRange(r.label, { max: Math.max(0, Number(e.target.value) || 0) })}
+                className="h-7 min-w-0 flex-1 text-xs"
+              />
+            </div>
+          ))}
+          <div className="px-3 py-2">
+            <Button
+              variant="ghost" size="sm" className="h-7 w-full text-xs"
+              onClick={() => update({ squadDifficultyRanges: DEFAULT_SQUAD_DIFFICULTY_RANGES, squadRandomWeights: DEFAULT_SQUAD_RANDOM_WEIGHTS })}
+            >
+              {t('mapGrid.mapGridSettingsDialog.resetToDefaults')}
+            </Button>
+          </div>
+        </GroupCard>
+      ),
+    }] : []),
+  ]
+  const nothingFound = searching && sections.length === 0
+  const hasSubTabs = !searching && sections.length > 1
+  const activeKey = (sections.find((x) => x.key === subTab[tab]) ?? sections[0])?.key
+  const visible = hasSubTabs ? sections.filter((x) => x.key === activeKey) : sections
 
   return (
     <Popover onOpenChange={(open) => { if (!open) setQuery('') }}>
@@ -407,158 +606,27 @@ export default function MapGridSettingsDialog({
               </button>
             ))}
           </div>
+          {/* The sections of the open tab. A tab with one section has no sub-tabs. */}
+          {hasSubTabs && (
+            <div role="tablist" className="flex gap-0.5 rounded-lg bg-muted p-[3px]">
+              {sections.map((x) => (
+                <button
+                  key={x.key} type="button" role="tab" aria-selected={activeKey === x.key}
+                  className={cn(
+                    'min-w-0 flex-1 rounded-md px-1 py-1.5 text-xs font-medium leading-tight text-muted-foreground transition-colors hover:text-foreground',
+                    activeKey === x.key && 'bg-background font-semibold text-foreground shadow-sm',
+                  )}
+                  onClick={() => setSubTab((prev) => ({ ...prev, [tab]: x.key }))}
+                >
+                  {x.title}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="min-h-0 flex-1 space-y-4 overflow-y-auto bg-muted/40 p-4">
-          {groups.map((g) => (
-            <GroupCard key={g.title} title={g.title}>
-              {g.rows.map((i) => <SettingRow key={i.id} item={i} />)}
-            </GroupCard>
-          ))}
-
-          {showBlock('overlays', bgTitle) && (
-            <GroupCard title={bgTitle}>
-              <div className="flex items-center gap-3 px-3 py-2.5">
-                <div className="min-w-0 flex-1">
-                  <LabelWithTooltip tooltip={tip('backgroundImage')}>{bgTitle}</LabelWithTooltip>
-                  <p className="mt-0.5 text-[11px] text-muted-foreground">{hasBackgroundImage ? ui('bgLoaded') : ui('bgNone')}</p>
-                </div>
-                <Button variant="outline" size="sm" className="h-7 px-2.5 text-xs" onClick={onLoadBackgroundImage}>
-                  {hasBackgroundImage ? ui('replace') : t('mapGrid.mapGridSettingsDialog.load')}
-                </Button>
-                {hasBackgroundImage && (
-                  <Button variant="outline" size="sm" className="h-7 px-2.5 text-xs" onClick={onRemoveBackgroundImage}>
-                    {t('mapGrid.mapGridSettingsDialog.remove')}
-                  </Button>
-                )}
-              </div>
-              {hasBackgroundImage && (
-                <>
-                  <SettingRow item={{
-                    id: 'grid-bg-image-visible', tab: 'overlays', group: bgTitle, label: t('mapGrid.mapGridSettingsDialog.showBackgroundImage'),
-                    control: <Switch id="grid-bg-image-visible" checked={settings.backgroundImageVisible} onCheckedChange={(v) => update({ backgroundImageVisible: v })} />,
-                  }} />
-                  <div className="px-3 py-2.5">
-                    <SliderLine label={t('mapGrid.mapGridSettingsDialog.backgroundImageOpacity')} value={`${Math.round(settings.backgroundImageOpacity * 100)}%`}>
-                      <Slider min={0} max={1} step={0.01} value={[settings.backgroundImageOpacity]} onValueChange={([v]) => update({ backgroundImageOpacity: v })} />
-                    </SliderLine>
-                  </div>
-                </>
-              )}
-            </GroupCard>
-          )}
-
-          {showBlock('quality', qualityTitle) && (
-            <>
-              <section className="space-y-1.5">
-                <h3 className="px-1 text-[10.5px] font-semibold uppercase tracking-wider text-muted-foreground">
-                  <LabelWithTooltip tooltip={tip('drawingQuality')}>{qualityTitle}</LabelWithTooltip>
-                </h3>
-                <div className="space-y-2.5 rounded-lg border border-border bg-card p-3">
-                  <div role="radiogroup" aria-label={qualityTitle} className="flex gap-0.5 rounded-lg bg-muted p-[3px]">
-                    {(['low', 'medium', 'high', 'ultra', 'custom'] as const).map((id) => (
-                      <button
-                        key={id} type="button" role="radio" aria-checked={settings.drawQuality === id}
-                        className={cn(
-                          'flex-1 rounded-md px-1 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground',
-                          settings.drawQuality === id && 'bg-background font-semibold text-foreground shadow-sm',
-                        )}
-                        onClick={() => setQualityChoice(id)}
-                      >
-                        {tr(`mapGrid.mapGridSettingsDialog.${id}`)}
-                      </button>
-                    ))}
-                  </div>
-                  {memory !== null && (
-                    <p className="text-xs text-muted-foreground">{t('mapGrid.mapGridSettingsDialog.canvasMemory', { mb: memory })}</p>
-                  )}
-                </div>
-              </section>
-
-              {settings.drawQuality === 'custom' && (
-                <GroupCard title={ui('group.perLayer')}>
-                  {layerRows.map(({ key, label }) => (
-                    <div key={key} className="space-y-2 px-3 py-2.5">
-                      <SliderLine label={label} value={mapSize
-                        ? t('mapGrid.mapGridSettingsDialog.pxPerTileNow', { px: quality[key].pxPerTile, now: layerPxPerTile(quality[key], mapSize.x, mapSize.z) })
-                        : t('mapGrid.mapGridSettingsDialog.pxPerTile', { px: quality[key].pxPerTile })}>
-                        <Slider
-                          min={DRAW_QUALITY_LIMITS.pxPerTile.min} max={DRAW_QUALITY_LIMITS.pxPerTile.max} step={4}
-                          value={[quality[key].pxPerTile]}
-                          onValueChange={([v]) => updateCustom({ [key]: { ...quality[key], pxPerTile: v } as CanvasLayerQuality })}
-                        />
-                      </SliderLine>
-                      <SliderLine small label={t('mapGrid.mapGridSettingsDialog.largestCanvasSide')} value={t('mapGrid.mapGridSettingsDialog.px', { n: quality[key].maxSide })}>
-                        <Slider
-                          min={DRAW_QUALITY_LIMITS.maxSide.min} max={DRAW_QUALITY_LIMITS.maxSide.max} step={512}
-                          value={[quality[key].maxSide]}
-                          onValueChange={([v]) => updateCustom({ [key]: { ...quality[key], maxSide: v } as CanvasLayerQuality })}
-                        />
-                      </SliderLine>
-                    </div>
-                  ))}
-                  <div className="px-3 py-2.5">
-                    <SliderLine label={t('mapGrid.mapGridSettingsDialog.objectIconsFrom')} value={t('mapGrid.mapGridSettingsDialog.pxPerTileOnScreen', { iconFromPx: quality.objects.iconFromPx })}>
-                      <Slider
-                        min={DRAW_QUALITY_LIMITS.iconFromPx.min} max={DRAW_QUALITY_LIMITS.iconFromPx.max} step={2}
-                        value={[quality.objects.iconFromPx]}
-                        onValueChange={([v]) => updateCustom({ objects: { ...quality.objects, iconFromPx: v } })}
-                      />
-                    </SliderLine>
-                  </div>
-                </GroupCard>
-              )}
-            </>
-          )}
-
-          {showBlock('advanced', weightsTitle) && (
-            <GroupCard title={weightsTitle}>
-              <p className="px-3 pt-2.5 text-[11px] text-muted-foreground">{t('mapGrid.mapGridSettingsDialog.howOftenTheEncounterTools')}</p>
-              {settings.squadRandomWeights.map((w) => (
-                <div key={w.label} className="flex items-center gap-2 px-3 py-1.5">
-                  <Label className="w-24 shrink-0 text-xs font-medium">{squadDifficultyName(w.label)}</Label>
-                  <Input
-                    type="number" min={0} value={w.weight}
-                    onChange={(e) => updateWeight(w.label, Math.max(0, Number(e.target.value) || 0))}
-                    className="h-7 w-20 text-xs"
-                  />
-                  <span className="ml-auto w-10 text-right text-xs tabular-nums text-muted-foreground">
-                    {totalWeight > 0 ? `${Math.round((w.weight / totalWeight) * 100)}%` : '—'}
-                  </span>
-                </div>
-              ))}
-            </GroupCard>
-          )}
-
-          {showBlock('advanced', rangesTitle) && (
-            <GroupCard title={rangesTitle}>
-              <p className="px-3 pt-2.5 text-[11px] text-muted-foreground">{t('mapGrid.mapGridSettingsDialog.totalArmyValueRolledFor')}</p>
-              {settings.squadDifficultyRanges.map((r) => (
-                <div key={r.label} className="flex items-center gap-2 px-3 py-1.5">
-                  <Label className="w-20 shrink-0 text-xs font-medium">{squadDifficultyName(r.label)}</Label>
-                  <Input
-                    type="number" min={0} value={r.min} title={t('mapGrid.mapGridSettingsDialog.min')}
-                    onChange={(e) => updateRange(r.label, { min: Math.max(0, Number(e.target.value) || 0) })}
-                    className="h-7 min-w-0 flex-1 text-xs"
-                  />
-                  <span className="text-xs text-muted-foreground">–</span>
-                  <Input
-                    type="number" min={0} value={r.max} title={t('mapGrid.mapGridSettingsDialog.max')}
-                    onChange={(e) => updateRange(r.label, { max: Math.max(0, Number(e.target.value) || 0) })}
-                    className="h-7 min-w-0 flex-1 text-xs"
-                  />
-                </div>
-              ))}
-              <div className="px-3 py-2">
-                <Button
-                  variant="ghost" size="sm" className="h-7 w-full text-xs"
-                  onClick={() => update({ squadDifficultyRanges: DEFAULT_SQUAD_DIFFICULTY_RANGES, squadRandomWeights: DEFAULT_SQUAD_RANDOM_WEIGHTS })}
-                >
-                  {t('mapGrid.mapGridSettingsDialog.resetToDefaults')}
-                </Button>
-              </div>
-            </GroupCard>
-          )}
+          {visible.map((x) => <div key={x.key} className="space-y-4">{x.render(!hasSubTabs)}</div>)}
 
           {nothingFound && (
             <p className="py-8 text-center text-xs text-muted-foreground">{ui('noResults', { q: query.trim() })}</p>

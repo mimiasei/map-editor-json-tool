@@ -24,7 +24,7 @@ Save and **Publish** write the quests into the .map itself. The .json next to it
 
 ## Use validation first
 
-Before testing in-game, click **Validate** in the toolbar. The validator catches:
+Before testing in-game, click **Check map** in the toolbar. The validator catches:
 
 - Missing localization tokens
 - Counter references that don't match declared counters

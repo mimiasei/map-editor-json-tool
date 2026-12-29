@@ -6,7 +6,7 @@ order: 3
 
 ## Was er tut
 
-Die Schaltfläche **Geschichte** in der Werkzeugleiste fügt Ihrer Karte eine vollständige, zusammenhängende Geschichte hinzu: eine Kette von Aufgaben, die Dialoge, die sie erzählen, und die Zähler, die sich merken, was der Spieler gewählt hat. Sie zeigen auf Orte Ihrer Karte und wählen einen Ton; der Text wird für Sie geschrieben. Alles, was dabei entsteht, sind gewöhnliche Aufgaben, Zähler und Dialoge, sodass Sie alles danach öffnen und ändern können wie etwas, das Sie selbst geschrieben haben.
+**Aus Vorlage hinzufügen** → **Geschichte** in der Werkzeugleiste fügt Ihrer Karte eine vollständige, zusammenhängende Geschichte hinzu: eine Kette von Aufgaben, die Dialoge, die sie erzählen, und die Zähler, die sich merken, was der Spieler gewählt hat. Sie zeigen auf Orte Ihrer Karte und wählen einen Ton; der Text wird für Sie geschrieben. Alles, was dabei entsteht, sind gewöhnliche Aufgaben, Zähler und Dialoge, sodass Sie alles danach öffnen und ändern können wie etwas, das Sie selbst geschrieben haben.
 
 Ein Rückgängig entfernt die Aufgaben und Zähler der Geschichte. Die Dialoge und ihre Texte bleiben im Projekt; entfernen Sie diese aus der Dialogliste, wenn Sie sie nicht möchten.
 

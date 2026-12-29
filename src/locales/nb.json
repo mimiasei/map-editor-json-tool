@@ -2,7 +2,12 @@
   "settings": {
     "language": {
       "label": "Grensesnittspråk"
-    }
+    },
+    "subtitle": "Lagret på denne enheten.",
+    "footerNote": "Endringer gjelder med en gang",
+    "tabAppearance": "Utseende",
+    "tabLanguage": "Språk",
+    "languageHint": "Teksten i menyer og dialoger. Spillnavn følger språket i spillet."
   },
   "ui": {
     "close": "Lukk",
@@ -741,6 +746,9 @@
       "toolRect": "Rektangel",
       "toolEllipse": "Ellipse",
       "nothingPainted": "Mal litt land først: det tomme kartet er bare hav.",
+      "paintOnMap": "Mal på åpent kart",
+      "paintOnMapHint": "Maler dette bildet på det åpne kartet: land og vann, byer, og trær og fjell for skog- og fjellområdene. Ett angretrinn.",
+      "paintOnMapSize": "Sett kartstørrelsen til {{size}} (det åpne kartet) for å male på det.",
       "tolerance": "Havtoleranse: {{value}}",
       "toleranceHint": "Øk den når deler av havet vises som land; senk den når land ved kysten blir til hav.",
       "landBiome": "Grunnen i landet",
@@ -810,7 +818,15 @@
       "createNewMap": "Opprett nytt kart",
       "terrainBiome": "Terrengbiom",
       "createsABlankMapWith": "Oppretter et tomt kart uten spillere. Legg til by-/helte-spawnere etterpå i Kartrutenettet — hver av dem opptar automatisk (eller frigjør, når den slettes) en spillerplass.",
-      "creating": "Oppretter…"
+      "creating": "Oppretter…",
+      "subtitle": "Et tomt kart uten spillere. Velg størrelse og underlag.",
+      "sizeTiles": "Størrelse (ruter)",
+      "heightHint": "Høyden er bredden eller halvparten av den.",
+      "preview": "Forhåndsvisning",
+      "tilesBiome": "{{tiles}} ruter · {{biome}}",
+      "notWritten": "Ingenting skrives til disk før du lagrer.",
+      "createMap": "Opprett kart",
+      "newRandomName": "Foreslå et annet navn"
     },
     "objectRenderDialog": {
       "nicerObjectImagesForThe": "Penere objektbilder til Kartrutenettet",
@@ -829,7 +845,6 @@
     "rebalanceDialog": {
       "title": "Balanser kartet på nytt",
       "intro": "Foreslåtte endringer for å jevne ut spillerne. Fjern haken ved de du ikke vil ha, og trykk så Balanser på nytt.",
-      "nothing": "Ingenting kan balanseres automatisk: forskjellene er små, eller de ligger i ting dette verktøyet ikke endrer.",
       "note": "Avstander til gruver og høyde endres ikke automatisk. Kartet vurderes på nytt etter endringen, og Ctrl+Z angrer alt i ett steg.",
       "rebalance": "Balanser på nytt"
     },
@@ -1426,8 +1441,7 @@
       "h3Map": "Heroes 3-kart",
       "image": "Bilde",
       "text": "Tekst",
-      "zipArchive": "ZIP-arkiv",
-      "imageMapping": "Image2Map-tilordning"
+      "zipArchive": "ZIP-arkiv"
     },
     "fileDialogs": {
       "saveMap": "Lagre kart"
@@ -1624,41 +1638,6 @@
       "roadBonus2": "Vei 2, besparelse %",
       "diagonalFactor": "Diagonalfaktor",
       "reset": "Tilbakestill"
-    },
-    "imageColorMappingDialog": {
-      "mapImageColorsToThe": "Tilordne bildefarger til kartet",
-      "colorsAreReducedToAt": "Fargene reduseres til høyst {{colorLimit}} farger før tilordning. Utilordnede farger ignoreres.",
-      "loadedImage": "Innlastet bilde",
-      "loadedSource": "Innlastet kilde",
-      "quantizedPreviewColors": "Kvantisert forhåndsvisning ({{colorLimit}} farger)",
-      "reduceColors": "Reduser farger:",
-      "8Colors": "8 farger",
-      "16Colors": "16 farger",
-      "32Colors": "32 farger",
-      "ignoreThisColor": "Ignorer denne fargen",
-      "water": "Vann: {{name}}",
-      "loadMapping": "Last inn tilordning",
-      "saveMapping": "Lagre tilordning",
-      "paintMappedColors": "Mal tilordnede farger",
-      "sizeSummary": "{{name}} · {{w}} × {{h}} piksler → {{sx}} × {{sz}} kartruter",
-      "colorTiles": "{{n}} ruter",
-      "scaledToMap": "Bildet skaleres først til kartstørrelsen, så tallene under er kartruter.",
-      "aspectWarning": "Bildet er {{iw}} × {{ih}}, men kartet er {{sx}} × {{sz}} ruter, så det blir strukket.",
-      "upscaleWarning": "Bildet er mindre enn kartet, så pikslene forstørres til hele ruter.",
-      "mappingLoaded": "{{matched}} av {{total}} lagrede farger passet til dette bildet.",
-      "suggestMapping": "Foreslå fra terrengfarger",
-      "fillFromNearest": "Fyll ignorerte farger med nærmeste tilordnede farge",
-      "terrainOption": "Terreng: {{name}}",
-      "cannotReadPixels": "Kunne ikke lese bildepikslene.",
-      "invalidMappingFile": "Ikke en gyldig Image2Map-tilordningsfil.",
-      "quantizedAlt": "Kvantisert til {{colorLimit}} farger",
-      "decorationGroup": "Dekorasjoner (tilfeldig variant)",
-      "decorationOption": "Dekorasjon: {{name}}",
-      "biomes": "Biomer:",
-      "variantsCount": "Varianter: {{n}}",
-      "noVariants": "Ingen objekter for dette valget.",
-      "enlargePreview": "Forstørr forhåndsvisning",
-      "previewHoverHint": "Hold musepekeren over bildet for å se hvor mange ruter hver farge dekker."
     },
     "mapGameSettingsDialog": {
       "mapSettings": "Kartinnstillinger",
@@ -1955,14 +1934,21 @@
       "highlightPortal": "Fremhev"
     },
     "mapGridSettingsDialog": {
+      "ui": {
+        "group": { "presets": "Forhåndsvalg" },
+        "presetDesc": { "low": "Raskest. Ingen klippekanter, vannbølger eller partikler.", "medium": "Raskere. Ingen teksturovergang eller vannbølger.", "high": "Standardutseendet. Alt på, unntatt å vise objekter ved alle zoomnivåer.", "ultra": "Mest detaljert. Viser også objekter uansett hvor langt du zoomer ut." },
+        "presetCustom": "Egendefinert: din egen blanding av innstillinger.",
+        "presetsHint": "Setter tegneinnstillingene under og tegnekvaliteten på én gang. Velg Lav for veldig store kart."
+      },
       "tip": {
         "terrainTexture": "Tegner spillets bakketekstur under kartet.",
         "terrainOpacity": "Hvor sterkt biomfargene vises.",
         "fadeBetweenBiomes": "Blander bakketeksturer mykt der biomer møtes.",
         "iconImages": "Viser ekte objektbilder i stedet for bokstavmerker.",
-        "fogParticles": "Tegner tåke, røyk og ildfluer som bevegelige partikler i stedet for de flate bildene. Slå av hvis kartet blir tregt.",
+        "fogParticles": "Bevegelige partikler i stedet for flate bilder. Slå av hvis tregt.",
         "showFps": "Viser bilder per sekund øverst til venstre i kartvisningen.",
-        "vfxCache": "Tegner røyk og ild fra korte forhåndstegnede sløyfer. Mye lettere på trege maskiner, men hver sløyfe gjentas hvert 8. sekund og ser litt mindre tilfeldig ut.",
+        "vfxCache": "Forhåndstegnede sløyfer: lettere, gjentas hvert 8. sekund.",
+        "handleIcon": "Det lille stjerneikonet på hver effekt.",
         "rotationNumbers": "Viser vinkelen til et rotert objekt som et lite tall.",
         "drawingQuality": "Sett lavere hvis kartet er tregt. Høyere er skarpere, men bruker mer minne.",
         "objectCount": "Viser hvor mange objekter som deler en rute.",
@@ -2256,6 +2242,7 @@
         "flip": "Speilvend",
         "turn": "Roter",
         "clearSelection": "Fjern utvalg",
+        "clear": "Fjern",
         "scale": "Skaler møter…",
         "deleteNone": "Slett utvalget",
         "deleteNow": "Slett nå",
@@ -2328,8 +2315,6 @@
         "shapeFreehand": "Frihånd"
       },
       "confirm": "Bekreft",
-      "imageMap": "Bildekart",
-      "loadAnImageAndMap": "Last inn et bilde og tilordne fargene til terreng-, vann-, skog- eller fjellressurser",
       "mode": "Modus:",
       "dragToPaintTileBy": "Dra for å male rute for rute",
       "dragARectangleShiftSquare": "Dra et rektangel — Shift=kvadrat, Alt=fra midten",
@@ -3090,6 +3075,13 @@
       "importMap": "Importer kart",
       "importMapFile": "Importer .map-fil",
       "exportScenarioJSON": "Eksporter scenario-JSON",
+      "checkMap": "Sjekk kartet",
+      "settings": "Innstillinger",
+      "questOverview": "Oppdragsoversikt",
+      "questOverviewTitle": "Hendelsestidslinje og oppdragsflyt",
+      "addFromTemplate": "Legg til fra mal",
+      "addFromTemplateTitle": "Ferdige skript, historier og eksempelprosjekter",
+      "otherWaysToStart": "Andre måter å starte et kart på",
       "validateScenario": "Valider scenario",
       "fairness": "Rettferdighet",
       "checkHowEvenTheMap": "Sjekk hvor jevnt kartet er mellom spillerne",
@@ -3105,6 +3097,7 @@
       "paintPlayerAreas": "Mal spillerområder",
       "paintPlayerAreasHint": "Dette kartet har ingen spillerområder, så spillerne kan ikke sammenlignes. Mal ett rundt hver spillerby, lagt ut slik tilfeldig-kart-generatoren legger ut spillersonene sine.",
       "rebalance": "Balanser på nytt…",
+      "rebalanceNothing": "Ingenting å balansere automatisk: forskjellene er små, eller ligger i ting dette verktøyet ikke endrer.",
       "guides": "Guider",
       "gameDatabase": "Spilldatabase",
       "undoCtrlZ": "Angre (Ctrl+Z)",
@@ -3177,6 +3170,10 @@
         "resaveMap": "Lagre kartet på nytt (ingen endringer)",
         "checkForUpdates": "Se etter oppdateringer…",
         "gameData": "Spilldata",
+        "gameArtwork": "Spillgrafikk…",
+        "artworkThumbnailsDescription": "Ikoner som vises i lister og nedtrekksmenyer.",
+        "artworkObjectImagesDescription": "Bilder av kartobjekter som tegnes på kartet.",
+        "artworkOpen": "Åpne",
         "extractThumbnails": "Trekk ut miniatyrer…",
         "renderObjectImages": "Tegn objektbilder…",
         "importScript": "Importer skript (.json)…",

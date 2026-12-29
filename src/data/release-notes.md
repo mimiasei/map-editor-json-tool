@@ -1,5 +1,19 @@
 Desktop release for macOS (Apple Silicon), Windows, and Linux.
 
+### New in 0.9.26
+
+- **Fewer, merged windows**: **Check map** (Validate, Fairness and Statistics are tabs), **Quest overview** (Event Timeline and Quest Flow Diagram), **Game artwork** (thumbnails, object images and the game skin) and one **Settings** window (language, Theme editor, Keyboard shortcuts and the text writer key as tabs). **New map** is one split button: its arrow lists **Generate Random Map**, **AI Map Setup** and **Import H3 Map…**. **Add from template** opens one small gallery. The Image map tool is gone from the More menu.
+- **Create New Map** dialog is redesigned: size presets, a live preview of the shape, and a random default name (the dice button re-rolls it).
+- **Paint onto open map** (AI Map Setup): applies the picture to the map that is open. Land and water, cities (player cities take the next free player slots, neutral ones become random cities), trees in forest areas and mountains in mountain areas, matched to the ground with up to 10% from other biomes.
+- **Map Grid settings**: each tab's sections are sub-tabs, and a **Presets** tab (Low, Medium, High, Ultra) sets the drawing options in one click. Rotation numbers and object count are off by default. The Handle icon switch moved from the VFX toaster to Effects.
+- **Select bar**: tidier and narrower. The count sits under the Select chip, **Clear** is short, and shortcut hints, then labels, drop out as the window narrows. The result note ("Pasted 25…") sits beside the folded **What to copy** and has a close button. No **Scale encounters** button while Select is on.
+- **Library**: the save box only shows with a selection, a click on a saved row pastes it, and Delete is a separate, larger button. The preview is centred on the objects.
+- **Beautify** no longer turns an island into water (an island with only scenery looked like a speck in a lake).
+- **Import H3 Map**: the **Don't show this again** box shows what is saved and clears it when unticked.
+- **Clean-up**: unused code and duplicate dialogs removed (Spell and Artifact bans share their parts).
+
+Not played in the game: **Paint onto open map** changes the map's data. The merged windows, the new dialog and the Presets were checked with static checks only, and not clicked through in the app. New texts in French, German, Norwegian, Polish, Ukrainian and Russian need native review.
+
 ### What's new since 0.9.22
 
 - **Message and Conversation templates** (New from Template): a **Message** shows a text dialog at a month, week and day you choose (or every turn), with an optional speaker portrait. A **Conversation** is a talk where the player picks answers, with replies that can nest. Each makes the quest, trigger, dialog and texts in one go, with a live preview. After a Conversation, the dialog editor opens on the closing line so you can give it an action.
@@ -21,4 +35,4 @@ Desktop release for macOS (Apple Silicon), Windows, and Linux.
 
 Played in the game: an attack, **Give Resources** and **Open UI** (`HeroUI`) from a text-less end slide after a line. Not played in the game: the templates, workflow templates, **Units** mode, the new hash on save (the map **elsombrero** was given a new hash by hand and is not yet tested), the stories changes and the generator and Map Grid changes, and the manual links were checked in code but not clicked through in the app. They were checked with static checks and generated maps. New texts in French, German, Norwegian, Polish, Ukrainian and Russian need native review.
 
-See [CHANGELOG](https://github.com/mimiasei/map-editor-json-tool/compare/v0.9.22...v0.9.24) for what changed.
+See [CHANGELOG](https://github.com/mimiasei/map-editor-json-tool/compare/v0.9.22...v0.9.26) for what changed.

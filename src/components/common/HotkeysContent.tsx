@@ -1,11 +1,9 @@
-// ─── Keyboard shortcuts (More > Keyboard shortcuts) ──────────────────────────
+// ─── Keyboard shortcuts (the Shortcuts tab of the Settings window) ───────────
 // Lists every action from lib/hotkeys.ts, including the Map Grid tools that start unbound. Search to find an action, click its key box and press the
 // keys. A key that another action of the same scope already has is offered as a swap instead of being taken silently. Only the changes are stored.
 
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Dialog, DialogTitle } from '@/components/ui/dialog'
-import { DraggableDialogContent, DraggableDialogDragHandle } from '@/components/common/DraggableDialogContent'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -13,17 +11,12 @@ import { HOTKEY_DEFS, comboFromEvent, comboLabel, type HotkeyDef, type HotkeyGro
 import { checkCombo, effectiveCombo, useHotkeyStore } from '@/store/useHotkeyStore'
 import { cn } from '@/lib/utils'
 
-interface Props {
-  open: boolean
-  onOpenChange: (open: boolean) => void
-}
-
 const GROUPS: HotkeyGroup[] = ['app', 'mapEdit', 'mapClipboard', 'mapTools']
 
 /** A key press waiting for the user's answer: `combo` is taken by `otherId`. */
 interface PendingConflict { id: string; combo: string; otherId: string }
 
-export default function HotkeysDialog({ open, onOpenChange }: Props) {
+export default function HotkeysContent() {
   const { t } = useTranslation()
   const overrides = useHotkeyStore((s) => s.overrides)
   const setCombo = useHotkeyStore((s) => s.setCombo)
@@ -37,10 +30,6 @@ export default function HotkeysDialog({ open, onOpenChange }: Props) {
 
   const labelOf = (def: HotkeyDef): string => (def.labelKey ? t(def.labelKey as 'shared.objects') : t(`hotkeys.actions.${def.id as 'save'}`))
   const clearNotes = () => { setPending(null); setReserved(false) }
-
-  useEffect(() => {
-    if (!open) { setRecording(null); clearNotes(); setQuery('') }
-  }, [open])
 
   // Capture phase and stopPropagation, so the pressed keys never also run the shortcut they are being assigned to.
   useEffect(() => {
@@ -75,20 +64,7 @@ export default function HotkeysDialog({ open, onOpenChange }: Props) {
   const otherLabel = pending ? labelOf(HOTKEY_DEFS.find((d) => d.id === pending.otherId)!) : ''
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DraggableDialogContent
-        className="p-0 gap-0 overflow-hidden"
-        defaultWidth={520}
-        defaultHeight={560}
-        minWidth={420}
-        minHeight={320}
-        storageKey="hotkeys"
-        onCloseAutoFocus={(e) => e.preventDefault()}
-      >
-        <DraggableDialogDragHandle className="flex items-center px-4 py-2.5 pr-10 border-b border-border shrink-0">
-          <DialogTitle className="text-sm font-semibold">{t('hotkeys.title')}</DialogTitle>
-        </DraggableDialogDragHandle>
-
+    <div className="flex h-full min-h-0 flex-col">
         <div className="border-b border-border px-4 py-2 shrink-0">
           <Input
             value={query}
@@ -168,12 +144,7 @@ export default function HotkeysDialog({ open, onOpenChange }: Props) {
           <Button variant="outline" size="sm" onClick={resetAll} disabled={Object.keys(overrides).length === 0}>
             {t('hotkeys.resetAll')}
           </Button>
-          <div className="flex-1" />
-          <Button variant="ghost" size="sm" onClick={() => onOpenChange(false)}>
-            {t('ui.close')}
-          </Button>
         </div>
-      </DraggableDialogContent>
-    </Dialog>
+    </div>
   )
 }

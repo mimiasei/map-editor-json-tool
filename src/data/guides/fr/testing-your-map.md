@@ -24,7 +24,7 @@ Sauvegarder et **Publier** écrivent les quêtes dans le .map lui-même. Le .jso
 
 ## Validez d'abord
 
-Avant de tester dans le jeu, cliquez sur **Valider** dans la barre d'outils. Le validateur détecte :
+Avant de tester dans le jeu, cliquez sur **Vérifier la carte** dans la barre d'outils. Le validateur détecte :
 
 - les jetons de localisation manquants
 - les références à des compteurs qui ne correspondent à aucun compteur déclaré

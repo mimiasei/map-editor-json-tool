@@ -8,8 +8,8 @@ order: 4
 
 **Player Areas** paints a colour-coded area around a player's start. Paint one for each player.
 
-- **Fairness** compares the players by what lies inside their areas.
-- **Validate** checks each area on its own: an object is reachable when its player's start can reach it.
+- **Check map** → **Fairness** compares the players by what lies inside their areas.
+- **Check map** → **Validate** checks each area on its own: an object is reachable when its player's start can reach it.
 - The overlay can be turned off in the grid settings; then painting shows nothing.
 
 ## Zones {#zones}

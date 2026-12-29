@@ -1,7 +1,7 @@
 // ─── Beautify: make a selected area look better by the random map generator's own rules ───
 // A cousin of Fill area (fill-area.ts) that adds nothing a player has to deal with: no treasure, guards, interactables, mines, lakes, hills or new
 // roads and rivers. It runs, inside the area only:
-//  1. the tile tidy-ups (map-grid/beautify-tidy.ts): double-painted roads, single-tile spikes, dry specks in lakes;
+//  1. the tile tidy-ups (map-grid/beautify-tidy.ts): double-painted roads, single-tile spikes;
 //  2. Generate on map's decoration layers (scenery in clusters with the generator's biome, road and co-occurrence rules, forest edges, pond surrounds, animals and
 //     fx, water mountains, the map-edge frame) plus the extra passes in generate-on-map.ts `layers.beautify` (ground seams, patches and beaches, scenery beside
 //     mines, bridges over rivers, river banks and reeds, weed on the shores);
@@ -91,7 +91,7 @@ export async function beautifyArea(
   // Roads are shaped after the tidy (so a band is one line first) and before the scenery, which then keeps off the new road.
   const shaped = shapeRoads(tidied.container, catalog, mask, rng)
   const roads: BeautifyAreaResult['roads'] = { stretchesBent: shaped.stretchesBent, spursAdded: shaped.spursAdded, tilesChanged: shaped.tilesChanged }
-  const tidy: BeautifyAreaResult['tidy'] = { roadTilesFixed: tidied.roadTilesFixed, spikesLevelled: tidied.spikesLevelled, specksFlooded: tidied.specksFlooded }
+  const tidy: BeautifyAreaResult['tidy'] = { roadTilesFixed: tidied.roadTilesFixed, spikesLevelled: tidied.spikesLevelled }
   const tidiedContainer = shaped.container
   // Buried pickups are freed before the scenery goes in, so the scenery sees where they stand and keeps off them.
   const freed = options.unbury === false ? { container: tidiedContainer, moved: 0 } : unburyAreaPickups(tidiedContainer, catalog, mask)

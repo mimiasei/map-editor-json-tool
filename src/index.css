@@ -230,3 +230,9 @@
 .search-match-pulse {
   animation: search-match-pulse 1.1s ease-in-out infinite;
 }
+
+/* Select bar (SelectionToolRow): as the bar narrows, the shortcut hints go first, then the words beside the icons (tooltips still name them), so the
+   right-most groups stay on the first line for longer. Widths are the bar's own, not the window's; measured with the English labels. */
+.sel-bar { container-type: inline-size; }
+@container (max-width: 1110px) { .sel-bar .tb-key { display: none; } }
+@container (max-width: 915px) { .sel-bar .tb-text { display: none; } }

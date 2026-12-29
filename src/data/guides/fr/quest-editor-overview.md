@@ -10,6 +10,8 @@ Cliquez sur **Quêtes** (ou appuyez sur Q). La barre latérale liste vos quêtes
 
 ## Partir de quelque chose {#start}
 
+**Ajouter depuis un modèle** ouvre une petite galerie :
+
 - **Modèle** : un schéma de quête tout prêt.
 - **Modèles de script** : des scripts pour des objets H3 classiques qui manquent à Olden Era.
 - **Histoire** : une histoire toute faite ou personnalisée avec quêtes, dialogues et choix.
@@ -17,7 +19,7 @@ Cliquez sur **Quêtes** (ou appuyez sur Q). La barre latérale liste vos quêtes
 
 ## Vérifier et publier {#check}
 
-**Valider** vérifie vos quêtes. **Chronologie des événements** et le **Diagramme de flux des quêtes** montrent comment elles s'enchaînent. **Publier** met tout dans le jeu (voir [Enregistrer et publier](guide:save-and-publish)).
+**Vérifier la carte** vérifie vos quêtes. **Aperçu des quêtes** montre comment elles s'enchaînent, sur deux onglets : **Chronologie des événements** et **Diagramme de flux des quêtes**. **Publier** met tout dans le jeu (voir [Enregistrer et publier](guide:save-and-publish)).
 
 ## Guides sur les quêtes {#guides}
 
@@ -40,4 +42,4 @@ Cliquez sur **Quêtes** (ou appuyez sur Q). La barre latérale liste vos quêtes
 
 ## Statistiques {#stats}
 
-**Statistiques** ouvre **Statistiques de la carte** : nombres de quêtes, déclencheurs, actions, conditions, compteurs et interruptions, un score de complexité par quête (sous-quêtes ×0,5 + déclencheurs + actions + conditions ×0,5) et des faits sur la carte. Cliquez une quête pour y aller.
+**Vérifier la carte** → **Statistiques** ouvre **Statistiques de la carte** : nombres de quêtes, déclencheurs, actions, conditions, compteurs et interruptions, un score de complexité par quête (sous-quêtes ×0,5 + déclencheurs + actions + conditions ×0,5) et des faits sur la carte. Cliquez une quête pour y aller.

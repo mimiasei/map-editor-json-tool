@@ -16,8 +16,8 @@ Når du lukker kartet med X-en, tar **Tilbake til kartet** deg tilbake. Kartet f
 
 ## Verktøylinje {#toolbar}
 
-- Kartvisning: **Nytt kart**, **Generer tilfeldig kart**, **Importer H3-kart…**, **Rettferdighet**, **Generer på kartet**, **Valider**.
-- Begge visninger: **Statistikk**, **Guider**, **Spilldatabase**, **Mer**, angre og gjenta, søk (Ctrl+K).
+- Kartvisning: **Nytt kart** (pilen ved siden av lister **Generer tilfeldig kart**, **KI-oppsett av kart** og **Importer H3-kart…**), **Legg til fra mal**, **Generer på kartet**, **Sjekk kartet**.
+- Begge visninger: **Sjekk kartet**, **Innstillinger**, **Guider**, **Spilldatabase**, **Mer**, angre og gjenta, søk (Ctrl+K).
 - **Mer** har **Opplæring**, **Lokalisering**, **Eksporter ZIP**, **Spilldata** og **H3-objektkobling**.
 
 ## Angre {#undo}

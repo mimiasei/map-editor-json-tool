@@ -6,7 +6,7 @@ order: 3
 
 ## Hva den gjør
 
-Knappen **Historie** i verktøylinjen legger til en komplett, sammenhengende historie i kartet ditt: en kjede av oppdrag, dialogene som forteller den, og tellerne som husker hva spilleren valgte. Du peker på steder på kartet ditt og velger en tone; teksten skrives for deg. Alt den lager er helt vanlige oppdrag, tellere og dialoger, så du kan åpne og endre hva som helst av det etterpå som om du hadde skrevet det selv.
+**Legg til fra mal** → **Historie** i verktøylinjen legger til en komplett, sammenhengende historie i kartet ditt: en kjede av oppdrag, dialogene som forteller den, og tellerne som husker hva spilleren valgte. Du peker på steder på kartet ditt og velger en tone; teksten skrives for deg. Alt den lager er helt vanlige oppdrag, tellere og dialoger, så du kan åpne og endre hva som helst av det etterpå som om du hadde skrevet det selv.
 
 Ett angre fjerner historiens oppdrag og tellere. Dialogene og tekstene deres blir værende i prosjektet, så fjern dem fra Dialoger-listen hvis du ikke vil ha dem.
 

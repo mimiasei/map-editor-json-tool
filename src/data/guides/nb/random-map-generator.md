@@ -6,7 +6,7 @@ order: 1
 
 ## Åpne den {#open}
 
-Klikk på **Generer tilfeldig kart** (Ctrl+Alt+R). Velg **Kartnavn**, **Størrelse** og **Spillere**, og så **Generer**.
+Åpne pilen ved siden av **Nytt kart** og klikk på **Generer tilfeldig kart** (Ctrl+Alt+R). Velg **Kartnavn**, **Størrelse** og **Spillere**, og så **Generer**.
 
 ## Klassisk eller Avansert {#modes}
 
@@ -87,7 +87,7 @@ Samme **Seed** gir samme kart. **Trekk ny seed** velger en ny. Du kan skrive inn
 
 **Åpne kart** laster kartet i kartrutenettet. **Generer på nytt** kaster om med de samme innstillingene. **Lagre mal…** og **Last inn mal…** tar vare på innstillingene dine.
 
-Sjekk resultatet med **Valider** og **Rettferdighet**.
+Sjekk resultatet med **Sjekk kartet** (fanene **Valider** og **Rettferdighet**).
 
 ## Legg til på et eksisterende kart {#generate-on-map}
 

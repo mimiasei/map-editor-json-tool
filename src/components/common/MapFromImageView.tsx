@@ -18,7 +18,7 @@ import { createMapFromMask, createMapWith } from '@/lib/create-map'
 import { readDetailMap } from '@/lib/map-grid/image-legend'
 import { paintLegend, paintedRaster } from '@/lib/map-grid/image-fill'
 import { deriveZones, zoneInputFromDetailMap } from '@/lib/rmg/image-zones'
-import { buildMapFromImage } from '@/lib/rmg/map-from-image'
+import { buildMapFromImage, openMapEdits, openMapScenery } from '@/lib/rmg/map-from-image'
 import { addPlanCities } from '@/lib/rmg/plan-cities'
 import { pictureFromRgba } from '@/lib/rmg/plan-picture'
 import { createSeededRng } from '@/lib/rmg/seeded-rng'
@@ -29,6 +29,7 @@ import { logError, logInfo } from '@/lib/logger'
 import { useBackgroundImageStore } from '@/store/useBackgroundImageStore'
 import { useCatalogStore } from '@/store/useCatalogStore'
 import { useMapDocumentStore } from '@/store/useMapDocumentStore'
+import { useMapContextStore } from '@/store/useMapContextStore'
 import { usePendingPlanStore } from '@/store/usePendingPlanStore'
 import { useRegionHintsStore, REGION_FOREST, REGION_MOUNTAIN } from '@/store/useRegionHintsStore'
 
@@ -37,11 +38,13 @@ interface Props {
   onClose: () => void
   /** Called after the map is created and loaded, same shape as opening one. */
   onCreated: (result: { name: string; warnings: string[] }) => void
+  /** The picture was painted onto the open map: leave this view for the map. */
+  onPaintedOnMap: () => void
 }
 
 const K = 'common.mapFromImageDialog'
 
-export default function MapFromImageView({ onClose, onCreated }: Props) {
+export default function MapFromImageView({ onClose, onCreated, onPaintedOnMap }: Props) {
   const { t } = useTranslation()
   const p = usePictureSession()
   const catalog = useCatalogStore((st) => st.catalog)
@@ -79,6 +82,42 @@ export default function MapFromImageView({ onClose, onCreated }: Props) {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [creating, onClose])
+
+  // With a map open, the picture can also be painted onto it (land biomes and water). The map's size is the one the picture is read at.
+  const openContext = useMapContextStore((st) => st.context)
+  const sizeMatches = !!openContext && openContext.sizeX === p.size.sizeX && openContext.sizeZ === p.size.sizeZ
+  const handlePaintOnMap = () => {
+    if (!openContext || !p.mask || !p.image || !p.layer || !catalog) return
+    setError(null)
+    try {
+      const { sizeX, sizeZ } = openContext
+      const water = new Uint8Array(sizeX * sizeZ)
+      for (let z = 0; z < sizeZ; z++) for (let x = 0; x < sizeX; x++) water[(sizeZ - 1 - z) * sizeX + x] = p.mask.water[z * sizeX + x] ? 1 : 0
+      const raster = paintedRaster({ layer: p.layer, layerWidth: p.image.width, layerHeight: p.image.height, water, sizeX, sizeZ, baseBiome: p.baseBiome })
+      const detail = readDetailMap(sizeX, sizeZ, raster, paintLegend(), { sizeX, sizeZ })
+      const edits = openMapEdits(detail, p.baseBiome, p.painted)
+      // Cities, trees and mountains for the picture's city, forest and mountain fills, read against the map as it is before the edits below.
+      const scenery = openMapScenery({ detail, context: openContext, catalog, defaultBiome: p.baseBiome, rng: createSeededRng(Math.floor(Math.random() * 2 ** 31)) })
+      // One undo step for the whole picture.
+      useMapDocumentStore.getState().applyEditsAsOne((apply) => {
+        if (edits.terrain.length > 0) apply({ kind: 'paintTerrain', changes: edits.terrain })
+        if (edits.levels.length > 0) {
+          apply({ kind: 'paintLevel', changes: edits.levels })
+          apply({ kind: 'paintWater', changes: edits.water })
+        }
+        for (const c of scenery.cities) {
+          const id = apply({ kind: 'addObject', entityType: 0, sid: c.sid, node: c.node })
+          if (id !== undefined && c.factionSid) apply(c.sid === 'city-spawner' ? { kind: 'setCityFaction', entityType: 0, entityId: id, factionSid: c.factionSid } : { kind: 'setRandomCityFaction', entityType: 0, entityId: id, factionSid: c.factionSid })
+        }
+        if (scenery.objects.length > 0) apply({ kind: 'paintObjects', additions: scenery.objects, deletions: [] })
+      })
+      logInfo(`Painted a picture onto the open map (${sizeX}x${sizeZ}): ${edits.terrain.length} terrain tiles, ${edits.levels.length} water tiles, ${scenery.report.cities} cities (${scenery.report.skippedCities} skipped), ${scenery.report.trees} trees, ${scenery.report.mountains} mountains`)
+      onPaintedOnMap()
+    } catch (e) {
+      logError(`Failed to paint a picture onto the open map: ${e instanceof Error ? e.message : String(e)}`)
+      setError(e instanceof Error ? e.message : String(e))
+    }
+  }
 
   /** `skipAsk`: the player already answered "create without a plan". */
   const handleCreate = async (skipAsk = false) => {
@@ -234,6 +273,12 @@ export default function MapFromImageView({ onClose, onCreated }: Props) {
         </div>
         <div className="flex items-center gap-2">
           <Button variant="outline" className="h-10 bg-card px-5" onClick={onClose} disabled={creating}>{t('shared.cancel')}</Button>
+          {view === 'setup' && openContext && (
+            <Button variant="outline" className="h-10 bg-card px-5" onClick={handlePaintOnMap} disabled={creating || !sizeMatches || !p.mask || !catalog}
+              title={sizeMatches ? t(`${K}.paintOnMapHint`) : t(`${K}.paintOnMapSize`, { size: `${openContext.sizeX} × ${openContext.sizeZ}` })}>
+              {t(`${K}.paintOnMap`)}
+            </Button>
+          )}
           {view === 'describe' ? (
             <>
               {!s.text.trim() && <Button variant="outline" className="h-10 bg-card px-5" onClick={() => setView('setup')}>{t(`${K}.skipDescription`)}</Button>}

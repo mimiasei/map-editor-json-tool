@@ -28,7 +28,7 @@ export const TOURS: Record<TourId, TourStep[]> = {
     { key: 'validate', targets: ['[data-tour="validate"]'], advance: 'click' },
   ],
   generate: [
-    { key: 'randomMap', targets: ['[data-tour="random-map"]'], advance: 'click' },
+    { key: 'randomMap', targets: ['[data-tour="random-map"]', '[data-tour="new-map-more"]'], advance: 'click' },
     { key: 'sizePlayers', targets: ['[data-tour="rmg-size-players"]'], advance: 'next' },
     { key: 'generate', targets: ['[data-tour="rmg-generate"]'], advance: 'click' },
     { key: 'openMap', targets: ['[data-tour="rmg-open"]'], advance: 'click' },

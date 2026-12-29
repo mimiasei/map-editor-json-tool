@@ -10,7 +10,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Switch } from '@/components/ui/switch'
 import { Slider } from '@/components/ui/slider'
 import { useSelectBarStore } from '@/store/useSelectBarStore'
-import { ChevronDown, ChevronRight, ClipboardCopy, ClipboardPaste, FlipHorizontal,Droplets, Freehand, Loader2, RectSelect, Repeat, RotateCw, Sparkles, SquareDashed, Trash2, Clean, Layers, Percent, X } from '@/components/ui/icons'
+import { ChevronDown, ChevronRight, ClipboardCopy, ClipboardPaste, FlipHorizontal,Droplets, Freehand, Loader2, RectSelect, Repeat, RotateCw, Sparkles, SquareDashed, Trash2, Clean, Layers, X } from '@/components/ui/icons'
 import ToolButton from './ToolButton'
 import { LayerChip } from './LayerChip'
 import { PrefabPreview } from './PrefabPreview'
@@ -19,7 +19,7 @@ import { prefabLayerKeys } from '@/lib/map-grid/prefab-preview'
 import type { ObjectClipboard } from '@/lib/map-grid/clipboard'
 
 /** The Select actions that work on a selection or area; the repeat key (T) runs the last one used again. */
-export type RepeatAction = 'fill' | 'beautify' | 'copy' | 'turn' | 'scale'
+export type RepeatAction = 'fill' | 'beautify' | 'copy' | 'turn'
 
 interface Props {
   mode: 'select' | 'paste'
@@ -30,8 +30,6 @@ interface Props {
   clipboard: ObjectClipboard | null
   /** The library prefab being pasted, when it came from the library. */
   pasteName: string | null
-  /** The selection holds encounters the scaler can work on. */
-  canScale: boolean
   deleteConfirming: boolean
   shape: 'rectangle' | 'lasso'
   onShape: (shape: 'rectangle' | 'lasso') => void
@@ -62,18 +60,18 @@ interface Props {
   onCancelPaste: () => void
   onFlip: () => void
   onTurn: () => void
-  onScale: () => void
   onClearSelection: () => void
   onDeleteConfirm: () => void
   onDeleteCancel: () => void
   /** The last thing the Select tool had to say (a library note, the result of Fill area). */
   note: string | null
+  onDismissNote: () => void
 }
 
 function Group({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-1">
-      <span className="px-1 text-[9px] font-semibold uppercase tracking-wider text-muted-foreground">{label}</span>
+      <span className="px-1 text-[9px] font-semibold uppercase leading-[11px] tracking-wider text-muted-foreground">{label}</span>
       <div className="flex items-center gap-0.5">{children}</div>
     </div>
   )
@@ -87,8 +85,6 @@ export default function SelectionToolRow(p: Props) {
   const none = p.selectedCount === 0
   const dot = (a: RepeatAction, icon: ReactNode) => (p.repeatAction === a ? <span className="relative inline-flex">{icon}<span className="absolute -right-1.5 -top-1 h-1.5 w-1.5 rounded-full bg-primary" aria-hidden /></span> : icon)
   const allLayers = COPY_LAYER_KEYS.every((k) => p.copyLayers[k])
-  const tileLayerOn = COPY_LAYER_KEYS.some((k) => k !== 'objects' && p.copyLayers[k])
-  const needsArea = tileLayerOn && p.areaCount === 0
   const stripHidden = useSelectBarStore((s) => s.copyStripHidden)
   const setStripHidden = useSelectBarStore((s) => s.setCopyStripHidden)
   const onLayers = COPY_LAYER_KEYS.filter((k) => p.copyLayers[k])
@@ -96,7 +92,7 @@ export default function SelectionToolRow(p: Props) {
   if (p.mode === 'paste') {
     const clip = p.clipboard
     return (
-      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-2 py-2" data-nodrag>
+      <div className="sel-bar flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-2 py-2" data-nodrag>
         {clip && <div className="flex h-12 w-14 shrink-0 items-center justify-center overflow-hidden rounded-md bg-muted/40"><PrefabPreview clip={clip} box={48} /></div>}
         <div className="min-w-0">
           <p className="truncate text-xs font-semibold">{p.pasteName ? t('mapGrid.mapGridDialog.copy.pastingNamed', { name: p.pasteName }) : c('pastingCopy')}</p>
@@ -123,7 +119,7 @@ export default function SelectionToolRow(p: Props) {
   }
 
   return (
-    <div className="flex min-w-0 flex-1 flex-col gap-2 py-2" data-nodrag>
+    <div className="sel-bar flex min-w-0 flex-1 flex-col gap-2 py-2" data-nodrag>
       <div className="flex flex-wrap items-end gap-x-3 gap-y-2">
         <Group label={c('groupShape')}>
           <div className="flex gap-0.5 rounded-lg bg-muted p-0.5">
@@ -137,7 +133,7 @@ export default function SelectionToolRow(p: Props) {
                 className={`flex h-7 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-colors ${p.shape === s ? 'bg-background text-foreground shadow-sm ring-1 ring-primary/40' : 'text-muted-foreground hover:text-foreground'}`}
               >
                 {s === 'rectangle' ? <RectSelect className="h-3.5 w-3.5" /> : <Freehand className="h-3.5 w-3.5" />}
-                {c(s === 'rectangle' ? 'shapeRectangle' : 'shapeLasso')}
+                <span className="tb-text">{c(s === 'rectangle' ? 'shapeRectangle' : 'shapeLasso')}</span>
               </button>
             ))}
           </div>
@@ -146,14 +142,13 @@ export default function SelectionToolRow(p: Props) {
         <Group label={c('groupSelection')}>
           <ToolButton icon={<Repeat />} text={c('invertArea')} label={c('invertArea')} hotkeyId="gridInvertSelection" onClick={p.onInvertArea} />
           <ToolButton icon={<SquareDashed className={p.areaCount > 0 ? 'text-primary' : ''} />} text={c('deselectArea')} label={c('deselectArea')} hotkeyId="gridDeselect" disabled={p.areaCount === 0} onClick={p.onDeselectArea} />
-          <ToolButton icon={<X />} text={c('clearSelection')} label={c('clearSelection')} title={`${c('clearSelection')} (Esc)`} disabled={none} onClick={p.onClearSelection} />
+          <ToolButton icon={<X />} text={c('clear')} label={c('clearSelection')} title={`${c('clearSelection')} (Esc)`} disabled={none} onClick={p.onClearSelection} />
         </Group>
         <Divider />
         <Group label={c('groupClipboard')}>
           <ToolButton icon={dot('copy', <ClipboardCopy />)} text={c('copy')} label={c('copy')} hotkeyId="gridCopy" title={c('copyTitle')} disabled={none && p.areaCount === 0} onClick={p.onCopy} />
           <ToolButton icon={<ClipboardPaste />} text={c('paste')} label={c('paste')} hotkeyId="gridPaste" title={c('pasteTitle')} disabled={!p.hasClipboard} onClick={p.onPaste} />
           {p.canEdit && <ToolButton icon={dot('turn', <RotateCw />)} text={c('turn')} label={c('turn')} hotkeyId="gridRotate" title={c('rotateTitle')} disabled={none} onClick={p.onTurn} />}
-          {p.canEdit && p.canScale && <ToolButton icon={dot('scale', <Percent />)} text={c('scale')} label={c('scale')} onClick={p.onScale} />}
         </Group>
         <Divider />
         <Group label={c('groupLibrary')}>{p.prefabs}</Group>
@@ -194,28 +189,25 @@ export default function SelectionToolRow(p: Props) {
             </Group>
           </>
         )}
-        <div className="ml-auto flex items-center gap-2 rounded-lg bg-muted px-3 py-1.5 text-xs" title={c('summaryTitle')}>
-          <span className="text-muted-foreground">{c('summaryObjects')}</span><span className="font-semibold tabular-nums">{p.selectedCount}</span>
-          <span className="text-muted-foreground" aria-hidden>·</span>
-          <span className="text-muted-foreground">{c('summaryTiles')}</span><span className="font-semibold tabular-nums">{p.areaCount}</span>
-        </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-card px-3 py-2">
+      {/* The result line of the last action ("Pasted 25; 0 blocked…") sits beside the folded What to copy bar and is hidden while it is open. */}
+      <div className="flex min-w-0 items-center gap-3">
+      <div className={`flex flex-wrap items-center rounded-xl border border-border bg-card px-3 ${stripHidden ? 'w-fit max-w-full gap-3 py-1' : 'min-w-0 flex-1 gap-2 py-2'}`}>
         <button
           type="button"
-          className="flex items-center gap-2 rounded-md text-xs font-semibold hover:text-primary"
+          className={`flex items-center gap-2 rounded-md font-semibold hover:text-primary ${stripHidden ? 'text-[10px]' : 'text-xs'}`}
           aria-expanded={!stripHidden}
           title={c(stripHidden ? 'stripShow' : 'stripHide')}
           onClick={() => setStripHidden(!stripHidden)}
         >
-          {stripHidden ? <ChevronRight className="h-4 w-4 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 text-muted-foreground" />}
-          <Layers className="h-4 w-4 text-muted-foreground" />
+          {stripHidden ? <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 text-muted-foreground" />}
+          <Layers className={stripHidden ? 'h-3.5 w-3.5 text-muted-foreground' : 'h-4 w-4 text-muted-foreground'} />
           {c('whatToCopy')}
         </button>
         {stripHidden ? (
           // One line that still says what a copy will take, so folding the strip never hides a setting you forgot about.
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px]">
             {onLayers.length === 0 && <span className="text-muted-foreground">{c('copyNothing')}</span>}
             {onLayers.map((key) => (
               <span key={key} className={`inline-flex items-center gap-1.5 ${key !== 'objects' && p.areaCount === 0 ? 'opacity-50' : ''}`}>
@@ -264,9 +256,15 @@ export default function SelectionToolRow(p: Props) {
           </div>
         )}
       </div>
-      {((needsArea && !stripHidden) || p.note) && (
-        <p className="truncate text-[11px] text-muted-foreground" title={p.note ?? undefined}>{p.note ?? c('layerNeedsAreaNote')}</p>
+      {stripHidden && p.note && (
+        <div className="flex min-w-0 items-center gap-1">
+          <span className="min-w-0 truncate text-[11px] text-muted-foreground" title={p.note}>{p.note}</span>
+          <button type="button" className="shrink-0 rounded p-0.5 text-muted-foreground hover:bg-secondary hover:text-foreground" title={t('ui.close')} aria-label={t('ui.close')} onClick={p.onDismissNote}>
+            <X className="h-3 w-3" />
+          </button>
+        </div>
       )}
+      </div>
     </div>
   )
 }

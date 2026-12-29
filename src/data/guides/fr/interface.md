@@ -16,8 +16,8 @@ Si vous fermez la carte avec son X, **Retour à la carte** la rouvre. La carte r
 
 ## Barre d'outils {#toolbar}
 
-- Vue Carte : **Nouvelle carte**, **Générer une carte aléatoire**, **Importer une carte H3…**, **Équité**, **Générer sur la carte**, **Valider**.
-- Les deux vues : **Statistiques**, **Guides**, **Base de données du jeu**, **Plus**, annuler et rétablir, recherche (Ctrl+K).
+- Vue Carte : **Nouvelle carte** (sa flèche liste **Générer une carte aléatoire**, **Configuration de carte IA** et **Importer une carte H3…**), **Ajouter depuis un modèle**, **Générer sur la carte**, **Vérifier la carte**.
+- Les deux vues : **Vérifier la carte**, **Paramètres**, **Guides**, **Base de données du jeu**, **Plus**, annuler et rétablir, recherche (Ctrl+K).
 - **Plus** contient **Tutoriels**, **Localisation**, **Exporter le ZIP**, **Données du jeu** et **Correspondance des objets H3**.
 
 ## Annuler {#undo}

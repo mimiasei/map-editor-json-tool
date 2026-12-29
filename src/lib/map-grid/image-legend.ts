@@ -53,43 +53,8 @@ export interface DetailMap {
 export const SNAP_TOLERANCE = 48
 /** A city blob needs at least this many pixels; smaller ones are specks. */
 export const MIN_CITY_PIXELS = 9
-/** A colour goes into a suggested legend when it covers at least this share of the pixels, or is exactly a default-legend colour found in at least
- *  `MIN_CITY_PIXELS` pixels (a city dot is far below the share: 7 dots were 0.11% of the sample). */
-const LEGEND_MIN_SHARE = 0.002
-
-/** First guesses at what a colour means: the colours of the sample image the design was checked on, plus colours for player cities 2-8 and neutral cities. */
-const DEFAULT_LEGEND: LegendEntry[] = [
-  { rgb: [0x00, 0x65, 0xff], meaning: { kind: 'water' } },
-  { rgb: [0xc7, 0x79, 0x00], meaning: { kind: 'biome', biomeId: 1 } },
-  { rgb: [0xfb, 0xff, 0x00], meaning: { kind: 'biome', biomeId: 2 } },
-  { rgb: [0xff, 0xff, 0xff], meaning: { kind: 'biome', biomeId: 4 } },
-  { rgb: [0x00, 0x00, 0x00], meaning: { kind: 'biome', biomeId: 6 } },
-  { rgb: [0x1f, 0x79, 0x00], meaning: { kind: 'forest' } },
-  { rgb: [0x6c, 0x6c, 0x6c], meaning: { kind: 'mountain' } },
-  { rgb: [0xf5, 0x00, 0xff], meaning: { kind: 'city', owner: null } },
-  ...([[0xff, 0x00, 0x00], [0x00, 0xff, 0xff], [0x80, 0x00, 0xff], [0xff, 0x80, 0xc0], [0x00, 0xff, 0x00], [0x80, 0x00, 0x00], [0x00, 0x80, 0x80]] as const).map(
-    (rgb, i): LegendEntry => ({ rgb, meaning: { kind: 'city', owner: i + 2 } })),
-  { rgb: [0xa0, 0xff, 0xa0], meaning: { kind: 'city', owner: 'neutral' } },
-]
 
 const distance = (a: readonly number[], b: readonly number[]) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])
-
-/** The colours of an image worth putting in the legend, each with a first guess at its meaning from the default legend (an unrecognised colour is `ignore`). */
-export function suggestLegend(width: number, height: number, rgba: Uint8ClampedArray): LegendEntry[] {
-  const counts = new Map<number, number>()
-  for (let i = 0; i < width * height; i++) {
-    const key = (rgba[i * 4] << 16) | (rgba[i * 4 + 1] << 8) | rgba[i * 4 + 2]
-    counts.set(key, (counts.get(key) ?? 0) + 1)
-  }
-  const out: LegendEntry[] = []
-  for (const [key, count] of [...counts].sort((a, b) => b[1] - a[1])) {
-    const rgb = [key >> 16, (key >> 8) & 255, key & 255] as const
-    const known = DEFAULT_LEGEND.find((d) => distance(d.rgb, rgb) === 0)
-    if (count / (width * height) < LEGEND_MIN_SHARE && !(known && count >= MIN_CITY_PIXELS)) continue
-    out.push({ rgb, meaning: known?.meaning ?? { kind: 'ignore' } })
-  }
-  return out
-}
 
 export function readDetailMap(width: number, height: number, rgba: Uint8ClampedArray, legend: LegendEntry[], size: number | { sizeX: number; sizeZ: number }): DetailMap {
   const sizeX = typeof size === 'number' ? size : size.sizeX

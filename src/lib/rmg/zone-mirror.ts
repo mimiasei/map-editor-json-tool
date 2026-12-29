@@ -54,13 +54,6 @@ export function footprintForRotation(template: FootprintTemplate | undefined, an
   return computeFootprintTiles(template, anchorX, anchorZ, rotation)
 }
 
-/** `layer` with every right-half tile replaced by the mirror of its left-half tile. */
-export function mirrorLayerInPlace<T>(layer: T[], sizeX: number): void {
-  for (let node = 0; node < layer.length; node++) {
-    if (!isLeftNode(node, sizeX)) layer[node] = layer[mirrorNode(node, sizeX)]
-  }
-}
-
 /** Changes confined to the left half, plus their mirror images. */
 export function mirrorChanges<T extends { node: number }>(changes: T[], sizeX: number): T[] {
   const left = changes.filter((c) => isLeftNode(c.node, sizeX))

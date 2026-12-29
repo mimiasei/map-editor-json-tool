@@ -115,6 +115,3 @@ export const ADDITION_OPTIONS: { id: string; label: string; description: string 
   { id: 'combined', label: 'Combined', description: 'Reapplying both refreshes duration and stacks values (rare, confirmed on a handful of real buffs).' },
   { id: 'save_old', label: 'Keep original', description: 'Reapplying this buff is ignored — the original instance is kept unchanged (rare).' },
 ]
-
-// ── immunities[].type — exhaustive across all real buffs ─────────────────────
-export const IMMUNITY_TYPE_OPTIONS = ['mechanic', 'effect', 'magic_level', 'ability_rank', 'damage']

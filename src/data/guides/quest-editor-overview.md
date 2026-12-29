@@ -10,6 +10,8 @@ Click **Quests** (or press Q). The sidebar lists your quests, subquests, trigger
 
 ## Start from something {#start}
 
+**Add from template** opens a small gallery:
+
 - **Template**: a ready quest pattern.
 - **Script Templates**: scripting for classic H3 objects Olden Era lacks.
 - **Story**: a ready-made or custom story with quests, dialogs and choices.
@@ -17,7 +19,7 @@ Click **Quests** (or press Q). The sidebar lists your quests, subquests, trigger
 
 ## Check and publish {#check}
 
-**Validate** checks your quests. **Event Timeline** and the **Quest Flow Diagram** show how they connect. **Publish** puts everything into the game (see [Save and publish](guide:save-and-publish)).
+**Check map** checks your quests. **Quest overview** shows how they connect, as an **Event Timeline** and a **Quest Flow Diagram** on two tabs. **Publish** puts everything into the game (see [Save and publish](guide:save-and-publish)).
 
 ## Quest guides {#guides}
 
@@ -40,4 +42,4 @@ Click **Quests** (or press Q). The sidebar lists your quests, subquests, trigger
 
 ## Statistics {#stats}
 
-**Statistics** opens **Map Statistics**: counts of quests, triggers, actions, conditions, counters and interruptions, a complexity score per quest (subquests ×0.5 + triggers + actions + conditions ×0.5) and facts about the map. Click a quest to jump to it.
+**Check map** → **Statistics** opens **Map Statistics**: counts of quests, triggers, actions, conditions, counters and interruptions, a complexity score per quest (subquests ×0.5 + triggers + actions + conditions ×0.5) and facts about the map. Click a quest to jump to it.

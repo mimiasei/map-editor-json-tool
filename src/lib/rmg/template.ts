@@ -9,8 +9,6 @@
 // `buildZoneGraph`'s own fixed ring) — tracked as a future milestone item,
 // not attempted here.
 
-import { createSeededRng } from './seeded-rng'
-import type { GenerateRandomMapOptions } from './generate-random-map'
 import type { BoundaryGuardStrength } from './zone-boundary'
 import type { BiomeId } from '@/lib/map-grid/terrain-colors'
 import { INTERACTABLE_COMMON_SIDS, INTERACTABLE_UNCOMMON_SIDS, INTERACTABLE_RARE_SIDS } from './object-variety'
@@ -241,46 +239,6 @@ export const DEFAULT_TEMPLATE_OVERRIDES: Pick<RandomMapTemplate, 'waterContent' 
   decorationElevationDecayStrength: 0,
   mineGoldBiomeBiasStrength: 0,
   disabledInteractableSids: [],
-}
-
-export function templateToOptions(template: RandomMapTemplate): GenerateRandomMapOptions {
-  const { sizeX, sizeZ, playerCount, playerSpawnerSid, waterContent, waterChance, islandsIncludePlayerZones, islandLandRatio, hillChance, valleyChance, obstacleDensity, treasureDensity, objectVariety, usePortals, zoneJaggedness, zoneSpread, boundaryGuardStrength, squadDensity, roadWindingAmplitude, roadWindingWavelength, enabledBiomes, randomCityCount, contentCountLimits, stoneRoadChance, roadPointOfInterestChance, roadFullConnectivityChance, organicTerrainBlending, decorationRoadDecayStrength, decorationCoOccurrenceStrength, decorationElevationDecayStrength, mineGoldBiomeBiasStrength, disabledInteractableSids, seed } = template
-  return {
-    sizeX,
-    sizeZ,
-    playerCount,
-    playerSpawnerSid,
-    waterContent,
-    waterChance,
-    islandsIncludePlayerZones,
-    islandLandRatio,
-    hillChance,
-    valleyChance,
-    obstacleDensity,
-    treasureDensity,
-    objectVariety,
-    usePortals,
-    zoneJaggedness,
-    zoneSpread,
-    boundaryGuardStrength,
-    squadDensity,
-    roadWindingAmplitude,
-    roadWindingWavelength,
-    enabledBiomes,
-    randomCityCount,
-    contentCountLimits,
-    stoneRoadChance,
-    roadPointOfInterestChance,
-    roadFullConnectivityChance,
-    organicTerrainBlending,
-    decorationRoadDecayStrength,
-    decorationCoOccurrenceStrength,
-    decorationElevationDecayStrength,
-    mineGoldBiomeBiasStrength,
-    disabledInteractableSids,
-    maxHeroes: template.maxHeroes,
-    rng: seed !== undefined ? createSeededRng(seed) : undefined,
-  }
 }
 
 /** Parses and validates a template JSON string (from `openFile()` —

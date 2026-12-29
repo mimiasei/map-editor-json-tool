@@ -25,11 +25,11 @@ Delete removes the selection. Ctrl+C copies, Ctrl+V pastes, X flips the pasted a
 
 ## Change a key {#rebind}
 
-**Keyboard shortcuts** on the start screen lists every action, with search. Pick an action to give it another key. Tools and the minimap have no key until you set one.
+**Keyboard shortcuts** (in **Settings**, or on the start screen) lists every action, with search. Pick an action to give it another key. Tools and the minimap have no key until you set one.
 
 ## Language and theme {#theme}
 
-The theme editor button in the toolbar sets the **Interface language**, colours and the light or dark theme.
+**Settings** in the toolbar has four tabs. **Appearance** sets the theme colours, font size and game skin. **Language** sets the **Interface language**. **Keyboard shortcuts** rebinds keys. **Text writer** holds the key for the text service (desktop app only). The sun or moon button switches between the light and dark theme.
 
 ## Grid settings {#grid-settings}
 
@@ -41,4 +41,4 @@ See [Map Grid basics](guide:map-grid-basics#settings).
 
 ## Game pictures {#thumbnails}
 
-**Extract Game Thumbnails** copies the game's icons from its install folder, so dropdowns show pictures. Load the game data first.
+**More** → **Game artwork…** lists the picture jobs. **Extract Thumbnails…** copies the game's icons from its install folder, so dropdowns show pictures; **Render Object Images…** draws the map objects; **Game skin** draws the interface with the game's own graphics. Load the game data first.

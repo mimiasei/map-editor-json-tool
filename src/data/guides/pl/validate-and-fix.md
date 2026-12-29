@@ -6,7 +6,7 @@ order: 1
 
 ## Sprawdź {#validate}
 
-Kliknij **Sprawdź**. Lista ma dwie części: problemy w twoich zadaniach i skryptach oraz **Rozmieszczenie na mapie i osiągalność**. Kliknij wiersz, aby zobaczyć go na mapie.
+Kliknij **Sprawdź mapę**. Karta **Sprawdź** ma dwie części: problemy w twoich zadaniach i skryptach oraz **Rozmieszczenie na mapie i osiągalność**. Kliknij wiersz, aby zobaczyć go na mapie.
 
 ## Co znajduje kontrola mapy {#checks}
 
@@ -29,8 +29,8 @@ Przycisk **Przełącz nakładkę zablokowanych pól** pokazuje zablokowane pola 
 
 ## Uczciwość {#fairness}
 
-**Uczciwość** ocenia, jak wyrównane są obszary graczy. Potrzebuje **Obszary graczy** (zobacz [Strefy i obszary graczy](guide:zones-player-areas)). **Wyrównaj…** proponuje zmiany.
+Karta **Uczciwość** ocenia, jak wyrównane są obszary graczy. Potrzebuje **Obszary graczy** (zobacz [Strefy i obszary graczy](guide:zones-player-areas)). **Wyrównaj…** proponuje zmiany.
 
 ## Przed grą {#before}
 
-Sprawdź pokazuje problemy, które widzi edytor. To, czy gra przyjmie mapę, jest nieprzetestowane, dopóki w nią nie zagrasz.
+Sprawdź mapę pokazuje problemy, które widzi edytor. To, czy gra przyjmie mapę, jest nieprzetestowane, dopóki w nią nie zagrasz.
