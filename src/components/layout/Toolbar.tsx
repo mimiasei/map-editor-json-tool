@@ -1315,7 +1315,7 @@ export default function Toolbar({
       <Dialog open={checkOpen} onOpenChange={(o) => { setCheckOpen(o); if (!o) setOpenedBySave(false) }}>
         <DraggableDialogContent className="p-0 gap-0 overflow-hidden" defaultWidth={720} defaultHeight={640} minWidth={460} minHeight={360} storageKey="check-map" onCloseAutoFocus={(e) => e.preventDefault()}>
           <DraggableDialogDragHandle className="shrink-0 px-6 pt-4 pr-10">
-            <DialogTitle>{t('layout.toolbar.checkMap')}</DialogTitle>
+            <DialogTitle className="text-2xl">{t('layout.toolbar.checkMap')}</DialogTitle>
           </DraggableDialogDragHandle>
           <div role="tablist" className="flex shrink-0 items-center gap-1 border-b border-border px-6 pt-2" data-nodrag>
             {([['problems', t('layout.toolbar.validate'), ShieldCheck], ...(hasMap ? [['fairness', t('layout.toolbar.fairness'), BalanceScale]] : []), ['stats', t('layout.toolbar.statistics'), BarChart2]] as [CheckTab, string, AppIcon][]).map(([id, label, Icon]) => (
