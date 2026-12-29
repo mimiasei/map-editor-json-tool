@@ -48,6 +48,9 @@ const SIZE_PRESETS = ['64x64', '96x96', '128x128', '128x64', '192x192', '256x256
 /** The longest side of the preview shape, in px. */
 const PREVIEW_MAX_PX = 140
 
+/** Swatch colours here: the shared Snow blue (#c9e6fa) reads too blue in a large swatch, and it is tuned for the Map Grid, so only this dialog differs. */
+const SWATCH_COLORS: Record<BiomeId, string> = { ...BIOME_BASE_COLORS, 4: '#e8eef2' }
+
 const SECTION_LABEL = 'text-xs font-semibold uppercase tracking-wide text-muted-foreground'
 
 export default function NewMapDialog({ open, onOpenChange, onCreated }: Props) {
@@ -136,7 +139,7 @@ export default function NewMapDialog({ open, onOpenChange, onCreated }: Props) {
                       biomeId === b ? 'border-2 border-primary bg-accent font-semibold' : 'border-border bg-card font-medium hover:bg-accent/50',
                     )}
                   >
-                    <span className="inline-block h-4 w-4 rounded-full border border-black/15" style={{ backgroundColor: BIOME_BASE_COLORS[b] }} />
+                    <span className="inline-block h-4 w-4 rounded-full border border-black/15" style={{ backgroundColor: SWATCH_COLORS[b] }} />
                     {biomeName(b)}
                   </button>
                 ))}
@@ -149,7 +152,7 @@ export default function NewMapDialog({ open, onOpenChange, onCreated }: Props) {
             <div className="flex h-[170px] items-center justify-center rounded-lg bg-muted">
               <div
                 className="rounded-[3px] border border-black/20 shadow-md"
-                style={{ width: previewW, height: previewH, backgroundColor: BIOME_BASE_COLORS[biomeId] }}
+                style={{ width: previewW, height: previewH, backgroundColor: SWATCH_COLORS[biomeId] }}
               />
             </div>
             <div>
