@@ -39,10 +39,10 @@
     --scrollbar-thumb: 215 16% 65%;
 
     /* ── Column panel backgrounds (overridable by theme editor) ── */
-    --app-background: #7c919d;
-    --column-left:   #d8eff5;
-    --column-center: #bad8e5;
-    --column-right:  #a1c3dc;
+    --app-background: #637588;
+    --column-left:   #eaf0f6;
+    --column-center: #d6e0eb;
+    --column-right:  #c3d1df;
   }
 
   /* ── Dark theme ─────────────────────────────────────────────────────────── */

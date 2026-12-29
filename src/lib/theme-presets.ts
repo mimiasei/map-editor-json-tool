@@ -5,151 +5,63 @@ import type { ThemeColors, ThemeSettings } from '@/store/useThemeSettingsStore'
 // imports PRESET_THEMES from here.
 const PRESET_FONT_SIZE = 14
 
-// ─── Color math ─────────────────────────────────────────────────────────────
-// Numeric HSL helpers, distinct from hexToHsl() in useApplyThemeSettings.ts
-// (which returns a CSS "H S% L%" string for shadcn variables, not numbers).
+// Hand-picked, not derived. Each theme was checked against the colours light mode does not theme (text #181c25,
+// white toolbar/cards, white on primary): text on every column >= 9.8:1, white on primary >= 6.2:1, primary against
+// every column >= 3.9:1, columns against the frame >= 3.5:1. Muted text (--muted-foreground, not themed) was
+// checked as #434f60 (hsl 215 18% 32%), not the current 215 16% 42%, which gives only ~3.4:1 on the right column.
+// Columns step lighter -> darker left to right; appBackground is the frame seen between the panels.
+// Light mode only: dark mode and the Game skin ignore these.
 
-function hexToHsl01(hex: string): { h: number; s: number; l: number } {
-  const clean = hex.replace(/^#/, '')
-  const r = parseInt(clean.slice(0, 2), 16) / 255
-  const g = parseInt(clean.slice(2, 4), 16) / 255
-  const b = parseInt(clean.slice(4, 6), 16) / 255
+export type PresetCategory = 'Monochrome' | 'Analogous' | 'Complementary' | 'Split-complementary' | 'Triadic' | 'Warm & cool'
 
-  const max = Math.max(r, g, b)
-  const min = Math.min(r, g, b)
-  const l = (max + min) / 2
+export const PRESET_CATEGORY_ORDER: PresetCategory[] = ['Monochrome', 'Analogous', 'Complementary', 'Split-complementary', 'Triadic', 'Warm & cool']
 
-  if (max === min) return { h: 0, s: 0, l }
-
-  const d = max - min
-  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min)
-
-  let h: number
-  switch (max) {
-    case r: h = ((g - b) / d + (g < b ? 6 : 0)) / 6; break
-    case g: h = ((b - r) / d + 2) / 6; break
-    default: h = ((r - g) / d + 4) / 6
-  }
-
-  return { h, s, l }
-}
-
-function hslToHex(h: number, s: number, l: number): string {
-  const toChannel = (n: number) => {
-    const k = (n + h * 12) % 12
-    const a = s * Math.min(l, 1 - l)
-    const c = l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1))
-    return Math.round(c * 255)
-  }
-  const toHex = (n: number) => n.toString(16).padStart(2, '0')
-  return `#${toHex(toChannel(0))}${toHex(toChannel(8))}${toHex(toChannel(4))}`
-}
-
-/** Blends a color toward white by `ratio` (0 = unchanged, 1 = pure white). */
-function mixWithWhite(hex: string, ratio: number): string {
-  const { h, s, l } = hexToHsl01(hex)
-  return hslToHex(h, s, l + (1 - l) * ratio)
-}
-
-// ─── Palette → ThemeColors derivation ──────────────────────────────────────
-//
-// Only 4 source colors exist per palette but ThemeColors has 8 fields, so the
-// other 4 are computed rather than hand-picked. Priority (per product
-// requirement): the app background must be the darkest of the 4 palette
-// colors, and the 3 remaining colors become the column backgrounds, graduated
-// light-to-dark left-to-right to match the shipped Default Light theme.
-export function deriveThemeColors(hexes: readonly [string, string, string, string]): ThemeColors {
-  // Ascending by lightness: darkest -> appBackground, then the remaining 3
-  // graduate lightest-to-darkest across columnLeft -> columnCenter -> columnRight,
-  // matching the shipped Default Light theme.
-  const sorted = [...hexes].sort((a, b) => hexToHsl01(a).l - hexToHsl01(b).l)
-  const [appBackground, columnRight, columnCenter, columnLeft] = sorted
-
-  // appBackground + the 3 columns already consume all 4 source colors, so
-  // reusing one of them as-is for `primary` would always exactly duplicate a
-  // surface it sits next to. Instead take the hue of the palette's most
-  // saturated color and push it to a punchier, button-appropriate lightness —
-  // a computed accent rather than a fourth reused raw value.
-  const mostSaturatedHex = [...hexes].sort((a, b) => hexToHsl01(b).s - hexToHsl01(a).s)[0]
-  const { h: primaryHue, s: primarySaturation } = hexToHsl01(mostSaturatedHex)
-  const primary = hslToHex(primaryHue, Math.min(Math.max(primarySaturation, 0.55), 0.95), 0.4)
-
-  return {
-    appBackground,
-    background: mixWithWhite(columnLeft, 0.5),
-    columnLeft,
-    columnCenter,
-    columnRight,
-    popover: '#ffffff',
-    primary,
-    secondary: mixWithWhite(appBackground, 0.8),
-  }
-}
-
-// ─── Source palettes ────────────────────────────────────────────────────────
-// Curated from colorhunt.co/palettes/{popular,pastel,vintage,nature,light},
-// 3 per category. Hex order as listed on Color Hunt (not pre-sorted).
-
-export type PresetCategory = 'Popular' | 'Pastel' | 'Vintage' | 'Nature' | 'Light' | 'Factions' | 'Terrain' | 'Relics & Artifacts'
-
-interface PaletteSource {
+interface PresetSource {
   id: string
   name: string
   category: PresetCategory
-  hexes: readonly [string, string, string, string]
+  colors: ThemeColors
 }
 
-const PALETTE_SOURCES: PaletteSource[] = [
-  // Popular
-  { id: 'coral-reef', name: 'Coral Reef', category: 'Popular', hexes: ['#67A2C5', '#9BCEC1', '#FFEBD3', '#FFB6A6'] },
-  { id: 'autumn-harbor', name: 'Autumn Harbor', category: 'Popular', hexes: ['#457B9D', '#F4D35E', '#E63946', '#8B1E2D'] },
-  { id: 'cerulean-pop', name: 'Cerulean Pop', category: 'Popular', hexes: ['#97DDE9', '#5FACD3', '#525EA7', '#FFC349'] },
-  // Pastel
-  { id: 'lavender-mist', name: 'Lavender Mist', category: 'Pastel', hexes: ['#D9F9DF', '#AEE2FF', '#B5BAFF', '#9FA1FF'] },
-  { id: 'dusty-plum', name: 'Dusty Plum', category: 'Pastel', hexes: ['#FFDAB3', '#C8AAAA', '#9F8383', '#574964'] },
-  { id: 'blush-garden', name: 'Blush Garden', category: 'Pastel', hexes: ['#F6FFDC', '#DAF9DE', '#CFECF3', '#F9B2D7'] },
-  // Vintage
-  { id: 'aged-parchment', name: 'Aged Parchment', category: 'Vintage', hexes: ['#4E220F', '#9D6638', '#B0BA99', '#F7F1DE'] },
-  { id: 'antique-study', name: 'Antique Study', category: 'Vintage', hexes: ['#7B2525', '#BA6A4C', '#EEE0CC', '#607456'] },
-  { id: 'old-photograph', name: 'Old Photograph', category: 'Vintage', hexes: ['#202940', '#4B4038', '#9A8678', '#CAAA98'] },
-  // Nature
-  { id: 'forest-canopy', name: 'Forest Canopy', category: 'Nature', hexes: ['#273338', '#2B5748', '#618764', '#9CB080'] },
-  { id: 'olive-grove', name: 'Olive Grove', category: 'Nature', hexes: ['#40513B', '#628141', '#E5D9B6', '#E67E22'] },
-  { id: 'meadow-dew', name: 'Meadow Dew', category: 'Nature', hexes: ['#36656B', '#75B06F', '#DAD887', '#F0F8A4'] },
-  // Light
-  { id: 'powder-blue', name: 'Powder Blue', category: 'Light', hexes: ['#F9E8A2', '#B4E1EB', '#95BDD7', '#78A4CB'] },
-  { id: 'rosewater', name: 'Rosewater', category: 'Light', hexes: ['#FBEFEF', '#FFE2E2', '#F5CBCB', '#C5B3D3'] },
-  { id: 'cottage-blush', name: 'Cottage Blush', category: 'Light', hexes: ['#C0E1D2', '#E5EEE4', '#F6F4E8', '#DC9B9B'] },
-  // Popular
-{ id: 'parchment-scroll', name: 'Parchment Scroll', category: 'Popular', hexes: ['#EAE5D9', '#DFD9C8', '#D4CDB7', '#C9C2A6'] },
-{ id: 'foggy-outpost', name: 'Foggy Outpost', category: 'Popular', hexes: ['#E2E8F0', '#CBD5E1', '#94A3B8', '#E2E8F0'] },
-{ id: 'faded-stone', name: 'Faded Stone', category: 'Popular', hexes: ['#E5E5E5', '#D4D4D4', '#A3A3A3', '#E5E5E5'] },
+function c(
+  appBackground: string, background: string,
+  columnLeft: string, columnCenter: string, columnRight: string,
+  popover: string, primary: string, secondary: string,
+): ThemeColors {
+  return { appBackground, background, columnLeft, columnCenter, columnRight, popover, primary, secondary }
+}
 
-// Factions (Muted Archetypes)
-{ id: 'order-ivory', name: 'Order Ivory', category: 'Factions', hexes: ['#F7F4EB', '#EDE6D4', '#E3D8BD', '#D9CBA6'] },
-{ id: 'crypt-ash', name: 'Crypt Ash', category: 'Factions', hexes: ['#EAEAEA', '#DFE2E2', '#CCD1D1', '#BDC5C5'] },
-{ id: 'overlord-rust', name: 'Overlord Rust', category: 'Factions', hexes: ['#EBE6E4', '#DECFC9', '#D0B9AF', '#C2A395'] },
+// Nordic Mist is the default theme (id `default-light`), so it is exported separately and is not in PRESET_THEMES.
+export const NORDIC_MIST_COLORS: ThemeColors = c('#637588', '#f5f7fa', '#eaf0f6', '#d6e0eb', '#c3d1df', '#ffffff', '#21538c', '#e3e8ee')
 
-// Terrain (Low-Contrast Topography)
-{ id: 'wilted-steppe', name: 'Wilted Steppe', category: 'Terrain', hexes: ['#E2E7D9', '#CEE6C5', '#BED6B5', '#AEC6A5'] },
-{ id: 'dry-clay', name: 'Dry Clay', category: 'Terrain', hexes: ['#EADEC9', '#DECBA6', '#D2B883', '#C6A560'] },
-{ id: 'pale-taiga', name: 'Pale Taiga', category: 'Terrain', hexes: ['#E6ECEB', '#D2DFDE', '#BED2D1', '#AAC5C4'] },
+const PRESET_SOURCES: PresetSource[] = [
+  { id: 'slate-ink', name: 'Slate Ink', category: 'Monochrome', colors: c('#2e3542', '#f3f4f6', '#ebecf0', '#d7dae0', '#c3c7d0', '#ffffff', '#1f4ead', '#e2e4e9') },
 
-// Relics & Artifacts (Soft Accents)
-{ id: 'weathered-bronze', name: 'Weathered Bronze', category: 'Relics & Artifacts', hexes: ['#E6EAD8', '#D3DCB9', '#C0CE9A', '#ADC07B'] },
-{ id: 'tarnished-silver', name: 'Tarnished Silver', category: 'Relics & Artifacts', hexes: ['#E9EBEC', '#D4D9DB', '#C0C7CA', '#ACB5B9'] },
-{ id: 'clouded-amber', name: 'Clouded Amber', category: 'Relics & Artifacts', hexes: ['#ECE5D8', '#DCCEB9', '#CDB79B', '#BDA07D'] }
+  { id: 'sage-study', name: 'Sage Study', category: 'Analogous', colors: c('#556d5d', '#f4f7f2', '#ebf3e8', '#d5e5d2', '#bdd6c1', '#f9fbf8', '#1b6a45', '#e2ebe0') },
+  { id: 'lagoon', name: 'Lagoon', category: 'Analogous', colors: c('#386b75', '#f0f9f9', '#dff4f6', '#c6e6eb', '#acd3dd', '#f8fcfc', '#0e5a81', '#daeaec') },
+  { id: 'apricot-dusk', name: 'Apricot Dusk', category: 'Analogous', colors: c('#8f6b5b', '#fcf4ee', '#fbebda', '#f5d8c2', '#ebc2ad', '#fdfaf6', '#9c311c', '#f0e4db') },
+  { id: 'sea-glass', name: 'Sea Glass', category: 'Analogous', colors: c('#624e3c', '#f7f8f2', '#f1f5eb', '#d6e6dd', '#bdd6d0', '#fbfcf8', '#0c6447', '#f4e8d2') },
 
+  { id: 'coral-shore', name: 'Coral Shore', category: 'Complementary', colors: c('#2a666f', '#f9f8f0', '#f7f2e3', '#eee1c9', '#b9dfdc', '#fcfbf7', '#a73411', '#fbe6d0') },
+  { id: 'glacier-ember', name: 'Glacier Ember', category: 'Complementary', colors: c('#476885', '#f4f8fb', '#e7f1f8', '#cfe1ed', '#b8d1e0', '#fbfdfd', '#a73e11', '#f2e5d9') },
+  { id: 'clay-and-sea', name: 'Clay & Sea', category: 'Complementary', colors: c('#304855', '#f9f4f1', '#f4e8e1', '#e8d4c9', '#dabfb4', '#fcf9f7', '#1c467d', '#ede3de') },
+  { id: 'honeycomb', name: 'Honeycomb', category: 'Complementary', colors: c('#604e2f', '#fbf8e9', '#faf4d6', '#f2e4b5', '#e6cf99', '#fdfbf2', '#1a3889', '#ede7cf') },
 
+  { id: 'citrus-grove', name: 'Citrus Grove', category: 'Split-complementary', colors: c('#506039', '#f9faeb', '#f3f6d5', '#dfe9b9', '#c4d79d', '#fdfdf2', '#12683a', '#e8ebd5') },
+  { id: 'harbour-split', name: 'Harbour Split', category: 'Split-complementary', colors: c('#32435d', '#f4f7fa', '#e8eff8', '#cfdcec', '#b9cbdf', '#fbfcfd', '#922b1c', '#eaecd5') },
+  { id: 'copper-tide', name: 'Copper Tide', category: 'Split-complementary', colors: c('#6a4d39', '#faf5f0', '#f9ede2', '#efdac7', '#e3c6b0', '#fcfaf7', '#1f3798', '#d9eded') },
+
+  { id: 'primary-triad', name: 'Primary Triad', category: 'Triadic', colors: c('#314572', '#f3f7f2', '#e9f3e7', '#d2e6d1', '#bcd7bc', '#fcfdfc', '#9c281c', '#dfe7f1') },
+  { id: 'earth-triad', name: 'Earth Triad', category: 'Triadic', colors: c('#4a5a3f', '#f7f6f3', '#f4f2eb', '#e7e3da', '#d9d4c9', '#fdfdfc', '#315a16', '#d8e7ee') },
+
+  { id: 'three-climates', name: 'Three Climates', category: 'Warm & cool', colors: c('#3c585d', '#f7f7f2', '#f6efdf', '#d8e4d3', '#bcd1dc', '#fdfdfc', '#0f675b', '#e0ebe6') },
 ]
 
-export const PRESET_CATEGORY_ORDER: PresetCategory[] = ['Popular', 'Pastel', 'Vintage', 'Nature', 'Light', 'Factions', 'Terrain', 'Relics & Artifacts']
-
-export const PRESET_THEMES: ThemeSettings[] = PALETTE_SOURCES.map((source) => ({
+export const PRESET_THEMES: ThemeSettings[] = PRESET_SOURCES.map((source) => ({
   id: `preset-${source.id}`,
   name: source.name,
   category: source.category,
-  colors: deriveThemeColors(source.hexes),
+  colors: source.colors,
   fontSize: PRESET_FONT_SIZE,
   use3dButtons: true,
 }))
