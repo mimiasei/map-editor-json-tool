@@ -48,8 +48,8 @@ const SIZE_PRESETS = ['64x64', '96x96', '128x128', '128x64', '192x192', '256x256
 /** The longest side of the preview shape, in px. */
 const PREVIEW_MAX_PX = 140
 
-/** Swatch colours here: the shared Snow blue (#c9e6fa) reads too blue in a large swatch, and it is tuned for the Map Grid, so only this dialog differs. */
-const SWATCH_COLORS: Record<BiomeId, string> = { ...BIOME_BASE_COLORS, 4: '#e8eef2' }
+/** Swatch colours here: in a large swatch the shared Snow reads too blue and Deathland and Dirt too dark. They are tuned for the Map Grid, so only this dialog differs. */
+const SWATCH_COLORS: Record<BiomeId, string> = { ...BIOME_BASE_COLORS, 3: '#625c70', 4: '#e8eef2', 7: '#7d5c35' }
 
 const SECTION_LABEL = 'text-xs font-semibold uppercase tracking-wide text-muted-foreground'
 
