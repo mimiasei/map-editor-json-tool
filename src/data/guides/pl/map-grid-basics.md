@@ -49,11 +49,11 @@ Przycisk **Ulubione** otwiera panel z obiektami i kategoriami (Kopalnie, Wzgórz
 
 ## Ustawienia siatki {#settings}
 
-Koło zębate obok przycisków zoomu ustawia tekstury, jakość, linie i numery siatki, cieniowanie i więcej. Najedź na ustawienie, aby zobaczyć krótki opis.
+Koło zębate obok przycisków zoomu ustawia tekstury, jakość, linie i numery siatki, cieniowanie i więcej. Najedź na ustawienie, aby zobaczyć krótki opis. Pierwsza karta, **Ustawienia wstępne**, ustawia naraz najbardziej obciążające opcje rysowania (**Niska**, **Średnia**, **Wysoka**, **Ultra**); dla bardzo dużych map wybierz **Niska**.
 
 ## Wypełnij obszar {#fill}
 
-Przy obszarze zaznaczenia **Wypełnij obszar** wypełnia go jak „Dokończ mapę”: dopasowuje się do gęstości otoczenia i kontynuuje lasy, góry, drogi i rzeki od brzegu. Jeden krok cofania. T powtarza ostatnią akcję **Zaznacz** (wypełnij, kopiuj, obróć lub skaluj) na bieżącym zaznaczeniu.
+Przy obszarze zaznaczenia **Wypełnij obszar** wypełnia go jak „Dokończ mapę”: dopasowuje się do gęstości otoczenia i kontynuuje lasy, góry, drogi i rzeki od brzegu. Jeden krok cofania. T powtarza ostatnią akcję **Zaznacz** (wypełnij, kopiuj lub obróć) na bieżącym zaznaczeniu.
 
 ## Upiększ {#beautify}
 

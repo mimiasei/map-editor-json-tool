@@ -23,6 +23,7 @@ import { biomeTexturesAvailable } from '@/lib/map-grid/terrain-textures'
 import { DEFAULT_SQUAD_DIFFICULTY_RANGES, DEFAULT_SQUAD_RANDOM_WEIGHTS, squadDifficultyName, type DifficultyRange, type DifficultyWeight } from '@/lib/map-grid/squad-pool'
 import { Settings, Search, Undo2, X } from '@/components/ui/icons'
 import { cn } from '@/lib/utils'
+import { DISPLAY_PRESETS, DISPLAY_PRESET_IDS, matchingDisplayPreset } from '@/lib/map-grid/display-presets'
 import LabelWithTooltip from '@/components/map-grid/LabelWithTooltip'
 import { useTranslation } from 'react-i18next'
 
@@ -352,9 +353,37 @@ export default function MapGridSettingsDialog({
   const bgTitle = t('mapGrid.mapGridSettingsDialog.backgroundImage')
   const weightsTitle = t('mapGrid.mapGridSettingsDialog.encounterRandomWeights')
   const rangesTitle = t('mapGrid.mapGridSettingsDialog.encounterValueRanges')
+  const presetsTitle = ui('group.presets')
+  const activePreset = matchingDisplayPreset(settings)
 
   // Every section of the tab on show (every tab while searching). Several in one tab become the sub-tabs under the main tabs.
   const sections: { key: string; title: string; render: (showTitle: boolean) => ReactNode }[] = [
+    // First in Display: one pick sets all the drawing settings that cost frames (display-presets.ts).
+    ...(showBlock('display', presetsTitle) ? [{
+      key: 'presets', title: presetsTitle,
+      render: (showTitle: boolean) => (
+        <GroupCard title={showTitle ? presetsTitle : undefined}>
+          <div className="space-y-2.5 p-3">
+            <div role="radiogroup" aria-label={presetsTitle} className="flex gap-0.5 rounded-lg bg-muted p-[3px]">
+              {DISPLAY_PRESET_IDS.map((id) => (
+                <button
+                  key={id} type="button" role="radio" aria-checked={activePreset === id}
+                  className={cn(
+                    'flex-1 rounded-md px-1 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground',
+                    activePreset === id && 'bg-background font-semibold text-foreground shadow-sm',
+                  )}
+                  onClick={() => update(DISPLAY_PRESETS[id])}
+                >
+                  {tr(`mapGrid.mapGridSettingsDialog.${id}`)}
+                </button>
+              ))}
+            </div>
+            <p className="text-xs">{activePreset ? ui(`presetDesc.${activePreset}`) : ui('presetCustom')}</p>
+            <p className="text-[11px] text-muted-foreground">{ui('presetsHint')}</p>
+          </div>
+        </GroupCard>
+      ),
+    }] : []),
     ...groups.map((g) => ({
       key: g.title, title: g.title,
       render: (showTitle: boolean) => (

@@ -49,11 +49,11 @@ Die Schaltfläche **Favoriten** öffnet ein Fenster mit Objekten und Kategorien 
 
 ## Rastereinstellungen {#settings}
 
-Das Zahnrad neben den Zoom-Schaltflächen stellt Texturen, Qualität, Gitterlinien und Zahlen, Schattierung und mehr ein. Fahre über eine Einstellung für eine kurze Beschreibung.
+Das Zahnrad neben den Zoom-Schaltflächen stellt Texturen, Qualität, Gitterlinien und Zahlen, Schattierung und mehr ein. Fahre über eine Einstellung für eine kurze Beschreibung. Der erste Reiter, **Voreinstellungen**, setzt die rechenintensivsten Zeichen-Einstellungen auf einmal (**Gering**, **Mittel**, **Hoch**, **Ultra**); wähle **Gering** für sehr große Karten.
 
 ## Bereich füllen {#fill}
 
-Mit einem Auswahlbereich füllt **Bereich füllen** ihn wie „Karte fertigstellen“: Er passt sich der Dichte der Umgebung an und setzt Wälder, Berge, Straßen und Flüsse vom Rand aus fort. Ein Rückgängig-Schritt. T wiederholt die letzte Aktion von **Auswahl** (Füllen, Kopieren, Drehen oder Skalieren) auf der aktuellen Auswahl.
+Mit einem Auswahlbereich füllt **Bereich füllen** ihn wie „Karte fertigstellen“: Er passt sich der Dichte der Umgebung an und setzt Wälder, Berge, Straßen und Flüsse vom Rand aus fort. Ein Rückgängig-Schritt. T wiederholt die letzte Aktion von **Auswahl** (Füllen, Kopieren oder Drehen) auf der aktuellen Auswahl.
 
 ## Verschönern {#beautify}
 

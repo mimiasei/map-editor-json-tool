@@ -2010,6 +2010,12 @@
       "highlightPortal": "Podświetl"
     },
     "mapGridSettingsDialog": {
+      "ui": {
+        "group": { "presets": "Ustawienia wstępne" },
+        "presetDesc": { "low": "Najszybsze. Bez tekstur podłoża, krawędzi klifów, fal na wodzie i cząsteczek.", "medium": "Szybsze. Bez płynnych przejść tekstur i fal na wodzie; dym i ogień z buforowanych pętli.", "high": "Wygląd domyślny. Wszystko włączone poza pokazywaniem obiektów przy każdym powiększeniu.", "ultra": "Najbardziej szczegółowe. Obiekty widać także przy dużym oddaleniu." },
+        "presetCustom": "Własne: twój zestaw ustawień.",
+        "presetsHint": "Ustawia poniższe opcje rysowania i jakość rysowania naraz. Dla bardzo dużych map wybierz Niska."
+      },
       "tip": {
         "terrainTexture": "Rysuje tekstury podłoża z gry pod mapą.",
         "terrainOpacity": "Jak mocno widać kolory biomów.",

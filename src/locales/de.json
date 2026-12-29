@@ -1934,6 +1934,12 @@
       "highlightPortal": "Hervorheben"
     },
     "mapGridSettingsDialog": {
+      "ui": {
+        "group": { "presets": "Voreinstellungen" },
+        "presetDesc": { "low": "Am schnellsten. Keine Bodentexturen, Klippenkanten, Wasserwellen oder Partikel.", "medium": "Schneller. Kein Texturübergang, keine Wasserwellen; Rauch und Feuer aus zwischengespeicherten Schleifen.", "high": "Die Standardansicht. Alles an, außer Objekte bei jedem Zoom sichtbar zu halten.", "ultra": "Am detailreichsten. Hält Objekte auch bei weitem Herauszoomen sichtbar." },
+        "presetCustom": "Benutzerdefiniert: deine eigene Mischung der Einstellungen.",
+        "presetsHint": "Setzt die Zeichen-Einstellungen unten und die Zeichenqualität auf einmal. Wähle Niedrig für sehr große Karten."
+      },
       "tip": {
         "terrainTexture": "Zeichnet die Bodentexturen des Spiels unter der Karte.",
         "terrainOpacity": "Wie stark die Biomfarben zu sehen sind.",

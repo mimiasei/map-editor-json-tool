@@ -49,11 +49,11 @@ Knappen **Favoritter** åpner et panel med objekter og kategorier (Gruver, Åser
 
 ## Rutenettinnstillinger {#settings}
 
-Tannhjulet ved siden av zoomknappene styrer teksturer, kvalitet, rutenettlinjer og tall, skyggelegging og mer. Hold musen over en innstilling for en kort beskrivelse.
+Tannhjulet ved siden av zoomknappene styrer teksturer, kvalitet, rutenettlinjer og tall, skyggelegging og mer. Hold musen over en innstilling for en kort beskrivelse. Den første fanen, **Forhåndsvalg**, setter de tyngste tegneinnstillingene på én gang (**Lav**, **Middels**, **Høy**, **Ultra**); velg **Lav** for veldig store kart.
 
 ## Fyll område {#fill}
 
-Med et valgt område fyller **Fyll område** det som «Fullfør kartet»: det tilpasser seg hvor fullt terrenget rundt er, og fortsetter skoger, fjell, veier og elver fra kanten. Ett angretrinn. T gjentar siste handling i **Velg** (fyll, kopier, roter eller skaler) på gjeldende utvalg.
+Med et valgt område fyller **Fyll område** det som «Fullfør kartet»: det tilpasser seg hvor fullt terrenget rundt er, og fortsetter skoger, fjell, veier og elver fra kanten. Ett angretrinn. T gjentar siste handling i **Velg** (fyll, kopier eller roter) på gjeldende utvalg.
 
 ## Forskjønn {#beautify}
 

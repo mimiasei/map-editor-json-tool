@@ -49,11 +49,11 @@ Le bouton **Favoris** ouvre un panneau d'objets et de catégories (Mines, Collin
 
 ## Réglages de la grille {#settings}
 
-L'engrenage à côté des boutons de zoom règle les textures, la qualité, les lignes et les numéros de la grille, les ombrages et plus. Survolez un réglage pour une courte description.
+L'engrenage à côté des boutons de zoom règle les textures, la qualité, les lignes et les numéros de la grille, les ombrages et plus. Survolez un réglage pour une courte description. Le premier onglet, **Préréglages**, règle d'un coup les réglages de dessin les plus coûteux (**Faible**, **Moyenne**, **Élevée**, **Ultra**) ; choisissez **Faible** pour les très grandes cartes.
 
 ## Remplir la zone {#fill}
 
-Avec une zone de sélection, **Remplir la zone** la remplit comme « Terminer la carte » : elle s'adapte à la densité alentour et prolonge forêts, montagnes, routes et rivières depuis le bord. Une seule étape d'annulation. T répète la dernière action de **Sélection** (remplir, copier, tourner ou mettre à l'échelle) sur la sélection courante.
+Avec une zone de sélection, **Remplir la zone** la remplit comme « Terminer la carte » : elle s'adapte à la densité alentour et prolonge forêts, montagnes, routes et rivières depuis le bord. Une seule étape d'annulation. T répète la dernière action de **Sélection** (remplir, copier ou tourner) sur la sélection courante.
 
 ## Embellir {#beautify}
 

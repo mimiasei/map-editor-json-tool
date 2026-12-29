@@ -49,11 +49,11 @@ The **Favorites** button opens a panel of objects and categories (Mines, Hills, 
 
 ## Grid settings {#settings}
 
-The gear next to the zoom buttons sets textures, quality, grid lines and numbers, shading and more. Hover a setting for a short description.
+The gear next to the zoom buttons sets textures, quality, grid lines and numbers, shading and more. Hover a setting for a short description. The first tab, **Presets**, sets the drawing settings that cost the most frames in one go (**Low**, **Medium**, **High**, **Ultra**); pick **Low** for very large maps.
 
 ## Fill area {#fill}
 
-With a selection area, **Fill area** fills it like Finish the map: it matches how full the ground around it is and continues forests, mountains, roads and rivers from the edge. One undo step. T repeats the last Select action (Fill area, Copy, Turn or Scale) on the current selection.
+With a selection area, **Fill area** fills it like Finish the map: it matches how full the ground around it is and continues forests, mountains, roads and rivers from the edge. One undo step. T repeats the last Select action (Fill area, Copy or Turn) on the current selection.
 
 ## Beautify {#beautify}
 
