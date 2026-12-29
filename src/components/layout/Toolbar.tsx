@@ -1325,9 +1325,9 @@ export default function Toolbar({
                 role="tab"
                 aria-selected={checkTab === id}
                 onClick={() => selectCheckTab(id)}
-                className={`flex items-center gap-1.5 px-3 py-1.5 text-xs border-b-2 -mb-px whitespace-nowrap transition-colors ${checkTab === id ? 'border-primary text-foreground font-medium' : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-accent/40'}`}
+                className={`flex items-center gap-2 px-4 py-2 text-sm border-b-2 -mb-px whitespace-nowrap transition-colors ${checkTab === id ? 'border-primary text-foreground font-medium' : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-accent/40'}`}
               >
-                <Icon className="h-4 w-4" />
+                <Icon className="h-[18px] w-[18px]" />
                 {label}
               </button>
             ))}
