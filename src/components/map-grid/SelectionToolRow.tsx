@@ -96,7 +96,7 @@ export default function SelectionToolRow(p: Props) {
   if (p.mode === 'paste') {
     const clip = p.clipboard
     return (
-      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-2 py-2" data-nodrag>
+      <div className="sel-bar flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-2 py-2" data-nodrag>
         {clip && <div className="flex h-12 w-14 shrink-0 items-center justify-center overflow-hidden rounded-md bg-muted/40"><PrefabPreview clip={clip} box={48} /></div>}
         <div className="min-w-0">
           <p className="truncate text-xs font-semibold">{p.pasteName ? t('mapGrid.mapGridDialog.copy.pastingNamed', { name: p.pasteName }) : c('pastingCopy')}</p>
@@ -123,7 +123,7 @@ export default function SelectionToolRow(p: Props) {
   }
 
   return (
-    <div className="flex min-w-0 flex-1 flex-col gap-2 py-2" data-nodrag>
+    <div className="sel-bar flex min-w-0 flex-1 flex-col gap-2 py-2" data-nodrag>
       <div className="flex flex-wrap items-end gap-x-3 gap-y-2">
         <Group label={c('groupShape')}>
           <div className="flex gap-0.5 rounded-lg bg-muted p-0.5">
@@ -137,7 +137,7 @@ export default function SelectionToolRow(p: Props) {
                 className={`flex h-7 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-colors ${p.shape === s ? 'bg-background text-foreground shadow-sm ring-1 ring-primary/40' : 'text-muted-foreground hover:text-foreground'}`}
               >
                 {s === 'rectangle' ? <RectSelect className="h-3.5 w-3.5" /> : <Freehand className="h-3.5 w-3.5" />}
-                {c(s === 'rectangle' ? 'shapeRectangle' : 'shapeLasso')}
+                <span className="tb-text">{c(s === 'rectangle' ? 'shapeRectangle' : 'shapeLasso')}</span>
               </button>
             ))}
           </div>
