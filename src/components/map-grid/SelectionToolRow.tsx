@@ -73,7 +73,7 @@ interface Props {
 function Group({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-1">
-      <span className="px-1 text-[9px] font-semibold uppercase tracking-wider text-muted-foreground">{label}</span>
+      <span className="px-1 text-[9px] font-semibold uppercase leading-[11px] tracking-wider text-muted-foreground">{label}</span>
       <div className="flex items-center gap-0.5">{children}</div>
     </div>
   )
@@ -196,21 +196,21 @@ export default function SelectionToolRow(p: Props) {
         )}
       </div>
 
-      <div className={`flex flex-wrap items-center gap-2 rounded-xl border border-border bg-card px-3 ${stripHidden ? 'w-fit max-w-full py-1.5' : 'py-2'}`}>
+      <div className={`flex flex-wrap items-center rounded-xl border border-border bg-card px-3 ${stripHidden ? 'w-fit max-w-full gap-3 py-1' : 'gap-2 py-2'}`}>
         <button
           type="button"
-          className={`flex items-center gap-2 rounded-md font-semibold hover:text-primary ${stripHidden ? 'text-[11px]' : 'text-xs'}`}
+          className={`flex items-center gap-2 rounded-md font-semibold hover:text-primary ${stripHidden ? 'text-[10px]' : 'text-xs'}`}
           aria-expanded={!stripHidden}
           title={c(stripHidden ? 'stripShow' : 'stripHide')}
           onClick={() => setStripHidden(!stripHidden)}
         >
-          {stripHidden ? <ChevronRight className="h-4 w-4 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 text-muted-foreground" />}
-          <Layers className="h-4 w-4 text-muted-foreground" />
+          {stripHidden ? <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 text-muted-foreground" />}
+          <Layers className={stripHidden ? 'h-3.5 w-3.5 text-muted-foreground' : 'h-4 w-4 text-muted-foreground'} />
           {c('whatToCopy')}
         </button>
         {stripHidden ? (
           // One line that still says what a copy will take, so folding the strip never hides a setting you forgot about.
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px]">
             {onLayers.length === 0 && <span className="text-muted-foreground">{c('copyNothing')}</span>}
             {onLayers.map((key) => (
               <span key={key} className={`inline-flex items-center gap-1.5 ${key !== 'objects' && p.areaCount === 0 ? 'opacity-50' : ''}`}>

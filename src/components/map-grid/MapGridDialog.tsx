@@ -6087,7 +6087,8 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
               {/* Select: its actions are the icons that follow it in this row (SelectionToolRow) while it is on. */}
               {copyMode !== 'off' ? (
                 // While the tool is on the Select button becomes a labelled chip that also leaves the tool, so the mode is named and so is the way out.
-                <div className="flex shrink-0 flex-col items-start gap-1">
+                // 47px = the Shape group's height next to it (SelectionToolRow Group), so the count lines up with the bottom of the Rectangle/Lasso toggle.
+                <div className="mt-2 flex h-[47px] shrink-0 flex-col items-start justify-between self-start">
                   <button
                     type="button"
                     onClick={stopCopyMode}
