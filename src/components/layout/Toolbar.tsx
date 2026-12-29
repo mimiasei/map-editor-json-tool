@@ -108,7 +108,7 @@ import { computePlayerBalance, type PlayerBalance } from '@/lib/map-grid/player-
 import { hasPlayerAreas, planPlayerAreas, playerCities } from '@/lib/map-grid/auto-player-areas'
 import { planRebalance, type RebalanceSuggestion } from '@/lib/map-grid/player-rebalance'
 import RebalanceDialog from '@/components/common/RebalanceDialog'
-import { Eraser, GraduationCap, ImageIcon, Import } from '@/components/ui/icons'
+import { BalanceScale, BarChart2, type AppIcon, Eraser, GraduationCap, ImageIcon, Import } from '@/components/ui/icons'
 
 import { useMapGridStore } from '@/store/useMapGridStore'
 import { useTranslation } from 'react-i18next'
@@ -1318,7 +1318,7 @@ export default function Toolbar({
             <DialogTitle>{t('layout.toolbar.checkMap')}</DialogTitle>
           </DraggableDialogDragHandle>
           <div role="tablist" className="flex shrink-0 items-center gap-1 border-b border-border px-6 pt-2" data-nodrag>
-            {([['problems', t('layout.toolbar.validate')], ...(hasMap ? [['fairness', t('layout.toolbar.fairness')]] : []), ['stats', t('layout.toolbar.statistics')]] as [CheckTab, string][]).map(([id, label]) => (
+            {([['problems', t('layout.toolbar.validate'), ShieldCheck], ...(hasMap ? [['fairness', t('layout.toolbar.fairness'), BalanceScale]] : []), ['stats', t('layout.toolbar.statistics'), BarChart2]] as [CheckTab, string, AppIcon][]).map(([id, label, Icon]) => (
               <button
                 key={id}
                 type="button"
@@ -1327,6 +1327,7 @@ export default function Toolbar({
                 onClick={() => selectCheckTab(id)}
                 className={`flex items-center gap-1.5 px-3 py-1.5 text-xs border-b-2 -mb-px whitespace-nowrap transition-colors ${checkTab === id ? 'border-primary text-foreground font-medium' : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-accent/40'}`}
               >
+                <Icon className="h-4 w-4" />
                 {label}
               </button>
             ))}
