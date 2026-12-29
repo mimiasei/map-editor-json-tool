@@ -89,6 +89,7 @@ import { AiMagic,
   ListChecks,
   MoreHorizontal,
   ScrollText,
+  MapsSearch,
 } from '@/components/ui/icons'
 import ToolButton from '@/components/map-grid/ToolButton'
 import { cn } from '@/lib/utils'
@@ -911,7 +912,7 @@ export default function Toolbar({
     <ToolButton
       icon={
         <span className="relative">
-          <ShieldCheck className="h-3.5 w-3.5" />
+          <MapsSearch className="h-3.5 w-3.5" />
           {/* Sits on the icon's corner, so it adds no width. */}
           {(validation.errors.length > 0 || validation.warnings.length > 0) && (
             <Badge
