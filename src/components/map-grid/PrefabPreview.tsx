@@ -17,13 +17,13 @@ import { FX_IMAGE_STYLE } from '@/lib/map-grid/fx-style'
 import type { ObjectClipboard } from '@/lib/map-grid/clipboard'
 import type { PlacedObject } from '@/types/map-context'
 import { RenderedObject } from './RenderedObject'
+import { renderBoxFromAnchorTile } from '@/lib/map-grid/render-placement'
 
 /** The Map Grid's tile size at 100 % zoom (BASE_CELL_PX in MapGridDialog). */
 const CELL = 32
-/** Room around the tiles: renders are 3/4 views, so tall objects rise above their footprint and lean past its sides. */
-const PAD_TOP = 4
-const PAD_SIDE = 2
-const PAD_BOTTOM = 1
+/** A little air around the picture. Its size is the tiles plus whatever the objects' images reach beyond them (renders are 3/4 views, so tall ones rise above
+ *  their footprint): measured from the images' own boxes, so there is no fixed empty band above a flat prefab. */
+const MARGIN = 3
 
 interface Props {
   clip: ObjectClipboard
@@ -61,11 +61,22 @@ export function PrefabPreview({ clip, box, zoom = 'fit', className }: Props) {
     }, (i) => visuals[i] !== null)
   }, [clip, catalog, visuals])
 
-  const width = (clip.width + 2 * PAD_SIDE) * CELL
-  const height = (clip.height + PAD_TOP + PAD_BOTTOM) * CELL
+  // Extents in px with the tile area's top-left corner at (0, 0): the tiles themselves, then every pictured object's box.
+  let minX = 0, minY = 0, maxX = clip.width * CELL, maxY = clip.height * CELL
+  visuals.forEach((v, i) => {
+    if (!v) return
+    const item = clip.items[i]
+    const x = item.dx * CELL, y = (clip.height - 1 - item.dz) * CELL
+    const b = v.visual.kind === 'render' ? renderBoxFromAnchorTile(v.visual.render, CELL) : { left: 0, top: 0, width: CELL, height: CELL }
+    minX = Math.min(minX, x + b.left); minY = Math.min(minY, y + b.top)
+    maxX = Math.max(maxX, x + b.left + b.width); maxY = Math.max(maxY, y + b.top + b.height)
+  })
+  const originX = MARGIN - minX, originY = MARGIN - minY
+  const width = Math.ceil(maxX - minX + 2 * MARGIN)
+  const height = Math.ceil(maxY - minY + 2 * MARGIN)
   const scale = zoom === 'actual' ? 1 : Math.min(1, box / width, box / height)
-  const left = (dx: number) => (dx + PAD_SIDE) * CELL
-  const top = (dz: number) => (clip.height - 1 - dz + PAD_TOP) * CELL
+  const left = (dx: number) => dx * CELL + originX
+  const top = (dz: number) => (clip.height - 1 - dz) * CELL + originY
   // Lower on screen paints later, like the grid's own order.
   const order = visuals.flatMap((v, i) => (v ? [i] : [])).sort((a, b) => top(clip.items[a].dz) - top(clip.items[b].dz) || clip.items[a].dx - clip.items[b].dx)
 
