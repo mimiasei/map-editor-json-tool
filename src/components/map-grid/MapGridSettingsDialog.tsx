@@ -131,7 +131,7 @@ export const DEFAULT_MAP_GRID_SETTINGS: MapGridSettings = {
   iconImagesEnabled: true,
   fogParticles: true,
   showFps: false,
-  vfxCache: true,
+  vfxCache: false,
   fogSparkle: true,
   rotationNumberEnabled: false,
   objectCountEnabled: false,
