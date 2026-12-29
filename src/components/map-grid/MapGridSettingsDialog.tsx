@@ -579,13 +579,13 @@ export default function MapGridSettingsDialog({
           </div>
           {/* The sections of the open tab. A tab with one section has no sub-tabs. */}
           {hasSubTabs && (
-            <div role="tablist" className="-mb-1 flex gap-4 overflow-x-auto border-b border-border">
+            <div role="tablist" className="flex gap-0.5 rounded-lg bg-muted p-[3px]">
               {sections.map((x) => (
                 <button
                   key={x.key} type="button" role="tab" aria-selected={activeKey === x.key}
                   className={cn(
-                    '-mb-px shrink-0 whitespace-nowrap border-b-2 border-transparent px-0.5 pb-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground',
-                    activeKey === x.key && 'border-primary font-semibold text-foreground',
+                    'min-w-0 flex-1 rounded-md px-1 py-1.5 text-xs font-medium leading-tight text-muted-foreground transition-colors hover:text-foreground',
+                    activeKey === x.key && 'bg-background font-semibold text-foreground shadow-sm',
                   )}
                   onClick={() => setSubTab((prev) => ({ ...prev, [tab]: x.key }))}
                 >
