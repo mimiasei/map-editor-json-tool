@@ -250,6 +250,9 @@ export interface ScatterZoneWaterOptions {
   /** More tiles every lake must leave land-connected to the anchors — the
    *  road generator's own non-anchor endpoints (mines etc.). */
   connectNodes?: number[]
+  /** Finished-map mode: water that was on the map before. A new lake keeps `avoidWaterMargin` tiles away from it (Chebyshev), so it never touches or widens that water: a lake that reaches the sea reads as a bay of it, in another water colour. */
+  avoidWater?: ReadonlySet<number>
+  avoidWaterMargin?: number
   /** Finished-map mode: replaces the anchor test below. Given a candidate lake and the water already placed, says whether everything that was reachable stays so. */
   acceptLake?: (blob: ReadonlySet<number>, water: ReadonlySet<number>) => boolean
   /** Already-claimed solid footprint cells and anchors — never flood a
@@ -305,7 +308,7 @@ export function scatterZoneWater(options: ScatterZoneWaterOptions): ZoneWaterRes
   const {
     sizeX, sizeZ, zones, tilesByZone, excludedNodes, blocked, usedAnchors, rng,
     chance = 0.4, minSize = 8, minSizeFraction = 0.08, maxSizeFraction = 0.6, maxSize = 400,
-    chanceByZone, minSizeByZone, connectNodes = [], tileBiome, acceptLake,
+    chanceByZone, minSizeByZone, connectNodes = [], tileBiome, acceptLake, avoidWater, avoidWaterMargin = 2,
   } = options
   const waterNodes = new Set<number>()
   const waterChanges: { node: number; waterId: number }[] = []
@@ -316,6 +319,18 @@ export function scatterZoneWater(options: ScatterZoneWaterOptions): ZoneWaterRes
   // already-placed guard/mine/treasure alone on a 1-tile water-locked
   // island. See `growBlob`'s own doc comment for the full mechanism.
   const protectedTiles = new Set<number>([...excludedNodes, ...blocked, ...usedAnchors])
+  const nearOldWater = new Set<number>()
+  for (const w of avoidWater ?? []) {
+    const wx = w % sizeX
+    const wz = Math.floor(w / sizeX)
+    for (let dz = -avoidWaterMargin; dz <= avoidWaterMargin; dz++) {
+      for (let dx = -avoidWaterMargin; dx <= avoidWaterMargin; dx++) {
+        const nx = wx + dx
+        const nz = wz + dz
+        if (nx >= 0 && nx < sizeX && nz >= 0 && nz < sizeZ) nearOldWater.add(nz * sizeX + nx)
+      }
+    }
+  }
 
   for (const zone of zones) {
     if (zone.kind !== 'neutral') continue
@@ -328,7 +343,7 @@ export function scatterZoneWater(options: ScatterZoneWaterOptions): ZoneWaterRes
 
     const eligible = new Set(
       (tilesByZone.get(zone.id) ?? []).filter(
-        (n) => !excludedNodes.has(n) && !blocked.has(n) && !usedAnchors.has(n) && !waterNodes.has(n),
+        (n) => !excludedNodes.has(n) && !blocked.has(n) && !usedAnchors.has(n) && !waterNodes.has(n) && !nearOldWater.has(n),
       ),
     )
     if (eligible.size < zoneMinSize) continue // too little free room to bother

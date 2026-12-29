@@ -429,7 +429,7 @@ async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, 
     const result = scatterZoneWater({
       sizeX, sizeZ, zones: placerZones, tilesByZone: terrain.tilesByZone, tileBiome: tiles,
       excludedNodes: new Set(terrain.zoneAnchorNode.values()), connectNodes, blocked: state.blocked, usedAnchors: new Set([...protectedAnchors, ...accessNodes]), rng, chance: layers.water.chance,
-      acceptLake: reachGuard(),
+      acceptLake: reachGuard(), avoidWater: new Set(waterNodes),
     })
     for (const c of result.waterChanges) { water[c.node] = c.waterId; waterChanges.push(c) }
     for (const c of result.levelChanges) { levels[c.node] = c.level; levelChanges.push(c) }
