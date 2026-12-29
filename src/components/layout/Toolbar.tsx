@@ -989,16 +989,16 @@ export default function Toolbar({
                   </button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="start">
-                  <DropdownMenuItem onClick={() => setTimeout(handleGenerateMapClick, 0)}>
-                    <Dices className="h-4 w-4 mr-2" />
+                  <DropdownMenuItem className="text-xs font-medium" onClick={() => setTimeout(handleGenerateMapClick, 0)}>
+                    <Dices className="mr-2 h-[15px] w-[15px]" />
                     {t('common.generateRandomMapDialog.generateRandomMap')}
                   </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => setTimeout(handleMapFromImageClick, 0)}>
-                    <AiMagic className="h-4 w-4 mr-2" />
+                  <DropdownMenuItem className="text-xs font-medium" onClick={() => setTimeout(handleMapFromImageClick, 0)}>
+                    <AiMagic className="mr-2 h-[15px] w-[15px]" />
                     {t('layout.toolbar.menu.mapFromImage')}
                   </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => setTimeout(handleImportH3mClick, 0)}>
-                    <Import className="h-4 w-4 mr-2" />
+                  <DropdownMenuItem className="text-xs font-medium" onClick={() => setTimeout(handleImportH3mClick, 0)}>
+                    <Import className="mr-2 h-[15px] w-[15px]" />
                     {t('layout.toolbar.menu.importH3Map')}
                   </DropdownMenuItem>
                 </DropdownMenuContent>
