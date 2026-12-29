@@ -18,7 +18,8 @@ import { applySchemaTuning, EMPTY_TUNING } from './rmg-tuning'
 import { BUILTIN_RMG_SCHEMA } from './rmg-schema'
 import { buildObjectLogicsIndex } from './value-model'
 import { collectArtifactSids } from './object-variety'
-import { isGuardCandidate, scatterProximityGuards } from './zone-guard-scatter'
+import { guardCategoryOf, isGuardCandidate, scatterProximityGuards } from './zone-guard-scatter'
+import { scatterCompanions, type CompanionAnchor } from './zone-companions'
 import { scatterZoneElevation, splitElevationChances } from './zone-elevation'
 import { scatterZoneFauna } from './zone-fauna'
 import { scatterZoneInteractables } from './zone-interactables'
@@ -938,6 +939,24 @@ async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, 
       squads.push(...treasureGuards.concreteSquads)
       added.encounters += treasureGuards.guardPlacements.length + treasureGuards.concreteSquads.length
     }
+  }
+
+  // Pickups, items and guards that would stand alone get a little scenery beside them (zone-companions.ts), like the full generator. Only what this run
+  // placed, and only when the scenery layer is on, with its type choices respected.
+  if (deco && deco.density > 0) {
+    const artifactSidSet = new Set(collectArtifactSids(catalog))
+    const lone: CompanionAnchor[] = [
+      ...newTreasure.filter((p) => { const c = guardCategoryOf(p.sid, artifactSidSet); return c === 'resource' || c === 'artifact' }).map((p) => ({ sid: p.sid, node: p.node })),
+      ...additions.filter((p) => p.sid === 'random-squad').map((p) => ({ sid: p.sid, node: p.node, single: true })),
+      ...squads.map((q) => ({ sid: q.sid, node: q.node, single: true })),
+    ].filter((anchor) => inArea(anchor.node))
+    const company = scatterCompanions({
+      sizeX, sizeZ, zoneIdByNode: terrain.zoneIdByNode, zoneBiome: terrain.zoneBiome, catalog, catalogById, state, rng, anchors: lone,
+      excludedNodes: new Set([...excluded, ...roadNodes, ...riverNodes, ...waterNodes]),
+      allow: (sid) => deco.types.has(decorationTypeOf(sid, catalogById) as DecorationType),
+    })
+    additions.push(...company)
+    added.decorations += company.length
   }
 
   await progress('generating', 94)
