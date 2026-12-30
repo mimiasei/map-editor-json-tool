@@ -101,7 +101,7 @@ import { applyPaste, type PasteResult } from '@/lib/map-grid/paste-apply'
 import { collectAreaTiles, copiesTiles, DEFAULT_COPY_LAYERS, planTileEdits, type CopyLayers, type TileMaps } from '@/lib/map-grid/copy-layers'
 import { buildFuzzyObstaclePools, buildTreePools, buildWalkablePools, computeFuzzyDistances, computeStrokeBoundingSize, mergeStrokeDecisions, rebalanceGrass, sampleFuzzyObstacles } from '@/lib/map-grid/fuzzy-obstacle'
 import { buildInteractablePools, sampleInteractable } from '@/lib/map-grid/interactable-pool'
-import { pickSquadRange, randomInRange, sampleFraction } from '@/lib/map-grid/squad-pool'
+import { pickSquadRange, randomInRange, randomSquadDifficultyLabel, sampleFraction, squadValueFromUnits } from '@/lib/map-grid/squad-pool'
 import { tilesInRadius } from '@/lib/map-grid/brush'
 import { objectFocusPoint } from '@/lib/map-grid/focus'
 import {buildBlockedTileSet, buildEntranceTileSet, objectBlockedCells} from '@/lib/map-grid/passability'
@@ -7367,13 +7367,18 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                 {terrainLabel(tilesMap, waterMap, infoNode, sizeX, levelsMap, rampDirectionMap.get(infoNode))}
                 {infoItems.length > 0 && ` — ${infoItems.length} item${infoItems.length > 1 ? 's' : ''}`}
               </p>
-              {infoItems.map((it, i) => (
-                <p key={i} className="text-muted-foreground truncate">
-                  {it.displayName || it.entitySid || it.sid}
-                  {it.type === 2 && t('mapGrid.mapGridDialog.unit')}
-                  {it.type === 1 && t('mapGrid.mapGridDialog.zoneMarker')}
-                </p>
-              ))}
+              {infoItems.map((it, i) => {
+                // An encounter shows how tough it is: a random squad has its requested value, a fixed one the sum of its units.
+                const squadValue = it.sid === 'random-squad' && it.randomSquadValue !== undefined ? it.randomSquadValue : it.guardUnitProps ? squadValueFromUnits(it.guardUnitProps, catalog) : 0
+                return (
+                  <p key={i} className="text-muted-foreground truncate">
+                    {it.displayName || it.entitySid || it.sid}
+                    {it.type === 2 && t('mapGrid.mapGridDialog.unit')}
+                    {it.type === 1 && t('mapGrid.mapGridDialog.zoneMarker')}
+                    {squadValue > 0 && ` · ${randomSquadDifficultyLabel(squadValue, settings.squadDifficultyRanges)} (${squadValue})`}
+                  </p>
+                )
+              })}
             </div>
           )}
         </div>
