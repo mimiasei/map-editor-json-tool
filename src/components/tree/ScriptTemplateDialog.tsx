@@ -8,15 +8,16 @@
 // Magi) need no changes here — only a new entry in
 // src/schema/script-templates.ts.
 
-import { useMemo, useState } from 'react'
+import { Fragment, useMemo, useState } from 'react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { ArrowLeft, Castle, DoorOpen, Eye, HelpCircle, Layers, Search, Sparkles } from '@/components/ui/icons'
+import { ArrowLeft, Castle, Coins, DoorOpen, Eye, Flag, HelpCircle, Landmark, Layers, MapPin, Search, Sparkles, Sun, Swords } from '@/components/ui/icons'
 import type { ComponentType } from 'react'
 import { cn } from '@/lib/utils'
 import { SCRIPT_TEMPLATE_LIST } from '@/schema/script-templates'
+import { WIN_CATEGORY } from '@/lib/script-templates/win-conditions'
 import type { ScriptTemplateDef, ScriptTemplateInput } from '@/types/script-template'
 import { useMapContextStore } from '@/store/useMapContextStore'
 import { useScenarioStore } from '@/store/useScenarioStore'
@@ -39,6 +40,12 @@ const TEMPLATE_ICONS: Record<string, ComponentType<{ className?: string }>> = {
   sphinx: HelpCircle,
   'key-lock': DoorOpen,
   'hut-of-the-magi': Castle,
+  'win-hold-city': Landmark,
+  'win-capture-objects': Flag,
+  'win-survive': Sun,
+  'win-visit-object': MapPin,
+  'win-defeat-squads': Swords,
+  'win-gather-resources': Coins,
 }
 
 function emptyInput(template: ScriptTemplateDef): ScriptTemplateInput {
@@ -240,12 +247,22 @@ export default function ScriptTemplateDialog({ open, onOpenChange }: Props) {
                 ))}
               </div>
               <div className="space-y-2.5">
-                {visibleTemplates.map((tpl) => {
+                {visibleTemplates.map((tpl, i) => {
                   const Icon = TEMPLATE_ICONS[tpl.id] ?? Layers
                   const selected = pendingId === tpl.id
+                  const isWin = tpl.category === WIN_CATEGORY
+                  // Layout from the Figma design "TSE – Win condition templates": the win conditions are their own section, with a note that they work with one player.
+                  const startsGroup = i === 0 || (visibleTemplates[i - 1].category === WIN_CATEGORY) !== isWin
+                  const header = startsGroup && (isWin || visibleTemplates.some((x) => x.category === WIN_CATEGORY))
                   return (
+                    <Fragment key={tpl.id}>
+                    {header && (
+                      <div className="flex items-center gap-2.5 pt-1.5">
+                        <span className="text-[11px] font-semibold uppercase text-muted-foreground">{t(isWin ? `${sd}winSection` : `${sd}otherSection`)}</span>
+                        {isWin && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-medium text-amber-900">{t(`${sd}winSectionNote`)}</span>}
+                      </div>
+                    )}
                     <button
-                      key={tpl.id}
                       type="button"
                       onClick={() => setPendingId(tpl.id)}
                       onDoubleClick={() => handlePickTemplate(tpl)}
@@ -275,6 +292,7 @@ export default function ScriptTemplateDialog({ open, onOpenChange }: Props) {
                         )}
                       </span>
                     </button>
+                    </Fragment>
                   )
                 })}
                 {visibleTemplates.length === 0 && <p className="py-6 text-center text-sm text-muted-foreground">{t(`${sd}noResults`)}</p>}

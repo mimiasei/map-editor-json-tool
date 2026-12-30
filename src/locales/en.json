@@ -2923,9 +2923,13 @@
       "footerSummary": "Adds 1 quest · {{triggers}} · {{actions}}",
       "footerSummaryHidden": "Adds 1 hidden quest · {{triggers}} · {{actions}}",
       "readyHint": "Ready to add. You can edit everything later in the tree.",
+      "winSection": "Win conditions",
+      "winSectionNote": "Work on one-player maps",
+      "otherSection": "Quest generator and classic objects",
       "categories": {
         "questGenerator": "Quest Generator",
-        "classicObjects": "Classic HoMM3 Objects"
+        "classicObjects": "Classic HoMM3 Objects",
+        "winConditions": "Win conditions"
       }
     },
     "rewardSlotEditor": {
@@ -2937,6 +2941,48 @@
       }
     },
     "scriptTemplateForms": {
+      "win": {
+        "days": "Days",
+        "note": "Adds one hidden quest. Tested in the game: a quest that ends in a victory action is the only way to win a one-player map; the built-in win conditions need an opponent.",
+        "searchPlaced": "Search placed objects…",
+        "capturedText": "You have captured the key city. Hold it for {{days}} day(s) to win.",
+        "holdCity": {
+          "city": "City to hold",
+          "cityHint": "Click the pin and pick a city on the map. It gets an entity name if it has none. It must be captured during the game; a city you own at the start never counts.",
+          "daysHint": "Whole days, counted at the start of each of your turns. Losing the city resets the count.",
+          "announce": "Tell the player when the city is captured",
+          "announceHint": "Shows a message with the number of days to hold."
+        },
+        "survive": {
+          "daysHint": "The player wins at the start of the turn when this many days have passed."
+        },
+        "capture": {
+          "objects": "Objects to capture",
+          "hint": "Win when every object in the list has been captured (at some point; losing one again does not undo it).",
+          "add": "+ Add object"
+        },
+        "visit": {
+          "object": "Object to visit",
+          "hint": "Win when a hero visits this object."
+        },
+        "squads": {
+          "squads": "Neutral squads to defeat",
+          "hint": "Win when every squad in the list has been defeated.",
+          "add": "+ Add squad"
+        },
+        "gather": {
+          "resource": "Resource",
+          "amount": "Amount",
+          "hint": "Win when the player holds at least this much of the resource at the same time."
+        },
+        "errors": {
+          "positive": "Enter a number of at least 1.",
+          "city": "Pick the city to hold.",
+          "objects": "Pick at least one object to capture.",
+          "object": "Pick the object to visit.",
+          "squads": "Pick at least one squad to defeat."
+        }
+      },
       "seersHut": {
         "amountRequired": "Amount required",
         "artifactToBring": "Artifact to bring",

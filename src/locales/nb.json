@@ -2902,9 +2902,13 @@
       "footerSummary": "Legger til 1 oppdrag · {{triggers}} · {{actions}}",
       "footerSummaryHidden": "Legger til 1 skjult oppdrag · {{triggers}} · {{actions}}",
       "readyHint": "Klar til å legges til. Du kan redigere alt senere i treet.",
+      "winSection": "Seiersbetingelser",
+      "winSectionNote": "Fungerer på kart med én spiller",
+      "otherSection": "Oppdragsgenerator og klassiske objekter",
       "categories": {
         "questGenerator": "Oppdragsgenerator",
-        "classicObjects": "Klassiske HoMM3-objekter"
+        "classicObjects": "Klassiske HoMM3-objekter",
+        "winConditions": "Seiersbetingelser"
       }
     },
     "rewardSlotEditor": {
@@ -2916,6 +2920,48 @@
       }
     },
     "scriptTemplateForms": {
+      "win": {
+        "days": "Dager",
+        "note": "Legger til ett skjult oppdrag. Testet i spillet: et oppdrag som ender i en seiershandling er den eneste måten å vinne et kart med én spiller på; de innebygde seiersbetingelsene trenger en motstander.",
+        "searchPlaced": "Søk i plasserte objekter…",
+        "capturedText": "Du har erobret nøkkelbyen. Hold den i {{days}} dag(er) for å vinne.",
+        "holdCity": {
+          "city": "By som skal holdes",
+          "cityHint": "Klikk på nålen og velg en by på kartet. Den får et entitetsnavn hvis den ikke har et. Den må erobres under spillet; en by du eier fra start teller aldri.",
+          "daysHint": "Hele dager, talt ved starten av hver av dine turer. Mister du byen, nullstilles tellingen.",
+          "announce": "Si fra til spilleren når byen er erobret",
+          "announceHint": "Viser en melding med antall dager byen må holdes."
+        },
+        "survive": {
+          "daysHint": "Spilleren vinner ved starten av turen når så mange dager har gått."
+        },
+        "capture": {
+          "objects": "Objekter som skal erobres",
+          "hint": "Vinn når alle objektene i listen er erobret (på et tidspunkt; å miste ett igjen angrer det ikke).",
+          "add": "+ Legg til objekt"
+        },
+        "visit": {
+          "object": "Objekt som skal besøkes",
+          "hint": "Vinn når en helt besøker dette objektet."
+        },
+        "squads": {
+          "squads": "Nøytrale tropper som skal beseires",
+          "hint": "Vinn når alle troppene i listen er beseiret.",
+          "add": "+ Legg til tropp"
+        },
+        "gather": {
+          "resource": "Ressurs",
+          "amount": "Mengde",
+          "hint": "Vinn når spilleren har minst så mye av ressursen samtidig."
+        },
+        "errors": {
+          "positive": "Skriv inn et tall på minst 1.",
+          "city": "Velg byen som skal holdes.",
+          "objects": "Velg minst ett objekt som skal erobres.",
+          "object": "Velg objektet som skal besøkes.",
+          "squads": "Velg minst én tropp som skal beseires."
+        }
+      },
       "seersHut": {
         "amountRequired": "Påkrevd mengde",
         "artifactToBring": "Artefakt som skal leveres",
@@ -3042,6 +3088,30 @@
         }
       },
       "defs": {
+        "winHoldCity": {
+          "name": "Seier: hold en by",
+          "description": "Vinn etter å ha holdt en valgt by i et antall dager. Mister du byen, nullstilles tellingen."
+        },
+        "winCaptureObjects": {
+          "name": "Seier: erobre objekter",
+          "description": "Vinn når du har erobret alle objektene du velger: gruver, byer, boliger."
+        },
+        "winSurvive": {
+          "name": "Seier: overlev et antall dager",
+          "description": "Vinn når et antall dager har gått."
+        },
+        "winVisitObject": {
+          "name": "Seier: besøk et objekt",
+          "description": "Vinn når en helt besøker objektet du velger."
+        },
+        "winDefeatSquads": {
+          "name": "Seier: beseire tropper",
+          "description": "Vinn når alle nøytrale tropper du velger er beseiret."
+        },
+        "winGatherResources": {
+          "name": "Seier: samle ressurser",
+          "description": "Vinn når spilleren har en viss mengde av en ressurs samtidig."
+        },
         "seersHut": {
           "name": "Seer's Hut",
           "description": "Tilbyr et oppdrag ved et valgt objekt: lever ressurser/en artefakt, eller beseir et monster/en helt, eller nå et ferdighetsnivå — og gir deretter en belønning når en helt kommer tilbake etter å ha oppfylt det."
