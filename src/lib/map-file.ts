@@ -287,7 +287,7 @@ export async function commitMapWithPathPrompt(options?: { forceNewPath?: boolean
   await useMapDocumentStore.getState().commitToDisk(mapPath, scenarioState.scenario)
   // A map nobody can win is a status report on save (not a block): the Check map window opens on it, once per loaded map.
   const saved = useMapDocumentStore.getState().container
-  if (saved && !mapHasWinCondition(saved.chunks[1], scenarioState.scenario)) useMapDocumentStore.getState().noteMissingWinCondition()
+  if (saved && !mapHasWinCondition(saved.chunks[0], saved.chunks[1], scenarioState.scenario)) useMapDocumentStore.getState().noteMissingWinCondition()
   captureRecentPreview(mapPath)
   if (mapPath !== scenarioState.mapFilePath) {
     const name = mapPath.replace(/\\/g, '/').split('/').pop() ?? mapPath

@@ -786,7 +786,7 @@ export default function Toolbar({
 
   const winMissing = () => {
     const container = useMapDocumentStore.getState().container
-    return !!container && !mapHasWinCondition(container.chunks[1], useScenarioStore.getState().scenario)
+    return !!container && !mapHasWinCondition(container.chunks[0], container.chunks[1], useScenarioStore.getState().scenario)
   }
 
   const recheckPlacement = () => {
