@@ -24,7 +24,7 @@ Set the name, the size and the ground of the land, then click **Create**. The ne
 
 ## Paint and finish {#finish}
 
-Paint biomes, lakes, rivers, roads, cities (a player city per player, **Random city** objects for neutral ones) and forest and mountain areas with **Regions**. Then open **Generate on map** and click **Finish the map** with **Painted map** ticked. It derives the zones from the cities and landmasses, joins landmasses the sea cuts off with portals, gives every player city a hero and fills the marked areas. Untested in the game.
+Paint biomes, lakes, rivers, roads, cities (a player city per player, **Random city** objects for neutral ones) and forest and mountain areas with **Regions**. Then open **Generate on map** and choose **Set up from my map** under **Start from** and click **Finish the map**. It derives the zones from the cities and landmasses, joins landmasses the sea cuts off with portals, gives every player city a hero and fills the marked areas. Untested in the game.
 
 ## Fill shapes {#fills}
 
