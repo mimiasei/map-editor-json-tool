@@ -54,7 +54,7 @@ import type { CatalogMapObject, GameCatalog } from '@/lib/catalog/types'
 import { applyAccessibilityPass, type ObjectPlacementGroup } from '@/lib/h3-import/accessibility-pass'
 import { logInfo, logWarn } from '@/lib/logger'
 import { generateTerrain } from './generate-terrain'
-import { createZonePopulator, tryPlace, tryPlaceAt, ZONE_BIOMES, type ZonePlacement } from './zone-population'
+import { createZonePopulator, decorRotation, tryPlace, tryPlaceAt, ZONE_BIOMES, type ZonePlacement } from './zone-population'
 import { addPoolSurround, scatterZoneObstacles } from './zone-decoration'
 import { scatterWaterMountains } from './water-mountains'
 import { scatterMineSurroundings } from './zone-mine-surround'
@@ -1483,7 +1483,7 @@ export async function generateRandomMap(template: MapContainer, catalog: GameCat
       if (sid && tryPlaceAt(sid, route.poolAnchor, sizeX, sizeZ, catalogById, state)) {
         const riverTiles = new Set([...route.path, ...(route.widening ?? []), ...(route.mouthWater ?? []).map((w) => w.node)])
         const pools = [{ sid, anchor: route.poolAnchor }, ...placePoolNeighbours(sid, route.poolAnchor, biome, riverTiles)]
-        for (const p of pools) riverPoolPlacements.push({ tempId: state.nextTempId++, sid: p.sid, node: p.anchor })
+        for (const p of pools) riverPoolPlacements.push({ tempId: state.nextTempId++, sid: p.sid, node: p.anchor, rotation: decorRotation(p.sid, catalogById, rng) })
         // Pools in the game's maps are always ringed by trees, grass, rocks...; the river's own tiles stay free.
         for (const p of pools) {
           addPoolSurround(p.sid, p.anchor, sizeX, sizeZ, fuzzyPools[biome], fuzzyTrees[biome].obstacles, catalogById, state, rng, riverPoolPlacements, riverTiles)

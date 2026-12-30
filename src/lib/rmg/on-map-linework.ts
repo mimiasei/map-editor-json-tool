@@ -11,7 +11,7 @@ import type { BiomeId } from '@/lib/map-grid/terrain-colors'
 import { sidBiome, violatesIsolation } from './biome-isolation'
 import { createWindingCost, nearestNode, shortestPath, smoothPath } from './zone-connections'
 import { carveRivers, waterfallShapeCode, type RiverRoute, type RiverTerrain } from './zone-rivers'
-import { tryPlaceAt, type PlacementState, type ZonePlacement } from './zone-population'
+import { decorRotation, tryPlaceAt, type PlacementState, type ZonePlacement } from './zone-population'
 import { DEFAULT_RIVER_CLIFF_CLEARANCE, DEFAULT_RIVER_CONFLUENCE_CHANCE, DEFAULT_RIVER_MEANDER, DEFAULT_RIVER_MOUTH_WIDENING } from './rmg-tuning'
 
 const STONE_ROAD = 2
@@ -337,7 +337,7 @@ export function carveRiversOnMap(options: RiverOptions): RiverResult {
           const sid = sids[Math.floor(rng() * sids.length)]
           const at = z * sizeX + x
           if (riverNodes.has(at) || !tryPlaceAt(sid, at, sizeX, sizeZ, catalogById, state)) continue
-          result.placements.push({ tempId: state.nextTempId++, sid, node: at })
+          result.placements.push({ tempId: state.nextTempId++, sid, node: at, rotation: decorRotation(sid, catalogById, rng) })
           placed++
         }
       }
@@ -348,7 +348,7 @@ export function carveRiversOnMap(options: RiverOptions): RiverResult {
     if (route.poolAnchor !== undefined && route.poolSize !== undefined) {
       const sids = poolsBySize(tileBiome[route.poolAnchor] as BiomeId, route.poolSize)
       const sid = sids[Math.floor(rng() * sids.length)]
-      if (sid && tryPlaceAt(sid, route.poolAnchor, sizeX, sizeZ, catalogById, state)) result.placements.push({ tempId: state.nextTempId++, sid, node: route.poolAnchor })
+      if (sid && tryPlaceAt(sid, route.poolAnchor, sizeX, sizeZ, catalogById, state)) result.placements.push({ tempId: state.nextTempId++, sid, node: route.poolAnchor, rotation: decorRotation(sid, catalogById, rng) })
     }
     paint(route)
     if (route.waterfallIndex !== null || route.mountainSource) placeMountains(route.path[0], route.mountainSource ? 2 + Math.floor(rng() * 2) : 1)

@@ -53,6 +53,7 @@ import { GUARD_CONCRETE_SQUAD_CHANCE_SCALE, RMG_GUARD_DIFFICULTY_RANGES, RMG_GUA
 import type { RmgDifficultyValues } from './rmg-schema'
 import { pickSquadTemplate } from './object-variety'
 import {
+  decorRotation,
   tryPlaceAt,
   ZONE_BIOMES,
   type ConcreteSquadPlacement,
@@ -515,7 +516,7 @@ export function sealBoundaryBand(options: SealBoundaryBandOptions): ZonePlacemen
     // Not tryPlaceAt: its blocked set is the very ring that hid this tile.
     state.usedAnchors.add(node)
     state.blocked.add(node)
-    placements.push({ tempId: state.nextTempId++, sid, node })
+    placements.push({ tempId: state.nextTempId++, sid, node, rotation: decorRotation(sid, catalogById, rng) })
   }
   return placements
 }
@@ -643,7 +644,7 @@ export function closeBorderLeaks(options: CloseBorderLeaksOptions): CloseBorderL
             state.usedAnchors.add(pick)
             state.blocked.add(pick)
             blocked.add(pick)
-            result.plugs.push({ tempId: state.nextTempId++, sid, node: pick })
+            result.plugs.push({ tempId: state.nextTempId++, sid, node: pick, rotation: decorRotation(sid, catalogById, rng) })
           } else {
             const guardAt = !taken(b) ? b : !taken(a) ? a : null
             if (guardAt === null) { skipped.add(a); result.unclosed++; continue }
