@@ -4437,6 +4437,7 @@
       "duplicateSubquestSID": "Doppelte Teilaufgaben-SID: „{{sid}}“.",
       "triggerHasNoConditions": "Der Auslöser hat keine Bedingungen.",
       "triggerHasNoActions": "Der Auslöser hat keine Aktionen.",
+      "startTurnCounterNoRepeat": "Ein StartTurn-Auslöser, der einen Zähler ändert, wiederholt sich nicht, der Zähler ändert sich also nur einmal. Aktiviere Wiederholen, um jede Runde zu zählen.",
       "mapNameIsEmptyIt": "Der Kartenname ist leer. Er ist erforderlich, um ein ZIP mit Dialogdateien zu exportieren.",
       "actionReferencesDialogKeyWhich": "Aktion „{{a}}“ referenziert den Dialogschlüssel „{{key}}“, für den kein Dialogablauf definiert ist.",
       "questNameSIDHasNo": "Aufgabennamen-SID „{{name}}“ hat kein Lokalisierungstoken.",

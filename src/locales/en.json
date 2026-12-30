@@ -4458,6 +4458,7 @@
       "duplicateSubquestSID": "Duplicate subquest SID: \"{{sid}}\".",
       "triggerHasNoConditions": "Trigger has no conditions.",
       "triggerHasNoActions": "Trigger has no actions.",
+      "startTurnCounterNoRepeat": "A StartTurn trigger that changes a counter does not repeat, so the counter changes only once. Turn on Repeat to count every turn.",
       "mapNameIsEmptyIt": "Map name is empty. It is required to export a ZIP with dialog files.",
       "actionReferencesDialogKeyWhich": "Action \"{{a}}\" references dialog key \"{{key}}\" which has no dialog flow defined.",
       "questNameSIDHasNo": "Quest name SID \"{{name}}\" has no localization token.",

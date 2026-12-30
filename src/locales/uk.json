@@ -4552,6 +4552,7 @@
       "duplicateSubquestSID": "Дублікат SID підзавдання: «{{sid}}».",
       "triggerHasNoConditions": "Тригер не має умов.",
       "triggerHasNoActions": "Тригер не має дій.",
+      "startTurnCounterNoRepeat": "Тригер StartTurn, що змінює лічильник, не повторюється, тому лічильник зміниться лише раз. Увімкніть «Повторювати», щоб рахувати кожен хід.",
       "mapNameIsEmptyIt": "Назва мапи порожня. Вона потрібна для експорту ZIP із файлами діалогів.",
       "actionReferencesDialogKeyWhich": "Дія «{{a}}» посилається на ключ діалогу «{{key}}», для якого не визначено потоку діалогу.",
       "questNameSIDHasNo": "Для SID назви завдання «{{name}}» немає токена локалізації.",

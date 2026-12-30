@@ -4437,6 +4437,7 @@
       "duplicateSubquestSID": "Duplisert underoppdrags-SID: «{{sid}}».",
       "triggerHasNoConditions": "Utløseren har ingen betingelser.",
       "triggerHasNoActions": "Utløseren har ingen handlinger.",
+      "startTurnCounterNoRepeat": "En StartTurn-utløser som endrer en teller gjentas ikke, så telleren endres bare én gang. Slå på Gjenta for å telle hver tur.",
       "mapNameIsEmptyIt": "Kartnavnet er tomt. Det kreves for å eksportere en ZIP med dialogfiler.",
       "actionReferencesDialogKeyWhich": "Handlingen «{{a}}» refererer til dialognøkkelen «{{key}}», som ikke har noen dialogflyt definert.",
       "questNameSIDHasNo": "Oppdragsnavn-SID «{{name}}» har ikke noe lokaliseringstoken.",

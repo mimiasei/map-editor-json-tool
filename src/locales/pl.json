@@ -4552,6 +4552,7 @@
       "duplicateSubquestSID": "Zduplikowany SID podzadania: „{{sid}}”.",
       "triggerHasNoConditions": "Wyzwalacz nie ma warunków.",
       "triggerHasNoActions": "Wyzwalacz nie ma akcji.",
+      "startTurnCounterNoRepeat": "Wyzwalacz StartTurn zmieniający licznik nie powtarza się, więc licznik zmieni się tylko raz. Włącz Powtarzaj, aby liczyć każdą turę.",
       "mapNameIsEmptyIt": "Nazwa mapy jest pusta. Jest wymagana do wyeksportowania ZIP z plikami dialogów.",
       "actionReferencesDialogKeyWhich": "Akcja „{{a}}” odwołuje się do klucza dialogu „{{key}}”, który nie ma zdefiniowanego przebiegu dialogu.",
       "questNameSIDHasNo": "SID nazwy zadania „{{name}}” nie ma tokenu lokalizacji.",

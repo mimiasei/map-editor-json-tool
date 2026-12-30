@@ -4494,6 +4494,7 @@
       "duplicateSubquestSID": "SID de sous-quête en double : « {{sid}} ».",
       "triggerHasNoConditions": "Le déclencheur n'a aucune condition.",
       "triggerHasNoActions": "Le déclencheur n'a aucune action.",
+      "startTurnCounterNoRepeat": "Un déclencheur StartTurn qui modifie un compteur ne se répète pas : le compteur ne change qu'une fois. Activez Répéter pour compter à chaque tour.",
       "mapNameIsEmptyIt": "Le nom de la carte est vide. Il est requis pour exporter un ZIP avec des fichiers de dialogue.",
       "actionReferencesDialogKeyWhich": "L'action « {{a}} » référence la clé de dialogue « {{key}} » qui n'a aucun flux de dialogue défini.",
       "questNameSIDHasNo": "Le SID de nom de quête « {{name}} » n'a pas de jeton de localisation.",
