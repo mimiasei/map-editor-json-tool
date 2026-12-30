@@ -1,12 +1,11 @@
 // ─── Can anyone win this map? ───────────────────────────────────────────────
-// With two or more players any win condition entry counts. With one player only a way that needs no opponent counts: City Hold with a marked city, or a quest
-// that calls GameVictory. Classic ("defeat all enemy heroes and capture every enemy city"), Capital Hold, Guardian's Demise, Final Battle and Tournament all name
-// an opponent. What the game does with Classic when there is no enemy is unknown (untested in the game); it is treated as not winnable so the warning is safe.
+// With two or more players any win condition entry counts. With one player none of them works: Classic, Capital Hold, Guardian's Demise, Final Battle and Tournament
+// name an opponent, and in the game Hero Lighting (the arena duel) never fires, and City Hold counts its days down past zero (-4 seen) without ever winning (all tested in the
+// game with one player, 2026-12-30; both worked once a second player existed). So only a quest that calls GameVictory counts on a one-player map (documented in the
+// official guide, untested in the game). What Classic does with no enemy is untested; it is treated as not winnable.
 
 import { readWinConditionData } from '@/lib/map-write'
 import type { ScenarioFile } from '@/types/scenario'
-
-const CITY_HOLD = 8
 
 /** Distinct player slots in Block 1 `spawns.spawns[]`. */
 export function countPlayerSlots(block1Chunk: Uint8Array): number {
@@ -17,7 +16,5 @@ export function countPlayerSlots(block1Chunk: Uint8Array): number {
 export function mapHasWinCondition(block1Chunk: Uint8Array, block2Chunk: Uint8Array, scenario: ScenarioFile | null | undefined): boolean {
   // GameVictory is an action type, so it appears under "GameVictory" in whichever quest or interruption runs it.
   if (scenario && JSON.stringify(scenario).includes('"GameVictory"')) return true
-  const { entries, cityHoldId } = readWinConditionData(block2Chunk)
-  if (countPlayerSlots(block1Chunk) >= 2) return entries.length > 0
-  return cityHoldId !== null && entries.some((e) => e.typeWinCondition === CITY_HOLD)
+  return countPlayerSlots(block1Chunk) >= 2 && readWinConditionData(block2Chunk).entries.length > 0
 }

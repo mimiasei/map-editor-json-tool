@@ -4483,7 +4483,7 @@
       "blocker": "{{sid}} (id {{id}})",
       "isolatedPlayerStart": "Player {{owner}}'s {{sid}} (id {{id}}) at ({{x}}, {{z}}) can't reach any other player's start — no connected path or bridging portal. Whichever side has less of the map's real content is effectively unplayable for that player, even though findUnreachablePlacements won't flag any of it (it's still \"reachable\", just only by the other player).",
       "tooFewPlayers": "The map has no player start. A map needs at least one player: give them a city or hero spawner.",
-      "noWinCondition": "No way to win: the map has no win condition and no quest that ends the game with a victory. With one player only City Hold (with a marked city) or a quest that wins the game works; Classic and the other conditions need an opponent. Set one in the map's game settings.",
+      "noWinCondition": "No way to win: the map has no win condition and no quest that ends the game with a victory. With one player no win condition works in the game (they all need an opponent); add a second player, or a quest that wins the game.",
       "startWithoutSlot": "{{where}} — has no player slot, so it is not a valid player start. Place it again with the Spawner tool.",
       "autoFixed": "Auto-fixed {{count}} placement issue(s).",
       "unresolved": "Unresolved: {{issue}}",
