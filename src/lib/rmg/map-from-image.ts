@@ -22,6 +22,7 @@ import type { DerivedZones } from './image-zones'
 import { addPortalsBetweenLandmasses } from './portals-on-map'
 import { assignStartFactionsAndHeroes } from './start-heroes'
 import { waterChangesByBody } from './zone-water'
+import { decorRotation } from './zone-population'
 
 /** Water below the surface (level -1) over `waterNodes`, each body with the water type of the land around it (a Snow coast has Snow water; Grass water where nothing borders it). */
 function paintWaterBodies(block2: Uint8Array, waterNodes: number[], width: number, height: number, biomeOf: number[]): Uint8Array {
@@ -162,7 +163,7 @@ export interface OpenMapScenery {
   /** Cities to add: a player city (`city-spawner`, which takes the next free player slot) or a neutral one (`random-city`), each with the faction of the ground it stands on. */
   cities: { sid: 'city-spawner' | 'random-city'; node: number; factionSid: string }[]
   /** Trees and mountains for the forest and mountain areas. */
-  objects: { node: number; sid: string }[]
+  objects: { node: number; sid: string; rotation?: number }[]
   report: { trees: number; mountains: number; cities: number; skippedCities: number }
 }
 
@@ -203,6 +204,7 @@ export function openMapScenery(args: { detail: DetailMap; context: MapContext; c
     for (const c of solid) occupied[c.z * sizeX + c.x] = 1
     return true
   }
+  const catalogById = new Map(catalog.mapObjects.map((o) => [o.id, o]))
   const at = (sid: string, node: number) => computeFootprintTiles(findMapObject(catalog, sid), node % sizeX, Math.floor(node / sizeX))
 
   const out: OpenMapScenery = { cities: [], objects: [], report: { trees: 0, mountains: 0, cities: 0, skippedCities: 0 } }
@@ -253,7 +255,7 @@ export function openMapScenery(args: { detail: DetailMap; context: MapContext; c
       })
       for (const a of sampled) {
         if (!claim(at(a.sid, a.node), kind)) continue
-        out.objects.push(a)
+        out.objects.push({ ...a, rotation: decorRotation(a.sid, catalogById, rng) })
         if (kind === 'forest') out.report.trees++; else out.report.mountains++
       }
     }

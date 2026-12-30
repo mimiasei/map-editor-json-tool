@@ -1032,6 +1032,10 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
       walkableOnly: onFuzzyEdge,
     }).filter((a) => placeableInArea(a.sid, a.node))
   }, [fuzzyObstaclePools, sizeX, tilesMap, obstacleMountainChance, obstaclePoolChance, obstacleBiomePurity, obstacleAllowHighContrast])
+  // The scattered trees, rocks and mountains get the catalog's own random-rotation rule at commit time (the preview icons look the same turned).
+  const randomRotationSids = useMemo(() => new Set((catalog?.mapObjects ?? []).filter((o) => o.randomRotation).map((o) => o.id)), [catalog])
+  const withScatterRotation = useCallback((additions: { node: number; sid: string }[]) =>
+    additions.map((a) => ({ ...a, rotation: randomRotationSids.has(a.sid) ? randomDecorRotation(Math.random) : undefined })), [randomRotationSids])
   const [obstacleStaged, setObstacleStaged] = useState<{ node: number; sid: string }[]>([])
   // Per-stroke memory of what each tile got, so a growing stroke never re-rolls the tiles it already painted.
   const obstacleDecidedRef = useRef(new Map<number, string | null>())
@@ -1046,7 +1050,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   const commitObstacleStroke = useCallback((nodes?: number[]) => {
     const additions = nodes ? sampleObstacleAdditions(nodes) : obstacleStaged
     if (additions.length === 0) return
-    applyEdit({ kind: 'paintObjects', additions, deletions: [] }, 'scatter obstacles')
+    applyEdit({ kind: 'paintObjects', additions: withScatterRotation(additions), deletions: [] }, 'scatter obstacles')
     obstacleDecidedRef.current.clear()
     setObstacleStaged([])
   }, [obstacleStaged, sampleObstacleAdditions, applyEdit])
@@ -1100,7 +1104,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   const commitTreeStroke = useCallback((nodes?: number[]) => {
     const additions = nodes ? sampleTreeAdditions(nodes) : treeStaged
     if (additions.length === 0) return
-    applyEdit({ kind: 'paintObjects', additions, deletions: [] }, treeKind === 'flowers' ? 'scatter walkables' : treeKind === 'vfx' ? 'paint vfx' : 'scatter trees')
+    applyEdit({ kind: 'paintObjects', additions: withScatterRotation(additions), deletions: [] }, treeKind === 'flowers' ? 'scatter walkables' : treeKind === 'vfx' ? 'paint vfx' : 'scatter trees')
     treeDecidedRef.current.clear()
     setTreeStaged([])
   }, [treeStaged, sampleTreeAdditions, applyEdit, treeKind])
