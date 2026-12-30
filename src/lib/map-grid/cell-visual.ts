@@ -179,7 +179,7 @@ export function resolveGridCellVisual(
   }
 
   // Birds and fish are drawn as glyphs, not their prefab renders or the squirrel fallback. The spider, scarab and scorpion keep their renders.
-  if (item.sid === 'fish') return { kind: 'icon', Icon: Fish }
+  if (item.sid === 'fish') return { kind: 'icon', Icon: Fish, colorClassName: 'text-white' }
   if (item.sid.startsWith('bird')) return { kind: 'icon', Icon: Bird }
 
   // Renders win over the extracted icons and the generic mine/resource glyphs below.
