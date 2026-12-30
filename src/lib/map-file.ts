@@ -16,6 +16,7 @@ import { readMapContainer, gunzipBytes } from '@/lib/map-write'
 import { logInfo, logWarn } from '@/lib/logger'
 import { DEBUG } from '@/lib/debug'
 import i18n from '@/lib/i18n'
+import { mapHasWinCondition } from '@/lib/map-grid/win-condition-check'
 
 export interface OpenMapResult {
   /** Display name, e.g. "my_map.map" */
@@ -284,6 +285,9 @@ export async function commitMapWithPathPrompt(options?: { forceNewPath?: boolean
   // A map saved under a new file name is a new map to the game; the old hash would make it collide with the file it was copied from.
   if (mapPath !== scenarioState.mapFilePath) useMapDocumentStore.getState().assignFreshHash()
   await useMapDocumentStore.getState().commitToDisk(mapPath, scenarioState.scenario)
+  // A map nobody can win is a status report on save (not a block): the Check map window opens on it, once per loaded map.
+  const saved = useMapDocumentStore.getState().container
+  if (saved && !mapHasWinCondition(saved.chunks[1], scenarioState.scenario)) useMapDocumentStore.getState().noteMissingWinCondition()
   captureRecentPreview(mapPath)
   if (mapPath !== scenarioState.mapFilePath) {
     const name = mapPath.replace(/\\/g, '/').split('/').pop() ?? mapPath

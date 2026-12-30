@@ -15,6 +15,7 @@ import { exportMapZip } from '@/lib/zip-export'
 import { validateScenario } from '@/lib/validate'
 import { findMapValidationIssues, describeMapValidationIssue, type MapValidationIssue } from '@/lib/map-grid/map-validation'
 import { findPlayerSetupProblems, describePlayerSetupProblem, type PlayerSetupProblem } from '@/lib/map-grid/player-setup-validation'
+import { mapHasWinCondition } from '@/lib/map-grid/win-condition-check'
 import {
   findUnreachablePlacements, PLAYER_START_SIDS, describeUnreachablePlacement, type UnreachablePlacement,
   findIsolatedPlayerStarts, describeIsolatedPlayerStart, type IsolatedPlayerStart,
@@ -783,6 +784,11 @@ export default function Toolbar({
     refreshFairness()
   }
 
+  const winMissing = () => {
+    const container = useMapDocumentStore.getState().container
+    return !!container && !mapHasWinCondition(container.chunks[1], useScenarioStore.getState().scenario)
+  }
+
   const recheckPlacement = () => {
     const context = useMapContextStore.getState().context
     setMapPlacementCheck(
@@ -791,7 +797,7 @@ export default function Toolbar({
             issues: findMapValidationIssues(context, catalog),
             unreachable: findUnreachablePlacements(context, catalog),
             isolated: findIsolatedPlayerStarts(context, catalog),
-            setup: findPlayerSetupProblems(context),
+            setup: findPlayerSetupProblems(context, winMissing()),
           }
         : null,
     )
@@ -821,6 +827,16 @@ export default function Toolbar({
     handleOpenValidate()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [saveIssues])
+
+  // A save of a map with no way to win opens the same window, once per loaded map.
+  const winNotice = useMapDocumentStore((s) => s.winConditionNotice)
+  useEffect(() => {
+    if (!winNotice) return
+    useMapDocumentStore.getState().clearWinConditionNotice()
+    setOpenedBySave(true)
+    handleOpenValidate()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [winNotice])
 
   /** Deletes objects/squads named by a Validate entry (undoable edits) and lists the problems again. */
   const deleteFromValidate = (targets: { entityType: 0 | 2; id: number }[]) => {
@@ -888,7 +904,7 @@ export default function Toolbar({
         issues: result.remainingIssues,
         unreachable: result.remainingUnreachable,
         isolated: context ? findIsolatedPlayerStarts(context, catalog) : [],
-        setup: context ? findPlayerSetupProblems(context) : [],
+        setup: context ? findPlayerSetupProblems(context, winMissing()) : [],
       })
       const remaining = result.remainingIssues.length + result.remainingUnreachable.length
       logInfo(`Auto-fixed ${result.fixedCount} map placement issue(s)${remaining > 0 ? ` — ${remaining} still unresolved` : ''}.`)
@@ -1436,8 +1452,8 @@ export default function Toolbar({
               {mapPlacementCheck?.setup.map((problem, i) => (
                 <Alert
                   key={`setup-${i}`}
-                  variant="destructive"
-                  className={problem.kind === 'startWithoutSlot' ? 'cursor-pointer hover:opacity-80' : undefined}
+                  variant={problem.kind === 'noWinCondition' ? 'default' : 'destructive'}
+                  className={problem.kind === 'startWithoutSlot' ? 'cursor-pointer hover:opacity-80' : problem.kind === 'noWinCondition' ? 'border-amber-500/60' : undefined}
                   onClick={problem.kind === 'startWithoutSlot' ? () => focusOnTile(problem.x, problem.z, problem.node) : undefined}
                 >
                   <AlertTriangle className="h-4 w-4" />
