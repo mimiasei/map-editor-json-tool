@@ -1334,10 +1334,14 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   // Same idea for Obstacles/Trees — flood-fill the biome region, then feed
   // it straight to the same commit function a freehand/Rectangle stroke
   // already uses (both already accept an arbitrary node list).
+  // Disperse in bucket mode: only the share 1 - disperse of the region (at least 1 %) is handed on, chosen at random, so 100 % scatters over about 1 % of the area.
   const applyObstacleBucketFill = useCallback((node: number) => {
     const region = bucketFillRegion(node)
-    if (region.length > 0) commitObstacleStroke(region)
-  }, [bucketFillRegion, commitObstacleStroke])
+    if (region.length === 0) return
+    const keep = Math.min(region.length, Math.max(1, Math.round(region.length * Math.max(0.01, 1 - brushDisperse))))
+    for (let i = 0; i < keep; i++) { const j = i + Math.floor(Math.random() * (region.length - i)); [region[i], region[j]] = [region[j], region[i]] }
+    commitObstacleStroke(region.slice(0, keep))
+  }, [bucketFillRegion, commitObstacleStroke, brushDisperse])
 
   const applyTreeBucketFill = useCallback((node: number) => {
     const region = bucketFillRegion(node)
@@ -5410,7 +5414,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
           title={t('common.templateDetailsDialog.obstacles')}
           onClose={stopObstaclePainting}
           bucket={{ value: obstacleBucketMode, onChange: setObstacleBucketMode, ...scatterTitles }}
-          shape={shape} brush={brush}
+          shape={shape} brush={{ ...brush, bucketDisperse: true }}
         >
           {brushSettings('obstacles')}
         </PaintToaster>
