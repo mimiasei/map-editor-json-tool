@@ -29,6 +29,8 @@ import { splitUnreachableByH3 } from './h3-reachability-compare'
 import { computeOpeningFix } from '@/lib/map-grid/opening-autofix'
 import { clearKeyEntrances } from './key-entrances'
 import { BORDER_GUARD_SOURCE_SID, KEYMASTER_TENT_SOURCE_SID } from './border-guards'
+import { beautifyArea } from '@/lib/rmg/beautify-area'
+import { createSeededRng, seedFromString } from './scenery-variants'
 
 export interface H3ImportJobInput {
   data: Uint8Array
@@ -91,11 +93,23 @@ export async function runH3ImportJob(input: H3ImportJobInput, onProgress?: H3Imp
   // The border guards and tents are bigger than their H3 objects: free their entrances of decoration before the auto-fix would move them.
   const keySids = new Set(customMapObjects.filter((c) => c.sourceObjectId === BORDER_GUARD_SOURCE_SID || c.sourceObjectId === KEYMASTER_TENT_SOURCE_SID).map((c) => c.id))
   const keyEntrancesFree = clearKeyEntrances(container, importCatalog, keySids, (id) => !sealed.has(id))
-  const { fixed: autoFixed, warnings: autoFixWarnings } = runPlacementAutoFix(keyEntrancesFree, importCatalog, {
+  const { fixed: autoFixedFirst, warnings: autoFixWarnings } = runPlacementAutoFix(keyEntrancesFree, importCatalog, {
     ...fixOptions,
     // The auto-fix is the longest stretch (about a minute on a large map): its own progress fills the 78-90 range of the bar.
-    onProgress: (fraction) => onProgress?.(stageLabel('fixing'), 78 + 12 * fraction, 'fixing'),
+    onProgress: (fraction) => onProgress?.(stageLabel('fixing'), 78 + 6 * fraction, 'fixing'),
   })
+
+  // The generator's own placement rules over the whole map (Beautify, scenery only): scenery beside lone pickups and encounters, trees or rock beside mines, the
+  // foot of the mountain ranges, beaches, river banks, fauna and the map-edge frame. No tile tidy-ups, road shaping or ground repaint: the converter's rock, floor
+  // and roads are H3's. Its own auto-fix keeps off everything that was already there; the last auto-fix and the reachability repair below then cover what it added.
+  const placed = extractMapContext(containerToRawBlocks(autoFixedFirst))
+  const everything = new Uint8Array(placed.sizeX * placed.sizeZ).fill(1)
+  const beautified = await beautifyArea(
+    autoFixedFirst, importCatalog, { mask: everything, edge: null }, { smoothGround: false, unbury: false, tidy: false },
+    createSeededRng(seedFromString(`${input.mapName}-beautify`)),
+    (label, pct) => onProgress?.(label, 84 + 6 * (pct / 100), 'fixing'),
+  )
+  const autoFixed = beautified.container
 
   // The auto-fix moves objects too, so a shipyard portal is judged by where it ended up: one standing in a pocket cut off from its island moves into
   // the island's biggest open region (portal-reposition.ts). Done on the final map, so nothing after it can close the portal in again.

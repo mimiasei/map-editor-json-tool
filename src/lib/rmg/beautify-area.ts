@@ -27,6 +27,8 @@ export interface BeautifyOptions {
   smoothGround: boolean
   /** Free pickups buried under objects (default on). */
   unbury?: boolean
+  /** The tile tidy-ups and the road shaping (default on). Off adds scenery only: the H3 import keeps H3's own rock, floor and roads as they are. */
+  tidy?: boolean
 }
 
 export interface BeautifyAreaResult extends OnMapResult {
@@ -87,9 +89,9 @@ export async function beautifyArea(
   rng: () => number, onProgress?: (label: string, pct: number) => void, signal?: AbortSignal,
 ): Promise<BeautifyAreaResult> {
   const { mask } = area
-  const tidied = tidyAreaTiles(container, catalog, mask)
+  const tidied = options.tidy === false ? { container, roadTilesFixed: 0, spikesLevelled: 0 } : tidyAreaTiles(container, catalog, mask)
   // Roads are shaped after the tidy (so a band is one line first) and before the scenery, which then keeps off the new road.
-  const shaped = shapeRoads(tidied.container, catalog, mask, rng)
+  const shaped = options.tidy === false ? { container: tidied.container, stretchesBent: 0, spursAdded: 0, tilesChanged: 0 } : shapeRoads(tidied.container, catalog, mask, rng)
   const roads: BeautifyAreaResult['roads'] = { stretchesBent: shaped.stretchesBent, spursAdded: shaped.spursAdded, tilesChanged: shaped.tilesChanged }
   const tidy: BeautifyAreaResult['tidy'] = { roadTilesFixed: tidied.roadTilesFixed, spikesLevelled: tidied.spikesLevelled }
   const tidiedContainer = shaped.container
