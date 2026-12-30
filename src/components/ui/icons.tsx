@@ -133,6 +133,8 @@ import {
   SquareArrowOutUpRightIcon,
   SquareDashedIcon,
   SquirrelIcon,
+  BirdIcon,
+  FishIcon,
   SunIcon,
   SwordsIcon,
   TagIcon,
@@ -315,6 +317,8 @@ export const SunMedium = make(SunMediumIcon, 'SunMedium')
 export const SquareArrowOutUpRight = make(SquareArrowOutUpRightIcon, 'SquareArrowOutUpRight')
 export const SquareDashed = make(SquareDashedIcon, 'SquareDashed')
 export const Squirrel = make(SquirrelIcon, 'Squirrel')
+export const Bird = make(BirdIcon, 'Bird')
+export const Fish = make(FishIcon, 'Fish')
 export const Sun = make(SunIcon, 'Sun')
 export const Swords = make(SwordsIcon, 'Swords')
 export const Tag = make(TagIcon, 'Tag')

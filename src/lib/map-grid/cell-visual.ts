@@ -14,7 +14,7 @@
 
 import {
     Castle, Shield, DoorOpen, SquareDashed, Building2, UserRound, Swords, Gem, Package, Users,
-    Trees, Mountain, MountainSnow, Flower2, Squirrel,
+    Trees, Mountain, MountainSnow, Flower2, Squirrel, Bird, Fish,
     CloudFog, Trophy, Waves, Flag, Box, Leaf, Tent, Pickaxe,
     type AppIcon } from '@/components/ui/icons'
 import { groupOf } from '@/lib/map-grid/tile-index'
@@ -177,6 +177,10 @@ export function resolveGridCellVisual(
     }
     return { kind: 'icon', Icon: spawnerOverride }
   }
+
+  // Birds and fish are drawn as glyphs, not their prefab renders or the squirrel fallback. The spider, scarab and scorpion keep their renders.
+  if (item.sid === 'fish') return { kind: 'icon', Icon: Fish }
+  if (item.sid.startsWith('bird')) return { kind: 'icon', Icon: Bird }
 
   // Renders win over the extracted icons and the generic mine/resource glyphs below.
   const render = useImages ? objectRender(item.sid) : null
