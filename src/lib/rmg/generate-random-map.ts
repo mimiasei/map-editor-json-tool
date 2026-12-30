@@ -1983,7 +1983,7 @@ export async function generateRandomMap(template: MapContainer, catalog: GameCat
       if (!group) { group = { ids: [], nodes: [], rotations: [], levels: [] }; objectGroups.set(placement.sid, group) }
       group.ids.push(placement.tempId)
       group.nodes.push(placement.node)
-      group.rotations.push(0)
+      group.rotations.push(placement.rotation ?? 0)
       group.levels.push(0)
     }
     for (const plug of leaks.plugs) decorativeIds.add(plug.tempId)

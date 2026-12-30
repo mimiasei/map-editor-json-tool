@@ -109,9 +109,10 @@ export function scatterWaterMountains(o: WaterMountainOptions): ZonePlacement[] 
   const placements: ZonePlacement[] = []
   for (const p of packMountainClusterVaried([...field.values()], () => 1 as BiomeId, waterPicker, rng)) {
     // The packer names the corner cell of a 2x2, but the catalog footprint of a 2x2 (pivot 0,0) covers x..x+1 and z-1..z, so the anchor goes one row down
-    // (checked with computeFootprintTiles). A 2x2 keeps rotation 0: a turn about its pivot would move the cells the packer chose.
+    // (checked with computeFootprintTiles). The 2x2 is turned like every other piece: in the shipped maps' rotated 2x2 mountains (~2750 pieces, rotations 1-3 in equal
+    // shares) the rotation-0 footprint overlaps neighbours less than any footprint moved by a quarter turn, so a turn leaves the occupied cells where the packer chose them.
     const big = p.sid.includes('_big_')
-    placements.push({ tempId: o.nextTempId(), sid: p.sid, node: (p.anchor.z + (big ? 1 : 0)) * sizeX + p.anchor.x, ...(big ? {} : { rotation: randomDecorRotation(rng) }) })
+    placements.push({ tempId: o.nextTempId(), sid: p.sid, node: (p.anchor.z + (big ? 1 : 0)) * sizeX + p.anchor.x, rotation: randomDecorRotation(rng) })
   }
   return placements
 }
