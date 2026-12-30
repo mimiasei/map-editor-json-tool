@@ -138,6 +138,7 @@ import type { MapSaveEdit } from '@/lib/map-save'
 import { stepRotation } from '@/lib/map-write'
 import { randomDecorRotation } from '@/lib/h3-import/scenery-clusters'
 import { logError, logInfo } from '@/lib/logger'
+import { applyAutoPlayerAreas, playerCities } from '@/lib/map-grid/auto-player-areas'
 import { HERO_SHOT_HEIGHT, HERO_SHOT_WIDTH, type HeroShotsRequest } from '@/components/common/DevMenuDialog'
 import { fillArea } from '@/lib/rmg/fill-area'
 import { beautifyArea } from '@/lib/rmg/beautify-area'
@@ -828,6 +829,20 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     try { return localStorage.getItem(PLAYER_AREAS_BANNER_KEY) === '1' } catch { return false }
   })
   const [playerAreasBannerClosed, setPlayerAreasBannerClosed] = useState(false)
+  // Auto-paint (auto-player-areas.ts): the Player Areas tool has a button for it, a banner offers it when the map has 2+ player cities and no areas yet.
+  // "Don't show again" is remembered; the X only hides the banner for this session.
+  const AUTO_AREAS_BANNER_KEY = 'oe:hide-auto-areas-banner'
+  const [neverShowAutoAreasBanner, setNeverShowAutoAreasBanner] = useState(() => {
+    try { return localStorage.getItem(AUTO_AREAS_BANNER_KEY) === '1' } catch { return false }
+  })
+  const [autoAreasBannerClosed, setAutoAreasBannerClosed] = useState(false)
+  const [autoAreasConfirmOpen, setAutoAreasConfirmOpen] = useState(false)
+  const playerCityCount = useMemo(() => (context ? playerCities(context).length : 0), [context])
+  const hasAnyAreas = useMemo(() => customAreasPainting.some((id) => id !== 0), [customAreasPainting])
+  const runAutoAreas = (): void => {
+    if (hasAnyAreas) { setAutoAreasConfirmOpen(true); return }
+    applyAutoPlayerAreas()
+  }
   useEffect(() => {
     if (paintZone === null) setPlayerAreasBannerClosed(false)
   }, [paintZone])
@@ -4603,6 +4618,15 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     return () => window.removeEventListener('oe:close-tools', onCloseTools)
   }, [])
 
+  // The Fairness tab's "Open Player Areas tool" starts the same tool as its toolbar button.
+  const openPlayerAreasToolRef = useRef<() => void>(() => {})
+  openPlayerAreasToolRef.current = () => { stopAllTools(); setPaintZone((existingZoneIds[existingZoneIds.length - 1] ?? 0) + 1) }
+  useEffect(() => {
+    const onOpen = () => openPlayerAreasToolRef.current()
+    window.addEventListener('oe:open-player-areas-tool', onOpen)
+    return () => window.removeEventListener('oe:open-player-areas-tool', onOpen)
+  }, [])
+
   // Searching selects what it finds (the same selection the Select tool makes), so the hits can be moved or deleted as a batch.
   // Only when the query changes: later edits to the selection (Ctrl+click) are not overridden. Player spawners, portals and zone markers
   // are never part of a selection (isCopyable), so a search for them only highlights.
@@ -5416,7 +5440,17 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
           }}
           bucket={{ value: zoneBucketMode, onChange: setZoneBucketMode, brushTitle: paintTitles.brushTitle, bucketTitle: t('mapGrid.mapGridDialog.bucketFillClickToFill2') }}
           shape={shape} brush={brush} staged={paintZoneStaged.size}
-        />
+        >
+          {canEditEntities && (
+            <div className="space-y-1.5 border-t border-border pt-2">
+              <span className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">{t('mapGrid.mapGridDialog.autoAreasSection')}</span>
+              <Button size="sm" className="h-7 w-full text-xs" disabled={playerCityCount < 2} onClick={runAutoAreas}>{t('mapGrid.mapGridDialog.autoAreasButton')}</Button>
+              <p className="text-muted-foreground">
+                {playerCityCount < 2 ? t('mapGrid.mapGridDialog.autoAreasNeedCities') : hasAnyAreas ? t('mapGrid.mapGridDialog.autoAreasHintReplace') : t('mapGrid.mapGridDialog.autoAreasHint')}
+              </p>
+            </div>
+          )}
+        </PaintToaster>
       )
     }
     if (beautifyActive) {
@@ -6942,6 +6976,45 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                     <div className="h-full bg-primary transition-[width]" style={{ width: `${(textureLoadProgress.done / textureLoadProgress.total) * 100}%` }} />
                   </div>
                 </div>
+              )}
+              {canEditEntities && paintZone === null && playerCityCount >= 2 && !hasAnyAreas && !neverShowAutoAreasBanner && !autoAreasBannerClosed && (
+                <div
+                  className="absolute top-2 left-1/2 -translate-x-1/2 z-[1000] flex items-center gap-3 rounded-lg bg-popover/95 px-3 py-2 text-xs shadow-lg ring-1 ring-amber-500/50"
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onPointerUp={(e) => e.stopPropagation()}
+                >
+                  <span>{t('mapGrid.mapGridDialog.autoAreasBanner')}</span>
+                  <Button size="sm" className="h-6 text-xs" onClick={() => { applyAutoPlayerAreas() }}>
+                    {t('mapGrid.mapGridDialog.autoAreasBannerButton')}
+                  </Button>
+                  <label className="flex items-center gap-1.5 cursor-pointer text-muted-foreground">
+                    <Checkbox
+                      checked={false}
+                      onCheckedChange={() => {
+                        try { localStorage.setItem(AUTO_AREAS_BANNER_KEY, '1') } catch { /* not remembered */ }
+                        setNeverShowAutoAreasBanner(true)
+                      }}
+                    />
+                    {t('mapGrid.mapGridDialog.dontShowAgain')}
+                  </label>
+                  <Button variant="ghost" size="sm" className="h-6 w-6 p-0" title={t('ui.close')} onClick={() => setAutoAreasBannerClosed(true)}>
+                    <Cancel className="h-3.5 w-3.5" />
+                  </Button>
+                </div>
+              )}
+              {autoAreasConfirmOpen && (
+                <Dialog open onOpenChange={(o) => { if (!o) setAutoAreasConfirmOpen(false) }}>
+                  <DialogContent className="max-w-xs">
+                    <DialogHeader>
+                      <DialogTitle>{t('mapGrid.mapGridDialog.autoAreasConfirmTitle')}</DialogTitle>
+                    </DialogHeader>
+                    <p className="text-sm text-muted-foreground">{t('mapGrid.mapGridDialog.autoAreasConfirmBody')}</p>
+                    <DialogFooter>
+                      <Button variant="outline" onClick={() => setAutoAreasConfirmOpen(false)}>{t('shared.cancel')}</Button>
+                      <Button onClick={() => { setAutoAreasConfirmOpen(false); applyAutoPlayerAreas() }}>{t('mapGrid.mapGridDialog.autoAreasReplace')}</Button>
+                    </DialogFooter>
+                  </DialogContent>
+                </Dialog>
               )}
               {paintZone !== null && !settings.showPlayerAreas && !neverShowPlayerAreasBanner && !playerAreasBannerClosed && (
                 <div

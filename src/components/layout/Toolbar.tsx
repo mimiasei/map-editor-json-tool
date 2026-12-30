@@ -106,7 +106,7 @@ import WhatsNewDialog from '@/components/common/WhatsNewDialog'
 import PlayerBalancePanel, { DecorationBalanceSection, ZoneEconomySection } from '@/components/common/PlayerBalancePanel'
 import { computeDecorationBalance, type DecorationBalance } from '@/lib/map-grid/decoration-balance'
 import { computePlayerBalance, type PlayerBalance } from '@/lib/map-grid/player-balance'
-import { hasPlayerAreas, planPlayerAreas, playerCities } from '@/lib/map-grid/auto-player-areas'
+import { applyAutoPlayerAreas, hasPlayerAreas, playerCities } from '@/lib/map-grid/auto-player-areas'
 import { planRebalance, type RebalanceSuggestion } from '@/lib/map-grid/player-rebalance'
 import RebalanceDialog from '@/components/common/RebalanceDialog'
 import { BalanceScale, BarChart2, type AppIcon, Eraser, GraduationCap, ImageIcon, Import } from '@/components/ui/icons'
@@ -753,15 +753,7 @@ export default function Toolbar({
 
   // Paints a Player Area around each player city, the way the random map generator lays out its player zones (one undo step).
   const handlePaintPlayerAreas = () => {
-    const context = useMapContextStore.getState().context
-    const plan = context ? planPlayerAreas(context) : null
-    if (!plan) return
-    try {
-      useMapDocumentStore.getState().applyEdit({ kind: 'paintZone', changes: plan.changes })
-    } catch (e) {
-      logError(`Failed to paint player areas: ${e instanceof Error ? e.message : String(e)}`)
-      return
-    }
+    if (!applyAutoPlayerAreas()) return
     refreshFairness()
   }
 
@@ -1544,7 +1536,14 @@ export default function Toolbar({
               {!areaState.hasAreas && areaState.cities >= 2 && (
                 <div className="space-y-2 rounded border border-border p-3">
                   <p className="text-xs text-muted-foreground">{t('layout.toolbar.paintPlayerAreasHint')}</p>
-                  <Button size="sm" onClick={handlePaintPlayerAreas}>{t('layout.toolbar.paintPlayerAreas')}</Button>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button size="sm" onClick={handlePaintPlayerAreas}>{t('layout.toolbar.paintPlayerAreas')}</Button>
+                    {mapGridOpen && (
+                      <Button size="sm" variant="outline" onClick={() => { setCheckOpen(false); window.dispatchEvent(new Event('oe:open-player-areas-tool')) }}>
+                        {t('layout.toolbar.openPlayerAreasTool')}
+                      </Button>
+                    )}
+                  </div>
                 </div>
               )}
               <PlayerBalancePanel balance={fairness} />

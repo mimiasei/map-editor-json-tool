@@ -11,6 +11,7 @@ order: 4
 - **Check map** → **Fairness** compares the players by what lies inside their areas.
 - **Check map** → **Validate** checks each area on its own: an object is reachable when its player's start can reach it.
 - The overlay can be turned off in the grid settings; then painting shows nothing.
+- **Auto-paint from cities** (in the **Player Areas** tool) lays one balanced area around each player city, the way the random map generator does. It needs at least two player cities and replaces areas already painted (one undo step). With no areas yet, a banner offers the same. Untested in the game.
 
 ## Zones {#zones}
 

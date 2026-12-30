@@ -11,6 +11,7 @@ order: 4
 - **Karte prüfen** → **Fairness** vergleicht die Spieler anhand dessen, was in ihren Bereichen liegt.
 - **Karte prüfen** → **Validieren** prüft jeden Bereich für sich: Ein Objekt ist erreichbar, wenn der Start seines Spielers es erreicht.
 - Die Überlagerung lässt sich in den Rastereinstellungen ausschalten; dann zeigt das Malen nichts.
+- **Automatisch aus Städten malen** (im Werkzeug **Spielerbereiche**) legt um jede Spielerstadt einen ausgewogenen Bereich, wie der Zufallskartengenerator. Es braucht mindestens zwei Spielerstädte und ersetzt bereits gemalte Bereiche (ein Rückgängig-Schritt). Ohne Bereiche bietet ein Banner dasselbe an. Im Spiel nicht getestet.
 
 ## Zonen {#zones}
 
