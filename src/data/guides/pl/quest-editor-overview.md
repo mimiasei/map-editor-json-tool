@@ -17,6 +17,15 @@ Kliknij **Zadania** (lub naciśnij Q). Pasek boczny wypisuje twoje zadania, podz
 - **Historia**: gotowa lub własna historia z zadaniami, dialogami i wyborami.
 - **Nowy z szablonu**: **Wiadomość** lub **Rozmowa**, tworzona za jednym razem (zobacz [Dialogi i akcje](guide:dialogs-and-actions)).
 
+## Win conditions {#win}
+
+Mapy z jednym graczem nie da się wygrać wbudowanymi warunkami zwycięstwa (sprawdzone w grze). Działa tylko zadanie kończące się akcją **Player Victory**. **Szablony skryptów** mają sekcję **Win conditions**, która tworzy takie zadanie za ciebie:
+
+- **Win: hold a city**: utrzymaj wybrane miasto przez N dni; utrata miasta zeruje licznik.
+- **Win: capture objects**, **Win: visit an object**, **Win: defeat squads**, **Win: survive a number of days**, **Win: gather resources**.
+
+W grze sprawdzono tylko „hold a city”. Zapis mapy bez możliwości wygranej otwiera **Sprawdź mapę**.
+
 ## Sprawdź i opublikuj {#check}
 
 **Sprawdź mapę** sprawdza twoje zadania. **Przegląd zadań** pokazuje, jak się łączą, na dwóch kartach: **Oś czasu zdarzeń** i **Diagram przebiegu zadań**. **Opublikuj** przenosi wszystko do gry (zobacz [Zapis i publikacja](guide:save-and-publish)).

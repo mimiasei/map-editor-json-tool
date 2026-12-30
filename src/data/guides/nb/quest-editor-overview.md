@@ -17,6 +17,15 @@ Klikk på **Oppdrag** (eller trykk Q). Sidepanelet lister oppdragene, deloppdrag
 - **Historie**: en ferdig eller egendefinert historie med oppdrag, dialoger og valg.
 - **Ny fra mal**: en **Melding** eller en **Samtale**, laget i ett (se [Dialoger og handlinger](guide:dialogs-and-actions)).
 
+## Seiersbetingelser {#win}
+
+Et kart med én spiller kan ikke vinnes med de innebygde seiersbetingelsene (testet i spillet). Bare et oppdrag som ender i **Player Victory** fungerer. **Skriptmaler** har en seksjon **Seiersbetingelser** som lager et slikt oppdrag for deg:
+
+- **Seier: hold en by**: hold en valgt by i N dager; mister du den, nullstilles tellingen.
+- **Seier: erobre objekter**, **Seier: besøk et objekt**, **Seier: beseire tropper**, **Seier: overlev et antall dager**, **Seier: samle ressurser**.
+
+Bare «hold en by» er testet i spillet. Lagrer du et kart uten måte å vinne på, åpnes **Sjekk kartet**.
+
 ## Sjekk og publiser {#check}
 
 **Sjekk kartet** sjekker oppdragene dine. **Oppdragsoversikt** viser hvordan de henger sammen, på to faner: **Hendelsestidslinje** og **Oppdragsflytdiagram**. **Publiser** legger alt inn i spillet (se [Lagre og publiser](guide:save-and-publish)).

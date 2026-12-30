@@ -17,6 +17,15 @@ Klicke auf **Aufgaben** (oder drücke Q). Die Seitenleiste listet deine Aufgaben
 - **Geschichte**: eine fertige oder eigene Geschichte mit Aufgaben, Dialogen und Entscheidungen.
 - **Neu aus Vorlage**: eine **Nachricht** oder ein **Gespräch**, in einem Zug erstellt (siehe [Dialoge und Aktionen](guide:dialogs-and-actions)).
 
+## Win conditions {#win}
+
+Eine Karte mit einem Spieler lässt sich mit den eingebauten Siegbedingungen nicht gewinnen (im Spiel getestet). Nur eine Aufgabe, die mit **Player Victory** endet, funktioniert. Die **Skriptvorlagen** haben einen Abschnitt **Win conditions**, der eine solche Aufgabe für dich erstellt:
+
+- **Win: hold a city**: eine gewählte Stadt N Tage halten; geht sie verloren, beginnt die Zählung neu.
+- **Win: capture objects**, **Win: visit an object**, **Win: defeat squads**, **Win: survive a number of days**, **Win: gather resources**.
+
+Nur „hold a city“ ist im Spiel getestet. Speicherst du eine Karte ohne Siegmöglichkeit, öffnet sich **Karte prüfen**.
+
 ## Prüfen und veröffentlichen {#check}
 
 **Karte prüfen** prüft deine Aufgaben. **Aufgaben-Übersicht** zeigt auf zwei Reitern, wie sie zusammenhängen: **Ereignis-Zeitleiste** und **Aufgabenfluss-Diagramm**. **Veröffentlichen** bringt alles ins Spiel (siehe [Speichern und veröffentlichen](guide:save-and-publish)).
