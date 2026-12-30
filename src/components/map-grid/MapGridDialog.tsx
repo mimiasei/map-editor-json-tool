@@ -137,6 +137,7 @@ import type { SubjectKey } from '@/lib/trigger-subjects'
 import type { MapSaveEdit } from '@/lib/map-save'
 import { stepRotation } from '@/lib/map-write'
 import { randomDecorRotation } from '@/lib/h3-import/scenery-clusters'
+import { matchesSearch, parseSearchQuery } from '@/lib/map-grid/search-query'
 import { logError, logInfo } from '@/lib/logger'
 import { applyAutoPlayerAreas, playerCities } from '@/lib/map-grid/auto-player-areas'
 import { HERO_SHOT_HEIGHT, HERO_SHOT_WIDTH, type HeroShotsRequest } from '@/components/common/DevMenuDialog'
@@ -544,9 +545,9 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   const [searchQuery, setSearchQuery] = useState('')
   const searchInputRef = useRef<HTMLInputElement>(null)
   const searchMatchedItems = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase()
-    if (!q) return []
-    return placedObjects.filter((item) => [item.sid, item.entitySid, item.displayName].some((v) => v?.toLowerCase().includes(q)))
+    const terms = parseSearchQuery(searchQuery)
+    if (terms.include.length === 0) return []
+    return placedObjects.filter((item) => matchesSearch([item.sid, item.entitySid, item.displayName], terms))
   }, [placedObjects, searchQuery])
   const searchMatchedNodes = useMemo(() => new Set(searchMatchedItems.map((item) => item.node)), [searchMatchedItems])
 
