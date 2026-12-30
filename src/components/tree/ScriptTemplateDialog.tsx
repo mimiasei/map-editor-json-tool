@@ -198,8 +198,10 @@ export default function ScriptTemplateDialog({ open, onOpenChange }: Props) {
   }
 
   const categories = useMemo(() => Array.from(new Set(SCRIPT_TEMPLATE_LIST.map((tpl) => tpl.category))), [])
+  // One tab per category, no "All": the first category (Win conditions) is open until another tab is picked.
+  const activeCategory = category && categories.includes(category) ? category : categories[0]
   const visibleTemplates = SCRIPT_TEMPLATE_LIST.filter((tpl) => {
-    if (category && tpl.category !== category) return false
+    if (tpl.category !== activeCategory) return false
     const q = search.trim().toLowerCase()
     return !q || `${templateName(tpl)} ${templateDescription(tpl)}`.toLowerCase().includes(q)
   })
@@ -230,38 +232,32 @@ export default function ScriptTemplateDialog({ open, onOpenChange }: Props) {
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t(`${sd}search`)} className="pl-9" />
               </div>
-              <div className="flex flex-wrap gap-2">
-                {[null, ...categories].map((cat) => (
+              <div role="tablist" className="flex flex-wrap gap-1 border-b border-border">
+                {categories.map((cat) => (
                   <button
-                    key={cat ?? 'all'}
+                    key={cat}
                     type="button"
+                    role="tab"
+                    aria-selected={activeCategory === cat}
                     onClick={() => setCategory(cat)}
-                    aria-pressed={category === cat}
                     className={cn(
-                      'rounded-full border px-3 py-1 text-xs font-medium transition-colors',
-                      category === cat ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-muted hover:border-primary/50',
+                      '-mb-px border-b-2 px-3 py-2 text-sm font-medium transition-colors',
+                      activeCategory === cat ? 'border-primary text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground',
                     )}
                   >
-                    {cat === null ? t(`${sd}all`) : templateCategory(cat)}
+                    {templateCategory(cat)}
                   </button>
                 ))}
               </div>
+              {activeCategory === WIN_CATEGORY && (
+                <p className="rounded-md bg-amber-100 px-3 py-2 text-xs font-medium text-amber-900">{t(`${sd}winSectionNote`)}</p>
+              )}
               <div className="space-y-2.5">
-                {visibleTemplates.map((tpl, i) => {
+                {visibleTemplates.map((tpl) => {
                   const Icon = TEMPLATE_ICONS[tpl.id] ?? Layers
                   const selected = pendingId === tpl.id
-                  const isWin = tpl.category === WIN_CATEGORY
-                  // Layout from the Figma design "TSE – Win condition templates": the win conditions are their own section, with a note that they work with one player.
-                  const startsGroup = i === 0 || (visibleTemplates[i - 1].category === WIN_CATEGORY) !== isWin
-                  const header = startsGroup && (isWin || visibleTemplates.some((x) => x.category === WIN_CATEGORY))
                   return (
                     <Fragment key={tpl.id}>
-                    {header && (
-                      <div className="flex items-center gap-2.5 pt-1.5">
-                        <span className="text-[11px] font-semibold uppercase text-muted-foreground">{t(isWin ? `${sd}winSection` : `${sd}otherSection`)}</span>
-                        {isWin && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-medium text-amber-900">{t(`${sd}winSectionNote`)}</span>}
-                      </div>
-                    )}
                     <button
                       type="button"
                       onClick={() => setPendingId(tpl.id)}
@@ -278,7 +274,6 @@ export default function ScriptTemplateDialog({ open, onOpenChange }: Props) {
                       <span className="min-w-0 flex-1 space-y-1.5">
                         <span className="flex flex-wrap items-center gap-2">
                           <span className="text-sm font-semibold">{templateName(tpl)}</span>
-                          <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">{templateCategory(tpl.category)}</span>
                         </span>
                         <span className="block text-xs leading-[17px] text-muted-foreground">{templateDescription(tpl)}</span>
                         {tpl.tags && tpl.tags.length > 0 && (
