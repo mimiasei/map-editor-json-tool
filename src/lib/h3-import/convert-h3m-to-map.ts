@@ -53,6 +53,7 @@ import { computeFootprintTiles, entranceGroups } from '@/lib/map-grid/footprint'
 import { NON_BLOCKING_SPAWNER_SIDS, buildBlockedTileSet } from '@/lib/map-grid/passability'
 import { anchorByVisitCell, visitCellOe, type VisitCell } from './object-anchor'
 import { H3_UNDERGROUND_ROCK_TERRAIN_ID } from './terrain-map'
+import { applyH3TerrainOverlays } from './terrain-overlays'
 import { createH3DecorationPicker, type H3DecorationPicker } from './h3-decoration-pools'
 import { resolveObjectSid, resolveLandmark, resolveMix, matchSpriteRule, getSetting, WATER_MOUNTAIN_OBJECT_IDS, H3_TERRAIN_BIOME, H3_OAK_TREES_OBJECT_ID, BIOME_ROLE_REPLACEMENTS, describeH3ObjectId, h3DisplayName, h3ObjectCategory, h3CreatureName, h3ArtifactName, h3CreatureEquivalent, h3ArtifactEquivalent } from './h3-object-mapping'
 import { RANDOM_HIRE_BIOME_FRACTION, RANDOM_HIRE_FRACTION_BY_FACTION, RANDOM_HIRE_TIER_RANDOM } from '@/lib/map-grid/random-hire'
@@ -130,6 +131,8 @@ export interface H3ImportReport {
   winQuest: string | null
   /** What the H3 loss condition became ("Time limit: ...") or why it was dropped; null for the standard loss. */
   lossNote: string | null
+  /** Tiles whose terrain an H3 ground overlay (cursed ground, clover field, dunes, ...) changed, by overlay kind. */
+  terrainOverlayTiles: Record<string, number>
   /** Two-way-monolith/subterranean-gate/whirlpool instances that received a
    *  real `objectsProperties.propPortals` link (see `portal-links.ts`). */
   portalsLinked: number
@@ -304,6 +307,8 @@ export async function convertH3mToMap(
   await stage('readingMap', 0)
   const parsed = parseH3mFile(data)
   const { size, layers: layerCount, title } = parsed.shape
+  // Ground overlays (cursed ground, clover field, dunes, ...) become the terrain they stand for, before anything reads the terrain.
+  const overlayTiles = applyH3TerrainOverlays(parsed)
 
   const layerIds = Array.from({ length: layerCount }, (_, i) => i)
   const atlas = buildSideBySideLayerAtlas(size, size, layerIds)
@@ -1691,7 +1696,7 @@ export async function convertH3mToMap(
       atlasWidth: atlas.atlasWidth, atlasHeight: atlas.atlasHeight, sourceSize: size, sourceLayers: layerCount,
       sourceTitle: title, sceneryPlaced, objectsPlaced, playersCount: ownership.finalOwners.length,
       sceneryVariantCounts, omittedReasonCounts, sourceObjectCounts, unboundOrphanOwners: ownership.unboundOrphanOwners, heroOnlyPlayers,
-      outOfEnvelopeCount, clusterCellsClipped, winConditions: winPlan.ids, unsupportedVictory: winPlan.unsupported, winQuest: oneWin?.description ?? null, lossNote: lossPlan.note,
+      outOfEnvelopeCount, clusterCellsClipped, winConditions: winPlan.ids, unsupportedVictory: winPlan.unsupported, winQuest: oneWin?.description ?? null, lossNote: lossPlan.note, terrainOverlayTiles: overlayTiles,
       shipyardsFound: shipyardNodes.length, shipyardPortals: waterPortals.portals, shipyardPortalsMoved: 0, shipyardPortalsStranded: 0, shipyardIslands: waterPortals.islands,
       anchorFallbacks,
       portalsLinked: portalLinks.linkedCount, portalsUnpaired: portalLinks.unpairedCount,

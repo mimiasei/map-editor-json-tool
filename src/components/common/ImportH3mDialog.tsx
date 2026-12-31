@@ -63,6 +63,11 @@ function describeOmitReason(reason: string): string {
  *  Tauri's own app log (tauri-plugin-log's rotating file): that log is a
  *  diagnostic trail for every feature, not a per-import artifact a user
  *  would want to find, keep, or attach to a bug report on its own. */
+/** "cursed ground 120, dunes 40": what the H3 ground overlays changed; empty when the map has none. */
+function overlaySummary(tiles: Record<string, number>): string {
+  return Object.entries(tiles).sort((x, y) => y[1] - x[1]).map(([kind, n]) => `${kind} ${n}`).join(', ')
+}
+
 function buildReportText(result: ImportH3mResult): string {
   const { report } = result
   const omitted = sortedCounts(report.omittedReasonCounts)
@@ -81,6 +86,7 @@ function buildReportText(result: ImportH3mResult): string {
   lines.push(`River tiles: ${report.riverTilesConverted}`)
   lines.push(`Win conditions: ${report.winConditions.join(', ')}`)
   if (report.lossNote) lines.push(`Loss condition: ${report.lossNote}`)
+  if (overlaySummary(report.terrainOverlayTiles)) lines.push(`Ground overlays: ${overlaySummary(report.terrainOverlayTiles)}`)
   if (report.winQuest) lines.push(`Win quest (one player): ${report.winQuest}`)
   if (report.unsupportedVictory) lines.push(`H3 victory condition not converted (Classic is used instead): ${report.unsupportedVictory}`)
   lines.push(`Portals linked: ${report.portalsLinked}`)
@@ -335,6 +341,12 @@ export default function ImportH3mDialog({ open, onOpenChange }: Props) {
               <div className="text-foreground">{report.riverTilesConverted}</div>
               <div>{t('common.importH3mDialog.winConditionsRow')}</div>
               <div className="text-foreground">{report.winConditions.map((id) => t(`common.winConditionsPanel.conditions.${id}.label`)).join(', ')}</div>
+              {overlaySummary(report.terrainOverlayTiles) && (
+                <>
+                  <div>{t('common.importH3mDialog.overlayRow')}</div>
+                  <div className="text-foreground">{overlaySummary(report.terrainOverlayTiles)}</div>
+                </>
+              )}
               {report.lossNote && (
                 <>
                   <div>{t('common.importH3mDialog.lossRow')}</div>
