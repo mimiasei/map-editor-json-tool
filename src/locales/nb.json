@@ -2948,7 +2948,8 @@
         },
         "allSquads": {
           "summary": "{{total}} nøytrale tropper på kartet; {{unnamed}} av dem får et navn så oppdraget kan peke på dem.",
-          "hint": "Teller bare faste tropper. Tilfeldige voktere er ikke med."
+          "random": "Ta med tilfeldige tropper",
+          "hint": "Tilfeldige tropper med verdi 0 dukker aldri opp i spillet og telles ikke."
         },
         "squads": {
           "squads": "Nøytrale tropper som skal beseires",
@@ -2966,7 +2967,7 @@
           "objects": "Velg minst ett objekt som skal erobres.",
           "object": "Velg objektet som skal besøkes.",
           "squads": "Velg minst én tropp som skal beseires.",
-          "noSquadsOnMap": "Det er ingen faste nøytrale tropper på kartet."
+          "noSquadsOnMap": "Det er ingen nøytrale tropper på kartet."
         }
       },
       "seersHut": {

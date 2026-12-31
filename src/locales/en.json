@@ -2969,7 +2969,8 @@
         },
         "allSquads": {
           "summary": "{{total}} neutral squads on the map; {{unnamed}} of them get a name so the quest can refer to them.",
-          "hint": "Counts the fixed squads only. Random guards are not included."
+          "random": "Include random squads",
+          "hint": "Random squads with a value of 0 never appear in the game and are not counted."
         },
         "squads": {
           "squads": "Neutral squads to defeat",
@@ -2987,7 +2988,7 @@
           "objects": "Pick at least one object to capture.",
           "object": "Pick the object to visit.",
           "squads": "Pick at least one squad to defeat.",
-          "noSquadsOnMap": "There are no fixed neutral squads on the map."
+          "noSquadsOnMap": "There are no neutral squads on the map."
         }
       },
       "seersHut": {

@@ -234,40 +234,51 @@ export const defeatSquadsWin = winTemplate({
   build: (input, existing) => buildDefeatSquads(input, existing),
 })
 
-/** Every fixed neutral squad on the map (`squads[]`), each with the entity sid the quest uses: the name it already has, else a new one. */
-function squadsOnMap(mapContext: MapContext | null): { id: number; sid: string; isNew: boolean }[] {
+/** Every fixed neutral squad on the map (`squads[]`), plus the random squads when asked, each with the entity sid the quest uses: the name it already has, else a new one.
+ *  A random squad with value 0 never appears in the game, so it is left out. */
+function squadsOnMap(mapContext: MapContext | null, includeRandom: boolean): { entityType: 0 | 2; id: number; sid: string; isNew: boolean }[] {
   if (!mapContext) return []
   const taken = new Set(mapContext.entities.map((e) => e.sid))
   const prefix = prefixOf()
   let n = 0
-  return mapContext.placedObjects.filter((p) => p.type === 2).map((p) => {
-    if (p.entitySid) return { id: p.id, sid: p.entitySid, isNew: false }
+  const wanted = mapContext.placedObjects.filter((p) => p.type === 2 || (includeRandom && p.type === 0 && p.sid === 'random-squad' && (p.randomSquadValue ?? 0) > 0))
+  return wanted.map((p) => {
+    const entityType = p.type === 2 ? 2 : 0
+    if (p.entitySid) return { entityType, id: p.id, sid: p.entitySid, isNew: false }
     let sid: string
     do { n += 1; sid = `${prefix}win_squad_${n}` } while (taken.has(sid))
     taken.add(sid)
-    return { id: p.id, sid, isNew: true }
+    return { entityType, id: p.id, sid, isNew: true }
   })
 }
+
+const includeRandomOf = (input: ScriptTemplateInput): boolean => field(input, 'randomSquads') !== 'off'
 
 export const defeatAllSquadsWin = winTemplate({
   id: 'win-defeat-all-squads',
   name: 'Win: defeat all squads on map',
-  description: 'Win when every fixed neutral squad on the map has been defeated. Squads without a name get one.',
+  description: 'Win when every neutral squad on the map has been defeated, random squads optionally included. Squads without a name get one.',
   fields: (props) => {
-    const squads = squadsOnMap(props.mapContext)
+    const squads = squadsOnMap(props.mapContext, includeRandomOf(props.input))
     return (
       <Fragment>
         <p className="text-sm">{t('allSquads.summary', { total: squads.length, unnamed: squads.filter((s) => s.isNew).length })}</p>
-        <p className="text-xs text-muted-foreground">{t('allSquads.hint')}</p>
+        <div className="flex items-start gap-3">
+          <Switch id="win-random-squads" checked={includeRandomOf(props.input)} onCheckedChange={(on) => setField(props.setInput, 'randomSquads', on ? 'on' : 'off')} />
+          <div className="space-y-0.5">
+            <Label htmlFor="win-random-squads">{t('allSquads.random')}</Label>
+            <p className="text-xs text-muted-foreground">{t('allSquads.hint')}</p>
+          </div>
+        </div>
       </Fragment>
     )
   },
-  errors: (_input, mapContext) => (squadsOnMap(mapContext).length > 0 ? [] : [t('errors.noSquadsOnMap')]),
-  build: (_input, existing, mapContext) => {
-    const squads = squadsOnMap(mapContext)
+  errors: (input, mapContext) => (squadsOnMap(mapContext, includeRandomOf(input)).length > 0 ? [] : [t('errors.noSquadsOnMap')]),
+  build: (input, existing, mapContext) => {
+    const squads = squadsOnMap(mapContext, includeRandomOf(input))
     return {
       ...defeatSquadsQuest(prefixOf(), squads.map((s) => s.sid), existing),
-      entityNames: squads.filter((s) => s.isNew).map((s) => ({ entityType: 2 as const, id: s.id, sid: s.sid })),
+      entityNames: squads.filter((s) => s.isNew).map((s) => ({ entityType: s.entityType, id: s.id, sid: s.sid })),
     }
   },
 })
