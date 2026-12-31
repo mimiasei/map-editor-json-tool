@@ -2967,6 +2967,10 @@
           "object": "Object to visit",
           "hint": "Win when a hero visits this object."
         },
+        "allSquads": {
+          "summary": "{{total}} neutral squads on the map; {{unnamed}} of them get a name so the quest can refer to them.",
+          "hint": "Counts the fixed squads only. Random guards are not included."
+        },
         "squads": {
           "squads": "Neutral squads to defeat",
           "hint": "Win when every squad in the list has been defeated.",
@@ -2982,7 +2986,8 @@
           "city": "Pick the city to hold.",
           "objects": "Pick at least one object to capture.",
           "object": "Pick the object to visit.",
-          "squads": "Pick at least one squad to defeat."
+          "squads": "Pick at least one squad to defeat.",
+          "noSquadsOnMap": "There are no fixed neutral squads on the map."
         }
       },
       "seersHut": {

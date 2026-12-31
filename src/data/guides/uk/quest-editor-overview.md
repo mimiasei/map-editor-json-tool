@@ -22,7 +22,7 @@ order: 1
 Мапу з одним гравцем не можна виграти вбудованими умовами перемоги (перевірено в грі). Працює лише завдання, що закінчується дією **Player Victory**. У **Шаблонах скриптів** є розділ **Win conditions**, який створює таке завдання за вас:
 
 - **Win: hold a city**: утримувати вибране місто N днів; втрата міста обнуляє лічильник.
-- **Win: capture objects**, **Win: visit an object**, **Win: defeat squads**, **Win: survive a number of days**, **Win: gather resources**.
+- **Win: capture objects**, **Win: visit an object**, **Win: defeat squads**, **Win: defeat all squads on map**, **Win: survive a number of days**, **Win: gather resources**.
 
 У грі перевірено лише «hold a city». Збереження мапи без способу перемогти відкриває **Перевірити мапу**.
 

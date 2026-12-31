@@ -2946,6 +2946,10 @@
           "object": "Objekt som skal besøkes",
           "hint": "Vinn når en helt besøker dette objektet."
         },
+        "allSquads": {
+          "summary": "{{total}} nøytrale tropper på kartet; {{unnamed}} av dem får et navn så oppdraget kan peke på dem.",
+          "hint": "Teller bare faste tropper. Tilfeldige voktere er ikke med."
+        },
         "squads": {
           "squads": "Nøytrale tropper som skal beseires",
           "hint": "Vinn når alle troppene i listen er beseiret.",
@@ -2961,7 +2965,8 @@
           "city": "Velg byen som skal holdes.",
           "objects": "Velg minst ett objekt som skal erobres.",
           "object": "Velg objektet som skal besøkes.",
-          "squads": "Velg minst én tropp som skal beseires."
+          "squads": "Velg minst én tropp som skal beseires.",
+          "noSquadsOnMap": "Det er ingen faste nøytrale tropper på kartet."
         }
       },
       "seersHut": {
@@ -3109,6 +3114,10 @@
         "winDefeatSquads": {
           "name": "Seier: beseire tropper",
           "description": "Vinn når alle nøytrale tropper du velger er beseiret."
+        },
+        "winDefeatAllSquads": {
+          "name": "Seier: beseire alle tropper på kartet",
+          "description": "Vinn når alle faste nøytrale tropper på kartet er beseiret. Tropper uten navn får et."
         },
         "winGatherResources": {
           "name": "Seier: samle ressurser",

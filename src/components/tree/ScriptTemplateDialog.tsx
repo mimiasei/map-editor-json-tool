@@ -45,6 +45,7 @@ const TEMPLATE_ICONS: Record<string, ComponentType<{ className?: string }>> = {
   'win-survive': Sun,
   'win-visit-object': MapPin,
   'win-defeat-squads': Swords,
+  'win-defeat-all-squads': Swords,
   'win-gather-resources': Coins,
 }
 
@@ -184,9 +185,10 @@ export default function ScriptTemplateDialog({ open, onOpenChange }: Props) {
       })
     }
     // The placements are one undo step: each object goes on its tile and gets the entity sid the quest refers to.
-    if (previewResult.placements && previewResult.placements.length > 0) {
+    if ((previewResult.placements?.length ?? 0) > 0 || (previewResult.entityNames?.length ?? 0) > 0) {
       const map = useMapDocumentStore.getState()
       map.applyEditsAsOne((apply) => {
+        for (const named of previewResult.entityNames ?? []) apply({ kind: 'assignEntitySid', entityType: named.entityType, entityId: named.id, sid: named.sid })
         for (const place of previewResult.placements ?? []) {
           const id = apply({ kind: 'addObject', entityType: 0, sid: place.sid, node: place.node, rotation: place.rotation })
           if (id !== undefined) apply({ kind: 'assignEntitySid', entityType: 0, entityId: id, sid: place.entitySid })

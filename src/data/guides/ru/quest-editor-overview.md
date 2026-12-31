@@ -22,7 +22,7 @@ order: 1
 Карту с одним игроком нельзя выиграть встроенными условиями победы (проверено в игре). Работает только задание, которое заканчивается действием **Player Victory**. В **Шаблонах скриптов** есть раздел **Win conditions**, который создаёт такое задание за вас:
 
 - **Win: hold a city**: удерживать выбранный город N дней; потеря города обнуляет счёт.
-- **Win: capture objects**, **Win: visit an object**, **Win: defeat squads**, **Win: survive a number of days**, **Win: gather resources**.
+- **Win: capture objects**, **Win: visit an object**, **Win: defeat squads**, **Win: defeat all squads on map**, **Win: survive a number of days**, **Win: gather resources**.
 
 В игре проверен только «hold a city». Сохранение карты без способа победить открывает **Проверить карту**.
 

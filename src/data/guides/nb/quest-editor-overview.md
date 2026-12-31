@@ -22,7 +22,7 @@ Klikk på **Oppdrag** (eller trykk Q). Sidepanelet lister oppdragene, deloppdrag
 Et kart med én spiller kan ikke vinnes med de innebygde seiersbetingelsene (testet i spillet). Bare et oppdrag som ender i **Player Victory** fungerer. **Skriptmaler** har en seksjon **Seiersbetingelser** som lager et slikt oppdrag for deg:
 
 - **Seier: hold en by**: hold en valgt by i N dager; mister du den, nullstilles tellingen.
-- **Seier: erobre objekter**, **Seier: besøk et objekt**, **Seier: beseire tropper**, **Seier: overlev et antall dager**, **Seier: samle ressurser**.
+- **Seier: erobre objekter**, **Seier: besøk et objekt**, **Seier: beseire tropper**, **Seier: beseire alle tropper på kartet**, **Seier: overlev et antall dager**, **Seier: samle ressurser**.
 
 Bare «hold en by» er testet i spillet. Lagrer du et kart uten måte å vinne på, åpnes **Sjekk kartet**.
 

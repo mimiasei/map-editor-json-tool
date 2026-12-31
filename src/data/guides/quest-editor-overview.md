@@ -22,7 +22,7 @@ Click **Quests** (or press Q). The sidebar lists your quests, subquests, trigger
 A one-player map cannot be won with the built-in win conditions (tested in the game). Only a quest that ends in **Player Victory** works. **Script Templates** has a **Win conditions** section that makes one for you:
 
 - **Win: hold a city**: hold a chosen city for N days; losing it resets the count.
-- **Win: capture objects**, **Win: visit an object**, **Win: defeat squads**, **Win: survive a number of days**, **Win: gather resources**.
+- **Win: capture objects**, **Win: visit an object**, **Win: defeat squads**, **Win: defeat all squads on map**, **Win: survive a number of days**, **Win: gather resources**.
 
 Only hold a city is tested in the game. Saving a map with no way to win opens **Check map**.
 

@@ -17,6 +17,7 @@ import { Trash2 } from '@/components/ui/icons'
 import MapEntityPickField from '@/components/common/MapEntityPickField'
 import type { Action, Counter, Quest } from '@/types/scenario'
 import type { DialogFlow } from '@/types/dialog'
+import type { MapContext } from '@/types/map-context'
 import type { ScriptTemplateDef, ScriptTemplateFieldsProps, ScriptTemplateInput } from '@/types/script-template'
 import { useScenarioStore, uniqueSid } from '@/store/useScenarioStore'
 import { mapNameSnakeCase } from '@/lib/zip-export'
@@ -42,6 +43,7 @@ interface Built {
   counters?: Counter[]
   dialogFlows?: DialogFlow[]
   localizationTokens?: Record<string, string>
+  entityNames?: { entityType: 0 | 2; id: number; sid: string }[]
 }
 
 // ─── Hold a city ────────────────────────────────────────────────────────────────────────────────────────────────
@@ -151,8 +153,8 @@ function winTemplate(def: {
   description: string
   tags?: ScriptTemplateDef['tags']
   fields: (props: ScriptTemplateFieldsProps) => React.ReactNode
-  errors: (input: ScriptTemplateInput) => string[]
-  build: (input: ScriptTemplateInput, existing: Existing) => Built
+  errors: (input: ScriptTemplateInput, mapContext: MapContext | null) => string[]
+  build: (input: ScriptTemplateInput, existing: Existing, mapContext: MapContext | null) => Built
 }): ScriptTemplateDef {
   return {
     id: def.id,
@@ -167,8 +169,8 @@ function winTemplate(def: {
         <Note>{t('note')}</Note>
       </Fragment>
     ),
-    validate: (input) => def.errors(input),
-    generate: (input, _ctx, existing) => def.build(input, existing),
+    validate: (input, mapContext) => def.errors(input, mapContext),
+    generate: (input, mapContext, existing) => def.build(input, existing, mapContext),
   }
 }
 
@@ -232,6 +234,44 @@ export const defeatSquadsWin = winTemplate({
   build: (input, existing) => buildDefeatSquads(input, existing),
 })
 
+/** Every fixed neutral squad on the map (`squads[]`), each with the entity sid the quest uses: the name it already has, else a new one. */
+function squadsOnMap(mapContext: MapContext | null): { id: number; sid: string; isNew: boolean }[] {
+  if (!mapContext) return []
+  const taken = new Set(mapContext.entities.map((e) => e.sid))
+  const prefix = prefixOf()
+  let n = 0
+  return mapContext.placedObjects.filter((p) => p.type === 2).map((p) => {
+    if (p.entitySid) return { id: p.id, sid: p.entitySid, isNew: false }
+    let sid: string
+    do { n += 1; sid = `${prefix}win_squad_${n}` } while (taken.has(sid))
+    taken.add(sid)
+    return { id: p.id, sid, isNew: true }
+  })
+}
+
+export const defeatAllSquadsWin = winTemplate({
+  id: 'win-defeat-all-squads',
+  name: 'Win: defeat all squads on map',
+  description: 'Win when every fixed neutral squad on the map has been defeated. Squads without a name get one.',
+  fields: (props) => {
+    const squads = squadsOnMap(props.mapContext)
+    return (
+      <Fragment>
+        <p className="text-sm">{t('allSquads.summary', { total: squads.length, unnamed: squads.filter((s) => s.isNew).length })}</p>
+        <p className="text-xs text-muted-foreground">{t('allSquads.hint')}</p>
+      </Fragment>
+    )
+  },
+  errors: (_input, mapContext) => (squadsOnMap(mapContext).length > 0 ? [] : [t('errors.noSquadsOnMap')]),
+  build: (_input, existing, mapContext) => {
+    const squads = squadsOnMap(mapContext)
+    return {
+      ...defeatSquadsQuest(prefixOf(), squads.map((s) => s.sid), existing),
+      entityNames: squads.filter((s) => s.isNew).map((s) => ({ entityType: 2 as const, id: s.id, sid: s.sid })),
+    }
+  },
+})
+
 export const gatherWin = winTemplate({
   id: 'win-gather-resources',
   name: 'Win: gather resources',
@@ -248,4 +288,4 @@ export const gatherWin = winTemplate({
   build: (input, existing) => buildGather(input, existing),
 })
 
-export const WIN_TEMPLATES: ScriptTemplateDef[] = [holdCityWin, captureAllWin, surviveWin, visitWin, defeatSquadsWin, gatherWin]
+export const WIN_TEMPLATES: ScriptTemplateDef[] = [holdCityWin, captureAllWin, surviveWin, visitWin, defeatSquadsWin, defeatAllSquadsWin, gatherWin]
