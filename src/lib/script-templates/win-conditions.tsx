@@ -12,6 +12,7 @@ import { Fragment } from 'react'
 import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
 import { Label } from '@/components/ui/label'
+import { Textarea } from '@/components/ui/textarea'
 import { Button } from '@/components/ui/button'
 import { Trash2 } from '@/components/ui/icons'
 import MapEntityPickField from '@/components/common/MapEntityPickField'
@@ -147,12 +148,50 @@ function Note({ children }: { children: string }) {
 
 type Existing = { quests: string[]; counters: string[]; dialogs: string[] }
 
+// The start dialog every win template can add: a hidden day-1 trigger inside the win quest shows it. The text is English on purpose (text written
+// into the map stays English). Untested in the game: that a Dialog action on StartTurn shows on day 1 for a Clone quest.
+const introOn = (input: ScriptTemplateInput): boolean => field(input, 'intro') !== 'off'
+/** What the map calls an entity: its display name when it has one, else its sid. */
+const nameOf = (sid: string, mapContext: MapContext | null): string => mapContext?.placedObjects.find((p) => p.entitySid === sid)?.displayName || sid
+const introTextOf = (input: ScriptTemplateInput, fallback: string): string => field(input, 'introText').trim() || fallback
+
+function addIntro(built: Built, text: string, existing: Existing): Built {
+  const q = built.quest.sid
+  const dialogId = existing.dialogs.includes(`${q}_intro`) ? uniqueSid(`${q}_intro`, existing.dialogs) : `${q}_intro`
+  const textSid = `${dialogId}_text`
+  built.quest.subQuests = [
+    ...(built.quest.subQuests ?? []),
+    sub(`${q}_intro`, true, [{ conditionsLogic: 'And', repeat: false, conditions: [{ c: 'StartTurn', p: [], counter: 1 }], actions: [{ a: 'Dialog', p: [dialogId] }] }]),
+  ]
+  built.dialogFlows = [...(built.dialogFlows ?? []), { id: dialogId, slides: [{ id: 'start', text: textSid, end: true }] }]
+  built.localizationTokens = { ...(built.localizationTokens ?? {}), [textSid]: text }
+  return built
+}
+
+function IntroFields({ props, fallback }: { props: ScriptTemplateFieldsProps; fallback: string }) {
+  const { input, setInput } = props
+  return (
+    <div className="space-y-2">
+      <div className="flex items-start gap-3">
+        <Switch id="win-intro" checked={introOn(input)} onCheckedChange={(on) => setField(setInput, 'intro', on ? 'on' : 'off')} />
+        <div className="space-y-0.5">
+          <Label htmlFor="win-intro">{t('intro.label')}</Label>
+          <p className="text-xs text-muted-foreground">{t('intro.hint')}</p>
+        </div>
+      </div>
+      {introOn(input) && <Textarea rows={3} value={field(input, 'introText') || fallback} onChange={(e) => setField(setInput, 'introText', e.target.value)} />}
+    </div>
+  )
+}
+
 function winTemplate(def: {
   id: string
   name: string
   description: string
   tags?: ScriptTemplateDef['tags']
   fields: (props: ScriptTemplateFieldsProps) => React.ReactNode
+  /** The default start-dialog text (English). */
+  intro: (input: ScriptTemplateInput, mapContext: MapContext | null) => string
   errors: (input: ScriptTemplateInput, mapContext: MapContext | null) => string[]
   build: (input: ScriptTemplateInput, existing: Existing, mapContext: MapContext | null) => Built
 }): ScriptTemplateDef {
@@ -161,16 +200,20 @@ function winTemplate(def: {
     name: def.name,
     description: def.description,
     category: WIN_CATEGORY,
-    tags: def.tags,
+    tags: def.tags ?? ['writesText'],
     slots: [],
     renderFields: (props) => (
       <Fragment>
         {def.fields(props)}
+        <IntroFields props={props} fallback={def.intro(props.input, props.mapContext)} />
         <Note>{t('note')}</Note>
       </Fragment>
     ),
     validate: (input, mapContext) => def.errors(input, mapContext),
-    generate: (input, mapContext, existing) => def.build(input, existing, mapContext),
+    generate: (input, mapContext, existing) => {
+      const built = def.build(input, existing, mapContext)
+      return introOn(input) ? addIntro(built, introTextOf(input, def.intro(input, mapContext)), existing) : built
+    },
   }
 }
 
@@ -194,6 +237,7 @@ export const holdCityWin = winTemplate({
       </div>
     </Fragment>
   ),
+  intro: (input, ctx) => `Goal: capture ${nameOf(field(input, 'city').trim() || 'the city', ctx)} and hold it for ${Math.max(1, Math.round(numberOf(input, 'days', 3)))} day(s) to win. If you lose it, the count starts over.`,
   errors: (input) => [...(field(input, 'city').trim() ? [] : [t('errors.city')]), ...needsPositive(input, 'days', 3)],
   build: (input, existing) => buildHoldCity(input, existing),
 })
@@ -203,6 +247,7 @@ export const surviveWin = winTemplate({
   name: 'Win: survive a number of days',
   description: 'Win when a number of days have passed.',
   fields: (props) => <NumberField props={props} id="days" label={t('days')} hint={t('survive.daysHint')} fallback={30} />,
+  intro: (input) => `Goal: survive ${Math.max(1, Math.round(numberOf(input, 'days', 30)))} days to win.`,
   errors: (input) => needsPositive(input, 'days', 30),
   build: (input, existing) => buildSurvive(input, existing),
 })
@@ -212,6 +257,7 @@ export const captureAllWin = winTemplate({
   name: 'Win: capture objects',
   description: 'Win when you have captured every object you pick: mines, cities, dwellings.',
   fields: (props) => <PickMany props={props} slot="objects" label={t('capture.objects')} hint={t('capture.hint')} addLabel={t('capture.add')} />,
+  intro: (input, ctx) => `Goal: capture every one of these to win: ${nonBlank(input.slots.objects).map((o) => nameOf(o, ctx)).join(', ') || 'the chosen objects'}.`,
   errors: (input) => (nonBlank(input.slots.objects).length > 0 ? [] : [t('errors.objects')]),
   build: (input, existing) => buildCaptureAll(input, existing),
 })
@@ -221,6 +267,7 @@ export const visitWin = winTemplate({
   name: 'Win: visit an object',
   description: 'Win when a hero visits the object you pick.',
   fields: (props) => <PickOne props={props} id="object" label={t('visit.object')} hint={t('visit.hint')} />,
+  intro: (input, ctx) => `Goal: visit ${nameOf(field(input, 'object').trim() || 'the chosen object', ctx)} with a hero to win.`,
   errors: (input) => (field(input, 'object').trim() ? [] : [t('errors.object')]),
   build: (input, existing) => buildVisit(input, existing),
 })
@@ -230,6 +277,7 @@ export const defeatSquadsWin = winTemplate({
   name: 'Win: defeat squads',
   description: 'Win when every neutral squad you pick has been defeated.',
   fields: (props) => <PickMany props={props} slot="squads" label={t('squads.squads')} hint={t('squads.hint')} addLabel={t('squads.add')} />,
+  intro: (input) => `Goal: defeat ${nonBlank(input.slots.squads).length || 'the chosen'} neutral squad(s) to win.`,
   errors: (input) => (nonBlank(input.slots.squads).length > 0 ? [] : [t('errors.squads')]),
   build: (input, existing) => buildDefeatSquads(input, existing),
 })
@@ -273,6 +321,7 @@ export const defeatAllSquadsWin = winTemplate({
       </Fragment>
     )
   },
+  intro: (input, ctx) => `Goal: defeat all ${squadsOnMap(ctx, includeRandomOf(input)).length} neutral squads on the map to win.`,
   errors: (input, mapContext) => (squadsOnMap(mapContext, includeRandomOf(input)).length > 0 ? [] : [t('errors.noSquadsOnMap')]),
   build: (input, existing, mapContext) => {
     const squads = squadsOnMap(mapContext, includeRandomOf(input))
@@ -295,6 +344,7 @@ export const gatherWin = winTemplate({
       <NumberField props={props} id="amount" label={t('gather.amount')} hint={t('gather.hint')} fallback={50000} />
     </Fragment>
   ),
+  intro: (input) => `Goal: hold ${Math.max(1, Math.round(numberOf(input, 'amount', 50000)))} ${field(input, 'resource') || 'gold'} at the same time to win.`,
   errors: (input) => needsPositive(input, 'amount', 50000),
   build: (input, existing) => buildGather(input, existing),
 })

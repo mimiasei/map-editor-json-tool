@@ -2947,6 +2947,10 @@
         "days": "Days",
         "note": "Adds one hidden quest. Tested in the game: a quest that ends in a victory action is the only way to win a one-player map; the built-in win conditions need an opponent.",
         "searchPlaced": "Search placed objects…",
+        "intro": {
+          "label": "Describe the goal when the map starts",
+          "hint": "Shows a message on day 1. The text is written into the map in English."
+        },
         "capturedText": "You have captured the key city. Hold it for {{days}} day(s) to win.",
         "holdCity": {
           "city": "City to hold",
