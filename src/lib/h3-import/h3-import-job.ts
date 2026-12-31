@@ -103,7 +103,8 @@ export async function runH3ImportJob(input: H3ImportJobInput, onProgress?: H3Imp
   // foot of the mountain ranges, beaches, river banks, fauna and the map-edge frame. No tile tidy-ups, road shaping or ground repaint: the converter's rock, floor
   // and roads are H3's. Its own auto-fix keeps off everything that was already there; the last auto-fix and the reachability repair below then cover what it added.
   const placed = extractMapContext(containerToRawBlocks(autoFixedFirst))
-  const everything = new Uint8Array(placed.sizeX * placed.sizeZ).fill(1)
+  // Not the level-1 tiles: the converter's rock (the wall around each layer and H3's own rock) stays bare; decoration goes on the level-0 floor only.
+  const everything = Uint8Array.from(placed.levelsMap, (level) => (level === 1 ? 0 : 1))
   const beautified = await beautifyArea(
     autoFixedFirst, importCatalog, { mask: everything, edge: null }, { smoothGround: false, unbury: false, tidy: false },
     createSeededRng(seedFromString(`${input.mapName}-beautify`)),
