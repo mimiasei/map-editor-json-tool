@@ -11,12 +11,18 @@
 // Held for 1 day, the shortest OE offers: H3 wins the moment the town is taken. Every other H3 type (gather troops or resources, build a
 // grail or a city, find an artifact, take every mine or dwelling, survive N days ...) has no OE counterpart. A map that cannot be won is
 // worse than one with a plain rule, so it falls back to Classic, and the import report names what was dropped.
+//
+// One-player maps are different: tested in the game (2026-12-30), no built-in win condition wins there. So when the map ends up with a single
+// player, `planOnePlayerWin` turns the H3 victory into a hidden quest ending in `GameVictory`, built by the same code as the Win conditions script
+// templates (script-templates/win-quests.ts).
 
 import type { H3mVictoryCondition } from './h3m-format'
 import {
   VICTORY_ARTIFACT, VICTORY_GATHERTROOP, VICTORY_GATHERRESOURCE, VICTORY_BUILDCITY, VICTORY_BUILDGRAIL, VICTORY_BEATHERO, VICTORY_CAPTURECITY,
   VICTORY_BEATMONSTER, VICTORY_TAKEDWELLINGS, VICTORY_TAKEMINES, VICTORY_TRANSPORTITEM, VICTORY_DEFEAT_ALL_MONSTERS, VICTORY_SURVIVE_TIME, VICTORY_WINSTANDARD,
 } from './h3m-format'
+import type { Counter, Quest } from '@/types/scenario'
+import { surviveQuest, captureAllQuest, defeatSquadsQuest, gatherQuest } from '@/lib/script-templates/win-quests'
 import { DEFAULT_WIN_OPTIONS, type WinConditionId, type WinOptions } from '@/lib/rmg/win-conditions'
 
 const H3_VICTORY_NAMES: Record<number, string> = {
@@ -73,3 +79,75 @@ export function finishH3WinPlan(plan: H3WinPlan, town: 'player' | 'neutral' | 'm
 
 /** Held for one day: H3 wins the moment the town is taken. */
 export const H3_WIN_OPTIONS: WinOptions = { ...DEFAULT_WIN_OPTIONS, capitalHoldDays: 1, cityHoldDays: 1 }
+
+// ─── One-player maps ────────────────────────────────────────────────────────────────────────────────────────────
+
+/** H3's resource order (wood, mercury, ore, sulfur, crystal, gems, gold) as OE's `ResCounter` ids; dust is OE's sulfur. */
+const H3_RESOURCE_TO_OE = ['wood', 'mercury', 'ore', 'dust', 'crystals', 'gemstones', 'gold']
+
+export interface OnePlayerWinContext {
+  /** Entity sids and quest sids start with this (the map name, snake case + "_"). */
+  prefix: string
+  existingQuests: string[]
+  /** The neutral town the capture-a-town victory names, as an `objects[]` id; null when it is a player's start city or was not converted. */
+  captureTownId: number | null
+  /** The `squads[]` id of a specific monster placed at the source position, or null. */
+  monsterSquadAt: (position: { x: number; y: number; z: number }) => number | null
+  mineIds: number[]
+  dwellingIds: number[]
+}
+
+export interface OnePlayerWin {
+  quest: Quest | null
+  counters: Counter[]
+  /** Entities the quest names (`objectsProperties.propEntities` rows). */
+  entities: { type: number; id: number; sid: string }[]
+  /** English, for the import report: what the quest does. */
+  description: string | null
+  /** The H3 victory that could not be turned into a quest, or null. */
+  unsupported: string | null
+}
+
+const NONE: OnePlayerWin = { quest: null, counters: [], entities: [], description: null, unsupported: null }
+
+/** The quest a one-player map gets for its H3 victory condition. Standard victory ("defeat every enemy") has no enemy to defeat and gets none. */
+export function planOnePlayerWin(victory: H3mVictoryCondition, ctx: OnePlayerWinContext): OnePlayerWin {
+  const existing = { quests: ctx.existingQuests }
+  const unsupported = (): OnePlayerWin => ({ ...NONE, unsupported: H3_VICTORY_NAMES[victory.type] ?? `H3 victory type ${victory.type}` })
+  const targets = (type: 0 | 2, ids: number[]): OnePlayerWin['entities'] => ids.map((id, i) => ({ type, id, sid: `${ctx.prefix}win_target_${i + 1}` }))
+  const done = (built: { quest: Quest; counters?: Counter[] }, entities: OnePlayerWin['entities'], description: string): OnePlayerWin =>
+    ({ quest: built.quest, counters: built.counters ?? [], entities, description, unsupported: null })
+
+  switch (victory.type) {
+    case VICTORY_SURVIVE_TIME: {
+      const days = Number(victory.special.days)
+      return Number.isFinite(days) && days >= 1 ? done(surviveQuest(ctx.prefix, days, existing), [], `Survive ${days} days`) : unsupported()
+    }
+    case VICTORY_GATHERRESOURCE: {
+      const resource = H3_RESOURCE_TO_OE[Number(victory.special.resourceId)]
+      const amount = Number(victory.special.count)
+      return resource && Number.isFinite(amount) && amount >= 1 ? done(gatherQuest(ctx.prefix, resource, amount, existing), [], `Gather ${amount} ${resource}`) : unsupported()
+    }
+    case VICTORY_CAPTURECITY: {
+      if (ctx.captureTownId === null) return unsupported()
+      const entities = targets(0, [ctx.captureTownId])
+      return done(captureAllQuest(ctx.prefix, entities.map((e) => e.sid), existing), entities, 'Capture the town')
+    }
+    case VICTORY_BEATMONSTER: {
+      const position = readPosition(victory.special)
+      const squadId = position ? ctx.monsterSquadAt(position) : null
+      if (squadId === null) return unsupported()
+      const entities = targets(2, [squadId])
+      return done(defeatSquadsQuest(ctx.prefix, entities.map((e) => e.sid), existing), entities, 'Defeat the monster')
+    }
+    case VICTORY_TAKEMINES:
+    case VICTORY_TAKEDWELLINGS: {
+      const ids = victory.type === VICTORY_TAKEMINES ? ctx.mineIds : ctx.dwellingIds
+      if (ids.length === 0) return unsupported()
+      const entities = targets(0, ids)
+      return done(captureAllQuest(ctx.prefix, entities.map((e) => e.sid), existing), entities, `Capture all ${ids.length} ${victory.type === VICTORY_TAKEMINES ? 'mines' : 'dwellings'}`)
+    }
+    default:
+      return victory.type === VICTORY_WINSTANDARD ? NONE : unsupported()
+  }
+}

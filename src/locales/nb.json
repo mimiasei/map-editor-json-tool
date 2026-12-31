@@ -633,6 +633,7 @@
       "shipyardPortals": "Verftsportaler",
       "shipyardPortalsValue": "Verft: {{shipyards}} · Portaler: {{portals}} · Øyer: {{islands}}",
       "winConditionsRow": "Seierskrav",
+      "winQuestRow": "Seierskvest (én spiller)",
       "droppedVictory": "Seierskrav som ikke ble konvertert"
     },
     "interactableSelectorDialog": {
