@@ -80,6 +80,7 @@ function buildReportText(result: ImportH3mResult): string {
   lines.push(`Other objects placed: ${report.objectsPlaced}`)
   lines.push(`River tiles: ${report.riverTilesConverted}`)
   lines.push(`Win conditions: ${report.winConditions.join(', ')}`)
+  if (report.lossNote) lines.push(`Loss condition: ${report.lossNote}`)
   if (report.winQuest) lines.push(`Win quest (one player): ${report.winQuest}`)
   if (report.unsupportedVictory) lines.push(`H3 victory condition not converted (Classic is used instead): ${report.unsupportedVictory}`)
   lines.push(`Portals linked: ${report.portalsLinked}`)
@@ -334,6 +335,12 @@ export default function ImportH3mDialog({ open, onOpenChange }: Props) {
               <div className="text-foreground">{report.riverTilesConverted}</div>
               <div>{t('common.importH3mDialog.winConditionsRow')}</div>
               <div className="text-foreground">{report.winConditions.map((id) => t(`common.winConditionsPanel.conditions.${id}.label`)).join(', ')}</div>
+              {report.lossNote && (
+                <>
+                  <div>{t('common.importH3mDialog.lossRow')}</div>
+                  <div className="text-foreground">{report.lossNote}</div>
+                </>
+              )}
               {report.winQuest && (
                 <>
                   <div>{t('common.importH3mDialog.winQuestRow')}</div>

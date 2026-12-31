@@ -16,13 +16,14 @@
 // player, `planOnePlayerWin` turns the H3 victory into a hidden quest ending in `GameVictory`, built by the same code as the Win conditions script
 // templates (script-templates/win-quests.ts).
 
-import type { H3mVictoryCondition } from './h3m-format'
+import type { H3mVictoryCondition, H3mLossCondition } from './h3m-format'
+import { LOSS_STANDARD, LOSS_TIMEEXPIRES, LOSS_CASTLE } from './h3m-format'
 import {
   VICTORY_ARTIFACT, VICTORY_GATHERTROOP, VICTORY_GATHERRESOURCE, VICTORY_BUILDCITY, VICTORY_BUILDGRAIL, VICTORY_BEATHERO, VICTORY_CAPTURECITY,
   VICTORY_BEATMONSTER, VICTORY_TAKEDWELLINGS, VICTORY_TAKEMINES, VICTORY_TRANSPORTITEM, VICTORY_DEFEAT_ALL_MONSTERS, VICTORY_SURVIVE_TIME, VICTORY_WINSTANDARD,
 } from './h3m-format'
 import type { Counter, Quest } from '@/types/scenario'
-import { surviveQuest, captureAllQuest, defeatSquadsQuest, gatherQuest } from '@/lib/script-templates/win-quests'
+import { surviveQuest, captureAllQuest, defeatSquadsQuest, gatherQuest, timeLimitLossQuest } from '@/lib/script-templates/win-quests'
 import { DEFAULT_WIN_OPTIONS, type WinConditionId, type WinOptions } from '@/lib/rmg/win-conditions'
 
 const H3_VICTORY_NAMES: Record<number, string> = {
@@ -95,6 +96,9 @@ export interface OnePlayerWinContext {
   monsterSquadAt: (position: { x: number; y: number; z: number }) => number | null
   mineIds: number[]
   dwellingIds: number[]
+  /** Every specific monster placed as a `squads[]` entry, and how many neutral guards became random-guard objects instead (a quest cannot name those). */
+  allSquadIds: number[]
+  randomGuardCount: number
 }
 
 export interface OnePlayerWin {
@@ -147,7 +151,34 @@ export function planOnePlayerWin(victory: H3mVictoryCondition, ctx: OnePlayerWin
       const entities = targets(0, ids)
       return done(captureAllQuest(ctx.prefix, entities.map((e) => e.sid), existing), entities, `Capture all ${ids.length} ${victory.type === VICTORY_TAKEMINES ? 'mines' : 'dwellings'}`)
     }
+    case VICTORY_DEFEAT_ALL_MONSTERS: {
+      if (ctx.allSquadIds.length === 0) return unsupported()
+      const entities = targets(2, ctx.allSquadIds)
+      const partial = ctx.randomGuardCount > 0 ? ` (the ${ctx.randomGuardCount} random guards are not counted)` : ''
+      return done(defeatSquadsQuest(ctx.prefix, entities.map((e) => e.sid), existing), entities, `Defeat all ${ctx.allSquadIds.length} specific monsters${partial}`)
+    }
     default:
       return victory.type === VICTORY_WINSTANDARD ? NONE : unsupported()
   }
+}
+
+// ─── Loss conditions ────────────────────────────────────────────────────────────────────────────────────────────
+
+export interface LossPlan extends OnePlayerWin {
+  /** English, for the import report: what the loss condition became or why it was dropped; null for H3's standard loss. */
+  note: string | null
+}
+
+/** "Time expires" (the day count is in the header: 2 months = 56) becomes a hidden quest that loses the game on that day (any player count). Losing a given town
+ *  or hero has no quest equivalent here yet and is named in the note. Untested in the game: `GameLose` from a quest. */
+export function planLoss(loss: H3mLossCondition, ctx: { prefix: string; existingQuests: string[] }): LossPlan {
+  if (loss.type === LOSS_STANDARD) return { ...NONE, note: null }
+  if (loss.type === LOSS_TIMEEXPIRES) {
+    const days = Number(loss.special.days)
+    if (Number.isFinite(days) && days >= 1) {
+      const built = timeLimitLossQuest(ctx.prefix, days, { quests: ctx.existingQuests })
+      return { quest: built.quest, counters: built.counters ?? [], entities: [], description: null, unsupported: null, note: `Time limit: the game is lost after ${days} days` }
+    }
+  }
+  return { ...NONE, note: `Not converted: ${loss.type === LOSS_CASTLE ? 'lose a specific town' : loss.type === LOSS_TIMEEXPIRES ? 'time limit' : 'lose a specific hero'}` }
 }

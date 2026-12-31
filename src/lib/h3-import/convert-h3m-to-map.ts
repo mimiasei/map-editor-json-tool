@@ -73,7 +73,7 @@ import {
 import { assignOwnership, type CityCandidate, type HeroCandidate } from './ownership'
 import { stockRandomSquadRequestedValue, NOMINAL_STACK_COUNT_BY_LEVEL, CREATURE_TYPE_SQUAD_VALUE } from './neutral-strength'
 import { rarityForRandomArtifactObjectId } from './random-items'
-import { planH3WinConditions, finishH3WinPlan, planOnePlayerWin, H3_WIN_OPTIONS } from './win-conditions'
+import { planH3WinConditions, finishH3WinPlan, planOnePlayerWin, planLoss, H3_WIN_OPTIONS } from './win-conditions'
 import { winEntryOptions, type WinConditionId } from '@/lib/rmg/win-conditions'
 import { linkH3Portals, type H3PortalPlacement } from './portal-links'
 import { applyAccessibilityPass } from './accessibility-pass'
@@ -128,6 +128,8 @@ export interface H3ImportReport {
   unsupportedVictory: string | null
   /** One-player maps only: what the hidden win quest (from the Win conditions templates) does, e.g. "Survive 30 days"; null when none was made. */
   winQuest: string | null
+  /** What the H3 loss condition became ("Time limit: ...") or why it was dropped; null for the standard loss. */
+  lossNote: string | null
   /** Two-way-monolith/subterranean-gate/whirlpool instances that received a
    *  real `objectsProperties.propPortals` link (see `portal-links.ts`). */
   portalsLinked: number
@@ -421,6 +423,7 @@ export async function convertH3mToMap(
   const monsterSquadAt: { x: number; y: number; z: number; id: number }[] = []
   const mineIds: number[] = []
   const dwellingIds: number[] = []
+  let randomGuardCount = 0
   const placeSquad = (node: number, creatureSid: string): number => {
     const templateSid = squadTemplateSidByCreature.get(creatureSid) ?? FALLBACK_SQUAD_TEMPLATE_SID
     let group = squadGroups.get(templateSid)
@@ -879,6 +882,7 @@ export async function convertH3mToMap(
       }
       const objectId = placeObject(resolution.sid, node)
       objectsPlaced += 1
+      randomGuardCount += 1
       detailInstances.push({ h3Id: oid, subId, h3Name, defName, category, mappedSid: resolution.sid, note: `Neutral guard squad (value ${requestedValue})` })
       // Exact shape as this repo's own RANDOM_SPAWNER_TABLE_DEFAULTS
       // (map-write.ts) — tier:0 (auto-derive from value) and
@@ -1528,9 +1532,10 @@ export async function convertH3mToMap(
       existingQuests: [...globalEventQuests, ...borderGuardScripts.quests].map((q) => q.sid),
       captureTownId: captureNeutralId,
       monsterSquadAt: (p) => monsterSquadAt.find((m) => m.x === p.x && m.y === p.y && m.z === p.z)?.id ?? null,
-      mineIds, dwellingIds,
+      mineIds, dwellingIds, allSquadIds: monsterSquadAt.map((m) => m.id), randomGuardCount,
     })
     : null
+  const lossPlan = planLoss(parsed.header.loss, { prefix: idPrefix, existingQuests: [...globalEventQuests, ...borderGuardScripts.quests, ...(oneWin?.quest ? [oneWin.quest] : [])].map((q) => q.sid) })
   if (oneWin?.quest) {
     // The quest replaces the hold condition, which would count its days below zero on one player.
     cityHoldId = null
@@ -1636,9 +1641,9 @@ export async function convertH3mToMap(
   const b4 = {
     comment: templateB4.comment ?? '',
     aiRolesId: templateB4.aiRolesId ?? '',
-    counters: [...borderGuardScripts.counters, ...(oneWin?.counters ?? [])] as unknown[],
+    counters: [...borderGuardScripts.counters, ...(oneWin?.counters ?? []), ...lossPlan.counters] as unknown[],
     interruptions: [] as unknown[],
-    quests: [...globalEventQuests, ...borderGuardScripts.quests, ...(oneWin?.quest ? [oneWin.quest] : [])],
+    quests: [...globalEventQuests, ...borderGuardScripts.quests, ...(oneWin?.quest ? [oneWin.quest] : []), ...(lossPlan.quest ? [lossPlan.quest] : [])],
   }
   // Real editors never emit a 4th chunk when it would be entirely default —
   // see buildBlankMap's own doc comment (map-write.ts) for the real-map
@@ -1686,7 +1691,7 @@ export async function convertH3mToMap(
       atlasWidth: atlas.atlasWidth, atlasHeight: atlas.atlasHeight, sourceSize: size, sourceLayers: layerCount,
       sourceTitle: title, sceneryPlaced, objectsPlaced, playersCount: ownership.finalOwners.length,
       sceneryVariantCounts, omittedReasonCounts, sourceObjectCounts, unboundOrphanOwners: ownership.unboundOrphanOwners, heroOnlyPlayers,
-      outOfEnvelopeCount, clusterCellsClipped, winConditions: winPlan.ids, unsupportedVictory: winPlan.unsupported, winQuest: oneWin?.description ?? null,
+      outOfEnvelopeCount, clusterCellsClipped, winConditions: winPlan.ids, unsupportedVictory: winPlan.unsupported, winQuest: oneWin?.description ?? null, lossNote: lossPlan.note,
       shipyardsFound: shipyardNodes.length, shipyardPortals: waterPortals.portals, shipyardPortalsMoved: 0, shipyardPortalsStranded: 0, shipyardIslands: waterPortals.islands,
       anchorFallbacks,
       portalsLinked: portalLinks.linkedCount, portalsUnpaired: portalLinks.unpairedCount,

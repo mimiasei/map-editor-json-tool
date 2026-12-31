@@ -50,3 +50,12 @@ export const defeatSquadsQuest = (prefix: string, squads: string[], existing: { 
 export const gatherQuest = (prefix: string, resource: string, amount: number, existing: { quests: string[] }): WinQuestBuilt => ({
   quest: questOf(`${prefix}win_gather_${resource}`, existing.quests, (q) => [sub(`${q}_win`, true, [victory([{ c: 'ResCounter', p: [resource, '>=', String(amount)], counter: 1 }])])]),
 })
+
+/** The H3 "time expires" loss: count turn starts (repeating, see `surviveQuest`) and lose at `days`. Used by the H3 import; not a template. */
+export function timeLimitLossQuest(prefix: string, days: number, existing: { quests: string[] }): WinQuestBuilt {
+  const quest = questOf(`${prefix}lose_time_limit`, existing.quests, (q) => [
+    sub(`${q}_count`, true, [{ conditionsLogic: 'And', repeat: true, conditions: [{ c: 'StartTurn', p: [], counter: 1 }], actions: [{ a: 'CounterPlus', p: [`${q}_days`, '1'] }] }]),
+    sub(`${q}_lose`, true, [{ conditionsLogic: 'And', repeat: false, conditions: [{ c: 'Counter', p: [`${q}_days`, '>=', String(days)], counter: 1 }], actions: [{ a: 'GameLose', p: [] }] }]),
+  ])
+  return { quest, counters: [counterOf(`${quest.sid}_days`)] }
+}

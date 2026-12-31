@@ -641,6 +641,7 @@
       "shipyardPortals": "Shipyard portals",
       "shipyardPortalsValue": "Shipyards: {{shipyards}} · Portals: {{portals}} · Islands: {{islands}}",
       "winConditionsRow": "Win conditions",
+      "lossRow": "Loss condition",
       "winQuestRow": "Win quest (one player)",
       "droppedVictory": "Victory condition not converted"
     },
