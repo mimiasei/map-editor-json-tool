@@ -6,6 +6,9 @@
 // Zone sizes use the generator's weights (player 3, neutral 2, zone-graph.ts).
 
 import type { MapContext, PlacedObject } from '@/types/map-context'
+import { useMapContextStore } from '@/store/useMapContextStore'
+import { useMapDocumentStore } from '@/store/useMapDocumentStore'
+import { logError } from '@/lib/logger'
 import { createSeededRng } from '@/lib/rmg/seeded-rng'
 import { assignTilesToZonesPenrose } from '@/lib/rmg/zone-shape-penrose'
 import type { ZoneSpec } from '@/lib/rmg/zone-graph'
@@ -86,4 +89,22 @@ export function planPlayerAreas(context: Pick<MapContext, 'placedObjects' | 'siz
     if (zone < n) changes.push({ node, zoneId: zone + 1 })
   }
   return { changes, players }
+}
+
+/** Paints the planned areas as one undo step. Areas that are already painted are replaced: a tile the new layout does not cover is cleared.
+ *  Returns false when the map has fewer than two player cities or the edit failed. */
+export function applyAutoPlayerAreas(): boolean {
+  const context = useMapContextStore.getState().context
+  const plan = context ? planPlayerAreas(context) : null
+  if (!context || !plan) return false
+  const covered = new Set(plan.changes.map((c) => c.node))
+  const cleared: { node: number; zoneId: number }[] = []
+  context.customAreasPainting.forEach((id, node) => { if (id !== 0 && !covered.has(node)) cleared.push({ node, zoneId: 0 }) })
+  try {
+    useMapDocumentStore.getState().applyEdit({ kind: 'paintZone', changes: [...plan.changes, ...cleared] })
+  } catch (e) {
+    logError(`Failed to paint player areas: ${e instanceof Error ? e.message : String(e)}`)
+    return false
+  }
+  return true
 }

@@ -633,6 +633,9 @@
       "shipyardPortals": "Verftsportaler",
       "shipyardPortalsValue": "Verft: {{shipyards}} · Portaler: {{portals}} · Øyer: {{islands}}",
       "winConditionsRow": "Seierskrav",
+      "lossRow": "Tapsbetingelse",
+      "overlayRow": "Bakkelag",
+      "winQuestRow": "Seierskvest (én spiller)",
       "droppedVictory": "Seierskrav som ikke ble konvertert"
     },
     "interactableSelectorDialog": {
@@ -1690,7 +1693,7 @@
     "generateOnMap": {
       "regions": "Regioner",
       "painted": {
-        "label": "Malt kart",
+        "label": "Sett opp fra kartet mitt",
         "hint": "Utled sonene fra byene og landmassene, bind landmasser sammen med portaler, gi hver spillerby en helt og fyll skog- og fjellområdene som er malt i bildet.",
         "replaceAreas": "Erstatt spillerområdene som allerede er malt",
         "blocked": "Det malte kartet har et problem sonene ikke kan komme rundt: {{issues}}",
@@ -1763,6 +1766,30 @@
       "scopeAll": "Alle frie felt",
       "finish": "Fullfør kartet",
       "finishHint": "Slår på alle funksjoner under og beholder terrenget ditt (et tomt kart får først sone-terreng). Bruker Malt kart når det er avkrysset, og planens verdier når det finnes en plan. Generer legger bare til funksjonene du har slått på.",
+      "modeFinishSub": "Automatisk. Alt med ett klikk.",
+      "modePick": "Velg funksjoner",
+      "modePickSub": "Velg hvert lag selv.",
+      "stepStart": "Start fra",
+      "startKeep": "Behold kartet mitt som det er",
+      "startKeepHint": "Bruker terrenget, byene og områdene du allerede har.",
+      "startSetupHint": "Leser byene, landet og tegningen din og setter opp det som mangler.",
+      "found": "Funnet:",
+      "foundCities": "Spillerbyer: {{count}}",
+      "foundMarked": "Markerte regionfelt: {{count}}",
+      "doesZones": "Soner",
+      "doesZonesHint": "Tegner spillerområder fra byene og landet dine og bygger sonegrenser.",
+      "doesHeroes": "Helter",
+      "doesHeroesHint": "Gir hver spillerby uten helt en fraksjon og en starthelt.",
+      "doesPortals": "Portaler",
+      "doesPortalsHint": "Binder sammen øyer som havet skiller med et portalpar.",
+      "doesRegions": "Skog og fjell",
+      "doesRegionsHint": "Fyller områdene du markerte med Regioner-verktøyet.",
+      "stopsNote": "Står en by i vann eller er en sone for smal, stopper det med en melding og endrer ingenting.",
+      "stepLevel": "Skatter og vanskelighetsgrad",
+      "summaryTitle": "Når du klikker Fullfør kartet",
+      "summarySetup": "Først settes soner, helter og portaler opp fra kartet ditt. ",
+      "summaryBody": "Så legges det til vann, høyde, gruver, veier, elver, skatter, dekorasjoner, interaktive objekter og møter. Terrenget beholdes. Ett angresteg.",
+      "optional": "Valgfritt",
       "planSet": "Plan satt: {{title}}. Den brukes ved neste kjøring.",
       "planClear": "Fjern planen",
       "planBadge": "KI",
@@ -2332,6 +2359,16 @@
       "loadingTerrainTextures": "Laster terrengtekstur… {{done}}/{{total}}",
       "playerAreasAreHiddenIn": "Spillerområder er skjult i innstillingene, så det du maler her vises ikke.",
       "showPlayerAreas": "Vis spillerområder",
+      "autoAreasSection": "Autotegn",
+      "autoAreasButton": "Autotegn fra byer",
+      "autoAreasHint": "Legger ett balansert område rundt hver by, slik tilfeldig kartgenerator gjør det. Ett angresteg.",
+      "autoAreasHintReplace": "Legger ett balansert område rundt hver by på nytt og erstatter det som er malt nå. Ett angresteg.",
+      "autoAreasNeedCities": "Plasser minst to spillerbyer først.",
+      "autoAreasConfirmTitle": "Erstatte områdene som allerede er malt?",
+      "autoAreasConfirmBody": "De malte områdene erstattes av ett balansert område per by. Du kan angre.",
+      "autoAreasReplace": "Erstatt",
+      "autoAreasBanner": "Spillerbyer er plassert, men det finnes ingen spillerområder ennå.",
+      "autoAreasBannerButton": "Mal spillerområder",
       "dontShowAgain": "Ikke vis igjen",
       "cancelEsc": "Avbryt (Esc)",
       "unit": " (enhet)",
@@ -2868,9 +2905,13 @@
       "footerSummary": "Legger til 1 oppdrag · {{triggers}} · {{actions}}",
       "footerSummaryHidden": "Legger til 1 skjult oppdrag · {{triggers}} · {{actions}}",
       "readyHint": "Klar til å legges til. Du kan redigere alt senere i treet.",
+      "winSection": "Seiersbetingelser",
+      "winSectionNote": "Fungerer på kart med én spiller",
+      "otherSection": "Oppdragsgenerator og klassiske objekter",
       "categories": {
         "questGenerator": "Oppdragsgenerator",
-        "classicObjects": "Klassiske HoMM3-objekter"
+        "classicObjects": "Klassiske HoMM3-objekter",
+        "winConditions": "Seiersbetingelser"
       }
     },
     "rewardSlotEditor": {
@@ -2882,6 +2923,54 @@
       }
     },
     "scriptTemplateForms": {
+      "win": {
+        "days": "Dager",
+        "note": "Legger til ett skjult oppdrag. Testet i spillet: et oppdrag som ender i en seiershandling er den eneste måten å vinne et kart med én spiller på; de innebygde seiersbetingelsene trenger en motstander.",
+        "searchPlaced": "Søk i plasserte objekter…",
+        "capturedText": "Du har erobret nøkkelbyen. Hold den i {{days}} dag(er) for å vinne.",
+        "holdCity": {
+          "city": "By som skal holdes",
+          "cityHint": "Klikk på nålen og velg en by på kartet. Den får et entitetsnavn hvis den ikke har et. Den må erobres under spillet; en by du eier fra start teller aldri.",
+          "daysHint": "Hele dager, talt ved starten av hver av dine turer. Mister du byen, nullstilles tellingen.",
+          "announce": "Si fra til spilleren når byen er erobret",
+          "announceHint": "Viser en melding med antall dager byen må holdes."
+        },
+        "survive": {
+          "daysHint": "Spilleren vinner ved starten av turen når så mange dager har gått."
+        },
+        "capture": {
+          "objects": "Objekter som skal erobres",
+          "hint": "Vinn når alle objektene i listen er erobret (på et tidspunkt; å miste ett igjen angrer det ikke).",
+          "add": "+ Legg til objekt"
+        },
+        "visit": {
+          "object": "Objekt som skal besøkes",
+          "hint": "Vinn når en helt besøker dette objektet."
+        },
+        "allSquads": {
+          "summary": "{{total}} nøytrale tropper på kartet; {{unnamed}} av dem får et navn så oppdraget kan peke på dem.",
+          "random": "Ta med tilfeldige tropper",
+          "hint": "Tilfeldige tropper med verdi 0 dukker aldri opp i spillet og telles ikke."
+        },
+        "squads": {
+          "squads": "Nøytrale tropper som skal beseires",
+          "hint": "Vinn når alle troppene i listen er beseiret.",
+          "add": "+ Legg til tropp"
+        },
+        "gather": {
+          "resource": "Ressurs",
+          "amount": "Mengde",
+          "hint": "Vinn når spilleren har minst så mye av ressursen samtidig."
+        },
+        "errors": {
+          "positive": "Skriv inn et tall på minst 1.",
+          "city": "Velg byen som skal holdes.",
+          "objects": "Velg minst ett objekt som skal erobres.",
+          "object": "Velg objektet som skal besøkes.",
+          "squads": "Velg minst én tropp som skal beseires.",
+          "noSquadsOnMap": "Det er ingen nøytrale tropper på kartet."
+        }
+      },
       "seersHut": {
         "amountRequired": "Påkrevd mengde",
         "artifactToBring": "Artefakt som skal leveres",
@@ -3008,6 +3097,34 @@
         }
       },
       "defs": {
+        "winHoldCity": {
+          "name": "Seier: hold en by",
+          "description": "Vinn etter å ha holdt en valgt by i et antall dager. Mister du byen, nullstilles tellingen."
+        },
+        "winCaptureObjects": {
+          "name": "Seier: erobre objekter",
+          "description": "Vinn når du har erobret alle objektene du velger: gruver, byer, boliger."
+        },
+        "winSurvive": {
+          "name": "Seier: overlev et antall dager",
+          "description": "Vinn når et antall dager har gått."
+        },
+        "winVisitObject": {
+          "name": "Seier: besøk et objekt",
+          "description": "Vinn når en helt besøker objektet du velger."
+        },
+        "winDefeatSquads": {
+          "name": "Seier: beseire tropper",
+          "description": "Vinn når alle nøytrale tropper du velger er beseiret."
+        },
+        "winDefeatAllSquads": {
+          "name": "Seier: beseire alle tropper på kartet",
+          "description": "Vinn når alle faste nøytrale tropper på kartet er beseiret. Tropper uten navn får et."
+        },
+        "winGatherResources": {
+          "name": "Seier: samle ressurser",
+          "description": "Vinn når spilleren har en viss mengde av en ressurs samtidig."
+        },
         "seersHut": {
           "name": "Seer's Hut",
           "description": "Tilbyr et oppdrag ved et valgt objekt: lever ressurser/en artefakt, eller beseir et monster/en helt, eller nå et ferdighetsnivå — og gir deretter en belønning når en helt kommer tilbake etter å ha oppfylt det."
@@ -3095,6 +3212,7 @@
       "publishNudgeLater": "Ikke nå",
       "jsonNoMapWarning": "Åpnet som bare skript: fant ingen tilhørende .map ved siden av denne filen, så oppdrag kan ikke lagres i et spillkart. Åpne .map for å jobbe med begge.",
       "paintPlayerAreas": "Mal spillerområder",
+      "openPlayerAreasTool": "Åpne Spillerområder-verktøyet",
       "paintPlayerAreasHint": "Dette kartet har ingen spillerområder, så spillerne kan ikke sammenlignes. Mal ett rundt hver spillerby, lagt ut slik tilfeldig-kart-generatoren legger ut spillersonene sine.",
       "rebalance": "Balanser på nytt…",
       "rebalanceNothing": "Ingenting å balansere automatisk: forskjellene er små, eller ligger i ting dette verktøyet ikke endrer.",
@@ -4402,6 +4520,7 @@
       "duplicateSubquestSID": "Duplisert underoppdrags-SID: «{{sid}}».",
       "triggerHasNoConditions": "Utløseren har ingen betingelser.",
       "triggerHasNoActions": "Utløseren har ingen handlinger.",
+      "startTurnCounterNoRepeat": "En StartTurn-utløser som endrer en teller gjentas ikke, så telleren endres bare én gang. Slå på Gjenta for å telle hver tur.",
       "mapNameIsEmptyIt": "Kartnavnet er tomt. Det kreves for å eksportere en ZIP med dialogfiler.",
       "actionReferencesDialogKeyWhich": "Handlingen «{{a}}» refererer til dialognøkkelen «{{key}}», som ikke har noen dialogflyt definert.",
       "questNameSIDHasNo": "Oppdragsnavn-SID «{{name}}» har ikke noe lokaliseringstoken.",
@@ -4426,7 +4545,8 @@
       "unreachableBlockedBy": "{{where}} — utilgjengelig fra enhver spillerstart, blokkert av: {{blockers}}",
       "blocker": "{{sid}} (id {{id}})",
       "isolatedPlayerStart": "Spiller {{owner}} sin {{sid}} (id {{id}}) ved ({{x}}, {{z}}) kan ikke nå noen annen spillers start — ingen sammenhengende vei eller brobyggende portal. Den siden som har minst av kartets ekte innhold er i praksis uspillbar for den spilleren, selv om findUnreachablePlacements ikke vil flagge noe av det (det er fortsatt «tilgjengelig», bare kun for den andre spilleren).",
-      "tooFewPlayers": "Kartet har {{count}} spillerstart(er). Det trengs minst {{min}} spillere for å spille det: gi hver en by- eller helt-spawner.",
+      "tooFewPlayers": "Kartet har ingen spillerstart. Et kart trenger minst én spiller: gi dem en by- eller helt-spawner.",
+      "noWinCondition": "Ingen måte å vinne på: kartet har ingen seiersbetingelse og ingen oppdrag som avslutter spillet med seier. Med bare én spiller fungerer ingen seiersbetingelse i spillet (alle trenger en motstander); legg til en spiller til, eller et oppdrag som vinner spillet.",
       "startWithoutSlot": "{{where}} — har ingen spillerplass og er derfor ikke en gyldig spillerstart. Plasser den på nytt med Spawner-verktøyet.",
       "autoFixed": "Rettet automatisk {{count}} plasseringsproblem(er).",
       "unresolved": "Uløst: {{issue}}",

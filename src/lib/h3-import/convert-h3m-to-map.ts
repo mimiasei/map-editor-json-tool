@@ -53,6 +53,7 @@ import { computeFootprintTiles, entranceGroups } from '@/lib/map-grid/footprint'
 import { NON_BLOCKING_SPAWNER_SIDS, buildBlockedTileSet } from '@/lib/map-grid/passability'
 import { anchorByVisitCell, visitCellOe, type VisitCell } from './object-anchor'
 import { H3_UNDERGROUND_ROCK_TERRAIN_ID } from './terrain-map'
+import { applyH3TerrainOverlays } from './terrain-overlays'
 import { createH3DecorationPicker, type H3DecorationPicker } from './h3-decoration-pools'
 import { resolveObjectSid, resolveLandmark, resolveMix, matchSpriteRule, getSetting, WATER_MOUNTAIN_OBJECT_IDS, H3_TERRAIN_BIOME, H3_OAK_TREES_OBJECT_ID, BIOME_ROLE_REPLACEMENTS, describeH3ObjectId, h3DisplayName, h3ObjectCategory, h3CreatureName, h3ArtifactName, h3CreatureEquivalent, h3ArtifactEquivalent } from './h3-object-mapping'
 import { RANDOM_HIRE_BIOME_FRACTION, RANDOM_HIRE_FRACTION_BY_FACTION, RANDOM_HIRE_TIER_RANDOM } from '@/lib/map-grid/random-hire'
@@ -73,7 +74,7 @@ import {
 import { assignOwnership, type CityCandidate, type HeroCandidate } from './ownership'
 import { stockRandomSquadRequestedValue, NOMINAL_STACK_COUNT_BY_LEVEL, CREATURE_TYPE_SQUAD_VALUE } from './neutral-strength'
 import { rarityForRandomArtifactObjectId } from './random-items'
-import { planH3WinConditions, finishH3WinPlan, H3_WIN_OPTIONS } from './win-conditions'
+import { planH3WinConditions, finishH3WinPlan, planOnePlayerWin, planLoss, H3_WIN_OPTIONS } from './win-conditions'
 import { winEntryOptions, type WinConditionId } from '@/lib/rmg/win-conditions'
 import { linkH3Portals, type H3PortalPlacement } from './portal-links'
 import { applyAccessibilityPass } from './accessibility-pass'
@@ -126,6 +127,12 @@ export interface H3ImportReport {
   winConditions: WinConditionId[]
   /** An H3 victory type OE has nothing like (so Classic is used instead), by name; null when the whole condition carried over. */
   unsupportedVictory: string | null
+  /** One-player maps only: what the hidden win quest (from the Win conditions templates) does, e.g. "Survive 30 days"; null when none was made. */
+  winQuest: string | null
+  /** What the H3 loss condition became ("Time limit: ...") or why it was dropped; null for the standard loss. */
+  lossNote: string | null
+  /** Tiles whose terrain an H3 ground overlay (cursed ground, clover field, dunes, ...) changed, by overlay kind. */
+  terrainOverlayTiles: Record<string, number>
   /** Two-way-monolith/subterranean-gate/whirlpool instances that received a
    *  real `objectsProperties.propPortals` link (see `portal-links.ts`). */
   portalsLinked: number
@@ -300,6 +307,8 @@ export async function convertH3mToMap(
   await stage('readingMap', 0)
   const parsed = parseH3mFile(data)
   const { size, layers: layerCount, title } = parsed.shape
+  // Ground overlays (cursed ground, clover field, dunes, ...) become the terrain they stand for, before anything reads the terrain.
+  const overlayTiles = applyH3TerrainOverlays(parsed)
 
   const layerIds = Array.from({ length: layerCount }, (_, i) => i)
   const atlas = buildSideBySideLayerAtlas(size, size, layerIds)
@@ -415,6 +424,11 @@ export async function convertH3mToMap(
   }
   const squadGroups = new Map<string, { ids: number[]; nodes: number[] }>()
   let nextSquadId = 0
+  // For a one-player map's win quest (win-conditions.ts): where the specific monsters stand, and which objects are mines and dwellings.
+  const monsterSquadAt: { x: number; y: number; z: number; id: number }[] = []
+  const mineIds: number[] = []
+  const dwellingIds: number[] = []
+  let randomGuardCount = 0
   const placeSquad = (node: number, creatureSid: string): number => {
     const templateSid = squadTemplateSidByCreature.get(creatureSid) ?? FALLBACK_SQUAD_TEMPLATE_SID
     let group = squadGroups.get(templateSid)
@@ -845,6 +859,7 @@ export async function convertH3mToMap(
         const nominalCount = nominalTier !== undefined ? NOMINAL_STACK_COUNT_BY_LEVEL[nominalTier] : undefined
         const unitCount = typeof record.count === 'number' && record.count > 0 ? record.count : (nominalCount ?? 1)
         const squadId = placeSquad(node, equivSid)
+        monsterSquadAt.push({ x: record.x, y: record.y, z: record.z, id: squadId })
         propSquads.push({
           type: 2, id: squadId, isMainGuard: true, isStartBattleImmediately: false,
           reactionType: 2, weeklyIncrementBonus: 0, unitProps: [{ sid: equivSid, count: unitCount }],
@@ -872,6 +887,7 @@ export async function convertH3mToMap(
       }
       const objectId = placeObject(resolution.sid, node)
       objectsPlaced += 1
+      randomGuardCount += 1
       detailInstances.push({ h3Id: oid, subId, h3Name, defName, category, mappedSid: resolution.sid, note: `Neutral guard squad (value ${requestedValue})` })
       // Exact shape as this repo's own RANDOM_SPAWNER_TABLE_DEFAULTS
       // (map-write.ts) — tier:0 (auto-derive from value) and
@@ -939,6 +955,8 @@ export async function convertH3mToMap(
     const placedSid = oid === OBJECT_MONOLITH_ONE_WAY_ENTRANCE || oid === OBJECT_MONOLITH_ONE_WAY_EXIT ? `portal_${1 + (subId % 3)}` : resolution.sid
     const placedId = placeObject(placedSid, node, 0, visit)
     objectsPlaced += 1
+    if (resolution.kind === 'mine') mineIds.push(placedId)
+    else if (resolution.kind === 'dwelling') dwellingIds.push(placedId)
     if (placedSid === 'random-hire') {
       // The faction and tier come from the mapping row; without a tier, a level-specific H3 dwelling keeps its level. Tier 0 is "not set" (untested in the game).
       const tier = resolution.tier || (oid === OBJECT_RANDOM_DWELLING_LVL ? subId + 1 : RANDOM_HIRE_TIER_RANDOM)
@@ -1498,6 +1516,7 @@ export async function convertH3mToMap(
   // city gives Capital Hold, a neutral town City Hold (and that town is marked).
   let winPlan = planH3WinConditions(parsed.header.victory)
   let cityHoldId: number | null = null
+  let captureNeutralId: number | null = null
   if (winPlan.captureCity) {
     const target = winPlan.captureCity
     let best: { index: number; dist: number } | null = null
@@ -1509,6 +1528,26 @@ export async function convertH3mToMap(
     const neutralId = best ? neutralTownIds.get(best.index) : undefined
     winPlan = finishH3WinPlan(winPlan, !best ? 'missing' : neutralId !== undefined ? 'neutral' : ownership.finalOwnerByCityIndex.has(best.index) ? 'player' : 'missing')
     if (neutralId !== undefined && winPlan.ids.includes('city-hold')) cityHoldId = neutralId
+    captureNeutralId = neutralId ?? null
+  }
+  // With a single player no built-in win condition wins (tested in the game), so the victory becomes a quest from the Win conditions templates.
+  const oneWin = ownership.finalOwners.length === 1
+    ? planOnePlayerWin(parsed.header.victory, {
+      prefix: idPrefix,
+      existingQuests: [...globalEventQuests, ...borderGuardScripts.quests].map((q) => q.sid),
+      captureTownId: captureNeutralId,
+      monsterSquadAt: (p) => monsterSquadAt.find((m) => m.x === p.x && m.y === p.y && m.z === p.z)?.id ?? null,
+      mineIds, dwellingIds, allSquadIds: monsterSquadAt.map((m) => m.id), randomGuardCount,
+    })
+    : null
+  const lossPlan = planLoss(parsed.header.loss, { prefix: idPrefix, existingQuests: [...globalEventQuests, ...borderGuardScripts.quests, ...(oneWin?.quest ? [oneWin.quest] : [])].map((q) => q.sid) })
+  if (oneWin?.quest) {
+    // The quest replaces the hold condition, which would count its days below zero on one player.
+    cityHoldId = null
+    const kept = winPlan.ids.filter((id) => id !== 'city-hold' && id !== 'capital-hold')
+    winPlan = { ...winPlan, ids: kept.length > 0 ? kept : ['classic'], unsupported: null }
+  } else if (oneWin?.unsupported) {
+    winPlan = { ...winPlan, unsupported: oneWin.unsupported }
   }
   const winEntries = applyWinConditionEntries(
     (templateB2.settings as { mapWinConditions?: Record<string, unknown>[] } | undefined)?.mapWinConditions ?? [],
@@ -1598,6 +1637,7 @@ export async function convertH3mToMap(
       propEntities: [
         ...(((templateB2.objectsProperties as Record<string, unknown> | undefined)?.propEntities as unknown[] | undefined) ?? []),
         ...borderGuardScripts.entities.map((e) => ({ type: 0, id: e.id, sid: e.sid })),
+        ...(oneWin?.entities ?? []),
       ],
     },
   }
@@ -1606,9 +1646,9 @@ export async function convertH3mToMap(
   const b4 = {
     comment: templateB4.comment ?? '',
     aiRolesId: templateB4.aiRolesId ?? '',
-    counters: [...borderGuardScripts.counters] as unknown[],
+    counters: [...borderGuardScripts.counters, ...(oneWin?.counters ?? []), ...lossPlan.counters] as unknown[],
     interruptions: [] as unknown[],
-    quests: [...globalEventQuests, ...borderGuardScripts.quests],
+    quests: [...globalEventQuests, ...borderGuardScripts.quests, ...(oneWin?.quest ? [oneWin.quest] : []), ...(lossPlan.quest ? [lossPlan.quest] : [])],
   }
   // Real editors never emit a 4th chunk when it would be entirely default —
   // see buildBlankMap's own doc comment (map-write.ts) for the real-map
@@ -1656,7 +1696,7 @@ export async function convertH3mToMap(
       atlasWidth: atlas.atlasWidth, atlasHeight: atlas.atlasHeight, sourceSize: size, sourceLayers: layerCount,
       sourceTitle: title, sceneryPlaced, objectsPlaced, playersCount: ownership.finalOwners.length,
       sceneryVariantCounts, omittedReasonCounts, sourceObjectCounts, unboundOrphanOwners: ownership.unboundOrphanOwners, heroOnlyPlayers,
-      outOfEnvelopeCount, clusterCellsClipped, winConditions: winPlan.ids, unsupportedVictory: winPlan.unsupported,
+      outOfEnvelopeCount, clusterCellsClipped, winConditions: winPlan.ids, unsupportedVictory: winPlan.unsupported, winQuest: oneWin?.description ?? null, lossNote: lossPlan.note, terrainOverlayTiles: overlayTiles,
       shipyardsFound: shipyardNodes.length, shipyardPortals: waterPortals.portals, shipyardPortalsMoved: 0, shipyardPortalsStranded: 0, shipyardIslands: waterPortals.islands,
       anchorFallbacks,
       portalsLinked: portalLinks.linkedCount, portalsUnpaired: portalLinks.unpairedCount,

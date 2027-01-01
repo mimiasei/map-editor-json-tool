@@ -17,6 +17,15 @@ Cliquez sur **Quêtes** (ou appuyez sur Q). La barre latérale liste vos quêtes
 - **Histoire** : une histoire toute faite ou personnalisée avec quêtes, dialogues et choix.
 - **Nouveau à partir d'un modèle** : un **Message** ou une **Conversation**, créé d'un coup (voir [Dialogues et actions](guide:dialogs-and-actions)).
 
+## Win conditions {#win}
+
+Une carte à un seul joueur ne peut pas être gagnée avec les conditions de victoire intégrées (testé dans le jeu). Seule une quête qui se termine par **Player Victory** fonctionne. Les **Modèles de script** ont une section **Win conditions** qui en crée une pour vous :
+
+- **Win: hold a city** : tenir une ville choisie pendant N jours ; la perdre remet le compte à zéro.
+- **Win: capture objects**, **Win: visit an object**, **Win: defeat squads**, **Win: defeat all squads on map**, **Win: survive a number of days**, **Win: gather resources**.
+
+Seul « hold a city » est testé dans le jeu. Enregistrer une carte sans moyen de gagner ouvre **Vérifier la carte**.
+
 ## Vérifier et publier {#check}
 
 **Vérifier la carte** vérifie vos quêtes. **Aperçu des quêtes** montre comment elles s'enchaînent, sur deux onglets : **Chronologie des événements** et **Diagramme de flux des quêtes**. **Publier** met tout dans le jeu (voir [Enregistrer et publier](guide:save-and-publish)).

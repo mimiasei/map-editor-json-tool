@@ -8,15 +8,16 @@
 // Magi) need no changes here — only a new entry in
 // src/schema/script-templates.ts.
 
-import { useMemo, useState } from 'react'
+import { Fragment, useMemo, useState } from 'react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { ArrowLeft, Castle, DoorOpen, Eye, HelpCircle, Layers, Search, Sparkles } from '@/components/ui/icons'
+import { ArrowLeft, Castle, Coins, DoorOpen, Eye, Flag, HelpCircle, Landmark, Layers, MapPin, Search, Sparkles, Sun, Swords } from '@/components/ui/icons'
 import type { ComponentType } from 'react'
 import { cn } from '@/lib/utils'
 import { SCRIPT_TEMPLATE_LIST } from '@/schema/script-templates'
+import { WIN_CATEGORY } from '@/lib/script-templates/win-conditions'
 import type { ScriptTemplateDef, ScriptTemplateInput } from '@/types/script-template'
 import { useMapContextStore } from '@/store/useMapContextStore'
 import { useScenarioStore } from '@/store/useScenarioStore'
@@ -39,6 +40,13 @@ const TEMPLATE_ICONS: Record<string, ComponentType<{ className?: string }>> = {
   sphinx: HelpCircle,
   'key-lock': DoorOpen,
   'hut-of-the-magi': Castle,
+  'win-hold-city': Landmark,
+  'win-capture-objects': Flag,
+  'win-survive': Sun,
+  'win-visit-object': MapPin,
+  'win-defeat-squads': Swords,
+  'win-defeat-all-squads': Swords,
+  'win-gather-resources': Coins,
 }
 
 function emptyInput(template: ScriptTemplateDef): ScriptTemplateInput {
@@ -177,9 +185,10 @@ export default function ScriptTemplateDialog({ open, onOpenChange }: Props) {
       })
     }
     // The placements are one undo step: each object goes on its tile and gets the entity sid the quest refers to.
-    if (previewResult.placements && previewResult.placements.length > 0) {
+    if ((previewResult.placements?.length ?? 0) > 0 || (previewResult.entityNames?.length ?? 0) > 0) {
       const map = useMapDocumentStore.getState()
       map.applyEditsAsOne((apply) => {
+        for (const named of previewResult.entityNames ?? []) apply({ kind: 'assignEntitySid', entityType: named.entityType, entityId: named.id, sid: named.sid })
         for (const place of previewResult.placements ?? []) {
           const id = apply({ kind: 'addObject', entityType: 0, sid: place.sid, node: place.node, rotation: place.rotation })
           if (id !== undefined) apply({ kind: 'assignEntitySid', entityType: 0, entityId: id, sid: place.entitySid })
@@ -191,8 +200,10 @@ export default function ScriptTemplateDialog({ open, onOpenChange }: Props) {
   }
 
   const categories = useMemo(() => Array.from(new Set(SCRIPT_TEMPLATE_LIST.map((tpl) => tpl.category))), [])
+  // One tab per category, no "All": the first category (Win conditions) is open until another tab is picked.
+  const activeCategory = category && categories.includes(category) ? category : categories[0]
   const visibleTemplates = SCRIPT_TEMPLATE_LIST.filter((tpl) => {
-    if (category && tpl.category !== category) return false
+    if (tpl.category !== activeCategory) return false
     const q = search.trim().toLowerCase()
     return !q || `${templateName(tpl)} ${templateDescription(tpl)}`.toLowerCase().includes(q)
   })
@@ -223,29 +234,33 @@ export default function ScriptTemplateDialog({ open, onOpenChange }: Props) {
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t(`${sd}search`)} className="pl-9" />
               </div>
-              <div className="flex flex-wrap gap-2">
-                {[null, ...categories].map((cat) => (
+              <div role="tablist" className="flex flex-wrap gap-1 border-b border-border">
+                {categories.map((cat) => (
                   <button
-                    key={cat ?? 'all'}
+                    key={cat}
                     type="button"
+                    role="tab"
+                    aria-selected={activeCategory === cat}
                     onClick={() => setCategory(cat)}
-                    aria-pressed={category === cat}
                     className={cn(
-                      'rounded-full border px-3 py-1 text-xs font-medium transition-colors',
-                      category === cat ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-muted hover:border-primary/50',
+                      '-mb-px border-b-2 px-3 py-2 text-sm font-medium transition-colors',
+                      activeCategory === cat ? 'border-primary text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground',
                     )}
                   >
-                    {cat === null ? t(`${sd}all`) : templateCategory(cat)}
+                    {templateCategory(cat)}
                   </button>
                 ))}
               </div>
+              {activeCategory === WIN_CATEGORY && (
+                <p className="rounded-md bg-amber-100 px-3 py-2 text-xs font-medium text-amber-900">{t(`${sd}winSectionNote`)}</p>
+              )}
               <div className="space-y-2.5">
                 {visibleTemplates.map((tpl) => {
                   const Icon = TEMPLATE_ICONS[tpl.id] ?? Layers
                   const selected = pendingId === tpl.id
                   return (
+                    <Fragment key={tpl.id}>
                     <button
-                      key={tpl.id}
                       type="button"
                       onClick={() => setPendingId(tpl.id)}
                       onDoubleClick={() => handlePickTemplate(tpl)}
@@ -261,7 +276,6 @@ export default function ScriptTemplateDialog({ open, onOpenChange }: Props) {
                       <span className="min-w-0 flex-1 space-y-1.5">
                         <span className="flex flex-wrap items-center gap-2">
                           <span className="text-sm font-semibold">{templateName(tpl)}</span>
-                          <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">{templateCategory(tpl.category)}</span>
                         </span>
                         <span className="block text-xs leading-[17px] text-muted-foreground">{templateDescription(tpl)}</span>
                         {tpl.tags && tpl.tags.length > 0 && (
@@ -275,6 +289,7 @@ export default function ScriptTemplateDialog({ open, onOpenChange }: Props) {
                         )}
                       </span>
                     </button>
+                    </Fragment>
                   )
                 })}
                 {visibleTemplates.length === 0 && <p className="py-6 text-center text-sm text-muted-foreground">{t(`${sd}noResults`)}</p>}

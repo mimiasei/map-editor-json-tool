@@ -54,7 +54,7 @@ import type { CatalogMapObject, GameCatalog } from '@/lib/catalog/types'
 import { applyAccessibilityPass, type ObjectPlacementGroup } from '@/lib/h3-import/accessibility-pass'
 import { logInfo, logWarn } from '@/lib/logger'
 import { generateTerrain } from './generate-terrain'
-import { createZonePopulator, tryPlace, tryPlaceAt, ZONE_BIOMES, type ZonePlacement } from './zone-population'
+import { createZonePopulator, decorRotation, tryPlace, tryPlaceAt, ZONE_BIOMES, type ZonePlacement } from './zone-population'
 import { addPoolSurround, scatterZoneObstacles } from './zone-decoration'
 import { scatterWaterMountains } from './water-mountains'
 import { scatterMineSurroundings } from './zone-mine-surround'
@@ -87,7 +87,9 @@ import { BUILTIN_RMG_SCHEMA } from './rmg-schema'
 import { PORTAL_SIDS, selectIslandConnections } from './zone-islands'
 import type { PlacedObject } from '@/types/map-context'
 import { boundaryBand, closeBorderLeaks, fortifyZoneBoundaries, placeBorderScenery, sealBoundaryBand, type BoundaryGuardStrength } from './zone-boundary'
-import { scatterProximityGuards } from './zone-guard-scatter'
+import { guardCategoryOf, scatterProximityGuards } from './zone-guard-scatter'
+import { sceneryAnchorNodes, scatterCompanions } from './zone-companions'
+import { collectArtifactSids } from './object-variety'
 import { sceneryFamily } from './zone-decoration'
 import { buildFlatPlaced, reclaimWaterCollisions, repairIsolatedPlayerStarts, repairSealedZones } from './zone-validation'
 import { analyzeBalance, computeExitGuardsByZone, computeZoneWealth, type BalanceReport, type PlayerStartStats } from './balance-analyzer'
@@ -1481,7 +1483,7 @@ export async function generateRandomMap(template: MapContainer, catalog: GameCat
       if (sid && tryPlaceAt(sid, route.poolAnchor, sizeX, sizeZ, catalogById, state)) {
         const riverTiles = new Set([...route.path, ...(route.widening ?? []), ...(route.mouthWater ?? []).map((w) => w.node)])
         const pools = [{ sid, anchor: route.poolAnchor }, ...placePoolNeighbours(sid, route.poolAnchor, biome, riverTiles)]
-        for (const p of pools) riverPoolPlacements.push({ tempId: state.nextTempId++, sid: p.sid, node: p.anchor })
+        for (const p of pools) riverPoolPlacements.push({ tempId: state.nextTempId++, sid: p.sid, node: p.anchor, rotation: decorRotation(p.sid, catalogById, rng) })
         // Pools in the game's maps are always ringed by trees, grass, rocks...; the river's own tiles stay free.
         for (const p of pools) {
           addPoolSurround(p.sid, p.anchor, sizeX, sizeZ, fuzzyPools[biome], fuzzyTrees[biome].obstacles, catalogById, state, rng, riverPoolPlacements, riverTiles)
@@ -1646,6 +1648,17 @@ export async function generateRandomMap(template: MapContainer, catalog: GameCat
     }
   }
 
+  // Resources and items still standing bare after all the scenery get a little (zone-companions.ts); sparse, and never on or beside an entrance.
+  const artifactSidSet = new Set(collectArtifactSids(catalog))
+  const companionExcluded = new Set([...roadNodes, ...riverNodes, ...waterNodesAll])
+  if (obstacleDensity !== 0) {
+    obstaclePlacements.push(...scatterCompanions({
+      sizeX, sizeZ, zoneIdByNode, zoneBiome, catalog, catalogById, state, rng, excludedNodes: companionExcluded,
+      decorationNodes: sceneryAnchorNodes(obstaclePlacements, catalogById),
+      anchors: placements.filter((p) => { const c = guardCategoryOf(p.sid, artifactSidSet); return c === 'resource' || c === 'artifact' }).map((p) => ({ sid: p.sid, node: p.node })),
+    }))
+  }
+
   // Dedicated interactable scatter (issue #237 parts 1/2) — runs after
   // obstacles so it only fills tiles obstacles left free, same collision
   // state. See zone-interactables.ts's own header comment for why this is
@@ -1743,6 +1756,15 @@ export async function generateRandomMap(template: MapContainer, catalog: GameCat
     laterPlacements: interactablePlacements,
     loneGuardChance: gameTemplateJson ? 0 : tuning.guards.loneGuardChancePerZone ?? DEFAULT_LONE_GUARD_CHANCE,
   })
+
+  // Guards that stand alone get a little scenery too; decorative, so the reachability pass below may still remove one.
+  if (obstacleDensity !== 0) {
+    obstaclePlacements.push(...scatterCompanions({
+      sizeX, sizeZ, zoneIdByNode, zoneBiome, catalog, catalogById, state, rng, excludedNodes: companionExcluded,
+      decorationNodes: sceneryAnchorNodes([...obstaclePlacements, ...faunaPlacements, ...bankPlacements, ...beachResult.placements], catalogById),
+      anchors: [...proximityGuards.guardPlacements, ...proximityGuards.concreteSquads].map((p) => ({ sid: p.sid, node: p.node, single: true })),
+    }))
+  }
 
   // Reachability guarantee (issue #210's "connectivity-guaranteeing terrain
   // carving" milestone item) — reuses the H3-import accessibility pass
@@ -1961,7 +1983,7 @@ export async function generateRandomMap(template: MapContainer, catalog: GameCat
       if (!group) { group = { ids: [], nodes: [], rotations: [], levels: [] }; objectGroups.set(placement.sid, group) }
       group.ids.push(placement.tempId)
       group.nodes.push(placement.node)
-      group.rotations.push(0)
+      group.rotations.push(placement.rotation ?? 0)
       group.levels.push(0)
     }
     for (const plug of leaks.plugs) decorativeIds.add(plug.tempId)

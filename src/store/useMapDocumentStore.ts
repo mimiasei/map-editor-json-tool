@@ -84,6 +84,11 @@ interface MapDocumentStore {
    *  `clearMapValidationIssues`. */
   mapValidationIssues: MapValidationIssue[] | null
   clearMapValidationIssues: () => void
+  /** Set by a save when the map has no way to win (win-condition-check.ts), once per loaded map, so the toolbar can open the Check map window. */
+  winConditionNotice: boolean
+  winNoticeSerial: number | null
+  noteMissingWinCondition: () => void
+  clearWinConditionNotice: () => void
   /** Fixes every current validation issue it safely can: an out-of-bounds
    *  violator is relocated to an in-bounds, non-colliding, reachable tile
    *  (`bounds-autofix.ts`) via the same `moveObject` edit the Map Grid's own
@@ -154,6 +159,10 @@ export const useMapDocumentStore = create<MapDocumentStore>()(
       setSelectionMask: (selectionMask) => set({ selectionMask }),
       mapValidationIssues: null,
       clearMapValidationIssues: () => set({ mapValidationIssues: null }),
+      winConditionNotice: false,
+      winNoticeSerial: null,
+      noteMissingWinCondition: () => set((s) => (s.winNoticeSerial === s.documentSerial ? s : { winConditionNotice: true, winNoticeSerial: s.documentSerial })),
+      clearWinConditionNotice: () => set({ winConditionNotice: false }),
 
       autoFixMapValidationIssues: () => {
         const current = get().container

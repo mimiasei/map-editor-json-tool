@@ -253,6 +253,15 @@ export function validateScenario(
         if (trigger.actions.length === 0) {
           warnings.push({ path: trigPath, message: i18n.t('validate.scenario.triggerHasNoActions') })
         }
+        // Tested in the game: a one-shot StartTurn trigger that does CounterPlus counted only once (hold-the-city win quest stuck at 1). A StartTurn with
+        // params fires on one chosen day, so it is meant to be one-shot.
+        if (
+          !trigger.repeat &&
+          trigger.conditions.some((c) => c.c === 'StartTurn' && !(c.p ?? []).some((v) => v !== '')) &&
+          trigger.actions.some((act) => act.a === 'CounterPlus')
+        ) {
+          warnings.push({ path: trigPath, message: i18n.t('validate.scenario.startTurnCounterNoRepeat') })
+        }
 
       }
     }

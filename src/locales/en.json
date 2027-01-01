@@ -641,6 +641,9 @@
       "shipyardPortals": "Shipyard portals",
       "shipyardPortalsValue": "Shipyards: {{shipyards}} · Portals: {{portals}} · Islands: {{islands}}",
       "winConditionsRow": "Win conditions",
+      "lossRow": "Loss condition",
+      "overlayRow": "Ground overlays",
+      "winQuestRow": "Win quest (one player)",
       "droppedVictory": "Victory condition not converted"
     },
     "interactableSelectorDialog": {
@@ -1698,7 +1701,7 @@
     "generateOnMap": {
       "regions": "Regions",
       "painted": {
-        "label": "Painted map",
+        "label": "Set up from my map",
         "hint": "Derive the zones from the cities and landmasses, join landmasses with portals, give every player city a hero, and fill the forest and mountain areas painted in the picture.",
         "replaceAreas": "Replace the player areas already painted",
         "blocked": "The painted map has a problem the zones cannot work around: {{issues}}",
@@ -1771,6 +1774,30 @@
       "scopeAll": "All free tiles",
       "finish": "Finish the map",
       "finishHint": "Turns on every feature below and keeps your terrain (a blank map gets zone terrain first). Uses Painted map when it is ticked, and the plan’s values when there is one. Generate only adds the features you switched on.",
+      "modeFinishSub": "Automatic. Everything in one click.",
+      "modePick": "Pick features",
+      "modePickSub": "Choose each layer yourself.",
+      "stepStart": "Start from",
+      "startKeep": "Keep my map as it is",
+      "startKeepHint": "Uses the terrain, cities and areas you already have.",
+      "startSetupHint": "Reads your cities, land and drawing, then sets up what is missing.",
+      "found": "Found:",
+      "foundCities": "Player cities: {{count}}",
+      "foundMarked": "Marked region tiles: {{count}}",
+      "doesZones": "Zones",
+      "doesZonesHint": "Draws player areas from your cities and land, and builds zone borders.",
+      "doesHeroes": "Heroes",
+      "doesHeroesHint": "Gives each player city without a hero a faction and a starting hero.",
+      "doesPortals": "Portals",
+      "doesPortalsHint": "Joins islands the sea cuts off with a portal pair.",
+      "doesRegions": "Forest and mountains",
+      "doesRegionsHint": "Fills the areas you marked with the Regions tool.",
+      "stopsNote": "If a city stands in water or a zone is too thin, it stops with a message and changes nothing.",
+      "stepLevel": "Treasure and difficulty",
+      "summaryTitle": "When you click Finish the map",
+      "summarySetup": "It first sets up zones, heroes and portals from your map. ",
+      "summaryBody": "Then it adds water, elevation, mines, roads, rivers, treasure, decorations, interactables and encounters. Your terrain is kept. One undo step.",
+      "optional": "Optional",
       "planSet": "Plan set: {{title}}. It is applied on the next run.",
       "planClear": "Clear the plan",
       "planBadge": "AI",
@@ -2353,6 +2380,16 @@
       "loadingTerrainTextures": "Loading terrain textures… {{done}}/{{total}}",
       "playerAreasAreHiddenIn": "Player Areas are hidden in the settings, so what you paint here won't show.",
       "showPlayerAreas": "Show player areas",
+      "autoAreasSection": "Auto-paint",
+      "autoAreasButton": "Auto-paint from cities",
+      "autoAreasHint": "Lays one balanced area around each city, the way the random map generator does. One undo step.",
+      "autoAreasHintReplace": "Re-lays one balanced area around each city, replacing what is painted now. One undo step.",
+      "autoAreasNeedCities": "Place at least two player cities first.",
+      "autoAreasConfirmTitle": "Replace the areas already painted?",
+      "autoAreasConfirmBody": "The painted areas are replaced by one balanced area per city. You can undo this.",
+      "autoAreasReplace": "Replace",
+      "autoAreasBanner": "Player cities placed, no player areas yet.",
+      "autoAreasBannerButton": "Paint player areas",
       "dontShowAgain": "Don't show again",
       "cancelEsc": "Cancel (Esc)",
       "unit": " (unit)",
@@ -2889,9 +2926,13 @@
       "footerSummary": "Adds 1 quest · {{triggers}} · {{actions}}",
       "footerSummaryHidden": "Adds 1 hidden quest · {{triggers}} · {{actions}}",
       "readyHint": "Ready to add. You can edit everything later in the tree.",
+      "winSection": "Win conditions",
+      "winSectionNote": "Work on one-player maps",
+      "otherSection": "Quest generator and classic objects",
       "categories": {
         "questGenerator": "Quest Generator",
-        "classicObjects": "Classic HoMM3 Objects"
+        "classicObjects": "Classic HoMM3 Objects",
+        "winConditions": "Win conditions"
       }
     },
     "rewardSlotEditor": {
@@ -2903,6 +2944,58 @@
       }
     },
     "scriptTemplateForms": {
+      "win": {
+        "days": "Days",
+        "note": "Adds one hidden quest. Tested in the game: a quest that ends in a victory action is the only way to win a one-player map; the built-in win conditions need an opponent.",
+        "searchPlaced": "Search placed objects…",
+        "intro": {
+          "label": "Describe the goal when the map starts",
+          "hint": "Shows a message on day 1. The text is written into the map in English."
+        },
+        "capturedText": "You have captured the key city. Hold it for {{days}} day(s) to win.",
+        "holdCity": {
+          "city": "City to hold",
+          "cityHint": "Click the pin and pick a city on the map. It gets an entity name if it has none. It must be captured during the game; a city you own at the start never counts.",
+          "daysHint": "Whole days, counted at the start of each of your turns. Losing the city resets the count.",
+          "announce": "Tell the player when the city is captured",
+          "announceHint": "Shows a message with the number of days to hold."
+        },
+        "survive": {
+          "daysHint": "The player wins at the start of the turn when this many days have passed."
+        },
+        "capture": {
+          "objects": "Objects to capture",
+          "hint": "Win when every object in the list has been captured (at some point; losing one again does not undo it).",
+          "add": "+ Add object"
+        },
+        "visit": {
+          "object": "Object to visit",
+          "hint": "Win when a hero visits this object."
+        },
+        "allSquads": {
+          "summary": "{{total}} neutral squads on the map; {{unnamed}} of them get a name so the quest can refer to them.",
+          "random": "Include random squads",
+          "hint": "Random squads with a value of 0 never appear in the game and are not counted."
+        },
+        "squads": {
+          "squads": "Neutral squads to defeat",
+          "hint": "Win when every squad in the list has been defeated.",
+          "add": "+ Add squad"
+        },
+        "gather": {
+          "resource": "Resource",
+          "amount": "Amount",
+          "hint": "Win when the player holds at least this much of the resource at the same time."
+        },
+        "errors": {
+          "positive": "Enter a number of at least 1.",
+          "city": "Pick the city to hold.",
+          "objects": "Pick at least one object to capture.",
+          "object": "Pick the object to visit.",
+          "squads": "Pick at least one squad to defeat.",
+          "noSquadsOnMap": "There are no neutral squads on the map."
+        }
+      },
       "seersHut": {
         "amountRequired": "Amount required",
         "artifactToBring": "Artifact to bring",
@@ -3116,6 +3209,7 @@
       "publishNudgeLater": "Not now",
       "jsonNoMapWarning": "Opened as a script only: no matching .map was found next to this file, so quests cannot be saved into a game map. Open the .map to work on both.",
       "paintPlayerAreas": "Paint player areas",
+      "openPlayerAreasTool": "Open Player Areas tool",
       "paintPlayerAreasHint": "This map has no player areas, so the players cannot be compared. Paint one around each player city, laid out the way the random map generator lays out its player zones.",
       "rebalance": "Rebalance…",
       "rebalanceNothing": "Nothing to rebalance automatically: the gaps are small, or in things this tool does not change.",
@@ -4423,6 +4517,7 @@
       "duplicateSubquestSID": "Duplicate subquest SID: \"{{sid}}\".",
       "triggerHasNoConditions": "Trigger has no conditions.",
       "triggerHasNoActions": "Trigger has no actions.",
+      "startTurnCounterNoRepeat": "A StartTurn trigger that changes a counter does not repeat, so the counter changes only once. Turn on Repeat to count every turn.",
       "mapNameIsEmptyIt": "Map name is empty. It is required to export a ZIP with dialog files.",
       "actionReferencesDialogKeyWhich": "Action \"{{a}}\" references dialog key \"{{key}}\" which has no dialog flow defined.",
       "questNameSIDHasNo": "Quest name SID \"{{name}}\" has no localization token.",
@@ -4447,7 +4542,8 @@
       "unreachableBlockedBy": "{{where}} — unreachable from any player start, blocked by: {{blockers}}",
       "blocker": "{{sid}} (id {{id}})",
       "isolatedPlayerStart": "Player {{owner}}'s {{sid}} (id {{id}}) at ({{x}}, {{z}}) can't reach any other player's start — no connected path or bridging portal. Whichever side has less of the map's real content is effectively unplayable for that player, even though findUnreachablePlacements won't flag any of it (it's still \"reachable\", just only by the other player).",
-      "tooFewPlayers": "The map has {{count}} player start(s). At least {{min}} players are needed to play it: give each a city or hero spawner.",
+      "tooFewPlayers": "The map has no player start. A map needs at least one player: give them a city or hero spawner.",
+      "noWinCondition": "No way to win: the map has no win condition and no quest that ends the game with a victory. With one player no win condition works in the game (they all need an opponent); add a second player, or a quest that wins the game.",
       "startWithoutSlot": "{{where}} — has no player slot, so it is not a valid player start. Place it again with the Spawner tool.",
       "autoFixed": "Auto-fixed {{count}} placement issue(s).",
       "unresolved": "Unresolved: {{issue}}",

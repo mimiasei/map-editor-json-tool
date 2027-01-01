@@ -18,7 +18,8 @@ import { applySchemaTuning, EMPTY_TUNING } from './rmg-tuning'
 import { BUILTIN_RMG_SCHEMA } from './rmg-schema'
 import { buildObjectLogicsIndex } from './value-model'
 import { collectArtifactSids } from './object-variety'
-import { isGuardCandidate, scatterProximityGuards } from './zone-guard-scatter'
+import { guardCategoryOf, isGuardCandidate, scatterProximityGuards } from './zone-guard-scatter'
+import { sceneryAnchorNodes, scatterCompanions, type CompanionAnchor } from './zone-companions'
 import { scatterZoneElevation, splitElevationChances } from './zone-elevation'
 import { scatterZoneFauna } from './zone-fauna'
 import { scatterZoneInteractables } from './zone-interactables'
@@ -429,7 +430,7 @@ async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, 
     const result = scatterZoneWater({
       sizeX, sizeZ, zones: placerZones, tilesByZone: terrain.tilesByZone, tileBiome: tiles,
       excludedNodes: new Set(terrain.zoneAnchorNode.values()), connectNodes, blocked: state.blocked, usedAnchors: new Set([...protectedAnchors, ...accessNodes]), rng, chance: layers.water.chance,
-      acceptLake: reachGuard(),
+      acceptLake: reachGuard(), avoidWater: new Set(waterNodes),
     })
     for (const c of result.waterChanges) { water[c.node] = c.waterId; waterChanges.push(c) }
     for (const c of result.levelChanges) { levels[c.node] = c.level; levelChanges.push(c) }
@@ -938,6 +939,25 @@ async function generateOnMapOnce(container: MapContainer, catalog: GameCatalog, 
       squads.push(...treasureGuards.concreteSquads)
       added.encounters += treasureGuards.guardPlacements.length + treasureGuards.concreteSquads.length
     }
+  }
+
+  // Pickups, items and guards with no scenery beside them get a little (zone-companions.ts), like the full generator. Only what this run
+  // placed, and only when the scenery layer is on, with its type choices respected.
+  if (deco && deco.density > 0) {
+    const artifactSidSet = new Set(collectArtifactSids(catalog))
+    const lone: CompanionAnchor[] = [
+      ...newTreasure.filter((p) => { const c = guardCategoryOf(p.sid, artifactSidSet); return c === 'resource' || c === 'artifact' }).map((p) => ({ sid: p.sid, node: p.node })),
+      ...additions.filter((p) => p.sid === 'random-squad').map((p) => ({ sid: p.sid, node: p.node, single: true })),
+      ...squads.map((q) => ({ sid: q.sid, node: q.node, single: true })),
+    ].filter((anchor) => inArea(anchor.node))
+    const company = scatterCompanions({
+      sizeX, sizeZ, zoneIdByNode: terrain.zoneIdByNode, zoneBiome: terrain.zoneBiome, catalog, catalogById, state, rng, anchors: lone,
+      excludedNodes: new Set([...excluded, ...roadNodes, ...riverNodes, ...waterNodes]),
+      decorationNodes: sceneryAnchorNodes([...ctx.placedObjects.filter((o) => o.type === 0), ...additions], catalogById),
+      allow: (sid) => deco.types.has(decorationTypeOf(sid, catalogById) as DecorationType),
+    })
+    additions.push(...company)
+    added.decorations += company.length
   }
 
   await progress('generating', 94)

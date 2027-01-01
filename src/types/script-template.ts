@@ -86,6 +86,8 @@ export interface ScriptTemplateGenerateResult {
   /** New custom map objects the generated content needs (registered in the project and the object catalog on Add). */
   customMapObjects?: CustomMapObjectDefinition[]
   /** Objects to place on the map on Add: `sid` at `node`, given the entity sid the generated quest refers to. */
+  /** Entity sids to give existing map objects (type 0) or squads (type 2) on Add, so the generated quest can refer to them. One undo step with the placements. */
+  entityNames?: { entityType: 0 | 2; id: number; sid: string }[]
   placements?: { sid: string; node: number; entitySid: string; /** 10 = mirrored. */ rotation?: number }[]
 }
 

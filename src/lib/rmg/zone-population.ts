@@ -20,6 +20,7 @@
 
 import { sidBiome, violatesIsolationFor, type IsolationExceptions } from './biome-isolation'
 import { createSeededRng } from './seeded-rng'
+import { randomDecorRotation } from '@/lib/h3-import/scenery-clusters'
 import type { CatalogMapObject, CatalogObjectLogic, GameCatalog } from '@/lib/catalog/types'
 import type { BiomeId } from '@/lib/map-grid/terrain-colors'
 import { computeFootprintTiles, protectedNeighborNodes, type FootprintCell } from '@/lib/map-grid/footprint'
@@ -451,6 +452,11 @@ export function isRotationallySymmetricFootprint(
   if (sizeX !== sizeZ) return false
   const first = template.nodes[0]
   return template.nodes.every((v) => v === first)
+}
+
+/** A random quarter turn for a decoration, or undefined when its footprint is not rotation-safe (see isRotationallySymmetricFootprint). Every decoration placed by the generator takes its rotation from here. */
+export function decorRotation(sid: string, catalogById: Map<string, CatalogMapObject>, rng: () => number): number | undefined {
+  return isRotationallySymmetricFootprint(sid, catalogById) ? randomDecorRotation(rng) : undefined
 }
 
 /** Claim one free tile from `zoneTiles` for a concrete `squads[]` placement

@@ -24,7 +24,7 @@ Choisis le nom, la taille et le sol des terres, puis clique sur **Créer**. La n
 
 ## Peindre et terminer {#finish}
 
-Peins biomes, lacs, rivières, routes, villes (une ville de joueur par joueur, des objets **Ville aléatoire** pour les neutres) et zones de forêt et de montagne avec **Régions**. Ouvre ensuite **Générer sur la carte** et clique sur **Terminer la carte** avec **Carte peinte** cochée. Cela déduit les zones des villes et des masses de terre, relie par des portails les masses de terre coupées par la mer, donne un héros à chaque ville de joueur et remplit les zones marquées. Non testé dans le jeu.
+Peins biomes, lacs, rivières, routes, villes (une ville de joueur par joueur, des objets **Ville aléatoire** pour les neutres) et zones de forêt et de montagne avec **Régions**. Ouvre ensuite **Générer sur la carte** choisis **Configurer depuis ma carte** sous **Point de départ** et clique sur **Terminer la carte**. Cela déduit les zones des villes et des masses de terre, relie par des portails les masses de terre coupées par la mer, donne un héros à chaque ville de joueur et remplit les zones marquées. Non testé dans le jeu.
 
 ## Remplir des formes {#fills}
 

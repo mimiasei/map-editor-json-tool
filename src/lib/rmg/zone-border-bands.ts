@@ -13,7 +13,7 @@ import { buildFuzzyObstaclePools, pickWeighted } from '@/lib/map-grid/fuzzy-obst
 import { resolveDecorationSubcategory } from '@/lib/map-grid/decoration-subcategories'
 import { computeFootprintTiles } from '@/lib/map-grid/footprint'
 import { applyBiomeDecorationMix } from './biome-decoration-mix'
-import { tryPlaceAt, ZONE_BIOMES, type PlacementState, type ZonePlacement } from './zone-population'
+import { decorRotation, tryPlaceAt, ZONE_BIOMES, type PlacementState, type ZonePlacement } from './zone-population'
 
 export interface BorderBandPools {
   /** Mountains with a footprint of 2x2 or more. */
@@ -162,7 +162,7 @@ export function placeBorderCore(options: PlaceBorderCoreOptions): ZonePlacement[
     for (const list of lists) {
       if (list.length === 0) continue
       const sid = pickWeighted(list, rng, bands.weights?.[biome])
-      if (tryPlaceAt(sid, node, sizeX, sizeZ, catalogById, state)) { placed.push({ tempId: state.nextTempId++, sid, node }); return true }
+      if (tryPlaceAt(sid, node, sizeX, sizeZ, catalogById, state)) { placed.push({ tempId: state.nextTempId++, sid, node, rotation: decorRotation(sid, catalogById, rng) }); return true }
     }
     return false
   }
@@ -239,7 +239,7 @@ export function placeBorderRings(options: PlaceBorderRingsOptions): ZonePlacemen
     const list = firstNonEmpty(...candidates)
     if (list.length === 0) continue
     const sid = pickWeighted(list, rng, bands.weights?.[biome])
-    if (tryPlaceAt(sid, node, sizeX, sizeZ, catalogById, state)) placed.push({ tempId: state.nextTempId++, sid, node })
+    if (tryPlaceAt(sid, node, sizeX, sizeZ, catalogById, state)) placed.push({ tempId: state.nextTempId++, sid, node, rotation: decorRotation(sid, catalogById, rng) })
   }
   return placed
 }

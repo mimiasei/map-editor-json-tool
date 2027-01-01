@@ -15,6 +15,7 @@ import { exportMapZip } from '@/lib/zip-export'
 import { validateScenario } from '@/lib/validate'
 import { findMapValidationIssues, describeMapValidationIssue, type MapValidationIssue } from '@/lib/map-grid/map-validation'
 import { findPlayerSetupProblems, describePlayerSetupProblem, type PlayerSetupProblem } from '@/lib/map-grid/player-setup-validation'
+import { mapHasWinCondition } from '@/lib/map-grid/win-condition-check'
 import {
   findUnreachablePlacements, PLAYER_START_SIDS, describeUnreachablePlacement, type UnreachablePlacement,
   findIsolatedPlayerStarts, describeIsolatedPlayerStart, type IsolatedPlayerStart,
@@ -106,7 +107,7 @@ import WhatsNewDialog from '@/components/common/WhatsNewDialog'
 import PlayerBalancePanel, { DecorationBalanceSection, ZoneEconomySection } from '@/components/common/PlayerBalancePanel'
 import { computeDecorationBalance, type DecorationBalance } from '@/lib/map-grid/decoration-balance'
 import { computePlayerBalance, type PlayerBalance } from '@/lib/map-grid/player-balance'
-import { hasPlayerAreas, planPlayerAreas, playerCities } from '@/lib/map-grid/auto-player-areas'
+import { applyAutoPlayerAreas, hasPlayerAreas, playerCities } from '@/lib/map-grid/auto-player-areas'
 import { planRebalance, type RebalanceSuggestion } from '@/lib/map-grid/player-rebalance'
 import RebalanceDialog from '@/components/common/RebalanceDialog'
 import { BalanceScale, BarChart2, type AppIcon, Eraser, GraduationCap, ImageIcon, Import } from '@/components/ui/icons'
@@ -753,15 +754,7 @@ export default function Toolbar({
 
   // Paints a Player Area around each player city, the way the random map generator lays out its player zones (one undo step).
   const handlePaintPlayerAreas = () => {
-    const context = useMapContextStore.getState().context
-    const plan = context ? planPlayerAreas(context) : null
-    if (!plan) return
-    try {
-      useMapDocumentStore.getState().applyEdit({ kind: 'paintZone', changes: plan.changes })
-    } catch (e) {
-      logError(`Failed to paint player areas: ${e instanceof Error ? e.message : String(e)}`)
-      return
-    }
+    if (!applyAutoPlayerAreas()) return
     refreshFairness()
   }
 
@@ -791,6 +784,11 @@ export default function Toolbar({
     refreshFairness()
   }
 
+  const winMissing = () => {
+    const container = useMapDocumentStore.getState().container
+    return !!container && !mapHasWinCondition(container.chunks[0], container.chunks[1], useScenarioStore.getState().scenario)
+  }
+
   const recheckPlacement = () => {
     const context = useMapContextStore.getState().context
     setMapPlacementCheck(
@@ -799,7 +797,7 @@ export default function Toolbar({
             issues: findMapValidationIssues(context, catalog),
             unreachable: findUnreachablePlacements(context, catalog),
             isolated: findIsolatedPlayerStarts(context, catalog),
-            setup: findPlayerSetupProblems(context),
+            setup: findPlayerSetupProblems(context, winMissing()),
           }
         : null,
     )
@@ -829,6 +827,16 @@ export default function Toolbar({
     handleOpenValidate()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [saveIssues])
+
+  // A save of a map with no way to win opens the same window, once per loaded map.
+  const winNotice = useMapDocumentStore((s) => s.winConditionNotice)
+  useEffect(() => {
+    if (!winNotice) return
+    useMapDocumentStore.getState().clearWinConditionNotice()
+    setOpenedBySave(true)
+    handleOpenValidate()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [winNotice])
 
   /** Deletes objects/squads named by a Validate entry (undoable edits) and lists the problems again. */
   const deleteFromValidate = (targets: { entityType: 0 | 2; id: number }[]) => {
@@ -896,7 +904,7 @@ export default function Toolbar({
         issues: result.remainingIssues,
         unreachable: result.remainingUnreachable,
         isolated: context ? findIsolatedPlayerStarts(context, catalog) : [],
-        setup: context ? findPlayerSetupProblems(context) : [],
+        setup: context ? findPlayerSetupProblems(context, winMissing()) : [],
       })
       const remaining = result.remainingIssues.length + result.remainingUnreachable.length
       logInfo(`Auto-fixed ${result.fixedCount} map placement issue(s)${remaining > 0 ? ` — ${remaining} still unresolved` : ''}.`)
@@ -1444,8 +1452,8 @@ export default function Toolbar({
               {mapPlacementCheck?.setup.map((problem, i) => (
                 <Alert
                   key={`setup-${i}`}
-                  variant="destructive"
-                  className={problem.kind === 'startWithoutSlot' ? 'cursor-pointer hover:opacity-80' : undefined}
+                  variant={problem.kind === 'noWinCondition' ? 'default' : 'destructive'}
+                  className={problem.kind === 'startWithoutSlot' ? 'cursor-pointer hover:opacity-80' : problem.kind === 'noWinCondition' ? 'border-amber-500/60' : undefined}
                   onClick={problem.kind === 'startWithoutSlot' ? () => focusOnTile(problem.x, problem.z, problem.node) : undefined}
                 >
                   <AlertTriangle className="h-4 w-4" />
@@ -1544,7 +1552,14 @@ export default function Toolbar({
               {!areaState.hasAreas && areaState.cities >= 2 && (
                 <div className="space-y-2 rounded border border-border p-3">
                   <p className="text-xs text-muted-foreground">{t('layout.toolbar.paintPlayerAreasHint')}</p>
-                  <Button size="sm" onClick={handlePaintPlayerAreas}>{t('layout.toolbar.paintPlayerAreas')}</Button>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button size="sm" onClick={handlePaintPlayerAreas}>{t('layout.toolbar.paintPlayerAreas')}</Button>
+                    {mapGridOpen && (
+                      <Button size="sm" variant="outline" onClick={() => { setCheckOpen(false); window.dispatchEvent(new Event('oe:open-player-areas-tool')) }}>
+                        {t('layout.toolbar.openPlayerAreasTool')}
+                      </Button>
+                    )}
+                  </div>
                 </div>
               )}
               <PlayerBalancePanel balance={fairness} />

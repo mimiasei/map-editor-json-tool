@@ -17,6 +17,15 @@ Click **Quests** (or press Q). The sidebar lists your quests, subquests, trigger
 - **Story**: a ready-made or custom story with quests, dialogs and choices.
 - **New from template**: a **Message** or a **Conversation**, made in one go (see [Dialogs and actions](guide:dialogs-and-actions)).
 
+## Win conditions {#win}
+
+A one-player map cannot be won with the built-in win conditions (tested in the game). Only a quest that ends in **Player Victory** works. **Script Templates** has a **Win conditions** section that makes one for you:
+
+- **Win: hold a city**: hold a chosen city for N days; losing it resets the count.
+- **Win: capture objects**, **Win: visit an object**, **Win: defeat squads**, **Win: defeat all squads on map**, **Win: survive a number of days**, **Win: gather resources**.
+
+Only hold a city is tested in the game. Saving a map with no way to win opens **Check map**.
+
 ## Check and publish {#check}
 
 **Check map** checks your quests. **Quest overview** shows how they connect, as an **Event Timeline** and a **Quest Flow Diagram** on two tabs. **Publish** puts everything into the game (see [Save and publish](guide:save-and-publish)).

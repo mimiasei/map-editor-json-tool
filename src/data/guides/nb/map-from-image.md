@@ -24,7 +24,7 @@ Velg navn, størrelse og grunn i landet, og klikk **Opprett**. Det nye kartet ha
 
 ## Mal og fullfør {#finish}
 
-Mal biomer, innsjøer, elver, veier, byer (én spillerby per spiller, **Tilfeldig by**-objekter for nøytrale) og skog- og fjellområder med **Regioner**. Åpne så **Generer på kartet** og klikk **Fullfør kartet** med **Malt kart** avkrysset. Det utleder sonene fra byene og landmassene, binder landmasser som havet skiller sammen med portaler, gir hver spillerby en helt og fyller de markerte områdene. Ikke testet i spillet.
+Mal biomer, innsjøer, elver, veier, byer (én spillerby per spiller, **Tilfeldig by**-objekter for nøytrale) og skog- og fjellområder med **Regioner**. Åpne så **Generer på kartet** velg **Sett opp fra kartet mitt** under **Start fra** og klikk **Fullfør kartet**. Det utleder sonene fra byene og landmassene, binder landmasser som havet skiller sammen med portaler, gir hver spillerby en helt og fyller de markerte områdene. Ikke testet i spillet.
 
 ## Fyll former {#fills}
 

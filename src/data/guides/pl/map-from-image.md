@@ -24,7 +24,7 @@ Ustaw nazwę, rozmiar i podłoże lądu, potem kliknij **Utwórz**. Nowa mapa ma
 
 ## Maluj i dokończ {#finish}
 
-Maluj biomy, jeziora, rzeki, drogi, miasta (jedno miasto gracza na gracza, obiekty **Losowe miasto** dla neutralnych) oraz obszary lasu i gór narzędziem **Regiony**. Potem otwórz **Generuj na mapie** i kliknij **Dokończ mapę** przy zaznaczonej opcji **Malowana mapa**. Wyprowadzi strefy z miast i mas lądu, połączy portalami masy lądu odcięte morzem, da każdemu miastu gracza bohatera i wypełni zaznaczone obszary. Nieprzetestowane w grze.
+Maluj biomy, jeziora, rzeki, drogi, miasta (jedno miasto gracza na gracza, obiekty **Losowe miasto** dla neutralnych) oraz obszary lasu i gór narzędziem **Regiony**. Potem otwórz **Generuj na mapie** wybierz **Skonfiguruj z mojej mapy** w sekcji **Zacznij od** i kliknij **Dokończ mapę**. Wyprowadzi strefy z miast i mas lądu, połączy portalami masy lądu odcięte morzem, da każdemu miastu gracza bohatera i wypełni zaznaczone obszary. Nieprzetestowane w grze.
 
 ## Wypełnianie kształtów {#fills}
 

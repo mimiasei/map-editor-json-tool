@@ -16,6 +16,7 @@
 // step (generate-terrain.ts), so the same seed gives the same terrain. Nothing is locked while it runs.
 
 import { biomeName } from '@/lib/map-grid/terrain-names'
+import { randomMapName } from '@/lib/random-map-name'
 import { BIOME_FACTION } from '@/lib/map-grid/squad-pool'
 import { factionDisplayName, factionLabel } from '@/lib/factions'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
@@ -143,7 +144,7 @@ export default function GenerateRandomMapDialog({ open, onOpenChange, onGenerate
   const [saved] = useState(loadRmgDialogSettings)
   const [mode, setMode] = useState<'classic' | 'advanced'>(saved.mode ?? 'classic')
   const [classic, setClassic] = useState<ClassicSettings>(saved.classic ?? DEFAULT_CLASSIC_SETTINGS)
-  const [mapName, setMapName] = useState(saved.mapName ?? 'Random Map')
+  const [mapName, setMapName] = useState(saved.mapName ?? randomMapName())
   const [sizeKey, setSizeKey] = useState(normalizeSizeKey(saved.sizeKey ?? DEFAULT_SIZE_KEY))
   const [playerCount, setPlayerCount] = useState(saved.playerCount ?? 2)
   // Total neutral cities: off = the default (tuning file or 1), on = `cityTotal`.
@@ -604,7 +605,16 @@ const availableLayouts = availableArchetypes(selectedSize.sizeX, selectedSize.si
   const nameField = (
     <div className="space-y-1.5">
       <Label htmlFor="rmg-map-name" className="text-xs">{t('shared.mapName')}</Label>
-      <Input id="rmg-map-name" value={mapName} onChange={(e) => setMapName(e.target.value)} className="h-9 text-sm" />
+      <div className="relative">
+        <Input id="rmg-map-name" value={mapName} onChange={(e) => setMapName(e.target.value)} className="h-9 pr-9 text-sm" />
+        <button
+          type="button" title={t('common.newMapDialog.newRandomName')} aria-label={t('common.newMapDialog.newRandomName')}
+          className="absolute right-1 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+          onClick={() => setMapName((current) => randomMapName(current))}
+        >
+          <Dices className="h-3.5 w-3.5" />
+        </button>
+      </div>
     </div>
   )
   const sizeRow = (

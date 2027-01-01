@@ -11,6 +11,7 @@ order: 4
 - **Vérifier la carte** → **Équité** compare les joueurs selon ce que contiennent leurs zones.
 - **Vérifier la carte** → **Valider** vérifie chaque zone séparément : un objet est accessible quand le départ de son joueur peut l'atteindre.
 - La superposition peut être désactivée dans les réglages de la grille ; alors la peinture ne montre rien.
+- **Peindre automatiquement depuis les villes** (dans l’outil **Zones de joueur**) place une zone équilibrée autour de chaque ville de joueur, comme le générateur de cartes aléatoires. Il faut au moins deux villes de joueur ; les zones déjà peintes sont remplacées (une étape d’annulation). Sans zones, une bannière propose la même chose. Non testé dans le jeu.
 
 ## Zones {#zones}
 

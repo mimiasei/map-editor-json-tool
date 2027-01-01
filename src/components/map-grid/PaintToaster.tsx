@@ -30,8 +30,8 @@ interface Props {
   bucket?: { value: boolean; onChange: (value: boolean) => void; brushTitle: string; bucketTitle: string }
   /** Freehand | Rectangle (the shared drag mode). */
   shape?: { value: 'freehand' | 'rectangle'; onChange: (value: 'freehand' | 'rectangle') => void }
-  /** Size and Disperse, for a freehand brush. */
-  brush?: { radius: number; onRadius: (v: number) => void; disperse: number; onDisperse: (v: number) => void }
+  /** Size and Disperse, for a freehand brush. `bucketDisperse`: the Bucket also uses Disperse (it fills only the share of the region that is left), so that slider stays while Size goes. */
+  brush?: { radius: number; onRadius: (v: number) => void; disperse: number; onDisperse: (v: number) => void; bucketDisperse?: boolean }
   /** Tiles drawn but not yet committed, when the tool stages them. */
   staged?: number
   children?: ReactNode
@@ -71,6 +71,7 @@ export default function PaintToaster({ title, onClose, kinds, bucket, shape, bru
   const bucketOn = bucket?.value ?? false
   const showShape = !!shape && !bucketOn
   const showBrush = !!brush && !bucketOn && shape?.value !== 'rectangle'
+  const showDisperseOnly = !!brush?.bucketDisperse && bucketOn
   const hasArea = useMapDocumentStore((s) => s.selectionMask !== null)
   const setSelectionMask = useMapDocumentStore((s) => s.setSelectionMask)
 
@@ -128,9 +129,9 @@ export default function PaintToaster({ title, onClose, kinds, bucket, shape, bru
         </div>
       )}
 
-      {showBrush && brush && (
+      {(showBrush || showDisperseOnly) && brush && (
         <>
-          <SliderRow label={t('mapGrid.mapGridDialog.size')} value={String(brush.radius)}>
+          {showBrush && <SliderRow label={t('mapGrid.mapGridDialog.size')} value={String(brush.radius)}>
             <div className="flex items-center gap-1">
               <Slider className="flex-1" min={1} max={15} step={1} value={[brush.radius]} onValueChange={([v]) => brush.onRadius(v)} />
               <StepButtons
@@ -139,7 +140,7 @@ export default function PaintToaster({ title, onClose, kinds, bucket, shape, bru
                 onUp={() => brush.onRadius(Math.min(15, brush.radius + 1))} onDown={() => brush.onRadius(Math.max(1, brush.radius - 1))}
               />
             </div>
-          </SliderRow>
+          </SliderRow>}
           <SliderRow label={t('mapGrid.mapGridDialog.disperse')} value={`${Math.round(brush.disperse * 100)}%`}>
             <div className="flex items-center gap-1">
               <Slider className="flex-1" min={0} max={1} step={0.1} value={[brush.disperse]} onValueChange={([v]) => brush.onDisperse(Math.round(v * 10) / 10)} />

@@ -101,7 +101,7 @@ import { applyPaste, type PasteResult } from '@/lib/map-grid/paste-apply'
 import { collectAreaTiles, copiesTiles, DEFAULT_COPY_LAYERS, planTileEdits, type CopyLayers, type TileMaps } from '@/lib/map-grid/copy-layers'
 import { buildFuzzyObstaclePools, buildTreePools, buildWalkablePools, computeFuzzyDistances, computeStrokeBoundingSize, mergeStrokeDecisions, rebalanceGrass, sampleFuzzyObstacles } from '@/lib/map-grid/fuzzy-obstacle'
 import { buildInteractablePools, sampleInteractable } from '@/lib/map-grid/interactable-pool'
-import { pickSquadRange, randomInRange, sampleFraction } from '@/lib/map-grid/squad-pool'
+import { pickSquadRange, randomInRange, randomSquadDifficultyLabel, sampleFraction, squadValueFromUnits } from '@/lib/map-grid/squad-pool'
 import { tilesInRadius } from '@/lib/map-grid/brush'
 import { objectFocusPoint } from '@/lib/map-grid/focus'
 import {buildBlockedTileSet, buildEntranceTileSet, objectBlockedCells} from '@/lib/map-grid/passability'
@@ -137,7 +137,9 @@ import type { SubjectKey } from '@/lib/trigger-subjects'
 import type { MapSaveEdit } from '@/lib/map-save'
 import { stepRotation } from '@/lib/map-write'
 import { randomDecorRotation } from '@/lib/h3-import/scenery-clusters'
+import { matchesSearch, parseSearchQuery } from '@/lib/map-grid/search-query'
 import { logError, logInfo } from '@/lib/logger'
+import { applyAutoPlayerAreas, playerCities } from '@/lib/map-grid/auto-player-areas'
 import { HERO_SHOT_HEIGHT, HERO_SHOT_WIDTH, type HeroShotsRequest } from '@/components/common/DevMenuDialog'
 import { fillArea } from '@/lib/rmg/fill-area'
 import { beautifyArea } from '@/lib/rmg/beautify-area'
@@ -543,9 +545,9 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   const [searchQuery, setSearchQuery] = useState('')
   const searchInputRef = useRef<HTMLInputElement>(null)
   const searchMatchedItems = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase()
-    if (!q) return []
-    return placedObjects.filter((item) => [item.sid, item.entitySid, item.displayName].some((v) => v?.toLowerCase().includes(q)))
+    const terms = parseSearchQuery(searchQuery)
+    if (terms.include.length === 0) return []
+    return placedObjects.filter((item) => matchesSearch([item.sid, item.entitySid, item.displayName], terms))
   }, [placedObjects, searchQuery])
   const searchMatchedNodes = useMemo(() => new Set(searchMatchedItems.map((item) => item.node)), [searchMatchedItems])
 
@@ -828,6 +830,20 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     try { return localStorage.getItem(PLAYER_AREAS_BANNER_KEY) === '1' } catch { return false }
   })
   const [playerAreasBannerClosed, setPlayerAreasBannerClosed] = useState(false)
+  // Auto-paint (auto-player-areas.ts): the Player Areas tool has a button for it, a banner offers it when the map has 2+ player cities and no areas yet.
+  // "Don't show again" is remembered; the X only hides the banner for this session.
+  const AUTO_AREAS_BANNER_KEY = 'oe:hide-auto-areas-banner'
+  const [neverShowAutoAreasBanner, setNeverShowAutoAreasBanner] = useState(() => {
+    try { return localStorage.getItem(AUTO_AREAS_BANNER_KEY) === '1' } catch { return false }
+  })
+  const [autoAreasBannerClosed, setAutoAreasBannerClosed] = useState(false)
+  const [autoAreasConfirmOpen, setAutoAreasConfirmOpen] = useState(false)
+  const playerCityCount = useMemo(() => (context ? playerCities(context).length : 0), [context])
+  const hasAnyAreas = useMemo(() => customAreasPainting.some((id) => id !== 0), [customAreasPainting])
+  const runAutoAreas = (): void => {
+    if (hasAnyAreas) { setAutoAreasConfirmOpen(true); return }
+    applyAutoPlayerAreas()
+  }
   useEffect(() => {
     if (paintZone === null) setPlayerAreasBannerClosed(false)
   }, [paintZone])
@@ -963,6 +979,18 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     for (const [node, level] of paintLevelStaged) merged[node] = level
     return buildElevationTintMap(merged)
   }, [levelsMap, paintLevelStaged])
+  // Water on the tiles an in-progress Level stroke has raised off -1. Committing clears that water (paintLevelTiles), so the preview shows the
+  // ground under it (the tile's biome) right away instead of waiting for the release; the cliff pieces still only appear on release.
+  const waterClearedByStroke = useMemo(
+    () => [...paintLevelStaged].flatMap(([node, level]) => (level !== -1 && waterMap[node] ? [node] : [])),
+    [paintLevelStaged, waterMap],
+  )
+  const stagedWaterMap = useMemo(() => {
+    if (waterClearedByStroke.length === 0) return waterMap
+    const next = waterMap.slice()
+    for (const node of waterClearedByStroke) next[node] = 0
+    return next
+  }, [waterMap, waterClearedByStroke])
 
   // ── Fuzzy obstacle brush (issue #193 Phase 5) — a freehand drag (or a
   // Rectangle-mode selection, reusing the same drag machinery declared
@@ -1005,6 +1033,10 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
       walkableOnly: onFuzzyEdge,
     }).filter((a) => placeableInArea(a.sid, a.node))
   }, [fuzzyObstaclePools, sizeX, tilesMap, obstacleMountainChance, obstaclePoolChance, obstacleBiomePurity, obstacleAllowHighContrast])
+  // The scattered trees, rocks and mountains get the catalog's own random-rotation rule at commit time (the preview icons look the same turned).
+  const randomRotationSids = useMemo(() => new Set((catalog?.mapObjects ?? []).filter((o) => o.randomRotation).map((o) => o.id)), [catalog])
+  const withScatterRotation = useCallback((additions: { node: number; sid: string }[]) =>
+    additions.map((a) => ({ ...a, rotation: randomRotationSids.has(a.sid) ? randomDecorRotation(Math.random) : undefined })), [randomRotationSids])
   const [obstacleStaged, setObstacleStaged] = useState<{ node: number; sid: string }[]>([])
   // Per-stroke memory of what each tile got, so a growing stroke never re-rolls the tiles it already painted.
   const obstacleDecidedRef = useRef(new Map<number, string | null>())
@@ -1019,7 +1051,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   const commitObstacleStroke = useCallback((nodes?: number[]) => {
     const additions = nodes ? sampleObstacleAdditions(nodes) : obstacleStaged
     if (additions.length === 0) return
-    applyEdit({ kind: 'paintObjects', additions, deletions: [] }, 'scatter obstacles')
+    applyEdit({ kind: 'paintObjects', additions: withScatterRotation(additions), deletions: [] }, 'scatter obstacles')
     obstacleDecidedRef.current.clear()
     setObstacleStaged([])
   }, [obstacleStaged, sampleObstacleAdditions, applyEdit])
@@ -1073,7 +1105,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   const commitTreeStroke = useCallback((nodes?: number[]) => {
     const additions = nodes ? sampleTreeAdditions(nodes) : treeStaged
     if (additions.length === 0) return
-    applyEdit({ kind: 'paintObjects', additions, deletions: [] }, treeKind === 'flowers' ? 'scatter walkables' : treeKind === 'vfx' ? 'paint vfx' : 'scatter trees')
+    applyEdit({ kind: 'paintObjects', additions: withScatterRotation(additions), deletions: [] }, treeKind === 'flowers' ? 'scatter walkables' : treeKind === 'vfx' ? 'paint vfx' : 'scatter trees')
     treeDecidedRef.current.clear()
     setTreeStaged([])
   }, [treeStaged, sampleTreeAdditions, applyEdit, treeKind])
@@ -1303,10 +1335,14 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
   // Same idea for Obstacles/Trees — flood-fill the biome region, then feed
   // it straight to the same commit function a freehand/Rectangle stroke
   // already uses (both already accept an arbitrary node list).
+  // Disperse in bucket mode: only the share 1 - disperse of the region (at least 1 %) is handed on, chosen at random, so 100 % scatters over about 1 % of the area.
   const applyObstacleBucketFill = useCallback((node: number) => {
     const region = bucketFillRegion(node)
-    if (region.length > 0) commitObstacleStroke(region)
-  }, [bucketFillRegion, commitObstacleStroke])
+    if (region.length === 0) return
+    const keep = Math.min(region.length, Math.max(1, Math.round(region.length * Math.max(0.01, 1 - brushDisperse))))
+    for (let i = 0; i < keep; i++) { const j = i + Math.floor(Math.random() * (region.length - i)); [region[i], region[j]] = [region[j], region[i]] }
+    commitObstacleStroke(region.slice(0, keep))
+  }, [bucketFillRegion, commitObstacleStroke, brushDisperse])
 
   const applyTreeBucketFill = useCallback((node: number) => {
     const region = bucketFillRegion(node)
@@ -3004,7 +3040,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     // One path per texture, filled once: far fewer fill calls than one per tile.
     const paths = new Map<TextureKey, Path2D>()
     for (let node = 0; node < sizeX * sizeZ; node++) {
-      const key = textureKeyFor(stagedTilesMap[node], waterMap[node])
+      const key = textureKeyFor(stagedTilesMap[node], stagedWaterMap[node])
       if (key === null || !patterns.has(key)) continue
       let path = paths.get(key)
       if (!path) paths.set(key, (path = new Path2D()))
@@ -3015,10 +3051,10 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
       ctx.fill(path)
     }
     if (settings.biomeEdgeFade) {
-      const keys = stagedTilesMap.map((t, node) => textureKeyFor(t, waterMap[node]))
+      const keys = stagedTilesMap.map((t, node) => textureKeyFor(t, stagedWaterMap[node]))
       drawBiomeEdgeFade(ctx, patterns, keys, sizeX, sizeZ, scale)
     }
-  }, [textureCanvasEl, biomeTextures, textureStrength, tilesMap, waterMap, sizeX, sizeZ, paintStaged, quality.terrain, settings.biomeEdgeFade])
+  }, [textureCanvasEl, biomeTextures, textureStrength, tilesMap, stagedWaterMap, sizeX, sizeZ, paintStaged, quality.terrain, settings.biomeEdgeFade])
   // Cliff pieces along the edges of raised ground: the game's own cliff meshes, rendered locally (cliff-autotile.ts). Sprites are drawn
   // back to front, so a nearer wall overlaps the one behind it. Staged elevation/ramp strokes are included so a brush previews live.
   // As in the game, the upward-facing surfaces of the rock carry the ground texture of the tile's biome: each piece is baked once per biome
@@ -3239,7 +3275,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     // Shared with GenerateRandomMapDialog.tsx's own live-preview canvas
     // (`paintTerrainCanvas`) so both stay in sync by construction.
     const stagedTilesMap = paintStaged.size > 0 ? tilesMap.map((t, node) => paintStaged.get(node) ?? t) : tilesMap
-    paintTerrainCanvas(ctx, sizeX, sizeZ, stagedTilesMap, waterMap, settings.terrainOpacity, undefined, 1 - textureStrength)
+    paintTerrainCanvas(ctx, sizeX, sizeZ, stagedTilesMap, stagedWaterMap, settings.terrainOpacity, undefined, 1 - textureStrength)
     // Occupied-tile pass: opaque group-color swatch on top, as before.
     for (const [node, top] of primaryByNode) {
       // Fog drawn as particles has no swatch of its own: the object under it (if any) keeps its colour.
@@ -3278,7 +3314,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
       }
     }
   }, [
-    canvasEl, primaryByNode, underlayByNode, stackByNode, settings.fogParticles, tilesMap, waterMap, sizeX, sizeZ, settings.terrainOpacity, textureStrength,
+    canvasEl, primaryByNode, underlayByNode, stackByNode, settings.fogParticles, tilesMap, stagedWaterMap, sizeX, sizeZ, settings.terrainOpacity, textureStrength,
     settings.showElevationShading, elevationStroke, paintLevelStaged, elevationTintMap, paintStaged, iconsVisibleForSwatch, settings.iconImagesEnabled, renderIndex,
   ])
 
@@ -3312,9 +3348,14 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     if (!ctx || !settings.waterSurface || !iconsVisibleForSwatch || !waterSurface) return
     // The shore fade (32 strips over every shore edge) is what makes this slow, so the finished layer is kept and only copied back when the
     // layer is switched on again or the canvas is remounted; it is rebuilt only when the water, its size or the texture changed.
+    // Tiles a Level stroke is raising out of the water are cut out of the finished layer, so the cache itself stays valid for the stroke.
+    const cutOutStroke = () => {
+      for (const node of waterClearedByStroke) ctx.clearRect((node % sizeX) * scale, (sizeZ - 1 - Math.floor(node / sizeX)) * scale, scale, scale)
+    }
     const cached = waterLayerCacheRef.current
     if (cached && cached.waterMap === waterMap && cached.surface === waterSurface && cached.scale === scale && cached.sizeX === sizeX && cached.sizeZ === sizeZ) {
       ctx.drawImage(cached.canvas, 0, 0)
+      cutOutStroke()
       return
     }
     const layer = document.createElement('canvas')
@@ -3347,7 +3388,8 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     fadeWaterShore(lctx, (node) => !!waterMap[node], sizeX, sizeZ, scale)
     waterLayerCacheRef.current = { canvas: layer, waterMap, surface: waterSurface, scale, sizeX, sizeZ }
     ctx.drawImage(layer, 0, 0)
-  }, [waterCanvasEl, waterSurface, waterMap, sizeX, sizeZ, settings.waterSurface, iconsVisibleForSwatch, quality.cliffs])
+    cutOutStroke()
+  }, [waterCanvasEl, waterSurface, waterMap, waterClearedByStroke, sizeX, sizeZ, settings.waterSurface, iconsVisibleForSwatch, quality.cliffs])
   const [lineFeatureCanvasEl, setLineFeatureCanvasEl] = useState<HTMLCanvasElement | null>(null)
   // Tiles whose top object hides a road/river under it (a flat swatch, not a picture). The line canvas is expensive to redraw, so this keeps
   // its previous Set when an edit (rotating a tree) doesn't change which tiles are covered; depending on primaryByNode redrew it every edit.
@@ -4585,6 +4627,15 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
     return () => window.removeEventListener('oe:close-tools', onCloseTools)
   }, [])
 
+  // The Fairness tab's "Open Player Areas tool" starts the same tool as its toolbar button.
+  const openPlayerAreasToolRef = useRef<() => void>(() => {})
+  openPlayerAreasToolRef.current = () => { stopAllTools(); setPaintZone((existingZoneIds[existingZoneIds.length - 1] ?? 0) + 1) }
+  useEffect(() => {
+    const onOpen = () => openPlayerAreasToolRef.current()
+    window.addEventListener('oe:open-player-areas-tool', onOpen)
+    return () => window.removeEventListener('oe:open-player-areas-tool', onOpen)
+  }, [])
+
   // Searching selects what it finds (the same selection the Select tool makes), so the hits can be moved or deleted as a batch.
   // Only when the query changes: later edits to the selection (Ctrl+click) are not overridden. Player spawners, portals and zone markers
   // are never part of a selection (isCopyable), so a search for them only highlights.
@@ -5364,7 +5415,7 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
           title={t('common.templateDetailsDialog.obstacles')}
           onClose={stopObstaclePainting}
           bucket={{ value: obstacleBucketMode, onChange: setObstacleBucketMode, ...scatterTitles }}
-          shape={shape} brush={brush}
+          shape={shape} brush={{ ...brush, bucketDisperse: true }}
         >
           {brushSettings('obstacles')}
         </PaintToaster>
@@ -5398,7 +5449,17 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
           }}
           bucket={{ value: zoneBucketMode, onChange: setZoneBucketMode, brushTitle: paintTitles.brushTitle, bucketTitle: t('mapGrid.mapGridDialog.bucketFillClickToFill2') }}
           shape={shape} brush={brush} staged={paintZoneStaged.size}
-        />
+        >
+          {canEditEntities && (
+            <div className="space-y-1.5 border-t border-border pt-2">
+              <span className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">{t('mapGrid.mapGridDialog.autoAreasSection')}</span>
+              <Button size="sm" className="h-7 w-full text-xs" disabled={playerCityCount < 2} onClick={runAutoAreas}>{t('mapGrid.mapGridDialog.autoAreasButton')}</Button>
+              <p className="text-muted-foreground">
+                {playerCityCount < 2 ? t('mapGrid.mapGridDialog.autoAreasNeedCities') : hasAnyAreas ? t('mapGrid.mapGridDialog.autoAreasHintReplace') : t('mapGrid.mapGridDialog.autoAreasHint')}
+              </p>
+            </div>
+          )}
+        </PaintToaster>
       )
     }
     if (beautifyActive) {
@@ -6925,6 +6986,45 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                   </div>
                 </div>
               )}
+              {canEditEntities && paintZone === null && playerCityCount >= 2 && !hasAnyAreas && !neverShowAutoAreasBanner && !autoAreasBannerClosed && (
+                <div
+                  className="absolute top-2 left-1/2 -translate-x-1/2 z-[1000] flex items-center gap-3 rounded-lg bg-popover/95 px-3 py-2 text-xs shadow-lg ring-1 ring-amber-500/50"
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onPointerUp={(e) => e.stopPropagation()}
+                >
+                  <span>{t('mapGrid.mapGridDialog.autoAreasBanner')}</span>
+                  <Button size="sm" className="h-6 text-xs" onClick={() => { applyAutoPlayerAreas() }}>
+                    {t('mapGrid.mapGridDialog.autoAreasBannerButton')}
+                  </Button>
+                  <label className="flex items-center gap-1.5 cursor-pointer text-muted-foreground">
+                    <Checkbox
+                      checked={false}
+                      onCheckedChange={() => {
+                        try { localStorage.setItem(AUTO_AREAS_BANNER_KEY, '1') } catch { /* not remembered */ }
+                        setNeverShowAutoAreasBanner(true)
+                      }}
+                    />
+                    {t('mapGrid.mapGridDialog.dontShowAgain')}
+                  </label>
+                  <Button variant="ghost" size="sm" className="h-6 w-6 p-0" title={t('ui.close')} onClick={() => setAutoAreasBannerClosed(true)}>
+                    <Cancel className="h-3.5 w-3.5" />
+                  </Button>
+                </div>
+              )}
+              {autoAreasConfirmOpen && (
+                <Dialog open onOpenChange={(o) => { if (!o) setAutoAreasConfirmOpen(false) }}>
+                  <DialogContent className="max-w-xs">
+                    <DialogHeader>
+                      <DialogTitle>{t('mapGrid.mapGridDialog.autoAreasConfirmTitle')}</DialogTitle>
+                    </DialogHeader>
+                    <p className="text-sm text-muted-foreground">{t('mapGrid.mapGridDialog.autoAreasConfirmBody')}</p>
+                    <DialogFooter>
+                      <Button variant="outline" onClick={() => setAutoAreasConfirmOpen(false)}>{t('shared.cancel')}</Button>
+                      <Button onClick={() => { setAutoAreasConfirmOpen(false); applyAutoPlayerAreas() }}>{t('mapGrid.mapGridDialog.autoAreasReplace')}</Button>
+                    </DialogFooter>
+                  </DialogContent>
+                </Dialog>
+              )}
               {paintZone !== null && !settings.showPlayerAreas && !neverShowPlayerAreasBanner && !playerAreasBannerClosed && (
                 <div
                   className="absolute top-2 left-1/2 -translate-x-1/2 z-[1000] flex items-center gap-3 rounded-lg bg-popover/95 px-3 py-2 text-xs shadow-lg ring-1 ring-amber-500/50"
@@ -7276,13 +7376,18 @@ export default function MapGridDialog({ open, onOpenChange, onUndock, undocked }
                 {terrainLabel(tilesMap, waterMap, infoNode, sizeX, levelsMap, rampDirectionMap.get(infoNode))}
                 {infoItems.length > 0 && ` — ${infoItems.length} item${infoItems.length > 1 ? 's' : ''}`}
               </p>
-              {infoItems.map((it, i) => (
-                <p key={i} className="text-muted-foreground truncate">
-                  {it.displayName || it.entitySid || it.sid}
-                  {it.type === 2 && t('mapGrid.mapGridDialog.unit')}
-                  {it.type === 1 && t('mapGrid.mapGridDialog.zoneMarker')}
-                </p>
-              ))}
+              {infoItems.map((it, i) => {
+                // An encounter shows how tough it is: a random squad has its requested value, a fixed one the sum of its units.
+                const squadValue = it.sid === 'random-squad' && it.randomSquadValue !== undefined ? it.randomSquadValue : it.guardUnitProps ? squadValueFromUnits(it.guardUnitProps, catalog) : 0
+                return (
+                  <p key={i} className="text-muted-foreground truncate">
+                    {it.displayName || it.entitySid || it.sid}
+                    {it.type === 2 && t('mapGrid.mapGridDialog.unit')}
+                    {it.type === 1 && t('mapGrid.mapGridDialog.zoneMarker')}
+                    {squadValue > 0 && ` · ${randomSquadDifficultyLabel(squadValue, settings.squadDifficultyRanges)} (${squadValue})`}
+                  </p>
+                )
+              })}
             </div>
           )}
         </div>
